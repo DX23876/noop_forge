@@ -122,8 +122,12 @@ extension AICoachEngine {
             return lines.joined(separator: "\n")
         }
 
-        // Last ~14 days, newest first for readability.
-        let recent = Array(days.suffix(14)).reversed()
+        // Last ~14 days up to the newest one with a measurement, newest first for readability. Trailing rows of dashes
+        // (the strap was off) pushed real days out of the window and told the model nothing; the line before the
+        // table says how long the gap is instead (photo round 2026-12-08, same rule as the compact context).
+        let lastMeasured = days.lastIndex(where: Self.holdsMeasurement) ?? days.count - 1
+        let shown = Array(days.prefix(lastMeasured + 1))
+        let recent = Array(shown.suffix(14)).reversed()
         if let axisNote = Self.effortAxisNote(scale: UnitPrefs.currentEffortScale()) {
             lines.append("")
             lines.append(axisNote)
@@ -132,6 +136,9 @@ extension AICoachEngine {
         lines.append("")
         lines.append("Recent days (newest first) — charge(0-100), effort(0-100), rest/sleep(h), "
                      + "deep/REM/light(h), eff(%), HRV(ms), RHR(bpm). A dash means NOT MEASURED, not zero:")
+        if let newest = shown.last?.day, newest != StoreReader.localDayKey(Date()) {
+            lines.append("  No strap data since \(newest); nothing below describes the days after it.")
+        }
         for d in recent {
             lines.append("  " + dayLine(d))
         }
@@ -193,11 +200,12 @@ extension AICoachEngine {
         lines.append(Self.scoreNamesNote())
         // The newest day that holds a measurement: a trailing row with only dashes (a day the strap was off) told the
         // model nothing and hid the day it could talk about (photo round 2026-12-08).
-        let measured = days.last { $0.recovery != nil || $0.strain != nil || $0.avgHrv != nil || $0.restingHr != nil }
+        let measured = days.last(where: Self.holdsMeasurement)
         if let latest = measured ?? days.last {
             lines.append("Latest recorded day: " + dayLine(latest))
         }
-        let last7 = Array(days.suffix(7))
+        let lastMeasured = days.lastIndex(where: Self.holdsMeasurement) ?? days.count - 1
+        let last7 = Array(days.prefix(lastMeasured + 1).suffix(7))
         if let newest = last7.last?.day, newest != StoreReader.localDayKey(Date()) {
             lines.append("No data since \(newest): the averages below describe the days before that, not this week.")
         }
@@ -446,7 +454,11 @@ extension AICoachEngine {
         lines.append("Exercise trends (e1RM is an estimate; top weight is measured; the trend is the median of every pairwise slope, so one bad session cannot flip it):")
         for name in points.keys.sorted().prefix(20) {
             let values = points[name]!.sorted { $0.ts < $1.ts }
-            guard let first = values.first, let latest = values.last else { continue }
+            // First and latest are SESSION values (each session's best working set), as the comment above promises:
+            // the last set of a session is often a lighter back-off set, which made "latest" read 221 kg after a
+            // 260 kg session best (photo round 2026-12-08).
+            let perSession = (sessionBest[name] ?? [:]).values.sorted { $0.ts < $1.ts }
+            guard let first = perSession.first ?? values.first, let latest = perSession.last ?? values.last else { continue }
             let best = values.max { $0.e1rm < $1.e1rm }!
             let top = values.max { $0.weight < $1.weight }!
             var line = "  \(name): first e1RM \(String(format: "%.1f", first.e1rm)) kg, latest \(String(format: "%.1f", latest.e1rm)) kg, best \(String(format: "%.1f", best.e1rm)) kg; measured top \(String(format: "%.1f", top.weight)) kg × \(top.reps)."
@@ -581,6 +593,12 @@ extension AICoachEngine {
     private func avgInt(_ xs: [Double]) -> String {
         guard !xs.isEmpty else { return "—" }
         return "\(Int((xs.reduce(0, +) / Double(xs.count)).rounded()))"
+    }
+
+    /// Whether a day holds anything the strap measured. One rule for both context builders, so the full and the
+    /// compact context agree on which day is the latest recorded one.
+    nonisolated static func holdsMeasurement(_ d: DailyMetric) -> Bool {
+        d.recovery != nil || d.strain != nil || d.avgHrv != nil || d.restingHr != nil
     }
 
     private func avgSleepHours(_ days: [DailyMetric]) -> String {

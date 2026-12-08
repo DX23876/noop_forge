@@ -1159,12 +1159,16 @@ struct StressModel {
         self.rhrDelta = reading.rhrDelta
         self.hrvDelta = reading.hrvDelta
 
-        self.explanation = StressMath.explanation(
-            band: self.band,
-            rhrDelta: self.rhrDelta,
-            hrvDelta: self.hrvDelta,
-            usingStored: self.usingStored
-        )
+        // The verdicts speak about today ("a great day to push"); an older reading gets a sentence that says what it
+        // is instead, so a ten-day-old calm night never reads as advice for today (photo round 2026-12-08).
+        self.explanation = reading.day == Repository.localDayKey(Date())
+            ? StressMath.explanation(
+                band: self.band,
+                rhrDelta: self.rhrDelta,
+                hrvDelta: self.hrvDelta,
+                usingStored: self.usingStored
+            )
+            : String(localized: "This is your last reading, not today's. Wear the strap tonight for a current one.")
 
         let pts: [TrendPoint] = reading.trend.compactMap { p in
             Self.dayParser.date(from: p.day).map { TrendPoint(date: $0, value: p.value) }

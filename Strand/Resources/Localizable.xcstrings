@@ -4025,6 +4025,70 @@
         }
       }
     },
+    "Diet plan change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderung am Ernährungsplan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diet plan change"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio en el plan de alimentación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changement du plan alimentaire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica del piano alimentare"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiana planu żywienia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alteração do plano alimentar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменение плана питания"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "饮食计划调整"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲食計劃調整"
+          }
+        }
+      }
+    },
     "Focused & brief" : {
       "localizations" : {
         "de" : {
@@ -4473,6 +4537,70 @@
         }
       }
     },
+    "Strength plan wishes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wünsche für den Kraftplan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength plan wishes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deseos para el plan de fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souhaits pour le plan de force"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desideri per il piano di forza"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Życzenia do planu siłowego"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desejos para o plano de força"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пожелания к силовому плану"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "力量计划的愿望"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "力量計劃的願望"
+          }
+        }
+      }
+    },
     "The coach's usual length — enough to explain the why." : {
       "localizations" : {
         "de" : {
@@ -4533,6 +4661,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "教練的常規長度：足以解釋原因。"
+          }
+        }
+      }
+    },
+    "This is your last reading, not today's. Wear the strap tonight for a current one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist deine letzte Messung, nicht die von heute. Trag den Strap heute Nacht, dann gibt es eine aktuelle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your last reading, not today's. Wear the strap tonight for a current one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es tu última medición, no la de hoy. Lleva la correa esta noche para tener una actual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est ta dernière mesure, pas celle d'aujourd'hui. Porte le bracelet cette nuit pour en avoir une à jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa è la tua ultima misurazione, non quella di oggi. Indossa il cinturino stanotte per averne una aggiornata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To Twój ostatni pomiar, nie dzisiejszy. Załóż opaskę na noc, aby mieć aktualny."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta é a tua última medição, não a de hoje. Usa a pulseira esta noite para teres uma atual."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это ваше последнее измерение, а не сегодняшнее. Наденьте браслет на ночь, чтобы получить актуальное."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是你最近一次的测量，不是今天的。今晚戴上手环，就会有最新的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是你最近一次的測量，不是今天的。今晚戴上手環，就會有最新的資料。"
           }
         }
       }
@@ -196400,7 +196592,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check-in — der Coach hat sich gemeldet"
+            "value" : "Check-in: Der Coach hat sich gemeldet"
           }
         },
         "en" : {
@@ -276193,25 +276385,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Entwurf für Ziel und Routine"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Borrador de objetivo y rutina"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Brouillon d'objectif et de routine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Bozza di obiettivo e routine"
           }
         },
         "pl" : {
@@ -276223,25 +276415,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Rascunho de objetivo e rotina"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Черновик цели и привычки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "目标与习惯草稿"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "目標與習慣草稿"
           }
         }
       }
@@ -563836,7 +564028,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ist die einzige Funktion, die Daten von %@ sendet — und nur, wenn du sie aktivierst. Eine Zusammenfassung deiner Werte an %@ mit deinem eigenen Schlüssel zu senden, ist eine separate, standardmäßig deaktivierte Entscheidung unter Daten und Datenschutz, sobald du verbunden bist."
+            "value" : "Das ist die einzige Funktion, die Daten von %1$@ sendet. Sie sendet nur, wenn du sie einschaltest. Ob eine Zusammenfassung deiner Werte mit deinem eigenen Schlüssel an %2$@ geht, entscheidest du nach dem Verbinden getrennt unter Daten und Datenschutz. Das ist anfangs aus."
           }
         },
         "en" : {
@@ -627222,7 +627414,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein täglicher Überblick — der Coach hat sich gemeldet"
+            "value" : "Dein täglicher Überblick: Der Coach hat sich gemeldet"
           }
         },
         "en" : {
@@ -627757,55 +627949,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Trainingsliste."
+            "value" : "Deine Übungsliste"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu lista de ejercicios."
+            "value" : "Tu lista de ejercicios"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre liste d'exercices."
+            "value" : "Votre liste d'exercices"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua lista di esercizi."
+            "value" : "La tua lista di esercizi"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lista aktywności."
+            "value" : "Twoja lista ćwiczeń"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua lista de exercícios."
+            "value" : "A tua lista de exercícios"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш список тренировок."
+            "value" : "Ваш список упражнений"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的锻炼计划。"
+            "value" : "你的动作列表"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的訓練清單。"
+            "value" : "你的動作清單"
           }
         }
       }
@@ -632697,25 +632889,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Routinen."
+            "value" : "Deine Routinen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus rutinas."
+            "value" : "Tus rutinas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos routines."
+            "value" : "Vos routines"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le tue routine."
+            "value" : "Le tue routine"
           }
         },
         "pl" : {
@@ -632727,25 +632919,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seus hábitos."
+            "value" : "As tuas rotinas"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваши привычки."
+            "value" : "Ваши программы"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的例行。"
+            "value" : "你的训练计划"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的例行。"
+            "value" : "你的訓練計劃"
           }
         }
       }
@@ -635618,7 +635810,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Wochenrückblick — der Coach hat sich gemeldet"
+            "value" : "Dein Wochenrückblick: Der Coach hat sich gemeldet"
           }
         },
         "en" : {

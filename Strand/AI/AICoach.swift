@@ -526,6 +526,9 @@ final class AICoachEngine: ObservableObject {
             // Keep the model valid for the newly-selected provider.
             if !remembered.isEmpty, provider == .custom || provider == .openRouter || provider.modelOptions.contains(remembered) {
                 model = remembered
+                // Custom and OpenRouter start from an empty or short built-in list; without the remembered
+                // id in it the picker reads "Custom…" with an empty field until the next model refresh.
+                if !availableModels.contains(remembered) { availableModels.insert(remembered, at: 0) }
             } else if !provider.modelOptions.contains(model) {
                 model = provider.defaultModel
             }

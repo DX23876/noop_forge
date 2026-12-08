@@ -1580,8 +1580,13 @@ extension AICoachEngine {
         let entries = ((try? await store.plannedDays(from: today, to: until)) ?? [])
             .filter { $0.status != .declined && $0.status != .proposed }
             .sorted { $0.day < $1.day }
+        let hasActiveProgramme = programs.contains(where: \.isActive)
         if entries.isEmpty {
-            lines.append("  No planned days in the next \(days) days.")
+            // "No planned days" beside a Mon/Wed/Fri programme read as an empty week; the programme's weekdays are the
+            // plan, this list only holds the extra dated entries (photo round 2026-12-08).
+            lines.append(hasActiveProgramme
+                ? "  No extra dated entries (coach sessions, walking or running plan) in the next \(days) days; the programme's weekdays above are the plan."
+                : "  No planned days in the next \(days) days.")
         } else {
             lines.append("  Planned days (next \(days)):")
             for e in entries.prefix(40) {
