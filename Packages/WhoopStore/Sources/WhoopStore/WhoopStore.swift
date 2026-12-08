@@ -41,10 +41,18 @@ private actor StoreOpenGate {
         WhoopStore.quarantineIncompatibleDatabase(at: path)
         let pool = try DatabasePool(path: path, configuration: config)
         try UpstreamMigrationBridge.adopt(pool)
-        try WhoopStore.makeMigrator().migrate(pool)
+        let migrator = WhoopStore.makeMigrator()
+        let migrating = try pool.read { db in try !migrator.hasCompletedMigrations(db) }
+        try migrator.migrate(pool)
         // A raw stream the v100 to v103 migrations had no room to convert is converted once the volume has
         // room. Best effort: the old layout keeps working, so a failure here must not fail the open.
-        _ = try? CompactSampleLayout.compactRemaining(pool)
+        let converted = (try? CompactSampleLayout.compactRemaining(pool)) ?? []
+        // A migration, above all a table copy, leaves a WAL about the size of what it wrote (536 MB for
+        // stepSample on a real store), and nothing else truncates it until the next backup. Hand that space
+        // back now; an ordinary open migrated nothing and skips this. Best effort, like the line above.
+        if migrating || !converted.isEmpty {
+            try? pool.writeWithoutTransaction { db in try db.checkpoint(.truncate) }
+        }
         return pool
     }
 }

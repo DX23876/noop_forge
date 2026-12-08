@@ -280,4 +280,16 @@ final class CompactSampleLayoutTests: XCTestCase {
             XCTAssertEqual(rows.map { $0["counter"] as Int }, [1, 61, 3, 4, 5])
         }
     }
+
+    /// The conversion copies whole tables in one transaction each, so the WAL grows to about the largest
+    /// table copied (536 MB for stepSample on a real store) and nothing else truncates it until a backup.
+    /// An open that migrated must hand the space back at once: a nearly full phone is who needs it.
+    func testAnOpenThatMigratedLeavesNoWriteAheadLog() async throws {
+        let path = try tempPath()
+        try makeV99Store(at: path)
+        let store = try await WhoopStore(path: path)
+        let walBytes = (try? FileManager.default.attributesOfItem(atPath: path + "-wal")[.size] as? Int) ?? 0
+        XCTAssertEqual(walBytes, 0, "the open's migration WAL must be checkpointed and truncated")
+        _ = store
+    }
 }
