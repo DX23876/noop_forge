@@ -106,7 +106,15 @@
   "v102-compact-sleepStateSample",
   "v103-compact-stepSample",
   "v100-journal-merge",
-  "v101-phone-use-event"
+  "v101-phone-use-event",
+  "v104-compact-spo2Sample",
+  "v105-compact-respSample",
+  "v106-compact-battery",
+  "v107-compact-event",
+  "v108-compact-hrSample",
+  "v109-compact-skinTempSample",
+  "v110-compact-gravitySample",
+  "v111-compact-rrInterval"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -6760,6 +6768,42 @@
    "primaryKey": [
     "ts",
     "unlocked"
+   ],
+   "indices": []
+  },
+  "rawStreamBucket": {
+   "platform": "ios_only",
+   "reason": "Fork compact raw-stream layout part two (GRDB v104 to v111, 2026-12-08): per stream, device and 4096-second bucket, the insert counter value of the latest row there, kept by triggers; the self-hosted push pages the WITHOUT ROWID streams by it instead of by rowid. Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "tableName",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "deviceId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "bucket",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "seq",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "tableName",
+    "deviceId",
+    "bucket"
    ],
    "indices": []
   }

@@ -203,9 +203,10 @@ extension WhoopStore {
     /// streams atomically: HR can land first and motion/gravity later. A pass run between those commits sees
     /// no usable sleep, then the post-offload gate used to skip the decisive retry because HR itself had not
     /// changed. Fingerprint the complete scoring input instead. HR keeps its established count+timestamp
-    /// fingerprint; the other streams use SQLite's monotonic rowid frontier, which catches old backfills
-    /// without full-table COUNT scans over millions of dense motion/R-R rows. The `WITHOUT ROWID` streams
-    /// (`CompactSampleLayout`) have no rowid; their frontier is the insert counter seeded with it.
+    /// fingerprint; the other streams use a monotonic insert frontier, which catches old backfills
+    /// without full-table COUNT scans over millions of dense motion/R-R rows. The raw streams are
+    /// `WITHOUT ROWID` (`CompactSampleLayout`), so that frontier is the insert counter seeded with the old
+    /// highest rowid, which kept the persisted fingerprint unchanged across the conversion.
     /// `v3` also witnesses authoritative WHOOP 5 RR promotions and registry-only source-policy changes.
     /// The version changes the persisted watermark once so the normal recent window is recomputed.
     /// Older persisted scores remain until explicitly rescored; raw legacy intervals stay on disk.
@@ -216,7 +217,7 @@ extension WhoopStore {
                   (SELECT COUNT(*) FROM hrSample) AS hc,
                   (SELECT COALESCE(MAX(ts), 0) FROM hrSample) AS hm,
                   \(CompactSampleLayout.frontierSQL("ppgHrSample")) AS p,
-                  (SELECT COALESCE(MAX(rowid), 0) FROM rrInterval) AS r,
+                  \(CompactSampleLayout.frontierSQL("rrInterval")) AS r,
                   (SELECT COUNT(*) FROM rrInterval WHERE srcChannel = 5
                      AND (tsSuspect IS NULL OR tsSuspect <> 1)) AS w5,
                   (SELECT COUNT(*) FROM rrInterval WHERE srcChannel = 7
@@ -226,12 +227,12 @@ extension WhoopStore {
                   (SELECT COALESCE(GROUP_CONCAT(identity, ';'), '') FROM
                     (SELECT QUOTE(id) || ':' || QUOTE(brand) || ':' || QUOTE(model) || ':' || QUOTE(status) AS identity
                      FROM pairedDevice ORDER BY id)) AS registry,
-                  (SELECT COALESCE(MAX(rowid), 0) FROM respSample) AS x,
-                  (SELECT COALESCE(MAX(rowid), 0) FROM gravitySample) AS g,
+                  \(CompactSampleLayout.frontierSQL("respSample")) AS x,
+                  \(CompactSampleLayout.frontierSQL("gravitySample")) AS g,
                   \(CompactSampleLayout.frontierSQL("sleepStateSample")) AS s,
-                  (SELECT COALESCE(MAX(rowid), 0) FROM event) AS e,
-                  (SELECT COALESCE(MAX(rowid), 0) FROM spo2Sample) AS o,
-                  (SELECT COALESCE(MAX(rowid), 0) FROM skinTempSample) AS t,
+                  \(CompactSampleLayout.frontierSQL("event")) AS e,
+                  \(CompactSampleLayout.frontierSQL("spo2Sample")) AS o,
+                  \(CompactSampleLayout.frontierSQL("skinTempSample")) AS t,
                   \(CompactSampleLayout.frontierSQL("stepSample")) AS z
                 """) else { return "" }
             let hc: Int = row["hc"], hm: Int = row["hm"]

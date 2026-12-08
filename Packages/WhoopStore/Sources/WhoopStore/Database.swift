@@ -2451,6 +2451,20 @@ extension WhoopStore {
                 )
                 """)
         }
+
+        // Part two: the eight streams the self-hosted push used to page by rowid. The push now pages them
+        // through `RawPushCursor` over the bucket log each of these migrations seeds from the rowids it is
+        // about to drop (`CompactSampleLayout.seedBuckets`), so a cursor saved by the rowid version carries
+        // over. Same room rule and deferral as v100 to v103; smallest first, `rrInterval` (the largest on
+        // a WHOOP MG store, key plus `rrMs, seq`) last. Storage layout only.
+        // Analysis migration required: no.
+        for (version, table) in [("v104", "spo2Sample"), ("v105", "respSample"), ("v106", "battery"),
+                                 ("v107", "event"), ("v108", "hrSample"), ("v109", "skinTempSample"),
+                                 ("v110", "gravitySample"), ("v111", "rrInterval")] {
+            migrator.registerMigration("\(version)-compact-\(table)") { db in
+                try CompactSampleLayout.migrate(db, table: table, freeBytes: CompactSampleLayout.freeBytes(db))
+            }
+        }
         return migrator
     }
 }

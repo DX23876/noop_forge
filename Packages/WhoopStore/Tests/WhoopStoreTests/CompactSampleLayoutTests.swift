@@ -10,7 +10,7 @@ import WhoopProtocol
 /// compared value by value across the migration; what must change (no rowid, no autoindex) is checked too.
 final class CompactSampleLayoutTests: XCTestCase {
     private let lastOldMigration = "v99-workout-recording-follows-key"
-    private static let tables = CompactSampleLayout.tables
+    private static let tables = Array(CompactSampleLayout.tables.prefix(4))
 
     private func tempPath() throws -> String {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("compact-\(UUID().uuidString)")
@@ -91,9 +91,8 @@ final class CompactSampleLayoutTests: XCTestCase {
                                                 arguments: [table]), frontierBefore[table])
                 XCTAssertThrowsError(try Int.fetchOne(db, sql: "SELECT rowid FROM \(table)"))
             }
-            // Untouched layouts: the push-paged streams keep their rowid.
-            XCTAssertFalse(try CompactSampleLayout.isWithoutRowid(db, table: "hrSample"))
-            XCTAssertEqual(try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations WHERE identifier LIKE 'v10_-compact-%' ORDER BY identifier"),
+            // The push-paged streams follow in v104 to v111 (`CompactPushedStreamsTests`).
+            XCTAssertEqual(try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations WHERE identifier LIKE 'v10_-compact-%' AND identifier < 'v104' ORDER BY identifier"),
                            ["v100-compact-ppgHrSample", "v101-compact-v18AuxSample",
                             "v102-compact-sleepStateSample", "v103-compact-stepSample"])
             XCTAssertEqual(try String.fetchOne(db, sql: "PRAGMA integrity_check"), "ok")
@@ -222,7 +221,8 @@ final class CompactSampleLayoutTests: XCTestCase {
             }
             XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in 1_000 }), [],
                            "still no room: nothing converts")
-            XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in nil }), Self.tables)
+            // Every listed stream still in the old layout converts, the push-paged ones of v104 to v111 included.
+            XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in nil }), CompactSampleLayout.tables)
             XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in nil }), [],
                            "a compact store has nothing left to convert")
             try queue.read { db in
@@ -244,7 +244,7 @@ final class CompactSampleLayoutTests: XCTestCase {
     /// The room estimate grows with the table: 64 bytes a row plus a fixed reserve.
     func testRoomEstimate() throws {
         let queue = try DatabaseQueue()
-        try WhoopStore.makeMigrator().migrate(queue)
+        try WhoopStore.makeMigrator().migrate(queue, upTo: "v103-compact-stepSample")   // hrSample still has its rowid
         try queue.write { db in
             try db.execute(sql: "INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('my-whoop', 1, 60), ('my-whoop', 2, 60)")
             XCTAssertEqual(try CompactSampleLayout.bytesNeeded(db, table: "hrSample"), 2 * 64 + 256 * 1_048_576)
