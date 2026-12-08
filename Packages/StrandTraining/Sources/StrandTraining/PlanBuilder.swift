@@ -50,6 +50,9 @@ public struct PlanRequest: Equatable, Sendable {
     /// The weekday of each session, in session order, when the wearer moved sessions on the board. Nil lets the
     /// builder place them.
     public var weekdays: [TrainingWeekday]?
+    /// Exercises the wearer does not want (`ExerciseIdentity` keys), for example from a wish to the coach. The
+    /// builder takes the next exercise for the movement instead.
+    public var avoided: Set<String> = []
 
     public init(daysPerWeek: Int = 3, equipment: Set<String> = [],
                 experience: TrainingExperience = .beginner,
@@ -359,7 +362,7 @@ public enum PlanBuilder {
             block: request.block, isActive: false, origin: .builder,
             createdAt: now, updatedAt: now)
         var routines: [TrainingRoutine] = []
-        var used = Set<String>()
+        var used = request.avoided
         var schedule: [TrainingWeekday: [UUID]] = [:]
         var reasons: [UUID: PlanReason] = [:]
         var slotsById: [UUID: PlanPinSlot] = [:]
@@ -369,7 +372,7 @@ public enum PlanBuilder {
             var entries: [RoutineExercise] = []
             // The exercises already in this session, by `ExerciseIdentity`: one exercise under two catalogue ids
             // is still one exercise, and a session holds it once.
-            var sessionKeys = Set<String>()
+            var sessionKeys = request.avoided
             // How many of the entries are main lifts. They are added first, so they are the first
             // `mains` of the list, and `trim` must never cut into them.
             var mains = 0

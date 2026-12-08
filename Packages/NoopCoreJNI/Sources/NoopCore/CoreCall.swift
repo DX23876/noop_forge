@@ -1106,6 +1106,14 @@ public enum CoreCall {
                                               reason: args["reason"] as? String, undo: args["undo"] as? Bool == true,
                                               weekStart: TrainingWeekStart(firstWeekday: (args["firstWeekday"] as? NSNumber)?.intValue ?? 2),
                                               today: string("day")))
+        case "plans.coachBrief":
+            guard let brief = CorePlans.coachBrief(safetyJSON: args["safety"] as? String, today: string("day"))
+            else { return "{}" }
+            return CoreRead.json(brief)
+        case "plans.clearCoachBrief":
+            // Saved or put aside: the brief leaves the planner, as iOS clears it.
+            UserDefaults.standard.removeObject(forKey: PlanCoachBrief.storageKey)
+            return ok(true)
         case "plans.reopen":
             guard let reopened = await CorePlans.reopen(
                 store: store, id: string("id"),

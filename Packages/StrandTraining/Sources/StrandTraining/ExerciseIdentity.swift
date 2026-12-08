@@ -62,7 +62,7 @@ public enum ExerciseIdentity {
     /// The prefix `TrainingMuscleProjection` gives an exercise it could not resolve onto reviewed anatomy.
     static let fallbackPrefix = "exercise:"
 
-    static func folded(_ title: String) -> String {
+    public static func folded(_ title: String) -> String {
         String(title.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.map(Character.init))
     }
 

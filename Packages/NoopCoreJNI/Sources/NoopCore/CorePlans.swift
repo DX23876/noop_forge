@@ -316,6 +316,22 @@ public enum CorePlans {
         return (try? await store.upsertPlannedDays([mark])) != nil
     }
 
+    /// `plans.coachBrief`: the coach's brief waiting for the planner, with the health card's answers as the brief
+    /// would suggest them (only when it suggests something new, for the wearer to confirm).
+    public struct CoachBrief: Encodable {
+        public var brief: PlanCoachBrief
+        public var suggestedHealth: String?
+    }
+
+    public static func coachBrief(safetyJSON: String?, today: String) -> CoachBrief? {
+        guard let brief = PlanCoachBrief.decode(UserDefaults.standard.string(forKey: PlanCoachBrief.storageKey))
+        else { return nil }
+        let settings = TrainingSafety.Settings.decode(safetyJSON)
+        let suggested = brief.healthSuggestion(over: settings, today: today)
+            .flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) }
+        return CoachBrief(brief: brief, suggestedHealth: suggested)
+    }
+
     public static func reopen(store: WhoopStore, id: String, weightStepKg: Double) async -> Reopened? {
         guard let uuid = UUID(uuidString: id),
               let program = (try? await store.trainingPrograms())?.first(where: { $0.id == uuid }) else { return nil }
@@ -756,6 +772,14 @@ public enum CorePlans {
             return PlanPin(pattern: pattern, occurrence: (pin["occurrence"] as? NSNumber)?.intValue ?? 0,
                            exerciseId: exerciseId)
         }
+        // The coach's brief (K1 to K7): its answers over the cards, the critiques the wearer switched to the coach's
+        // recommendation. The safety limits above stay.
+        let brief = args["coachBrief"] as? Bool == true
+            ? PlanCoachBrief.decode(UserDefaults.standard.string(forKey: PlanCoachBrief.storageKey)) : nil
+        if let brief {
+            request = brief.request(over: request, library: exercises,
+                                    recommended: Set(args["recommended"] as? [String] ?? []))
+        }
         let now = Int(Date().timeIntervalSince1970)
         // "Adjust" on a saved plan: the board edits that plan. One the builder made is built again from the answers;
         // any other (a ready-made programme, a plan written by hand, an import) keeps its shape and only swaps.
@@ -787,7 +811,7 @@ public enum CorePlans {
         var savedId: String?
         if args["save"] as? Bool == true {
             let coachMessage = (args["coachMessage"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-                ?? existing?.program.origin.board?.coachMessage
+                ?? brief?.message ?? existing?.program.origin.board?.coachMessage
             let memory = PlanBoardMemory.of(request, draft: built, templateId: templateId, coachMessage: coachMessage)
             if let existing {
                 let replaced = PlanBuilder.replacing(existing.program, routines: existing.routines, with: built,
