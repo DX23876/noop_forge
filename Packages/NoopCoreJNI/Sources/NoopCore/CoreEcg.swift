@@ -53,7 +53,8 @@ enum CoreEcg {
         case "ecg.capture":
             return await CoreEcgCapture.shared.handle(args, store: store)
         case "ecg.readings":
-            return await list(store)
+            // `endingFrom` (unix seconds): only the readings that ended at or after it, for Today's timeline.
+            return await list(store, endingFrom: (args["endingFrom"] as? NSNumber)?.intValue)
         case "ecg.reading":
             guard let (detail, _) = await detail(id, store) else { return "null" }
             return CoreRead.json(detail)
@@ -71,8 +72,10 @@ enum CoreEcg {
         }
     }
 
-    private static func list(_ store: WhoopStore) async -> String {
-        guard let readings = try? await store.ecgReadings() else { return #"{"error":"storeUnavailable"}"# }
+    private static func list(_ store: WhoopStore, endingFrom: Int? = nil) async -> String {
+        let read: [EcgReadingRow]?
+        if let endingFrom { read = try? await store.ecgReadings(endingFrom: endingFrom) } else { read = try? await store.ecgReadings() }
+        guard let readings = read else { return #"{"error":"storeUnavailable"}"# }
         var rows: [Row] = []
         for reading in readings {
             let samples = EcgReadingStrip.flatten((try? await store.ecgReadingPackets(id: reading.id)) ?? [])
