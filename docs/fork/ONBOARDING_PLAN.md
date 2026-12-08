@@ -1,8 +1,13 @@
 # Onboarding, help and the in-app guide: plan (package O)
 
-Status: **plan only, nothing built.** Written 2026-12-08 from the owner's request; the owner builds and tests
-locally (this plan was written in a session without Swift or Xcode). Decisions the owner still has to take are
-collected in section 10; nothing in this plan is decided until the owner says so in `decisions.md`.
+Status: **plan, nothing built.** Written 2026-12-08 from the owner's request; the owner builds and tests
+locally (this plan was written in a session without Swift or Xcode). The owner took all sixteen decisions in
+section 10 as recommended on 2026-12-08 (`decisions.md`, same date). Next package: O1.
+
+Score names: this plan uses the internal names Charge, Effort and Rest, which are also the catalogue keys.
+Since 2026-12-07 the app shows them as Recovery, Strain and Sleep by default, or in the wearer's language
+behind a switch (`decisions.md`, 2026-12-07). Articles name scores through the same catalogue keys, so they
+follow that setting by themselves.
 
 Analysis migration required: **no**. Everything here is presentation, preferences, help text, onboarding flow
 and coach prompt. No scoring, window, baseline or stored derived value changes, so `AnalysisRecipe` stays put.
@@ -213,7 +218,7 @@ That is the largest cost in the plan; it is why the articles are written in one 
 | Chapter | Steps | Change |
 |---|---|---|
 | Hello | welcome (merged with what it does), expectations, **experience** (new) | Experience: "New to this", "Coming from the WHOOP app", "Show me everything". Sets how much is explained: tips and tour on for new wearers; a switcher page for WHOOP users; more tiles and the Lab mentioned for the third. Stored as `onboarding.experience`. |
-| | **WHOOP switch** (new, only for switchers) | Recovery is Charge, Strain is Effort, Sleep performance is Rest (scale differences named), your WHOOP history can come along, keep the strap away from the WHOOP app (the existing `whoopApp` warning). |
+| | **WHOOP switch** (new, only for switchers) | What is different from the WHOOP app, not a list of names (the scores carry WHOOP's names since 2026-12-07): NOOP scores on the phone from its own baseline, so numbers can differ from WHOOP's (the FAQ's resting heart rate and HRV answers); the Strain scale can be 0 to 21 or 0 to 100; your WHOOP history can come along by import; what NOOP does instead of the WHOOP features it leaves out (`docs/SCOPE.md`); keep the strap away from the WHOOP app (the existing `whoopApp` warning). |
 | Your strap | Bluetooth, wear, scan, bonded | "Pair later" and "Another device" as visible choices, each leaving a ready list entry. |
 | About you | profile, priorities | Unchanged in substance; priorities now also feed reminders and the coach. |
 | Your Today | **tiles, improved** | A live miniature of Today (the real tile views with sample values) that changes as tiles are kept or dropped; one line each on Charge, Rest and Effort above it; "All tiles" opens the full catalogue (every `ForgeTodayWidget.Kind` and measure, grouped) to add more; the optional Today cards (water, journal) offered when a priority suggests them. |
@@ -323,7 +328,9 @@ Four mechanisms, from cheapest to strongest. All of them say in their failure me
    must exist. For each language, an article line that contains the English label must contain that label's
    translation. So renaming "Add a widget" fails the test until the article follows, and the German help says
    exactly what the German button says. Android translations that differ from the catalogue are reported first,
-   enforced later (owner decision D8).
+   enforced later (owner decision D8). Score names resolve through both name tables (`Localizable.xcstrings`
+   and `ScoreNames.xcstrings`, Android's `__native` resources), so the check holds with the "Score names in my
+   language" switch on or off.
 3. **Change gate** `Tools/check_help_freshness.py`, same shape as `check_platform_parity.py` (shared trailer and
    debt code moves into `Tools/commit_trailers.py`). It extracts the **feature inventory** at the parent and at
    the commit: the cases of `SettingsSectionID`, `SettingsPage`, `ForgeTodayWidget.Kind`, Android `TodayWidget.Kind`
@@ -498,17 +505,17 @@ O5, O4a, then O6 strict and C. O4b and O4c follow when their decisions are taken
 - **Loopback redirects on phones.** Both sign-ins redirect to `127.0.0.1`; whether the app receives that while
   the sign-in sheet is in front is unproven on iOS and Android. Mitigation: a spike before O4a's sign-in, and
   OpenRouter's one-time code as the fallback.
-- **Trademark and tone** on the WHOOP switch page: names WHOOP's terms only to explain NOOP's own, no logos, in
+- **Trademark and tone** on the WHOOP switch page: explains what differs from the WHOOP app in words, no logos, in
   the voice of the existing `whoopApp` warning (owner decision D4).
 
-## 10. Owner decisions needed
+## 10. Owner decisions (all taken as recommended, 2026-12-08)
 
 | # | Question | Recommendation |
 |---|---|---|
 | D1 | Articles as a Swift literal table or as a data file (JSON) with the catalogue keyed by its English text | Swift table: existing tooling works unchanged |
 | D2 | Merge Quick guide, Guides and FAQ into one Help page | Yes |
 | D3 | Experience question with three answers, changing how much is explained | Yes |
-| D4 | WHOOP switch page for people coming from the WHOOP app | Yes, text only |
+| D4 | WHOOP switch page for people coming from the WHOOP app (what differs, not a name list) | Yes, text only |
 | D5 | Coach step in the onboarding, and which connection paths (see section 11) | Yes: key helper and OpenRouter sign-in first (O4a); on-device and ChatGPT as their own packages |
 | D6 | Ready list as a card on Today (how long: until done, dismissed, or 21 days) | Yes |
 | D7 | Existing wearers see new setup chapters once in the ready list, never as a forced wizard | Yes |
@@ -516,7 +523,7 @@ O5, O4a, then O6 strict and C. O4b and O4c follow when their decisions are taken
 | D9 | Change gate blocking in the commit hook, or CI only | Hook and CI, as the parity gate |
 | D10 | First-visit tips beyond Today | Yes, with the existing brake |
 | D11 | Ask OpenAI whether a build-from-source phone app may use the open-source "Sign in with ChatGPT" path (the owner writes; an agent drafts the question) | Yes, before any O4c work |
-| D12 | On-device help assistant (answers about the app with no key, on supported phones) | Yes, after O2 |
+| D12 | On-device help assistant (answers about the app with no key, on supported phones). The on-device coach stays deferred (2026-07-23) | Yes, after O2 |
 | D13 | Carry the Forge Today tiles and the onboarding answers in the `.noopbak` whitelist, so a restore keeps them | Yes, as new keys |
 | D14 | Coach reads non-health settings, and later proposes settings changes the wearer confirms | Read now, propose later |
 | D15 | Help hub and articles on the Mac too | Yes, the code is shared |
@@ -680,3 +687,26 @@ to set it up, the onboarding or the ready list, in the same commit, or carries `
 label an article names still exists. Follow the `help-and-onboarding` skill. Before a release,
 `check_help_freshness.py --debt --strict` passes and the help audit is written.
 ```
+
+## Appendix D: draft question to OpenAI (decision D11)
+
+For the owner to send from the project's account; nothing personal in it. An agent does not send it.
+
+```text
+Subject: Sign in with ChatGPT, open-source path, from a native phone app
+
+We maintain an open-source, build-from-source companion app for heart rate straps on iOS and Android
+(PolyForm Noncommercial licence, no server, no accounts, no telemetry; everything runs on the phone). We would
+like to let people use their own ChatGPT plan for the app's optional coach through the open-source token
+sharing path (dynamic client registration, PKCE, loopback redirect), instead of pasting an API key.
+
+1. May a native iOS or Android app that is built from source and sideloaded (not in an app store) use the
+   open-source path, or is that path limited to desktop and locally hosted apps?
+2. If it may: is a loopback redirect to 127.0.0.1 from an in-app browser session (ASWebAuthenticationSession,
+   Android Custom Tabs) the expected way, or is there a mobile variant?
+3. If it may not: is a mobile app of this kind eligible for the partner programme, given it has no server
+   and no company behind it?
+
+The coach sends health data only when the person turns sharing on, and uses store: false.
+```
+
