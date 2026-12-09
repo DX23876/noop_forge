@@ -14,40 +14,10 @@ import kotlinx.coroutines.launch
 
 /**
  * Fork (DX23876), Android plan E-3: the Forge app, shown by `NoopRoot` after the terms and onboarding gates with
- * the app's view model. They are the app; the classic screens are reachable only through `--ez forge_ui false`
- * on the launch intent.
+ * the app's view model. The classic screens and their `forge_ui` launch switch were removed on 2026-12-09.
  */
 object ForgeUi {
-    private const val PREFS = "forge"
-    internal const val KEY = "ui"
-    const val EXTRA = "forge_ui"
-    /** The Forge screens are the app (E-3f). */
-    const val DEFAULT = true
-
-    /** Marks that [retireClassicScreens] has run on this install. */
-    internal const val CLASSIC_RETIRED_KEY = "classicRetired"
-
-    /**
-     * Brings an install left on the classic screens back, once (2026-12-02). Their only way back was a row deep in
-     * the classic Settings, and a tester who did not find it reinstalled the app. Nothing switches there any more.
-     */
-    internal fun retireClassicScreens(prefs: android.content.SharedPreferences) {
-        if (prefs.getBoolean(CLASSIC_RETIRED_KEY, false)) return
-        prefs.edit().remove(KEY).putBoolean(CLASSIC_RETIRED_KEY, true).apply()
-    }
-
-    fun enabled(context: Context, intent: Intent?): Boolean {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        retireClassicScreens(prefs)
-        if (intent?.hasExtra(EXTRA) == true) prefs.edit().putBoolean(KEY, intent.getBooleanExtra(EXTRA, false)).apply()
-        return prefs.getBoolean(KEY, DEFAULT)
-    }
-
-    fun setEnabled(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, enabled).commit()
-    }
-
-    /** Starts the app afresh, so a restored store or the other screen set is what it opens with. */
+    /** Starts the app afresh, so a restored store is what it opens with. */
     fun restart(context: Context) {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
         context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))

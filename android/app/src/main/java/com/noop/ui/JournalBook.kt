@@ -14,14 +14,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.AutoFixHigh
@@ -84,13 +82,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -858,25 +852,3 @@ object JournalMorning {
     }
 }
 
-/** Yesterday's page alone, with a title that says which day it is. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun JournalMorningSheet(onDismiss: () -> Unit) {
-    val state = rememberJournalBookState()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Palette.surfaceBase) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.jb_done), color = Palette.accent) }
-            }
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                // Last night's span and the sleep rating from the 13.1 "Last night" sheet: the morning keeps one sheet.
-                com.noop.ui.forge.ForgeLastNightHeader()
-                Text(stringResource(R.string.jb_how_was_yesterday), style = NoopType.title2, color = Palette.textPrimary)
-                Text(stringResource(R.string.jb_morning_lead), style = NoopType.subhead, color = Palette.textSecondary)
-                JournalDayCard(state, dayOffset = 1, onDayOffset = {}, fixedDay = true)
-            }
-        }
-    }
-}

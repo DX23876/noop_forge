@@ -58,17 +58,6 @@ class ForgeDesignTest {
         assertFalse(on(p))
     }
 
-    /** An install left on the classic screens opens the Forge ones again, once (App report 9). */
-    @Test fun theClassicScreensAreLeftOnce() {
-        val p = FakePrefs()
-        p.edit().putBoolean(ForgeUi.KEY, false).apply()
-        ForgeUi.retireClassicScreens(p)
-        assertTrue(p.getBoolean(ForgeUi.KEY, ForgeUi.DEFAULT))
-        p.edit().putBoolean(ForgeUi.KEY, false).apply()
-        ForgeUi.retireClassicScreens(p)
-        assertFalse(p.getBoolean(ForgeUi.KEY, ForgeUi.DEFAULT))
-    }
-
     /** A weight history reads in the wearer's unit, so its change is not kilograms under a figure in pounds. */
     @Test fun aWeightHistoryIsScaledForPoundsOnly() {
         val h = com.noop.core.CoreTile.History(listOf("2026-12-01"), listOf(100.0), null)

@@ -90,30 +90,6 @@ data class UpdateItem(
     }
 }
 
-// MARK: - Today card dismissal keys (shared)
-//
-// The Today info-cards persist their dismissed state under a stable per-card key. The inbox restores
-// a card by clearing that same key, so the key shape lives in ONE place both sides use. Mirrors the
-// Swift `TodayCardDismissal` enum. Stable card ids ("scoresBuilding", "newHere") match macOS/iOS.
-object TodayCardDismissal {
-    const val FILE = "noop_today_cards"
-
-    /** The dismissed-flag pref key for a Today info-card, by stable card id. */
-    fun flagKey(cardId: String): String = "noop.todayCard.$cardId.dismissed"
-
-    private fun prefs(ctx: Context): SharedPreferences =
-        ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-
-    /** Whether [cardId] has been dismissed into the inbox (default false = the card is shown). */
-    fun isDismissed(ctx: Context, cardId: String): Boolean =
-        prefs(ctx).getBoolean(flagKey(cardId), false)
-
-    /** Set/clear the dismissed flag for [cardId]. Restore from the inbox passes false. */
-    fun setDismissed(ctx: Context, cardId: String, dismissed: Boolean) {
-        prefs(ctx).edit().putBoolean(flagKey(cardId), dismissed).apply()
-    }
-}
-
 // MARK: - New-data watermark (shared, #521)
 //
 // The persisted NEWEST day-key (max yyyy-MM-dd in the merged history) the Today inbox has already
@@ -310,8 +286,8 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         private const val KEY_ITEMS = "updates.items"
         private const val KEY_LAST_SEEDED = "updates.lastSeededWhatsNewVersion"
 
-        /** Deep-link key a What's New row routes to (#984). `AppRoot`'s `onDeepLink` maps it to the
-         *  changelog sheet; any key it does not know is ignored, so this must stay in step with it. */
+        /** Deep-link key a What's New row routes to (#984). The inbox's `onDeepLink` receives it; any key the
+         *  host does not know is ignored, so this must stay in step with it. */
         const val WHATS_NEW_DEEP_LINK = "whatsNew"
 
         /**

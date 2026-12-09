@@ -778,7 +778,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.Charge, ForgeSettingsSub.HealthWellness, ForgeSettingsSub.Advanced ->
             Hosted(stringResource(sub.titleRes), onBack) {
                 SettingsScreen(viewModel, onOpenSelfHostedPush = { onOpen(ForgeSettingsSub.SelfHostedPush) },
-                               cards = sub.cards)
+                               cards = sub.cards.orEmpty())
             }
     }
 }

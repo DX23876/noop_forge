@@ -64,10 +64,10 @@ import androidx.compose.ui.unit.dp
 // verdict.
 //
 // Kotlin port of Strand/Screens/UpdatesInboxView.swift, presented as the content of a ModalBottomSheet
-// (the app's sheet idiom — see AppRoot's More / Quick-actions sheets). Tokens only.
+// (the app's sheet idiom). Tokens only.
 
 /**
- * The inbox sheet body. Hosted inside a [androidx.compose.material3.ModalBottomSheet] by [AppRoot].
+ * The inbox sheet body. Hosted by the Forge Today's bell.
  *
  * @param store the shared [UpdateStore] the bell observes.
  * @param onClose dismiss the sheet (after a tap that routes, or a restore).

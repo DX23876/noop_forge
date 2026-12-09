@@ -36,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -176,12 +175,7 @@ fun StepsCalibrationScreen(
                         .weight(1f)
                         .fillMaxWidth()
                         .verticalScroll(scroll)
-                        // #1836: this is a NavHost destination that scrolls WITHOUT ScreenScaffold, so it does
-                        // not inherit the scaffold's bar clearance. In the overlay layout the screen reaches the
-                        // bottom edge, so without this the last rows sit behind the bar. Zero when the overlay
-                        // is off. Any future destination that scrolls outside ScreenScaffold needs the same.
-                        .padding(20.dp)
-                        .padding(bottom = BottomBarStyleStore.barHeightForContent()),
+                        .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
                 ) {
                     body()

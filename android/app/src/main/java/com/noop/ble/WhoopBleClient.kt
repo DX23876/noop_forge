@@ -10972,9 +10972,6 @@ class WhoopBleClient(
         _r22DisableReport.value = text
     }
 
-    /** Clear the #174 disable result (Settings card dismissed). */
-    fun clearR22DisableReport() { _r22DisableReport.value = null }
-
     /**
      * #174: one COMMAND_RESPONSE belonging to a disable run — either a SET_FF_VALUE(120) write ack or a
      * GET_FF_VALUE(128) read-back. Guarded on a run being IN-FLIGHT so a stray byte match can never

@@ -142,9 +142,6 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        // Fork (DX23876), Android plan E-3: a `forge_ui` launch extra switches the Forge screens on or off; NoopRoot
-        // shows them after the terms and onboarding gates, with the same view model (and so the strap link).
-        com.noop.ui.forge.ForgeUi.enabled(this, intent)
         // Load the saved "Card transparency" so every frosted card renders at the chosen opacity from launch.
         CardAppearance.init(this)
 
@@ -226,7 +223,7 @@ class MainActivity : ComponentActivity() {
         // Decode the optional custom background image (if set) + its toggles before first composition so
         // the backdrop is right from the first frame on every tab. No-op when no image is set.
         BackgroundImageStore.load(this)
-        BottomBarStyleStore.load(this)   // #1836: bottom-bar layout choice, default the shipped slot
+        BottomBarStyleStore.load(this)   // the coach master switch, read before the first screen
 
         setContent {
             NoopTheme {
@@ -317,7 +314,7 @@ internal fun appLaunchIntent(context: Context): Intent =
 //                                             user who just read the expectations doesn't ALSO
 //                                             get the changelog popped at them.
 //   onboarded && lastSeen != CURRENT_VERSION → existing user who updated: show WhatsNewSheet once,
-//                                             over the live AppRoot, until they dismiss it.
+//                                             over the Forge app, until they dismiss it.
 //
 // SharedPreferences isn't reactive, so each value is read once into a remembered
 // mutableState and writes go through .edit().apply() + a state update to recompose.
@@ -812,20 +809,6 @@ object NoopPrefs {
     fun setAppIconNavy(context: Context, navy: Boolean) {
         of(context).edit().putBoolean(KEY_APP_ICON_NAVY, navy).apply()
     }
-
-    /** #1839: hide the overlay bottom bar while scrolling down, restore it on scrolling up. Default
-     *  ON (#1841). Only meaningful with the overlay layout, where the bar sits over content. */
-    const val KEY_BOTTOM_BAR_AUTO_HIDE = "noop.bottomBarAutoHide"
-
-    /** #1836 follow-up: the bar's glass alpha, as one of eight steps. See [com.noop.ui.alphaForOpacityStep]. */
-    const val KEY_BOTTOM_BAR_OPACITY_STEP = "noop.bottomBarOpacityStep"
-
-    /** #1836 follow-up: how much bigger the bar is drawn, one of [com.noop.ui.BOTTOM_BAR_SCALES]. */
-    const val KEY_BOTTOM_BAR_SCALE = "noop.bottomBarScale"
-
-    /** #1836: draw the bottom bar as an overlay (glass over the screen's backdrop) instead of a reserved
-     *  Scaffold slot. Default ON (#1841), after the overlay was confirmed on a device. */
-    const val KEY_OVERLAY_BOTTOM_BAR = "noop.overlayBottomBar"
 
     /** #1821: Clock format ("system" / "twelveHour" / "twentyFourHour"). Shares its stored vocabulary
      *  with the Apple @AppStorage binding via [com.noop.analytics.ClockFormatPreference]. */
@@ -1711,7 +1694,7 @@ object NoopPrefs {
 }
 
 /**
- * Root gate around [AppRoot]. Reads the two prefs once, then renders onboarding,
+ * Root gate around the Forge app ([com.noop.ui.forge.ForgeRoot]). Reads the two prefs once, then renders onboarding,
  * the changelog sheet, or just the app shell, updating both the store and local
  * state on each transition.
  */
@@ -1826,16 +1809,12 @@ fun NoopRoot() {
 
     // Existing, onboarded user: render the app, and if they've updated since last launch
     // (stored version behind current), show "What's New" once over the top.
-    if (com.noop.ui.forge.ForgeUi.enabled(context, null)) {
-        // The look is read BEFORE the theme computes its colours: ForgeRoot used to load it from inside the theme, after
-        // the theme had already drawn with the default profile, and a state write behind a read in the same pass did
-        // not repaint, so the tabs stayed Colorful (white, blue) until something else recomposed the theme while
-        // pages opened later came up in the stored profile (Ember).
-        remember { com.noop.ui.forge.ForgeDesign.load(context, (context as? android.app.Activity)?.intent) }
-        com.noop.ui.forge.ForgeTheme { com.noop.ui.forge.ForgeRoot(appViewModel) }
-    } else {
-        AppRoot(viewModel = appViewModel)
-    }
+    // The look is read BEFORE the theme computes its colours: ForgeRoot used to load it from inside the theme, after
+    // the theme had already drawn with the default profile, and a state write behind a read in the same pass did
+    // not repaint, so the tabs stayed Colorful (white, blue) until something else recomposed the theme while
+    // pages opened later came up in the stored profile (Ember).
+    remember { com.noop.ui.forge.ForgeDesign.load(context, (context as? android.app.Activity)?.intent) }
+    com.noop.ui.forge.ForgeTheme { com.noop.ui.forge.ForgeRoot(appViewModel) }
 
     if (lastSeenChangelog != AppChangelog.CURRENT_VERSION) {
         Dialog(

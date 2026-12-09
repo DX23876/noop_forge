@@ -1784,8 +1784,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _presentActiveWorkout = MutableStateFlow(false)
     val presentActiveWorkout: StateFlow<Boolean> = _presentActiveWorkout.asStateFlow()
 
-    /** Raise the one-shot so the Live screen opens the in-exercise overlay on its next appearance. AppRoot
-     *  also navigates to the Live destination; together that is one tap from the Today indicator card. */
+    /** Raise the one-shot so the Live screen opens the in-exercise overlay on its next appearance. */
     fun openActiveWorkout() { _presentActiveWorkout.value = true }
 
     /** Consume the one-shot (called by LiveScreen on appear). Returns true exactly once per raise, and ONLY

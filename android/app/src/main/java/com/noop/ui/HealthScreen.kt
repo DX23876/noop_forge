@@ -46,7 +46,6 @@ import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -81,7 +80,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.noop.analytics.Baselines
 import com.noop.analytics.IllnessSignalEngine
 import com.noop.analytics.V5HealthSignals
 import com.noop.analytics.FitnessAgeEngine
@@ -1271,54 +1269,6 @@ private fun ReadinessRow(item: FitnessReadinessItem, onOpenSettings: (() -> Unit
 }
 
 private fun yearWord(years: Int): String = if (kotlin.math.abs(years) == 1) "year" else "years"
-
-@Composable
-fun VitalSignsScreen(vm: AppViewModel, onVitalClick: (String) -> Unit = {}) {
-    val days by vm.recentDays.collectAsStateWithLifecycle()
-    val spo2CandidateByDay by vm.spo2CandidateByDay.collectAsStateWithLifecycle()
-    val hrvOverCountByDay by vm.hrvOverCountByDay.collectAsStateWithLifecycle()   // #1118
-    var selectedDayOffset by remember { mutableIntStateOf(0) }
-    val selectedDay = remember(selectedDayOffset) { LocalDate.now().minusDays(selectedDayOffset.toLong()) }
-    val selectedDayKey = remember(selectedDay) { selectedDay.toString() }
-    val selectedMetric = remember(days, selectedDayKey) { days.lastOrNull { it.day == selectedDayKey } }
-    val tempUnit = UnitPrefs.temperature(LocalContext.current)
-    // Read the toggle here in the composable body, NOT inside remember{} — LocalContext.current is a
-    // @Composable read and is illegal inside the calculation lambda; pass the resolved value in + key on it.
-    val spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(LocalContext.current)
-    val skinTempPreferred = UnitPrefs.skinTempPreferred(LocalContext.current)   // #1846, same rule
-    val vitals = remember(selectedMetric, days, tempUnit, spo2CandidateByDay, spo2CandidateDisplay,
-                          hrvOverCountByDay, skinTempPreferred) {
-        selectedMetric?.let {
-            vitalsFor(it, days, tempUnit, spo2CandidateByDay, spo2CandidateDisplay, hrvOverCountByDay,
-                      skinTempPreferred)   // #1846
-        }.orEmpty()
-    }
-
-    ScreenScaffold(
-        title = uiString(R.string.l10n_health_screen_vital_signs_e7d9e1b1),
-        subtitle = "Historical vitals from your cached daily metrics.",
-    ) {
-        RecentDaySelectorBar(selectedOffset = selectedDayOffset, onSelect = { selectedDayOffset = it })
-        if (selectedMetric == null || vitals.all { it.value == null }) {
-            DataPendingNote(
-                title = missingVitalsTitle(selectedDayOffset),
-                body = "Try Yesterday or 2 days ago from the bar above if the strap or import did not produce a daily vitals snapshot yet.",
-            )
-        } else {
-            VitalsSection(
-                title = uiString(R.string.l10n_health_screen_vital_signs_e7d9e1b1),
-                overline = selectedDayLabel(selectedDayOffset),
-                trailing = stringResource(R.string.forge_hl_as_of, selectedMetric.day),
-                vitals = vitals,
-                onVitalClick = onVitalClick,
-                footer = false,
-                captionMode = VitalCaptionMode.RANGE,
-            )
-        }
-    }
-}
-
-// MARK: - Heart rate hero (live)
 
 @Composable
 private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
