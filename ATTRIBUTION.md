@@ -139,6 +139,8 @@ makes to it follow as separate commits.
 | [@59n](https://github.com/59n) | Rebuilding the HRV history in Apple Health writes each night under the key the regular write-back uses, so a rebuilt night holds one SDNN value instead of two | DX23876/noop#55 |
 | [@sondrealf](https://github.com/sondrealf) | A Today card with the whole day's heart rate, last night's sleep band and the day's workouts, opening the Deep Timeline | DX23876/noop#58 |
 | [@pilleuspulcher-blip](https://github.com/pilleuspulcher-blip) | The home-screen widgets read Rest and Effort from today's row while Charge carries yesterday's score; CameraX on 16 KB-aligned pages | DX23876/noop discussion #57 |
+| [@magnetarQ](https://github.com/magnetarQ) | WHOOP 4.0 protocol work: event 29 (the strap condition report) decoded, R11 read as four slots of two 50-sample lanes, the v24 @35, @36, @19 and @86 fields kept once a second, heart rate without beats kept out of Effort, stress and workouts, v24 table rows documented, and the analytics and core package tests on Linux | DX23876/noop_forge#102, #103, #104, #105, #106, #107 |
+| [@vkashyap13](https://github.com/vkashyap13) | Workout suggestions refresh after a strap sync | DX23876/noop_forge#95 |
 
 ### Testers
 
