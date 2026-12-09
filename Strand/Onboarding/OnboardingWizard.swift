@@ -38,24 +38,32 @@ public struct OnboardingWizard: View {
     // handles the bond→celebration transition without re-rendering the root.
 
     private enum Step: Int, CaseIterable {
-        case welcome, what, expectations, bluetooth, wear, scan, bonded, profile, priorities, tiles, importData, backup,
-             notifications, appearance, done
+        case welcome, what, expectations, device, watch, bluetooth, wear, scan, bonded, profile, priorities, tiles,
+             importData, backup, notifications, appearance, done
 
         var isFirst: Bool { self == .welcome }
         var isLast: Bool { self == .done }
 
-        /// The steps this platform walks. What matters to the wearer, the tiles it proposes and the backup are the
-        /// phone's (onboarding round 7): the Mac has no Forge Today and keeps its backup in its own pane.
-        static var flow: [Step] {
+        /// The steps this platform walks for the chosen device. What matters to the wearer, the tiles it proposes
+        /// and the backup are the phone's (onboarding round 7): the Mac has no Forge Today and keeps its backup in
+        /// its own pane. The device choice is the phone's too (NOOP without a strap, 2026-12-09): an Apple Watch
+        /// skips Bluetooth, wearing and the scan, and gets its own step with Apple Health instead.
+        static func flow(_ device: OnboardingDevice) -> [Step] {
             #if os(iOS)
-            return allCases
+            switch device {
+            case .strap: return allCases.filter { $0 != .watch }
+            case .appleWatch: return allCases.filter { ![.bluetooth, .wear, .scan, .bonded].contains($0) }
+            }
             #else
-            return allCases.filter { ![.priorities, .tiles, .backup].contains($0) }
+            return allCases.filter { ![.device, .watch, .priorities, .tiles, .backup].contains($0) }
             #endif
         }
-
-        var index: Int { Self.flow.firstIndex(of: self) ?? 0 }
     }
+
+    /// The device the wearer sets up with, chosen on the device step.
+    @State private var device: OnboardingDevice = .strap
+    private var flow: [Step] { Step.flow(device) }
+    private var stepIndex: Int { flow.firstIndex(of: step) ?? 0 }
 
     /// The packages picked on the priorities step, in the order they were tapped (onboarding round 7).
     @State private var picked: [OnboardingPackage] = []
@@ -104,6 +112,8 @@ public struct OnboardingWizard: View {
                     case .welcome:    WelcomeStep()
                     case .what:       WhatItDoesStep()
                     case .expectations: ExpectationsStep()
+                    case .device:     DeviceStep(device: $device)
+                    case .watch:      WatchSetupStep()
                     case .bluetooth:  BluetoothStep()
                     case .wear:       WearStep()
                     case .scan:       ScanStep(advance: advance)
@@ -218,7 +228,7 @@ public struct OnboardingWizard: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(ambience.enabled ? "Sound off" : "Calm sound"))
 
-            Text("\(step.index + 1) / \(Step.flow.count)")
+            Text("\(stepIndex + 1) / \(flow.count)")
                 .font(StrandFont.captionNumber)
                 .foregroundStyle(StrandPalette.textTertiary)
         }
@@ -242,8 +252,8 @@ public struct OnboardingWizard: View {
     }
 
     private var progress: Double {
-        guard Step.flow.count > 1 else { return 1 }
-        return Double(step.index) / Double(Step.flow.count - 1)
+        guard flow.count > 1 else { return 1 }
+        return Double(stepIndex) / Double(flow.count - 1)
     }
 
     private var ctaTitle: String {
@@ -251,6 +261,7 @@ public struct OnboardingWizard: View {
         case .welcome:    return String(localized: "Get Started")
         case .what:       return String(localized: "Continue")
         case .expectations: return String(localized: "I understand")
+        case .device, .watch: return String(localized: "Continue")
         case .bluetooth:  return String(localized: "Continue")
         case .wear:       return String(localized: "I'm wearing it")
         case .scan:       return String(localized: "Continue")
@@ -320,14 +331,14 @@ public struct OnboardingWizard: View {
 
     private func advanceStep() {
         if step == .tiles { applyTiles() }
-        let flow = Step.flow
-        guard step.index + 1 < flow.count else { ambience.finish(); onFinished(); return }
-        withAnimation(StrandMotion.gentle) { step = flow[step.index + 1] }
+        let flow = self.flow
+        guard stepIndex + 1 < flow.count else { ambience.finish(); onFinished(); return }
+        withAnimation(StrandMotion.gentle) { step = flow[stepIndex + 1] }
     }
 
     private func back() {
-        guard step.index > 0 else { return }
-        withAnimation(StrandMotion.gentle) { step = Step.flow[step.index - 1] }
+        guard stepIndex > 0 else { return }
+        withAnimation(StrandMotion.gentle) { step = flow[stepIndex - 1] }
     }
 
     /// Leaving the tiles step sets Today up: the kept tiles in their proposed order replace the first set, and
@@ -1935,3 +1946,97 @@ private struct OnboardingDayPicture: View {
     }
 }
 #endif
+
+// MARK: - Device choice (NOOP without a strap, 2026-12-09)
+
+/// The device the wearer sets up with. An Apple Watch replaces the strap: its readings come from Apple Health.
+enum OnboardingDevice: String, CaseIterable {
+    case strap, appleWatch
+}
+
+/// Strap or Apple Watch. The watch is greyed out, with the reason, where this installation may not read
+/// Apple Health (`AppleWatchAvailability`), so a sideloaded build says why instead of failing later.
+private struct DeviceStep: View {
+    @Binding var device: OnboardingDevice
+
+    var body: some View {
+        StepShell(title: String(localized: "What do you wear?"),
+                  subtitle: String(localized: "NOOP works with a WHOOP strap or with an Apple Watch.")) {
+            VStack(spacing: 12) {
+                choice(.strap, icon: "circle.circle", role: "orange", title: String(localized: "WHOOP strap"),
+                       body: String(localized: "Connects over Bluetooth. Every score is measured by the strap."),
+                       unusable: nil)
+                #if os(iOS)
+                choice(.appleWatch, icon: "applewatch", role: "teal", title: String(localized: "Apple Watch"),
+                       body: String(localized: "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them the same way."),
+                       unusable: AppleWatchAvailabilityReader.dataSourceStatus().reason
+                        .map(AppleWatchAvailabilityReader.text))
+                #endif
+            }
+        }
+    }
+
+    private func choice(_ value: OnboardingDevice, icon: String, role: String, title: String, body: String,
+                        unusable: String?) -> some View {
+        Button {
+            withAnimation(StrandMotion.gentle) { device = value }
+        } label: {
+            HStack(alignment: .top, spacing: 14) {
+                OnboardingIcon(symbol: icon, role: role, size: 32)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                    Text(unusable ?? body).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: device == value ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(device == value ? StrandPalette.accent : StrandPalette.textTertiary)
+            }
+            .padding(14)
+            .frame(maxWidth: 520, alignment: .leading)
+            .background(NoopPanelSurface(cornerRadius: 14))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(unusable != nil)
+        .opacity(unusable != nil ? 0.5 : 1)
+        .accessibilityAddTraits(device == value ? .isSelected : [])
+    }
+}
+
+/// The Apple Watch's setup: connect Apple Health (the history is read at once), and what makes the scores good.
+private struct WatchSetupStep: View {
+    var body: some View {
+        StepShell(title: String(localized: "Your Apple Watch"),
+                  subtitle: String(localized: "Three habits make the scores as good as the watch allows.")) {
+            VStack(spacing: 12) {
+                #if os(iOS)
+                OnboardingAppleHealthConnect()
+                #endif
+                row("bed.double.fill", "indigo", String(localized: "Wear it at night"),
+                    String(localized: "Your scores and your sleep come from the nights the watch records."))
+                row("moon.zzz.fill", "purple", String(localized: "Let the watch track your sleep"),
+                    String(localized: "In the Health app, set a sleep schedule and turn on Track Sleep with Apple Watch."))
+                row("battery.100.bolt", "green", String(localized: "Charge it in the morning or evening"),
+                    String(localized: "Not at night, so no night is missing."))
+                row("info.circle.fill", "blue", String(localized: "What differs from a strap"),
+                    String(localized: "The watch measures less often during the day, so the day's load is rougher. Stress is not available with the watch yet."))
+            }
+        }
+    }
+
+    private func row(_ icon: String, _ role: String, _ title: String, _ body: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            OnboardingIcon(symbol: icon, role: role, size: 32)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                Text(body).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: 520, alignment: .leading)
+        .background(NoopPanelSurface(cornerRadius: 14))
+    }
+}

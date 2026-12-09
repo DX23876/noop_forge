@@ -198,6 +198,21 @@ final class WatchSessionBridge: NSObject, ObservableObject {
 
     /// Hands the bundle (and the legacy snapshot) to WatchConnectivity. False when nothing was sent, so
     /// the gate state is not advanced by a push that never left the phone.
+    /// The key the watch reads its wake window under (`WatchSmartAlarm.messageKey` on the watch).
+    static let watchAlarmKey = "smartAlarmWindow"
+
+    /// The next alarm as a window for the watch, only while the Apple Watch is the active device: a strap
+    /// wearer's alarm buzzes on the strap, and one alarm must not ring twice. Resolved through the same
+    /// `NextStrapAlarm.date` the Alarms screen and Today read.
+    private func watchWakeWindow(now: Date = Date()) -> [Double]? {
+        guard let model = AppModel.shared,
+              model.deviceRegistry?.activeDeviceId == HealthPlatformDevice.appleWatch else { return nil }
+        return NextStrapAlarm.watchWindow(fire: NextStrapAlarm.date(
+            enabled: model.behavior.smartAlarmEnabled, willArm: true,
+            minutes: model.behavior.smartAlarmMinutes, weekdays: model.behavior.smartAlarmWeekdays,
+            overrides: WindDownNudge.perDayWakeOverrides, from: now))
+    }
+
     @discardableResult
     private func send(_ bundle: WatchStateBundle, snapshot snap: WatchScoreSnapshot,
                       comparable: WatchStateBundle) -> Bool {
@@ -216,6 +231,12 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             context[WatchLinkKey.bundle] = bundleData
             context[WatchScoreSnapshot.contextKey] = try JSONEncoder().encode(snap)
             context[WatchScoreSnapshot.forgeDesignKey] = forgeDesign
+            // The watch alarm (`WatchSmartAlarm` on the watch) for a wearer whose active device is the watch.
+            if let window = watchWakeWindow() {
+                context[Self.watchAlarmKey] = window
+            } else {
+                context.removeValue(forKey: Self.watchAlarmKey)
+            }
             try session.updateApplicationContext(context)
             // The complication budget (~50 a day) is spent only when something a complication draws moved.
             if session.isComplicationEnabled,

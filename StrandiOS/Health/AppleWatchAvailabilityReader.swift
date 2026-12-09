@@ -27,6 +27,17 @@ enum AppleWatchAvailabilityReader {
             watchAppInstalled: watch.watchStateKnown ? watch.isWatchAppInstalled : nil)
     }
 
+    /// Whether this installation may read the watch's data out of Apple Health. Needs no pairing facts: the
+    /// watch's data reaches Health on its own, only the phone app's signature decides.
+    static func dataSourceStatus() -> AppleWatchAvailability.Status {
+        let phoneProfile = ProvisioningProfile.plist(inBundleAt: Bundle.main.bundleURL)
+        return AppleWatchAvailability.dataSource(AppleWatchAvailability.Facts(
+            healthDataAvailable: HKHealthStore.isHealthDataAvailable(),
+            phoneEntitlements: phoneProfile.flatMap(AppleWatchAvailability.EntitlementSet.init(profilePlist:)),
+            watchBundlePresent: false, watchEntitlements: nil, phoneAppGroup: nil,
+            watchPaired: nil, watchAppInstalled: nil))
+    }
+
     /// One plain sentence for why the watch cannot be used here, and what fixes it.
     static func text(_ reason: AppleWatchAvailability.Reason) -> String {
         switch reason {

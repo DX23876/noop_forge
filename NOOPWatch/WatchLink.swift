@@ -243,6 +243,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     private func apply(context: [String: Any]) {
+        if context[WatchSmartAlarm.messageKey] != nil { WatchSmartAlarm.shared.apply(message: context) }
         if let data = context[WatchLinkKey.bundle] as? Data {
             do {
                 let env = try WatchLinkCoder.decode(WatchStateBundle.self, kind: WatchStateBundle.kind, from: data)
