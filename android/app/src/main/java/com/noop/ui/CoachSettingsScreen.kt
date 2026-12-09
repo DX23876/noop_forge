@@ -50,8 +50,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/** Which part of the coach settings a [CoachSettingsScreen] draws: the iOS hub of five pages, or all of it at once. */
-/** The coach settings pages (COACH_CHAT_PLAN.md part C): Coaching is the Personality page. */
+/**
+ * Which part of the coach settings a [CoachSettingsScreen] draws: the iOS hub of five pages, one of its pages
+ * (COACH_CHAT_PLAN.md part C; Coaching is the Personality page), or all of it at once.
+ */
 enum class CoachSettingsSection { All, Hub, Connection, Coaching, Privacy, Chat, Contact }
 
 /**

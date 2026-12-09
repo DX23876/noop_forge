@@ -33,8 +33,10 @@ import com.noop.R
 import com.noop.core.CoreCoach
 import org.json.JSONObject
 
-/** Which half of [CoachSharedSettingsCards] to draw: the coaching cards, the privacy cards, or both. */
-/** Coaching is the Personality page; Contact holds the proactive level ("When the coach gets in touch"). */
+/**
+ * Which part of [CoachSharedSettingsCards] to draw: the coaching cards, the privacy cards, or all of them. Coaching
+ * is the Personality page; Contact holds the proactive level ("When the coach gets in touch").
+ */
 internal enum class CoachSharedPart { All, Coaching, Privacy, Contact }
 
 /**

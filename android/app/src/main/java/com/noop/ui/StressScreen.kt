@@ -1737,8 +1737,10 @@ internal class StressModel private constructor(
                                           prefs.getLong(Baselines.recoveryBaselineEpochKey, 0L)))
         }
 
-        /** The model for the core's reading; the band, the words and the calm share are presentation. */
-        /** [text] resolves the explanation's string resources; tests pass their own, the app the localized copy. */
+        /**
+         * The model for the core's reading; the band, the words and the calm share are presentation. [text] resolves
+         * the explanation's string resources; tests pass their own, the app the localized copy.
+         */
         fun build(daily: CoreStress.Daily?, text: (Int) -> String = { uiString(it) }): StressModel? {
             daily ?: return null
             val band = StressBand.forScore(daily.score)
