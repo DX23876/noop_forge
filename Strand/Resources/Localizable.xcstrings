@@ -2144,6 +2144,18 @@
         "pl" : {
           "variations" : {
             "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tygodnie do zawodów"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tygodni do zawodów"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2153,7 +2165,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld tygodni do zawodów"
+                  "value" : "%lld tygodnia do zawodów"
                 }
               }
             }
@@ -2180,6 +2192,18 @@
         "ru" : {
           "variations" : {
             "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld недели до старта"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld недель до старта"
+                }
+              },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -2189,7 +2213,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld недель до старта"
+                  "value" : "%lld недели до старта"
                 }
               }
             }

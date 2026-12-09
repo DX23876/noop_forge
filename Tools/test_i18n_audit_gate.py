@@ -188,6 +188,17 @@ class AllowlistRules(unittest.TestCase):
     def test_the_real_allowlist_is_valid(self):
         self.assertEqual(ia.load_allowlist().problems, [])
 
+    def test_a_note_lists_its_items_and_does_not_fail(self):
+        # `--ci` reports an unused allowance as a note with the entries listed; that call once
+        # raised a TypeError instead, so the gate crashed rather than printing the list.
+        report = ia.Report()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            report.note("2 allowance(s) match no echo any more", ["C :: 'a' [it]", "C :: 'b' [it]"])
+        self.assertFalse(report.failed)
+        self.assertIn("NOTE 2 allowance(s)", out.getvalue())
+        self.assertIn("C :: 'b' [it]", out.getvalue())
+
 
 class BacklogRatchet(unittest.TestCase):
     def test_dump_and_parse_round_trip(self):

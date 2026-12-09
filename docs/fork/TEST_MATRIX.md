@@ -11,7 +11,7 @@ A suite counts as running when push/PR CI, a `local-tests.sh` leg (required by `
 | Suite | Kind | Push / PR CI | `local-tests.sh` (pre-push) | Release / testing build | Dispatch or schedule only |
 |---|---|---|---|---|---|
 | `android/app/src/androidTest` | Gradle device tests | – | – | – | **manual only** |
-| `android/app/src/test` | Gradle JVM unit tests | `android.yml` › build-and-test (FullDebug, push main · PR, path-filtered) | `local-tests.sh` (FullDebug, for the paths android.yml watches) | – | – |
+| `android/app/src/test` | Gradle JVM unit tests | `android.yml` › build-and-test (DemoDebug, push main · PR, path-filtered)<br>`android.yml` › build-and-test (FullDebug, push main · PR, path-filtered) | `local-tests.sh` (FullDebug, for the paths android.yml watches) | `fork-release.yml` → `android.yml` › build-and-test (DemoDebug)<br>`fork-release.yml` → `android.yml` › build-and-test (FullDebug)<br>`fork-testing-build.yml` → `android.yml` › build-and-test (DemoDebug)<br>`fork-testing-build.yml` → `android.yml` › build-and-test (FullDebug) | – |
 | `Tools` | Python unittest | `tools-python.yml` › linux-capture (push main · PR) | – | `fork-release.yml` › checks<br>`fork-testing-build.yml` › checks | `prune-stale-branches.yml` › prune (filtered: named modules) |
 | `Tools/EcgPpgReference` | Python unittest | `tools-python.yml` › ecg-ppg-reference (push main · PR) | – | – | – |
 | `Tools/linux-capture` | Python unittest | `tools-python-windows.yml` › windows-capture (push main · PR, path-filtered)<br>`tools-python.yml` › linux-capture (push main · PR) | – | – | – |
@@ -20,25 +20,26 @@ A suite counts as running when push/PR CI, a `local-tests.sh` leg (required by `
 | `Tools/test-workout-recording.sh` | shell harness | – | – | – | **manual only** |
 | `Tools/test-workout-speed-display.sh` | shell harness | – | – | – | **manual only** |
 | `Packages/MuscleMap` | swift test (MuscleMapTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/NoopCoreJNI` | swift test (NoopCoreTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/NoopLocalAccess` | swift test (NoopLocalAccessCoreTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/OuraProtocol` | swift test (OuraProtocolTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/PolarProtocol` | swift test (PolarProtocolTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/SemanticMemory` | swift test (SemanticMemoryTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/StrandAnalytics` | swift test (StrandAnalyticsTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › tools (filtered) | `swift-packages.yml` › test<br>`swift-packages.yml` › tools (filtered) |
-| `Packages/StrandCore` | swift test (StrandCoreTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/NoopCoreJNI` | swift test (NoopCoreTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/NoopLocalAccess` | swift test (NoopLocalAccessCoreTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/OuraProtocol` | swift test (OuraProtocolTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/PolarProtocol` | swift test (PolarProtocolTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/SemanticMemory` | swift test (SemanticMemoryTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/StrandAnalytics` | swift test (StrandAnalyticsTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › tools (filtered) | `swift-packages.yml` › test<br>`swift-packages.yml` › tools (filtered) |
+| `Packages/StrandCore` | swift test (StrandCoreTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
 | `Packages/StrandDesign` | swift test (StrandDesignTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/StrandImport` | swift test (StrandImportTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/StrandTraining` | swift test (StrandTrainingTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/StrandUtterance` | swift test (StrandUtteranceTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/StrandWatchLink` | swift test (StrandWatchLinkTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/WhoopProtocol` | swift test (WhoopProtocolTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
-| `Packages/WhoopStore` | swift test (WhoopStoreTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › tools (filtered) | `swift-packages.yml` › test<br>`swift-packages.yml` › tools (filtered) |
+| `Packages/StrandImport` | swift test (StrandImportTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/StrandTraining` | swift test (StrandTrainingTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/StrandUtterance` | swift test (StrandUtteranceTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/StrandWatchLink` | swift test (StrandWatchLinkTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/WhoopProtocol` | swift test (WhoopProtocolTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test | `swift-packages.yml` › test |
+| `Packages/WhoopStore` | swift test (WhoopStoreTests) | `core-linux.yml` › test (push main · PR, path-filtered) | `local-tests.sh` (when it or a package it depends on changes) | `fork-release.yml` → `core-linux.yml` › test<br>`fork-testing-build.yml` → `core-linux.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › test<br>`publish-ios-release.yml` → `swift-packages.yml` › tools (filtered) | `swift-packages.yml` › test<br>`swift-packages.yml` › tools (filtered) |
 | `Tools/ActivityBench` | swift test (activitybenchTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › tools | `swift-packages.yml` › tools |
 | `Tools/MemoryBench` | swift test (memorybenchTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › tools | `swift-packages.yml` › tools |
 | `Tools/SleepBench` | swift test (sleepbenchTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › tools | `swift-packages.yml` › tools |
 | `Tools/SleepPSG` | swift test (sleeppsgTests) | – | `local-tests.sh` (when it or a package it depends on changes) | `publish-ios-release.yml` → `swift-packages.yml` › tools | `swift-packages.yml` › tools |
 | `StrandiOSTests` | xcodebuild test (iOS) | – | `local-tests.sh` (scheme NOOPiOS, for the paths app-build.yml watches) | – | – |
+| `NOOPiOSUITests` | xcodebuild test (iOS) | – | – | – | **manual only** |
 | `StrandTests` | xcodebuild test (macOS) | `app-build.yml` › build (scheme Strand, macos-26, PR, path-filtered) | `local-tests.sh` (scheme Strand, for the paths app-build.yml watches) | `fork-release.yml` → `app-build.yml` › build (scheme Strand, macos-26) | – |
 
 ## Manual only
@@ -47,11 +48,12 @@ Allowed in `MANUAL_ONLY` of `Tools/test_inventory.py`, each with its reason.
 
 | Suite | Reason |
 |---|---|
-| `android/app/src/androidTest` | Needs an emulator or a device. Every Android leg builds it (assembleFullDebugAndroidTest), none can run it; `Tools/android-core-replay.sh` does, by hand. An emulator job is planned (I18N_CI_PLAN §5 item 5, owner decision E3). |
+| `android/app/src/androidTest` | Needs an emulator or a device. Every Android leg builds it (assembleFullDebugAndroidTest), none can run it; `Tools/android-core-replay.sh` does, by hand. An emulator job is planned (I18N_CI_PLAN §5 item 5, owner decision E3); .github/workflows/android-screens.yml runs it on dispatch until its first runs are green. |
 | `Tools/test-gps-recorder.sh` | Fast standalone loop (swiftc + XCTest, macOS) over app files and a StrandTests file that the Strand scheme runs anyway (local-tests.sh, app-build.yml). |
 | `Tools/test-gps-route.sh` | Fast standalone loop over GpsRouteMathTests, which the Strand scheme runs anyway. |
 | `Tools/test-workout-recording.sh` | Fast standalone loop over a StrandAnalytics test file, which the package suite runs anyway. |
 | `Tools/test-workout-speed-display.sh` | Fast standalone loop over WorkoutSpeedDisplayTests, which the Strand scheme runs anyway. |
+| `NOOPiOSUITests` | The page capture (NOOPiOSScreens scheme), not a correctness suite: it records texts and screenshots of every page for Tools/i18n_screen_scan.py and the screen-review skill. Run by Tools/screens/run_ios.sh on a named simulator before a release (I18N_CI_PLAN §3.3, owner decision E4). |
 
 ## Push to main: workflows that must report
 
@@ -74,20 +76,15 @@ Read from `android/app/build.gradle.kts` (every list passed to `excludeTestsMatc
 |---|---|---|
 | `forkAppleSiliconUlpTests` | `com.noop.analytics.RecoveryDriversTest.driverPointRoundingUsesNearestWithHalfTiesAwayFromZero` | ok |
 | `forkAppleSiliconUlpTests` | `com.noop.analytics.RecoveryDriversTest.issue51NegativeHalfTieUsesDefaultArg8WithoutChangingScoreOrDriverFields` | ok |
-| `forkRetiredParityTests` | `com.noop.data.SchemaOracleTest.oracleCopiesAreIdentical` | no such test class |
-| `forkRetiredParityTests` | `com.noop.testcentre.RawDataCollectorParityTest.androidAndAppleOracleCopiesAreByteIdentical` | ok |
 | `forkRetiredParityTests` | `com.noop.ui.CoachStaleTranscriptSurfaceTest.ios retires the stale transcript between the restore and the brief` | ok |
-| `forkRetiredParityTests` | `com.noop.ui.CoachStaleTranscriptSurfaceTest.both scheduled-brief paths date the transcript they create` | ok |
-| `forkRetiredParityTests` | `com.noop.ui.TodayWorkoutTapTest.iosTodayOpensTheSameDetailComponent` | no such test class |
-| `forkRetiredParityTests` | `com.noop.ui.TodayWorkoutTapTest.bothPlatformsWindowTheFeedToTheSameFourteenDays` | no such test class |
-| `forkRetiredParityTests` | `com.noop.ui.SleepStageRowOrderTest.apple sleep detail lists both its row stacks in chart-depth order` | no such test class |
-| `forkRetiredParityTests` | `com.noop.ui.SleepStageRowOrderTest.apple hosted stages card lists both its row stacks in chart-depth order` | no such test class |
-| `forkRetiredParityTests` | `com.noop.ui.SleepStageRowOrderTest.every stage row stack agrees, so no two screens can disagree` | no such test class |
-| `forkRetiredParityTests` | `com.noop.ui.HrEmptyMessageTest.neitherPlatformStillNamesAnUncheckedCause` | no such test class |
+| `forkRetiredParityTests` | `com.noop.ui.CoachStaleTranscriptSurfaceTest.the ios scheduled brief dates the transcript it creates` | ok |
 | `forkRetiredParityTests` | `com.noop.ui.StressPersonalBaselineSurfaceTest.Apple detail and both Today implementations share the selected lens` | ok |
-| `forkRetiredParityTests` | `com.noop.ui.Spo2MissingCaptionTest.bothCaptionsMatchTheSwiftCatalogueWordForWord` | ok |
-| `forkRetiredParityTests` | `com.noop.ble.OuraInterruptedDrainCursorTest` | ok |
-| `forkRetiredParityTests` | `com.noop.widget.StressWidgetStoredGateTest.everyStressGateUsesTheUnionWitness` | ok |
+| `forkRetiredParityTests` | `com.noop.ui.Spo2MissingCaptionTest.captionsMatchTheSwiftCatalogueWordForWord` | ok |
+| `forkRetiredParityTests` | `com.noop.ble.OuraInterruptedDrainCursorTest.swift commits an interrupted drain cursor at both teardowns` | ok |
+| `forkRetiredParityTests` | `com.noop.ble.OuraInterruptedDrainCursorTest.swift commits after the hypnogram flush, never before it` | ok |
+| `forkRetiredParityTests` | `com.noop.ble.OuraInterruptedDrainCursorTest.swift commits before the driver is torn down` | ok |
+| `forkRetiredParityTests` | `com.noop.ble.OuraInterruptedDrainCursorTest.swift helper commits only mid-drain and only with banked progress` | ok |
+| `forkRetiredParityTests` | `com.noop.widget.StressWidgetStoredGateTest.theAppleProducerUsesTheUnionWitness` | ok |
 
 ## Skips
 

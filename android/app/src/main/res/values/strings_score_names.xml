@@ -189,4 +189,6 @@
     <string name="score_name_recovery__native">Recovery</string>
     <string name="score_name_strain__native">Strain</string>
     <string name="score_name_sleep__native">Sleep</string>
+    <string name="jb_outcome_charge__native">Recovery</string>
+    <string name="jb_outcome_rest__native">Sleep</string>
 </resources>

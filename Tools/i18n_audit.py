@@ -2453,12 +2453,16 @@ class Report:
     def ok(self, message: str) -> None:
         print(f"  OK {message}")
 
-    def note(self, message: str) -> None:
+    def note(self, message: str, items: list[str] | tuple = ()) -> None:
         print(f"  NOTE {message}")
+        self._items(items)
 
     def fail(self, message: str, items: list[str] | tuple = ()) -> None:
         self.failed = True
         print(f"FAIL {message}")
+        self._items(items)
+
+    def _items(self, items: list[str] | tuple) -> None:
         items = list(items)
         shown = items if self.full else items[:self.LIMIT]
         for item in shown:

@@ -1,3 +1,4 @@
+import com.noop.buildlogic.PseudoLocale
 import java.util.Properties
 import java.util.concurrent.TimeUnit
 
@@ -104,6 +105,10 @@ android {
             isMinifyEnabled = false
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // en-XA (accented, padded) and ar-XB (mirrored) in the phone's language list, for finding hard-coded
+            // text before anyone translates it (docs/fork/I18N_CI_PLAN.md §3.2). The core's own text follows in
+            // en-XA through `core-l10n/xa.l10n` (`buildCoreLocalization`).
+            isPseudoLocalesEnabled = true
         }
         release {
             // Fork (DX23876), Android plan D24: R8 and resource shrinking are on, 57 MB down to 41 MB. Upstream
@@ -187,6 +192,27 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    // Fork (DX23876), docs/fork/I18N_CI_PLAN.md §3.1 point 7: lint checks the translations and nothing else, each
+    // finding an error. A placeholder a translation drops or retypes is a crash when the string is formatted
+    // (`StringFormatMatches`, `StringFormatInvalid`); a missing plural form or key shows English or the wrong form
+    // (`MissingQuantity`, `ImpliedQuantity`, `MissingTranslation`); a translation of a string that is gone or not
+    // translatable is dead weight that hides drift (`ExtraTranslation`, `Untranslatable`). No baseline: every
+    // finding was fixed, so a new one fails `lintFullDebug`. `checkOnly` holds for every lint task of this module:
+    // lintVital, which a release build runs and which stops only on fatal issues, has none of AGP's left to check.
+    lint {
+        val translationChecks = setOf(
+            "MissingTranslation", "ExtraTranslation", "Untranslatable",
+            "StringFormatMatches", "StringFormatInvalid", "MissingQuantity", "ImpliedQuantity",
+        )
+        // Errors in every lint run. `-Pnoop.lintTranslations=true` (android.yml) narrows a run to these checks, so
+        // it fails on a translation problem and on nothing else; without it lint keeps every check, and the release
+        // build's lintVital keeps its fatal ones.
+        error += translationChecks
+        if ((findProperty("noop.lintTranslations") as String?)?.toBoolean() == true) checkOnly += translationChecks
+        abortOnError = true
+        checkDependencies = false
+    }
 }
 
 // Fork (DX23876), Android plan D-5: the shared Swift core. Every build compiles Packages/NoopCoreJNI for arm64 with
@@ -212,7 +238,12 @@ val buildSwiftCore by tasks.registering(Exec::class) {
 // by number (`variations.plural`) carries its forms by CLDR plural category instead, `{"source key": {"one": "…",
 // "other": "…"}}`, and the core picks one by the language's plural rule (`CorePluralRules`). Android picks the file of
 // the wearer's language at start (`CoreShadow.installResources`).
+//
+// Debug builds get one more table, `xa.l10n`, for Android's pseudo-locale en-XA: every English core text accented
+// and padded the way AAPT2 treats the app's own resources (`PseudoLocale`, buildSrc), so on an en-XA phone plain
+// English comes from no table at all (docs/fork/I18N_CI_PLAN.md §3.2). It sits in the debug assets only.
 val forkCoreLocalization = layout.buildDirectory.dir("generated/core-l10n")
+val forkCorePseudoLocalization = layout.buildDirectory.dir("generated/core-l10n-debug")
 val buildCoreLocalization by tasks.registering {
     description = "Splits the Apple String Catalogs per language for the shared Swift core on Android."
     val catalogs = listOf(rootProject.file("../Strand/Resources/Localizable.xcstrings"),
@@ -222,6 +253,7 @@ val buildCoreLocalization by tasks.registering {
     val scoreNames = rootProject.file("../Strand/Resources/ScoreNames.xcstrings")
     inputs.files(catalogs + scoreNames).withPropertyName("catalogs")
     outputs.dir(forkCoreLocalization)
+    outputs.dir(forkCorePseudoLocalization)
     doLast {
         // English too: a source key can show other words than it spells (the score names, 2026-12-07), so English
         // gets the strings whose catalogue value differs from the key.
@@ -229,6 +261,8 @@ val buildCoreLocalization by tasks.registering {
                               "it" to "it", "ru" to "ru", "zh-Hans" to "zh")
         // A value is a translation (String) or a plural's forms (a map from category to translation).
         val tables = languages.values.associateWith { sortedMapOf<String, Any>() }
+        // en-XA: the English of every text the catalogue translates, pseudo-localized.
+        val pseudo = sortedMapOf<String, Any>()
         // A reviewed value: neither empty nor still `new`.
         @Suppress("UNCHECKED_CAST")
         fun reviewed(unit: Any?): String? {
@@ -252,6 +286,14 @@ val buildCoreLocalization by tasks.registering {
         for (catalog in catalogs) {
             val strings = (groovy.json.JsonSlurper().parse(catalog) as Map<String, Any?>)["strings"] as Map<String, Any?>
             for ((key, entry) in strings) {
+                // A text the catalogue marks untranslatable stays as it is in en-XA too, as AAPT2 leaves
+                // translatable="false"; every other text is English as written, or as the English localization spells it.
+                if ((entry as? Map<String, Any?>)?.get("shouldTranslate") != false && key !in pseudo) {
+                    val english = ((entry as? Map<String, Any?>)?.get("localizations") as? Map<String, Any?>)
+                        ?.get("en") as? Map<String, Any?>
+                    val source: Any = english?.let { reviewed(it["stringUnit"]) ?: pluralForms(it) } ?: key
+                    pseudo[key] = PseudoLocale.entry(source)
+                }
                 val localizations = (entry as? Map<String, Any?>)?.get("localizations") as? Map<String, Any?> ?: continue
                 for ((apple, file) in languages) {
                     val localization = localizations[apple] as? Map<String, Any?> ?: continue
@@ -266,6 +308,8 @@ val buildCoreLocalization by tasks.registering {
         // Not `.json`: the core's JSON assets are stored uncompressed, and these tables compress to a third.
         val json = groovy.json.JsonGenerator.Options().disableUnicodeEscaping().build()
         for ((file, table) in tables) dir.resolve("$file.l10n").writeText(json.toJson(table))
+        forkCorePseudoLocalization.get().asFile.resolve("core-l10n").apply { deleteRecursively(); mkdirs() }
+            .resolve("xa.l10n").writeText(json.toJson(pseudo))
         @Suppress("UNCHECKED_CAST")
         val named = (groovy.json.JsonSlurper().parse(scoreNames) as Map<String, Any?>)["strings"] as Map<String, Any?>
         for ((apple, file) in languages) {
@@ -289,6 +333,7 @@ android.sourceSets.getByName("main").assets.srcDir(rootProject.file("../Strand/R
 if (forkSwiftCore) {
     android.sourceSets.getByName("main").jniLibs.srcDir(forkSwiftCoreLibs)
     android.sourceSets.getByName("main").assets.srcDir(forkCoreLocalization)
+    android.sourceSets.getByName("debug").assets.srcDir(forkCorePseudoLocalization)
     // The core's packaged resources as assets, straight from the package that owns them;
     // `CoreShadow.installResources` unpacks them for the core, which has no SwiftPM resource bundle on Android.
     android.sourceSets.getByName("main").assets.srcDir(rootProject.file("../Packages/StrandTraining/Sources/StrandTraining/Resources"))
@@ -301,6 +346,9 @@ if (forkSwiftCore) {
     tasks.named("preBuild") { dependsOn(buildSwiftCore, buildCoreLocalization) }
 }
 
+// The build logic in buildSrc (`PseudoLocale`) is tested with the app's unit tests (`CorePseudoLocaleTest`).
+android.sourceSets.getByName("test").java.srcDir(rootProject.file("buildSrc/src/main/java"))
+
 // Fork (DX23876): unit tests run in English wherever they run. Several assert formatted text ("8.6",
 // "13 Jan") and passed only on runners whose locale happened to be English.
 tasks.withType<Test>().configureEach {
@@ -311,24 +359,21 @@ tasks.withType<Test>().configureEach {
 
 // Fork (DX23876): the cross-platform parity contract is retired here (docs/fork/AGENT_RULES.md, 2026-07-23).
 // These upstream tests compare Android with the fork's iOS sources, which differ on purpose; the deep core
-// (Android plan phase D-5) replaces the Kotlin code they guard.
-// Every method listed reads a Swift source or the iOS string catalogue; its Kotlin-only neighbours still run.
-// Left in, they would turn this suite red on a later, unrelated push whenever the fork edits the iOS side.
+// (Android plan phase D-5) replaces the Kotlin code they guard. Left in, they would turn this suite red on a later,
+// unrelated push whenever the fork edits the iOS side.
+// Every method listed reads only Swift sources or the iOS string catalogue. A test that checked both platforms in
+// one method is split, so its Android half runs (docs/fork/I18N_CI_PLAN.md, T7); `Tools/test_inventory.py` fails
+// on an entry that names no test, because a later test of that name would be excluded silently.
 val forkRetiredParityTests = listOf(
-    "com.noop.data.SchemaOracleTest.oracleCopiesAreIdentical",
-    "com.noop.testcentre.RawDataCollectorParityTest.androidAndAppleOracleCopiesAreByteIdentical",
     "com.noop.ui.CoachStaleTranscriptSurfaceTest.ios retires the stale transcript between the restore and the brief",
-    "com.noop.ui.CoachStaleTranscriptSurfaceTest.both scheduled-brief paths date the transcript they create",
-    "com.noop.ui.TodayWorkoutTapTest.iosTodayOpensTheSameDetailComponent",
-    "com.noop.ui.TodayWorkoutTapTest.bothPlatformsWindowTheFeedToTheSameFourteenDays",
-    "com.noop.ui.SleepStageRowOrderTest.apple sleep detail lists both its row stacks in chart-depth order",
-    "com.noop.ui.SleepStageRowOrderTest.apple hosted stages card lists both its row stacks in chart-depth order",
-    "com.noop.ui.SleepStageRowOrderTest.every stage row stack agrees, so no two screens can disagree",
-    "com.noop.ui.HrEmptyMessageTest.neitherPlatformStillNamesAnUncheckedCause",
+    "com.noop.ui.CoachStaleTranscriptSurfaceTest.the ios scheduled brief dates the transcript it creates",
     "com.noop.ui.StressPersonalBaselineSurfaceTest.Apple detail and both Today implementations share the selected lens",
-    "com.noop.ui.Spo2MissingCaptionTest.bothCaptionsMatchTheSwiftCatalogueWordForWord",
-    "com.noop.ble.OuraInterruptedDrainCursorTest",
-    "com.noop.widget.StressWidgetStoredGateTest.everyStressGateUsesTheUnionWitness",
+    "com.noop.ui.Spo2MissingCaptionTest.captionsMatchTheSwiftCatalogueWordForWord",
+    "com.noop.ble.OuraInterruptedDrainCursorTest.swift commits an interrupted drain cursor at both teardowns",
+    "com.noop.ble.OuraInterruptedDrainCursorTest.swift commits after the hypnogram flush, never before it",
+    "com.noop.ble.OuraInterruptedDrainCursorTest.swift commits before the driver is torn down",
+    "com.noop.ble.OuraInterruptedDrainCursorTest.swift helper commits only mid-drain and only with banked progress",
+    "com.noop.widget.StressWidgetStoredGateTest.theAppleProducerUsesTheUnionWitness",
 )
 // Two half-tie cases expect exactly -0.5 from exp/log arithmetic; on Apple silicon the JVM's maths differs in the
 // last bit (-0.4999999999999929), the same 1 to 2 ulp gap the Android plan's decision D23 records. CI on Linux

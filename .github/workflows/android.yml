@@ -1,11 +1,12 @@
 # Compile-and-test verification for the Android app.
 #
-# Debug builds of both flavours with the shared Swift core (Android plan D-5), with unit tests. The
-# swift.org toolchain, the Swift SDK for Android (pinned by checksum) and NDK r30 are installed first,
-# because android/swift-core/build-swift-core.sh needs them. There is intentionally no signing config,
-# no keystore, no secrets, and no artifact publishing here: release APKs are signed by the
-# release workflow (Android plan F1). A debug build falls back to the Android debug key
-# automatically, so this job needs nothing from the repository owner to pass.
+# Debug builds of both flavours with the shared Swift core (Android plan D-5), the unit tests of both
+# flavours with a count per suite, and lint over the translations. The swift.org toolchain, the Swift SDK
+# for Android (pinned by checksum) and NDK r30 are installed first, because
+# android/swift-core/build-swift-core.sh needs them. There is intentionally no signing config, no
+# keystore, no secrets, and no APK publishing here (only the test and lint reports are kept): release
+# APKs are signed by the release workflow (Android plan F1). A debug build falls back to the Android
+# debug key automatically, so this job needs nothing from the repository owner to pass.
 name: Android CI
 
 on:
@@ -42,9 +43,13 @@ on:
       - 'Strand/**'
       - 'Tools/parity_cases/**'
   workflow_dispatch:
+  # The release gates call this workflow on the commit they build (fork-release.yml, fork-testing-build.yml).
+  workflow_call:
 
+# `github.workflow` is the caller's name in a called run, so a release's call and a push's own run on the same ref
+# are separate groups and neither cancels the other.
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -129,5 +134,41 @@ jobs:
       - name: Verify packaged Swift core resources
         run: python3 swift-core/check-apk-resources.py app/build/outputs/apk/full/debug/*.apk app/build/outputs/apk/demo/debug/*.apk
 
+      # Both flavours: the demo one compiles its own sources and resources. `--continue` runs the second suite
+      # when the first fails, so both reports exist.
       - name: Run unit tests
-        run: ./gradlew testFullDebugUnitTest
+        run: ./gradlew --continue testFullDebugUnitTest testDemoDebugUnitTest
+
+      # Gradle prints no test count, so a suite that lost tests to an exclusion or a broken filter still ends
+      # "BUILD SUCCESSFUL" (I18N_CI_PLAN T8). The floors are the counts of 2026-12-09 (6843 in each flavour) rounded
+      # down; raise them when tests are added, lower one only in the commit that removes tests on purpose.
+      - name: Count unit tests
+        if: always()
+        working-directory: android
+        run: python3 ../Tools/junit_count.py app/build/test-results/testFullDebugUnitTest app/build/test-results/testDemoDebugUnitTest --floor testFullDebugUnitTest=6800 --floor testDemoDebugUnitTest=6800 --summary "$GITHUB_STEP_SUMMARY"
+
+      # The translation checks only (I18N_CI_PLAN §3.1 point 7; the `lint {}` block in app/build.gradle.kts): a
+      # placeholder a translation drops or retypes, a missing plural form or key, a translation of nothing.
+      - name: Lint the translations
+        if: ${{ !cancelled() }}
+        run: ./gradlew lintFullDebug -Pnoop.lintTranslations=true
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unit-test-reports
+          path: |
+            android/app/build/reports/tests/
+            android/app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload the lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-lint-report
+          path: android/app/build/reports/lint-results-fullDebug.*
+          if-no-files-found: ignore
+          retention-days: 14

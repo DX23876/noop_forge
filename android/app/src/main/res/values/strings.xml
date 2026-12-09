@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NOOP Forge</string>
+    <string name="app_name" translatable="false">NOOP Forge</string>
     <string name="widget_description">Today\'s Sleep, Recovery and Strain, with live heart rate and strap battery at a glance.</string>
     <string name="widget_hr_name">NOOP Heart Rate</string>
     <string name="widget_hr_description">Live heart rate with the last three hours as a trace.</string>
@@ -296,7 +296,7 @@
     <string name="power_saving_hrv_pause_desc">While your strap\'s battery is low, stop the always-on background HRV stream — the biggest continuous drain on the strap. A Live screen still shows heart rate, and it re-arms automatically once the strap is charged.</string>
 
     <!-- #453 generated Compose literal migration -->
-    <string name="l10n_add_device_wizard_0123456789abcdef0123456789abcdef_b1775a78">0123456789abcdef0123456789abcdef</string>
+    <string name="l10n_add_device_wizard_0123456789abcdef0123456789abcdef_b1775a78" translatable="false">0123456789abcdef0123456789abcdef</string>
     <string name="l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a">A WHOOP strap bonds to a single device. While it\'s connected to NOOP it won\'t stream to the official WHOOP app, and the other way round. It\'s reversible: pair it in the other app whenever you want it back.</string>
     <string name="l10n_add_device_wizard_add_61cc55aa">Add</string>
     <string name="l10n_add_device_wizard_advanced_i_already_have_my_ring_e87b9b49">Advanced: I already have my ring\'s key</string>
@@ -333,7 +333,7 @@
     <string name="l10n_add_device_wizard_whoop_5_0_mg_support_is_e452e686">WHOOP 5.0 / MG support is newer and still experimental in NOOP.</string>
     <string name="l10n_add_device_wizard_whoop_is_noop_s_primary_fully_ac6fa33b">WHOOP is NOOP\'s primary, fully-supported band. Other heart-rate straps stream live heart rate and HRV, but not WHOOP\'s deeper sleep and recovery data.</string>
     <string name="l10n_app_root_more_4bab2d8f">More</string>
-    <string name="l10n_app_root_moregroupchevron_b2b36ec6">moreGroupChevron</string>
+    <string name="l10n_app_root_moregroupchevron_b2b36ec6" translatable="false">moreGroupChevron</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
     <string name="l10n_apple_health_screen_no_readings_recorded_05018b26">No readings recorded.</string>
     <string name="l10n_apple_health_screen_nothing_imported_yet_f457cdbe">Nothing imported yet</string>
@@ -491,8 +491,8 @@
     <string name="l10n_compare_screen_p_a_metric_title_p_b_06c36e56">%1$s ↔ %2$s</string>
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">%1$s overlapping days · %2$s %3$s correlation</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_dothalo_3332546c">dotHalo</string>
-    <string name="l10n_components_dotscale_5bc02101">dotScale</string>
+    <string name="l10n_components_dothalo_3332546c" translatable="false">dotHalo</string>
+    <string name="l10n_components_dotscale_5bc02101" translatable="false">dotScale</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Calibrating, %1$s of %2$s nights</string>
     <string name="l10n_coupled_screen_hoursminutes_asleepmin_slept_732a5b21">%1$s slept</string>
     <string name="l10n_coupled_screen_hoursminutes_needmin_needed_7fc1eb15">%1$s needed</string>
@@ -595,7 +595,7 @@
     <string name="l10n_devices_screen_device_config_probe_explainer_dd23169f">Asks the strap for config VALUES: GET_DEVICE_CONFIG_VALUE (0x79) and GET_FF_VALUE (0x80), one key per round-trip. Both commands may simply not exist in this firmware — finding that out is the point. Read-only — no value is written, and the SET commands are never sent from this probe. The result is shown here and written to the strap log.</string>
     <string name="l10n_devices_screen_battery_probe_explainer_2858bb6a">Two independent protocol tables disagree on the extended-battery opcode (98 vs 87). This sends the curated read-only 98 and dumps the strap\'s full raw reply to the strap log. A battery-style payload confirms 98 on your firmware; a short stub means it stays ambiguous. Nothing is written to the strap. Please export and share the strap log afterwards.</string>
     <string name="l10n_devices_screen_cancel_77dfd213">Cancel</string>
-    <string name="l10n_devices_screen_clamped_1f39cebb">%1$s%%</string>
+    <string name="l10n_devices_screen_clamped_1f39cebb" translatable="false">%1$s%%</string>
     <string name="l10n_devices_screen_close_bbfa773e">Close</string>
     <string name="l10n_devices_screen_copy_af74f7c5">Copy</string>
     <string name="l10n_devices_screen_device_name_79d7a157">Device name</string>
@@ -664,7 +664,7 @@
     <string name="l10n_how_noop_works_screen_sleep_scores_recording_where_your_numbers_1b3e981f">Sleep · scores · recording · where your numbers come from</string>
     <string name="l10n_hrv_snapshot_screen_an_hrv_reading_needs_the_live_11b70bff">An HRV reading needs the live R-R stream. Open the Live screen and connect your strap, then come back.</string>
     <string name="l10n_hrv_snapshot_screen_beats_12aafda0">Beats</string>
-    <string name="l10n_hrv_snapshot_screen_hrvdial_4c244c45">hrvDial</string>
+    <string name="l10n_hrv_snapshot_screen_hrvdial_4c244c45" translatable="false">hrvDial</string>
     <string name="l10n_hrv_snapshot_screen_mean_hr_6c9272dd">Mean HR</string>
     <string name="l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2">Not enough clean beats - sit still and try again. %1$s of %2$s beats survived filtering (need %3$s).</string>
     <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">RMSSD</string>
@@ -746,7 +746,7 @@
     <string name="l10n_intervals_screen_pause_to_change_work_rest_or_f54f9cc5">Pause to change work, rest, or rounds.</string>
     <string name="l10n_intervals_screen_reset_44c57abd">Reset</string>
     <string name="l10n_intervals_screen_rest_b79e5f48">Rest</string>
-    <string name="l10n_intervals_screen_rounds_1c13358c">/ %1$s</string>
+    <string name="l10n_intervals_screen_rounds_1c13358c" translatable="false">/ %1$s</string>
     <string name="l10n_intervals_screen_rounds_ceeac4ac">Rounds</string>
     <string name="l10n_intervals_screen_timestring_elapsed_timestring_totalplanned_7b68f8d7">%1$s / %2$s</string>
     <string name="l10n_intervals_screen_work_00040bab">Work</string>
@@ -798,9 +798,9 @@
     <string name="l10n_live_session_screen_done_e9b450d1">Done</string>
     <string name="l10n_live_session_screen_end_session_8c0f4c33">End session</string>
     <string name="l10n_live_session_screen_guarded_for_elapsedclock_snap_elapsedsec_tolong_a61f2d32">Guarded for %1$s</string>
-    <string name="l10n_live_session_screen_guardianbreath_f76a0607">guardianBreath</string>
-    <string name="l10n_live_session_screen_guardianbreathscale_38b62ee7">guardianBreathScale</string>
-    <string name="l10n_live_session_screen_guardianringcolor_f20ad757">guardianRingColor</string>
+    <string name="l10n_live_session_screen_guardianbreath_f76a0607" translatable="false">guardianBreath</string>
+    <string name="l10n_live_session_screen_guardianbreathscale_38b62ee7" translatable="false">guardianBreathScale</string>
+    <string name="l10n_live_session_screen_guardianringcolor_f20ad757" translatable="false">guardianRingColor</string>
     <string name="l10n_live_session_screen_in_band_2c23d86e">In band</string>
     <string name="l10n_live_session_screen_live_session_73c925a5">Live Session</string>
     <string name="l10n_live_session_screen_revealedbpm_dbe24cbe">%1$s</string>
@@ -841,7 +841,7 @@
     <string name="l10n_noop_compact_glance_widget_strap_battery_a6c7f09c">Strap battery</string>
     <string name="l10n_noop_glance_widget_heart_rate_410aa15c">Heart rate</string>
     <string name="l10n_noop_glance_widget_strap_battery_a6c7f09c">Strap battery</string>
-    <string name="l10n_notifications_settings_screen_02d_02d_ce23a78c">%1$02d:%2$02d</string>
+    <string name="l10n_notifications_settings_screen_02d_02d_ce23a78c" translatable="false">%1$02d:%2$02d</string>
     <string name="l10n_notifications_settings_screen_all_other_apps_51a8af2c">All other apps</string>
     <string name="l10n_notifications_settings_screen_app_name_wrist_alerts_dd3540fa">%1$s wrist alerts</string>
     <string name="l10n_notifications_settings_screen_behaviour_171ca038">Behaviour</string>
@@ -892,7 +892,7 @@
     <string name="l10n_onboarding_screen_make_it_yours_54135155">Make it yours</string>
     <string name="l10n_onboarding_screen_no_whoop_you_can_still_continue_ec58d88d">No WHOOP? You can still continue. Pair a heart-rate strap (Polar, Wahoo, Coospo, Garmin HRM…)</string>
     <string name="l10n_onboarding_screen_nothing_leaves_your_phone_502d5d0c">Nothing leaves your phone</string>
-    <string name="l10n_onboarding_screen_onboardingprogress_6e1e5c29">onboardingProgress</string>
+    <string name="l10n_onboarding_screen_onboardingprogress_6e1e5c29" translatable="false">onboardingProgress</string>
     <string name="l10n_onboarding_screen_own_your_data_offline_997fe15e">Your data stays with you</string>
     <string name="l10n_onboarding_screen_page_total_50b38f9a">%1$s / %2$s</string>
     <string name="l10n_onboarding_screen_put_your_strap_on_031d4807">Put your strap on</string>
@@ -929,12 +929,12 @@
     <string name="l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7">How sure is NOOP?  ·  Solid · Building · Calibrating</string>
     <string name="l10n_scoring_guide_screen_how_your_scores_work_21a0e2be">How your scores work</string>
     <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209">NOOP gives you three daily scores (Recovery, Strain and Sleep), each on a 0-100</string>
-    <string name="l10n_scoring_guide_screen_scorecardhighlight_4af6985c">scoreCardHighlight</string>
+    <string name="l10n_scoring_guide_screen_scorecardhighlight_4af6985c" translatable="false">scoreCardHighlight</string>
     <string name="l10n_scoring_guide_screen_these_are_independent_approximations_from_a_301457ed">These are independent approximations from a consumer strap, built on open science: not medical advice, and not WHOOP\'s official scores.</string>
     <string name="l10n_scoring_guide_screen_vs_whoop_9a8126a7">VS WHOOP</string>
     <string name="l10n_settings_screen_12_hour_41c18ba0">12-hour</string>
     <string name="l10n_settings_screen_24_hour_18e86819">24-hour</string>
-    <string name="l10n_settings_screen_advancedchevron_f22dfa01">advancedChevron</string>
+    <string name="l10n_settings_screen_advancedchevron_f22dfa01" translatable="false">advancedChevron</string>
     <string name="l10n_settings_screen_bottom_bar_overlay_f257c96f">Bottom bar overlay</string>
     <string name="l10n_settings_screen_clock_04f6b3ea">Clock</string>
     <string name="l10n_settings_screen_hide_bar_when_scrolling_b077d9f3">Hide bar when scrolling</string>
@@ -951,7 +951,7 @@
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">asleep last night</string>
     <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Bedtime &amp; wake time</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">Consistency</string>
-    <string name="l10n_sleep_screen_consistencypct_roundtoint_b23a9d40">%1$s%%</string>
+    <string name="l10n_sleep_screen_consistencypct_roundtoint_b23a9d40" translatable="false">%1$s%%</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Delete this nap</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Fell asleep at %1$s, woke at %2$s</string>
     <string name="l10n_sleep_screen_going_to_sleep_9c6c63fd">Going to sleep</string>
@@ -973,8 +973,8 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">Not enough history in this range. Try 3M, 6M, or ALL.</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">Not enough history yet</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Per-night sleep balance: %1$s nights, net %2$s</string>
-    <string name="l10n_sleep_screen_percent_2281d326">%1$s%%</string>
-    <string name="l10n_sleep_screen_score_roundtoint_a2d1cc99">%1$s%%</string>
+    <string name="l10n_sleep_screen_percent_2281d326" translatable="false">%1$s%%</string>
+    <string name="l10n_sleep_screen_score_roundtoint_a2d1cc99" translatable="false">%1$s%%</string>
     <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">Sleep consistency nightly bed and wake chart</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Sleep Debt</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">Sleep-debt ledger</string>
@@ -1051,7 +1051,7 @@
     <string name="l10n_strand_components_previous_day_e2b6b0a1">Previous day</string>
     <string name="l10n_stress_screen_band_title_hours_hours_f9779fd3">%1$s %2$s hours</string>
     <string name="l10n_stress_screen_calm_time_fa546d52">Calm time</string>
-    <string name="l10n_stress_screen_hourlabel_pt_hour_tenths_10_tenths_cd4c9c16">%1$s · %2$s.%3$s</string>
+    <string name="l10n_stress_screen_hourlabel_pt_hour_tenths_10_tenths_cd4c9c16" translatable="false">%1$s · %2$s.%3$s</string>
     <string name="l10n_stress_screen_hours_h_7610ac7c">%1$sh</string>
     <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">No stress history yet</string>
     <string name="l10n_stress_screen_reading_your_heart_rate_variability_and_c0249246">Reading your heart-rate variability and resting heart rate…</string>
@@ -1093,7 +1093,7 @@
     <string name="l10n_test_centre_screen_test_modes_e21f1d3c">Test modes</string>
     <string name="l10n_test_centre_screen_this_is_exactly_what_your_report_77278bdd">This is exactly what your report will contain. Nothing leaves this phone until you tap Share.</string>
     <string name="l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377">This restarts the roughly 4-night build-up for Recovery and your HRV baseline. Your history stays.</string>
-    <string name="l10n_time_of_day_background_atmospherephase_5ce21300">atmospherePhase</string>
+    <string name="l10n_time_of_day_background_atmospherephase_5ce21300" translatable="false">atmospherePhase</string>
     <string name="l10n_today_screen_arrange_today_6b699147">Arrange Today</string>
     <string name="l10n_today_screen_calibrating_37c2c9bd">Calibrating</string>
     <string name="l10n_today_screen_no_new_nights_from_your_strap_for_stale_days_8863bcfe">No new nights from your strap for %1$d days. Check it\'s connected and saving data.</string>
@@ -1130,10 +1130,10 @@
     <string name="l10n_today_screen_the_method_behind_the_score_not_5bc68508">The method behind the score, not today\'s values.</string>
     <string name="l10n_today_screen_title_beta_detail_6b39ae21">%1$s, beta. %2$s</string>
     <string name="l10n_today_screen_what_shaped_your_charge_9f53a2b3">What shaped your Recovery</string>
-    <string name="l10n_today_screen_wordmark_dx_d428284f">wordmark-dx</string>
-    <string name="l10n_today_screen_wordmark_rot_21de874b">wordmark-rot</string>
-    <string name="l10n_today_screen_wordmark_sx_68fa7b60">wordmark-sx</string>
-    <string name="l10n_today_screen_wordmark_sy_7b8bd743">wordmark-sy</string>
+    <string name="l10n_today_screen_wordmark_dx_d428284f" translatable="false">wordmark-dx</string>
+    <string name="l10n_today_screen_wordmark_rot_21de874b" translatable="false">wordmark-rot</string>
+    <string name="l10n_today_screen_wordmark_sx_68fa7b60" translatable="false">wordmark-sx</string>
+    <string name="l10n_today_screen_wordmark_sy_7b8bd743" translatable="false">wordmark-sy</string>
     <string name="l10n_today_screen_workout_in_progress_af2322c9">WORKOUT IN PROGRESS</string>
     <string name="l10n_today_screen_workout_in_progress_sportlabel_elapsed_return_95ce4bda">Workout in progress, %1$s, %2$s. Return to workout.%3$s</string>
     <string name="l10n_trends_screen_sign_fmt_kotlin_math_abs_change_9ad2f71e">%1$s%2$s</string>
@@ -1155,7 +1155,7 @@
     <string name="l10n_wheel_picker_cancel_77dfd213">Cancel</string>
     <string name="l10n_wheel_picker_done_e9b450d1">Done</string>
     <string name="l10n_whoop_model_comparison_screen_4_0_vs_5_0_mg_56099a02">4.0 vs 5.0/MG</string>
-    <string name="l10n_whoop_model_comparison_screen_5_mg_62eaa522">5/MG</string>
+    <string name="l10n_whoop_model_comparison_screen_5_mg_62eaa522" translatable="false">5/MG</string>
     <string name="l10n_whoop_model_comparison_screen_both_straps_are_supported_8545557a">Both straps are supported</string>
     <string name="l10n_whoop_model_comparison_screen_cap_feature_whoop_4_0_cap_bc142cb8">%1$s. WHOOP 4.0: %2$s. WHOOP 5 or MG: %3$s.</string>
     <string name="l10n_whoop_model_comparison_screen_close_bbfa773e">Close</string>
@@ -1174,7 +1174,7 @@
     <string name="l10n_workout_start_start_selected_name_10603889">Start %1$s</string>
     <string name="l10n_workout_start_start_workout_d0f3f2cd">Start workout</string>
     <string name="l10n_workout_start_track_gps_route_133861c5">Track GPS route</string>
-    <string name="l10n_workout_start_w_sport_name_uppercase_e59bc678">● %1$s</string>
+    <string name="l10n_workout_start_w_sport_name_uppercase_e59bc678" translatable="false">● %1$s</string>
     <string name="l10n_workouts_screen_activity_breakdown_214431d6">Activity Breakdown</string>
     <string name="l10n_workouts_screen_add_workout_a196a2cc">Add workout</string>
     <string name="l10n_workouts_screen_all_sessions_03bc4eb4">All Sessions</string>
@@ -1465,7 +1465,7 @@
     <string name="l10n_app_changelog_toggle_the_live_hr_dynamic_island_d3bd70cb">Toggle the live-HR Dynamic Island</string>
     <string name="l10n_app_changelog_track_a_workout_manually_2eb43402">Track a workout manually</string>
     <string name="l10n_app_changelog_trends_report_explains_its_scores_e338d1ee">Trends report explains its scores</string>
-    <string name="l10n_app_changelog_true_battery_a_sync_indicator_and_89037fc3">True battery %, a sync indicator, and HR on imported workouts</string>
+    <string name="l10n_app_changelog_true_battery_a_sync_indicator_and_89037fc3" formatted="false">True battery %, a sync indicator, and HR on imported workouts</string>
     <string name="l10n_app_changelog_two_quick_fixes_the_blue_titanium_4c021d78">Two quick fixes: the Blue Titanium icon, and Mac "Your Cards"</string>
     <string name="l10n_app_changelog_under_the_hood_current_api_migration_672da037">Under-the-hood: current-API migration (no behaviour change)</string>
     <string name="l10n_app_changelog_universal_mac_build_iphone_import_fix_363425a0">Universal Mac build + iPhone import fix</string>
@@ -1506,10 +1506,10 @@
     <string name="l10n_compare_screen_remove_title_ddb5361c">Remove %1$s</string>
     <string name="l10n_components_chunks_chunks_pulled_cec186cf">%1$s chunks pulled</string>
     <string name="l10n_components_decrease_accessibility_df5f1511">Decrease %1$s</string>
-    <string name="l10n_components_glowring_fraction_5bcc7cd7">glowring-fraction</string>
-    <string name="l10n_components_glowring_value_ac0e87de">glowring-value</string>
+    <string name="l10n_components_glowring_fraction_5bcc7cd7" translatable="false">glowring-fraction</string>
+    <string name="l10n_components_glowring_value_ac0e87de" translatable="false">glowring-value</string>
     <string name="l10n_components_increase_accessibility_0949c0e9">Increase %1$s</string>
-    <string name="l10n_components_ringfill_59cd4fb9">ringFill</string>
+    <string name="l10n_components_ringfill_59cd4fb9" translatable="false">ringFill</string>
     <string name="l10n_components_close_bbfa773e">Close</string>
     <string name="l10n_components_copy_af74f7c5">Copy</string>
     <string name="l10n_connection_help_allow_nearby_devices_f7c74880">Allow Nearby devices</string>
@@ -1587,8 +1587,8 @@
     <string name="l10n_journal_reminder_journal_57d7f743">Journal</string>
     <string name="l10n_journal_reminder_logged_today_0071a46c">Logged today</string>
     <string name="l10n_journal_reminder_tap_a_day_to_catch_up_10d16728">Tap a day to catch up</string>
-    <string name="l10n_liquid_primitives_liquidpressalpha_2c4048a8">liquidPressAlpha</string>
-    <string name="l10n_liquid_primitives_liquidpressscale_7520ddb3">liquidPressScale</string>
+    <string name="l10n_liquid_primitives_liquidpressalpha_2c4048a8" translatable="false">liquidPressAlpha</string>
+    <string name="l10n_liquid_primitives_liquidpressscale_7520ddb3" translatable="false">liquidPressScale</string>
     <string name="l10n_live_screen_avg_cdc93143">Avg</string>
     <string name="l10n_live_screen_buzz_edbd47b2">Buzz</string>
     <string name="l10n_live_screen_can_t_connect_your_strap_s_cf78be83">Can\'t connect - your strap\'s pairing was reset</string>
@@ -1607,20 +1607,20 @@
     <string name="l10n_live_screen_start_workout_d0f3f2cd">Start workout</string>
     <string name="l10n_live_screen_strap_02b88eeb">Strap</string>
     <string name="l10n_live_screen_take_an_hrv_reading_20ecb2d2">Take an HRV reading</string>
-    <string name="l10n_live_screen_w_sport_name_uppercase_e59bc678">● %1$s</string>
+    <string name="l10n_live_screen_w_sport_name_uppercase_e59bc678" translatable="false">● %1$s</string>
     <string name="l10n_live_screen_whoop_5_0_mg_pairs_with_b93143f2">WHOOP 5.0/MG pairs with one app at a time. If a scan finds nothing, unpair it in the official WHOOP app and fully close that app, then Connect again.</string>
-    <string name="l10n_noop_button_noopbutton_scale_1bee88be">NoopButton.scale</string>
+    <string name="l10n_noop_button_noopbutton_scale_1bee88be" translatable="false">NoopButton.scale</string>
     <string name="l10n_noop_button_save_changes_179359b3">Save changes</string>
-    <string name="l10n_noop_motion_countuptext_749c73fb">CountUpText</string>
-    <string name="l10n_noop_motion_staggeredappear_7e1a3335">staggeredAppear</string>
-    <string name="l10n_pip_bar_pipbar_197c22c4">PipBar</string>
+    <string name="l10n_noop_motion_countuptext_749c73fb" translatable="false">CountUpText</string>
+    <string name="l10n_noop_motion_staggeredappear_7e1a3335" translatable="false">staggeredAppear</string>
+    <string name="l10n_pip_bar_pipbar_197c22c4" translatable="false">PipBar</string>
     <string name="l10n_rhythm_screen_an_experimental_picture_of_your_beat_966289c6">An experimental picture of your beat-to-beat timing. Please read these first.</string>
     <string name="l10n_rhythm_screen_before_you_turn_on_rhythm_e85a832c">Before you turn on Rhythm</string>
     <string name="l10n_rhythm_screen_i_understand_this_is_an_experimental_3dab06e6">I understand this is an experimental wellness feature, not a medical device or a diagnosis.</string>
     <string name="l10n_rhythm_screen_not_now_e4571490">Not now</string>
     <string name="l10n_rhythm_screen_this_is_a_wellness_visualization_not_3409b935">This is a wellness visualization, not a screening test. It does not tell you to see a clinician and it names no condition. This is not legal or medical advice.</string>
     <string name="l10n_rhythm_screen_turn_on_rhythm_2275168c">Turn on Rhythm</string>
-    <string name="l10n_settings_screen_1f_cardopacity_100_toint_51f10397">%1$s%%</string>
+    <string name="l10n_settings_screen_1f_cardopacity_100_toint_51f10397" translatable="false">%1$s%%</string>
     <string name="l10n_settings_screen_a_standalone_companion_for_your_whoop_7a132b5a">A standalone companion for your WHOOP. Everything stays on this phone: your history, your live stream, your numbers. Nothing is uploaded.</string>
     <string name="l10n_settings_screen_a_transparent_cardiorespiratory_recipe_that_recovers_eebe00c2">A transparent cardiorespiratory recipe that recovers deep and REM better than the older V1 staging, and is now the default. It only changes how already-detected nights are split into stages (detection and scores are unchanged); turn it off to fall back to V1. Takes effect on the next nights staged.</string>
     <string name="l10n_settings_screen_about_6b21fb79">About</string>
@@ -1834,8 +1834,8 @@
     <string name="l10n_today_screen_calories_3e62ecfe">Calories</string>
     <string name="l10n_today_screen_card_title_value_e4bb76b3">%1$s: %2$s</string>
     <string name="l10n_today_screen_choose_which_tiles_show_on_your_a4e3acfb">Choose which tiles show on your Control Center and reorder them with the arrows.</string>
-    <string name="l10n_today_screen_data_label_data_value_data_unit_27f6fd6b">%1$s %2$s %3$s</string>
-    <string name="l10n_today_screen_data_unit_c768ef8c">" %1$s"</string>
+    <string name="l10n_today_screen_data_label_data_value_data_unit_27f6fd6b" translatable="false">%1$s %2$s %3$s</string>
+    <string name="l10n_today_screen_data_unit_c768ef8c" translatable="false">" %1$s"</string>
     <string name="l10n_today_screen_daytitle_humandate_tap_to_pick_a_7e12ce96">%1$s, %2$s. Tap to pick a day, swipe to change day.</string>
     <string name="l10n_today_screen_detailed_tiles_0801721b">Detailed tiles</string>
     <string name="l10n_today_screen_dismiss_to_updates_2c7915b8">Dismiss to Updates</string>
@@ -1850,7 +1850,7 @@
     <string name="l10n_today_screen_move_item_metric_title_up_52d2104c">Move %1$s up</string>
     <string name="l10n_today_screen_new_data_added_e59345b4">New data added</string>
     <string name="l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c">No cardio load yet. Strain builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day honestly reads near zero.</string>
-    <string name="l10n_today_screen_pct_ee63e247">%1$s%%</string>
+    <string name="l10n_today_screen_pct_ee63e247" translatable="false">%1$s%%</string>
     <string name="l10n_today_screen_profile_and_settings_9b3d12f2">Profile and settings</string>
     <string name="l10n_today_screen_recovery_ea924f72">Recovery</string>
     <string name="l10n_today_screen_sync_chip_now_c9bc849a">now</string>
@@ -1903,7 +1903,7 @@
     <string name="l10n_weekly_digest_card_informational_only_not_medical_advice_593feb77">Informational only, not medical advice.</string>
     <string name="l10n_weekly_digest_card_sleep_steadiness_rest_varied_fmt1_sd_44997f21">Sleep steadiness: Sleep varied ±%1$s pts night to night.</string>
     <string name="l10n_wheel_picker_accessibility_tap_to_choose_1314c4ed">%1$s. Tap to choose.</string>
-    <string name="l10n_workouts_screen_minutes_total_100_roundtoint_5bb7c6d8">%1$s%%</string>
+    <string name="l10n_workouts_screen_minutes_total_100_roundtoint_5bb7c6d8" translatable="false">%1$s%%</string>
     <!-- #453 manually migrated complex Kotlin templates. -->
     <string name="intervals_range_step">%1$s – %2$s%3$s · step %4$d</string>
     <string name="live_workout_saved_summary">✓ %1$s saved · %2$s</string>
@@ -2372,7 +2372,7 @@
     <string name="today_source_fitbit">Fitbit</string>
     <string name="today_source_garmin">Garmin</string>
     <string name="today_source_workout_files">Workout files</string>
-    <string name="today_source_joiner">" + "</string>
+    <string name="today_source_joiner" translatable="false">" + "</string>
     <string name="today_readiness_push">Push</string>
     <string name="today_readiness_maintain">Maintain</string>
     <string name="today_readiness_rest">Sleep</string>
@@ -2640,13 +2640,13 @@
     <string name="scoring_guide_intro_body">NOOP gives you three daily scores: Recovery, Strain and Sleep, each from 0 to 100. They are calculated on your device from strap signals and published sport science. They are independent approximations, not WHOOP’s private scores, so the direction may be similar while the numbers differ.</string>
     <string name="scoring_guide_charge_headline">Recovery: how recovered are you?</string>
     <string name="scoring_guide_charge_body">Recovery is led by HRV compared with your personal baseline, plus resting heart rate, last night’s Sleep, breathing rate and skin temperature. Higher HRV means more Recovery. NOOP needs a few nights to learn your baseline; until then it shows “Calibrating”.</string>
-    <string name="scoring_guide_charge_vs_whoop">The idea is similar to WHOOP’s Recovery %, but our weighting and baseline calculations are independent and openly documented.</string>
+    <string name="scoring_guide_charge_vs_whoop" formatted="false">The idea is similar to WHOOP’s Recovery %, but our weighting and baseline calculations are independent and openly documented.</string>
     <string name="scoring_guide_effort_headline">Strain: how hard did your heart work?</string>
     <string name="scoring_guide_effort_body">Your cardiovascular load. Every minute of heart rate counts for more the closer it sits to your maximum, measured on your heart-rate reserve (Karvonen) between your resting heart rate at night and the maximum NOOP learns from your workouts (or the one you enter). The day’s load lands on a 0-100 curve fitted on 3,760 workouts, with a soft cap near the top, so easy days sit low and 100 stays out of reach. Heart rate below half your reserve does not count toward the day, so hours of standing and walking around do not add up to a hard day. A workout still counts its lighter minutes; the day never reads less than its strongest workout.</string>
     <string name="scoring_guide_effort_vs_whoop">Same cardiovascular-load idea as WHOOP’s Day Strain (0–21). The curve is fitted on WHOOP’s own Strain for 3,760 workouts that people shared, and its top is rescaled from 21 to 100 so all three scores share one scale.</string>
     <string name="scoring_guide_rest_headline">Sleep: how restorative was your sleep?</string>
     <string name="scoring_guide_rest_body">Sleep combines sleep duration versus your need, sleep efficiency, restorative deep and REM sleep, and the consistency of sleep and wake times.</string>
-    <string name="scoring_guide_rest_vs_whoop">The idea is similar to WHOOP’s Sleep Performance %, but our calculation is independent.</string>
+    <string name="scoring_guide_rest_vs_whoop" formatted="false">The idea is similar to WHOOP’s Sleep Performance %, but our calculation is independent.</string>
     <string name="scoring_guide_solid">Solid</string>
     <string name="scoring_guide_building">Building</string>
     <string name="scoring_guide_confidence_body">Each score shows its reliability. Calibrating means NOOP is learning your baseline or needs more data. Building means enough data exists for a score, but it is still limited. Solid means all inputs are present. If NOOP cannot calculate a score reliably, it shows no score instead of guessing.</string>
@@ -2709,7 +2709,7 @@
     <string name="ground_truth_legacy_no_sensors">Legacy session: event export is available, but its strap cannot be identified for sensor export.</string>
     <string name="ground_truth_capture_status">Capture status</string>
     <string name="ground_truth_recording">Recording · %1$s</string>
-    <string name="ground_truth_imu_coverage">IMU %1$s · %2$s</string>
+    <string name="ground_truth_imu_coverage" translatable="false">IMU %1$s · %2$s</string>
     <string name="ground_truth_band_connected_paired">Band: connected + paired</string>
     <string name="ground_truth_band_connected_pairing">Band: connected; pairing</string>
     <string name="ground_truth_band_disconnected">Band: disconnected</string>
@@ -2734,12 +2734,12 @@
     <string name="ground_truth_ready_missing">Ready with %1$d s missing · history may repair it</string>
     <string name="ground_truth_waiting_history">Waiting for history through %1$s</string>
     <string name="ground_truth_ready_no_imu">Ready without IMU data</string>
-    <string name="ground_truth_duration_size">%1$s · IMU %2$s</string>
+    <string name="ground_truth_duration_size" translatable="false">%1$s · IMU %2$s</string>
     <string name="ground_truth_last_exported">Last exported %1$s · export remains available</string>
     <string name="ground_truth_coverage">%1$d/%2$d s · %3$.1f%% · %4$d s missing%5$s</string>
     <string name="ground_truth_coverage_startup">" · %1$d s startup"</string>
     <string name="ground_truth_marker_row">%1$s · %2$s%3$s</string>
-    <string name="ground_truth_marker_note_suffix">" · %1$s"</string>
+    <string name="ground_truth_marker_note_suffix" translatable="false">" · %1$s"</string>
     <string name="ground_truth_marker_times">Marker %1$s · Now %2$s</string>
     <string name="ground_truth_marker_now_button" translatable="false">0</string>
     <string name="raw_diag_title">5/MG protocol diagnostics</string>
@@ -5804,7 +5804,7 @@
     <string name="diet_effort_demanding">Demanding</string>
     <string name="diet_effort_very_hard">Very hard</string>
     <string name="diet_note_pace_capped">The pace was set to the highest this mode allows.</string>
-    <string name="diet_note_pace_above">Faster than 1 % a week costs muscle and makes you hungrier. Allowed, but not what Forge suggests.</string>
+    <string name="diet_note_pace_above" formatted="false">Faster than 1 % a week costs muscle and makes you hungrier. Allowed, but not what Forge suggests.</string>
     <string name="diet_note_floor">Your week stays at 1,200 kcal a day on average at the least. Forge does not plan crash diets.</string>
     <string name="diet_note_protein_low">Protein is below what your goal needs. Your muscles may pay for it.</string>
     <string name="diet_note_young">Under 18, Forge plans to hold your weight and eat well, not a deficit.</string>
@@ -7987,7 +7987,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp3_hi_rhythm_help">An experimental picture of your beat-to-beat heart timing. Not an ECG and not a diagnosis. You\'ll read and accept an experimental note before it shows anything.</string>
     <string name="fsp3_hi_open">Open Rhythm</string>
     <string name="fsp3_ba_blurb">Get a notification when the strap battery runs low (15%) so you can top it up before tonight, and when it finishes charging.</string>
-    <string name="fsp3_ba_toggle_help">A reminder to recharge before bed when the strap drops to 15%, and a heads-up when it reaches 100%, each at most once per charge cycle.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">A reminder to recharge before bed when the strap drops to 15%, and a heads-up when it reaches 100%, each at most once per charge cycle.</string>
     <string name="fsp3_ba_predictive_help">An early \"recharge tonight\" heads-up when the strap has about a day of estimated runtime left, at most once per discharge cycle. Turn off to keep only the 15% warning.</string>
     <string name="fsp3_st_title">Strain target</string>
     <string name="fsp3_st_blurb">A once-a-day nudge when your Strain reaches the low end of today\'s optimal strain range, worked out from your recovery.</string>

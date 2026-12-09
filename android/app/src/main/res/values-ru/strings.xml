@@ -1346,7 +1346,7 @@
     <string name="l10n_app_changelog_toggle_the_live_hr_dynamic_island_d3bd70cb">Переключатель Dynamic Island с живым пульсом</string>
     <string name="l10n_app_changelog_track_a_workout_manually_2eb43402">Отслеживайте тренировку вручную</string>
     <string name="l10n_app_changelog_trends_report_explains_its_scores_e338d1ee">Отчёт по Трендам объясняет свои оценки</string>
-    <string name="l10n_app_changelog_true_battery_a_sync_indicator_and_89037fc3">Настоящий % заряда, индикатор синхронизации и пульс в импортированных тренировках</string>
+    <string name="l10n_app_changelog_true_battery_a_sync_indicator_and_89037fc3" formatted="false">Настоящий % заряда, индикатор синхронизации и пульс в импортированных тренировках</string>
     <string name="l10n_app_changelog_two_quick_fixes_the_blue_titanium_4c021d78">Два быстрых исправления: иконка Blue Titanium и «Ваши карточки» на Mac</string>
     <string name="l10n_app_changelog_under_the_hood_current_api_migration_672da037">Под капотом: переход на актуальный API (поведение не меняется)</string>
     <string name="l10n_app_changelog_universal_mac_build_iphone_import_fix_363425a0">Универсальная сборка для Mac + исправление импорта на iPhone</string>
@@ -2204,9 +2204,9 @@
     <string name="vo2max_method_uth">На устройстве · Uth 2004</string>
     <string name="vo2max_method_unknown">На устройстве · метод неизвестен</string>
     <string name="today_source_nutrition">Питание</string>
-    <string name="today_source_cached">Em cache</string>
-    <string name="today_source_apple_watch">APPLE WATCH</string>
-    <string name="today_source_workout_files">Ficheiros de treino</string>
+    <string name="today_source_cached">Из кэша</string>
+    <string name="today_source_apple_watch">Apple Watch</string>
+    <string name="today_source_workout_files">Файлы тренировок</string>
     <string name="today_readiness_push">Вперёд</string>
     <string name="today_readiness_maintain">Поддерживать</string>
     <string name="today_readiness_rest">Sleep</string>
@@ -2446,13 +2446,13 @@
     <string name="scoring_guide_intro_body">NOOP даёт три ежедневные оценки: Recovery, Strain и Sleep, каждая от 0 до 100. Они вычисляются на вашем устройстве по сигналам браслета и опубликованной спортивной науке. Это независимые приближения, а не закрытые оценки WHOOP, поэтому направление может совпадать, а числа — отличаться.</string>
     <string name="scoring_guide_charge_headline">Recovery: насколько вы восстановились?</string>
     <string name="scoring_guide_charge_body">Recovery ведёт ВСР в сравнении с вашей личной нормой, плюс пульс в покое, Sleep за прошлую ночь, частота дыхания и температура кожи. Более высокая ВСР означает больше Recovery. NOOP нужно несколько ночей, чтобы выучить вашу норму; до тех пор он показывает «Калибровка».</string>
-    <string name="scoring_guide_charge_vs_whoop">Идея похожа на Recovery % у WHOOP, но наши веса и расчёт нормы независимы и открыто задокументированы.</string>
+    <string name="scoring_guide_charge_vs_whoop" formatted="false">Идея похожа на Recovery % у WHOOP, но наши веса и расчёт нормы независимы и открыто задокументированы.</string>
     <string name="scoring_guide_effort_headline">Strain: насколько интенсивно работало ваше сердце?</string>
     <string name="scoring_guide_effort_body">Ваша сердечно-сосудистая нагрузка. Каждая минута пульса весит тем больше, чем ближе она к вашему максимуму: считается по резерву пульса (Карвонен) между вашим ночным пульсом покоя и максимумом, который NOOP узнаёт из ваших тренировок (или тем, что вы укажете). Нагрузка дня ложится на кривую 0-100, подобранную по 3760 тренировкам, с мягким потолком, поэтому лёгкие дни остаются низкими, а 100 недостижимо. Пульс ниже половины резерва не учитывается в дне, так что часы стояния и ходьбы не складываются в тяжёлый день. Тренировка по-прежнему учитывает свои более лёгкие минуты; день никогда не опускается ниже своей самой тяжёлой тренировки.</string>
     <string name="scoring_guide_effort_vs_whoop">Та же идея сердечно-сосудистой нагрузки, что и Day Strain у WHOOP (0–21). Кривая подобрана по собственному Strain WHOOP для 3760 тренировок, которыми поделились люди, а её верх пересчитан с 21 на 100, чтобы у всех трёх оценок была одна шкала.</string>
     <string name="scoring_guide_rest_headline">Sleep: насколько восстанавливающим был ваш сон?</string>
     <string name="scoring_guide_rest_body">Sleep объединяет длительность сна относительно вашей потребности, эффективность сна, восстанавливающие глубокий сон и REM, а также постоянство времени засыпания и подъёма.</string>
-    <string name="scoring_guide_rest_vs_whoop">Идея похожа на Sleep Performance % у WHOOP, но наш расчёт независим.</string>
+    <string name="scoring_guide_rest_vs_whoop" formatted="false">Идея похожа на Sleep Performance % у WHOOP, но наш расчёт независим.</string>
     <string name="scoring_guide_solid">Стабильный</string>
     <string name="scoring_guide_building">Накопление данных</string>
     <string name="scoring_guide_confidence_body">У каждой оценки показана её надёжность. «Калибровка» означает, что NOOP изучает вашу норму или ему нужно больше данных. «Формируется» означает, что данных хватает для оценки, но она пока ограничена. «Надёжно» означает, что все входные данные на месте. Если NOOP не может надёжно вычислить оценку, он не показывает её вместо того, чтобы гадать.</string>
@@ -3546,6 +3546,9 @@
     <string name="forge_history_gaps">%1$d из %2$d периодов содержат дни, которые не удалось измерить (заштрихованы).</string>
     <string name="forge_history_estimate_note">Светлые верхушки оценены по среднему пульсу тренировки, если запись пульса не сохранилась. Они не учитываются ни в уровне, ни в диапазоне.</string>
     <plurals name="forge_history_unknown_days">
+        <item quantity="one">%1$d дн. без измерений</item>
+        <item quantity="few">%1$d дн. без измерений</item>
+        <item quantity="many">%1$d дн. без измерений</item>
         <item quantity="other">%1$d дн. без измерений</item>
     </plurals>
     <string name="forge_history_all">Все</string>
@@ -3623,6 +3626,9 @@
     <string name="forge_hevy_routines_note">Выберите программы для добавления. Повторный импорт обновляет ранее импортированные из Hevy копии.</string>
     <string name="forge_hevy_counts">Сохранено: %1$d · обновлено: %2$d · удалено: %3$d · пропущено: %4$d</string>
     <plurals name="forge_hevy_stored">
+        <item quantity="one">Сохранено тренировок: %1$d</item>
+        <item quantity="few">Сохранено тренировок: %1$d</item>
+        <item quantity="many">Сохранено тренировок: %1$d</item>
         <item quantity="other">Сохранено тренировок: %1$d</item>
     </plurals>
     <string name="forge_hevy_last_sync">Последняя синхронизация: %1$s</string>
@@ -3750,7 +3756,7 @@
     <string name="forge_goals_pause_text">Недели на паузе защищены: они не считаются пропущенными, и серия сохраняется.</string>
     <string name="forge_goals_pause_illness">Болезнь</string>
     <string name="forge_goals_pause_pain">Боль</string>
-    <string name="forge_goals_pause_travel">viagem</string>
+    <string name="forge_goals_pause_travel">Поездка</string>
     <string name="forge_goals_pause_life">Жизнь стала занятой</string>
     <string name="forge_goals_pause_other">Что-то еще</string>
     <string name="forge_goals_setup_blurb">Выберите, что отслеживать и сколько, на неделю или на месяц.</string>
@@ -3853,9 +3859,15 @@
         <item quantity="other">%1$d месяца подряд · лучшее %2$d</item>
     </plurals>
     <plurals name="forge_goals_best_weeks">
+        <item quantity="one">Лучшая серия: %1$d нед.</item>
+        <item quantity="few">Лучшая серия: %1$d нед.</item>
+        <item quantity="many">Лучшая серия: %1$d нед.</item>
         <item quantity="other">Лучшая серия: %1$d нед.</item>
     </plurals>
     <plurals name="forge_goals_best_months">
+        <item quantity="one">Лучшая серия: %1$d мес.</item>
+        <item quantity="few">Лучшая серия: %1$d мес.</item>
+        <item quantity="many">Лучшая серия: %1$d мес.</item>
         <item quantity="other">Лучшая серия: %1$d мес.</item>
     </plurals>
     <string name="forge_goals_s_achieved">Достигнуто</string>
@@ -5240,7 +5252,6 @@
     <string name="forge_lw_when">%1$s %2$s · %3$s</string>
     <string name="nav_apple_health">Apple Здоровье</string>
     <string name="power_saving_pct">%1$d%%</string>
-    <string name="l10n_add_device_wizard_0123456789abcdef0123456789abcdef_b1775a78">0123456789abcdef0123456789abcdef</string>
     <string name="l10n_add_device_wizard_title_subtitle_8d9004e8">%1$s. %2$s</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Здоровье</string>
     <string name="l10n_automations_screen_value_suffix_26985180">%1$s %2$s</string>
@@ -5301,7 +5312,7 @@
     <string name="breath_proto_soma_title">Soma</string>
     <string name="today_source_whoop">Whoop</string>
     <string name="today_source_apple_health">Apple Здоровье</string>
-    <string name="today_source_mi_band">Ми банд.</string>
+    <string name="today_source_mi_band">Xiaomi Mi Band</string>
     <string name="today_source_oura">Oura</string>
     <string name="today_source_count_joiner">%1$s · %2$s</string>
     <string name="today_driver_value_percent">%1$d%%</string>
@@ -5721,7 +5732,7 @@
     <string name="diet_effort_demanding">Требовательно</string>
     <string name="diet_effort_very_hard">Очень тяжело</string>
     <string name="diet_note_pace_capped">Темп установлен на максимум, допустимый в этом режиме.</string>
-    <string name="diet_note_pace_above">Быстрее 1 % в неделю стоит мышц и усиливает голод. Можно, но Forge это не предлагает.</string>
+    <string name="diet_note_pace_above" formatted="false">Быстрее 1 % в неделю стоит мышц и усиливает голод. Можно, но Forge это не предлагает.</string>
     <string name="diet_note_floor">Неделя в среднем не ниже 1200 ккал в день. Forge не планирует экстремальных диет.</string>
     <string name="diet_note_protein_low">Белка меньше, чем нужно для цели. Могут пострадать мышцы.</string>
     <string name="diet_note_young">До 18 лет Forge планирует удержание веса и хорошее питание, а не дефицит.</string>
@@ -6440,6 +6451,9 @@
     <string name="forge_wk_h_min">%1$d ч %2$s мин</string>
     <string name="forge_wk_cal_label">Дни тренировок за последние 13 недель</string>
     <plurals name="forge_wk_cal_value">
+        <item quantity="one">Дней с тренировкой: %1$d</item>
+        <item quantity="few">Дней с тренировкой: %1$d</item>
+        <item quantity="many">Дней с тренировкой: %1$d</item>
         <item quantity="other">Дней с тренировкой: %1$d</item>
     </plurals>
     <string name="forge_steps_from">Шаги из</string>
@@ -7250,6 +7264,9 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_import_step_sorting">Упорядочивание данных</string>
     <string name="forge_import_step_saving">Сохранение данных</string>
     <plurals name="forge_import_progress_entries">
+        <item quantity="one">записей: %1$d</item>
+        <item quantity="few">записей: %1$d</item>
+        <item quantity="many">записей: %1$d</item>
         <item quantity="other">записей: %1$d</item>
     </plurals>
     <string name="forge_roadmap_title">План развития</string>
@@ -7959,7 +7976,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp3_hi_rhythm_help">Экспериментальная картина межударного ритма сердца. Это не ЭКГ и не диагноз. Прежде чем что-либо отобразится, вам нужно будет прочитать и принять экспериментальное уведомление.</string>
     <string name="fsp3_hi_open">Открыть Ритм</string>
     <string name="fsp3_ba_blurb">Получайте уведомление, когда заряд браслета становится низким (15%), чтобы успеть зарядить его до вечера, а также когда зарядка завершена.</string>
-    <string name="fsp3_ba_toggle_help">Напоминание зарядить браслет перед сном, когда заряд падает до 15%, и уведомление, когда он достигает 100% — каждое не чаще одного раза за цикл зарядки.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">Напоминание зарядить браслет перед сном, когда заряд падает до 15%, и уведомление, когда он достигает 100% — каждое не чаще одного раза за цикл зарядки.</string>
     <string name="fsp3_ba_predictive_help">Ранняя «подзарядка сегодня вечером», когда у ремешка осталось около суток расчетного времени работы, не более одного раза за цикл разрядки. Выключите, чтобы сохранить только 15% w сообщение.</string>
     <string name="fsp3_st_title">Цель нагрузки.</string>
     <string name="fsp3_st_blurb">Единственный ежедневный сигнал, когда усилия находятся на нижней границе оптимальной нагрузки дня, рассчитанной на основе восстановления.</string>
@@ -8515,8 +8532,10 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_fix_barcode">Штрихкод</string>
     <string name="food_fix_restate">Исправить и записи</string>
     <plurals name="food_fix_restate_detail">
-        <item quantity="one">%1$d записей за последние 14 дней получат исправленные значения. Количество и время останутся.</item>
-        <item quantity="other">%1$d записей за последние 14 дней получат исправленные значения. Количество и время останутся.</item>
+        <item quantity="one">%1$d запись за последние 14 дней получит исправленные значения. Количество и время останутся.</item>
+        <item quantity="few">%1$d записи за последние 14 дней получат исправленные значения. Количество и время останутся.</item>
+        <item quantity="many">%1$d записей за последние 14 дней получат исправленные значения. Количество и время останутся.</item>
+        <item quantity="other">%1$d записи за последние 14 дней получат исправленные значения. Количество и время останутся.</item>
     </plurals>
     <string name="food_fix_stays">Исправление останется на этом телефоне. Оно сохраняется как ваш собственный продукт и заменяет этот продукт везде, где он встречается.</string>
     <string name="food_fix_saving">Сохранение</string>
@@ -8537,10 +8556,14 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_bat_pending_detail">NOOP запросил новые данные. Некоторые устройства передают их только после полной готовности соединения.</string>
     <plurals name="forge_bat_hours_left">
         <item quantity="one">Осталось около %1$d ч.</item>
+        <item quantity="few">Осталось около %1$d ч.</item>
+        <item quantity="many">Осталось около %1$d ч.</item>
         <item quantity="other">Осталось около %1$d ч.</item>
     </plurals>
     <plurals name="forge_bat_days_left">
         <item quantity="one">Осталось около %1$d дн.</item>
+        <item quantity="few">Осталось около %1$d дн.</item>
+        <item quantity="many">Осталось около %1$d дн.</item>
         <item quantity="other">Осталось около %1$d дн.</item>
     </plurals>
     <string name="forge_bat_history">История заряда</string>
@@ -8558,6 +8581,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="diet_change_no_breaks">Без пауз в диете</string>
     <plurals name="diet_change_breaks">
         <item quantity="one">Неделя на поддержании раз в %1$d нед.</item>
+        <item quantity="few">Неделя на поддержании раз в %1$d нед.</item>
+        <item quantity="many">Неделя на поддержании раз в %1$d нед.</item>
         <item quantity="other">Неделя на поддержании раз в %1$d нед.</item>
     </plurals>
     <string name="diet_change_shift">Перенесено на тренировочные дни: %1$s</string>
@@ -9012,4 +9037,13 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="many">%1$d ответов</item>
         <item quantity="other">%1$d ответа</item>
     </plurals>
+    <string name="l10n_today_screen_driver_label_driver_valuetext_driver_baselinetext_067bc963">%1$s, %2$s, %3$s,</string>
+    <string name="today_a11y_separator">,</string>
+    <string name="today_source_fitbit">Трекер Fitbit</string>
+    <string name="today_source_garmin">Часы Garmin</string>
+    <string name="today_source_health_connect">Google Health Connect</string>
+    <string name="today_synthesis_carried_detail">%1$s %2$s.</string>
+    <string name="l10n_data_sources_screen_health_connect_be6bca3e">Health Connect</string>
+    <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
+    <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">VO₂max %1$s</string>
 </resources>

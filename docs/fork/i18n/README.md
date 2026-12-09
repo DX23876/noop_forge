@@ -68,6 +68,25 @@ catalog instead), catalog keys returned for the UI to translate, log and asserti
 - `// i18n: prompt|developer|data|table` alone on a line in the first 40 lines of a file, or the same as a
   `core` entry in `Tools/i18n_allow.json` when the file should not carry it.
 
+## Android: lint and the pseudo-locale
+
+- **Not text, not translated.** A string that never reaches the screen as words (a Compose animation
+  label, a format of placeholders and punctuation such as `%1$s%%`, a model name) is `translatable="false"`
+  in `values/` and appears in no `values-<q>/` folder; the audit then asks no language for it.
+- **Lint** (`./gradlew lintFullDebug`, Android CI) runs only the translation checks, each an error, with no
+  baseline: `MissingTranslation`, `ExtraTranslation`, `Untranslatable`, `StringFormatMatches`,
+  `StringFormatInvalid`, `MissingQuantity`, `ImpliedQuantity` (the `lint {}` block in
+  `android/app/build.gradle.kts`). It catches what the audit sees only in part: a placeholder whose type a
+  translation changed, which crashes when the string is formatted, and plural forms a language needs.
+  A text with a plain percent sign that is never formatted ("Recovery %, but ...") carries
+  `formatted="false"` in `values/` and in every translation. CLDR gives es, fr, it and pt a `many` form
+  for exact millions ("1 000 000 de jours"); no count in the app gets there, so those forms copy `other`,
+  which is also what Android shows when the form is missing.
+- **Pseudo-locale.** Debug builds offer en-XA (accented and padded) and ar-XB (mirrored). In en-XA the
+  core's own text comes from `core-l10n/xa.l10n`, which `buildCoreLocalization` writes for debug builds
+  with the same transform (`android/buildSrc`, `PseudoLocale`). On an en-XA screen, plain English is text
+  that comes from no resource and no table: hard-coded or assembled at run time.
+
 ## Commands
 
 ```
