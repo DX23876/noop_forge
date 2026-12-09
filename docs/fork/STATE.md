@@ -34,6 +34,7 @@ Last updated: 2026-12-09
 | 5 | GitHub answers (drafts, posted on the owner's yes), suggestions, Inbox app idea | open |
 | D | Documentation layout | open |
 | C3 | `Tools/local-tests.sh`, gates, release notes, push, CI | open |
+| O | Onboarding, help centre and the coach's app guide, kept current by a test, a commit gate and an agent skill ([`ONBOARDING_PLAN.md`](ONBOARDING_PLAN.md)) | plan written and all 16 decisions taken 2026-12-08 (`decisions.md`); nothing built; next O1; OpenAI question (D11) for the owner to send; not part of 13.1 unless the owner says so |
 
 ## Since the last checkpoint (2026-12-07)
 

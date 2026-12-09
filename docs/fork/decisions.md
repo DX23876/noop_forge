@@ -2998,3 +2998,34 @@ voice-message button is not shown. Nothing changes before a provider is connecte
 wearer adds a key, so the app stays offline by default.
 
 **Analysis migration required: no** — chat input only; nothing stored or derived changes.
+
+## 2026-12-08 — Onboarding, help and the coach's app guide: the plan's sixteen decisions
+
+The owner took every decision in [`ONBOARDING_PLAN.md`](ONBOARDING_PLAN.md) section 10 as recommended:
+
+- **D1** Help articles are a Swift literal table (`Strand/Help/HelpArticles.swift`), not a data file, so the
+  String Catalog, `i18n_audit` and `test_help_wording` keep working unchanged.
+- **D2** Quick guide, Guides and the FAQ merge into one Help page, still the first row of Settings.
+- **D3** The onboarding asks for experience (new, coming from the WHOOP app, show me everything) and adapts
+  how much it explains.
+- **D4** People coming from the WHOOP app get a text-only page on what differs, not a name list (the scores
+  carry WHOOP's names since 2026-12-07).
+- **D5** The onboarding gets a coach step: key helper and OpenRouter sign-in first (O4a); on-device and
+  ChatGPT as packages of their own.
+- **D6** A ready list card on Today until everything is done, dismissed, or 21 days have passed.
+- **D7** Existing wearers see new setup chapters once in the ready list, never as a forced wizard.
+- **D8** Label anchors report Android translation mismatches first and are enforced later.
+- **D9** The help freshness gate blocks in the commit hook and in CI, like the parity gate.
+- **D10** First-visit tips on every main screen, with the existing brake (one a day, first 14 days).
+- **D11** The owner asks OpenAI whether a sideloaded phone app may use the open-source "Sign in with ChatGPT"
+  path; no work on it before the answer (draft question: plan Appendix D).
+- **D12** An on-device help assistant (Foundation Models, Gemini Nano) answers questions about the app with no
+  key. The on-device coach stays deferred, as decided 2026-07-23.
+- **D13** The Forge Today tiles and the onboarding answers join the `.noopbak` whitelist as new keys, so a
+  restore keeps them.
+- **D14** The coach may read non-health settings now; proposing settings changes the wearer confirms comes
+  later.
+- **D15** The Mac gets the help hub and the articles too.
+- **D16** Cycle awareness is not asked in the onboarding; it stays in Settings, reached through its article.
+
+**Analysis migration required: no** — plan decisions; nothing built.
