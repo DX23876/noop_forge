@@ -659,6 +659,9 @@ object HealthConnectImporter {
         // screen (which reads repo.sleepSessions) fell to its empty state. Keep each night's bounds +
         // per-stage minutes here, paired with its wake day for the coveredDays gate at write-out.
         val hcSleepSessions = ArrayList<Pair<String, SleepSession>>()
+        // A watch's own readings for the core (NOOP without a strap): heart rate from watches only, every
+        // night with its stages, HRV and respiratory rate (`CoreHealthPlatform`).
+        val watchReadings = com.noop.core.CoreHealthPlatform()
         // Sessions whose route Health Connect holds back until the wearer allows routes there ([routesAwaitingConsent]).
         var routesHeldBack = 0
         // The phone's steps per HOUR and per source, for the core's gap rule: a walk inside a stretch the
@@ -715,10 +718,12 @@ object HealthConnectImporter {
             }
             // --- Heart rate (instantaneous samples) -> per-day average ---
             readSelected(HeartRateRecord::class) { r ->
+                val fromWatch = r.metadata.device?.type == androidx.health.connect.client.records.metadata.Device.TYPE_WATCH
                 for (s in r.samples) {
                     val b = bucket(dayOf(s.time, r.startZoneOffset))
                     b.hrSum += s.beatsPerMinute
                     b.hrCount += 1
+                    if (fromWatch) watchReadings.heartRate(s.time.epochSecond, s.beatsPerMinute)
                 }
             }
             // --- Resting heart rate -> per-day average (rounded to Int) ---
@@ -732,6 +737,7 @@ object HealthConnectImporter {
                 val b = bucket(dayOf(r.time, r.zoneOffset))
                 b.hrvSum += r.heartRateVariabilityMillis
                 b.hrvCount += 1
+                watchReadings.hrvRmssd(r.time.epochSecond, r.heartRateVariabilityMillis)
             }
             // --- Sleep sessions -> per-day total sleep minutes, assigned to the WAKE day ---
             readSelected(SleepSessionRecord::class) { r ->
@@ -756,6 +762,12 @@ object HealthConnectImporter {
                     endTs = r.endTime.epochSecond,
                     stagesJSON = hcStagesJson(r),
                 ))
+                val source = r.metadata.dataOrigin.packageName
+                if (r.stages.isEmpty()) {
+                    watchReadings.sleepStage(r.startTime.epochSecond, r.endTime.epochSecond, "sleeping", source)
+                } else for (st in r.stages) {
+                    watchReadings.sleepStage(st.startTime.epochSecond, st.endTime.epochSecond, hcStageName(st.stage), source)
+                }
             }
             // --- SpO2 (%) -> per-day average ---
             readSelected(OxygenSaturationRecord::class) { r ->
@@ -768,6 +780,7 @@ object HealthConnectImporter {
                 val b = bucket(dayOf(r.time, r.zoneOffset))
                 b.respSum += r.rate
                 b.respCount += 1
+                watchReadings.respiratoryRate(r.time.epochSecond, r.rate)
             }
             // --- VO2 max (ml/kg/min) -> latest value of the day wins ---
             readSelected(Vo2MaxRecord::class) { r ->
@@ -1165,6 +1178,8 @@ object HealthConnectImporter {
                 stale.forEach { repo.deleteWorkout(it) }
             }
             changed = com.noop.core.CoreHealthConnect.store(appleRows, hourRows, metricSeriesRows, dailyRows, workouts)
+            // The watch's own readings, stored by the core under its own device; they never touch the strap's.
+            watchReadings.store(window.readStart.epochSecond, window.readEnd.epochSecond)
             // #983: write the collected sleep sessions under WHOOP, but ONLY for days the strap does not
             // already cover (same guard as the daily rows) so a real strap night is never shadowed.
             sleepRows = changedSleep(
@@ -1463,6 +1478,16 @@ object HealthConnectImporter {
         }
         seg("light", light); seg("deep", deep); seg("rem", rem); seg("awake", awake)
         return if (arr.length() == 0) null else arr.toString()
+    }
+
+    /** The core's name for a Health Connect sleep stage (`HealthPlatformIngest.stage`). */
+    private fun hcStageName(stage: Int): String = when (stage) {
+        SleepSessionRecord.STAGE_TYPE_LIGHT -> "light"
+        SleepSessionRecord.STAGE_TYPE_DEEP -> "deep"
+        SleepSessionRecord.STAGE_TYPE_REM -> "rem"
+        SleepSessionRecord.STAGE_TYPE_AWAKE, SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED -> "awake"
+        SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -> "outOfBed"
+        else -> "sleeping"
     }
 
     /** SleepSessionRecord stage ints that count as "asleep". */

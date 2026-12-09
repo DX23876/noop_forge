@@ -133,6 +133,33 @@ final class HealthStreamMappingTests: XCTestCase {
         XCTAssertEqual(watchActive, M.watchDeviceId)
     }
 
+    func testHealthConnectReadingsLandLikeTheWatchs() async throws {
+        let store = try await WhoopStore.inMemory()
+        let bed = 1_765_000_000
+        var hr: [[Double]] = []
+        for t in stride(from: bed, to: bed + 8 * 3_600, by: 300) { hr.append([Double(t), 54]) }
+        let json = """
+        {"hr": \(hr), "hrv": [[\(bed + 3_600), 42, 1]], "resp": [[\(bed + 3_600), 13.5]],
+         "sleep": [{"start": \(bed), "end": \(bed + 4 * 3_600), "stage": "light", "source": "com.sec.android.app.shealth"},
+                   {"start": \(bed + 4 * 3_600), "end": \(bed + 8 * 3_600), "stage": "rem", "source": "com.sec.android.app.shealth"}],
+         "windowStart": \(bed - 86_400), "windowEnd": \(bed + 86_400)}
+        """
+        let input = try JSONDecoder().decode(HealthPlatformIngest.Input.self, from: Data(json.utf8))
+        let r = try await HealthPlatformIngest.ingest(input, deviceId: HealthPlatformDevice.healthConnectWatch, store: store)
+        XCTAssertEqual(r.nights, 1)
+        XCTAssertEqual(r.heartRate, hr.count)
+        let nights = try await store.sleepSessions(deviceId: HealthPlatformDevice.healthConnectWatch,
+                                                   from: bed - 86_400, to: bed + 86_400, limit: 10)
+        XCTAssertEqual(nights.first?.avgHrv, 42, "Health Connect's RMSSD is the night's HRV")
+        XCTAssertEqual(nights.first?.restingHr, 54)
+        // A second read without the night replaces it rather than keeping a stale copy.
+        var empty = input; empty.sleep = []
+        _ = try await HealthPlatformIngest.ingest(empty, deviceId: HealthPlatformDevice.healthConnectWatch, store: store)
+        let after = try await store.sleepSessions(deviceId: HealthPlatformDevice.healthConnectWatch,
+                                                  from: bed - 86_400, to: bed + 86_400, limit: 10)
+        XCTAssertTrue(after.isEmpty)
+    }
+
     // MARK: - Fixture
 
     /// An 8-hour watch night from `start`: core, deep early, REM late, two short awakenings.
