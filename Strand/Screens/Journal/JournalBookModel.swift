@@ -36,9 +36,9 @@ final class JournalBookModel: ObservableObject {
     private(set) var day = ""
     private var repo: Repository?
 
-    var entries: [String: JournalBook.Entry] {
-        Dictionary((page?.entries ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-    }
+    /// The page's entries by id, built once per load. This used to be a computed property, so every row, scale and
+    /// hint that looked up its entry rebuilt the whole dictionary over the full catalogue on each render of the page.
+    private(set) var entries: [String: JournalBook.Entry] = [:]
 
     /// Today's journal day (after midnight before sleep is still the evening).
     static var today: String { Repository.logicalDayKey(Date()) }
@@ -47,26 +47,75 @@ final class JournalBookModel: ObservableObject {
         self.repo = repo
         self.day = day
         guard let store = await repo.storeHandle() else { return }
-        let reader = repo.storeReader(store)
-        let today = Self.today
-        let page = await JournalBook.dayPage(reader: reader, day: day, today: today, languageTag: JournalLanguage.tag)
-        self.page = page
-        intakes = (try? await JournalBook.intakes(store: store, day: day)) ?? [:]
-        stacks = (try? await store.journalStacks()) ?? []
-        hints = await JournalBook.hints(reader: reader, page: page, today: today)
+        let loaded = await Self.read(store: store, reader: repo.storeReader(store), day: day, today: Self.today,
+                                     languageTag: JournalLanguage.tag, stored: Self.storedSuggestions())
+        // A later load for another day (a quick tap on the day pills) already moved the page on.
+        guard self.day == day else { return }
+        apply(loaded)
+    }
+
+    /// Everything one page shows, read and derived together.
+    private struct LoadedPage: Sendable {
+        var page: JournalBook.DayPage
+        var intakes: [String: [JournalBook.Intake]]
+        var stacks: [JournalStack]
+        var hints: [JournalInsights.Hint]
+        var effects: [BehaviourEffectRow]
+        var progress: [JournalInsights.Progress]
+        var unsorted: [JournalBook.Unsorted]
+        var askedAs: [String: [JournalBook.AskedAs]]
+        var week: JournalInsights.WeekSummary?
+        var leastDifference: [String]
+        var suggestions: [JournalSuggestions.Suggestion]
+    }
+
+    /// The reads and every derivation over the whole journal history, off the main actor: the history walks
+    /// (unsorted wordings, asked-as, the week, least difference) used to run on the main thread between the reads,
+    /// which held up scrolling whenever a data refresh re-loaded the page. Same calls, same inputs, same results.
+    private nonisolated static func read(store: WhoopStore, reader: StoreReader, day: String, today: String,
+                                         languageTag: String,
+                                         stored: [JournalSuggestions.Suggestion]) async -> LoadedPage {
+        let page = await JournalBook.dayPage(reader: reader, day: day, today: today, languageTag: languageTag)
+        let intakes = (try? await JournalBook.intakes(store: store, day: day)) ?? [:]
+        let stacks = (try? await store.journalStacks()) ?? []
+        let hints = await JournalBook.hints(reader: reader, page: page, today: today)
         let all = (try? await store.behaviourEffects(window: "all")) ?? []
         let recent = (try? await store.behaviourEffects(window: "90")) ?? []
-        effects = recent.contains(where: \.shown) ? recent : all
-        progress = JournalInsights.progress(all)
         let observations = await JournalObservations.read(reader: reader, from: "2000-01-01", to: today)
-        unsorted = JournalBook.unsorted(observations)
-        askedAs = JournalBook.askedAs(observations, resolver: JournalWordingResolver.latest)
-        week = JournalInsights.week(to: today, observations: observations, effects: all)
-        leastDifference = JournalInsights.leastDifferenceFirst(page.groups.flatMap(\.rows).map(\.id), rows: all)
-        suggestions = Self.storedSuggestions().filter { s in
-            // A suggestion the wearer answered in the meantime (here or in the catalogue) is gone.
-            page.entries.first { $0.id == s.behaviourId }.map { !$0.active } ?? false
+        return LoadedPage(
+            page: page,
+            intakes: intakes,
+            stacks: stacks,
+            hints: hints,
+            effects: recent.contains(where: \.shown) ? recent : all,
+            progress: JournalInsights.progress(all),
+            unsorted: JournalBook.unsorted(observations),
+            askedAs: JournalBook.askedAs(observations, resolver: JournalWordingResolver.latest),
+            week: JournalInsights.week(to: today, observations: observations, effects: all),
+            leastDifference: JournalInsights.leastDifferenceFirst(page.groups.flatMap(\.rows).map(\.id), rows: all),
+            suggestions: stored.filter { s in
+                // A suggestion the wearer answered in the meantime (here or in the catalogue) is gone.
+                page.entries.first { $0.id == s.behaviourId }.map { !$0.active } ?? false
+            })
+    }
+
+    /// Publishes a load in one synchronous step, and only what changed: a refresh that brings the same page back
+    /// (most data refreshes) no longer re-renders every row of it a dozen times.
+    private func apply(_ loaded: LoadedPage) {
+        if page != loaded.page {
+            entries = Dictionary(loaded.page.entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            page = loaded.page
         }
+        if intakes != loaded.intakes { intakes = loaded.intakes }
+        if stacks != loaded.stacks { stacks = loaded.stacks }
+        if hints != loaded.hints { hints = loaded.hints }
+        if effects != loaded.effects { effects = loaded.effects }
+        if progress != loaded.progress { progress = loaded.progress }
+        if unsorted != loaded.unsorted { unsorted = loaded.unsorted }
+        if askedAs != loaded.askedAs { askedAs = loaded.askedAs }
+        if week != loaded.week { week = loaded.week }
+        if leastDifference != loaded.leastDifference { leastDifference = loaded.leastDifference }
+        if suggestions != loaded.suggestions { suggestions = loaded.suggestions }
     }
 
     func reload() async {
@@ -207,9 +256,14 @@ final class JournalBookModel: ObservableObject {
 
     /// Makes this week's suggestions when a new set is due: with `ask` (the coach's cheap model) from its reply,
     /// otherwise computed. Kept until the next set, so the same two show all week.
-    func refreshSuggestions(ask: ((String, String) async -> String?)?, goals: [String], chatMessages: [String]) async {
+    /// `goals` and `chatMessages` are asked for only when a set is due, so an ordinary opening of the page does not
+    /// walk the whole coach history on the main thread.
+    func refreshSuggestions(ask: ((String, String) async -> String?)?, goals goalsSource: () -> [String],
+                            chatMessages chatSource: () -> [String]) async {
         guard let repo, let store = await repo.storeHandle() else { return }
         guard JournalSuggestions.due(lastTs: await JournalSuggestions.lastSetTs(store: store), now: Date()) else { return }
+        let goals = goalsSource()
+        let chatMessages = chatSource()
         let reader = repo.storeReader(store)
         let mentioned = JournalSuggestions.mentioned(in: chatMessages)
         let context = await JournalSuggestions.context(reader: reader, today: Self.today, languageTag: JournalLanguage.tag,

@@ -11,7 +11,6 @@ import WhoopStore
 /// Analysis migration required: no.
 struct JournalDayCard: View {
     @EnvironmentObject private var repo: Repository
-    @EnvironmentObject private var coach: AICoachEngine
     @ObservedObject var model: JournalBookModel
     /// 0 is today, 1 yesterday, up to `JournalBookModel.daysBack`.
     @Binding var dayOffset: Int
@@ -31,8 +30,6 @@ struct JournalDayCard: View {
     @State private var editingStack: JournalStack?
     @State private var showMostlySame = false
     @Environment(\.journalStyle) private var style
-
-    private struct LoadKey: Equatable { let offset: Int; let anchor: String; let seq: Int }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -54,10 +51,7 @@ struct JournalDayCard: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 200)
             }
         }
-        .task(id: LoadKey(offset: dayOffset, anchor: dayAnchor, seq: repo.refreshSeq)) {
-            await model.load(repo: repo, day: JournalBookModel.day(offset: dayOffset))
-            await refreshSuggestions()
-        }
+        .modifier(JournalPageLoader(model: model, dayOffset: dayOffset, dayAnchor: dayAnchor, makesSuggestions: !fixedDay))
         .sheet(item: $editing) { target in
             JournalEntryEditor(model: model, row: target.row, focus: target.focus)
                 .environmentObject(repo)
@@ -222,21 +216,6 @@ struct JournalDayCard: View {
         }
     }
 
-    // MARK: - Suggestions
-
-    /// This week's suggestions: from the coach's cheap model when the coach is on, otherwise computed. The model
-    /// makes a new set at most once a week and keeps it.
-    private func refreshSuggestions() async {
-        guard !fixedDay else { return }
-        let useCoach = CoachFeaturePrefs.isEnabled && coach.isConfigured
-        let since = Date().addingTimeInterval(-30 * 86_400)
-        let chat = useCoach ? coach.conversations.flatMap(\.messages)
-            .filter { $0.role == .user && $0.date >= since }.suffix(200).map(\.text) : []
-        let goals = useCoach ? CoachGoalStore.shared.goals.filter { $0.status == .active }.map(\.title) : []
-        await model.refreshSuggestions(ask: useCoach ? { system, user in await coach.cheapComplete(system: system, user: user) } : nil,
-                                       goals: goals, chatMessages: Array(chat))
-    }
-
     // MARK: - Day check
 
     private func dayCheck(_ page: JournalBook.DayPage) -> some View {
@@ -375,6 +354,7 @@ struct JournalDayCard: View {
                                 answer: { yes in answer(row, yes: yes) },
                                 clear: { Task { await model.clear(row.id) } },
                                 open: { focus in editing = JournalEditTarget(row: row, focus: focus) })
+                    .equatable()
                 }
             }
         }
@@ -514,6 +494,46 @@ struct JournalDayCard: View {
 
 // MARK: - Parts
 
+/// Loads the page for its day and makes the week's suggestions. The repository and the coach are watched here
+/// rather than by the card: the card used to observe the coach engine, so every coach change (a reply streaming
+/// in, a background card) ran the whole journal page again, every row included, although only the load needs it.
+///
+/// Analysis migration required: no.
+private struct JournalPageLoader: ViewModifier {
+    @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var coach: AICoachEngine
+    let model: JournalBookModel
+    let dayOffset: Int
+    let dayAnchor: String
+    let makesSuggestions: Bool
+
+    private struct LoadKey: Equatable { let offset: Int; let anchor: String; let seq: Int }
+
+    func body(content: Content) -> some View {
+        content.task(id: LoadKey(offset: dayOffset, anchor: dayAnchor, seq: repo.refreshSeq)) {
+            await model.load(repo: repo, day: JournalBookModel.day(offset: dayOffset))
+            await refreshSuggestions()
+        }
+    }
+
+    /// This week's suggestions: from the coach's cheap model when the coach is on, otherwise computed. The model
+    /// makes a new set at most once a week and keeps it; the chat and goals are only gathered when a set is due.
+    private func refreshSuggestions() async {
+        guard makesSuggestions else { return }
+        let useCoach = CoachFeaturePrefs.isEnabled && coach.isConfigured
+        let coach = coach
+        await model.refreshSuggestions(
+            ask: useCoach ? { system, user in await coach.cheapComplete(system: system, user: user) } : nil,
+            goals: { useCoach ? CoachGoalStore.shared.goals.filter { $0.status == .active }.map(\.title) : [] },
+            chatMessages: {
+                guard useCoach else { return [] }
+                let since = Date().addingTimeInterval(-30 * 86_400)
+                return Array(coach.conversations.flatMap(\.messages)
+                    .filter { $0.role == .user && $0.date >= since }.suffix(200).map(\.text))
+            })
+    }
+}
+
 /// A quiet section label with its symbol in the section's colour.
 struct JournalOverline: View {
     let text: String
@@ -581,11 +601,18 @@ struct JournalProgressRing: View {
 /// One entry as a row of its own: a soft round symbol in the section's colour, the name with a short line for
 /// amount, time or where a prefill came from, and a switch for no and yes, so what a tap does is always
 /// visible. An entry that takes an amount, a time or minutes opens its details from the name.
-struct JournalEntryRow: View {
+struct JournalEntryRow: View, Equatable {
+    /// Rows compare by what they show, so a render of the page skips every row whose answer did not change. The
+    /// closures are left out on purpose: they act on this same row, so an equal row means an equal action.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.row == rhs.row && lhs.entry == rhs.entry && lhs.intakes == rhs.intakes && lhs.tint == rhs.tint
+            && lhs.canEdit == rhs.canEdit
+    }
+
     let row: JournalBook.Row
     let entry: JournalBook.Entry?
     /// The day's intakes of this entry, one chip each under a yes.
-    var intakes: [JournalBook.Intake] = []
+    let intakes: [JournalBook.Intake]
     let tint: Color
     let canEdit: Bool
     /// Confirms a suggestion as it stands.

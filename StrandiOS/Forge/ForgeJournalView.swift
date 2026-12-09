@@ -9,7 +9,6 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct ForgeJournalView: View {
-    @EnvironmentObject private var repo: Repository
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var model = JournalBookModel()
     @State private var offset = 0
