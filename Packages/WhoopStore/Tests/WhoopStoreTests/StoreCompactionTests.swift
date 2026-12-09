@@ -293,6 +293,23 @@ final class StoreCompactionTests: XCTestCase {
         XCTAssertEqual(report.fileBytesAfter, fileBytes(path) + fileBytes(path + "-wal"))
     }
 
+    /// One strap-log line per run on both platforms, with the sizes in megabytes and the reason.
+    func testTheReportReadsAsOneLogLine() {
+        let done = StoreCompaction.Report(outcome: .compacted, fileBytesBefore: 5_850_000_000,
+                                          fileBytesAfter: 3_660_000_000, freeListBytes: 2_190_000_000,
+                                          liveBytes: 3_660_000_000, diskFreeBytes: 40_000_000_000,
+                                          walTruncated: true, seconds: 169.4, error: nil)
+        XCTAssertEqual(done.logLine,
+                       "store compaction: compacted, 5850 MB before, 3660 MB after, 169 s, log truncated")
+        let busy = StoreCompaction.Report.skipped(.busy, error: "database is locked")
+        XCTAssertEqual(busy.logLine, "store compaction: busy (database is locked)")
+        let few = StoreCompaction.Report(outcome: .fewFreePages, fileBytesBefore: 3_700_000_000,
+                                         fileBytesAfter: 3_700_000_000, freeListBytes: 40_000_000,
+                                         liveBytes: 3_660_000_000, diskFreeBytes: nil, walTruncated: false,
+                                         seconds: 0.01, error: nil)
+        XCTAssertEqual(few.logLine, "store compaction: fewFreePages, 40 MB free of 3700 MB")
+    }
+
     // MARK: - Digest
 
     /// The digest sees a changed value, a missing row and a changed rowid, and does not depend on row order.

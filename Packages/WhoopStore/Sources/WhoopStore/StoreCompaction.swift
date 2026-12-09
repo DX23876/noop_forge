@@ -97,6 +97,39 @@ public enum StoreCompaction {
         public var seconds: Double
         public var error: String?
 
+        public init(outcome: Outcome, fileBytesBefore: Int64, fileBytesAfter: Int64, freeListBytes: Int64,
+                    liveBytes: Int64, diskFreeBytes: Int64?, walTruncated: Bool, seconds: Double, error: String?) {
+            self.outcome = outcome
+            self.fileBytesBefore = fileBytesBefore
+            self.fileBytesAfter = fileBytesAfter
+            self.freeListBytes = freeListBytes
+            self.liveBytes = liveBytes
+            self.diskFreeBytes = diskFreeBytes
+            self.walTruncated = walTruncated
+            self.seconds = seconds
+            self.error = error
+        }
+
+        /// The run as one strap-log line, the same on both platforms.
+        public var logLine: String {
+            func mb(_ bytes: Int64) -> String { "\(bytes / 1_000_000) MB" }
+            var line = "store compaction: \(outcome.rawValue)"
+            switch outcome {
+            case .compacted:
+                line += ", \(mb(fileBytesBefore)) before, \(mb(fileBytesAfter)) after, \(Int(seconds.rounded())) s"
+                line += walTruncated ? ", log truncated" : ", log not truncated yet"
+            case .fewFreePages:
+                line += ", \(mb(freeListBytes)) free of \(mb(fileBytesBefore))"
+            case .noDiskRoom:
+                line += ", needs \(mb(2 * liveBytes)) plus reserve, volume has "
+                    + (diskFreeBytes.map(mb) ?? "an unknown amount")
+            default:
+                break
+            }
+            if let error { line += " (\(error))" }
+            return line
+        }
+
         /// A run that did not start, for a reason found before the store was looked at.
         public static func skipped(_ outcome: Outcome, error: String? = nil) -> Report {
             Report(outcome: outcome, fileBytesBefore: 0, fileBytesAfter: 0, freeListBytes: 0, liveBytes: 0,
