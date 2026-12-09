@@ -735788,6 +735788,582 @@
         }
       }
     },
+    "Score the watch alongside" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score the watch alongside"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhr nebenher auswerten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evaluar también el reloj"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Évaluer aussi la montre"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaliar também o relógio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceniaj też zegarek"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valuta anche l'orologio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценивать и часы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同时评估手表"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同時評估手錶"
+          }
+        }
+      }
+    },
+    "If you wear an Apple Watch and a strap, NOOP also scores the watch's nights and days on their own, so you can see how close the two come. Today keeps showing the strap." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you wear an Apple Watch and a strap, NOOP also scores the watch's nights and days on their own, so you can see how close the two come. Today keeps showing the strap."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du eine Apple Watch und einen Strap trägst, wertet NOOP auch die Nächte und Tage der Uhr für sich aus. So siehst du, wie nah beide beieinanderliegen. Heute zeigt weiter den Strap."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si llevas un Apple Watch y una correa, NOOP también evalúa por separado las noches y los días del reloj, para que veas lo cerca que quedan ambos. Hoy sigue mostrando la correa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous portez une Apple Watch et un bracelet, NOOP évalue aussi à part les nuits et les journées de la montre, pour que vous voyiez à quel point les deux se rapprochent. Aujourd'hui continue d'afficher le bracelet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usar um Apple Watch e uma pulseira, o NOOP também avalia à parte as noites e os dias do relógio, para ver quão perto ficam os dois. Hoje continua a mostrar a pulseira."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli nosisz Apple Watch i opaskę, NOOP ocenia też osobno noce i dni zegarka, żebyś widział, jak blisko są oba wyniki. Dziś nadal pokazuje opaskę."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se indossi un Apple Watch e una fascia, NOOP valuta anche a parte le notti e le giornate dell'orologio, così vedi quanto si avvicinano i due. Oggi continua a mostrare la fascia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы носите Apple Watch и браслет, NOOP отдельно оценивает и ночи и дни часов, чтобы было видно, насколько близки оба результата. «Сегодня» по-прежнему показывает браслет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你同时佩戴 Apple Watch 和手环，NOOP 也会单独评估手表的夜晚和白天，让你看到两者有多接近。“今日”仍显示手环。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你同時佩戴 Apple Watch 和手環，NOOP 也會單獨評估手錶的夜晚和白天，讓你看到兩者有多接近。「今日」仍顯示手環。"
+          }
+        }
+      }
+    },
+    "Not usable: this device has no Apple Health." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not usable: this device has no Apple Health."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht nutzbar: Dieses Gerät hat kein Apple Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible: este dispositivo no tiene Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible : cet appareil n'a pas Apple Santé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponível: este dispositivo não tem o Apple Saúde."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedostępne: to urządzenie nie ma Apple Zdrowie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non disponibile: questo dispositivo non ha Apple Salute."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: на этом устройстве нет Apple Здоровья."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用：此设备没有 Apple 健康。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用：此裝置沒有 Apple 健康。"
+          }
+        }
+      }
+    },
+    "Not usable: this installation may not read Apple Health. Install it with Xcode or with a certificate that includes Health." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not usable: this installation may not read Apple Health. Install it with Xcode or with a certificate that includes Health."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht nutzbar: Diese Installation darf Apple Health nicht lesen. Mit Xcode oder einem Zertifikat mit Health-Berechtigung installieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible: esta instalación no puede leer Apple Salud. Instálala con Xcode o con un certificado que incluya Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible : cette installation ne peut pas lire Apple Santé. Installez-la avec Xcode ou avec un certificat qui inclut Santé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponível: esta instalação não pode ler o Apple Saúde. Instale com o Xcode ou com um certificado que inclua o Saúde."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedostępne: ta instalacja nie może odczytywać Apple Zdrowie. Zainstaluj ją przez Xcode lub z certyfikatem obejmującym Zdrowie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non disponibile: questa installazione non può leggere Apple Salute. Installala con Xcode o con un certificato che includa Salute."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: эта установка не может читать Apple Здоровье. Установите её через Xcode или с сертификатом, включающим Здоровье."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用：此安装无法读取 Apple 健康。请用 Xcode 或包含健康权限的证书安装。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用：此安裝無法讀取 Apple 健康。請用 Xcode 或包含健康權限的憑證安裝。"
+          }
+        }
+      }
+    },
+    "Not usable: this installation has no watch app. Install the full version." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not usable: this installation has no watch app. Install the full version."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht nutzbar: Diese Installation hat keine Watch-App. Die volle Version installieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible: esta instalación no tiene app para el reloj. Instala la versión completa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible : cette installation n'a pas d'app pour la montre. Installez la version complète."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponível: esta instalação não tem app para o relógio. Instale a versão completa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedostępne: ta instalacja nie ma aplikacji na zegarek. Zainstaluj pełną wersję."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non disponibile: questa installazione non ha l'app per l'orologio. Installa la versione completa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: в этой установке нет приложения для часов. Установите полную версию."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用：此安装没有手表 App。请安装完整版本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用：此安裝沒有手錶 App。請安裝完整版本。"
+          }
+        }
+      }
+    },
+    "Not usable: the watch app is signed without Apple Health. Sign it with a certificate that includes Health." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not usable: the watch app is signed without Apple Health. Sign it with a certificate that includes Health."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht nutzbar: Die Watch-App ist ohne Apple Health signiert. Mit einem Zertifikat mit Health-Berechtigung signieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible: la app del reloj está firmada sin Apple Salud. Fírmala con un certificado que incluya Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible : l'app de la montre est signée sans Apple Santé. Signez-la avec un certificat qui inclut Santé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponível: a app do relógio foi assinada sem o Apple Saúde. Assine-a com um certificado que inclua o Saúde."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedostępne: aplikacja na zegarek jest podpisana bez Apple Zdrowie. Podpisz ją certyfikatem obejmującym Zdrowie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non disponibile: l'app dell'orologio è firmata senza Apple Salute. Firmala con un certificato che includa Salute."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: приложение для часов подписано без Apple Здоровья. Подпишите его сертификатом, включающим Здоровье."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用：手表 App 的签名不含 Apple 健康。请用包含健康权限的证书签名。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用：手錶 App 的簽署不含 Apple 健康。請用包含健康權限的憑證簽署。"
+          }
+        }
+      }
+    },
+    "Not usable: the watch app is signed without the shared app group. Sign both apps with the same certificate." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not usable: the watch app is signed without the shared app group. Sign both apps with the same certificate."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht nutzbar: Die Watch-App ist ohne die gemeinsame App-Gruppe signiert. Beide Apps mit demselben Zertifikat signieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible: la app del reloj está firmada sin el grupo de apps compartido. Firma ambas apps con el mismo certificado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible : l'app de la montre est signée sans le groupe d'apps partagé. Signez les deux apps avec le même certificat."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponível: a app do relógio foi assinada sem o grupo de apps partilhado. Assine as duas apps com o mesmo certificado."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedostępne: aplikacja na zegarek jest podpisana bez wspólnej grupy aplikacji. Podpisz obie aplikacje tym samym certyfikatem."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non disponibile: l'app dell'orologio è firmata senza il gruppo di app condiviso. Firma entrambe le app con lo stesso certificato."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно: приложение для часов подписано без общей группы приложений. Подпишите оба приложения одним сертификатом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用：手表 App 的签名不含共享 App 群组。请用同一证书为两个 App 签名。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法使用：手錶 App 的簽署不含共享 App 群組。請用同一憑證為兩個 App 簽署。"
+          }
+        }
+      }
+    },
+    "No Apple Watch is paired with this iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Apple Watch is paired with this iPhone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesem iPhone ist keine Apple Watch gekoppelt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún Apple Watch enlazado con este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune Apple Watch n'est jumelée avec cet iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum Apple Watch está emparelhado com este iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z tym iPhone'em nie jest sparowany żaden Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun Apple Watch è abbinato a questo iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этим iPhone не объединены Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iPhone 未配对 Apple Watch。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iPhone 未配對 Apple Watch。"
+          }
+        }
+      }
+    },
+    "NOOP is not on your watch yet. Install it in the Watch app on your iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP is not on your watch yet. Install it in the Watch app on your iPhone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ist noch nicht auf deiner Uhr. In der Watch-App auf dem iPhone installieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP aún no está en tu reloj. Instálalo en la app Watch del iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n'est pas encore sur votre montre. Installez-le dans l'app Watch de l'iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP ainda não está no seu relógio. Instale-o na app Watch do iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie ma jeszcze na zegarku. Zainstaluj go w aplikacji Watch na iPhonie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è ancora sull'orologio. Installalo nell'app Watch dell'iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ещё нет на часах. Установите его в приложении Watch на iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 尚未安装在你的手表上。请在 iPhone 的 Watch App 中安装。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 尚未安裝在你的手錶上。請在 iPhone 的 Watch App 中安裝。"
+          }
+        }
+      }
+    },
     "Blood oxygen on a WHOOP 4.0" : {
       "localizations" : {
         "en" : {

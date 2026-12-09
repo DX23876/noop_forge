@@ -1621,6 +1621,12 @@ public final class DailyAnalysis {
 
     /// Returns once no pass runs and none is queued, including a follow-up a pass queued for itself
     /// (`enqueueFollowup`).
+    /// Score the watch's own days right away, for the Lab switch's first turn: 90 days, so the comparison and
+    /// the watch's own baseline have history from the start.
+    public func scoreWatchAlongsideNow(days: Int = 90) async {
+        await scoreWatchAlongsideIfOn(maxDays: days)
+    }
+
     /// Lab "Score the watch alongside": score the Apple Watch's own days into `apple-watch-noop` after the
     /// main pass. Skipped when the watch IS the active device, since the main pass then scores it already.
     private func scoreWatchAlongsideIfOn(maxDays: Int) async {

@@ -50,6 +50,8 @@ public enum ScoreProvenance {
         let source = sourceId.lowercased()
         switch source {
         case MetricResolver.appleHealthSource: return .name("Apple Watch")
+        // The watch as a device (NOOP without a strap): its own streams and its parallel scores.
+        case HealthPlatformDevice.appleWatch, WatchParallelScoring.computedId: return .name("Apple Watch")
         case MetricResolver.healthConnectSource: return .name("Health Connect")
         case "oura-import", "oura-api": return .name("Oura")
         case "fitbit-import": return .name("Fitbit")

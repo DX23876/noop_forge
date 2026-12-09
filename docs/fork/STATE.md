@@ -14,7 +14,22 @@ Last updated: 2026-12-09 (after the merge push)
 
 ## Working branch
 
-None open. On 2026-12-09 every open branch was merged through `feature/merge-2026-12-09` and pushed to
+`feature/strapless-devices` (worktree `.claude/worktrees/strapless-devices`, target fork, not pushed): NOOP
+without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) under 2026-12-09.
+
+- Done and tested in the packages: the watch's readings as streams under `apple-watch` (`HealthStreamMapping`),
+  nights with stage spans, Effort's cadence rule, the registry move (GRDB v114), the watch's day ownership, the
+  parallel pass into `apple-watch-noop`, `AppleWatchAvailability`, `Tools/device_agreement.py`.
+- Done, compiled for the iOS simulator under the local Xcode (not the pinned one), not yet run: the iOS reader
+  (`StrandiOS/Health/HealthWatchStreams.swift`), the simulator seed (`--health-seed`), the Health probe line
+  (Test Centre, Sources), the Lab switch "Score the watch alongside", no write-back while the watch is active,
+  the Apple Watch settings row greyed out with its reason (`AppleWatchAvailabilityReader`), "Apple Watch" as the
+  label of the watch's own rows.
+- Open: stages 5 to 9 (screens and onboarding, device-change fallback in the charts, Oura, Android over Health
+  Connect, the watch alarm), the simulator round, the first comparison on the owner's data (needs a debug build
+  on the iPhone and a database pull), `Tools/local-tests.sh`. Push and merge need the owner's yes.
+
+Before this branch: none open. On 2026-12-09 every open branch was merged through `feature/merge-2026-12-09` and pushed to
 `origin/main` (`e71862871`): `feature/ui-night-polish`, `feature/message-inbox` (with `coach-chat`,
 `journal-entries` and `opt-dbsize2`), `feature/strength-planner`, `claude/practical-allen-32lq19` (Stress v2
 plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure

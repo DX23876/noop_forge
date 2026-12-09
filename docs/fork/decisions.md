@@ -3029,3 +3029,31 @@ The owner took every decision in [`ONBOARDING_PLAN.md`](ONBOARDING_PLAN.md) sect
 - **D16** Cycle awareness is not asked in the onboarding; it stays in Settings, reached through its article.
 
 **Analysis migration required: no** — plan decisions; nothing built.
+
+## 2026-12-09 — NOOP without a strap: the Apple Watch scores like a strap
+
+The owner asked for NOOP to work with an Apple Watch (or an Oura ring) and no WHOOP strap, with scores as close
+to the strap's as the hardware allows, and told the session to build every stage and decide open questions
+itself. The owner's own decisions (Apple's sleep and calories for the watch, Oura over Bluetooth, Android over
+Health Connect through the core, history carries on across a device change, the watch alarm last) are in the
+plan file of that session. The session decided these, each with its reason:
+
+| Decision | Why |
+|---|---|
+| The watch's own readings are stored as streams under a device of their own, `apple-watch`; Health's daily totals, workouts and body data stay under `apple-health` | The analysis then scores the watch with the strap's code. A separate id also means removing the watch as a device can never delete Health's imports, which the shared id `apple-health` risked |
+| The registry row moves from `apple-health` to `apple-watch` in GRDB v114, only for `sourceKind = liveAppleWatch` | A one-time rename with a test; dayOwnership follows. Nothing else used the row id |
+| The watch owns a day only while it is the active device (`resolveDayOwner`) | Otherwise a strap wearer's day without strap data would be scored from the watch into `my-whoop-noop`, and the watch's SDNN would enter the strap's RMSSD baseline |
+| The comparison runs as a lean second pass (`WatchParallelScoring`), not as a second full `DailyAnalysis` pass | The full pass also detects workouts, learns the step calibration, refreshes the energy model and writes suggestions; running it twice would do all that twice for one device. The lean pass reuses `analyzeDay`, the provided-night path, `ChargeBaselines` and the recovery recompute, so the numbers come from the same code |
+| The watch's nights are taken as Apple reports them (the provided-night path, #804), never restaged | Owner decision 1; Apple's stager sees the watch's motion and HR, ours would see only sparse HR |
+| Night resting HR: the lowest mean of three consecutive readings, at least twelve readings in the night | The strap's rule (lowest five-minute stretch) needs dense HR; three readings of a watch's five-minute cadence span about the same time. Twelve keeps a night with a few stray readings out |
+| Night HRV: the mean of the watch's readings inside the night, RMSSD preferred, SDNN otherwise, never mixed; one reading is enough | Apple writes a handful of SDNN readings a night. The baseline is per device, so SDNN only meets SDNN. Heartbeat series (true RMSSD) wait on the Health probe's counts |
+| Effort reads the stream's cadence: a median gap of four minutes or more lets each reading count up to 1.5 times that gap, at most ten minutes; twelve readings at least | At Apple's daily cadence the strap's two-minute cap dropped more than half the day. The rule is derived from the stream itself, so every caller (day, live Today, workouts) agrees, and every strap stream keeps two minutes bit-identically |
+| Respiratory rate is stored as the device's own rate, like a ring's, and reaches the night, never the stager | It is Apple's per-night value, not a raw signal; the same path Oura uses (`OuraRespScale`) |
+| Wrist temperature: one value per night, laid once a minute over its span | The existing skin-temperature funnel then applies unchanged; the night's mean equals Apple's value |
+| SpO₂ is not mapped as a stream | Health's daily SpO₂ under `apple-health` already reaches the tile; a watch's few spot readings add nothing to a score |
+| Nights are replaced in their window on every sync (`replaceHealthPlatformSleepSessions`), corrected nights kept | Apple can move a night's start after a late sync; an upsert keyed by start would keep both versions |
+| While the watch is the active device, NOOP writes nothing back to Health | Every night, vital and heart rate NOOP holds then came from the watch's own samples; writing them would double them in Health under NOOP's name |
+| One sync reads at most 120 days of watch readings | Enough for the 90-night Charge baseline; the full-history import is otherwise unbounded |
+| The DEBUG simulator seed passes NOOP's "not written by NOOP" filter through its own marker | The seed is written by the app itself but stands in for a real watch; release builds do not contain it |
+| The Lab switch "Score the watch alongside" is off by default, iOS only, and scores 90 days on its first turn | The comparison needs history at once; Android has no watch streams until Health Connect follows (stage 8) |
+| Analysis migration: yes, carried by AI-40 (unreleased) | Effort's cadence rule and the watch's day ownership change derived values; the strap's days do not move |

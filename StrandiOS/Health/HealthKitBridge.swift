@@ -125,6 +125,11 @@ final class HealthKitBridge: ObservableObject {
 
     private let store = HKHealthStore()
 
+    #if DEBUG
+    /// Simulator only: fill Health with a seeded Apple Watch when launched with `--health-seed`.
+    func debugSeedIfRequested() async { await DebugHealthKitSeed.seedIfRequested(store: store) }
+    #endif
+
     /// Whether any write type is shared. Each status read is a synchronous round trip to healthd, so
     /// the reads run off the main actor: this is called on every foreground and background transition.
     func hasWriteAuthorization() async -> Bool {
@@ -239,7 +244,7 @@ final class HealthKitBridge: ObservableObject {
     // noisier and surfaces a privacy ask we don't honour.
     private static let quantityReadIds: [HKQuantityTypeIdentifier] = [
         .heartRate, .restingHeartRate, .heartRateVariabilitySDNN, .oxygenSaturation,
-        .respiratoryRate, .bodyTemperature, .stepCount, .activeEnergyBurned,
+        .respiratoryRate, .bodyTemperature, .appleSleepingWristTemperature, .stepCount, .activeEnergyBurned,
         .basalEnergyBurned, .distanceWalkingRunning, .walkingStepLength, .vo2Max,
         // Body composition — READ-ONLY (#20) for body-fat/lean-mass/BMI (no reliable NOOP-computed
         // source for them). Weight is the one exception: see `bodyMassWriteIds`/`writeWeight` below —
@@ -1253,6 +1258,27 @@ final class HealthKitBridge: ObservableObject {
                     UserDefaults.standard.set(true, forKey: Self.hourlyStepsBackfilledKey)
                 }
             }
+            // The Apple Watch as a device (NOOP without a strap): its own heart rate, nights, respiratory
+            // rate and wrist temperature as streams under "apple-watch", so its days score like a strap's.
+            // Best-effort and bounded: a failed read leaves the stored window as it was, and one sync reads
+            // at most `HealthWatchStreams.maxWindowDays` (enough for the Charge baselines).
+            let watchStart = max(start, end.addingTimeInterval(-Double(HealthWatchStreams.maxWindowDays) * 86_400))
+            if let watch = await HealthWatchStreams.collect(store: self.store, start: watchStart, end: end) {
+                if !watch.streams.hr.isEmpty || !watch.streams.resp.isEmpty || !watch.streams.skinTemp.isEmpty {
+                    _ = try? await store.insert(watch.streams, deviceId: HealthPlatformDevice.appleWatch)
+                }
+                _ = try? await store.replaceHealthPlatformSleepSessions(
+                    watch.sessions, deviceId: HealthPlatformDevice.appleWatch,
+                    from: Int(watchStart.addingTimeInterval(-86_400).timeIntervalSince1970),
+                    to: Int(end.timeIntervalSince1970))
+                if TestCentre.active(.dataImport) {
+                    AppModel.shared?.live.append(log: "health watch streams hr=\(watch.heartRateCount) "
+                        + "nights=\(watch.nightCount)", domain: .dataImport)
+                }
+                if TestCentre.active(.sources) {
+                    AppModel.shared?.live.append(log: watch.probeLine, domain: .sources)
+                }
+            }
             writingBack = true
             if !repairingHistory { try await writeBack(whoopStore: store) }
             // Average, peak and Effort for the window's Apple Health workouts (recipe AI-16's fill, run
@@ -1468,6 +1494,11 @@ final class HealthKitBridge: ObservableObject {
     /// Throws on save failure so the caller can decide whether to advance `lastSync`.
     private func writeBack(whoopStore: WhoopStore, days: Int = 14) async throws {
         guard auth == .authorized else { return }
+        // No echo (NOOP without a strap, 2026-12-09): while the Apple Watch is the active device, every
+        // night, heart rate and vital NOOP would write back was derived from the watch's own samples in
+        // Health. Writing them would put each reading into Health a second time under NOOP's name.
+        let registry = DeviceRegistryStore(dbQueue: whoopStore.registryWriter)
+        if ((try? registry.activeDeviceId()) ?? nil) == HealthPlatformDevice.appleWatch { return }
         let now = Date()
         guard let fromDate = Calendar.current.date(byAdding: .day, value: -days, to: now) else { return }
         let fromTs = Int(fromDate.timeIntervalSince1970)
@@ -3145,16 +3176,27 @@ final class HealthKitBridge: ObservableObject {
         let stableOrigin = HKQuery.predicateForObjects(
             withMetadataKey: originMetadataKey,
             allowedValues: [originMetadataValue])
-        return NSCompoundPredicate(andPredicateWithSubpredicates: [
+        let notNoop = NSCompoundPredicate(andPredicateWithSubpredicates: [
             NSCompoundPredicate(notPredicateWithSubpredicate: currentSource),
             NSCompoundPredicate(notPredicateWithSubpredicate: stableOrigin),
         ])
+        #if DEBUG
+        // The simulator's seeded Apple Watch (`DebugHealthKitSeed`) is written by this app but stands in
+        // for a real watch, so it is read like one. Release builds do not contain the seed.
+        let seed = HKQuery.predicateForObjects(withMetadataKey: DebugHealthKitSeed.markerKey, allowedValues: [true])
+        return NSCompoundPredicate(orPredicateWithSubpredicates: [notNoop, seed])
+        #else
+        return notNoop
+        #endif
     }
 
     /// Client-side superset of `notNoopAuthored`. The prefix fallback must remain here because
     /// HealthKit rejects `.beginsWith` for `HKMetadataKeyExternalUUID` at query execution time.
-    nonisolated private static func isNoopAuthored(_ object: HKObject) -> Bool {
-        isNoopAuthored(currentSource: object.sourceRevision.source == HKSource.default(),
+    nonisolated static func isNoopAuthored(_ object: HKObject) -> Bool {
+        #if DEBUG
+        if (object.metadata?[DebugHealthKitSeed.markerKey] as? Bool) == true { return false }
+        #endif
+        return isNoopAuthored(currentSource: object.sourceRevision.source == HKSource.default(),
                        origin: object.metadata?[originMetadataKey] as? String,
                        externalUUID: object.metadata?[HKMetadataKeyExternalUUID] as? String)
     }

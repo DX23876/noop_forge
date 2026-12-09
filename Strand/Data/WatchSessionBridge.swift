@@ -39,6 +39,10 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     /// Whether an Apple Watch is paired with this iPhone, so Settings shows the Apple Watch page only
     /// to someone who has one.
     @Published private(set) var hasPairedWatch = false
+    /// NOOP's watch app is installed on the paired watch (`WCSession.isWatchAppInstalled`).
+    @Published private(set) var isWatchAppInstalled = false
+    /// The session has activated once, so `hasPairedWatch` and `isWatchAppInstalled` are known facts.
+    @Published private(set) var watchStateKnown = false
 
     /// An unchanged bundle is sent again at most this often (so the watch's "as of" age stays honest);
     /// a bundle whose content changed goes at once. Application context is not budgeted like complication
@@ -837,6 +841,8 @@ extension WatchSessionBridge: WCSessionDelegate {
         Task { @MainActor in
             self.isWatchReachable = session.isReachable
             self.hasPairedWatch = paired
+            self.isWatchAppInstalled = installed
+            self.watchStateKnown = true
             if !installed { self.forgetSentFiles() }
             self.observeIfNeeded()
             if let model = AppModel.shared { await self.pushLatest(from: model, force: true) }
@@ -855,6 +861,8 @@ extension WatchSessionBridge: WCSessionDelegate {
         let paired = session.isPaired
         Task { @MainActor in
             self.hasPairedWatch = paired
+            self.isWatchAppInstalled = installed
+            self.watchStateKnown = true
             if !installed {
                 self.forgetSentFiles()
             } else if let model = AppModel.shared {

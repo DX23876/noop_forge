@@ -18,9 +18,13 @@ import WhoopStore
 // platform-neutral and unit-testable without HealthKit.
 enum AppleWatchDevice {
 
-    /// The registry id + sample `deviceId` the watch feeds. Matches `Repository.appleHealthSource`
-    /// so the engines and multi-source selection treat watch days exactly like the existing import.
-    static let deviceId = Repository.appleHealthSource   // "apple-health"
+    /// The registry id and the stream `deviceId` the watch's own readings land under ("apple-watch",
+    /// GRDB v114). Health's daily totals, workouts and body data stay under `healthSource`, so removing
+    /// the watch as a device never touches them, and the analysis scores the watch's raw readings like a
+    /// strap's (NOOP without a strap, 2026-12-09).
+    static let deviceId = HealthPlatformDevice.appleWatch
+    /// Where Health's daily rows live, which decide whether the watch is in use at all.
+    static let healthSource = Repository.appleHealthSource   // "apple-health"
 
     /// How far back we look for "recent" data before deciding the watch is genuinely in use. A user
     /// who imported a one-off export months ago shouldn't get a live "Apple Watch" device; a watch
@@ -122,8 +126,8 @@ enum AppleWatchDevice {
         guard authorized else { return }
         let range = recentDayRange(now: now)
 
-        let daily = (try? await store.dailyMetrics(deviceId: deviceId, from: range.from, to: range.to)) ?? []
-        let apple = (try? await store.appleDaily(deviceId: deviceId, from: range.from, to: range.to)) ?? []
+        let daily = (try? await store.dailyMetrics(deviceId: healthSource, from: range.from, to: range.to)) ?? []
+        let apple = (try? await store.appleDaily(deviceId: healthSource, from: range.from, to: range.to)) ?? []
 
         let existing = registry.devices.first(where: { $0.id == deviceId })
         guard let device = device(daily: daily, apple: apple, authorized: authorized,

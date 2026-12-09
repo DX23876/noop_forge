@@ -156,6 +156,8 @@ private struct SettingsPageContent: View, Equatable {
     /// Lab: a WHOOP 4.0's unconfirmed blood oxygen on the tile (#2945). See
     /// [PuffinExperiment.whoop4Spo2CandidateKey].
     @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var whoop4Spo2CandidateEnabled = false
+    /// [PuffinExperiment.watchParallelKey]: score the Apple Watch's own days beside the strap's.
+    @AppStorage(PuffinExperiment.watchParallelKey) private var watchParallelEnabled = false
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
 
     /// Opt-in WHOOP 5/MG protocol experiments (off by default). See [PuffinExperiment].
@@ -4772,6 +4774,13 @@ private struct SettingsPageContent: View, Equatable {
                             await model.repo.refresh()
                         }
                     }
+                #if os(iOS)
+                labToggle("applewatch", "Score the watch alongside", isOn: $watchParallelEnabled,
+                          blurb: "If you wear an Apple Watch and a strap, NOOP also scores the watch's nights and days on their own, so you can see how close the two come. Today keeps showing the strap.")
+                    .onChangeCompat(of: watchParallelEnabled) { on in
+                        if on { Task { await model.intelligence.scoreWatchAlongsideNow() } }
+                    }
+                #endif
             }
             SettingsListGroup(title: "Sleep stages (test)",
                               info: Text("Which method sorts your night into light, deep, REM and awake. Switching recalculates all nights; your recorded data and your sleep corrections stay.")) {

@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandDesign
 import StrandAnalytics
+import StrandCore
 
 /// Pushes inside the redesign's Settings sheet that are not a `MoreDestination`.
 enum ForgeSettingsRoute: Hashable {
@@ -81,7 +82,17 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                                          subtitle: Text("Devices, imports and where steps come from"))
                     }
                     .buttonStyle(.plain)
-                    if watch.hasPairedWatch {
+                    // The watch row is always listed; when this installation cannot use the watch app it
+                    // is greyed out with the one reason `AppleWatchAvailability` gives (signature, bundle,
+                    // pairing), so a sideloaded install says why instead of hiding the option.
+                    if case .unusable(let reason) = AppleWatchAvailability.watchApp(
+                        AppleWatchAvailabilityReader.facts(watch: watch)) {
+                        ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .gray),
+                                         title: Text("Apple Watch"),
+                                         subtitle: Text(verbatim: AppleWatchAvailabilityReader.text(reason)))
+                            .opacity(0.5)
+                            .accessibilityElement(children: .combine)
+                    } else {
                         NavigationLink(value: ForgeSettingsRoute.appleWatch) {
                             ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .orange),
                                              title: Text("Apple Watch"),
