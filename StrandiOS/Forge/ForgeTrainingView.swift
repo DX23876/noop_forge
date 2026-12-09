@@ -47,6 +47,8 @@ struct ForgeTrainingView: View {
             }
         }
     }
+    @ObservedObject private var layoutStore = ForgeTrainingLayoutStore.shared
+    @State private var arranging = false
     @State private var page = Page.workouts
     /// Strength history for the body card's muscle map; nil until read.
     @State private var muscleHistory: ResolvedStrengthHistory?
@@ -104,14 +106,24 @@ struct ForgeTrainingView: View {
                         case .workouts:
                             // Start (with the plans and their library), the body's state, the week.
                             startHero
-                            if let guidance = repo.trainingGuidance { TrainingAdviceCard(guidance: guidance, showPlanned: false, showAdvice: false, showYesterday: false) }
-                            ForgeTrainingFlagship(guidance: repo.trainingGuidance, hub: hub,
-                                                  onStartRoutine: { session.requestStrength(routines: [$0]) },
-                                                  onAsk: coachFeatureEnabled ? onAsk : nil)
-                            routines
-                            bodyCard
-                            ForgeTrainingBodySection(guidance: repo.trainingGuidance)
-                            yourWeek
+                            // The wearer's order and choice of sections (#96); the start button stays on top.
+                            if !layoutStore.layout.visible.contains(.plans), let guidance = repo.trainingGuidance {
+                                // The safety notes ride with the plans; they show even when the plans are hidden.
+                                TrainingSafetyNotes(constraints: guidance.safety)
+                            }
+                            ForEach(layoutStore.layout.visible, id: \.self) { section in
+                                workoutsSection(section)
+                            }
+                            Button { arranging = true } label: {
+                                Label(String(localized: "Arrange page"), systemImage: "arrow.up.arrow.down")
+                                    .font(.system(.subheadline, weight: .semibold))
+                                    .foregroundStyle(ForgeColor.secondary)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.top, 8)
+                            .sheet(isPresented: $arranging) { ForgeTrainingLayoutEditor(store: layoutStore) }
                         case .analysis:
                             analysis
                         case .history:
@@ -297,6 +309,25 @@ struct ForgeTrainingView: View {
             }
         }
         .padding(.horizontal, 4).padding(.top, 12)
+    }
+
+    // MARK: Sections
+
+    @ViewBuilder private func workoutsSection(_ section: TrainingTabLayout.Section) -> some View {
+        switch section {
+        case .advice:
+            if let guidance = repo.trainingGuidance {
+                TrainingAdviceCard(guidance: guidance, showPlanned: false, showAdvice: false, showYesterday: false)
+            }
+        case .plans:
+            ForgeTrainingFlagship(guidance: repo.trainingGuidance, hub: hub,
+                                  onStartRoutine: { session.requestStrength(routines: [$0]) },
+                                  onAsk: coachFeatureEnabled ? onAsk : nil)
+        case .library: routines
+        case .muscles: bodyCard
+        case .body: ForgeTrainingBodySection(guidance: repo.trainingGuidance)
+        case .week: yourWeek
+        }
     }
 
     // MARK: Body
