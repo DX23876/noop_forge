@@ -746,7 +746,7 @@ struct JournalEntryRow: View, Equatable {
                             Text(verbatim: detail)
                                 .font(StrandFont.footnote)
                                 .foregroundStyle(row.askStillTrue ? StrandPalette.accent : (isYes ? tint : StrandPalette.textSecondary))
-                                .lineLimit(1)
+                                .lineLimit(2)
                         }
                     }
                     Spacer(minLength: 0)
@@ -903,6 +903,8 @@ struct JournalFlowLayout: Layout {
 /// The journal's figures in the reader's words.
 enum JournalFormat {
     static func amount(_ value: Double, unit: String?) -> String {
+        // Minutes are whole: a measured strength session read "80,6 min" (Android's `JournalFormat.amount` likewise).
+        if unit == "min" { return "\(Int(value.rounded())) min" }
         let number = value == value.rounded() ? String(Int(value)) : value.formatted(.number.precision(.fractionLength(0...1)))
         guard let unit, !unit.isEmpty else { return number }
         return "\(number) \(unit)"

@@ -130,11 +130,14 @@ public enum Bridge {
             if let wrote = try? await DemoDataset.seedIfEmpty(store: reader.store) {
                 box.value = wrote ? Int32(DemoDataset.days) : 0
             }
-            // A week of meals for the Food page, as the Apple demo has.
-            await FoodDemoSeed.seedIfEmpty(store: reader.store)
+            // Four weeks of meals for the Food page, as the Apple demo has (`AppleDemoSeeder`).
+            await FoodDemoSeed.seedIfEmpty(store: reader.store, days: 28)
             // Four months of journal answers that lean on those mornings, so "What went together" has something
             // true to show.
             await JournalDemoSeed.seedIfEmpty(store: reader.store)
+            // The meals and workouts just written reach the journal now, not only at the next daily pass, which
+            // may have started before the seed (the iPhone demo shows them from the first open as well).
+            await JournalSources.run(reader: reader)
             // And the demo's goals, inside the host that holds the persisted goal image: on this phone
             // that host is the only place where the shared goal store is the real one.
             await CoreGoalHost.with(reader.store) { DemoDataset.seedGoalsIfEmpty() }

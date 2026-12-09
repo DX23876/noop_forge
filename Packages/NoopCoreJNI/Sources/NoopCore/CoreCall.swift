@@ -422,8 +422,12 @@ public enum CoreCall {
             // The whole demo account, written once and only into a store that has no days of its own, so it
             // can never overwrite a real one. The caller gates it to a debug build.
             let wrote = (try? await DemoDataset.seedIfEmpty(store: store)) ?? false
+            // Four weeks of meals, as the Apple demo has (`AppleDemoSeeder`).
+            await FoodDemoSeed.seedIfEmpty(store: store, days: 28)
             // The journal after the mornings it leans on; a journal that already holds answers is left alone.
             await JournalDemoSeed.seedIfEmpty(store: store)
+            // Meals and workouts into the journal at once, not only at the next daily pass.
+            await JournalSources.run(reader: reader)
             return CoreRead.json(["seeded": wrote])
         }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }
