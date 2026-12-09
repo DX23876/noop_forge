@@ -174,7 +174,7 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
 // MARK: - Setup (no key saved)
 
 @Composable
-private fun CoachSetup(vm: CoachViewModel) {
+internal fun CoachSetup(vm: CoachViewModel) {
     val context = LocalContext.current
     val provider by vm.provider.collectAsStateWithLifecycle()
     val model by vm.model.collectAsStateWithLifecycle()
@@ -204,8 +204,10 @@ private fun CoachSetup(vm: CoachViewModel) {
 
             // Provider choice.
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Overline("Provider")
+                Overline(stringResource(R.string.coach_setup_provider))
+                // Five providers do not fit one phone width: the row scrolls, so "Custom" stays reachable.
                 SegmentedPillControl(
+                    modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
                     items = AiProvider.entries,
                     selection = provider,
                     label = { it.displayName },
@@ -221,7 +223,7 @@ private fun CoachSetup(vm: CoachViewModel) {
             // Server URL, Custom (local LLM) only.
             if (isCustom) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Overline("Server URL")
+                    Overline(stringResource(R.string.coach_setup_server_url))
                     OutlinedTextField(
                         value = customBaseUrl,
                         onValueChange = { vm.setCustomBaseUrl(context, it) },
@@ -256,7 +258,7 @@ private fun CoachSetup(vm: CoachViewModel) {
             // Model dropdown + live-list refresh.
             if (provider != AiProvider.CHATGPT) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Overline("Model")
+                    Overline(stringResource(R.string.coach_setup_model))
                     Spacer(Modifier.weight(1f))
                     RefreshModelsButton(
                         refreshing = refreshingModels,
@@ -274,7 +276,7 @@ private fun CoachSetup(vm: CoachViewModel) {
 
             // Masked key field, optional for a local Custom server.
             if (provider != AiProvider.CHATGPT) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Overline(if (isCustom) "API Key (optional)" else "API Key")
+                Overline(stringResource(if (isCustom) R.string.coach_setup_key_optional else R.string.coach_setup_key))
                 CoachKeyField(
                     value = keyInput,
                     onValueChange = { keyInput = it },

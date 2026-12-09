@@ -109,7 +109,10 @@ import java.time.format.TextStyle
  * every word comes from the core (`CoreTrainingFlagship`, the guidance snapshot); this only lays it out.
  */
 @Composable
-internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onChanged: () -> Unit) {
+internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onChanged: () -> Unit,
+                                  strengthToday: (@Composable () -> Unit)? = null, hasStrengthToday: Boolean = false,
+                                  onNewStrength: (() -> Unit)? = null, onOpenStrength: ((String) -> Unit)? = null,
+                                  onWeek: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reload by remember { mutableIntStateOf(0) }
@@ -122,6 +125,12 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             listOfNotNull(CoreTrainingFlagship.plan(context, "walk", hold), CoreTrainingFlagship.plan(context, "run", hold))
         }
     }
+    // The followed strength plan, the strength side of iOS's "Your plans" (design round 2026-12-02).
+    val strength by produceState<com.noop.core.CorePlans.Plan?>(null, reload, guidance?.today) {
+        value = if (onNewStrength == null) null
+                else withContext(Dispatchers.IO) { com.noop.core.CorePlans.snapshot()?.activeStrength }
+    }
+    var choosingPlan by remember { mutableStateOf(false) }
     var unwell by remember { mutableStateOf(false) }
     var caring by remember { mutableStateOf(false) }
     var setup by remember { mutableStateOf<String?>(null) }
@@ -155,8 +164,20 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                 }
             }
         }
-        if (plans.isNotEmpty() || !stopped || lines.isNotEmpty()) {
-            SectionTitle(m.yourPlan)
+        val todayKey = LocalDate.now().toString()
+        val anythingToday = hasStrengthToday || plans.any { p ->
+            p.days.any { it.day == todayKey && (it.status == "planned" || it.status == "moved") }
+        }
+        // "Your plans", as iOS: every plan in one place, strength beside walking and running, one way to a new plan, the
+        // week's plan from the heading, and the coach for today under them while nothing is left today.
+        val hub = onNewStrength != null
+        if (plans.isNotEmpty() || !stopped || lines.isNotEmpty() || (hub && (strength != null || strengthToday != null))) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Box(Modifier.weight(1f)) { SectionTitle(if (hub) stringResource(R.string.forge_tr_your_plans) else m.yourPlan) }
+                if (onWeek != null) TextButton(onClick = onWeek) {
+                    Text(stringResource(R.string.forge_tr_week_link), color = green, style = Forge.type.subhead)
+                }
+            }
             if (lines.isNotEmpty()) ForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     lines.forEach { (icon, tint, text) ->
@@ -168,8 +189,43 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                     }
                 }
             }
+            if (hub) strengthToday?.invoke()
+            strength?.let { plan ->
+                ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpenStrength?.invoke(plan.id) }
+                            .padding(horizontal = ForgeMetrics.space4, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        PlanSymbolTile(Icons.Rounded.FitnessCenter, colors.effort, 40.dp)
+                        Spacer(Modifier.width(ForgeMetrics.space3))
+                        Column(Modifier.weight(1f)) {
+                            Text(plan.title.ifEmpty { stringResource(R.string.forge_plan_unnamed) },
+                                 style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
+                            Text(stringResource(R.string.forge_tr_strength_plan), style = Forge.type.footnote, color = colors.textSecondary)
+                        }
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
             plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer) }
-            if (("walk" !in kinds || "run" !in kinds) && !stopped) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            if (hub) {
+                ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { choosingPlan = true }
+                            .padding(horizontal = ForgeMetrics.space4).heightIn(min = 56.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(32.dp).clip(CircleShape).background(green.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Add, contentDescription = null, tint = green, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.forge_tr_new_plan), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
+                             color = colors.text, modifier = Modifier.weight(1f))
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+                    }
+                }
+                if (onAsk != null && !anythingToday) {
+                    val prompt = stringResource(R.string.forge_tr_coach_plan_prompt)
+                    ForgeCapsuleChip(stringResource(R.string.forge_tr_coach_plan_today), Icons.Rounded.AutoAwesome) { onAsk(prompt) }
+                }
+            } else if (("walk" !in kinds || "run" !in kinds) && !stopped) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                 if ("walk" !in kinds) PlanStartRow("walk", t.startWalkPlan, m.walkPlanPitch, false) { setup = "walk" }
                 if ("run" !in kinds) PlanStartRow("run", t.startRunPlan, m.runPlanPitch, "walk" !in kinds) { setup = "run" }
             }
@@ -213,6 +269,12 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         }
     }
 
+    // "Which plan?", as iOS's `ForgeNewPlanSheet`: strength, walking or running, a plan already running left out.
+    if (choosingPlan) NewPlanSheet(offerWalk = "walk" !in kinds && !stopped, offerRun = "run" !in kinds && !stopped,
+                                   t = t, onDismiss = { choosingPlan = false }) { choice ->
+        choosingPlan = false
+        if (choice == "strength") onNewStrength?.invoke() else setup = choice
+    }
     if (caring) BodyCareDialog(t, onDismiss = { caring = false }) { part, days ->
         caring = false
         scope.launch {
@@ -685,6 +747,42 @@ private fun PlanPhoto(kind: String, height: androidx.compose.ui.unit.Dp, modifie
     androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(res), contentDescription = null,
         contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
         modifier = modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(10.dp)))
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun NewPlanSheet(offerWalk: Boolean, offerRun: Boolean, t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit,
+                         onPick: (String) -> Unit) {
+    val colors = Forge.colors
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.canvas) {
+        Column(Modifier.padding(horizontal = ForgeMetrics.space4).padding(bottom = ForgeMetrics.space6),
+               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+            Text(stringResource(R.string.forge_tr_which_plan), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
+                 color = colors.text, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                NewPlanRow(Icons.Rounded.FitnessCenter, colors.effort, stringResource(R.string.forge_tr_strength_plan),
+                           stringResource(R.string.forge_tr_strength_plan_pitch), divider = false) { onPick("strength") }
+                if (offerWalk) PlanStartRow("walk", t.startWalkPlan, t.more.walkPlanPitch, true) { onPick("walk") }
+                if (offerRun) PlanStartRow("run", t.startRunPlan, t.more.runPlanPitch, true) { onPick("run") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewPlanRow(icon: ImageVector, tint: Color, title: String, subtitle: String, divider: Boolean, onClick: () -> Unit) {
+    val colors = Forge.colors
+    if (divider) Box(Modifier.padding(start = 88.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = ForgeMetrics.space4, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) { PlanSymbolTile(icon, tint, 44.dp) }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            Text(subtitle, style = Forge.type.footnote, color = colors.textSecondary)
+        }
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+    }
 }
 
 /** A plan not started, as iOS's `startRow`: its photo small beside what it is for. */

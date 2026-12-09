@@ -1564,14 +1564,22 @@ extension AICoachEngine {
         let today = StoreReader.localDayKey(Date())
         var lines = ["NOOP TRAINING PLAN (read only; the user changes it in the app):"]
         let programs = (try? await store.trainingPrograms()) ?? []
+        // Whether the programme lists any weekday with a session, so the line about dated entries never points at
+        // weekdays that are not there (an untitled programme with no days read "the programme's weekdays above").
+        var programmeHasDays = false
         if let active = programs.first(where: \.isActive) {
             let routines = Dictionary(((try? await store.trainingRoutines(programId: active.id)) ?? []).map { ($0.id, $0.title) },
                                       uniquingKeysWith: { a, _ in a })
-            lines.append("  Active programme: \(active.title)")
+            let title = active.title.trimmingCharacters(in: .whitespaces)
+            lines.append("  Active programme: \(title.isEmpty ? "(untitled)" : title)")
             for day in TrainingWeekday.allCases {
                 let titles = (active.schedule[day] ?? []).compactMap { routines[$0] }
-                if !titles.isEmpty { lines.append("    \(day): \(titles.joined(separator: ", "))") }
+                if !titles.isEmpty {
+                    programmeHasDays = true
+                    lines.append("    \(day): \(titles.joined(separator: ", "))")
+                }
             }
+            if !programmeHasDays { lines.append("    No weekday has a session in this programme yet.") }
             if let notes = active.notes, !notes.isEmpty { lines.append("    Notes: \(notes)") }
         } else {
             lines.append("  No active strength programme.")
@@ -1580,7 +1588,7 @@ extension AICoachEngine {
         let entries = ((try? await store.plannedDays(from: today, to: until)) ?? [])
             .filter { $0.status != .declined && $0.status != .proposed }
             .sorted { $0.day < $1.day }
-        let hasActiveProgramme = programs.contains(where: \.isActive)
+        let hasActiveProgramme = programmeHasDays
         if entries.isEmpty {
             // "No planned days" beside a Mon/Wed/Fri programme read as an empty week; the programme's weekdays are the
             // plan, this list only holds the extra dated entries (photo round 2026-12-08).

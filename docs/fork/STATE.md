@@ -226,6 +226,31 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
   F46, A2, A4 to A11 from the photo round list. Android coach not run through the stand-in.
 - Nothing pushed.
 
+## Android open points (2026-12-09, `feature/message-inbox`, local)
+
+- You page: the small tiles carry iOS's subtitles; sleep need and bedtime sit under the head with their source
+  (`WindDownStore.hasLearnedSleepNeed`, `SmartAlarmStore.hasSetWakeTime`); the bedtime opens Alarms.
+- Coach: the Connection page opens the provider setup card on a tap, so provider and key can be changed there as on
+  iOS's "Provider and model".
+- Training: "Your plans" as on iOS: today's strength routine, the followed strength plan, walking and running, "New
+  plan" with "Which plan?" (strength, walking, running), "Week" to the schedule, and "Plan today with the coach"
+  under the plans while nothing is left today. The builder opened from there closes on back.
+- Stress: the ten explanation sentences were English in every language; they now come from resources with the iOS
+  translations, and an older reading says it is the last one, not today's.
+- Food: "Protein", "Kürzlich" and "Eigene" as on iOS. "Aus: keine Option ..." without the dash.
+- Coach on Android, run through the local stand-in (Custom provider at 10.0.2.2): without consent only the general
+  note goes out; with consent profile, "no wearable data" and the training plan. The Custom provider sends no tools on
+  either platform, by design. Fixed: the provider row scrolls ("Custom" was cut off), its overlines are translated, an
+  untitled programme without weekdays no longer reads "the programme's weekdays above", and typing lifts the chat
+  sheet to full height.
+- Still open on Android: at half height the chat's composer sits below the screen (a first fix padded it to the
+  visible edge and made the app stop responding, so it was taken out); the Alarms page is the classic screen with
+  English sentences; "Voice input" label, the coach intro's dashes and the stale "data access is off" banner right
+  after switching it on; the strength plan card is a plain row where iOS has today's routine, start and muscles.
+- Found to be data or settings, not code: the planner's step count (the cards depend on known equipment, health
+  answers and an eating plan), the golden buttons on iOS (the simulator's colour profile), the missing sleep-debt
+  message on the emulator (its own database) and "3 unread" (messages plus updates).
+
 ## Checked and not checked
 
 - Not checkable here: anything on a real strap (live heart rate, reconnects, alarms) and on Android

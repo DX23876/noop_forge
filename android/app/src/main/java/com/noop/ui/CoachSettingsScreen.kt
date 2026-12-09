@@ -146,6 +146,14 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                 }
                 CoachSettingsSection.Connection -> {
                     val provider by vm.provider.collectAsStateWithLifecycle()
+                    // Provider and key on this page too, as iOS's "Provider and model" page: a tap opens the same
+                    // setup card the chat shows before a key exists, so a provider switch can be finished here with
+                    // its own key instead of leaving one that belongs to the old provider and nothing to fix it with.
+                    var changingProvider by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+                    if (changingProvider) CoachSetup(vm)
+                    else CoachNavRow(uiString(R.string.l10n_coach_screen_connect_a_provider_6967f288), provider.displayName) {
+                        changingProvider = true
+                    }
                     if (provider == com.noop.ai.AiProvider.CHATGPT) {
                         NoopCard(padding = 14.dp) { ChatGptAccountSection(vm) }
                     }
@@ -247,7 +255,7 @@ private fun CoachForgetKeyCard(vm: CoachViewModel) {
  * disabled, and the live catalogue those three publish was unreachable. A key exists by definition on
  * this screen, so both the picker and the refresh work.
  *
- * The PROVIDER deliberately stays on the setup card. A stored key records which provider it belongs to
+ * The PROVIDER deliberately stays on the setup card (which the Connection page opens on a tap). A stored key records which provider it belongs to
  * and is never sent anywhere else (AiKeyStore.read(ctx, provider)), so switching provider here would
  * leave a key that cannot be used and a screen that cannot fix it.
  */

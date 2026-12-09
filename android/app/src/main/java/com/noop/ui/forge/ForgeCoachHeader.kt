@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -132,6 +134,11 @@ internal fun ForgeCoachSheet(viewModel: AppViewModel, onDismiss: () -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = Forge.colors.canvas) {
         LaunchedSeen()
+        // Typing lifts the sheet to full height, as iOS's sheet rises with the keyboard: at half height the composer
+        // sat under the keyboard and the words being typed could not be seen (photo round 2026-12-09).
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        val imeVisible = WindowInsets.isImeVisible
+        androidx.compose.runtime.LaunchedEffect(imeVisible) { if (imeVisible) state.expand() }
         // A header's page frames only the questions asked while this sheet is up, as on iOS.
         androidx.compose.runtime.DisposableEffect(Unit) {
             onDispose { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { CoreCoach.clearPage() } }

@@ -171,6 +171,8 @@ private sealed interface TrainingPage {
     data object Plans : TrainingPage
     data class PlanDetail(val id: String) : TrainingPage
     data object PlanBuilder : TrainingPage
+    /** The builder opened from "New plan" in "Your plans": back closes it, as iOS's sheet does. */
+    data object PlanBuilderFromHub : TrainingPage
     data class PlanAdjust(val id: String) : TrainingPage
     data object PlanTemplates : TrainingPage
     data class PlanEditor(val plan: com.noop.core.CorePlans.Plan?) : TrainingPage
@@ -299,37 +301,38 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (showW) guidance?.let { ForgeAdviceCard(it, showPlanned = false) }
         // Phase 3 (§9.7): the safety notes, the way back after a break, today's moments and the walking and running
         // plans, with "Not feeling well?" always in reach, as iOS's Training tab.
-        if (showW) ForgeTrainingFlagship(guidance) { flagshipKey++ }
+        // In the new design the plans sit together as iOS's "Your plans": today's strength routine, the followed
+        // strength plan, walking and running, "New plan" and the coach for today.
+        val todayOpenIds = s.week.firstOrNull { it.isToday }?.openRoutineIds.orEmpty()
+        val plannedToday = s.routines.firstOrNull { it.id in todayOpenIds }
+        val hubbed = ForgeDesign.preview && !s.hasDraft && activeWorkout == null
+        if (showW) ForgeTrainingFlagship(
+            guidance, onChanged = { flagshipKey++ },
+            strengthToday = if (hubbed && plannedToday != null) { {
+                TrainingPlannedToday(plannedToday, onStart = { start(listOf(plannedToday.id)) }, onAsk = askCoach,
+                                     onSkip = { reason ->
+                                         scope.launch {
+                                             core(context) {
+                                                 com.noop.core.CorePlans.skipDay(LocalDate.now().toString(), plannedToday.id, reason,
+                                                                   firstWeekday = if (NoopPrefs.of(context).getString("training.weekStartsOn", null) == "sunday") 1 else 2)
+                                             }
+                                             revision++
+                                         }
+                                     })
+            } } else null,
+            hasStrengthToday = plannedToday != null,
+            onNewStrength = if (ForgeDesign.preview) { { page = TrainingPage.PlanBuilderFromHub } } else null,
+            onOpenStrength = { page = TrainingPage.PlanDetail(it) },
+            onWeek = if (ForgeDesign.preview) { { page = TrainingPage.Schedule } } else null,
+            onAsk = if (hubbed) askCoach else null)
         val live = activeWorkout
         if (!showW) Unit else if (s.hasDraft || live != null) {
             InProgressCard(subtitle = live?.sport?.name, onResume = {
                 if (live != null) showLive = true else page = TrainingPage.Session
             })
         } else if (ForgeDesign.preview) {
-            // The new design starts from a row of capsules, as iOS's `startRow`: start (the shared start sheet picks
-            // the activity), add one that already happened, then live heart rate. The interval timer and breathing
-            // are in Tools below (design critique 2026-11-28).
-            // Today's routine from the plan, ready to start, as iOS's `todayPlan`.
-            // Only what is still to do: a routine already run today no longer offers its Start.
-            val todayIds = s.week.firstOrNull { it.isToday }?.openRoutineIds.orEmpty()
-            val planned = s.routines.firstOrNull { it.id in todayIds }
-            if (planned != null) TrainingPlannedToday(planned, onStart = { start(listOf(planned.id)) }, onAsk = askCoach,
-                                                      onSkip = { reason ->
-                                                          scope.launch {
-                                                              core(context) {
-                                                                  com.noop.core.CorePlans.skipDay(LocalDate.now().toString(), planned.id, reason,
-                                                                                    firstWeekday = if (NoopPrefs.of(context).getString("training.weekStartsOn", null) == "sunday") 1 else 2)
-                                                              }
-                                                              revision++
-                                                          }
-                                                      })
-            else if (askCoach != null) {
-                // With nothing planned, the coach offers to plan today, as iOS's prominent chip.
-                val prompt = stringResource(R.string.forge_tr_coach_plan_prompt)
-                ForgeCapsuleChip(stringResource(R.string.forge_tr_coach_plan_today), Icons.Rounded.AutoAwesome, prominent = true) {
-                    askCoach(prompt)
-                }
-            }
+            // Today's routine and "Plan today with the coach" moved into "Your plans" above, as iOS.
+            Unit
         } else {
             val today = s.week.firstOrNull { it.isToday }?.routineIds.orEmpty()
             QuickStartCard(
@@ -560,6 +563,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         onAdjust = { page = TrainingPage.PlanAdjust(it) })
                     TrainingPage.PlanBuilder -> ForgePlanBuilder(
                         onBack = { page = TrainingPage.Plans },
+                        onSaved = { page = TrainingPage.PlanDetail(it) })
+                    TrainingPage.PlanBuilderFromHub -> ForgePlanBuilder(
+                        onBack = close,
                         onSaved = { page = TrainingPage.PlanDetail(it) })
                     is TrainingPage.PlanAdjust -> ForgePlanBuilder(
                         onBack = { page = TrainingPage.PlanDetail(open.id) },

@@ -422907,7 +422907,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus — keine Option „Genauer ansehen“"
+            "value" : "Aus: keine Option „Genauer ansehen“"
           }
         },
         "en" : {
@@ -422925,7 +422925,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactivé — pas d'examen approfondi"
+            "value" : "Désactivé : pas d'examen approfondi"
           }
         },
         "it" : {
@@ -422937,19 +422937,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyłączone — brak opcji bliższego spojrzenia"
+            "value" : "Wyłączone: brak opcji bliższego spojrzenia"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desligado – sem opção de olhar mais atento"
+            "value" : "Desligado: sem opção de olhar mais atento"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выкл. — нет возможности рассмотреть поближе"
+            "value" : "Выкл.: нет возможности рассмотреть поближе"
           }
         },
         "zh-Hans" : {

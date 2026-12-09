@@ -1760,7 +1760,11 @@ internal class StressModel private constructor(
             return StressModel(
                 score = daily.score,
                 band = band,
-                explanation = explanation(band, daily.rhrDelta, daily.hrvDelta),
+                // The verdicts speak about today ("a great day to push"); an older reading gets a sentence that says what
+                // it is instead, as iOS's `StressModel` (photo round 2026-12-08).
+                explanation = if (daily.day == java.time.LocalDate.now().toString())
+                    explanation(band, daily.rhrDelta, daily.hrvDelta)
+                else uiString(R.string.stress_expl_stale),
                 rhrToday = daily.rhrToday,
                 hrvToday = daily.hrvToday,
                 rhrDelta = daily.rhrDelta,
@@ -1777,23 +1781,24 @@ internal class StressModel private constructor(
             val hrvDn = (hrvDelta ?: 0.0) < -1.0
             val hrvUp = (hrvDelta ?: 0.0) > 1.0
             val rhrDn = (rhrDelta ?: 0.0) < -1.0
-            return when (band) {
+            return uiString(when (band) {
                 StressBand.High -> when {
-                    rhrUp && hrvDn -> "Resting HR is elevated and HRV is below your baseline, both classic signs of high activation. Prioritise rest, hydration and an easy day."
-                    hrvDn -> "HRV has dropped well below your baseline, pointing to elevated stress or fatigue. Ease off and give your body time to recover."
-                    rhrUp -> "Resting heart rate is running high versus your norm. Your body is under load today. Keep effort light."
-                    else -> "Your autonomic markers are skewed toward stress today. Treat it as a recovery-focused day."
+                    rhrUp && hrvDn -> R.string.stress_expl_high_both
+                    hrvDn -> R.string.stress_expl_high_hrv
+                    rhrUp -> R.string.stress_expl_high_rhr
+                    else -> R.string.stress_expl_high_other
                 }
                 StressBand.Medium -> when {
-                    rhrUp || hrvDn -> "Slightly off baseline (${if (rhrUp) "resting HR is a touch high" else "HRV is a little low"}), so you're moderately activated. Nothing alarming; just don't overreach."
-                    else -> "You're sitting around your typical autonomic baseline: moderate stress, a normal, balanced day."
+                    rhrUp -> R.string.stress_expl_mid_rhr
+                    hrvDn -> R.string.stress_expl_mid_hrv
+                    else -> R.string.stress_expl_mid_other
                 }
                 StressBand.Low -> when {
-                    rhrDn && hrvUp -> "Resting heart rate is low and HRV is up. Your nervous system looks well-recovered and calm. A great day to push if you want to."
-                    hrvUp -> "HRV is above baseline, a sign of a relaxed, well-recovered nervous system. Stress is low."
-                    else -> "Resting heart rate and HRV are sitting at or below baseline: low physiological stress. You're in a calm, recovered state."
+                    rhrDn && hrvUp -> R.string.stress_expl_low_both
+                    hrvUp -> R.string.stress_expl_low_hrv
+                    else -> R.string.stress_expl_low_other
                 }
-            }
+            })
         }
     }
 }
