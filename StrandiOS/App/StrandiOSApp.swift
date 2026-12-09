@@ -201,6 +201,16 @@ struct StrandiOSApp: App {
             await HevyAutoImportRunner.runIfDue(repo: model.repo)
         })
         HevyAutoImportBackgroundScheduler.schedule()
+        // The nightly store compaction: a VACUUM while the phone charges, when the core finds it worth it
+        // (`StoreCompaction`). Registered before launch finishes and permitted in project.yml, like the others.
+        StoreCompactionBackgroundScheduler.register(store: { [weak model] in
+            await model?.repo.storeHandle()
+        }, syncRunning: { [weak model] in
+            model?.live.backfilling ?? false
+        }, log: { [weak model] line in
+            model?.live.append(log: AppModel.stamped(line))
+        })
+        StoreCompactionBackgroundScheduler.schedule()
         // Phone unlocks and locks, read by the sleep detector as wake.
         PhoneUseRecorder.shared.start(repo: model.repo)
         let bridge = HealthKitBridge(

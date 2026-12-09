@@ -35,6 +35,19 @@ feasibility tooling. The next piece of work starts a fresh branch from `origin/m
 - Disk: 6.8 GB free, under the 15 GB build floor. Free space before the next build.
 - Sections below that say "not pushed" or "local" describe work that is on `main` now; their open points stand.
 
+## Nightly store compaction (agent branch `worktree-agent-a3f9e5dfa5db8f986`, local, not pushed)
+
+- Core: `StoreCompaction` (WhoopStore) runs a VACUUM when the free pages are at least 15 % of the file and
+  200 MiB, with twice the live data plus 256 MiB free on the volume, `temp_store = FILE` for the run (MEMORY
+  would hold the whole compacted store in RAM), refusing an unindexed rowid table with gaps (VACUUM renumbers
+  those), and truncating the WAL afterwards. `StoreContentDigest` gives per-table counts and hashes.
+- Triggers: iOS `StoreCompactionBackgroundScheduler` (BGProcessingTask, external power, `.storecompact`),
+  Android `StoreCompactionWorker` (charging, idle, storage not low; ops `storage.compact`,
+  `storage.compactStop`). Both uncompiled: no Xcode or Gradle build ran on this branch.
+- Real data (2026-11-28 store copy): 5.35 GB, 5.58 GB after the migrations (566 s), 2.58 GB after the
+  compaction (135 s); every table's rows and hash identical (rowids too), integrity and quick check ok; backup
+  round trip in `BackupRoundTripBenchTests`.
+
 ## Packages for 13.1
 
 | Package | What | State |
