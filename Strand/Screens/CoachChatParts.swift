@@ -161,22 +161,33 @@ struct CoachThinkingLine: View {
     @ObservedObject private var motion = NoopMotionState.shared
     @State private var phase: CGFloat = -1
 
+    /// Read on every change, not only on appear: Low Power Mode can switch on while the coach is still working.
+    private var still: Bool { motion.poseStill(reduceMotion) }
+
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             CoachAvatarView(size: avatarSize)
             label
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
-                .overlay { shimmer.mask(label.font(StrandFont.subhead)) }
+                .overlay { if !still { shimmer.mask(label.font(StrandFont.subhead)) } }
                 .contentTransition(.opacity)
                 .animation(.easeOut(duration: 0.2), value: tool)
             Spacer(minLength: 0)
         }
-        .onAppear {
-            guard !motion.poseStill(reduceMotion) else { return }
-            withAnimation(.linear(duration: 1.6).repeatForever(autoreverses: false)) { phase = 1 }
-        }
+        .onAppear { setShimmer(running: !still) }
+        .onChange(of: still) { nowStill in setShimmer(running: !nowStill) }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Starts the sweep, or parks it at its start with no animation so a later start begins cleanly.
+    private func setShimmer(running: Bool) {
+        if running {
+            phase = -1
+            withAnimation(.linear(duration: 1.6).repeatForever(autoreverses: false)) { phase = 1 }
+        } else {
+            withTransaction(Transaction(animation: nil)) { phase = -1 }
+        }
     }
 
     private var label: Text {
