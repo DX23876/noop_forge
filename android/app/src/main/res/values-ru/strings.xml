@@ -8910,4 +8910,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tr_zoom_in">Приблизить</string>
     <string name="forge_tr_zoom_out">Отдалить</string>
     <string name="forge_tr_chart">%1$s по ночам</string>
+    <string name="forge_migration_body">NOOP переводит вашу историю в более компактный формат. Это происходит один раз и занимает несколько минут.</string>
+    <string name="forge_migration_keep_open">Не закрывайте NOOP, лучше поставьте на зарядку. Экран не погаснет, пока всё не закончится.</string>
+    <string name="forge_migration_safe">Если процесс прервётся, ничего не потеряется. NOOP продолжит при следующем запуске.</string>
+    <string name="forge_migration_percent">%1$d %%</string>
 </resources>

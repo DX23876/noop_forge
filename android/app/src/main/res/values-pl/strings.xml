@@ -8909,4 +8909,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_tr_zoom_in">Powiększ</string>
     <string name="forge_tr_zoom_out">Pomniejsz</string>
     <string name="forge_tr_chart">%1$s noc po nocy</string>
+    <string name="forge_migration_body">NOOP przenosi Twoją historię do bardziej zwartego formatu. Dzieje się to raz i trwa kilka minut.</string>
+    <string name="forge_migration_keep_open">Nie zamykaj NOOP, najlepiej podłącz ładowarkę. Ekran pozostanie włączony do końca.</string>
+    <string name="forge_migration_safe">Jeśli zostanie przerwane, nic nie przepadnie. NOOP dokończy przy następnym otwarciu.</string>
+    <string name="forge_migration_percent">%1$d %%</string>
 </resources>

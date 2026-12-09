@@ -8780,4 +8780,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_tr_zoom_in">Vergrößern</string>
     <string name="forge_tr_zoom_out">Verkleinern</string>
     <string name="forge_tr_chart">%1$s Nacht für Nacht</string>
+    <string name="forge_migration_body">NOOP bringt deinen Verlauf in ein kompakteres Format. Das passiert einmalig und dauert einige Minuten.</string>
+    <string name="forge_migration_keep_open">Lass NOOP geöffnet, am besten am Ladekabel. Der Bildschirm bleibt an, bis es fertig ist.</string>
+    <string name="forge_migration_safe">Wird es unterbrochen, geht nichts verloren. NOOP macht beim nächsten Öffnen weiter.</string>
+    <string name="forge_migration_percent">%1$d %%</string>
 </resources>

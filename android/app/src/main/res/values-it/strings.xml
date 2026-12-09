@@ -8817,4 +8817,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_tr_zoom_in">Ingrandisci</string>
     <string name="forge_tr_zoom_out">Riduci</string>
     <string name="forge_tr_chart">%1$s notte per notte</string>
+    <string name="forge_migration_body">NOOP sta portando la tua cronologia in un formato più compatto. Succede una volta sola e richiede qualche minuto.</string>
+    <string name="forge_migration_keep_open">Tieni NOOP aperta, meglio se in carica. Lo schermo resta acceso finché non ha finito.</string>
+    <string name="forge_migration_safe">Se viene interrotto, non si perde nulla. NOOP riprende alla prossima apertura.</string>
+    <string name="forge_migration_percent">%1$d %%</string>
 </resources>

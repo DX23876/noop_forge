@@ -8673,4 +8673,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_tr_zoom_in">放大</string>
     <string name="forge_tr_zoom_out">缩小</string>
     <string name="forge_tr_chart">%1$s 每晚变化</string>
+    <string name="forge_migration_body">NOOP 正在把你的历史记录转换为更紧凑的格式。这只会进行一次，需要几分钟。</string>
+    <string name="forge_migration_keep_open">请保持 NOOP 打开，最好连接充电器。完成前屏幕会保持常亮。</string>
+    <string name="forge_migration_safe">如果中断，也不会丢失任何内容。NOOP 会在下次打开时继续。</string>
+    <string name="forge_migration_percent">%1$d %%</string>
 </resources>

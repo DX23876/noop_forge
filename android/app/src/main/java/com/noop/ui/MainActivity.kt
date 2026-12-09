@@ -227,7 +227,11 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             NoopTheme {
-                NoopRoot()
+                androidx.compose.foundation.layout.Box {
+                    NoopRoot()
+                    // The first launch after an update that copies the raw streams: progress, and the display kept on.
+                    StoreMigrationOverlay()
+                }
             }
         }
     }

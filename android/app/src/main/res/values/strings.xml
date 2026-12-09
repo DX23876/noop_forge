@@ -8840,4 +8840,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_tr_zoom_in">Zoom in</string>
     <string name="forge_tr_zoom_out">Zoom out</string>
     <string name="forge_tr_chart">%1$s night by night</string>
+    <string name="forge_migration_body">NOOP is moving your history into a more compact format. This happens once and takes a few minutes.</string>
+    <string name="forge_migration_keep_open">Keep NOOP open, ideally on the charger. The screen stays on until it is done.</string>
+    <string name="forge_migration_safe">If it is interrupted, nothing is lost. NOOP continues the next time it opens.</string>
+    <string name="forge_migration_percent">%1$d %%</string>
 </resources>

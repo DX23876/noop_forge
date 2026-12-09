@@ -42,6 +42,10 @@ enum CoreStorage {
             guard let (store, path) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
             let syncRunning = await ShadowSession.holdsAnalysis
             return CoreRead.json(await compact(store: store, path: path, syncRunning: syncRunning))
+        case "storage.migration":
+            // How far the store's migrations have come in this process, for the screen over the app while a long
+            // one runs. Needs no open store: it is read while the store is still opening.
+            return CoreRead.json(migration(StoreMigrationStatus.current, now: Date()))
         case "storage.compactStop":
             // The worker lost its constraints (unplugged, woken) or its time: the VACUUM rolls back.
             ShadowSession.storeAndPath?.store.interruptCompaction()
@@ -64,6 +68,20 @@ enum CoreStorage {
         if syncRunning { return .skipped(.syncRunning) }
         return await store.compactIfWorthIt(policy: policy,
                                             temporaryDirectory: (path as NSString).deletingLastPathComponent)
+    }
+
+    struct Migration: Encodable, Equatable {
+        /// A run long enough to show is under way.
+        let showing: Bool
+        let percent: Int
+        let fraction: Double
+        /// The first open of this process has finished: the screen may stop asking.
+        let settled: Bool
+    }
+
+    static func migration(_ p: StoreMigrationProgress, now: Date) -> Migration {
+        Migration(showing: p.worthShowing, percent: p.percent(now: now), fraction: p.fraction(now: now),
+                  settled: p.settled && !p.migrating)
     }
 
     struct Table: Encodable, Equatable {

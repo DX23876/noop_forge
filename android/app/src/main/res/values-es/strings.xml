@@ -8849,4 +8849,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_tr_zoom_in">Acercar</string>
     <string name="forge_tr_zoom_out">Alejar</string>
     <string name="forge_tr_chart">%1$s noche a noche</string>
+    <string name="forge_migration_body">NOOP está pasando tu historial a un formato más compacto. Ocurre una sola vez y tarda unos minutos.</string>
+    <string name="forge_migration_keep_open">Mantén NOOP abierta, mejor con el cargador. La pantalla seguirá encendida hasta que termine.</string>
+    <string name="forge_migration_safe">Si se interrumpe, no se pierde nada. NOOP continúa la próxima vez que se abra.</string>
+    <string name="forge_migration_percent">%1$d %%</string>
 </resources>

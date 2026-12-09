@@ -529,6 +529,8 @@ struct StrandiOSApp: App {
                 // AppModel publishes smoothed HR frequently. Keep the alert observer in a zero-sized leaf
                 // so those publishes never invalidate the WindowGroup's full navigation hierarchy.
                 .overlay { ShortcutHealthImportAlertHost(model: model) }
+                // The first launch after an update that copies the raw streams: progress, and the screen kept on.
+                .overlay { StoreMigrationOverlay() }
                 // Bring the watch link up once at launch (WCSession ignores a redundant activate), then
                 // push the first snapshot so a watch that's already on-wrist gets current scores without
                 // waiting for the next foreground. activate() is idempotent + a no-op where WC isn't
