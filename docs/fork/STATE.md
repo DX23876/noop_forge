@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-09
+Last updated: 2026-12-09 (after the merge push)
 
 ## Release
 
@@ -14,8 +14,26 @@ Last updated: 2026-12-09
 
 ## Working branch
 
-`feature/ui-night-polish` (worktree `.claude/worktrees/data-sources`) is the one 13.1 branch. Everything for
-13.1 is merged here, tested once with `Tools/local-tests.sh` and pushed to `origin/main` in one go.
+None open. On 2026-12-09 every open branch was merged through `feature/merge-2026-12-09` and pushed to
+`origin/main` (`e71862871`): `feature/ui-night-polish`, `feature/message-inbox` (with `coach-chat`,
+`journal-entries` and `opt-dbsize2`), `feature/strength-planner`, `claude/practical-allen-32lq19` (Stress v2
+plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
+feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
+
+## Checkpoint 2026-12-09
+
+- `origin/main` at `e71862871`. GitHub runs on that commit: Android CI, Source Hygiene, i18n Coverage and Tools
+  Python CI passed; Core Linux passed on `d5722699b` (the last commit touched Android files only).
+  `Tools/local-tests.sh` passed on the pushed tree. App-target Swift is compiled under the local Xcode only, not
+  the pinned one; `app-build.yml` was not dispatched (owner rule 2026-12-01).
+- The first push carried a `Main-CI: overridden` trailer with the owner's yes: main was red from the 2026-12-07
+  platform-parity failure, which this push repaired.
+- The repository is now `DX23876/noop_forge` on GitHub (the old name redirects). Query runs with
+  `gh run list -R DX23876/noop_forge --commit <full sha>`.
+- Branch cleanup: 33 finished local branches and the `coach-chat` worktree are gone (screens moved to the
+  untracked `artifacts/`). Still on GitHub: 17 finished remote branches only the owner can delete.
+- Disk: 6.8 GB free, under the 15 GB build floor. Free space before the next build.
+- Sections below that say "not pushed" or "local" describe work that is on `main` now; their open points stand.
 
 ## Packages for 13.1
 
@@ -263,7 +281,7 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
 - Branch `claude/practical-allen-32lq19`. Waits on the owner's decisions D1 to D7 (plan §8); P0 needs none of
   them and no recipe bump.
 
-## Translations and test coverage (implemented on the branch, not on `main`)
+## Translations and test coverage (on `main` since 2026-12-09)
 
 - [`I18N_CI_PLAN.md`](I18N_CI_PLAN.md) (German), §0 has the implementation state. Branch
   `claude/practical-allen-32lq19`, commits `6d85e1b` to `b6f4831`. Owner decisions E1 to E7
