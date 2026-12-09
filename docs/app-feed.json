@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 8,
+    "reported": 9,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "German workout start sheet: untranslated section headings and malformed sport labels"
     }
   ],
-  "generated": "2026-12-08T21:11:31Z",
+  "generated": "2026-12-09T16:13:44Z",
   "issues": [
+    {
+      "n": 108,
+      "opened": "2026-12-09",
+      "status": "reported",
+      "title": "Morning advice says last night was not measured even though the Sleep view shows a recorded night"
+    },
     {
       "n": 101,
       "opened": "2026-12-08",
