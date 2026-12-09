@@ -8852,4 +8852,15 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_migration_keep_open">Garde NOOP ouverte, idéalement en charge. L’écran reste allumé jusqu’à la fin.</string>
     <string name="forge_migration_safe">Si c’est interrompu, rien n’est perdu. NOOP reprend à la prochaine ouverture.</string>
     <string name="forge_migration_percent">%1$d %%</string>
+    <string name="strap_sync_title_no_history">Votre bracelet n\'envoie que le pouls en direct</string>
+    <string name="strap_sync_title_out_of_range">Votre bracelet est hors de portée</string>
+    <string name="strap_sync_last_contact">Dernier contact : %1$s. Approchez le téléphone du bracelet et gardez NOOP ouverte un instant.</string>
+    <string name="strap_sync_bring_close">Approchez le téléphone du bracelet et gardez NOOP ouverte un instant.</string>
+    <string name="strap_sync_pairing_refused">Il refuse l\'appairage, donc le sommeil, les pas et la récupération restent sur le bracelet. Fermez l\'app WHOOP, supprimez le bracelet des réglages Bluetooth du téléphone, tapotez-le jusqu\'à ce qu\'il clignote en bleu, puis connectez-le dans Appareils.</string>
+    <string name="strap_sync_none_since">Le sommeil, les pas et la récupération ont besoin de son historique, et rien n\'est arrivé depuis %1$s.</string>
+    <string name="strap_sync_none_yet">Le sommeil, les pas et la récupération ont besoin de son historique, et rien n\'est encore arrivé.</string>
+    <string name="strap_sync_retry_hint">La reconnexion relance la négociation de connexion.</string>
+    <string name="strap_sync_urgent">Le bracelet garde ses données un moment, mais pas indéfiniment : reconnectez-le bientôt.</string>
+    <string name="strap_sync_reconnect">Reconnecter le bracelet</string>
+    <string name="strap_sync_open_devices">Ouvrir Appareils</string>
 </resources>

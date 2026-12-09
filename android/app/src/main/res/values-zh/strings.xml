@@ -8677,4 +8677,15 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_migration_keep_open">请保持 NOOP 打开，最好连接充电器。完成前屏幕会保持常亮。</string>
     <string name="forge_migration_safe">如果中断，也不会丢失任何内容。NOOP 会在下次打开时继续。</string>
     <string name="forge_migration_percent">%1$d %%</string>
+    <string name="strap_sync_title_no_history">你的手环只发送实时心率</string>
+    <string name="strap_sync_title_out_of_range">你的手环不在连接范围内</string>
+    <string name="strap_sync_last_contact">最后一次连接：%1$s。请把手机靠近手环，并让 NOOP 保持打开片刻。</string>
+    <string name="strap_sync_bring_close">请把手机靠近手环，并让 NOOP 保持打开片刻。</string>
+    <string name="strap_sync_pairing_refused">手环拒绝配对，因此睡眠、步数和恢复数据仍留在手环上。请关闭 WHOOP 应用，在手机的蓝牙设置中移除手环，轻点手环直到它闪蓝灯，然后在“设备”中连接。</string>
+    <string name="strap_sync_none_since">睡眠、步数和恢复需要它的历史数据，但自 %1$s 以来没有收到任何数据。</string>
+    <string name="strap_sync_none_yet">睡眠、步数和恢复需要它的历史数据，但目前还没有收到任何数据。</string>
+    <string name="strap_sync_retry_hint">重新连接会再次尝试握手。</string>
+    <string name="strap_sync_urgent">手环会保存数据一段时间，但不是永远：请尽快重新连接。</string>
+    <string name="strap_sync_reconnect">重新连接手环</string>
+    <string name="strap_sync_open_devices">打开“设备”</string>
 </resources>

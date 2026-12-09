@@ -8845,4 +8845,15 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_migration_keep_open">Mantém o NOOP aberto, de preferência a carregar. O ecrã fica ligado até terminar.</string>
     <string name="forge_migration_safe">Se for interrompido, nada se perde. O NOOP continua na próxima vez que abrir.</string>
     <string name="forge_migration_percent">%1$d %%</string>
+    <string name="strap_sync_title_no_history">A tua pulseira só envia o pulso em direto</string>
+    <string name="strap_sync_title_out_of_range">A tua pulseira está fora de alcance</string>
+    <string name="strap_sync_last_contact">Último contacto: %1$s. Aproxima o telemóvel da pulseira e mantém o NOOP aberto por um momento.</string>
+    <string name="strap_sync_bring_close">Aproxima o telemóvel da pulseira e mantém o NOOP aberto por um momento.</string>
+    <string name="strap_sync_pairing_refused">Recusa o emparelhamento, por isso o sono, os passos e a recuperação ficam na pulseira. Fecha a app WHOOP, remove a pulseira das definições de Bluetooth do telemóvel, toca nela até piscar a azul e depois liga-a em Dispositivos.</string>
+    <string name="strap_sync_none_since">O sono, os passos e a recuperação precisam do seu histórico, e nada chegou desde %1$s.</string>
+    <string name="strap_sync_none_yet">O sono, os passos e a recuperação precisam do seu histórico, e ainda nada chegou.</string>
+    <string name="strap_sync_retry_hint">Voltar a ligar tenta de novo a negociação da ligação.</string>
+    <string name="strap_sync_urgent">A pulseira guarda os dados durante algum tempo, mas não para sempre: volta a ligá-la em breve.</string>
+    <string name="strap_sync_reconnect">Voltar a ligar a pulseira</string>
+    <string name="strap_sync_open_devices">Abrir Dispositivos</string>
 </resources>

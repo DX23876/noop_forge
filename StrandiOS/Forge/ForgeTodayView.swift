@@ -177,6 +177,8 @@ struct ForgeTodayView: View {
                             .id("forge-today-top")
                         VStack(alignment: .leading, spacing: 14) {
                             HealthAlertBanner()
+                            // Says it where the wearer looks when the strap sends only live heart rate (2026-12-09).
+                            StrapSyncWarningCard()
                             // The wearer's status stands under the title (`ForgeStatusChip`), not again here.
                             ActiveWorkoutIndicatorSection()
                             // What NOOP is doing in the first week, so a new wearer knows why Charge is still empty.

@@ -8821,4 +8821,15 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_migration_keep_open">Tieni NOOP aperta, meglio se in carica. Lo schermo resta acceso finché non ha finito.</string>
     <string name="forge_migration_safe">Se viene interrotto, non si perde nulla. NOOP riprende alla prossima apertura.</string>
     <string name="forge_migration_percent">%1$d %%</string>
+    <string name="strap_sync_title_no_history">La tua fascia invia solo il battito in diretta</string>
+    <string name="strap_sync_title_out_of_range">La tua fascia è fuori portata</string>
+    <string name="strap_sync_last_contact">Ultimo contatto: %1$s. Avvicina il telefono alla fascia e tieni NOOP aperta per un momento.</string>
+    <string name="strap_sync_bring_close">Avvicina il telefono alla fascia e tieni NOOP aperta per un momento.</string>
+    <string name="strap_sync_pairing_refused">Rifiuta l\'abbinamento, quindi sonno, passi e recupero restano sulla fascia. Chiudi l\'app WHOOP, rimuovi la fascia dalle impostazioni Bluetooth del telefono, toccala finché lampeggia in blu, poi collegala in Dispositivi.</string>
+    <string name="strap_sync_none_since">Sonno, passi e recupero hanno bisogno della sua cronologia, e non è arrivato nulla da %1$s.</string>
+    <string name="strap_sync_none_yet">Sonno, passi e recupero hanno bisogno della sua cronologia, e finora non è arrivato nulla.</string>
+    <string name="strap_sync_retry_hint">Riconnettendo si ritenta la negoziazione della connessione.</string>
+    <string name="strap_sync_urgent">La fascia conserva i dati per un po\', ma non per sempre: riconnettila presto.</string>
+    <string name="strap_sync_reconnect">Riconnetti la fascia</string>
+    <string name="strap_sync_open_devices">Apri Dispositivi</string>
 </resources>

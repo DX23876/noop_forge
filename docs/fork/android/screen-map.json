@@ -3,8 +3,8 @@
   "enforced_from": "2026-12-06T12:00:00Z",
   "groups": {
     "today": {
-      "ios": ["StrandiOS/Forge/ForgeToday*.swift", "StrandiOS/Forge/ForgeTileBoard.swift", "StrandiOS/Forge/ForgeDayHeartWidget.swift", "StrandiOS/Forge/ForgeNutritionWidget.swift", "StrandiOS/Forge/ForgeActivityStatus.swift", "Strand/Screens/TodayView.swift", "Strand/Screens/TodayCustomization*.swift", "Strand/Screens/TodayNextAlarmLine.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeToday*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDayHeartCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNutritionTile.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLayoutEditor.kt"]
+      "ios": ["StrandiOS/Forge/ForgeToday*.swift", "StrandiOS/Forge/ForgeTileBoard.swift", "StrandiOS/Forge/ForgeDayHeartWidget.swift", "StrandiOS/Forge/ForgeNutritionWidget.swift", "StrandiOS/Forge/ForgeActivityStatus.swift", "StrandiOS/Forge/StrapSyncWarningCard.swift", "Strand/Screens/TodayView.swift", "Strand/Screens/TodayCustomization*.swift", "Strand/Screens/TodayNextAlarmLine.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeToday*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDayHeartCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNutritionTile.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLayoutEditor.kt", "android/app/src/main/java/com/noop/ui/forge/StrapSyncWarningCard.kt"]
     },
     "sleep": {
       "ios": ["StrandiOS/Forge/ForgeSleepView.swift", "StrandiOS/Forge/ForgeNightBreakdown.swift", "Strand/Screens/SleepView.swift", "Strand/Screens/Sleep*.swift", "Strand/Screens/StagesCard.swift", "Strand/Screens/StagesVsTypicalCard.swift", "Strand/Screens/NightDetailCard.swift", "Strand/Screens/HoursVsNeededCard.swift", "Strand/Screens/AsleepDurationCard.swift"],

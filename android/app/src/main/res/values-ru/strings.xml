@@ -8914,4 +8914,15 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_migration_keep_open">Не закрывайте NOOP, лучше поставьте на зарядку. Экран не погаснет, пока всё не закончится.</string>
     <string name="forge_migration_safe">Если процесс прервётся, ничего не потеряется. NOOP продолжит при следующем запуске.</string>
     <string name="forge_migration_percent">%1$d %%</string>
+    <string name="strap_sync_title_no_history">Браслет передаёт только пульс в реальном времени</string>
+    <string name="strap_sync_title_out_of_range">Браслет вне зоны досягаемости</string>
+    <string name="strap_sync_last_contact">Последний контакт: %1$s. Поднесите телефон к браслету и ненадолго оставьте NOOP открытым.</string>
+    <string name="strap_sync_bring_close">Поднесите телефон к браслету и ненадолго оставьте NOOP открытым.</string>
+    <string name="strap_sync_pairing_refused">Браслет отказывается сопрягаться, поэтому сон, шаги и восстановление остаются на нём. Закройте приложение WHOOP, удалите браслет в настройках Bluetooth телефона, постучите по нему, пока он не замигает синим, затем подключите его в разделе «Устройства».</string>
+    <string name="strap_sync_none_since">Для сна, шагов и восстановления нужна его история, а с %1$s ничего не пришло.</string>
+    <string name="strap_sync_none_yet">Для сна, шагов и восстановления нужна его история, а пока ничего не пришло.</string>
+    <string name="strap_sync_retry_hint">Повторное подключение снова попробует установить связь.</string>
+    <string name="strap_sync_urgent">Браслет хранит данные какое-то время, но не вечно: подключите его снова в ближайшее время.</string>
+    <string name="strap_sync_reconnect">Переподключить браслет</string>
+    <string name="strap_sync_open_devices">Открыть «Устройства»</string>
 </resources>

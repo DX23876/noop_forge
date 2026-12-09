@@ -8913,4 +8913,15 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_migration_keep_open">Nie zamykaj NOOP, najlepiej podłącz ładowarkę. Ekran pozostanie włączony do końca.</string>
     <string name="forge_migration_safe">Jeśli zostanie przerwane, nic nie przepadnie. NOOP dokończy przy następnym otwarciu.</string>
     <string name="forge_migration_percent">%1$d %%</string>
+    <string name="strap_sync_title_no_history">Twoja opaska wysyła tylko tętno na żywo</string>
+    <string name="strap_sync_title_out_of_range">Twoja opaska jest poza zasięgiem</string>
+    <string name="strap_sync_last_contact">Ostatni kontakt: %1$s. Zbliż telefon do opaski i zostaw NOOP otwarte na chwilę.</string>
+    <string name="strap_sync_bring_close">Zbliż telefon do opaski i zostaw NOOP otwarte na chwilę.</string>
+    <string name="strap_sync_pairing_refused">Opaska odmawia parowania, więc sen, kroki i regeneracja zostają na niej. Zamknij aplikację WHOOP, usuń opaskę w ustawieniach Bluetooth telefonu, stukaj w nią, aż zamiga na niebiesko, a potem połącz ją w Urządzeniach.</string>
+    <string name="strap_sync_none_since">Sen, kroki i regeneracja potrzebują jej historii, a od %1$s nic nie dotarło.</string>
+    <string name="strap_sync_none_yet">Sen, kroki i regeneracja potrzebują jej historii, a nic jeszcze nie dotarło.</string>
+    <string name="strap_sync_retry_hint">Ponowne połączenie jeszcze raz próbuje nawiązać połączenie.</string>
+    <string name="strap_sync_urgent">Opaska przechowuje dane przez jakiś czas, ale nie na zawsze: wkrótce połącz ją ponownie.</string>
+    <string name="strap_sync_reconnect">Połącz opaskę ponownie</string>
+    <string name="strap_sync_open_devices">Otwórz Urządzenia</string>
 </resources>

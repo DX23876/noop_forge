@@ -8784,4 +8784,15 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_migration_keep_open">Lass NOOP geöffnet, am besten am Ladekabel. Der Bildschirm bleibt an, bis es fertig ist.</string>
     <string name="forge_migration_safe">Wird es unterbrochen, geht nichts verloren. NOOP macht beim nächsten Öffnen weiter.</string>
     <string name="forge_migration_percent">%1$d %%</string>
+    <string name="strap_sync_title_no_history">Dein Strap sendet nur Live-Puls</string>
+    <string name="strap_sync_title_out_of_range">Dein Strap ist außer Reichweite</string>
+    <string name="strap_sync_last_contact">Letzter Kontakt %1$s. Halte dein Telefon nah an den Strap und lass NOOP kurz geöffnet.</string>
+    <string name="strap_sync_bring_close">Halte dein Telefon nah an den Strap und lass NOOP kurz geöffnet.</string>
+    <string name="strap_sync_pairing_refused">Er lässt sich nicht koppeln, deshalb bleiben Schlaf, Schritte und Erholung auf dem Strap. Schließe die WHOOP-App, entferne den Strap in den Bluetooth-Einstellungen deines Telefons, tippe auf ihn, bis er blau blinkt, und verbinde ihn dann unter Geräte.</string>
+    <string name="strap_sync_none_since">Schlaf, Schritte und Erholung brauchen seinen Verlauf, und seit %1$s ist keiner angekommen.</string>
+    <string name="strap_sync_none_yet">Schlaf, Schritte und Erholung brauchen seinen Verlauf, und bisher ist keiner angekommen.</string>
+    <string name="strap_sync_retry_hint">Neu verbinden versucht den Handschlag noch einmal.</string>
+    <string name="strap_sync_urgent">Der Strap hebt seine Daten eine Weile auf, aber nicht für immer: verbinde ihn bald neu.</string>
+    <string name="strap_sync_reconnect">Strap neu verbinden</string>
+    <string name="strap_sync_open_devices">Geräte öffnen</string>
 </resources>
