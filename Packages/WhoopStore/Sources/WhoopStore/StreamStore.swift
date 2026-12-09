@@ -533,6 +533,19 @@ extension WhoopStore {
                     if changed > 0 { changedAnalysisTimestamps.insert(s.ts) }
                 }
             }
+            // #85: the WHOOP 4.0 v24 per-second fields. Persist-only like v18Aux, and NOT a scoring input, so it
+            // stamps no analysis change. ON CONFLICT DO NOTHING keeps the first-seen row, so a re-sync is idempotent.
+            if !streams.whoop4Aux.isEmpty {
+                let stmt = try db.cachedStatement(sql: """
+                    INSERT INTO whoop4AuxSample (deviceId, ts, beatConfidence, motionIntensity, coarseTemp, byte86)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(deviceId, ts) DO NOTHING
+                    """)
+                for s in streams.whoop4Aux where !s.isEmpty {
+                    try stmt.execute(arguments: [deviceId, s.ts, s.beatConfidence, s.motionIntensity, s.coarseTemp,
+                                                 s.byte86])
+                }
+            }
             // Stamp only REAL scoring-input changes. A duplicate/empty offload leaves both the global
             // gate and the per-UTC-day revisions unchanged, so it cannot trigger a redundant rescore.
             try WhoopStore.markAnalysisInputsChanged(db, deviceId: deviceId,
@@ -825,6 +838,22 @@ extension WhoopStore {
                 // rawByte (v31) is the whole @81 byte; nil on any pre-v31 row. `state` is unchanged, so
                 // the H7 guard and the Deep Timeline track see exactly what they saw before.
                 .map { SleepStateSample(ts: $0["ts"], state: $0["state"], rawByte: $0["rawByte"]) }
+        }
+    }
+
+    /// The WHOOP 4.0 v24 per-second fields (#85) in `[from, to]` for one device, ascending by ts. Empty for any
+    /// other strap, and for seconds offloaded before this table existed.
+    public func whoop4AuxSamples(deviceId: String, from: Int, to: Int, limit: Int = 200_000) async throws
+        -> [Whoop4AuxSample] {
+        try syncRead { db in
+            try Row.fetchAll(db, sql: """
+                SELECT ts, beatConfidence, motionIntensity, coarseTemp, byte86 FROM whoop4AuxSample
+                WHERE deviceId = ? AND ts >= ? AND ts <= ?
+                ORDER BY ts LIMIT ?
+                """, arguments: [deviceId, from, to, limit])
+                .map { Whoop4AuxSample(ts: $0["ts"], beatConfidence: $0["beatConfidence"],
+                                       motionIntensity: $0["motionIntensity"], coarseTemp: $0["coarseTemp"],
+                                       byte86: $0["byte86"]) }
         }
     }
 

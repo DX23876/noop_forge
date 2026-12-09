@@ -57,6 +57,8 @@ data class StreamBatch(
      * carried verbatim for a later census. Empty on a WHOOP 4.0 and on the live path. Nothing reads it.
      */
     val v18Aux: List<V18AuxRow> = emptyList(),
+    /** #85: the WHOOP 4.0 v24 per-second fields (@35, @36, @19, @86). Empty on 5/MG. Twin of Swift `Streams.whoop4Aux`. */
+    val whoop4Aux: List<Whoop4AuxRow> = emptyList(),
     /**
      * #547: how many historical records this batch DROPPED because their timestamp was implausible
      * (older than 2023-11 or more than a day ahead of now) , a bad strap clock/flash artefact. A
@@ -122,7 +124,23 @@ data class StreamBatch(
         get() = hr.isEmpty() && rr.isEmpty() && events.isEmpty() && battery.isEmpty() &&
             spo2.isEmpty() && skinTemp.isEmpty() && resp.isEmpty() && gravity.isEmpty() &&
             steps.isEmpty() && sleepState.isEmpty() && ppgHr.isEmpty() && ppgWaveform.isEmpty() &&
-            ecgWaveform.isEmpty() && v18Aux.isEmpty()
+            ecgWaveform.isEmpty() && v18Aux.isEmpty() && whoop4Aux.isEmpty()
+}
+
+/**
+ * #85: four WHOOP 4.0 v24 per-second fields, raw; each null when the record did not carry it. `byte86` keeps 0
+ * (outside a measurement window). Twin of Swift `Whoop4AuxSample`. The shared core stores it in `whoop4AuxSample`
+ * (WhoopStore v114) on both platforms, which covers a connected sync here (`CoreShadow`). This Kotlin decode feeds
+ * capture import and archive replay, whose insert does not store it yet.
+ */
+data class Whoop4AuxRow(
+    val ts: Long,
+    val beatConfidence: Int? = null,
+    val motionIntensity: Double? = null,
+    val coarseTemp: Int? = null,
+    val byte86: Int? = null,
+) {
+    val isEmpty: Boolean get() = beatConfidence == null && motionIntensity == null && coarseTemp == null && byte86 == null
 }
 
 /**

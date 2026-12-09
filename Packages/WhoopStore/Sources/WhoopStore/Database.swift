@@ -2466,6 +2466,22 @@ extension WhoopStore {
                 try CompactSampleLayout.migrate(db, table: table, freeBytes: CompactSampleLayout.freeBytes(db))
             }
         }
+
+        // v114 (#85): four WHOOP 4.0 v24 per-second fields that used to be lost at the history ACK: beat confidence
+        // @35, motion intensity @36, whole-degree temperature @19 and the @86 byte. One narrow row per strap-second,
+        // raw values, each nullable (absent stays absent). New table only; nothing scores from it. 5/MG offloads
+        // never write here. Android runs this migration through the shared core.
+        migrator.registerMigration("v114-whoop4-aux-sample") { db in
+            try db.create(table: "whoop4AuxSample") { t in
+                t.column("deviceId", .text).notNull()
+                t.column("ts", .integer).notNull()
+                t.column("beatConfidence", .integer)
+                t.column("motionIntensity", .double)
+                t.column("coarseTemp", .integer)
+                t.column("byte86", .integer)
+                t.primaryKey(["deviceId", "ts"])
+            }
+        }
         return migrator
     }
 }
