@@ -73,7 +73,7 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
   (`ActiveWorkoutJournal`) instead of a growing UserDefaults blob. Android follow-up in progress.
 - Stress (`feature/opt-stress`, rides on AI-40): hourly stress as additional heart rate, daily score divided by
   its correlated spread, one lens for screen, widget and coach. Not validated (no reference).
-- Code-health report `docs/fork/code-health/2026-12-08.md`; item 1 fixed (`Tools/local_tests_scope.py`).
+- Code-health report `docs/fork/code-health/2026-12-08.md`; item 1 fixed (first in `Tools/local_tests_scope.py`, since 2026-12-09 covered by `Tools/local_tests_select.py`).
 - Afternoon, test-driven: backups copy the store with `VACUUM INTO` (about 21 % smaller); Android's live
   workout on the core journal and its daily stress through `stress.daily` (iPhone `StressModel` reads the same
   `StressMath.daily`); watch entries acked only after they are stored (`WatchWriteIntake`); AgeLess reads its

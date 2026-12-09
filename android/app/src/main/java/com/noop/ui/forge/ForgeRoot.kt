@@ -127,5 +127,36 @@ fun ForgeRoot(viewModel: AppViewModel) {
         if (!ForgeDesign.preview) ForgeCoachButton(viewModel)
         // "How was yesterday?" opens as a sheet from the inbox row, as on iOS.
         ForgeYesterdayCheckHost()
+        // Yesterday's journal page on the first opening of the morning, as iOS's shell does.
+        ForgeMorningJournalHost(paused = coachOpen)
     }
+}
+
+/**
+ * Yesterday's journal page over the app on the first opening of the morning (journal plan 2026-12-07): checked on
+ * every resume, `JournalMorning.due` says yes once a morning, between four and noon, while the wearer leaves the
+ * switch on. iOS opens the same sheet from its shell (`RootTabView`); the classic Android shell did until it went.
+ */
+@Composable
+private fun ForgeMorningJournalHost(paused: Boolean) {
+    val context = LocalContext.current
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val pausedNow by androidx.compose.runtime.rememberUpdatedState(paused)
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !open && !pausedNow) {
+                scope.launch {
+                    val due = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { com.noop.ui.JournalMorning.due(context.applicationContext) }.getOrDefault(false)
+                    }
+                    if (due) open = true
+                }
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    if (open) com.noop.ui.JournalMorningSheet(onDismiss = { open = false })
 }
