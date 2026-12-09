@@ -2466,6 +2466,39 @@ extension WhoopStore {
                 try CompactSampleLayout.migrate(db, table: table, freeBytes: CompactSampleLayout.freeBytes(db))
             }
         }
+
+        // NOOP without a strap (fork, 2026-12-09): the Apple Watch device moves off "apple-health", which stays
+        // the namespace of Health's daily totals, workouts and steps, onto its own "apple-watch", under which
+        // its heart rate, nights and wrist temperature are now stored as streams and scored like a strap's.
+        // Renames only a registry row that IS the watch, and the day ownerships pinned to it, so removing the
+        // watch device can no longer reach the Health imports through `deleteAllData(deviceId:)`.
+        // Analysis migration required: yes, carried by AI-40.
+        migrator.registerMigration("v114-apple-watch-device-id") { db in
+            try AppleWatchDeviceIdMigration.migrate(db)
+        }
         return migrator
+    }
+}
+
+/// The one-time move of the Apple Watch registry row from "apple-health" to "apple-watch".
+public enum AppleWatchDeviceIdMigration {
+    public static let oldId = "apple-health"
+    public static let newId = HealthPlatformDevice.appleWatch
+
+    static func migrate(_ db: Database) throws {
+        let isWatch = try Bool.fetchOne(db, sql: """
+            SELECT 1 FROM pairedDevice WHERE id = ? AND sourceKind = 'liveAppleWatch'
+            """, arguments: [oldId]) ?? false
+        guard isWatch else { return }
+        let taken = try Bool.fetchOne(db, sql: "SELECT 1 FROM pairedDevice WHERE id = ?", arguments: [newId]) ?? false
+        if taken {
+            // A store that somehow holds both keeps the newer row and drops the old registry entry only.
+            try db.execute(sql: "DELETE FROM pairedDevice WHERE id = ?", arguments: [oldId])
+        } else {
+            try db.execute(sql: "UPDATE pairedDevice SET id = ? WHERE id = ?", arguments: [newId, oldId])
+        }
+        if try db.tableExists("dayOwnership") {
+            try db.execute(sql: "UPDATE dayOwnership SET deviceId = ? WHERE deviceId = ?", arguments: [newId, oldId])
+        }
     }
 }

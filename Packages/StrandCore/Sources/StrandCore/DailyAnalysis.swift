@@ -1621,6 +1621,23 @@ public final class DailyAnalysis {
 
     /// Returns once no pass runs and none is queued, including a follow-up a pass queued for itself
     /// (`enqueueFollowup`).
+    /// Lab "Score the watch alongside": score the Apple Watch's own days into `apple-watch-noop` after the
+    /// main pass. Skipped when the watch IS the active device, since the main pass then scores it already.
+    private func scoreWatchAlongsideIfOn(maxDays: Int) async {
+        let settings = host.analysisSettings()
+        guard settings.watchParallel, let store = await repo.storeHandle() else { return }
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        guard ((try? registry.activeDeviceId()) ?? nil) != HealthPlatformDevice.appleWatch else { return }
+        let up = UserProfile(weightKg: profile.weightKg, heightCm: profile.heightCm,
+                             age: Double(profile.age), sex: profile.sex,
+                             stepTicksPerStep: profile.stepTicksPerStep)
+        let summary = await WatchParallelScoring.run(store: store, profile: up, days: maxDays,
+                                                     hrvEpoch: settings.hrvBaselineEpoch,
+                                                     recoveryEpoch: settings.recoveryBaselineEpoch)
+        host.diagnostic("watch alongside scored=\(summary.scoredDays.count) "
+                        + "skipped=\(summary.skippedDays.count)", domain: .sources)
+    }
+
     func waitForAnalysisQueueToDrain() async {
         guard analysisRunnerActive else { return }
         await withCheckedContinuation { analysisDrainWaiters.append($0) }
@@ -1643,6 +1660,7 @@ public final class DailyAnalysis {
                                            return lower..<upper
                                        }(),
                                        triggerLabel: request.triggerLabel)
+            if runningPassAbandon?.isRaised != true { await scoreWatchAlongsideIfOn(maxDays: request.maxDays) }
             computing = false
             let dropped = runningPassAbandon?.isRaised == true
             runningPassAbandon = nil
@@ -4576,6 +4594,11 @@ public final class DailyAnalysis {
         // nights keep an owner instead of falling out of the analysis.
         var candidates: [DayOwnerResolver.Candidate] = []
         for d in devices {
+            // An Apple Watch owns a day only while it IS the active device. For a strap wearer who also
+            // wears a watch, a strap-less day would otherwise be scored from the watch into the strap's
+            // computed rows, and the watch's SDNN would enter the baseline of the strap's RMSSD. Those
+            // days are scored by `WatchParallelScoring` into the watch's own rows instead.
+            if d.sourceKind == .liveAppleWatch && d.id != activeId { continue }
             let isImport = d.sourceKind == .cloudImport || d.sourceKind == .fileImport
             // #137: an activity-file ride ranks BELOW whole-day imports (priority 3 vs 2), so a full-day
             // WHOOP CSV/cloud import keeps ownership of a day it has HR for; the ride only wins a day that
@@ -4613,7 +4636,8 @@ public final class DailyAnalysis {
     /// `skinTempFamily` uses; deliberately its own small helper rather than folding into `DeviceFamily`,
     /// which has no Oura case (#1086) and a tolerance-in-seconds isn't a temperature-scale concern.
     public nonisolated static func skinTempWornToleranceSec(forOwner owner: String, devices: [PairedDevice]) -> Int {
-        devices.first(where: { $0.id == owner })?.brand == "Oura"
+        if HealthStreamMapping.isHealthPlatformDevice(owner) { return HealthStreamMapping.wornToleranceSec }
+        return devices.first(where: { $0.id == owner })?.brand == "Oura"
             ? AnalyticsEngine.defaultOuraWornToleranceSec : 0
     }
 

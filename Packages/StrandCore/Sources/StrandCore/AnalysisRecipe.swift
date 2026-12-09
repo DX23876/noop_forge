@@ -377,6 +377,13 @@ public enum AnalysisRecipe {
     // by `sqrt(2 + 2ρ)`, ρ their correlation over the same 30-night window (`StressMath.level`), because the two
     // move together and the plain sum counted one shift twice. Same order of days, calmer bands. The rebuild's
     // `.stressProxy` step rewrites every one of NOOP's own stress rows; imported WHOOP values stay as they were.
+    // AI-40 also carries (2026-12-09, fork, NOOP without a strap): Effort credits each heart-rate reading of a
+    // sparse-cadence stream (a watch's, median gap of four minutes or more) with up to one and a half times
+    // that gap, at most ten minutes, instead of two minutes (`StrainScorer.gapCapMinutes`); every strap stream
+    // keeps two minutes and scores bit-identically. An Apple Watch owns a day only while it is the active
+    // device (`resolveDayOwner`), its nights are taken as the watch reports them through the provided-night
+    // path, and its own days are scored into `apple-watch-noop` (`WatchParallelScoring`). The full rebuild
+    // scores every day again; a strap wearer's days do not move.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
