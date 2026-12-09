@@ -284,7 +284,11 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (s == null) return@Column
         // iOS's page picker (design round 2026-12-02): the tab is for acting; understanding lives on Analysis, the log on History.
         var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
-        if (ForgeDesign.preview) TrainingPagePicker(tab) { tab = it }
+        if (ForgeDesign.preview) {
+            TrainingPagePicker(tab) { tab = it }
+            // Room under the page switch, so the big start button does not sit on it (owner 2026-12-09), as iOS.
+            Spacer(Modifier.height(14.dp))
+        }
         val showW = !ForgeDesign.preview || tab == 0
         val showA = ForgeDesign.preview && tab == 1
         val showH = ForgeDesign.preview && tab == 2

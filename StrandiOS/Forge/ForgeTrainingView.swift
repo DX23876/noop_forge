@@ -97,6 +97,8 @@ struct ForgeTrainingView: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
+                    // Room under the page switch, so the big start button does not sit on it (owner 2026-12-09).
+                    .padding(.bottom, 14)
                     VStack(alignment: .leading, spacing: 14) {
                         switch page {
                         case .workouts:
@@ -299,15 +301,15 @@ struct ForgeTrainingView: View {
 
     // MARK: Body
 
-    /// The muscles' state as one card: the map shows what training stimulus may still remain, so the wearer can
-    /// choose what to train today. Hidden until the strength history is read and while there is none.
+    /// The muscles' state as one card. It opens on the load each muscle took (owner 2026-12-09); the remaining
+    /// stimulus is one tap away in the same switch. Hidden until the strength history is read and while there is none.
     @ViewBuilder private var bodyCard: some View {
         if let history = muscleHistory {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Muscles").font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
                     .accessibilityAddTraits(.isHeader)
                     .padding(.horizontal, 4).padding(.top, 12)
-                MuscleAnalyticsSurface(history: history, compact: true, mode: .fatigue)
+                MuscleAnalyticsSurface(history: history, compact: true, mode: .balance)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
             }
