@@ -165,6 +165,24 @@ func registerPostHooks() {
             if let ch = u8(frame, 26, limit), ch <= 1 {
                 fb.parsed["battery_charging"] = .int(ch & 1)
             }
+        } else if evName == "STRAP_CONDITION_REPORT" {
+            // Event 29 (#87), WHOOP 4.0, about every 10 min. A 12-byte body at @16, measured on one strap (firmware
+            // 41.17.6.0) against its own history ACKs, GET_DATA_RANGE replies and events 3, 9 and 10:
+            //   u32@16 history pages written and not yet trimmed (= GET_DATA_RANGE write_page - trim_page; only
+            //          an acknowledged offload lowers it), u16@20 the same as a share of the flash in 0.1 %
+            //          (floor(pages x 1000 / 131072)), u16@22 battery 0.1 %, u8@25 charging, u8@26 worn (the
+            //          latest event 9/10). @24 and @27 are not interpreted.
+            // u16@14 declares the body length: every event 29 seen (2,425 frames) declares 12 and carries 12. A frame
+            // declaring another length, or ending before its body does, decodes no field rather than reading past it.
+            // The event number is the u16 at @6: this branch is chosen on its low byte, so @7 must be 0 (a 285
+            // is not a 29). No inspection region is added: its label would ride into the stored event payload.
+            if u8(frame, 7, limit) == 0, u16(frame, 14, limit) == 12, limit >= 28 {
+                if let pages = u32(frame, 16, limit), pages <= 131_072 { fb.parsed["pending_pages"] = .int(Int(pages)) }
+                if let pm = u16(frame, 20, limit), pm <= 1000 { fb.parsed["pending_permille"] = .int(pm) }
+                if let raw = u16(frame, 22, limit), raw <= 1100 { fb.parsed["battery_pct"] = .double(Double(raw) / 10) }
+                if let ch = u8(frame, 25, limit), ch <= 1 { fb.parsed["battery_charging"] = .int(ch) }
+                if let on = u8(frame, 26, limit), on <= 1 { fb.parsed["wrist_on"] = .int(on) }
+            }
         } else if evName == "EXTENDED_BATTERY_INFORMATION" {
             // Not decoded by the WHOOP app; keep the heuristic mV scan only.
             let payEnd = limit
