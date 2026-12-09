@@ -64,7 +64,7 @@
     },
     "coach": {
       "ios": ["StrandiOS/Forge/ForgeCoach*.swift", "Strand/Screens/Coach*.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeCoach*.kt", "android/app/src/main/java/com/noop/ui/Coach*.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeCoach*.kt", "android/app/src/main/java/com/noop/ui/Coach*.kt", "android/app/src/main/java/com/noop/ui/ChatGpt*.kt"]
     },
     "scores": {
       "ios": ["StrandiOS/Forge/ForgeChargeDetailView.swift", "StrandiOS/Forge/ForgeScoreDetailViews.swift", "StrandiOS/Forge/ForgeDriver*.swift", "Strand/Screens/ChargeBreakdown*.swift"],
