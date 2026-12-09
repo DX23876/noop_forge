@@ -150,13 +150,15 @@ struct CoachReplyActions: View {
 // MARK: - Status while the coach works
 
 /// What the coach is doing, in words, beside its portrait: "Svea is reading your sleep" while a tool
-/// runs, "Svea is writing" otherwise. A gentle shimmer says it is live; Reduce Motion holds it still.
+/// runs, "Svea is writing" otherwise. A gentle shimmer says it is live; Reduce Motion, Low Power Mode and
+/// "Reduce motion in NOOP" hold it still (`NoopMotionState`).
 struct CoachThinkingLine: View {
     let name: String
     let tool: CoachTool?
     let transcribing: Bool
     var avatarSize: CGFloat = 40
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
     @State private var phase: CGFloat = -1
 
     var body: some View {
@@ -171,7 +173,7 @@ struct CoachThinkingLine: View {
             Spacer(minLength: 0)
         }
         .onAppear {
-            guard !reduceMotion else { return }
+            guard !motion.poseStill(reduceMotion) else { return }
             withAnimation(.linear(duration: 1.6).repeatForever(autoreverses: false)) { phase = 1 }
         }
         .accessibilityElement(children: .combine)
