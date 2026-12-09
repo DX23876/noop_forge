@@ -35,6 +35,14 @@ public struct VariantSpec: Equatable {
     public let ppgSamples: Int?
     public let configFrom: Int?
     public let configTo: Int?
+    // optical slot layout (WHOOP 4.0 R11, #87): `slots` slots of `slotStride` bytes from `slotFrom`, each a
+    // `slotDescLen`-byte descriptor followed by one lane of `ppgSamples` samples at each of `laneOffs`.
+    public let slotFrom: Int?
+    public let slotStride: Int?
+    public let slots: Int?
+    public let slotDescLen: Int?
+    public let laneOffs: [Int]
+    public let trailerFrom: Int?
 }
 
 /// One type-47 HISTORICAL_DATA version layout (keyed by the version byte = seq).
@@ -143,6 +151,12 @@ private struct RawVariant: Decodable {
     let ppg_rate_hz: Int?
     let config_from: Int?
     let config_to: Int?
+    let slot_from: Int?
+    let slot_stride: Int?
+    let slots: Int?
+    let slot_desc_len: Int?
+    let lane_offs: [Int]?
+    let trailer_from: Int?
     let accel_scale: Double?
     let accel_unit: String?
     let gyro_scale: Double?
@@ -227,7 +241,13 @@ private func decodeSchema(_ data: Data) throws -> Schema {
                 ppgStride: rv.ppg_stride,
                 ppgSamples: rv.ppg_samples,
                 configFrom: rv.config_from,
-                configTo: rv.config_to)
+                configTo: rv.config_to,
+                slotFrom: rv.slot_from,
+                slotStride: rv.slot_stride,
+                slots: rv.slots,
+                slotDescLen: rv.slot_desc_len,
+                laneOffs: rv.lane_offs ?? [],
+                trailerFrom: rv.trailer_from)
         }
         var versions: [String: VersionSpec] = [:]
         for (key, rvr) in rp.versions ?? [:] {

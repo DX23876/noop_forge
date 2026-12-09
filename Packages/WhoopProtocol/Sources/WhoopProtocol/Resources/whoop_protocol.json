@@ -102,9 +102,11 @@
         },
         "1921": {
           "kind": "optical",
-          "ppg_off": 42, "ppg_stride": 4, "ppg_dtype": "s24", "ppg_samples": 419, "ppg_rate_hz": 437,
-          "config_from": 15, "config_to": 42,
-          "note": "Gen4-RE (optical_capture.jsonl): a SINGLE AC-coupled (DC-removed) PPG waveform, NOT 4 interleaved channels. Sample @ frame off 42, stride 4, bytes[0:3]=signed 24-bit LE, byte[3]=aux (status/exposure, UNKNOWN). ~419 samples/pkt @~437Hz. Finger phase = clean ~1Hz pulsatile (=green/HR LED); air phase flatlines. Red/IR/ambient NOT in this stream (only as DSP'd scalars in type-47 V24). Config header [15:42] and byte[3] UNKNOWN -> keep raw for those."
+          "ppg_off": 42, "ppg_stride": 4, "ppg_dtype": "s24", "ppg_samples": 50, "ppg_rate_hz": 52,
+          "config_from": 17, "config_to": 42,
+          "slot_from": 17, "slot_stride": 425, "slots": 4, "slot_desc_len": 25, "lane_offs": [25, 225],
+          "trailer_from": 1717,
+          "note": "WHOOP 4.0 R11, measured on one strap (41.17.6.0, 24,219 frames, record subtype 11 at @5): FOUR slots at @17 + 425k (k = 0..3). Each is a 25-byte descriptor, then two lanes of 50 samples, lane A at slot + 25 and lane B at slot + 225, each sample a signed 24-bit LE value in a 4-byte container whose top byte is its sign extension (9,687,600 of 9,687,600). 50 samples per lane per frame, about 52 Hz at ~1 frame per 0.96 s. Slot 1 carries the pulse at rest (both lanes; they correlate at r 0.98 within a frame); slot 4 shows it only weakly. Slots 1 and 4 were active in 23,720 frames, all four in 496, slot 4 alone in 3; an inactive slot's lanes are all zero. The descriptors are not decoded. @1717 to the CRC is a trailer, constant in every frame seen. ppg_off / ppg_samples are slot 1 lane A."
         }
       }
     },
