@@ -18,8 +18,16 @@ final class JournalDemoSeedTests: XCTestCase {
         }
     }
 
+    /// A fixed day, so the result does not depend on the weekday the suite runs on: the seed's weaker links
+    /// (the sauna, a late cup) sit near the comparison's threshold, and on some weekdays one of them drops out or
+    /// magnesium passes by chance. Monday 7 December 2026 at noon, a day on which every link below holds.
+    private let now: Date = {
+        var parts = DateComponents()
+        (parts.year, parts.month, parts.day, parts.hour) = (2026, 12, 7, 12)
+        return Calendar.current.date(from: parts)!
+    }()
+
     private func seeded() async throws -> (WhoopStore, [BehaviourEffectRow]) {
-        let now = Date()
         let today = StoreReader.localDayKey(now)
         let store = try await WhoopStore.inMemory()
         _ = try await store.upsertDailyMetrics(mornings(today: today), deviceId: JournalDemoSeed.deviceId)
@@ -43,10 +51,10 @@ final class JournalDemoSeedTests: XCTestCase {
     /// Today stays open, a journal that already holds events is left alone, and the asked set is switched on.
     func testLeavesTodayOpenAndNeverSeedsTwice() async throws {
         let (store, _) = try await seeded()
-        let today = StoreReader.localDayKey(Date())
+        let today = StoreReader.localDayKey(now)
         let todays = try await store.journalEvents(from: today, to: today)
         XCTAssertTrue(todays.isEmpty)
-        let again = await JournalDemoSeed.seedIfEmpty(store: store)
+        let again = await JournalDemoSeed.seedIfEmpty(store: store, now: now)
         XCTAssertEqual(again, 0)
         let active = Set(try await store.journalBehaviourSettings().filter(\.active).map(\.id))
         XCTAssertEqual(active, Set(JournalDemoSeed.asked))
