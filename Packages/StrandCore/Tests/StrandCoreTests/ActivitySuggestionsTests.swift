@@ -125,6 +125,19 @@ final class ActivitySuggestionsTests: XCTestCase {
         XCTAssertNil(other)
     }
 
+    func testAnOlderScanCannotReplaceTheNewerSuggestions() async throws {
+        let store = try await WhoopStore.inMemory()
+        let latest = candidate(12_000)
+        try await store.replaceActivityCandidates(deviceId: "my-whoop", from: 10_000, to: 20_000,
+                                                   rows: [latest], scannedThrough: 19_980)
+        try await store.replaceActivityCandidates(deviceId: "my-whoop", from: 10_000, to: 19_000,
+                                                   rows: [candidate(11_000)], scannedThrough: 18_960)
+        let rows = try await store.activityCandidates(deviceId: "my-whoop", from: 10_000, to: 20_000)
+        let dataThrough = await S.dataThrough(store: store, deviceId: "my-whoop")
+        XCTAssertEqual(rows, [latest])
+        XCTAssertEqual(dataThrough, 19_980)
+    }
+
     func testTheInboxListsOnlyOpenOnesAndTheSheetOffersTheDaysOpenOnes() {
         let rows = [candidate(10_000), candidate(20_000), candidate(30_000, load: 40)]
         let a = S.answer(S.resolve(candidates: [rows[0]], answers: [], workouts: [], settings: .init())[0],
