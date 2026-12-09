@@ -1738,7 +1738,8 @@ internal class StressModel private constructor(
         }
 
         /** The model for the core's reading; the band, the words and the calm share are presentation. */
-        fun build(daily: CoreStress.Daily?): StressModel? {
+        /** [text] resolves the explanation's string resources; tests pass their own, the app the localized copy. */
+        fun build(daily: CoreStress.Daily?, text: (Int) -> String = { uiString(it) }): StressModel? {
             daily ?: return null
             val band = StressBand.forScore(daily.score)
             val pts = daily.trend.map { (day, value) -> TrendPoint(day, value) }
@@ -1763,8 +1764,8 @@ internal class StressModel private constructor(
                 // The verdicts speak about today ("a great day to push"); an older reading gets a sentence that says what
                 // it is instead, as iOS's `StressModel` (photo round 2026-12-08).
                 explanation = if (daily.day == java.time.LocalDate.now().toString())
-                    explanation(band, daily.rhrDelta, daily.hrvDelta)
-                else uiString(R.string.stress_expl_stale),
+                    text(explanationId(band, daily.rhrDelta, daily.hrvDelta))
+                else text(R.string.stress_expl_stale),
                 rhrToday = daily.rhrToday,
                 hrvToday = daily.hrvToday,
                 rhrDelta = daily.rhrDelta,
@@ -1776,12 +1777,12 @@ internal class StressModel private constructor(
             )
         }
 
-        private fun explanation(band: StressBand, rhrDelta: Double?, hrvDelta: Double?): String {
+        private fun explanationId(band: StressBand, rhrDelta: Double?, hrvDelta: Double?): Int {
             val rhrUp = (rhrDelta ?: 0.0) > 1.0
             val hrvDn = (hrvDelta ?: 0.0) < -1.0
             val hrvUp = (hrvDelta ?: 0.0) > 1.0
             val rhrDn = (rhrDelta ?: 0.0) < -1.0
-            return uiString(when (band) {
+            return when (band) {
                 StressBand.High -> when {
                     rhrUp && hrvDn -> R.string.stress_expl_high_both
                     hrvDn -> R.string.stress_expl_high_hrv
@@ -1798,7 +1799,7 @@ internal class StressModel private constructor(
                     hrvUp -> R.string.stress_expl_low_hrv
                     else -> R.string.stress_expl_low_other
                 }
-            })
+            }
         }
     }
 }

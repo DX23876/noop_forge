@@ -22,7 +22,7 @@ class StressModelTest {
     fun theModelShowsTheCoresScoreForADayWithoutAStoredRow() {
         val pinned = JSONObject(fixture())
         val daily = CoreStress.parseDaily(fixture())!!
-        val model = StressModel.build(daily)!!
+        val model = StressModel.build(daily) { "text $it" }!!
         assertEquals(pinned.getDouble("score"), model.score, 0.0)
         assertEquals(StressBand.forScore(pinned.getDouble("score")), model.band)
         assertFalse(model.usingStored)

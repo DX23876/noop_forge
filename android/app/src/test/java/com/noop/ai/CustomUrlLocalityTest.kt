@@ -49,8 +49,11 @@ class CustomUrlLocalityTest {
 
     @Test
     fun `built in cloud provider endpoints are https only`() {
+        // ChatGPT has no endpoint of its own here: the shared core (`Providers/ChatGPT.swift`) sends its requests.
+        assertTrue("CHATGPT must not carry an endpoint", AiProvider.CHATGPT.endpoint.isEmpty() &&
+            AiProvider.CHATGPT.modelsEndpoint.isEmpty())
         AiProvider.entries
-            .filter { it != AiProvider.CUSTOM }
+            .filter { it != AiProvider.CUSTOM && it != AiProvider.CHATGPT }
             .forEach { provider ->
                 assertTrue("${provider.name} chat endpoint must be HTTPS", provider.endpoint.startsWith("https://"))
                 assertTrue("${provider.name} models endpoint must be HTTPS", provider.modelsEndpoint.startsWith("https://"))
