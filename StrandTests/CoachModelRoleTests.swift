@@ -72,6 +72,12 @@ final class CoachModelRoleTests: XCTestCase {
     func testDefaultCoachingModelIsInTheProvidersPickerOptions() {
         // Otherwise the picker would open on a value it can't show as selected.
         for provider in AIProvider.allCases where provider != .custom {
+            // ChatGPT's models come from the plan at sign-in. Before that its list is empty and so is its
+            // default, which leaves the picker nothing to open on; once loaded the default is the list's first.
+            if provider == .chatGPT && provider.modelOptions.isEmpty {
+                XCTAssertEqual(provider.defaultModel, "", "ChatGPT has a default before its models are loaded")
+                continue
+            }
             XCTAssertTrue(provider.modelOptions.contains(provider.defaultModel),
                           "\(provider.rawValue)'s defaultModel isn't in its modelOptions")
         }
