@@ -8696,42 +8696,52 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="jb_worth_adding">Da aggiungere</string>
     <plurals name="jb_entries_count">
         <item quantity="one">%1$d voce</item>
+        <item quantity="many">%1$d voci</item>
         <item quantity="other">%1$d voci</item>
     </plurals>
     <plurals name="jb_entries_went_together">
         <item quantity="one">%1$d voce è andata insieme ai tuoi giorni.</item>
+        <item quantity="many">%1$d voci sono andate insieme ai tuoi giorni.</item>
         <item quantity="other">%1$d voci sono andate insieme ai tuoi giorni.</item>
     </plurals>
     <plurals name="jb_hint_new_in_catalogue">
         <item quantity="one">Il catalogo ha %1$d voce nuova con una fonte alle spalle.</item>
+        <item quantity="many">Il catalogo ha %1$d voci nuove, ognuna con una fonte alle spalle.</item>
         <item quantity="other">Il catalogo ha %1$d voci nuove, ognuna con una fonte alle spalle.</item>
     </plurals>
     <plurals name="jb_hint_unchanged_several">
         <item quantity="one">%1$d voce non è cambiata da 30 giorni, quindi non può ancora mostrare differenze.</item>
+        <item quantity="many">%1$d voci non sono cambiate da 30 giorni, quindi non possono ancora mostrare differenze.</item>
         <item quantity="other">%1$d voci non sono cambiate da 30 giorni, quindi non possono ancora mostrare differenze.</item>
     </plurals>
     <plurals name="jb_hint_unsorted">
         <item quantity="one">%1$d domanda importata non corrisponde ancora a nessuna voce. Ordinala una volta e tutte le risposte la seguono.</item>
+        <item quantity="many">%1$d domande importate non corrispondono ancora a nessuna voce. Ordinale una volta e tutte le risposte le seguono.</item>
         <item quantity="other">%1$d domande importate non corrispondono ancora a nessuna voce. Ordinale una volta e tutte le risposte le seguono.</item>
     </plurals>
     <plurals name="jb_more_days_first_look">
         <item quantity="one">Ancora %1$d giorno, poi una prima tendenza.</item>
+        <item quantity="many">Ancora %1$d giorni, poi una prima tendenza.</item>
         <item quantity="other">Ancora %1$d giorni, poi una prima tendenza.</item>
     </plurals>
     <plurals name="jb_release_message_here">
         <item quantity="one">La sua %1$d risposta non conta più qui e attende in Riordina finché non la ordini di nuovo. Non si cancella nulla.</item>
+        <item quantity="many">Le sue %1$d risposte non contano più qui e attendono in Riordina finché non la ordini di nuovo. Non si cancella nulla.</item>
         <item quantity="other">Le sue %1$d risposte non contano più qui e attendono in Riordina finché non la ordini di nuovo. Non si cancella nulla.</item>
     </plurals>
     <plurals name="jb_release_message_there">
         <item quantity="one">La sua %1$d risposta non conta più lì e attende in Riordina finché non la ordini di nuovo. Non si cancella nulla.</item>
+        <item quantity="many">Le sue %1$d risposte non contano più lì e attendono in Riordina finché non la ordini di nuovo. Non si cancella nulla.</item>
         <item quantity="other">Le sue %1$d risposte non contano più lì e attendono in Riordina finché non la ordini di nuovo. Non si cancella nulla.</item>
     </plurals>
     <plurals name="jb_selected_count">
         <item quantity="one">Selezionate: %1$d</item>
+        <item quantity="many">Selezionate: %1$d</item>
         <item quantity="other">Selezionate: %1$d</item>
     </plurals>
     <plurals name="jb_what_to_ask_ideas">
         <item quantity="one">Cosa chiedere · %1$d idea</item>
+        <item quantity="many">Cosa chiedere · %1$d idee</item>
         <item quantity="other">Cosa chiedere · %1$d idee</item>
     </plurals>
     <!-- Sign in with ChatGPT (ChatGptAccountSection) -->

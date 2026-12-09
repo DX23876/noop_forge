@@ -254,7 +254,17 @@
       "Couldn't create the rollback copy.",
       "Couldn't finish the rollback copy: \\(…).",
       "Couldn't open the current database for the rollback copy.",
-      "Couldn't start the rollback copy: \\(…)."
+      "Couldn't start the rollback copy: \\(…).",
+      "The backup's database is not the one it was written with."
+    ],
+    "Packages/StrandCore/Sources/StrandCore/ChatGPTSignIn.swift": [
+      "OpenAI did not return a client id for this app.",
+      "The sign-in answer carried no code.",
+      "The sign-in answer did not match this attempt.",
+      "The sign-in answer named a different client.",
+      "The token answer carried no access token.",
+      "The token answer carried no refresh token.",
+      "The token answer could not be read."
     ],
     "Packages/StrandCore/Sources/StrandCore/Collector.swift": [
       "Collector.ingest: threaded ParsedFrame != fresh parse (#47 parse-once invariant)"
@@ -342,8 +352,8 @@
     ],
     "Packages/StrandTraining/Sources/StrandTraining/TrainingProgramCatalog.swift": [
       "Body weight plan",
-      "Sessions alternate: A, B, A one week, then B, A, B the next. Swap the two ",
-      "Sessions alternate: A, B, A one week, then B, A, B the next. The last set of "
+      "Sessions take turns: A, B, A one week, then B, A, B the next. A missed session ",
+      "Sessions take turns: A, B, A one week, then B, A, B the next. The last set of "
     ]
   }
 }

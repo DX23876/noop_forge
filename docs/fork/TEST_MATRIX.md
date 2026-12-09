@@ -14,6 +14,7 @@ A suite counts as running when push/PR CI, a `local-tests.sh` leg (required by `
 | `android/app/src/test` | Gradle JVM unit tests | `android.yml` › build-and-test (DemoDebug, push main · PR, path-filtered)<br>`android.yml` › build-and-test (FullDebug, push main · PR, path-filtered) | `local-tests.sh` (FullDebug, for the paths android.yml watches) | `fork-release.yml` → `android.yml` › build-and-test (DemoDebug)<br>`fork-release.yml` → `android.yml` › build-and-test (FullDebug)<br>`fork-testing-build.yml` → `android.yml` › build-and-test (DemoDebug)<br>`fork-testing-build.yml` → `android.yml` › build-and-test (FullDebug) | – |
 | `Tools` | Python unittest | `tools-python.yml` › linux-capture (push main · PR) | – | `fork-release.yml` › checks<br>`fork-testing-build.yml` › checks | `prune-stale-branches.yml` › prune (filtered: named modules) |
 | `Tools/EcgPpgReference` | Python unittest | `tools-python.yml` › ecg-ppg-reference (push main · PR) | – | – | – |
+| `Tools/PatPressure` | Python unittest | – | – | – | **manual only** |
 | `Tools/linux-capture` | Python unittest | `tools-python-windows.yml` › windows-capture (push main · PR, path-filtered)<br>`tools-python.yml` › linux-capture (push main · PR) | – | – | – |
 | `Tools/test-gps-recorder.sh` | shell harness | – | – | – | **manual only** |
 | `Tools/test-gps-route.sh` | shell harness | – | – | – | **manual only** |
@@ -49,6 +50,7 @@ Allowed in `MANUAL_ONLY` of `Tools/test_inventory.py`, each with its reason.
 | Suite | Reason |
 |---|---|
 | `android/app/src/androidTest` | Needs an emulator or a device. Every Android leg builds it (assembleFullDebugAndroidTest), none can run it; `Tools/android-core-replay.sh` does, by hand. An emulator job is planned (I18N_CI_PLAN §5 item 5, owner decision E3); .github/workflows/android-screens.yml runs it on dispatch until its first runs are green. |
+| `Tools/PatPressure` | Research tooling for the PAT and blood-pressure feasibility question, no app code and no stored value depends on it; run by hand with `python3 Tools/PatPressure/run_tests.py` while that research is open. |
 | `Tools/test-gps-recorder.sh` | Fast standalone loop (swiftc + XCTest, macOS) over app files and a StrandTests file that the Strand scheme runs anyway (local-tests.sh, app-build.yml). |
 | `Tools/test-gps-route.sh` | Fast standalone loop over GpsRouteMathTests, which the Strand scheme runs anyway. |
 | `Tools/test-workout-recording.sh` | Fast standalone loop over a StrandAnalytics test file, which the package suite runs anyway. |
@@ -103,6 +105,8 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | `Packages/WhoopProtocol/Tests/WhoopProtocolTests/Whoop5RawOpticalTests.swift` | 2 |
 | `Packages/WhoopStore/Tests/WhoopStoreTests/AndroidDaoColumnsTests.swift` | 1 |
 | `Packages/WhoopStore/Tests/WhoopStoreTests/BackupSettingsTests.swift` | 1 |
+| `Packages/WhoopStore/Tests/WhoopStoreTests/CompactPushedStreamsBenchTests.swift` | 1 |
+| `Packages/WhoopStore/Tests/WhoopStoreTests/CompactSampleLayoutBenchTests.swift` | 1 |
 | `Packages/WhoopStore/Tests/WhoopStoreTests/HostWriteTrackerTests.swift` | 1 |
 | `StrandTests/AlarmWakeTimeLabellingTests.swift` | 1 |
 | `StrandTests/EnergyRefreshWindowTests.swift` | 3 |
@@ -129,5 +133,4 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | `android/app/src/test/java/com/noop/protocol/FrameIntegrityOracleTest.kt` | 1 |
 | `android/app/src/test/java/com/noop/protocol/Whoop5RawOpticalTest.kt` | 1 |
 | `android/app/src/test/java/com/noop/ui/GermanLocalizationTest.kt` | 2 |
-| `android/app/src/test/java/com/noop/ui/MoreNavigationContractTest.kt` | 1 |
 | `android/app/src/test/java/com/noop/ui/ResolvedSeriesCallSiteAuditTest.kt` | 1 |

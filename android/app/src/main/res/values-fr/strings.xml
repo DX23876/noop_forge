@@ -8727,42 +8727,52 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="jb_worth_adding">À ajouter</string>
     <plurals name="jb_entries_count">
         <item quantity="one">%1$d entrée</item>
+        <item quantity="many">%1$d entrées</item>
         <item quantity="other">%1$d entrées</item>
     </plurals>
     <plurals name="jb_entries_went_together">
         <item quantity="one">%1$d entrée allait avec tes journées.</item>
+        <item quantity="many">%1$d entrées allaient avec tes journées.</item>
         <item quantity="other">%1$d entrées allaient avec tes journées.</item>
     </plurals>
     <plurals name="jb_hint_new_in_catalogue">
         <item quantity="one">Le catalogue compte %1$d nouvelle entrée, appuyée sur une source.</item>
+        <item quantity="many">Le catalogue compte %1$d nouvelles entrées, chacune appuyée sur une source.</item>
         <item quantity="other">Le catalogue compte %1$d nouvelles entrées, chacune appuyée sur une source.</item>
     </plurals>
     <plurals name="jb_hint_unchanged_several">
         <item quantity="one">%1$d entrée n’a pas changé depuis 30 jours, aucune différence ne peut donc encore apparaître.</item>
+        <item quantity="many">%1$d entrées n’ont pas changé depuis 30 jours, aucune différence ne peut donc encore apparaître.</item>
         <item quantity="other">%1$d entrées n’ont pas changé depuis 30 jours, aucune différence ne peut donc encore apparaître.</item>
     </plurals>
     <plurals name="jb_hint_unsorted">
         <item quantity="one">%1$d question importée ne correspond encore à aucune entrée. Classe-la une fois et toutes les réponses suivent.</item>
+        <item quantity="many">%1$d questions importées ne correspondent encore à aucune entrée. Classe-les une fois et toutes les réponses suivent.</item>
         <item quantity="other">%1$d questions importées ne correspondent encore à aucune entrée. Classe-les une fois et toutes les réponses suivent.</item>
     </plurals>
     <plurals name="jb_more_days_first_look">
         <item quantity="one">Encore %1$d jour, puis une première tendance.</item>
+        <item quantity="many">Encore %1$d jours, puis une première tendance.</item>
         <item quantity="other">Encore %1$d jours, puis une première tendance.</item>
     </plurals>
     <plurals name="jb_release_message_here">
         <item quantity="one">Sa %1$d réponse ne compte plus ici et attend dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
+        <item quantity="many">Ses %1$d réponses ne comptent plus ici et attendent dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
         <item quantity="other">Ses %1$d réponses ne comptent plus ici et attendent dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
     </plurals>
     <plurals name="jb_release_message_there">
         <item quantity="one">Sa %1$d réponse ne compte plus là et attend dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
+        <item quantity="many">Ses %1$d réponses ne comptent plus là et attendent dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
         <item quantity="other">Ses %1$d réponses ne comptent plus là et attendent dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
     </plurals>
     <plurals name="jb_selected_count">
         <item quantity="one">Sélection : %1$d</item>
+        <item quantity="many">Sélection : %1$d</item>
         <item quantity="other">Sélection : %1$d</item>
     </plurals>
     <plurals name="jb_what_to_ask_ideas">
         <item quantity="one">Quoi demander · %1$d idée</item>
+        <item quantity="many">Quoi demander · %1$d idées</item>
         <item quantity="other">Quoi demander · %1$d idées</item>
     </plurals>
     <!-- Sign in with ChatGPT (ChatGptAccountSection) -->

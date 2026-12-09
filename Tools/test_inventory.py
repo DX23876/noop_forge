@@ -71,6 +71,9 @@ MANUAL_ONLY = {
         "The page capture (NOOPiOSScreens scheme), not a correctness suite: it records texts and screenshots of "
         "every page for Tools/i18n_screen_scan.py and the screen-review skill. Run by Tools/screens/run_ios.sh "
         "on a named simulator before a release (I18N_CI_PLAN §3.3, owner decision E4).",
+    "python:Tools/PatPressure":
+        "Research tooling for the PAT and blood-pressure feasibility question, no app code and no stored value "
+        "depends on it; run by hand with `python3 Tools/PatPressure/run_tests.py` while that research is open.",
     "script:Tools/test-gps-recorder.sh":
         "Fast standalone loop (swiftc + XCTest, macOS) over app files and a StrandTests file that the Strand "
         "scheme runs anyway (local-tests.sh, app-build.yml).",

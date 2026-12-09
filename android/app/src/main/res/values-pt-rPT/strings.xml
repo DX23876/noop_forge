@@ -8720,42 +8720,52 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="jb_worth_adding">Vale a pena juntar</string>
     <plurals name="jb_entries_count">
         <item quantity="one">%1$d entrada</item>
+        <item quantity="many">%1$d entradas</item>
         <item quantity="other">%1$d entradas</item>
     </plurals>
     <plurals name="jb_entries_went_together">
         <item quantity="one">%1$d entrada coincidiu com os teus dias.</item>
+        <item quantity="many">%1$d entradas coincidiram com os teus dias.</item>
         <item quantity="other">%1$d entradas coincidiram com os teus dias.</item>
     </plurals>
     <plurals name="jb_hint_new_in_catalogue">
         <item quantity="one">O catálogo tem %1$d entrada nova com uma fonte por trás.</item>
+        <item quantity="many">O catálogo tem %1$d entradas novas, cada uma com uma fonte por trás.</item>
         <item quantity="other">O catálogo tem %1$d entradas novas, cada uma com uma fonte por trás.</item>
     </plurals>
     <plurals name="jb_hint_unchanged_several">
         <item quantity="one">%1$d entrada não mudou em 30 dias, por isso ainda não pode mostrar diferença.</item>
+        <item quantity="many">%1$d entradas não mudaram em 30 dias, por isso ainda não podem mostrar diferença.</item>
         <item quantity="other">%1$d entradas não mudaram em 30 dias, por isso ainda não podem mostrar diferença.</item>
     </plurals>
     <plurals name="jb_hint_unsorted">
         <item quantity="one">%1$d pergunta importada ainda não corresponde a nenhuma entrada. Ordena-a uma vez e todas as respostas seguem-na.</item>
+        <item quantity="many">%1$d perguntas importadas ainda não correspondem a nenhuma entrada. Ordena-as uma vez e todas as respostas seguem-nas.</item>
         <item quantity="other">%1$d perguntas importadas ainda não correspondem a nenhuma entrada. Ordena-as uma vez e todas as respostas seguem-nas.</item>
     </plurals>
     <plurals name="jb_more_days_first_look">
         <item quantity="one">Mais %1$d dia e depois uma primeira tendência.</item>
+        <item quantity="many">Mais %1$d dias e depois uma primeira tendência.</item>
         <item quantity="other">Mais %1$d dias e depois uma primeira tendência.</item>
     </plurals>
     <plurals name="jb_release_message_here">
         <item quantity="one">A sua %1$d resposta deixa de contar aqui e espera em Arrumar até a ordenares de novo. Nada é apagado.</item>
+        <item quantity="many">As suas %1$d respostas deixam de contar aqui e esperam em Arrumar até a ordenares de novo. Nada é apagado.</item>
         <item quantity="other">As suas %1$d respostas deixam de contar aqui e esperam em Arrumar até a ordenares de novo. Nada é apagado.</item>
     </plurals>
     <plurals name="jb_release_message_there">
         <item quantity="one">A sua %1$d resposta deixa de contar ali e espera em Arrumar até a ordenares de novo. Nada é apagado.</item>
+        <item quantity="many">As suas %1$d respostas deixam de contar ali e esperam em Arrumar até a ordenares de novo. Nada é apagado.</item>
         <item quantity="other">As suas %1$d respostas deixam de contar ali e esperam em Arrumar até a ordenares de novo. Nada é apagado.</item>
     </plurals>
     <plurals name="jb_selected_count">
         <item quantity="one">Selecionadas: %1$d</item>
+        <item quantity="many">Selecionadas: %1$d</item>
         <item quantity="other">Selecionadas: %1$d</item>
     </plurals>
     <plurals name="jb_what_to_ask_ideas">
         <item quantity="one">O que perguntar · %1$d ideia</item>
+        <item quantity="many">O que perguntar · %1$d ideias</item>
         <item quantity="other">O que perguntar · %1$d ideias</item>
     </plurals>
     <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
