@@ -1,7 +1,6 @@
 package com.noop.ui
 
 import com.noop.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.animateFloat
@@ -213,7 +212,7 @@ fun HostedSheet(scroll: ScrollState, body: @Composable ColumnScope.() -> Unit, c
     Column(
         Modifier.fillMaxSize().verticalScroll(scroll)
             .padding(horizontal = hosted.horizontalPadding).widthIn(max = hosted.maxContentWidth)
-            .padding(bottom = 28.dp + BottomBarStyleStore.barHeightForContent()),
+            .padding(bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(hosted.rowSpacing),
     ) {
         hosted.header(null, null, null)
@@ -1348,7 +1347,7 @@ fun ScreenScaffold(
         Column(
             Modifier.fillMaxSize().then(scroll)
                 .padding(horizontal = hosted.horizontalPadding).widthIn(max = hosted.maxContentWidth)
-                .padding(bottom = 28.dp + BottomBarStyleStore.barHeightForContent()),
+                .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(hosted.rowSpacing),
         ) {
             hosted.header(title, subtitle, trailing)
@@ -1379,7 +1378,7 @@ fun ScreenScaffold(
                     start = 28.dp,
                     end = 28.dp,
                     top = topPadding,
-                    bottom = 28.dp + BottomBarStyleStore.barHeightForContent(),
+                    bottom = 28.dp,
                 ),
             // #765: one shared inter-card spacing token (was a bare `20.dp`), so the eager + lazy scaffolds
             // and every screen through them keep the SAME uniform gap between top-level cards.

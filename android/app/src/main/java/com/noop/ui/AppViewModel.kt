@@ -1793,8 +1793,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _presentActiveWorkout = MutableStateFlow(false)
     val presentActiveWorkout: StateFlow<Boolean> = _presentActiveWorkout.asStateFlow()
 
-    /** Raise the one-shot so the Live screen opens the in-exercise overlay on its next appearance. AppRoot
-     *  also navigates to the Live destination; together that is one tap from the Today indicator card. */
+    /** Raise the one-shot so the Live screen opens the in-exercise overlay on its next appearance. */
     fun openActiveWorkout() { _presentActiveWorkout.value = true }
 
     /** Consume the one-shot (called by LiveScreen on appear). Returns true exactly once per raise, and ONLY
@@ -3746,14 +3745,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { rescoreAfterEdit() }
     }
 
-    /** #1545: the Effort TRIMP recipe changes stored Effort for EVERY day in the window, so re-score on
-     *  the flip rather than leaving the user on the old recipe's numbers until the next analyze tick —
-     *  which the toggle's own copy promises. Twin of the iOS onChange handler. */
-    fun setBanisterEffort(enabled: Boolean) {
-        NoopPrefs.setBanisterEffort(appContext, enabled)
-        viewModelScope.launch { rescoreAfterEdit() }
-    }
-
     /**
      * Lab: rated strength sessions add to Effort (#2438). As on iOS the flip scores the whole history again in the
      * core, unchanged days reused, so a store imported from an iPhone moves too, not only the last three weeks.
@@ -3779,7 +3770,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val profile = currentProfile()
                 com.noop.core.CoreShadow.analyze(
                     profile.age.toInt(), profile.sex, profile.weightKg, profile.heightCm,
-                    profileStore.hrMaxOverride, effortBanister = NoopPrefs.banisterEffort(appContext),
+                    profileStore.hrMaxOverride, effortBanister = false,
                     sleepStagerV2 = experiment.experimentalSleepV2,
                     motionAwareWake = experiment.motionAwareWake,
                     deepHrvWindow = UnitPrefs.hrvWindow(appContext) == HrvWindow.DEEP_SLEEP,
@@ -3808,7 +3799,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val profile = currentProfile()
                 com.noop.core.CoreShadow.analyze(
                     profile.age.toInt(), profile.sex, profile.weightKg, profile.heightCm,
-                    profileStore.hrMaxOverride, effortBanister = NoopPrefs.banisterEffort(appContext),
+                    profileStore.hrMaxOverride, effortBanister = false,
                     sleepStagerV2 = experiment.experimentalSleepV2,
                     motionAwareWake = experiment.motionAwareWake,
                     deepHrvWindow = UnitPrefs.hrvWindow(appContext) == HrvWindow.DEEP_SLEEP,
@@ -3837,7 +3828,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     val profile = currentProfile()
                     com.noop.core.CoreShadow.analyze(
                         profile.age.toInt(), profile.sex, profile.weightKg, profile.heightCm,
-                        profileStore.hrMaxOverride, effortBanister = NoopPrefs.banisterEffort(appContext),
+                        profileStore.hrMaxOverride, effortBanister = false,
                         sleepStagerV2 = experiment.experimentalSleepV2,
                         motionAwareWake = experiment.motionAwareWake,
                         deepHrvWindow = UnitPrefs.hrvWindow(appContext) == HrvWindow.DEEP_SLEEP,

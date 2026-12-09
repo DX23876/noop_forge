@@ -305,11 +305,6 @@ class HomeLocalizationTest(unittest.TestCase):
             )
         self.assertEqual([], findings, "US-pinned Android Home display formatting:\n" + _format_findings(findings))
 
-    def test_android_source_joiner_preserves_spaces_through_aapt(self) -> None:
-        root = ET.parse(ROOT / "android/app/src/main/res/values/strings.xml").getroot()
-        node = next(n for n in root.findall("string") if n.attrib.get("name") == "today_source_joiner")
-        self.assertEqual('" + "', node.text, "Quote source_joiner so aapt preserves both spaces")
-
     def test_android_home_resources_cover_focus_locales(self) -> None:
         used = set(ANDROID_HOME_SHELL_RESOURCES)
         for relative in ANDROID_HOME_FILES:
@@ -332,30 +327,6 @@ class HomeLocalizationTest(unittest.TestCase):
             }
             missing.extend(f"{lang}: {name}" for name in sorted(used - names))
         self.assertEqual([], missing, "Missing Android Home resources:\n" + "\n".join(missing))
-
-    def test_android_home_locale_context_values_are_natural_and_complete(self) -> None:
-        expected = {
-            "pl": {
-                "l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c":
-                    "Nie ma jeszcze obciążenia kardio. Strain zwiększa się, gdy tętno osiągnie strefę wysiłku (około 50% rezerwy tętna). Spokojny dzień szczerze odczytuje się w pobliżu zera.",
-            },
-            "zh": {
-                "l10n_today_screen_edit_key_metrics_f95e61a4": "编辑关键指标",
-                "l10n_today_screen_no_new_nights_from_your_strap_for_stale_days_8863bcfe":
-                    "你的手环已有 %1$d 天没有记录到新的夜间数据。请检查它是否已连接并正在保存数据。",
-            },
-            "pt-rPT": {"l10n_today_screen_synthesis_876bc749": "SÍNTESE"},
-            # The score keeps its English name in every language (owner, 2026-12-07); only the translated-name variant differs.
-            "es": {"l10n_today_screen_unitformatter_effortdisplay_strain_effortscale_effort_53dbd951": "%1$s Strain"},
-        }
-        mismatches = {}
-        for directory, locale_values in expected.items():
-            root = ET.parse(ROOT / f"android/app/src/main/res/values-{directory}/strings.xml").getroot()
-            strings = {node.attrib["name"]: node.text or "" for node in root.findall("string")}
-            for key, value in locale_values.items():
-                if strings.get(key) != value:
-                    mismatches[f"{directory}:{key}"] = (strings.get(key), value)
-        self.assertEqual({}, mismatches)
 
     def test_apple_home_has_no_audit_findings(self) -> None:
         findings, _ = audit.scan_ios()

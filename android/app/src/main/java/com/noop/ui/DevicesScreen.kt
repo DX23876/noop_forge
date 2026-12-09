@@ -124,8 +124,7 @@ private val LIQUID_HERO_RADIUS: Dp = 26.dp
 fun DevicesScreen(
     viewModel: AppViewModel,
     /** Routes to the non-destructive file-import lane (Data Sources). The Oura adopt wizard's "Keep the
-     *  Oura app instead (import a file)" link and every honest Oura failure offer this. Defaults to a no-op
-     *  so existing call sites keep compiling; AppRoot wires it to navigate to Data Sources. */
+     *  Oura app instead (import a file)" link and every honest Oura failure offer this. Defaults to a no-op. */
     onUseFileImport: () -> Unit = {},
     /** Fork (DX23876): when set, "Add device" opens this (the Forge pairing) instead of the classic wizard. */
     onAddDevice: (() -> Unit)? = null,

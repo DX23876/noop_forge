@@ -83,7 +83,7 @@ enum class CoachSettingsSection { All, Hub, Connection, Coaching, Privacy, Chat,
 // it would hand this destination its own CoachViewModel rather than the conversation's, which is the
 // defect this screen shipped with: consent is held in memory and read by `send`, so a revoke made
 // against a second instance persisted to storage and still left the conversation sending on the old
-// one. AppRoot passes the Coach entry's view model.
+// one. The Forge settings pass the conversation's view model.
 fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null, onOpenMemory: (() -> Unit)? = null,
                         onOpenInfo: (() -> Unit)? = null, onOpenGoals: (() -> Unit)? = null,
                         section: CoachSettingsSection = CoachSettingsSection.All,

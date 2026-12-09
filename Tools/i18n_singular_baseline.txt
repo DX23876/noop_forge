@@ -13,5 +13,5 @@
 # shape makes the count go up, and the gate says so. Lower a number only together with the plurals
 # that earned it.
 
-android 37
+android 35
 apple 119

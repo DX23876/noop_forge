@@ -95,18 +95,23 @@ private const val SHORT_DAY_PATTERN = "d MMM"
 private const val DASH = "—"
 
 /**
- * iOS `TodayDashboardStyle` under its key; Android draws Classic, Liquid and Trends.
+ * iOS `TodayDashboardStyle` under its key; Android draws Liquid and Trends.
  *
  * Overview is deliberately Apple-only (decided 2026-11-15, `docs/fork/decisions.md`). On Apple it is its
  * OWN screen with its own health-card and focus-slot settings. Here it was a second arrangement of the
  * same Forge Today with Liquid's default order, so the only thing it added was a second name for one
  * screen, which is how one wearer came to read two Effort figures (#41). A stored "overview" reads as
  * Liquid through [resolve]; nothing migrates, since the value is a preference, not data.
+ *
+ * Classic went the same way on 2026-12-08 (owner decision, `docs/fork/decisions.md`). It was the old Kotlin
+ * Today, a second screen beside the Forge one that had to follow every change and could show different
+ * figures. A stored "classic" resolves to Liquid, and its arrangement comes along on its own: both read
+ * [com.noop.ui.TodayLayoutPrefs].
  */
 internal object DashboardStylePrefs {
     const val KEY = "noop.todayDashboardStyle"
     const val DEFAULT = "liquid"
-    val STYLES = listOf("classic", "liquid", "trends")
+    val STYLES = listOf("liquid", "trends")
     /**
      * The ONE place a stored value becomes a drawn style. A name this build no longer offers (a style
      * that was removed, a value from a newer build) resolves to [DEFAULT] rather than leaving the shell
@@ -123,7 +128,6 @@ internal object DashboardStylePrefs {
      * wrong name and stored the wrong style. The fallback is [DEFAULT]'s label, as [resolve]'s is.
      */
     fun labelRes(style: String): Int = when (style) {
-        "classic" -> R.string.forge_db_style_classic
         "trends" -> R.string.forge_db_style_trends
         else -> R.string.forge_db_style_liquid
     }
@@ -856,79 +860,6 @@ internal fun ForgeArrangeHint(dashboard: String) {
                 Text(stringResource(R.string.forge_db_hint_ok))
             }
         }
-    }
-}
-
-/**
- * The Classic Today (iOS `TodayView`), as ryanbr's list of cards read: its own header, the arranged sections and
- * the cards, drawn in the Forge colours ([com.noop.ui.HostedPalette]) and routed to Forge's pages.
- */
-@Composable
-internal fun ForgeClassicToday(padding: androidx.compose.foundation.layout.PaddingValues, viewModel: AppViewModel) {
-    val more = rememberMoreNavigator()
-    val selectTab = LocalForgeTabSelect.current
-    var settingsOpen by remember { mutableStateOf(false) }
-    var quickActions by remember { mutableStateOf(false) }
-    var startWorkout by remember { mutableStateOf(false) }
-    var liveWorkout by remember { mutableStateOf(false) }
-    var liveSession by remember { mutableStateOf(false) }
-    if (quickActions) {
-        ForgeQuickActionSheet(viewModel, onDismiss = { quickActions = false }) { action ->
-            quickActions = false
-            when (action) {
-                QuickAction.Battery -> selectTab(ForgeTab.More)
-                QuickAction.Live -> more.push(MoreRoute.Dest(MoreDest.Live))
-                QuickAction.Workout -> startWorkout = true
-                QuickAction.Journal -> more.push(MoreRoute.Dest(MoreDest.Journal))
-                QuickAction.Breathe -> more.push(MoreRoute.Dest(MoreDest.Breathe))
-                QuickAction.Goals -> more.push(MoreRoute.Dest(MoreDest.Goals))
-                QuickAction.Food -> { FoodArrival.requestAdd(); more.push(MoreRoute.Dest(MoreDest.Food)) }
-                QuickAction.LiveSession -> liveSession = true
-                QuickAction.CustomizeToday -> more.push(MoreRoute.Dest(MoreDest.Settings))
-            }
-        }
-    }
-    if (liveSession) ForgeLiveSessionCover(viewModel, onClose = { liveSession = false })
-    MoreOverlay(more, viewModel, onOpenSettings = { settingsOpen = true })
-    if (settingsOpen) {
-        ForgeOverlayPage(onDismiss = { settingsOpen = false }) { ForgeSettings(viewModel, onClose = { settingsOpen = false }) }
-    }
-    if (startWorkout) {
-        com.noop.ui.StartWorkoutSheet(vm = viewModel, onDismiss = {
-            startWorkout = false
-            if (viewModel.activeWorkout.value != null) liveWorkout = true
-        })
-    }
-    if (liveWorkout) {
-        androidx.compose.ui.window.Dialog(onDismissRequest = { liveWorkout = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-            com.noop.ui.LiveWorkoutScreen(vm = viewModel, onClose = { liveWorkout = false })
-        }
-    }
-    // The classic list was drawn for a dark canvas (white header, near-black hero), so it gets Forge's dark theme.
-    ForgeTheme(dark = true) {
-    val forgeColors = Forge.colors
-    val tokens = remember(forgeColors) { hostedTokens(forgeColors) }
-    Box(Modifier.fillMaxSize().background(forgeColors.canvas).padding(padding)) {
-        com.noop.ui.HostedPalette(tokens, forgeColors.dark) {
-            com.noop.ui.TodayScreen(
-                viewModel = viewModel,
-                onQuickActions = { quickActions = true },
-                onOpenSettings = { settingsOpen = true },
-                onOpenHydration = { more.push(MoreRoute.Dest(MoreDest.Hydration)) },
-                onOpenStress = { more.push(MoreRoute.Dest(MoreDest.Stress)) },
-                onOpenHealth = { more.push(MoreRoute.Dest(MoreDest.Health)) },
-                onOpenMetric = { more.push(MoreRoute.Dest(MoreDest.Health)) },
-                onOpenSleep = { selectTab(ForgeTab.Sleep) },
-                onOpenCoupled = { more.push(MoreRoute.Dest(MoreDest.Health)) },
-                onOpenCoach = { more.push(MoreRoute.Dest(MoreDest.Coach)) },
-                onOpenActiveWorkout = { liveWorkout = true },
-                onOpenDevices = { selectTab(ForgeTab.More) },
-                onOpenJournal = { more.push(MoreRoute.Dest(MoreDest.Journal)) },
-                onOpenTrainingLoad = { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) },
-            )
-        }
-    }
     }
 }
 

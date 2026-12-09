@@ -3462,7 +3462,7 @@ class WhoopBleClient(
                 if (newData) {
                     com.noop.core.CoreShadow.analyze(profile.age.toInt(), profile.sex, profile.weightKg,
                         profile.heightCm, profileStore.hrMaxOverride,
-                        effortBanister = NoopPrefs.banisterEffort(context),
+                        effortBanister = false,
                         sleepStagerV2 = puffinExperiment.experimentalSleepV2,
                         motionAwareWake = puffinExperiment.motionAwareWake,
                         deepHrvWindow = com.noop.ui.UnitPrefs.hrvWindow(context) == com.noop.ui.HrvWindow.DEEP_SLEEP,
@@ -10973,9 +10973,6 @@ class WhoopBleClient(
         log("Deep-data disable (#174):\n$text")
         _r22DisableReport.value = text
     }
-
-    /** Clear the #174 disable result (Settings card dismissed). */
-    fun clearR22DisableReport() { _r22DisableReport.value = null }
 
     /**
      * #174: one COMMAND_RESPONSE belonging to a disable run — either a SET_FF_VALUE(120) write ack or a

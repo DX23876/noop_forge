@@ -246,7 +246,6 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     TestCentreDiagnostics(R.string.l10n_test_centre_screen_diagnostic_tools_04ba4d3f),
     TestCentreExport(R.string.forge_roadmap_report),
     TestCentreExperimental(R.string.l10n_test_centre_screen_experimental_algorithms_e09581e2),
-    ClassicTestCentre(R.string.nav_test_centre),
     HealthWellness(R.string.l10n_settings_screen_health_wellness_93475778, cards = setOf(ClassicSettingsCard.HealthWellness)),
     Advanced(R.string.l10n_settings_screen_advanced_4d064726, cards = setOf(ClassicSettingsCard.Advanced)),
     WhatsNew(R.string.l10n_settings_screen_what_s_new_4d8dc5fe, closes = true),
@@ -258,7 +257,6 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     ProjectProblems(R.string.project_card_problems_title),
     ProjectWishes(R.string.project_card_wishes_title),
     RawDonation(R.string.donation_title, closes = false),
-    AllSettings(R.string.forge_settings_all),
     // Settings parity, package 3: the screens the Strap Actions and Notifications pages open one level down.
     WristAlerts(R.string.fsp3_wrist_apps, closes = false),
     NapDetection(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
@@ -346,7 +344,7 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
             when (val top = shown.lastOrNull()) {
                 null -> if (ForgeDesign.preview) NewDesignHub(viewModel, onClose, onOpen = { push(Route.Page(it)) },
                                                          onSub = { push(Route.Sub(it)) }, onSearch = onSearch)
-                        else Hub(onClose, onOpen = { push(Route.Page(it)) }, onAll = { push(Route.Sub(ForgeSettingsSub.AllSettings)) })
+                        else Hub(onClose, onOpen = { push(Route.Page(it)) })
                 is Route.Page ->
                     if (top.page.hosted) HostedPage(top.page, viewModel, onBack = ::pop)
                     else Page(top.page, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
@@ -359,9 +357,8 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
 }
 
 @Composable
-private fun Hub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit, onAll: () -> Unit) {
+private fun Hub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit) {
     val context = LocalContext.current
-    // The classic pages under "All settings" write the same background keys; the hub re-reads them on return.
     LaunchedEffect(Unit) { ForgeBackground.load(context) }
     SettingsColumn {
         Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
@@ -379,10 +376,6 @@ private fun Hub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit, onAll:
                     if (i < pages.lastIndex) HubDivider()
                 }
             }
-        }
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-            HubRow(Icons.Rounded.Tune, ForgeTokens.Color.systemGray.resolve(), stringResource(R.string.forge_settings_all),
-                   stringResource(R.string.forge_settings_all_detail), onAll)
         }
     }
 }
@@ -449,9 +442,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                 { HubRow(Icons.Rounded.Speed, ForgeTokens.Color.systemGreen.resolve(), stringResource(R.string.forge_set_how_scores),
                          "") { onSub(ForgeSettingsSub.HowScores) } }))
             group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),
-                page(ForgeSettingsPage.Lab), page(ForgeSettingsPage.About),
-                { HubRow(Icons.Rounded.Tune, ForgeTokens.Color.systemGray.resolve(), stringResource(R.string.forge_settings_all),
-                         "") { onSub(ForgeSettingsSub.AllSettings) } }))
+                page(ForgeSettingsPage.Lab), page(ForgeSettingsPage.About)))
             Spacer(Modifier.height(72.dp))
         }
         if (onSearch != null) {
@@ -756,9 +747,6 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
                 })
             }
         ForgeSettingsSub.TestCentreCollector -> Hosted(stringResource(sub.titleRes), onBack) { GroundTruthCollectorScreen(viewModel) }
-        ForgeSettingsSub.ClassicTestCentre -> Hosted(stringResource(sub.titleRes), onBack) {
-            TestCentreScreen(viewModel, onOpenGroundTruthCollector = { onOpen(ForgeSettingsSub.TestCentreCollector) })
-        }
         ForgeSettingsSub.Acknowledgements -> AcknowledgementsPage(onBack)
         ForgeSettingsSub.ExerciseMedia -> ForgeExerciseMediaSettings(onBack)
         ForgeSettingsSub.HrZones -> HrZonesSettingsPage(onBack)
@@ -787,22 +775,10 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.WristAlerts -> Hosted(stringResource(sub.titleRes), onBack) { NotificationsSettingsScreen(viewModel) }
         ForgeSettingsSub.NapDetection -> Hosted(stringResource(sub.titleRes), onBack) { AutomationsScreen(viewModel, AutomationsScope.NapDetection) }
         ForgeSettingsSub.Rhythm -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.RhythmRoute(viewModel) }
-        ForgeSettingsSub.AllSettings -> Hosted(stringResource(sub.titleRes), onBack) {
-            SettingsScreen(
-                viewModel,
-                // All settings keeps the classic Test Centre, as one long screen; the Forge page is the way in everywhere else.
-                onOpenTestCentre = { onOpen(ForgeSettingsSub.ClassicTestCentre) },
-                onOpenBackupSync = { onOpen(ForgeSettingsSub.BackupSync) },
-                onOpenSelfHostedPush = { onOpen(ForgeSettingsSub.SelfHostedPush) },
-                onOpenStepsCalibration = { onOpen(ForgeSettingsSub.StepsCalibration) },
-                // Backups live in Data & Backup alone; the classic card would be a second set of the same buttons.
-                cards = ClassicSettingsCard.entries.toSet() - ClassicSettingsCard.Backup,
-            )
-        }
         ForgeSettingsSub.Charge, ForgeSettingsSub.HealthWellness, ForgeSettingsSub.Advanced ->
             Hosted(stringResource(sub.titleRes), onBack) {
                 SettingsScreen(viewModel, onOpenSelfHostedPush = { onOpen(ForgeSettingsSub.SelfHostedPush) },
-                               cards = sub.cards)
+                               cards = sub.cards.orEmpty())
             }
     }
 }

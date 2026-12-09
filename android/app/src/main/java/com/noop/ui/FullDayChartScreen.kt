@@ -231,11 +231,6 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         loading = false
     }
 
-    // Which screen set is running. The whole-day card is Forge-only on iOS (FullDayChartView branches on
-    // NoopVisualStyle.skin), so it is Forge-only here, and the day's extra HR read below only happens
-    // where something draws it.
-    val forge = remember { com.noop.ui.forge.ForgeUi.enabled(context, null) }
-
     // #979 parity — the day's annotations: the night to band behind the curve, every sleep block for the
     // whole-day lane, and the sport glyphs. Resolved against the SHOWN DAY and re-read only when the day
     // or fresh data changes, deliberately NOT on zoom, so a pinch or a hold-to-read never re-queries
@@ -243,8 +238,6 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     // charts can never band different nights.
     var sleepCandidates by remember { mutableStateOf<List<LongRange>>(emptyList()) }
     val allWorkouts by vm.workouts.collectAsStateWithLifecycle()
-    // Classic has no root-level workout load (ForgeRoot does one), so ask for it here as Insights does.
-    LaunchedEffect(Unit) { vm.loadWorkouts() }
     LaunchedEffect(deviceId, dayStartSec, recentDays) {
         val daysBack = ((System.currentTimeMillis() / 1000L - dayStartSec) / 86_400L).toInt().coerceAtLeast(0) + 2
         sleepCandidates = runCatching { vm.repo.allSleepSessionsUnion(deviceId, daysBack) }
@@ -266,8 +259,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
     // The whole-day card's own HR lane: one coarse read of the FULL day (~144 points), independent of the
     // zoomed window the chart below reads, so stepping a day redraws the lane without touching the chart.
     var dayHeart by remember { mutableStateOf<List<TimelinePoint>>(emptyList()) }
-    LaunchedEffect(forge, deviceId, dayStartSec, recentDays) {
-        if (!forge) return@LaunchedEffect
+    LaunchedEffect(deviceId, dayStartSec, recentDays) {
         dayHeart = readTimeline(
             vm, deviceId, TimelineMetric.Hr, dayBounds.first, dayBounds.last,
             timelineBucketSeconds(dayBounds.last - dayBounds.first, targetPoints = 144),
@@ -278,34 +270,26 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         title = stringResource(R.string.deep_timeline_title),
         subtitle = stringResource(R.string.timeline_subtitle),
     ) {
-        // Row order follows iOS FullDayChartView: Forge opens on the day and its whole-day card, then
-        // narrows to one metric; classic keeps the metric pills on top. The whole-day card is Forge-only
-        // there, so it is Forge-only here too.
-        if (forge) {
-            TimelineDayStepper(dayStartSec, todayStart) { dayStartSec = it; window = null }
-            NoopCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        stringResource(R.string.timeline_whole_day),
-                        style = NoopType.headline,
-                        color = Palette.textPrimary,
-                    )
-                    WholeDayLanes(
-                        dayStart = dayBounds.first,
-                        dayEnd = dayBounds.last,
-                        heart = dayHeart,
-                        sleeps = daySleeps,
-                        sessions = dayWorkouts,
-                    )
-                }
+        // Row order follows iOS FullDayChartView: the day and its whole-day card first, then one metric.
+        TimelineDayStepper(dayStartSec, todayStart) { dayStartSec = it; window = null }
+        NoopCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(R.string.timeline_whole_day),
+                    style = NoopType.headline,
+                    color = Palette.textPrimary,
+                )
+                WholeDayLanes(
+                    dayStart = dayBounds.first,
+                    dayEnd = dayBounds.last,
+                    heart = dayHeart,
+                    sleeps = daySleeps,
+                    sessions = dayWorkouts,
+                )
             }
-            TimelineMetricPills(metric) { metric = it; window = null }
-            TimelineSourceRow(sourceName, ownedOnly) { ownedOnly = it }
-        } else {
-            TimelineMetricPills(metric) { metric = it; window = null }
-            TimelineDayStepper(dayStartSec, todayStart) { dayStartSec = it; window = null }
-            TimelineSourceRow(sourceName, ownedOnly) { ownedOnly = it }
         }
+        TimelineMetricPills(metric) { metric = it; window = null }
+        TimelineSourceRow(sourceName, ownedOnly) { ownedOnly = it }
 
         NoopCard(tint = Palette.metricRose) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
