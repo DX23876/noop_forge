@@ -6021,7 +6021,6 @@
     <string name="forge_al_years_older">старше на %1$s года</string>
     <string name="forge_al_actual">фактический</string>
     <string name="forge_al_in_6_months">через 6 месяцев</string>
-    <string name="forge_al_age_actual">Возраст AgeLess · фактический %1$s</string>
     <string name="forge_al_health_age">Твой возраст здоровья</string>
     <string name="forge_al_small_sub">Маленький · ваш возраст AgeLess</string>
     <string name="forge_al_wide_sub">Широкий · возраст AgeLess на шкале возраста</string>

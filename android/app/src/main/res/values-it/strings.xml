@@ -5984,7 +5984,6 @@
     <string name="forge_al_years_older">%1$s anni più vecchio</string>
     <string name="forge_al_actual">reale</string>
     <string name="forge_al_in_6_months">tra 6 mesi</string>
-    <string name="forge_al_age_actual">Età AgeLess · reale %1$s</string>
     <string name="forge_al_health_age">La tua età di salute</string>
     <string name="forge_al_small_sub">Piccolo · la tua età AgeLess</string>
     <string name="forge_al_wide_sub">Largo · la tua età AgeLess sulla linea dell’età</string>

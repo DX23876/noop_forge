@@ -5934,7 +5934,6 @@
     <string name="forge_al_years_older">年长 %1$s 岁</string>
     <string name="forge_al_actual">实际</string>
     <string name="forge_al_in_6_months">6 个月后</string>
-    <string name="forge_al_age_actual">AgeLess 年龄 · 实际 %1$s</string>
     <string name="forge_al_health_age">你的健康年龄</string>
     <string name="forge_al_small_sub">小 · 你的 AgeLess 年龄</string>
     <string name="forge_al_wide_sub">宽 · 年龄线上的 AgeLess 年龄</string>

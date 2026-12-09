@@ -6084,7 +6084,6 @@
     <string name="forge_al_years_older">%1$s years older</string>
     <string name="forge_al_actual">actual</string>
     <string name="forge_al_in_6_months">in 6 months</string>
-    <string name="forge_al_age_actual">AgeLess age · actual %1$s</string>
     <string name="forge_al_health_age">Your health age</string>
     <string name="forge_al_small_sub">Small · your AgeLess age</string>
     <string name="forge_al_wide_sub">Wide · your AgeLess age on the age line</string>

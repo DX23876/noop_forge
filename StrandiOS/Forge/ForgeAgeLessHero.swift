@@ -36,7 +36,7 @@ struct ForgeAgeLessHero: View {
                                 Text(HealthspanSection.paceState(pace).localizedCapitalized)
                                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             }
-                            Text("AgeLess age \(HealthspanSection.years(age)) · actual \(HealthspanSection.years(actual))")
+                            Text("\(HealthspanSection.years(age)) instead of \(HealthspanSection.years(actual)) years")
                                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                                 .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                         }
