@@ -522,6 +522,7 @@ public enum BackupArchive {
             case .entryTooLarge(let name):
                 return "\(name) is too large to restore safely."
             case .contentDamaged:
+                // i18n: ignore a log fallback; both apps word this case themselves (DataBackup, ForgeBackup)
                 return "The backup's database is not the one it was written with."
             }
         }

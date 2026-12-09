@@ -68,15 +68,16 @@ final class ChatGPTSignInTests: XCTestCase {
         let attempt = ChatGPTSignIn.newAttempt(port: 1, issuedClientID: nil)
         XCTAssertEqual(ChatGPTSignIn.callbackOutcome(query: ["state": attempt.state, "code": "c", "client_id": "oaiapp_9"],
                                                      attempt: attempt), .code("c", clientID: "oaiapp_9"))
-        guard case .failed = ChatGPTSignIn.callbackOutcome(query: ["state": attempt.state, "code": "c"], attempt: attempt)
-        else { return XCTFail("a registration without an issued id is incomplete") }
+        XCTAssertEqual(ChatGPTSignIn.callbackOutcome(query: ["state": attempt.state, "code": "c"], attempt: attempt),
+                       .failed(.noClientID), "a registration without an issued id is incomplete")
+        XCTAssertEqual(ChatGPTSignIn.callbackOutcome(query: ["state": attempt.state], attempt: attempt), .failed(.noCode))
     }
 
     func testCallbackChecksStateBeforeAnythingElse() {
         let attempt = ChatGPTSignIn.newAttempt(port: 1, issuedClientID: nil)
-        guard case .failed = ChatGPTSignIn.callbackOutcome(query: ["state": "other", "error": "access_denied"],
-                                                           attempt: attempt)
-        else { return XCTFail("a foreign state must not be trusted") }
+        XCTAssertEqual(ChatGPTSignIn.callbackOutcome(query: ["state": "other", "error": "access_denied"],
+                                                     attempt: attempt), .failed(.stateMismatch),
+                       "a foreign state must not be trusted")
         XCTAssertEqual(ChatGPTSignIn.callbackOutcome(query: ["state": attempt.state, "error": "access_denied"],
                                                      attempt: attempt), .denied)
     }
@@ -85,9 +86,23 @@ final class ChatGPTSignInTests: XCTestCase {
         let attempt = ChatGPTSignIn.newAttempt(port: 1, issuedClientID: "oaiapp_1")
         XCTAssertEqual(ChatGPTSignIn.callbackOutcome(query: ["state": attempt.state, "code": "c"], attempt: attempt),
                        .code("c", clientID: "oaiapp_1"))
-        guard case .failed = ChatGPTSignIn.callbackOutcome(
-            query: ["state": attempt.state, "code": "c", "client_id": "oaiapp_2"], attempt: attempt)
-        else { return XCTFail("a swapped client id must be rejected") }
+        XCTAssertEqual(ChatGPTSignIn.callbackOutcome(
+            query: ["state": attempt.state, "code": "c", "client_id": "oaiapp_2"], attempt: attempt),
+            .failed(.clientMismatch), "a swapped client id must be rejected")
+    }
+
+    /// The token answers that cannot become a sign-in are named, so the app can word them in the wearer's language.
+    func testUnusableTokenAnswersAreNamed() {
+        func outcome(_ json: String) -> ChatGPTSignIn.TokenFailure? {
+            if case .failure(let failure) = ChatGPTSignIn.credential(fromTokenResponse: Data(json.utf8), clientID: "c",
+                                                                     nonce: nil, previous: nil, now: Date()) {
+                return failure
+            }
+            return nil
+        }
+        XCTAssertEqual(outcome("not json"), .unreadable)
+        XCTAssertEqual(outcome(#"{"refresh_token":"r"}"#), .noAccessToken)
+        XCTAssertEqual(outcome(#"{"access_token":"a"}"#), .noRefreshToken)
     }
 
     func testCallbackQueryOnlyForTheCallbackPath() {

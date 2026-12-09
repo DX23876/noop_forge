@@ -15,12 +15,18 @@ extension AICoachEngine {
         provider = .chatGPT
         explicitlyDisconnected = false
         clearError()
+        await adoptChatGPTModel()
+        objectWillChange.send()
+    }
+
+    /// Loads the plan's models and keeps the chosen one if the plan still offers it, otherwise takes the first.
+    /// Leaves `model` empty when the list could not be loaded; `send` then says so instead of asking anyway.
+    func adoptChatGPTModel() async {
         await refreshModels()
         if model.trimmingCharacters(in: .whitespaces).isEmpty || !availableModels.contains(model),
            let first = availableModels.first {
             model = first
         }
-        objectWillChange.send()
     }
 
     /// Revokes the sign-in at OpenAI and forgets it here. The conversation history stays, as with any provider.

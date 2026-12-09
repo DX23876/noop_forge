@@ -94,31 +94,45 @@ public enum ChatGPTSignIn {
         case code(String, clientID: String)
         /// The wearer said no, or plan use is not allowed for their account.
         case denied
-        /// Anything else, with a short reason for the log and the screen.
-        case failed(String)
+        /// Anything else. The app words it (`ChatGPTSignInWording` in the shared coach), so it reads in the
+        /// wearer's language on both platforms.
+        case failed(CallbackFailure)
+    }
+
+    public enum CallbackFailure: Equatable, Sendable {
+        /// The `state` did not match this attempt.
+        case stateMismatch
+        /// The answer carried no code.
+        case noCode
+        /// A new registration came back without the client id it issued.
+        case noClientID
+        /// A returning sign-in named a different client.
+        case clientMismatch
+        /// OpenAI's own error text or code, passed through as it came.
+        case provider(String)
     }
 
     /// Reads the loopback request's query against the attempt it belongs to. `state` is checked before anything else
     /// is trusted, an error included.
     public static func callbackOutcome(query: [String: String], attempt: Attempt) -> CallbackOutcome {
         guard let state = query["state"], state == attempt.state else {
-            return .failed("The sign-in answer did not match this attempt.")
+            return .failed(.stateMismatch)
         }
         if let error = query["error"] {
-            return error == "access_denied" ? .denied : .failed(query["error_description"] ?? error)
+            return error == "access_denied" ? .denied : .failed(.provider(query["error_description"] ?? error))
         }
-        guard let code = query["code"], !code.isEmpty else { return .failed("The sign-in answer carried no code.") }
+        guard let code = query["code"], !code.isEmpty else { return .failed(.noCode) }
         let returned = query["client_id"].flatMap { $0.isEmpty ? nil : $0 }
         if attempt.isRegistration {
             // A new registration names the client it issued. Without it the registration is incomplete.
             guard let issued = returned, issued != dynamicClientID else {
-                return .failed("OpenAI did not return a client id for this app.")
+                return .failed(.noClientID)
             }
             return .code(code, clientID: issued)
         }
         // A returning sign-in may omit the id, but never swaps in a different one.
         if let returned, returned != attempt.clientID {
-            return .failed("The sign-in answer named a different client.")
+            return .failed(.clientMismatch)
         }
         return .code(code, clientID: attempt.clientID)
     }
@@ -201,6 +215,13 @@ public enum ChatGPTSignIn {
         case planNotEnabled
         /// The ID token did not check out against this attempt.
         case badIDToken(String)
+        /// The answer was not JSON.
+        case unreadable
+        /// The answer carried no access token.
+        case noAccessToken
+        /// The answer carried no refresh token, and none was kept from before.
+        case noRefreshToken
+        /// OpenAI's own error code, passed through as it came.
         case other(String)
     }
 
@@ -209,18 +230,18 @@ public enum ChatGPTSignIn {
     public static func credential(fromTokenResponse data: Data, clientID: String, nonce: String?,
                                   previous: Credential?, now: Date) -> Result<Credential, TokenFailure> {
         guard let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
-            return .failure(.other("The token answer could not be read."))
+            return .failure(.unreadable)
         }
         if let error = obj["error"] as? String { return .failure(tokenFailure(code: error)) }
         guard let access = obj["access_token"] as? String, !access.isEmpty else {
-            return .failure(.other("The token answer carried no access token."))
+            return .failure(.noAccessToken)
         }
         if let granted = obj["scope"] as? String,
            !granted.split(separator: " ").contains(Substring(planScope)) {
             return .failure(.planNotEnabled)
         }
         let refresh = (obj["refresh_token"] as? String) ?? previous?.refreshToken ?? ""
-        guard !refresh.isEmpty else { return .failure(.other("The token answer carried no refresh token.")) }
+        guard !refresh.isEmpty else { return .failure(.noRefreshToken) }
         let lifetime = (obj["expires_in"] as? Double) ?? Double((obj["expires_in"] as? Int) ?? 3600)
 
         var email = previous?.email

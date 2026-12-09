@@ -1,5 +1,11 @@
 {
-  "about": ["English sentences in the shared core's own sources (Packages/StrandCore, StrandAnalytics,", "StrandTraining, StrandImport, NoopCoreJNI) that are neither String(localized:) nor a catalog key", "the UI translates. Keyed by file and literal text, never by line. May only SHRINK. Move a site", "to String(localized:) with every language, return a state the UI translates, or mark text that", "never reaches a screen with `// i18n: ignore <why>` (see docs/fork/i18n/README.md)."],
+  "about": [
+    "English sentences in the shared core's own sources (Packages/StrandCore, StrandAnalytics,",
+    "StrandTraining, StrandImport, NoopCoreJNI) that are neither String(localized:) nor a catalog key",
+    "the UI translates. Keyed by file and literal text, never by line. May only SHRINK. Move a site",
+    "to String(localized:) with every language, return a state the UI translates, or mark text that",
+    "never reaches a screen with `// i18n: ignore <why>` (see docs/fork/i18n/README.md)."
+  ],
   "sites": {
     "Packages/NoopCoreJNI/Sources/NoopCore/CoreGoalEditor.swift": [
       "Anything more personal? (optional)"
@@ -254,17 +260,7 @@
       "Couldn't create the rollback copy.",
       "Couldn't finish the rollback copy: \\(…).",
       "Couldn't open the current database for the rollback copy.",
-      "Couldn't start the rollback copy: \\(…).",
-      "The backup's database is not the one it was written with."
-    ],
-    "Packages/StrandCore/Sources/StrandCore/ChatGPTSignIn.swift": [
-      "OpenAI did not return a client id for this app.",
-      "The sign-in answer carried no code.",
-      "The sign-in answer did not match this attempt.",
-      "The sign-in answer named a different client.",
-      "The token answer carried no access token.",
-      "The token answer carried no refresh token.",
-      "The token answer could not be read."
+      "Couldn't start the rollback copy: \\(…)."
     ],
     "Packages/StrandCore/Sources/StrandCore/Collector.swift": [
       "Collector.ingest: threaded ParsedFrame != fresh parse (#47 parse-once invariant)"

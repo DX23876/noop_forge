@@ -107,7 +107,7 @@ enum ChatGPTAccount {
         case .failure(.signInAgain): throw AICoachError.chatGPTSignInAgain
         case .failure(.planNotEnabled): throw AICoachError.chatGPTPlan(.notEligible)
         case .failure(.badIDToken(let why)): throw AICoachError.server(failedStatus, "ID token check failed: \(why)")
-        case .failure(.other(let why)): throw AICoachError.server(failedStatus, why)
+        case .failure(let failure): throw AICoachError.server(failedStatus, ChatGPTSignInWording.text(for: failure))
         }
     }
 }
@@ -180,7 +180,7 @@ enum ChatGPTLoginFlow {
         case .denied:
             return .cancelled
         case .failed(let why):
-            return .failed(why)
+            return .failed(ChatGPTSignInWording.text(for: why))
         case .code(let code, let clientID):
             do {
                 let credential = try await ChatGPTAccount.tokenRequest(
@@ -218,4 +218,31 @@ enum ChatGPTLoginFlow {
 
     /// The URL scheme both apps register (`project.yml`, the Android manifest).
     static let callbackScheme = "noop"
+}
+
+/// The words for a failed sign-in, in the wearer's language. The checks live in the core (`ChatGPTSignIn`), which
+/// has no catalogue of its own, so it names the failure and this shared file, compiled into both apps, words it.
+enum ChatGPTSignInWording {
+    static func text(for failure: ChatGPTSignIn.CallbackFailure) -> String {
+        switch failure {
+        case .stateMismatch: return String(localized: "The sign-in answer did not match this attempt.")
+        case .noCode: return String(localized: "The sign-in answer carried no code.")
+        case .noClientID: return String(localized: "OpenAI did not return a client id for this app.")
+        case .clientMismatch: return String(localized: "The sign-in answer named a different client.")
+        case .provider(let text): return text
+        }
+    }
+
+    static func text(for failure: ChatGPTSignIn.TokenFailure) -> String {
+        switch failure {
+        case .unreadable: return String(localized: "The token answer could not be read.")
+        case .noAccessToken: return String(localized: "The token answer carried no access token.")
+        case .noRefreshToken: return String(localized: "The token answer carried no refresh token.")
+        case .other(let code): return code
+        // Thrown as their own errors before this is asked; worded here too so the switch stays complete.
+        case .signInAgain: return AICoachError.chatGPTSignInAgain.errorDescription ?? ""
+        case .planNotEnabled: return AICoachError.chatGPTPlan(.notEligible).errorDescription ?? ""
+        case .badIDToken(let why): return "ID token check failed: \(why)"
+        }
+    }
 }
