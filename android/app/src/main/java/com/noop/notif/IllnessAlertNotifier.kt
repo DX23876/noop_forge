@@ -1,17 +1,12 @@
 package com.noop.notif
 
-import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import com.noop.R
 import com.noop.data.DailyMetric
 import com.noop.ui.NoopPrefs
-import com.noop.ui.appLaunchIntent
 
 /** Small pure policy so the once-per-day gate is JVM-testable (CallAlertPolicy idiom). */
 internal object IllnessAlertPolicy {
@@ -49,7 +44,7 @@ object IllnessAlertNotifier {
         return "$alert\n${context.getString(R.string.illness_alert_window, recent[0].day, recent[1].day)}"
     }
 
-    @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
+    /** Blocking when it notifies (the messages list and the core's budget): call it off the main thread. */
     fun onEvaluated(context: Context, alert: String?) {
         val today = java.time.LocalDate.now().toString()
         val wasRaised = NoopPrefs.illnessWasRaised(context)
@@ -67,31 +62,19 @@ object IllnessAlertNotifier {
         if (wasRaised == null || wasRaised != (alert != null))
             NoopPrefs.setIllnessWasRaised(context, alert != null)
         if (!notify) return
-        // Defensive: never let a notify() throw (revoked POST_NOTIFICATIONS, OEM quirk) crash a collector.
+        // One list and one budget (messages page plan B2): the page shows it, and as an urgent message it may notify
+        // outside the day's three, on this watch's own channel. Defensive: never let it throw into a collector.
         runCatching {
-            if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
-            ensureChannel(context)
-            val openApp = PendingIntent.getActivity(
-                context, 2,
-                appLaunchIntent(context),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-            val n = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_heart)
-                .setContentTitle(context.getString(R.string.illness_alert_title))
-                .setContentText(alert)
-                .setStyle(
-                    NotificationCompat.BigTextStyle()
-                        .bigText("$alert\nOn-device estimate (approximate), not a diagnosis."),
-                )
-                .setContentIntent(openApp)
-                .setAutoCancel(true)
-                .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .build()
-            NotificationManagerCompat.from(context).notify(NOTIF_ID, n)
+            AppMessageNotifier.raise(context, "illness", emptyMap(), NOTIF_ID,
+                                     title = context.getString(R.string.illness_alert_title), body = alert)
             NoopPrefs.setIllnessLastNotifiedDay(context, today)
         }
+    }
+
+    /** The illness watch's channel, named in the wearer's language. */
+    internal fun channel(context: Context): String {
+        ensureChannel(context)
+        return CHANNEL_ID
     }
 
     private fun ensureChannel(context: Context) {

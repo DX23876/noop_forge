@@ -20,6 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
@@ -117,6 +119,7 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
                 YouStrapRuntime(viewModel)
                 TodayHeaderBattery(viewModel, onBattery)
             }
+            YouGroundFacts(viewModel, onAlarms = { onOpen(MoreDest.Alarms) })
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 YouTile(YouItem.Journal, tall = true, Modifier.weight(1f)) { onOpen(MoreDest.Journal) }
                 YouTile(YouItem.Goals, tall = true, Modifier.weight(1f)) { onOpen(MoreDest.Goals) }
@@ -144,6 +147,52 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
     }
 }
 
+/**
+ * Two quiet facts the sleep advice rests on, under the head, as iOS's `ForgeYouGroundFacts`: the sleep need and
+ * tonight's bedtime, each with where it comes from. Both read existing sources and compute nothing: the need is the
+ * wind-down store's (the one the Sleep tab states), the bedtime counts it back from tomorrow's wake as the Sleep tab's
+ * tonight card does. The bedtime opens Alarms, where the wake time is set.
+ */
+@Composable
+private fun YouGroundFacts(viewModel: AppViewModel, onAlarms: () -> Unit) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    val wind = remember { com.noop.alarm.WindDownStore.from(context) }
+    val wakeSet = remember { com.noop.alarm.SmartAlarmStore.from(context).hasSetWakeTime }
+    val need = wind.sleepNeedMinutes
+    val bed = rememberTomorrowWake(viewModel).minusMinutes(need.toLong())
+    val clock = rememberClockFormatter()
+    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        YouFact(Icons.Rounded.Bedtime, stringResource(R.string.forge_you_sleep_need),
+                stringResource(R.string.forge_sl_hours, TodayTimeline.hoursMinutes(need.toDouble())),
+                stringResource(if (wind.hasLearnedSleepNeed) R.string.forge_you_learned else R.string.forge_you_starting_value),
+                colors.rest, Modifier.weight(1f), onClick = null)
+        YouFact(Icons.Rounded.Hotel, stringResource(R.string.forge_you_bedtime), bed.format(clock),
+                stringResource(if (wakeSet) R.string.forge_you_from_wake else R.string.forge_you_starting_value),
+                colors.rest, Modifier.weight(1f), onClick = onAlarms)
+    }
+}
+
+@Composable
+private fun YouFact(icon: ImageVector, label: String, value: String, source: String, tint: Color, modifier: Modifier,
+                    onClick: (() -> Unit)?) {
+    val colors = Forge.colors
+    val shape = RoundedCornerShape(16.dp)
+    Row(modifier.clip(shape).background(colors.surface.copy(alpha = 0.72f))
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space2),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Box(Modifier.size(30.dp).clip(RoundedCornerShape(50)).background(tint.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
+        }
+        Column {
+            Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+            Text(value, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
+            Text(source, style = Forge.type.caption.copy(fontSize = 11.sp), color = colors.textTertiary, maxLines = 1)
+        }
+    }
+}
+
 @Composable
 private fun YouTitleRow(onClose: () -> Unit) {
     val colors = Forge.colors
@@ -161,14 +210,14 @@ private fun YouTitleRow(onClose: () -> Unit) {
 private enum class YouItem(val titleRes: Int, val subRes: Int?, val icon: ImageVector, val dest: MoreDest?) {
     Journal(R.string.forge_more_journal, R.string.forge_you_journal_sub, Icons.Rounded.MenuBook, MoreDest.Journal),
     Goals(R.string.forge_you_my_goals, R.string.forge_you_goals_sub, Icons.Rounded.Flag, MoreDest.Goals),
-    WhatWorks(R.string.forge_more_what_works, null, Icons.Rounded.AutoAwesome, MoreDest.Insights),
-    Momentum(R.string.forge_momentum_title, null, Icons.Rounded.Bolt, MoreDest.Momentum),
-    Badges(R.string.forge_you_achievements, null, Icons.Rounded.EmojiEvents, null),
-    Explore(R.string.nav_explore, null, Icons.Rounded.Explore, MoreDest.Explore),
-    Records(R.string.forge_log_health_records, null, Icons.Rounded.Science, MoreDest.Biomarkers),
-    Body(R.string.forge_body_title, null, Icons.Rounded.Accessibility, MoreDest.Body),
-    Breathe(R.string.nav_breathe, null, Icons.Rounded.Air, MoreDest.Breathe),
-    Compare(R.string.nav_compare, null, Icons.Rounded.CompareArrows, MoreDest.Compare);
+    WhatWorks(R.string.forge_more_what_works, R.string.forge_you_sub_what_works, Icons.Rounded.AutoAwesome, MoreDest.Insights),
+    Momentum(R.string.forge_momentum_title, R.string.forge_you_sub_momentum, Icons.Rounded.Bolt, MoreDest.Momentum),
+    Badges(R.string.forge_you_achievements, R.string.forge_you_sub_badges, Icons.Rounded.EmojiEvents, null),
+    Explore(R.string.nav_explore, R.string.forge_you_sub_explore, Icons.Rounded.Explore, MoreDest.Explore),
+    Records(R.string.forge_log_health_records, R.string.forge_you_sub_records, Icons.Rounded.Science, MoreDest.Biomarkers),
+    Body(R.string.forge_body_title, R.string.forge_you_sub_body, Icons.Rounded.Accessibility, MoreDest.Body),
+    Breathe(R.string.nav_breathe, R.string.forge_you_sub_breathe, Icons.Rounded.Air, MoreDest.Breathe),
+    Compare(R.string.nav_compare, R.string.forge_you_sub_compare, Icons.Rounded.CompareArrows, MoreDest.Compare);
 
     /** Each entry's own colour, the one its symbol is drawn in, so tile and symbol belong together. */
     @Composable
@@ -217,8 +266,16 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
             Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = ForgeMetrics.space4),
                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(item.icon, null, tint = tint, modifier = Modifier.size(36.dp))
-                Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp),
+                // Hyphenated, so a long German word breaks at a syllable ("Gesundheits-akte") and not before its last letter.
+                Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp,
+                     hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+                     lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph),
                      color = colors.text, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
+                // What is behind the tile, in a few grey words (iOS's small-tile subtitle).
+                item.subRes?.let {
+                    Text(stringResource(it), style = Forge.type.caption.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                         color = colors.textSecondary, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
+                }
             }
         }
     }

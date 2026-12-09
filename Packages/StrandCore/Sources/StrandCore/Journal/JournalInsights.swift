@@ -11,11 +11,11 @@ import WhoopStore
 public enum JournalInsights {
 
     /// Whether a higher value of the outcome is the better one.
-    public static func higherIsBetter(_ outcome: String) -> Bool { !(outcome == "rhr" || outcome == "tension") }
+    public static func higherIsBetter(_ outcome: String) -> Bool { !["rhr", "tension", "muscle_soreness", "tiredness"].contains(outcome) }
 
     /// The body's outcomes in the order the cards list them, then the feelings.
     public static let outcomeOrder = ["recovery", "hrv", "rhr", "sleep_performance", "deep_share", "mood", "energy",
-                                      "tension"]
+                                      "tension", "sleep_quality_felt", "tiredness", "muscle_soreness"]
 
     /// The stored figure a card shows: the adjusted difference when there is one, else the plain one.
     public static func shownDelta(_ row: BehaviourEffectRow) -> Double? { row.adjustedDelta ?? row.delta }
@@ -29,7 +29,7 @@ public enum JournalInsights {
 
     /// The shown occurrence and amount rows, split by direction, for the body's outcomes or the feelings.
     public static func cards(_ rows: [BehaviourEffectRow], feelings: Bool) -> Cards {
-        let wanted = feelings ? ["mood", "energy", "tension"] : ["recovery", "hrv", "rhr", "sleep_performance", "deep_share"]
+        let wanted = feelings ? JournalBehaviourCatalog.outcomeScales : ["recovery", "hrv", "rhr", "sleep_performance", "deep_share"]
         var helps: [BehaviourEffectRow] = [], holds: [BehaviourEffectRow] = []
         for row in rows where row.shown && wanted.contains(row.outcome) && row.kind != "timing" {
             guard let delta = shownDelta(row), delta != 0 else { continue }
@@ -73,35 +73,70 @@ public enum JournalInsights {
         case mostlyCarried(String)
         /// The answer has not changed in 30 days, so no difference can show.
         case unchanged(String)
+        /// Several entries have not changed in 30 days; one line says so instead of one line each.
+        case unchangedSeveral(Int)
         /// More daily questions than are comfortable to answer.
         case manyQuestions(Int)
         /// Back after a pause; says nothing about the days missed.
         case welcomeBack
+        /// Imported questions nobody has sorted yet; stays until they are sorted.
+        case unsorted(Int)
+        /// The catalogue grew since the wearer started; shown once, offers the new entries.
+        case newInCatalogue(Int)
     }
 
     public static let manyQuestionsAbove = 15
     public static let pauseDays = 7
+    /// At most this many hints about single entries, so the page opens on the questions and not on a wall of notes.
+    public static let entryHintsShown = 2
 
-    /// The hints for the journal page, one per behaviour at most, the general ones first.
+    /// The hints for the journal page, the general ones first, then at most `entryHintsShown` about single entries,
+    /// then the unchanged ones as one line when there are several.
     public static func hints(_ rows: [BehaviourEffectRow], dailyQuestionCount: Int, lastAnsweredDay: String?,
-                             today: String) -> [Hint] {
+                             today: String, unsortedCount: Int = 0, newInCatalogue: Int = 0) -> [Hint] {
         var out: [Hint] = []
+        if unsortedCount > 0 { out.append(.unsorted(unsortedCount)) }
         if let last = lastAnsweredDay, daysBetween(last, today) > pauseDays {
             out.append(.welcomeBack)
         }
+        if newInCatalogue > 0 { out.append(.newInCatalogue(newInCatalogue)) }
         if dailyQuestionCount > manyQuestionsAbove { out.append(.manyQuestions(dailyQuestionCount)) }
         var seen = Set<String>()
+        var entries: [Hint] = []
+        var unchanged: [String] = []
         for row in rows.sorted(by: { $0.behaviourId < $1.behaviourId }) where row.kind == "occurrence" {
             guard !seen.contains(row.behaviourId) else { continue }
-            if row.unchanged30 { out.append(.unchanged(row.behaviourId)); seen.insert(row.behaviourId); continue }
+            if row.unchanged30 { unchanged.append(row.behaviourId); seen.insert(row.behaviourId); continue }
             if row.shown, let share = row.weekdayShare, share > 0.7 {
-                out.append(.weekdayPattern(row.behaviourId)); seen.insert(row.behaviourId); continue
+                entries.append(.weekdayPattern(row.behaviourId)); seen.insert(row.behaviourId); continue
             }
             if row.shown, let share = row.carriedShare, share > 0.5 {
-                out.append(.mostlyCarried(row.behaviourId)); seen.insert(row.behaviourId)
+                entries.append(.mostlyCarried(row.behaviourId)); seen.insert(row.behaviourId)
             }
         }
+        out.append(contentsOf: entries.prefix(entryHintsShown))
+        if unchanged.count == 1 { out.append(.unchanged(unchanged[0])) }
+        if unchanged.count > 1 { out.append(.unchangedSeveral(unchanged.count)) }
         return out
+    }
+
+    /// The asked entries ordered by how little they show, for "too many questions": first those unchanged for
+    /// 30 days, then those whose largest difference on any outcome is smallest, then those with nothing measured
+    /// yet. The wearer turns off from the top.
+    public static func leastDifferenceFirst(_ ids: [String], rows: [BehaviourEffectRow]) -> [String] {
+        var unchanged = Set<String>()
+        var largest: [String: Double] = [:]
+        for row in rows where row.kind == "occurrence" {
+            if row.unchanged30 { unchanged.insert(row.behaviourId) }
+            guard let d = row.cohensD, d.isFinite else { continue }
+            largest[row.behaviourId] = max(largest[row.behaviourId] ?? 0, abs(d))
+        }
+        func rank(_ id: String) -> (Int, Double, String) {
+            if unchanged.contains(id) { return (0, 0, id) }
+            if let d = largest[id] { return (1, d, id) }
+            return (2, 0, id)
+        }
+        return ids.sorted { rank($0) < rank($1) }
     }
 
     static func daysBetween(_ a: String, _ b: String) -> Int {
@@ -111,8 +146,47 @@ public enum JournalInsights {
 
     // MARK: - Per-unit cards
 
-    /// The step one unit of an amount stands for in the effects: caffeine per 100 mg, everything else per unit as logged.
-    public static func amountStep(_ key: String) -> Double { key == "caffeine" ? 100 : 1 }
+    /// The step an amount is compared in, so a card reads in a step a person would take: caffeine per 100 mg, a
+    /// drink per drink, a supplement per its smallest usual dose, minutes per ten. Before, everything but caffeine
+    /// was per milligram or minute as logged, which wrote "Mood 0.02 higher for each unit more". An own entry, or a
+    /// catalogue entry without usual doses, takes the step of its unit; an amount without a unit stays per one.
+    public static func amountStep(_ key: String, unit: String? = nil) -> Double {
+        let def = JournalBehaviourCatalog.behaviour(key)
+        if key == "caffeine" { return 100 }
+        let resolved = def?.unit ?? unit.flatMap(JournalUnit.init(rawValue:))
+        switch resolved {
+        case .drinks?: return 1
+        case .minutes?: return 10
+        case let other?:
+            if let usual = def?.presets.map(\.amount).filter({ $0 > 0 }).min() { return usual }
+            switch other {
+            case .mg, .g: return 10
+            case .ug: return 100
+            case .iu: return 1000
+            case .ml: return 250
+            case .drinks, .minutes: return 1
+            }
+        case nil: return 1
+        }
+    }
+
+    /// The step written with its unit in the app's language ("200 mg", "10 min", "1 drink", "0,5 mg").
+    public static func stepText(_ key: String, unit: String?, languageTag: String) -> String {
+        let step = amountStep(key, unit: unit)
+        let number = stepNumber(step, languageTag: languageTag)
+        guard let resolved = JournalBehaviourCatalog.behaviour(key)?.unit ?? unit.flatMap(JournalUnit.init(rawValue:))
+        else { return number }
+        return number + " " + JournalBehaviourNames.unitName(resolved, count: step, languageTag: languageTag)
+    }
+
+    static func stepNumber(_ value: Double, languageTag: String) -> String {
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: languageTag)
+        f.numberStyle = .decimal
+        f.usesGroupingSeparator = false
+        f.maximumFractionDigits = 2
+        return f.string(from: NSNumber(value: value)) ?? String(value)
+    }
 
     /// A stored per-unit row as the dose card's reading: alcohol per drink, caffeine per 100 mg. The curve is the
     /// stored slope over 0 to `DoseResponseEngine.maxCurveDose` steps; while the wearer's days weigh less than the
@@ -143,7 +217,8 @@ public enum JournalInsights {
     static let coachOutcome: [String: String] = [
         "recovery": "next-morning Charge", "hrv": "overnight HRV", "rhr": "resting heart rate",
         "sleep_performance": "Rest score", "deep_share": "deep-sleep share", "mood": "mood", "energy": "energy",
-        "tension": "tension",
+        "tension": "tension", "sleep_quality_felt": "felt sleep quality", "muscle_soreness": "muscle soreness",
+        "tiredness": "tiredness",
     ]
 
     /// Plain English sentences for the coach from the shown rows, strongest first. `name` gives each key's
@@ -208,7 +283,7 @@ public enum JournalInsights {
             return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
         }
         var totals: [String: (days: Int, amount: Double?, unit: String?)] = [:]
-        for o in week where o.answer == true && !JournalBehaviourCatalog.dayCheck.contains(o.behaviourId) {
+        for o in week where o.answer == true && !JournalBehaviourCatalog.outcomeScales.contains(o.behaviourId) {
             let key = JournalAnswers.key(of: o)
             var t = totals[key] ?? (0, nil, o.unit)
             t.days += 1

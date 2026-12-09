@@ -1348,6 +1348,63 @@ public enum SleepStager {
         return out
     }
 
+    /// Sleep that must follow the wearer's last phone use for the night to go on past it. Lying still for a few
+    /// minutes after putting the phone down reads as sleep to the strap, so a shorter tail does not keep the night.
+    public static let phoneReturnToSleepMinSec = 20 * 60
+
+    /// Read the wearer's phone use (`PhoneUse.spans`) into a staged night: every moment the phone was in use is
+    /// wake, and when the night's last phone use is not followed by at least `phoneReturnToSleepMinSec` of sleep,
+    /// the night ends where that use began. Sleep before the phone and after it, when the wearer fell asleep
+    /// again, is kept, and the bedtime never moves. No phone use inside `[start, end)` returns the night unchanged.
+    static func applyPhoneUse(_ stages: [StageSegment], start: Int, end: Int,
+                              phoneUse: [(start: Int, end: Int)]) -> (end: Int, stages: [StageSegment]) {
+        let inside = phoneUse
+            .map { (start: max($0.start, start), end: min($0.end, end)) }
+            .filter { $0.end > $0.start }
+            .sorted { $0.start < $1.start }
+        guard !inside.isEmpty, !stages.isEmpty, end > start else { return (end, stages) }
+        func inUse(_ t: Int) -> Bool { inside.contains { $0.start <= t && t < $0.end } }
+        var edges = Set(stages.flatMap { [$0.start, $0.end] } + inside.flatMap { [$0.start, $0.end] })
+        edges.insert(start); edges.insert(end)
+        let cuts = edges.filter { $0 >= start && $0 <= end }.sorted()
+        var marked: [StageSegment] = []
+        for (a, b) in zip(cuts, cuts.dropFirst()) where b > a {
+            guard let seg = stages.first(where: { $0.start <= a && a < $0.end }) else { continue }
+            let stage = inUse(a) ? "wake" : seg.stage
+            if let last = marked.last, last.stage == stage, last.end == a {
+                marked[marked.count - 1].end = b
+            } else {
+                marked.append(StageSegment(start: a, end: b, stage: stage))
+            }
+        }
+        func asleep(_ a: Int, _ b: Int) -> Int {
+            marked.filter { $0.stage != "wake" }.reduce(0) { $0 + max(0, min($1.end, b) - max($1.start, a)) }
+        }
+        var newEnd = end
+        for span in inside.reversed() where span.start < newEnd {
+            guard asleep(span.end, newEnd) < phoneReturnToSleepMinSec, asleep(start, span.start) > 0 else { break }
+            newEnd = span.start
+        }
+        guard newEnd < end else { return (end, marked) }
+        let clipped = marked.compactMap { s -> StageSegment? in
+            guard s.start < newEnd else { return nil }
+            return StageSegment(start: s.start, end: min(s.end, newEnd), stage: s.stage)
+        }
+        return (newEnd, clipped)
+    }
+
+    /// `applyPhoneUse` over a finished session, for a pass that reworked its stages after detection (the
+    /// motion-aware wake refinement turns still wake into light sleep, which would undo the phone use). The
+    /// efficiency is computed again; heart-rate figures are the detector's. No phone use inside returns it as it was.
+    public static func applyPhoneUse(to session: SleepSession, phoneUse: [(start: Int, end: Int)]) -> SleepSession {
+        let out = applyPhoneUse(session.stages, start: session.start, end: session.end, phoneUse: phoneUse)
+        guard out.end != session.end || out.stages != session.stages else { return session }
+        return SleepSession(start: session.start, end: out.end,
+                            efficiency: efficiency(start: session.start, end: out.end, stages: out.stages),
+                            stages: out.stages, restingHR: session.restingHR, avgHRV: session.avgHRV,
+                            hrOnly: session.hrOnly)
+    }
+
     /// Off-wrist HR-gap spans (#500). The contiguous HR-coverage gaps of at least `offWristHRGapMin`
     /// minutes WITHIN [p.start, p.end], as concrete `[start, end)` sub-intervals — a strong wrist-OFF
     /// proxy. Worn, the strap streams ~1 Hz HR (or PPG-derived HR on a 5/MG), so a real night yields no
@@ -1513,6 +1570,7 @@ public enum SleepStager {
                                    tzOffsetSeconds: Int = 0,
                                    wristOff: [(start: Int, end: Int)] = [],
                                    bandSleepState: [(ts: Int, state: Int)] = [],
+                                   phoneUse: [(start: Int, end: Int)] = [],
                                    useSleepStagerV2: Bool = false,
                                    sleepHRBaseline: Double? = nil,
                                    traceSink: ((String) -> Void)? = nil,
@@ -1527,7 +1585,7 @@ public enum SleepStager {
         if let traceSink {
             return detectSleepUncached(hr: hr, rr: rr, resp: resp, gravity: gravity,
                                        tzOffsetSeconds: tzOffsetSeconds, wristOff: wristOff,
-                                       bandSleepState: bandSleepState, method: method,
+                                       bandSleepState: bandSleepState, phoneUse: phoneUse, method: method,
                                        stagingRecipe: stagingRecipe,
                                        sleepHRBaseline: sleepHRBaseline, traceSink: traceSink)
         }
@@ -1550,13 +1608,14 @@ public enum SleepStager {
             tz: tzOffsetSeconds,
             wristOff: StreamFingerprint.of(wristOff, ts: { $0.start }, quant: { $0.end }),
             band: StreamFingerprint.of(bandSleepState, ts: { $0.ts }, quant: { $0.state }),
+            phoneUse: StreamFingerprint.of(phoneUse, ts: { $0.start }, quant: { $0.end }),
             method: method,
             recipe: stagingRecipe,
             sleepHRBaseline: sleepHRBaseline)
         return detectSleepCache.value(key) {
             detectSleepUncached(hr: hr, rr: rr, resp: resp, gravity: gravity,
                                 tzOffsetSeconds: tzOffsetSeconds, wristOff: wristOff,
-                                bandSleepState: bandSleepState, method: method,
+                                bandSleepState: bandSleepState, phoneUse: phoneUse, method: method,
                                 stagingRecipe: stagingRecipe,
                                 sleepHRBaseline: sleepHRBaseline, traceSink: nil)
         }
@@ -1567,6 +1626,7 @@ public enum SleepStager {
         let rr: StreamFingerprint; let resp: StreamFingerprint
         let tz: Int
         let wristOff: StreamFingerprint; let band: StreamFingerprint
+        let phoneUse: StreamFingerprint
         let method: Method
         let recipe: StagingRecipe
         let sleepHRBaseline: Double?
@@ -1582,6 +1642,7 @@ public enum SleepStager {
                                             tzOffsetSeconds: Int,
                                             wristOff: [(start: Int, end: Int)],
                                             bandSleepState: [(ts: Int, state: Int)],
+                                            phoneUse: [(start: Int, end: Int)] = [],
                                             method: Method,
                                             stagingRecipe: StagingRecipe = .standard,
                                             sleepHRBaseline: Double? = nil,
@@ -1836,11 +1897,14 @@ public enum SleepStager {
             // (`bandSleepState`) scored "asleep". No-op when the band is absent (WHOOP 4.0) or the flag is
             // off; stager-agnostic (corrects whichever hypnogram V1/V2 produced). Efficiency below is then
             // computed on the corrected stages, so a night NOOP over-called wake on reports true efficiency.
-            let stages = applyBandStateWakeVeto(rawStages, start: p.start, end: p.end,
+            let vetoed = applyBandStateWakeVeto(rawStages, start: p.start, end: p.end,
                                                 bandSleepState: bandSleepState)
-            let eff = efficiency(start: p.start, end: p.end, stages: stages)
-            let avgHrv = sessionAvgHRV(start: p.start, end: p.end, rr: rrS)
-            sessions.append(SleepSession(start: p.start, end: p.end, efficiency: eff,
+            // The wearer's own phone use is wake, and a night whose last phone use no sleep follows ends there.
+            let phoned = applyPhoneUse(vetoed, start: p.start, end: p.end, phoneUse: phoneUse)
+            let stages = phoned.stages
+            let eff = efficiency(start: p.start, end: phoned.end, stages: stages)
+            let avgHrv = sessionAvgHRV(start: p.start, end: phoned.end, rr: rrS)
+            sessions.append(SleepSession(start: p.start, end: phoned.end, efficiency: eff,
                                          stages: stages, restingHR: resting, avgHRV: avgHrv))
             traceSink?(GateTrace.runLine(index: runIndex, startTs: p.start, endTs: p.end,
                 verdict: .kept, gate: "accepted",

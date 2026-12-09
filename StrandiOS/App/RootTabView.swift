@@ -425,6 +425,7 @@ struct RootTabView: View {
         }
         .sheet(isPresented: $showMorningJournal) {
             JournalMorningSheet()
+                .environment(\.journalStyle, ForgeJournalView.style(opacity: 1))
                 .environmentObject(model.repo)
                 .environmentObject(coach)
         }
@@ -727,7 +728,7 @@ struct RootTabView: View {
                 case .breathe: BreathingView()
                 // .journal opens through the quick-action Journal sheet (handled above); this keeps the
                 // switch exhaustive and falls back to the journal's Insights host if it ever reaches here.
-                case .journal: InsightsView()
+                case .journal: if NoopVisualStyle.skin == .forge { ForgeJournalView() } else { InsightsView() }
                 // .dataSources is pushed onto the More tab's own stack (handled above); this keeps the
                 // switch exhaustive and falls back to the screen itself if it ever reaches the host.
                 case .dataSources: DataSourcesView()
@@ -823,7 +824,7 @@ struct RootTabView: View {
             // sheet and re-issues the present.
             StartWorkoutSheet(session: session)
         case .journal:
-            quickScreen(InsightsView())
+            if NoopVisualStyle.skin == .forge { quickScreen(ForgeJournalView()) } else { quickScreen(InsightsView()) }
         case .breathe:
             quickScreen(BreathingView())
         case .forgeLog:
@@ -1102,6 +1103,9 @@ struct RootTabView: View {
             pendingAsk = question
             return
         }
+        // A page's question opens a chat of its own; appended to the last thread it read as part of an older talk
+        // (photo round 2026-12-08, "Plan today with the coach").
+        coach.newConversation()
         coach.pendingPrompt = question
         presentCoach()
     }
@@ -1110,6 +1114,7 @@ struct RootTabView: View {
         guard let question = pendingAsk else { return }
         pendingAsk = nil
         if withData { coach.dataConsent = true }
+        coach.newConversation()
         coach.pendingPrompt = question
         presentCoach()
     }

@@ -2422,6 +2422,11 @@ public final class DailyAnalysis {
                 // still open at the window end closes at `to`. Empty when the strap emitted no wrist events.
                 let wristEvents = (try? await store.events(deviceId: owner, from: from, to: to, limit: 50_000)) ?? []
                 let wristOff = AnalyticsEngine.offWristIntervals(events: wristEvents, windowEnd: to, hr: hr)
+                // The phone's unlocks and locks in the night window, paired into spans of phone use the sleep
+                // detector reads as wake. Phone-side, so the same for every strap. Empty when none were recorded.
+                let phoneEvents = (try? await store.phoneUseEvents(from: from, to: to)) ?? []
+                let phoneUse = PhoneUse.spans(phoneEvents.map { PhoneUseEvent(ts: $0.ts, unlocked: $0.unlocked) },
+                                              windowEnd: to)
 
                 // Calendar-day window for the ADDITIVE daily totals (steps + calories). The night window
                 // above is anchored to the current time-of-day and ends at dayStart+12h, so for a PAST
@@ -2616,6 +2621,7 @@ public final class DailyAnalysis {
                                                      profile: dayProfile, baselines: baselines1,
                                                      maxHR: dayMaxHR,
                                                      tzOffsetSeconds: dayTzOffset, wristOff: wristOff,
+                                                     phoneUse: phoneUse,
                                                      sleepNeedHours: dayRestInputs.needHours,
                                                      sleepConsistency: dayRestInputs.consistency,
                                                      habitualMidsleepSec: habitualMidsleepSec,

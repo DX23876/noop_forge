@@ -1,5 +1,5 @@
 import XCTest
-import StrandCore
+@testable import StrandCore
 import WhoopStore
 
 /// Pins `StressMath.proxyRows(days:)` (#R-stress-chart) — the daily 0-3 stress-proxy
@@ -55,10 +55,65 @@ final class StressMathTests: XCTestCase {
         let sdHRV = StressMath.std(hrvBase, mean: meanHRV)
         let expectedRaw = StressMath.rawScore(rhrToday: 62, meanRHR: meanRHR, sdRHR: sdRHR,
                                               hrvToday: 50, meanHRV: meanHRV, sdHRV: sdHRV)
-        let expected = StressMath.squash(expectedRaw)
+        // Five paired nights are under `minPairNights`, so the two terms are taken as independent and
+        // the sum is divided by sqrt 2.
+        let expected = StressMath.squash(expectedRaw / 2.0.squareRoot())
 
         XCTAssertEqual(today.value, expected, accuracy: 0.0001)
         XCTAssertGreaterThan(today.value, 1.5, "an RHR-up/HRV-down day should read more stressed than baseline")
+    }
+
+    /// Thirty nights where resting HR and HRV move together (ρ near 1), then probe days.
+    private func coupledWindow() -> [DailyMetric] {
+        (1...30).map { i in
+            let wobble = Double((i * 7) % 11) - 5                       // -5 … 5
+            return day(String(format: "2026-03-%02d", i), restingHr: 50 + Int(wobble),
+                       avgHrv: 70 - wobble * 2 + Double(i % 2))
+        }
+    }
+
+    func testCoupledSignalsAreNotCountedTwice() throws {
+        let window = coupledWindow()
+        let reference = StressMath.reference(before: window.count, in: window + [day("2026-04-01")], cut: .none)
+        XCTAssertGreaterThan(reference.pairScale, 1.9, "strongly coupled nights → scale near 2")
+        XCTAssertLessThanOrEqual(reference.pairScale, 2.0)
+        // The same RHR-up / HRV-down shift reads lower than the plain double-counting sum would.
+        let plain = StressMath.squash(StressMath.rawScore(
+            rhrToday: 55, meanRHR: reference.meanRHR, sdRHR: reference.sdRHR,
+            hrvToday: 60, meanHRV: reference.meanHRV, sdHRV: reference.sdHRV))
+        let level = try XCTUnwrap(StressMath.level(rhrToday: 55, hrvToday: 60, reference: reference))
+        XCTAssertLessThan(level, plain)
+        XCTAssertGreaterThan(level, 1.5)
+    }
+
+    func testOneSignalAloneIsNotDivided() throws {
+        let window = coupledWindow()
+        let reference = StressMath.reference(before: window.count, in: window + [day("2026-04-01")], cut: .none)
+        let onlyRHR = try XCTUnwrap(StressMath.level(rhrToday: 55, hrvToday: nil, reference: reference))
+        XCTAssertEqual(onlyRHR, StressMath.squash((55 - reference.meanRHR!) / reference.sdRHR), accuracy: 1e-12)
+    }
+
+    func testThePairScaleKeepsTheOrderOfDays() {
+        // Tracks a varying input: probe days further from the baseline still read higher, and the
+        // order of a whole stored series is the order the plain sum gave.
+        var days = coupledWindow()
+        for (i, (rhr, hrv)) in [(48, 78.0), (50, 70.0), (53, 64.0), (56, 58.0), (60, 50.0)].enumerated() {
+            days.append(day(String(format: "2026-04-%02d", i + 1), restingHr: rhr, avgHrv: hrv))
+        }
+        let rows = StressMath.proxyRows(days: days, cut: .none)
+        let probes = rows.filter { $0.day.hasPrefix("2026-04") }.map(\.value)
+        XCTAssertEqual(probes.count, 5)
+        for i in 1..<probes.count { XCTAssertGreaterThan(probes[i], probes[i - 1]) }
+        XCTAssertLessThan(probes[0], 1.0)
+        XCTAssertGreaterThan(probes[4], 2.0)
+    }
+
+    func testPairCorrelationNeedsEnoughNightsAndIsClamped() {
+        XCTAssertEqual(StressMath.pairCorrelation([(1, 1), (2, 2), (3, 3)]), 0, "too few nights")
+        let opposed = (0..<10).map { (Double($0), -Double($0)) }
+        XCTAssertEqual(StressMath.pairCorrelation(opposed), 0, "a negative estimate is clamped to 0")
+        let together = (0..<10).map { (Double($0), Double($0) * 2) }
+        XCTAssertEqual(StressMath.pairCorrelation(together), 1, accuracy: 1e-12)
     }
 
     func testEveryRowStaysWithinTheZeroToThreeRange() {
@@ -160,5 +215,92 @@ final class StressMathTests: XCTestCase {
         let again = StressMath.proxyRebuild(days: days, cut: cut, existing: applied, importedDays: ["2026-10-03"])
         XCTAssertTrue(again.upserts.isEmpty)
         XCTAssertTrue(again.deletions.isEmpty)
+    }
+}
+
+/// The Stress screen's reading of the newest scorable day (`StressMath.daily`), the one Android takes through
+/// the core (`stress.daily`) so both phones show the same number for a day without a stored row.
+final class StressDailyReadingTests: XCTestCase {
+
+    private func day(_ dayStr: String, restingHr: Int? = nil, avgHrv: Double? = nil) -> DailyMetric {
+        DailyMetric(day: dayStr, totalSleepMin: nil, efficiency: nil, deepMin: nil, remMin: nil,
+                    lightMin: nil, disturbances: nil, restingHr: restingHr, avgHrv: avgHrv,
+                    recovery: nil, strain: nil, exerciseCount: nil)
+    }
+
+    /// Thirty coupled nights (resting HR up when HRV is down), so the pair correlation is near 1.
+    private func coupled() -> [DailyMetric] {
+        (1...30).map { i in
+            let wobble = Double((i * 7) % 11) - 5
+            return day(String(format: "2026-03-%02d", i), restingHr: 50 + Int(wobble),
+                       avgHrv: 70 - wobble * 2 + Double(i % 2))
+        }
+    }
+
+    func testADayWithoutAStoredRowReadsTheOneDailyFormulaNotThePlainSum() throws {
+        let days = coupled() + [day("2026-04-01", restingHr: 58, avgHrv: 55)]
+        let reading = try XCTUnwrap(StressMath.daily(days: days, stored: [:], cut: .none))
+        let reference = StressMath.reference(before: 30, in: days, cut: .none)
+        XCTAssertEqual(reading.day, "2026-04-01")
+        XCTAssertFalse(reading.usingStored)
+        XCTAssertEqual(reading.score, try XCTUnwrap(StressMath.level(rhrToday: 58, hrvToday: 55, reference: reference)),
+                       accuracy: 1e-12)
+        let plain = StressMath.squash(StressMath.rawScore(rhrToday: 58, meanRHR: reference.meanRHR,
+                                                          sdRHR: reference.sdRHR, hrvToday: 55,
+                                                          meanHRV: reference.meanHRV, sdHRV: reference.sdHRV))
+        XCTAssertLessThan(reading.score, plain - 0.05, "the coupled pair is no longer counted twice")
+        XCTAssertEqual(try XCTUnwrap(reading.rhrDelta), 58 - reference.meanRHR!, accuracy: 1e-12)
+        XCTAssertEqual(try XCTUnwrap(reading.hrvDelta), 55 - reference.meanHRV!, accuracy: 1e-12)
+        XCTAssertEqual(reading.rhrToday, 58)
+        XCTAssertEqual(reading.hrvToday, 55)
+    }
+
+    func testTheRecalibrationCutLeavesTheNightsBeforeItOut() throws {
+        // A reset on 2026-03-20: the window must read only the nights from then on, as Apple's screen does.
+        let days = coupled() + [day("2026-04-01", restingHr: 58, avgHrv: 55)]
+        let cut = StressMath.Cut(hrvFirstNight: "2026-03-20", rhrFirstNight: "2026-03-20")
+        let reading = try XCTUnwrap(StressMath.daily(days: days, stored: [:], cut: cut))
+        let reference = StressMath.reference(before: 30, in: days, cut: cut)
+        XCTAssertEqual(reading.score, try XCTUnwrap(StressMath.level(rhrToday: 58, hrvToday: 55, reference: reference)),
+                       accuracy: 1e-12)
+        let uncut = try XCTUnwrap(StressMath.daily(days: days, stored: [:], cut: .none))
+        XCTAssertNotEqual(reading.score, uncut.score, accuracy: 1e-6)
+    }
+
+    func testAVitalsLessTodayCarriesTheNewestScorableDay() throws {
+        let days = coupled() + [day("2026-04-01", restingHr: 58, avgHrv: 55), day("2026-04-02")]
+        let reading = try XCTUnwrap(StressMath.daily(days: days, stored: [:], cut: .none))
+        XCTAssertEqual(reading.day, "2026-04-01")
+    }
+
+    func testAStoredRowWinsClampedAndTheTrendKeepsStoredDays() throws {
+        let days = coupled() + [day("2026-04-01")]
+        let reading = try XCTUnwrap(StressMath.daily(days: days, stored: ["2026-04-01": 3.4, "2026-03-05": 0.2],
+                                                     cut: .none))
+        XCTAssertEqual(reading.day, "2026-04-01")
+        XCTAssertTrue(reading.usingStored)
+        XCTAssertEqual(reading.score, 3)
+        XCTAssertEqual(reading.trend.first { $0.day == "2026-03-05" }?.value, 0.2)
+        XCTAssertEqual(reading.trend.last?.day, "2026-04-01")
+        XCTAssertEqual(reading.trend.last?.value, 3)
+    }
+
+    func testTheTrendReadsEveryOtherDayAgainstTheScoredDaysWindow() throws {
+        let days = coupled() + [day("2026-04-01", restingHr: 58, avgHrv: 55)]
+        let reading = try XCTUnwrap(StressMath.daily(days: days, stored: [:], cut: .none))
+        let reference = StressMath.reference(before: 30, in: days, cut: .none)
+        XCTAssertEqual(reading.trend.count, days.count)
+        for (point, d) in zip(reading.trend, days) {
+            XCTAssertEqual(point.day, d.day)
+            XCTAssertEqual(point.value, StressMath.level(rhrToday: d.restingHr.map(Double.init), hrvToday: d.avgHrv,
+                                                         reference: reference)!, accuracy: 1e-12)
+        }
+    }
+
+    func testNoSignalAnywhereIsNoReading() {
+        XCTAssertNil(StressMath.daily(days: (1...5).map { day("2026-07-0\($0)") }, stored: [:], cut: .none))
+        XCTAssertNil(StressMath.daily(days: [], stored: [:], cut: .none))
+        // One night alone has no window behind it.
+        XCTAssertNil(StressMath.daily(days: [day("2026-07-01", restingHr: 55, avgHrv: 60)], stored: [:], cut: .none))
     }
 }

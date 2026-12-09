@@ -50,6 +50,10 @@ protocol CoachDataReading: AnyObject {
 
     func hrSamples(from: Int, to: Int, limit: Int) async -> [HRSample]
     func rrIntervals(from: Int, to: Int, limit: Int) async -> [RRInterval]
+    /// Today's hourly stress, resolved the way the Stress screen, Today and the widget resolve it (one lens,
+    /// one motion gate, one reading): `StressDayCurve` on Apple, `CoreStress` on the core host. `.empty` when
+    /// nothing can be scored.
+    func daytimeStressToday() async -> DaytimeStress.Result
     func latestHRSampleTs() async -> Int?
     func restingHrByDay(fromDay: String, toDay: String) async -> [String: Double]
     func sleepSessions(from: Int, to: Int, limit: Int) async -> [CachedSleepSession]

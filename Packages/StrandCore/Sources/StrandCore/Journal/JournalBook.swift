@@ -53,6 +53,15 @@ public enum JournalBook {
         public let autoSources: [String]
         public let derived: Bool
         public let sortIndex: Int
+        /// The entry this one was merged into; it is archived meanwhile and "Separate" brings it back.
+        public var mergedInto: String? = nil
+        /// The step its amount is compared in, written with its unit ("200 mg", "10 min"), for the effect lines.
+        public var effectStep: String? = nil
+        /// The unit for exactly one ("drink" beside `unitName`'s "drinks"), so "1 drink" reads right on both phones.
+        public var unitNameOne: String? = nil
+
+        /// The unit word for `count`: the one form for exactly one, `unitName` otherwise.
+        public func unitName(count: Double) -> String? { count == 1 ? (unitNameOne ?? unitName) : unitName }
     }
 
     /// The catalogue plus the wearer's own behaviours. `recentlyAnswered` turns a catalogue behaviour on when the
@@ -62,18 +71,21 @@ public enum JournalBook {
         JournalAnswers.rememberOwnNames(settings)
         let byId = Dictionary(settings.map { ($0.id, $0) }, uniquingKeysWith: { _, b in b })
         var out: [Entry] = []
+        // A wearer with nothing answered and nothing set starts with the recommended set; everyone else keeps the
+        // set they had, so an entry new to the catalogue starts off for them (owner decision 2026-12-07).
+        let start = settings.isEmpty && recentlyAnswered.isEmpty ? JournalBehaviourCatalog.recommendedStart : startIds
         for (index, def) in JournalBehaviourCatalog.all.enumerated() {
             let s = byId[def.id]
             let category = s?.category.flatMap(JournalBehaviourCategory.init(rawValue:)) ?? def.category
             let defaultActive = JournalBehaviourCatalog.dayCheck.contains(def.id) || recentlyAnswered.contains(def.id)
-                || startIds.contains(def.id)
+                || start.contains(def.id)
             out.append(Entry(
                 id: def.id, custom: false, category: category.rawValue,
                 categoryName: JournalBehaviourNames.categoryName(category, languageTag: languageTag),
                 kind: def.kind.rawValue, captures: captureNames(def.captures), unit: def.unit?.rawValue,
                 unitName: def.unit.map { JournalBehaviourNames.unitName($0, languageTag: languageTag) },
                 presets: def.presets.map {
-                    Preset(id: $0.id, amount: $0.amount, name: JournalBehaviourNames.presetName($0.id, languageTag: languageTag) ?? $0.id)
+                    Preset(id: $0.id, amount: $0.amount, name: JournalBehaviourNames.presetName($0.id, languageTag: languageTag) ?? "")
                 },
                 section: s?.section ?? def.section.rawValue, askWhen: s?.askWhen ?? JournalAskWhen.morning.rawValue,
                 symbol: def.symbol,
@@ -84,7 +96,7 @@ public enum JournalBook {
                 active: s?.active ?? defaultActive, archived: s?.archived ?? false,
                 coachPrivate: s?.coachPrivate ?? category.isCoachPrivateByDefault,
                 autoMissingIsNo: s?.autoMissingIsNo ?? false, autoSources: def.autoSources.map(\.rawValue),
-                derived: def.kind == .derived, sortIndex: s?.sortIndex ?? index))
+                derived: def.kind == .derived, sortIndex: s?.sortIndex ?? index, mergedInto: s?.mergedInto))
         }
         for s in settings where s.custom {
             let category = s.category.flatMap(JournalBehaviourCategory.init(rawValue:)) ?? .other
@@ -102,7 +114,16 @@ public enum JournalBook {
                 symbol: "square.and.pencil", name: s.nameOverride ?? s.id, isFeeling: false, steps: [],
                 active: s.active, archived: s.archived,
                 coachPrivate: s.coachPrivate ?? category.isCoachPrivateByDefault, autoMissingIsNo: s.autoMissingIsNo,
-                autoSources: [], derived: false, sortIndex: s.sortIndex ?? 10_000))
+                autoSources: [], derived: false, sortIndex: s.sortIndex ?? 10_000, mergedInto: s.mergedInto))
+        }
+        for i in out.indices where out[i].captures.contains("amount") || out[i].captures.contains("duration") {
+            let unit = out[i].unit ?? (out[i].captures.contains("duration") ? JournalUnit.minutes.rawValue : nil)
+            out[i].effectStep = JournalInsights.stepText(out[i].id, unit: unit, languageTag: languageTag)
+        }
+        for i in out.indices {
+            if let unit = out[i].unit.flatMap(JournalUnit.init(rawValue:)) {
+                out[i].unitNameOne = JournalBehaviourNames.unitName(unit, count: 1, languageTag: languageTag)
+            }
         }
         rememberHabits(out)
         return out
@@ -140,13 +161,48 @@ public enum JournalBook {
                        languageTag: languageTag)
     }
 
-    /// The page's hints from the stored effects and the wearer's last own answer.
+    /// The page's hints from the stored effects, the wearer's last own answer, the unsorted imported questions
+    /// and whether the catalogue grew since the wearer started.
     public static func hints(reader: StoreReader, page: DayPage, today: String) async -> [JournalInsights.Hint] {
         let rows = (try? await reader.store.behaviourEffects(window: "all")) ?? []
         let last = (try? await reader.store.journalEvents(from: "2000-01-01", to: today))?
             .filter { $0.source == JournalEvent.Source.manual && $0.day < today }.map(\.day).max()
+        let observations = await JournalObservations.read(reader: reader, from: "2000-01-01", to: today)
+        let settings = (try? await reader.store.journalBehaviourSettings()) ?? []
+        let answered = Set(observations.filter { $0.provenance != .derived }.map(\.behaviourId))
+        let fresh = await newInCatalogueCount(store: reader.store, settings: settings, answered: answered)
         return JournalInsights.hints(rows, dailyQuestionCount: page.groups.flatMap(\.rows).count,
-                                     lastAnsweredDay: last, today: today)
+                                     lastAnsweredDay: last, today: today,
+                                     unsortedCount: unsorted(observations).count, newInCatalogue: fresh)
+    }
+
+    static let catalogueSeenCursor = "journal.catalogueSeen"
+
+    /// How many entries the "New in the catalogue" hint offers: those of the newest generation the wearer has
+    /// not turned on, once, for someone who started on an older one. A wearer starting now gets the recommended
+    /// set and no hint, so the generation is recorded as seen for them right away.
+    static func newInCatalogueCount(store: WhoopStore, settings: [JournalBehaviourSetting],
+                                    answered: Set<String>) async -> Int {
+        let seen = (try? await store.cursor(catalogueSeenCursor)) ?? 0
+        guard seen < JournalBehaviourCatalog.generation else { return 0 }
+        if settings.isEmpty && answered.isEmpty {
+            try? await store.setCursor(catalogueSeenCursor, JournalBehaviourCatalog.generation)
+            return 0
+        }
+        let on = Set(settings.filter { $0.active && !$0.archived }.map(\.id)).union(answered)
+        return JournalBehaviourCatalog.newInGeneration2.filter { !on.contains($0) }.count
+    }
+
+    /// The wearer saw "New in the catalogue" (opened it or put it away); it does not come back.
+    public static func catalogueSeen(store: WhoopStore) async throws {
+        try await store.setCursor(catalogueSeenCursor, JournalBehaviourCatalog.generation)
+    }
+
+    /// The asked entries for "too many questions", least difference first.
+    public static func leastDifferenceFirst(reader: StoreReader, page: DayPage) async -> [String] {
+        let rows = (try? await reader.store.behaviourEffects(window: "all")) ?? []
+        let ids = page.groups.flatMap(\.rows).map(\.id)
+        return JournalInsights.leastDifferenceFirst(ids, rows: rows)
     }
 
     /// The weekly look for the seven days ending on `to`.
@@ -156,8 +212,9 @@ public enum JournalBook {
         return JournalInsights.week(to: to, observations: observations, effects: rows)
     }
 
-    /// Asked from the start when the wearer has answered nothing yet: the day check and NOOP's ten starter
-    /// questions.
+    /// Asked by default for a wearer who has used the journal before: the day check and NOOP's ten starter
+    /// questions, as they were before the large catalogue. A new wearer starts with
+    /// `JournalBehaviourCatalog.recommendedStart` instead.
     public static let startIds: Set<String> = Set(JournalBehaviourCatalog.dayCheck)
         .union(JournalWordingTable.noopStarterIds)
 
@@ -269,14 +326,15 @@ public enum JournalBook {
                        durationMinutes: nil, scale: nil, count: 0, basis: nil, sources: [], askStillTrue: false)
         }
         let feelings = JournalBehaviourCatalog.dayCheck.compactMap { id in asked.first { $0.id == id } }.map(row)
-        let daily = asked.filter { !$0.isFeeling && $0.section == JournalSection.daily.rawValue }
+        // Felt scales the wearer chose are listed in their category like any entry; only the day check stands apart.
+        let daily = asked.filter { !JournalBehaviourCatalog.dayCheck.contains($0.id) && $0.section == JournalSection.daily.rawValue }
         var groups: [Group] = []
         for category in JournalBehaviourCategory.displayOrder {
             let members = daily.filter { $0.category == category.rawValue }.sorted { ($0.sortIndex, $0.name) < ($1.sortIndex, $1.name) }
             guard let first = members.first else { continue }
             groups.append(Group(category: category.rawValue, name: first.categoryName, rows: members.map(row)))
         }
-        let mostly = asked.filter { !$0.isFeeling && $0.section == JournalSection.mostlySame.rawValue }
+        let mostly = asked.filter { !JournalBehaviourCatalog.dayCheck.contains($0.id) && $0.section == JournalSection.mostlySame.rawValue }
             .sorted { ($0.sortIndex, $0.name) < ($1.sortIndex, $1.name) }.map(row)
         let all = feelings + groups.flatMap(\.rows) + mostly
         return DayPage(day: day, canEdit: JournalPrefill.canFillIn(day: day, today: today), dayCheck: feelings,
@@ -345,6 +403,60 @@ public enum JournalBook {
         ])
     }
 
+    /// One yes of one behaviour on one day: a magnesium at 8:10 and another at 21:30 are two.
+    public struct Intake: Codable, Equatable, Sendable, Identifiable {
+        public let id: String
+        public let behaviourId: String
+        public let amount: Double?
+        public let unit: String?
+        /// Minutes after the day's midnight; past 1440 for after midnight before sleep.
+        public let minuteOfDay: Int?
+        public let durationMinutes: Double?
+        /// Only the wearer's own intakes can be changed here; a measured one (Apple Health) is shown as it is.
+        public let editable: Bool
+        public let source: String
+    }
+
+    /// Every yes of every behaviour on `day`, in the order of the day (untimed ones first, then by time).
+    public static func intakes(store: WhoopStore, day: String) async throws -> [String: [Intake]] {
+        let midnight = StoreReader.localDay(fromKey: day).map { Int($0.timeIntervalSince1970) }
+        let events = try await store.journalEvents(from: day, to: day).filter { $0.answer && $0.scale == nil }
+        var out: [String: [Intake]] = [:]
+        for e in events.sorted(by: { ($0.ts ?? Int.min, $0.createdTs) < ($1.ts ?? Int.min, $1.createdTs) }) {
+            var duration: Double?
+            if let ts = e.ts, let end = e.endTs, end > ts { duration = Double(end - ts) / 60 }
+            out[e.behaviourId, default: []].append(
+                Intake(id: e.id, behaviourId: e.behaviourId, amount: e.amount, unit: e.unit,
+                       minuteOfDay: minute(e.ts, midnight), durationMinutes: duration,
+                       editable: e.source == JournalEvent.Source.manual, source: e.source))
+        }
+        return out
+    }
+
+    /// Changes one of the wearer's own intakes in place; its day and behaviour stay.
+    public static func updateIntake(store: WhoopStore, id: String, amount: Double?, unit: String?, minuteOfDay: Int?,
+                                    durationMinutes: Double?, now: Date = Date()) async throws {
+        guard let old = try await store.journalEvents(ids: [id]).first, old.source == JournalEvent.Source.manual else { return }
+        let fresh = makeEvent(day: old.day, id: old.behaviourId, answer: true, amount: amount, unit: unit,
+                              minuteOfDay: minuteOfDay, durationMinutes: durationMinutes, scale: nil,
+                              origin: old.prefillOrigin == .new || old.prefillOrigin == nil ? .new : .edited,
+                              now: now, note: old.note)
+        var event = old
+        event.ts = fresh.ts
+        event.endTs = fresh.endTs
+        event.amount = amount
+        event.unit = unit
+        event.prefillOrigin = fresh.prefillOrigin
+        event.updatedTs = fresh.updatedTs
+        try await store.upsertJournalEvents([event])
+    }
+
+    /// Removes one of the wearer's own intakes. With the last one gone the behaviour is open again for the day.
+    public static func removeIntake(store: WhoopStore, id: String) async throws {
+        guard let old = try await store.journalEvents(ids: [id]).first, old.source == JournalEvent.Source.manual else { return }
+        try await store.deleteJournalEvents(ids: [id])
+    }
+
     /// Removes intakes logged with `logIntake`.
     public static func removeIntakes(store: WhoopStore, keys: [String]) async throws {
         try await store.deleteJournalEvents(ids: keys.map(intakeEventId))
@@ -357,7 +469,7 @@ public enum JournalBook {
     /// answer is never lost and counts under one key from then on.
     public static func answer(store: WhoopStore, day: String, named name: String, answer: Bool, amount: Double? = nil,
                               unit: String? = nil, note: String? = nil, now: Date = Date()) async throws {
-        let resolver = JournalWordingResolver(decisions: (try? await store.journalWordingDecisions()) ?? [])
+        let resolver = await JournalWordingResolver.load(store: store)
         let key = JournalAnswers.key(forStored: name, resolver: resolver)
         if let dot = key.lastIndex(of: "."), let qualifier = JournalQualifier(rawValue: String(key[key.index(after: dot)...])),
            JournalBehaviourCatalog.behaviour(String(key[..<dot]))?.isFeeling == true {
@@ -387,7 +499,7 @@ public enum JournalBook {
 
     /// Clears the wearer's answer for a name on a day.
     public static func clear(store: WhoopStore, day: String, named name: String) async throws {
-        let resolver = JournalWordingResolver(decisions: (try? await store.journalWordingDecisions()) ?? [])
+        let resolver = await JournalWordingResolver.load(store: store)
         var id = JournalAnswers.key(forStored: name, resolver: resolver)
         if let dot = id.lastIndex(of: "."), JournalBehaviourCatalog.behaviour(String(id[..<dot]))?.isFeeling == true {
             id = String(id[..<dot])
@@ -542,9 +654,102 @@ public enum JournalBook {
     /// Sorts a wording: to a behaviour (with the end of a feeling scale), or nil to ignore it.
     public static func decide(store: WhoopStore, wording: String, behaviourId: String?, qualifier: String? = nil,
                               origin: JournalWordingDecision.Origin = .user, now: Date = Date()) async throws {
-        try await store.upsertJournalWordingDecisions([
-            JournalWordingDecision(wordingNorm: JournalRead.normalize(wording), wording: wording, behaviourId: behaviourId,
-                                   qualifier: qualifier, origin: origin, decidedTs: Int(now.timeIntervalSince1970)),
-        ])
+        try await decide(store: store, wordings: [wording], behaviourId: behaviourId, qualifier: qualifier,
+                         origin: origin, now: now)
+    }
+
+    /// Sorts several wordings the same way in one write: leave them all out (nil), or put them all under one
+    /// behaviour. The tidy-up's batch actions.
+    public static func decide(store: WhoopStore, wordings: [String], behaviourId: String?, qualifier: String? = nil,
+                              origin: JournalWordingDecision.Origin = .user, now: Date = Date()) async throws {
+        let ts = Int(now.timeIntervalSince1970)
+        var seen = Set<String>()
+        let decisions = wordings.compactMap { wording -> JournalWordingDecision? in
+            let norm = JournalRead.normalize(wording)
+            guard !norm.isEmpty, seen.insert(norm).inserted else { return nil }
+            return JournalWordingDecision(wordingNorm: norm, wording: wording, behaviourId: behaviourId,
+                                          qualifier: qualifier, origin: origin, decidedTs: ts)
+        }
+        try await store.upsertJournalWordingDecisions(decisions)
+    }
+
+    /// Several wordings as one new own entry: creates the entry, then sorts every wording to it. Returns its id.
+    @discardableResult
+    public static func create(store: WhoopStore, own: OwnEntry, fromWordings wordings: [String], languageTag: String,
+                              now: Date = Date()) async throws -> String {
+        let id = try await create(store: store, own: own, languageTag: languageTag, now: now)
+        try await decide(store: store, wordings: wordings, behaviourId: id, now: now)
+        return id
+    }
+
+    /// Releases a wording from the entry it was sorted to (by the table, a name, the coach or the wearer): its
+    /// answers go back to the tidy-up, where it can be sorted anew. Nothing is deleted.
+    public static func release(store: WhoopStore, wording: String, now: Date = Date()) async throws {
+        try await decide(store: store, wordings: [wording], behaviourId: nil, origin: .released, now: now)
+    }
+
+    /// One wording an entry was asked as, with who sorted it there and how often it was answered.
+    public struct AskedAs: Codable, Equatable, Sendable {
+        public let wording: String
+        public let origin: JournalWordingResolver.Origin
+        public let answers: Int
+        public let lastDay: String
+        /// The entry the wording was sorted to, when that entry was later merged into this one.
+        public let mergedFrom: String?
+    }
+
+    /// The wordings every entry was asked as, by entry id (after merges), most answered first.
+    public static func askedAs(_ observations: [JournalObservation],
+                               resolver: JournalWordingResolver) -> [String: [AskedAs]] {
+        var counts: [String: [String: (Int, String)]] = [:]
+        for o in observations where !o.behaviourId.hasPrefix(JournalObservations.unknownKey(for: "")) {
+            for wording in Set(o.wordings) {
+                let (n, last) = counts[o.behaviourId]?[wording] ?? (0, o.day)
+                counts[o.behaviourId, default: [:]][wording] = (n + 1, max(last, o.day))
+            }
+        }
+        var out: [String: [AskedAs]] = [:]
+        for (id, byWording) in counts {
+            out[id] = byWording.compactMap { wording, value -> AskedAs? in
+                guard let origin = resolver.origin(of: wording) else { return nil }
+                var direct: String?
+                if case .behaviour(let placed, _) = resolver.unmergedPlace(wording), placed != id { direct = placed }
+                return AskedAs(wording: wording, origin: origin, answers: value.0, lastDay: value.1, mergedFrom: direct)
+            }.sorted { ($1.answers, $0.wording) < ($0.answers, $1.wording) }
+        }
+        return out.filter { !$0.value.isEmpty }
+    }
+
+    /// The wordings one entry was asked as, read over the whole history.
+    public static func askedAs(reader: StoreReader, behaviourId: String, today: String) async -> [AskedAs] {
+        let observations = await JournalObservations.read(reader: reader, from: "2000-01-01", to: today)
+        return askedAs(observations, resolver: JournalWordingResolver.latest)[behaviourId] ?? []
+    }
+
+    // MARK: - Merge
+
+    /// Merges one entry into another the wearer chose to keep: the merged one is archived and points at the
+    /// survivor, its answers count there from the next read on (own intakes add up, two imported wordings on one
+    /// day keep the larger amount), and nothing of it is rewritten, so `split` undoes it.
+    public static func merge(store: WhoopStore, _ id: String, into survivor: String, now: Date = Date()) async throws {
+        let resolver = await JournalWordingResolver.load(store: store)
+        // Into the end of the survivor's own chain; never into itself or into an entry already merged into it.
+        let target = resolver.survivor(survivor)
+        guard target != id else { return }
+        try await updateSetting(store: store, id: id, now: now) {
+            $0.mergedInto = target
+            $0.archived = true
+            $0.active = false
+        }
+    }
+
+    /// Undoes a merge: the entry comes back as it was before, asked again, with its own answers.
+    public static func split(store: WhoopStore, _ id: String, now: Date = Date()) async throws {
+        guard try await store.journalBehaviourSettings().first(where: { $0.id == id })?.mergedInto != nil else { return }
+        try await updateSetting(store: store, id: id, now: now) {
+            $0.mergedInto = nil
+            $0.archived = false
+            $0.active = true
+        }
     }
 }

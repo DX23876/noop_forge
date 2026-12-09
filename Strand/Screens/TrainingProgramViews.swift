@@ -170,6 +170,10 @@ struct TrainingProgramDetailView: View {
     @State private var confirmingDelete = false
     /// The block report's "new goal": the plan builder, opened from here.
     @State private var buildingNext = false
+    /// "Adjust" (strength planner): this plan on the board, saved over itself.
+    @State private var adjustingPlan = false
+    /// What the followed plan asks after it ran a while: a lighter week, new weights, a sore spot.
+    @State private var checks = PlanChecks()
 
     /// The plan as the model holds it now, so activating or editing it updates this page.
     private var current: TrainingProgram { model.program(program.id) ?? program }
@@ -178,9 +182,13 @@ struct TrainingProgramDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 stateCard
+                if current.isActive, !checks.isEmpty {
+                    PlanChecksView(checks: checks) { await model.reloadPlans(repo: repo); await reload() }
+                }
                 if let review = weekReview { reviewCard(review) }
                 if let intent = current.targets.intent { intentCard(intent) }
                 if let state = blockState { blockCard(state) }
+                lighterWeekCard
                 runningBlockCard
                 targetsCard
                 if !routines.isEmpty {
@@ -205,6 +213,11 @@ struct TrainingProgramDetailView: View {
         .task(id: plansFingerprint) { await reload() }
         .sheet(isPresented: $buildingNext) {
             NavigationStack { TrainingPlanBuilderView(model: model) { _ in buildingNext = false } }
+        }
+        .sheet(isPresented: $adjustingPlan) {
+            NavigationStack {
+                TrainingPlanBuilderView(model: model, adjusting: current) { _ in adjustingPlan = false }
+            }
         }
         .sheet(isPresented: $editing) {
             NavigationStack {
@@ -236,6 +249,7 @@ struct TrainingProgramDetailView: View {
         routines = TrainingProgramEditing.inWeekOrder(
             await model.routines(ofProgram: program.id, repo: repo), schedule: current.schedule)
         runs = await repo.nativeTrainingBlockRuns(programId: program.id)
+        checks = await PlanChecks.load(repo: repo, planId: program.id)
         if let store = await repo.storeHandle(), let first = runs.map(\.startedOn).min() {
             let entries = (try? await store.foodLogEntries(from: first, to: Repository.localDayKey(Date()))) ?? []
             dailyProtein = FoodCarbIntake.dailyProtein(entries)
@@ -379,7 +393,19 @@ struct TrainingProgramDetailView: View {
     }
 
     private var blockState: TrainingBlockState.State? {
-        TrainingBlockState.resolve(block: current.block, today: Repository.localDayKey(Date()))
+        TrainingBlockState.shown(program: current, today: Repository.localDayKey(Date()))
+    }
+
+    /// A lighter week the wearer took on a plan without a block: its sessions are eased, and the page says so.
+    @ViewBuilder private var lighterWeekCard: some View {
+        if current.block == nil,
+           let factor = TrainingBlockState.lighterWeekFactor(program: current, today: Repository.localDayKey(Date())) {
+            NoopCard {
+                Text("A lighter week: this week's sessions are prescribed at \(Int((factor * 100).rounded())) % of their load.")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 
     private func blockCard(_ state: TrainingBlockState.State) -> some View {
@@ -579,6 +605,10 @@ struct TrainingProgramDetailView: View {
     private var actionsCard: some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                if current.kind == .strength {
+                    Button(PlanBoardText.adjustPlan) { adjustingPlan = true }
+                    Divider().overlay(StrandPalette.hairline)
+                }
                 Button("Edit plan") { editing = true }
                 Divider().overlay(StrandPalette.hairline)
                 Button("Duplicate plan") {
@@ -841,7 +871,7 @@ struct PlanReviewCard: View {
     static func regionName(_ region: TrainingBodyRegion) -> String {
         switch region {
         case .chest: String(localized: "Chest")
-        case .back: String(localized: "Back")
+        case .back: TrainingDisplayNames.region(.back)
         case .shoulders: String(localized: "Shoulders")
         case .arms: String(localized: "Arms")
         case .core: String(localized: "Core")
@@ -867,7 +897,7 @@ struct VolumeBar: View {
             let w = geo.size.width
             ZStack(alignment: .leading) {
                 Capsule().fill(StrandPalette.textSecondary.opacity(0.12))
-                Capsule().fill(StrandPalette.forgeTrainingAccent.opacity(0.25))
+                Capsule().fill(StrandPalette.chargeColor.opacity(0.3))
                     .frame(width: w * CGFloat(Double(range.upperBound - range.lowerBound) / top))
                     .offset(x: w * CGFloat(Double(range.lowerBound) / top))
                 Capsule().fill(StrandPalette.strengthColor)

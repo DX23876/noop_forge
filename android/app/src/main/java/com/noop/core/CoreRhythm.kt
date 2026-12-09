@@ -164,6 +164,70 @@ object CoreRhythm {
         return id to o.optString("kind")
     }
 
+    /** A message to raise because last night is missing (`messages.nightCheck`, messages page plan B1). */
+    data class NightFinding(val kind: String, val id: String, val numbers: Map<String, Double>)
+
+    /**
+     * Whether last night is missing, as the core reads it from the store against the one sleep window: whether the
+     * core answered, and the message to raise (null when nothing is missing). A caller withdraws an old message only
+     * on an answer, never because the core could not be asked.
+     */
+    fun nightCheck(context: Context): Pair<Boolean, NightFinding?> {
+        CoreRead.open(context)
+        val o = call("messages.nightCheck", args(context)) ?: return false to null
+        if (o.isNull("kind")) return true to null
+        val n = o.optJSONObject("numbers")
+        val numbers = n?.keys()?.asSequence()?.associateWith { n.optDouble(it) } ?: emptyMap()
+        return true to NightFinding(o.optString("kind"), o.optString("id"), numbers)
+    }
+
+    /**
+     * A run of recorded days reaching 7, 14, 30, 60 or 100 (`messages.streakCheck`, messages page plan B4), as the
+     * note to put on the page; null when there is none or the core could not be asked.
+     */
+    fun streakCheck(context: Context): NightFinding? {
+        CoreRead.open(context)
+        val o = call("messages.streakCheck", args(context)) ?: return null
+        if (o.isNull("kind")) return null
+        val n = o.optJSONObject("numbers")
+        val numbers = n?.keys()?.asSequence()?.associateWith { n.optDouble(it) } ?: emptyMap()
+        return NightFinding(o.optString("kind"), o.optString("id"), numbers)
+    }
+
+    /** The weekly review (`messages.weekRecap`, plan B5) and the morning it may notify from. */
+    data class WeekRecap(val kind: String, val id: String, val numbers: Map<String, Double>, val notBefore: Long)
+
+    /** The weekly review on the first day of the week, null on other days, for a thin week or without the core. */
+    fun weekRecap(context: Context, firstWeekday: Int): WeekRecap? {
+        CoreRead.open(context)
+        val o = call("messages.weekRecap", args(context).put("firstWeekday", firstWeekday)) ?: return null
+        if (o.isNull("kind")) return null
+        val n = o.optJSONObject("numbers")
+        val numbers = n?.keys()?.asSequence()?.associateWith { n.optDouble(it) } ?: emptyMap()
+        return WeekRecap(o.optString("kind"), o.optString("id"), numbers, o.optLong("notBefore"))
+    }
+
+    /** Growing sleep debt to raise (`messages.sleepDebtCheck`, messages page plan B3). */
+    data class SleepDebtFinding(val kind: String, val id: String, val numbers: Map<String, Double>,
+                                val mayNotify: Boolean, val notBefore: Long, val day: String)
+
+    /**
+     * Whether sleep debt is growing, as the core reads it from the store with the Sleep tab's own estimate: whether
+     * the core answered, and the message to raise (null when it is not growing). [lastPushDay] is the day of the
+     * last notification, which the core keeps a week from the next.
+     */
+    fun sleepDebtCheck(context: Context, lastPushDay: String?): Pair<Boolean, SleepDebtFinding?> {
+        CoreRead.open(context)
+        val a = args(context)
+        if (lastPushDay != null) a.put("lastPushDay", lastPushDay)
+        val o = call("messages.sleepDebtCheck", a) ?: return false to null
+        if (o.isNull("kind")) return true to null
+        val n = o.optJSONObject("numbers")
+        val numbers = n?.keys()?.asSequence()?.associateWith { n.optDouble(it) } ?: emptyMap()
+        return true to SleepDebtFinding(o.optString("kind"), o.optString("id"), numbers, o.optBoolean("mayNotify"),
+                                        o.optLong("notBefore"), o.optString("day"))
+    }
+
     /** The food reminders' minutes of the day from the sleep window: (morning, evening, evening allowed). */
     fun foodReminderTimes(context: Context): Triple<Int, Int, Boolean>? {
         CoreRead.open(context)

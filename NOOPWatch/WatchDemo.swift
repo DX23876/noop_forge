@@ -16,7 +16,10 @@ enum WatchDemo {
     }
 
     @ViewBuilder static func view(for key: String) -> some View {
-        if let v = WatchTodayDemo.view(for: key) {
+        if key.hasPrefix("deck-"), let page = WatchRootView.Page(rawValue: String(key.dropFirst(5))) {
+            // The whole deck opened on one page, as a real launch does ("deck-training").
+            WatchRootView(initialPage: page)
+        } else if let v = WatchTodayDemo.view(for: key) {
             v
         } else if let v = WatchLogDemo.view(for: key) {
             v

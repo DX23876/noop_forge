@@ -44,6 +44,8 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         case keywordMemory
         case longTermHistory
         case bodyMetrics
+        /// The inventory of what the coach can see and remembers (`get_data_overview`).
+        case dataOverview
     }
 
     /// Why this message exists. Everything the coach says looks identical in the transcript, so a
@@ -104,11 +106,24 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     /// the question so every later turn of the chat still reads it (owner 2026-11-28, "der Anlass reist mit").
     /// The reader sees the question; the model sees both. nil for a question typed into the chat.
     let anchor: String?
+    /// The wearer's verdict on a reply: 1 helpful, -1 not helpful, nil unrated. Kept on the device only.
+    let rating: Int?
+    /// Every version of a regenerated reply in the order they were written, the shown one included.
+    /// Empty until a reply is regenerated; `text` is always the version the conversation continues from.
+    let versions: [String]
+    /// A photo sent with a question: the file name in `CoachChatAttachments`, never the picture itself.
+    let photoFile: String?
+    /// A voice message: the recording's file name in `CoachChatAttachments`. `text` holds what was
+    /// understood, which is what the coach answered.
+    let voiceFile: String?
+    /// Whether a voice message was transcribed on the device rather than by the provider.
+    let voiceOnDevice: Bool
 
     init(id: UUID = UUID(), role: Role, text: String, date: Date = Date(),
          toolsUsed: [String] = [], localContextUsed: [LocalContextCategory] = [], origin: Origin = .reply,
          memoryWrites: [UUID] = [], workoutId: String? = nil, replies: [String] = [], basis: String? = nil,
-         anchor: String? = nil) {
+         anchor: String? = nil, rating: Int? = nil, versions: [String] = [], photoFile: String? = nil,
+         voiceFile: String? = nil, voiceOnDevice: Bool = false) {
         self.id = id
         self.role = role
         self.text = text
@@ -121,10 +136,16 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         self.replies = replies
         self.basis = basis
         self.anchor = anchor
+        self.rating = rating
+        self.versions = versions
+        self.photoFile = photoFile
+        self.voiceFile = voiceFile
+        self.voiceOnDevice = voiceOnDevice
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, role, text, date, toolsUsed, localContextUsed, origin, memoryWrites, workoutId, replies, basis, anchor
+        case rating, versions, photoFile, voiceFile, voiceOnDevice
     }
 
     init(from decoder: Decoder) throws {
@@ -141,6 +162,38 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         replies = try c.decodeIfPresent([String].self, forKey: .replies) ?? []
         basis = try c.decodeIfPresent(String.self, forKey: .basis)
         anchor = try c.decodeIfPresent(String.self, forKey: .anchor)
+        rating = try c.decodeIfPresent(Int.self, forKey: .rating)
+        versions = try c.decodeIfPresent([String].self, forKey: .versions) ?? []
+        photoFile = try c.decodeIfPresent(String.self, forKey: .photoFile)
+        voiceFile = try c.decodeIfPresent(String.self, forKey: .voiceFile)
+        voiceOnDevice = try c.decodeIfPresent(Bool.self, forKey: .voiceOnDevice) ?? false
+    }
+
+    /// The one field-preserving copy every `replacing…` helper goes through, so a new field can never be
+    /// dropped by a helper that forgot to list it.
+    private func copy(text: String? = nil, toolsUsed: [String]? = nil, memoryWrites: [UUID]? = nil,
+                      rating: Int?? = nil, versions: [String]? = nil) -> ChatMessage {
+        ChatMessage(id: id, role: role, text: text ?? self.text, date: date,
+                    toolsUsed: toolsUsed ?? self.toolsUsed, localContextUsed: localContextUsed, origin: origin,
+                    memoryWrites: memoryWrites ?? self.memoryWrites, workoutId: workoutId, replies: replies,
+                    basis: basis, anchor: anchor, rating: rating ?? self.rating,
+                    versions: versions ?? self.versions, photoFile: photoFile, voiceFile: voiceFile,
+                    voiceOnDevice: voiceOnDevice)
+    }
+
+    /// The same message with a rating (or none).
+    func rated(_ value: Int?) -> ChatMessage { copy(rating: .some(value)) }
+
+    /// The same message carrying its earlier versions; `text` becomes the chosen one.
+    func withVersions(_ all: [String], showing index: Int) -> ChatMessage {
+        guard all.indices.contains(index) else { return self }
+        return copy(text: all[index], versions: all)
+    }
+
+    /// Which version is shown, 0-based, or nil when the reply has only one.
+    var shownVersionIndex: Int? {
+        guard versions.count > 1 else { return nil }
+        return versions.firstIndex(of: text) ?? versions.count - 1
     }
 
     /// The same message with different text, every other field carried over.
@@ -150,18 +203,12 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     /// `localContextUsed` receipt the transcript renders — so a streamed reply (i.e. nearly every
     /// reply) lost its audit trail after its first token. A field-preserving copy makes that class of
     /// mistake impossible rather than relying on each call site to re-list eight arguments.
-    func replacingText(_ newText: String) -> ChatMessage {
-        ChatMessage(id: id, role: role, text: newText, date: date, toolsUsed: toolsUsed,
-                    localContextUsed: localContextUsed, origin: origin, memoryWrites: memoryWrites,
-                    workoutId: workoutId, replies: replies, basis: basis, anchor: anchor)
-    }
+    func replacingText(_ newText: String) -> ChatMessage { copy(text: newText) }
 
     /// The same message with the evidence chain attached — what a finished turn knows and a streaming
     /// placeholder could not.
     func attaching(toolsUsed newTools: [String], memoryWrites newWrites: [UUID]) -> ChatMessage {
-        ChatMessage(id: id, role: role, text: text, date: date, toolsUsed: newTools,
-                    localContextUsed: localContextUsed, origin: origin, memoryWrites: newWrites,
-                    workoutId: workoutId, replies: replies, basis: basis, anchor: anchor)
+        copy(toolsUsed: newTools, memoryWrites: newWrites)
     }
 
     /// Pure: unique tool names from `toolsUsed`, in FIRST-call order — a tool called twice across rounds
@@ -287,6 +334,10 @@ enum AICoachError: LocalizedError, Equatable {
     case keySaveFailed
     case badCustomURL(String)
     case noModel
+    /// Sign in with ChatGPT: the grant ran out or was revoked, so the wearer signs in again.
+    case chatGPTSignInAgain
+    /// Sign in with ChatGPT: OpenAI refused plan usage for this request (`ChatGPTSignIn.PlanRefusal`).
+    case chatGPTPlan(ChatGPTSignIn.PlanRefusal)
 
     /// The user-actionable follow-up this failure deserves, if any. The UI reads this instead of
     /// pattern-matching the error itself, so a new case can't quietly ship with no way forward.
@@ -301,7 +352,9 @@ enum AICoachError: LocalizedError, Equatable {
 
     var recovery: Recovery {
         switch self {
-        case .badKey:                    return .reauthenticate
+        case .badKey, .chatGPTSignInAgain: return .reauthenticate
+        case .chatGPTPlan(let refusal):
+            return refusal == .unavailable ? .retry(after: nil) : .none
         case .rateLimited(let after):    return .retry(after: after)
         case .offline, .network, .decode, .emptyReply: return .retry(after: nil)
         case .server(let code, _):
@@ -348,6 +401,16 @@ enum AICoachError: LocalizedError, Equatable {
             return String(localized: "Couldn't read the provider's reply. Try again.")
         case .emptyReply(let message):
             return message
+        case .chatGPTSignInAgain:
+            return String(localized: "Your ChatGPT sign-in has ended. Sign in with ChatGPT again in Coach settings.")
+        case .chatGPTPlan(.usageLimit):
+            return String(localized: "You've reached your ChatGPT plan's limit for now. It resets on its own, or you can raise this app's cap under Manage usage in ChatGPT.")
+        case .chatGPTPlan(.unavailable):
+            return String(localized: "Your ChatGPT plan can't be used right now. Try again in a moment.")
+        case .chatGPTPlan(.notEligible):
+            return String(localized: "Your ChatGPT plan or workspace doesn't allow use in other apps. Use an API key instead.")
+        case .chatGPTPlan(.unsupported):
+            return String(localized: "Your ChatGPT plan can't do this kind of request. Try a plain question, or use an API key.")
         }
     }
 }
@@ -372,6 +435,17 @@ final class AICoachEngine: ObservableObject {
     /// boundary in `send` — see `isStaleConversation`. Kotlin twin: `CoachViewModel.conversationDay`.
     private var conversationDay: Int?
     @Published var sending = false
+    /// Set when the chat is opened from a coach message: the half sheet then opens at full height, so the
+    /// message (written above the composer) is in view instead of below the sheet's fold.
+    @Published var openChatFullHeight = false
+    /// Questions typed while a reply was still arriving, sent one after another once it is done.
+    @Published var queuedQuestions: [String] = []
+    /// True while a voice message is being turned into text, before it is sent.
+    @Published var transcribingVoice = false
+    /// The tool the coach is using right now, for the chat's status line. Nil between tools.
+    @Published var activeTool: CoachTool?
+    /// The earlier versions of the reply being regenerated, attached to the new one when it lands.
+    var pendingVersions: [String] = []
     @Published var errorText: String?
     /// The same failure as `errorText`, but TYPED, so the error row can offer the right way forward
     /// (re-authenticate / retry / nothing) instead of pattern-matching a localized sentence — which
@@ -432,6 +506,9 @@ final class AICoachEngine: ObservableObject {
     /// which already has all of that, consumes it exactly once and clears it. Nil is the normal state, and
     /// setting it performs NO network work by itself.
     @Published var pendingPrompt: String?
+    /// Text put into the chat's composer for the wearer to finish and send themselves (the strength planner's
+    /// "Tell the coach about you"). Nothing is sent by setting it.
+    @Published var pendingComposerText: String?
 
     @Published var provider: AIProvider {
         didSet {
@@ -442,8 +519,17 @@ final class AICoachEngine: ObservableObject {
             UserDefaults.standard.set(provider.rawValue, forKey: Self.providerKey)
             // Reset the model list to the new provider's built-in options.
             availableModels = provider.modelOptions
+            // Remember the model the old provider had, so switching back finds it again; a model typed for a
+            // custom endpoint was lost on the first look at another provider (photo round 2026-12-08).
+            UserDefaults.standard.set(model, forKey: Self.modelKey + "." + oldValue.rawValue)
+            let remembered = UserDefaults.standard.string(forKey: Self.modelKey + "." + provider.rawValue) ?? ""
             // Keep the model valid for the newly-selected provider.
-            if !provider.modelOptions.contains(model) {
+            if !remembered.isEmpty, provider == .custom || provider == .openRouter || provider.modelOptions.contains(remembered) {
+                model = remembered
+                // Custom and OpenRouter start from an empty or short built-in list; without the remembered
+                // id in it the picker reads "Custom…" with an empty field until the next model refresh.
+                if !availableModels.contains(remembered) { availableModels.insert(remembered, at: 0) }
+            } else if !provider.modelOptions.contains(model) {
                 model = provider.defaultModel
             }
             // The role models are overrides too, and they were NOT corrected here. An id left over
@@ -719,7 +805,7 @@ final class AICoachEngine: ObservableObject {
     let repo: any CoachDataReading
     /// The long-term memory index (`CoachMemoryIndex`): the semantic memory on Apple, none on Android yet.
     private let memory: any CoachMemoryIndex
-    private let session: URLSession
+    let session: URLSession
 
     /// Closure `AppModel` wires right after constructing the engine, so the coach can read the LIVE
     /// illness signal (`IllnessSignalEngine.Result`, already evaluated by `AppModel` off journal +
@@ -893,6 +979,9 @@ final class AICoachEngine: ObservableObject {
     without letting propose_plan compute it from zone + duration_min.
     • WRITE to the app — propose_plan, log_caffeine, log_journal, log_lab_marker, log_weight; always say plainly \
     what you wrote.
+    • KNOW what you know — when the user asks what you know about them, which data you have or what you can \
+    see, call get_data_overview and answer from it: name each area with how far back it goes, the facts you \
+    saved, and what they have not shared. Never list their data from your impression of the chat.
     • REMEMBER across chats — remember_fact, update_fact, forget_fact, and search_past_conversations \
     to pull earlier context back. An injury, goal or physiology fact only starts framing later replies \
     once it is confirmed, so pass confirmed_by_user only when they told you themselves or agreed it is \
@@ -940,7 +1029,9 @@ final class AICoachEngine: ObservableObject {
         prompt += "\n\n" + emojiClause
         // Verbosity: a user-set dial on reply length. `normal` has no clause at all — it's the coach's
         // existing register, unchanged from before this setting existed.
-        if let clause = verbosity.promptClause { prompt += "\n\n" + clause }
+        if let clause = (activeConversation?.verbosity ?? verbosity).promptClause { prompt += "\n\n" + clause }
+        // A chat the wearer gave a topic stays on it unless they move it themselves.
+        if let topic = activeConversation?.topic { prompt += "\n\n" + topic.promptClause }
         // The app guide (onboarding round 7): where things are, from the one help source, so an answer about the
         // app names real places and can end with the marker the chat turns into "Show me".
         prompt += "\n\n" + HelpCatalog.coachClause
@@ -1132,7 +1223,7 @@ final class AICoachEngine: ObservableObject {
             guard !Task.isCancelled, let self else { return }
             let conversations = self.conversations
             CoachConversationStore.save(conversations)
-            await memory.conversationsChanged(conversations)
+            await memory.conversationsChanged(conversations.filter { !$0.isPrivate })
         }
     }
 
@@ -1150,11 +1241,37 @@ final class AICoachEngine: ObservableObject {
         }
         stopReplyBeforeLeavingConversation()
         if let leaving = activeConversationID { maybeSummarize(leaving) }
+        dropPrivateConversation(leaving: activeConversationID)
         let fresh = CoachConversation()
         conversations.insert(fresh, at: 0)
         activeConversationID = fresh.id
         chartsByMessage = [:]
         clearError()
+    }
+
+    /// A private chat ends when the wearer leaves it: it is removed, not kept in the history.
+    func dropPrivateConversation(leaving id: UUID?) {
+        guard let id, conversations.first(where: { $0.id == id })?.isPrivate == true else { return }
+        conversations.removeAll { $0.id == id }
+        queuedQuestions = []
+    }
+
+    /// Change one conversation in place. `conversations` has a private setter; the chat features in
+    /// other files go through here.
+    func updateConversation(_ id: UUID, _ change: (inout CoachConversation) -> Void) {
+        guard let idx = conversations.firstIndex(where: { $0.id == id }) else { return }
+        change(&conversations[idx])
+    }
+
+    /// Open `convo` as the visible chat, leaving the current one the way New chat does.
+    func open(_ convo: CoachConversation) {
+        stopReplyBeforeLeavingConversation()
+        if let leaving = activeConversationID { maybeSummarize(leaving) }
+        dropPrivateConversation(leaving: activeConversationID)
+        conversations.insert(convo, at: 0)
+        activeConversationID = convo.id
+        clearError()
+        rebuildChartsForActive()
     }
 
     /// Back-compat alias for the old "New chat" button.
@@ -1165,7 +1282,10 @@ final class AICoachEngine: ObservableObject {
     func switchTo(_ id: UUID) {
         guard conversations.contains(where: { $0.id == id }) else { return }
         if activeConversationID != id { stopReplyBeforeLeavingConversation() }
-        if let leaving = activeConversationID, leaving != id { maybeSummarize(leaving) }
+        if let leaving = activeConversationID, leaving != id {
+            maybeSummarize(leaving)
+            dropPrivateConversation(leaving: leaving)
+        }
         activeConversationID = id
         clearError()
         rebuildChartsForActive()
@@ -1273,14 +1393,19 @@ final class AICoachEngine: ObservableObject {
 
     /// Kick off a send as a cancellable task. The composer calls this instead of awaiting `send`
     /// directly, so `stop()` can cancel it.
-    func startSend(_ text: String) {
+    func startSend(_ text: String, voice: (file: String, onDevice: Bool)? = nil) {
         sendTask?.cancel()
         // The superseded turn no longer owns the spinner and will not clear it (`liveTurnID`), so
         // cancelling clears it here. The new turn turns it back on a moment later.
         sending = false
         let turn = beginTurn()
         sendTask = Task { [weak self] in
-            await self?.send(text, turn: turn)
+            await self?.send(text, turn: turn, voice: voice)
+            if self?.isLiveTurn(turn) == true {
+                self?.activeTool = nil
+                self?.attachPendingVersions()
+                self?.sendNextQueuedQuestion()
+            }
             // Always clears — including on error, cancellation and Stop. A deep turn that failed must
             // not leave the next ordinary question silently routed to the expensive model. Only while
             // this turn is still the live one: a superseded turn finishing late would otherwise disarm
@@ -1314,6 +1439,8 @@ final class AICoachEngine: ObservableObject {
 
     /// Stop an in-flight reply. Whatever streamed so far stays in the transcript; no error is shown.
     func stop() {
+        queuedQuestions = []
+        activeTool = nil
         sendTask?.cancel()
         sendTask = nil
         sending = false
@@ -1385,6 +1512,10 @@ final class AICoachEngine: ObservableObject {
         }
         let question = messages[lastUserIdx].text
         var msgs = messages
+        // The reply being replaced is kept as an earlier version, so "1 of 2" can bring it back.
+        if let old = msgs[lastUserIdx...].last(where: { $0.role == .assistant && !$0.text.isEmpty }) {
+            pendingVersions = old.versions.isEmpty ? [old.text] : old.versions
+        }
         for m in msgs[lastUserIdx...] where m.role == .assistant {
             chartsByMessage[m.id] = nil
             cardsByMessage[m.id] = nil
@@ -1756,6 +1887,12 @@ final class AICoachEngine: ObservableObject {
     // "second source of truth" a merge is supposed to prevent. What IS adopted is the pair below —
     // the seam a brief generated OUTSIDE the chat needs to land in it.
 
+    /// A chat opened from outside it today (a coach message on the messages page): marks it as today's, so opening
+    /// the coach does not retire it as yesterday's straight away (`retireStaleConversationIfNeeded`).
+    func markConversationToday() {
+        conversationDay = Self.localEpochDay()
+    }
+
     /// K5: surface a brief generated by the SCHEDULED morning-brief notification as the first Coach
     /// message, with no network call — called once when the app opens via a tap on that notification.
     /// No-op if a conversation already exists, so it never duplicates into an active chat.
@@ -1790,7 +1927,8 @@ final class AICoachEngine: ObservableObject {
     /// failures land in `errorText`.
     /// `turn` is the id `startSend` took out for this question. A direct caller passes none and takes
     /// the live turn over itself, which is what asking a question means.
-    func send(_ userText: String, turn requestedTurn: UUID? = nil) async {
+    func send(_ userText: String, turn requestedTurn: UUID? = nil,
+              voice: (file: String, onDevice: Bool)? = nil) async {
         let turn = requestedTurn ?? beginTurn()
         let trimmed = userText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { errorText = AICoachError.emptyQuestion.errorDescription; return }
@@ -1804,6 +1942,11 @@ final class AICoachEngine: ObservableObject {
             errorText = AICoachError.noModel.errorDescription; return
         }
 
+        if let limitText = CoachChatPrefs.dailyLimitMessage(asked: CoachUsageLog.shared.dayQuestionCount) {
+            errorText = limitText
+            return
+        }
+
         clearError()
         // A transcript from an earlier local day becomes a saved history item and a fresh conversation
         // is opened. This preserves the fork's multi-conversation feature while adopting upstream's
@@ -1814,7 +1957,8 @@ final class AICoachEngine: ObservableObject {
         let conversationsBeforeCurrentQuestion = conversations
         // Route through `appendMessage` for upstream's `maxStoredMessages` cap (unbounded-RAM fix, #741)
         // while keeping the fork's richer clear-error + card-suggestion reset.
-        appendMessage(ChatMessage(role: .user, text: trimmed))
+        appendMessage(ChatMessage(role: .user, text: trimmed, voiceFile: voice?.file,
+                                  voiceOnDevice: voice?.onDevice ?? false))
         // The conversation this turn belongs to. Anything arriving after the user has left it is dropped
         // instead of being written into whichever chat is open by then.
         let requestConversationID = activeConversationID
@@ -2718,8 +2862,8 @@ final class AICoachEngine: ObservableObject {
     /// `get_data_catalog`: metadata-only local discovery. This is the router's first step when it needs
     /// to know whether a long-running or imported metric exists, before asking for a compact analysis.
     func dataCatalogTool(query: String? = nil) async -> String {
-        let includesLabBook = toolConsent.allows(.myLogs)
-        let entries = CoachDataCatalog.entriesVisibleToCoach(await repo.metricCatalog(), includesLabBook: includesLabBook)
+        let entries = CoachDataCatalog.entriesVisibleToCoach(await repo.metricCatalog(),
+                                                              access: CoachLocalSourceAccess(toolConsent))
         var areas: [CoachDataCatalog.Area] = []
         if toolConsent.allows(.recentWorkouts) {
             // `reconcileHrCap: 0` because this reads a COUNT and shows no Avg/Max HR. The default cap
@@ -2767,7 +2911,8 @@ final class AICoachEngine: ObservableObject {
     func metricHistoryTool(metric rawMetric: String, days: Int, source requestedSource: String?) async -> String {
         let metric = Self.normalizedHistoryMetric(rawMetric)
         guard !metric.isEmpty else { return "Choose a metric to analyse, for example weight or hrv." }
-        let includesLabBook = toolConsent.allows(.myLogs)
+        let access = CoachLocalSourceAccess(toolConsent)
+        let includesLabBook = access.includesLogs
         let sourceRequest = requestedSource?.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         if ["lab-book", "lab book"].contains(sourceRequest), !includesLabBook {
             return "The user hasn't shared their Lab Book, so this history isn't available."
@@ -2787,8 +2932,7 @@ final class AICoachEngine: ObservableObject {
             // day-by-day timeline locally instead: Apple Health may cover the years before a strap was
             // paired, while WHOOP owns newer days. `resolvedSeries` applies the metric-specific source
             // precedence and records the winner on every day, so neither source is silently ignored.
-            let timeline = await automaticMetricTimeline(metric: metric, days: window,
-                                                         includesLabBook: includesLabBook)
+            let timeline = await automaticMetricTimeline(metric: metric, days: window, access: access)
             if timeline.points.count >= 2 {
                 let source = CoachMetricHistory.sourceSummary(from: timeline.points,
                                                                label: Self.historySourceLabel)
@@ -2808,7 +2952,7 @@ final class AICoachEngine: ObservableObject {
         let discovered = await repo.metricSources(key: metric)
         let allCandidates = (candidates + discovered).reduce(into: [String]()) { result, source in
             if !result.contains(source) { result.append(source) }
-        }.filter { CoachLocalSourceAccess.permits($0, includesLabBook: includesLabBook) }
+        }.filter { access.permits($0) }
         let cutoff = Calendar.current.date(byAdding: .day, value: -(window - 1), to: Date()) ?? Date()
         let cutoffDay = StoreReader.localDayKey(cutoff)
 
@@ -2840,7 +2984,7 @@ final class AICoachEngine: ObservableObject {
     /// The repository fills uncovered days from compatible sources and keeps the winning source on every
     /// point. A second resolution supplies the complementary source for metrics where Health is primary.
     private func automaticMetricTimeline(metric: String, days: Int,
-                                         includesLabBook: Bool) async -> MetricSeriesResolution {
+                                         access: CoachLocalSourceAccess) async -> MetricSeriesResolution {
         let healthPrimary: Set<String> = [
             "weight", "body_fat", "lean_mass", "bmi", "steps", "active_kcal", "basal_kcal", "vo2max"
         ]
@@ -2855,7 +2999,7 @@ final class AICoachEngine: ObservableObject {
         var byDay = Dictionary(first.points.map { ($0.day, $0) }, uniquingKeysWith: { existing, _ in existing })
         let second = await repo.resolvedSeries(key: metric, source: secondary, days: days)
         for point in second.points where byDay[point.day] == nil {
-            guard CoachLocalSourceAccess.permits(point.source, includesLabBook: includesLabBook) else { continue }
+            guard access.permits(point.source) else { continue }
             byDay[point.day] = point
         }
         let points = byDay.values.sorted { $0.day < $1.day }
@@ -2878,7 +3022,7 @@ final class AICoachEngine: ObservableObject {
             metric = knownMetric
         } else {
             let entries = CoachDataCatalog.entriesVisibleToCoach(await repo.metricCatalog(),
-                                                                  includesLabBook: toolConsent.allows(.myLogs))
+                                                                  access: CoachLocalSourceAccess(toolConsent))
             metric = CoachDataCatalog.bestMatchingKey(entries: entries, query: question)
         }
         guard let metric else { return "" }
@@ -3768,6 +3912,9 @@ final class AICoachEngine: ObservableObject {
         if toolConsent.allows(.planAdherence) {
             if let plan = planContextBlock() { blocks.append(plan) }
             blocks.append(await planAdherenceBlock())
+            // The plan the wearer follows (strength planner): without it a provider with no tools read only the
+            // coach's own suggestions, said "nothing planned" and planned around the followed plan (2026-12-08).
+            blocks.append(await trainingPlanTool(days: 7))
         }
         // Derived stress: a single Baevsky Stress Index summary line over today's R-R, computed the same
         // way StressView does. Gated here under `dataConsent` (the caller only reaches buildFullContext()
@@ -3847,6 +3994,9 @@ final class AICoachEngine: ObservableObject {
             if let goals = goalsBlock(profile: profile) { blocks.append(goals) }
             if let plan = planContextBlock() { blocks.append(plan) }
             blocks.append(await planAdherenceBlock())
+            // The plan the wearer follows (strength planner): without it a provider with no tools read only the
+            // coach's own suggestions, said "nothing planned" and planned around the followed plan (2026-12-08).
+            blocks.append(await trainingPlanTool(days: 7))
             categories.append(.planning)
         }
         if sections.contains(.trainingPreferences), toolConsent.allows(.trainingPreferences) {
@@ -3867,6 +4017,12 @@ final class AICoachEngine: ObservableObject {
                                                        includeSensitiveLogs: toolConsent.allows(.sensitiveLogs))
             if !patterns.isEmpty { blocks.append(patterns) }
             if !patterns.isEmpty { categories.append(.personalPatterns) }
+        }
+        // "What do you know about me?" gets the same inventory the tool returns, under the same grant. A
+        // long-history question is answered by the aggregate router instead and never reaches this.
+        if toolConsent.allows(.dataOverview), CoachLocalQueryRouter.injectsDataOverview(for: question) {
+            blocks.append(await dataOverviewTool())
+            categories.append(.dataOverview)
         }
         if sections.contains(.conversationMemory), toolConsent.allows(.searchPastConversations) {
             let digest = recentSummariesDigest()
@@ -4015,10 +4171,14 @@ final class AICoachEngine: ObservableObject {
     /// its own failure.
     func lastNightSettledness() async -> SleepWindowSettledness.Verdict {
         guard let night = repo.sleeps.max(by: { $0.endTs < $1.endTs }) else { return .settled }
+        let nowTs = Int(Date().timeIntervalSince1970)
+        // Only last night can be doubted: a newest night from days ago is not "last night", and judging it
+        // against today's clock sent a wake-time caution with no night behind it (photo round 2026-12-08).
+        guard nowTs - night.endTs < 36 * 3600 else { return .settled }
         return SleepWindowSettledness.verdict(
             sessionEndTs: night.endTs,
             lastHrSampleTs: await repo.latestHRSampleTs(),
-            nowTs: Int(Date().timeIntervalSince1970),
+            nowTs: nowTs,
             habitualWakeSec: await repo.habitualWakeSec(),
             offsetSec: TimeZone.current.secondsFromGMT())
     }
@@ -4370,7 +4530,7 @@ final class AICoachEngine: ObservableObject {
             .filter { $0.day >= fromKey && $0.status.isDecided }
             .sorted { $0.day > $1.day }
         guard !relevant.isEmpty else {
-            return "PLAN: nothing has been proposed or agreed in the last \(days) days."
+            return "COACH SUGGESTIONS: nothing has been proposed or agreed in the last \(days) days (the user's own training plan, if any, is listed separately)."
         }
 
         let byDay = Dictionary(repo.days.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
@@ -4908,12 +5068,10 @@ final class AICoachEngine: ObservableObject {
         guard let si = StressIndex.stressIndex(rr: rr) else { return nil }
         var line = Self.stressIndexSummary(si: si)
 
-        // Hourly history alongside the single number, the SAME per-hour proxy the Stress screen's
-        // timeline shows (`DaytimeStress.analyze`) — so the coach can say WHEN today ran high, not just
-        // by how much overall.
-        let hr = await repo.hrSamples(from: from, to: to, limit: Int.max)
-        let tz = TimeZone.current.secondsFromGMT(for: Date())
-        let daytime = DaytimeStress.analyze(hr: hr, rr: rr, tzOffsetSeconds: tz)
+        // Hourly history alongside the single number, the SAME reading the Stress screen, Today and the
+        // widget show (`daytimeStressToday`: one lens, one motion gate) — so the coach can say WHEN today
+        // ran high, and never a different hour than the screen the wearer is looking at.
+        let daytime = await repo.daytimeStressToday()
         if let daytimeLine = Self.daytimeStressLine(daytime) { line += "\n" + daytimeLine }
         return line
     }

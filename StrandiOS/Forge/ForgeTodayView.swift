@@ -52,6 +52,10 @@ struct ForgeTodayView: View {
 
 
     @State private var snapshot = Snapshot()
+    /// What the last full read gathered, so the coach's Momentum words can be laid over it without reading again.
+    @State private var lastRead = LastRead()
+    /// Counts returns to the foreground; part of `reloadKey`, so a return reads through the same wait as a change.
+    @State private var foregroundReturns = 0
     @State private var showPlan = false
     @State private var showCoachSheet = false
     @State private var rowWidth: CGFloat = 0
@@ -274,9 +278,11 @@ struct ForgeTodayView: View {
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         // `task` also starts over each time Today comes back into view, so what was just logged on another page
         // is read then. A reload waits for the page's transition and for the rest of a burst of changes.
+        // A return to the foreground moves `reloadKey` too, so it waits the same way and a return that also brings
+        // new data reads once (`ForgeTodayReload`).
         .task(id: reloadKey) {
-            if snapshot.loaded {
-                try? await Task.sleep(for: .milliseconds(300))
+            if let wait = ForgeTodayReload.wait(before: .dataChanged, loaded: snapshot.loaded) {
+                try? await Task.sleep(for: wait)
                 guard !Task.isCancelled else { return }
             }
             await load()
@@ -284,7 +290,7 @@ struct ForgeTodayView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 seenBefore = seenAt
-                Task { await load() }
+                foregroundReturns += 1
             } else {
                 seenAt = Date().timeIntervalSince1970
             }
@@ -320,10 +326,10 @@ struct ForgeTodayView: View {
         }
     }
 
-    /// Re-read when the day list, today's stored row or the coach transcript moves.
+    /// Re-read when the day list, today's stored row or the coach transcript moves, or the app comes back.
     private var reloadKey: String {
         let lastNote = coach.conversations.last?.messages.last?.id.uuidString ?? ""
-        return "\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)"
+        return "\(foregroundReturns)|\(repo.days.count)|\(repo.today?.day ?? "")|\(repo.today?.strain ?? -1)|\(repo.today?.recovery ?? -1)|\(lastNote)|\(coachFeatureEnabled)|\(repo.refreshSeq)|\(repo.hydrationSeq)|\(repo.sleepPresentationRevision)|\(repo.workoutAnnotationRevision)"
     }
 
     /// How solid every surface on this page is over the picture. The one reading of the setting here.
@@ -2081,11 +2087,15 @@ struct ForgeTodayView: View {
         }
 
         next.restByDay = restByDay
-        let workouts = await repo.workoutRows(days: Self.timelineDays + 1, reconcileHrCap: 0)
+        // One read per kind, the timeline's days cut from it (`ForgeTodayReads`): four months of workouts for each
+        // sport's usual Effort, two months of weigh-ins for the last weigh-in day.
+        let longer = await repo.workoutRows(days: ForgeTodayReads.workoutDays, reconcileHrCap: 0)
+        let workouts = ForgeTodayReads.workouts(longer, lastDays: Self.timelineDays + 1, now: now)
+        let weighIns = await repo.weightEntries(days: ForgeTodayReads.weightDays)
+        next.lastWeighDay = ForgeTodayReads.lastWeighDay(weighIns)
         var input = ForgeTimeline.Input()
         // Weigh-ins that carry their own time (NOOP's own entries; Apple's daily cells have none).
-        for w in await repo.weightEntries(days: Self.timelineDays + 1) {
-            next.lastWeighDay = max(next.lastWeighDay ?? "", w.day)
+        for w in ForgeTodayReads.weights(weighIns, lastDays: Self.timelineDays + 1, now: now) {
             if let at = w.takenAt {
                 input.weights.append(.init(date: at, kg: w.value))
             } else if let at = Self.endOfTimelineDay(w.day) {
@@ -2093,15 +2103,8 @@ struct ForgeTodayView: View {
             }
         }
         next.weightChange30d = await repo.weightTrendSummary(days: 91)?.change30dKg
-        if next.lastWeighDay == nil {
-            next.lastWeighDay = await repo.weightEntries(days: 60).map(\.day).max()
-        }
         // Each sport's usual Effort: the median of its sessions over four months, from three sessions on.
-        let longer = await repo.workoutRows(days: 120, reconcileHrCap: 0)
-        for (sport, rows) in Dictionary(grouping: longer.filter { $0.strain != nil }, by: \.sport) where rows.count >= 3 {
-            let xs = rows.compactMap(\.strain).sorted()
-            next.usualEffort[sport] = xs.count % 2 == 1 ? xs[xs.count / 2] : (xs[xs.count / 2 - 1] + xs[xs.count / 2]) / 2
-        }
+        next.usualEffort = ForgeTodayReads.usualEffort(longer)
         for w in workouts {
             let id = "\(w.startTs)|\(w.sport)"
             next.workouts[id] = w
@@ -2125,10 +2128,10 @@ struct ForgeTodayView: View {
         let meals = await Self.meals(repo: repo, now: now)
         input.meals = meals.meals
         input.dayLogs = await Self.dayLogs(repo: repo, now: now, foodLogDays: meals.days)
-        if let store = await repo.storeHandle(), let readings = try? await store.ecgReadings() {
-            let cutoff = now.addingTimeInterval(-Double(Self.timelineDays + 1) * 86_400)
+        // Only the readings of the timeline's days, bounded in the query rather than filtered after reading all.
+        let ecgFrom = ForgeTodayReads.ecgEndLowerBound(lastDays: Self.timelineDays + 1, now: now)
+        if let store = await repo.storeHandle(), let readings = try? await store.ecgReadings(endingFrom: ecgFrom) {
             input.ecgs = readings.map { .init(id: $0.id, date: Date(timeIntervalSince1970: TimeInterval($0.endTs)), averageHr: $0.averageHr) }
-                .filter { $0.date >= cutoff }
         }
         // Answers to "explain this" written today, by entry key; they are not follow-ups of a note.
         let explainPrefix = ForgeCoachNotes.explanationKey("", day: todayKey)
@@ -2240,6 +2243,8 @@ struct ForgeTodayView: View {
         // refinement can only raise the ring, never pull it back. A read that changed nothing redraws nothing.
         guard !Task.isCancelled else { return }
         if next != snapshot { snapshot = next }
+        lastRead.read = .init(input: input, context: momentumContext, nightPending: nightPending, allDays: allDays,
+                              todayKey: todayKey, now: now)
         let live = await LiveEffort.today(repo: repo, profile: profile)
         let effort = StrainScorer.effectiveEffort(live: live, stored: displayDay?.day == todayKey ? displayDay?.strain : nil)
         guard !Task.isCancelled else { return }
@@ -2256,10 +2261,47 @@ struct ForgeTodayView: View {
             Task {
                 await coach.runForgeNotesIfDue(workouts: workouts, now: Self.notesClock(now))
                 // Then the day's Momentum rows in the coach's words, after the morning note so they agree with
-                // it (`MomentumWords`); the feed is read again once they are stored.
-                if await coach.wordMomentumIfNeeded(now: Self.notesClock(now)) { await load() }
+                // it (`MomentumWords`); once they are stored, only the feed is laid over the rows already read.
+                if await coach.wordMomentumIfNeeded(now: Self.notesClock(now)) {
+                    switch ForgeTodayReload.scope(for: .momentumWordsStored) {
+                    case .momentumFeed: refreshMomentumFeed()
+                    case .everything: await load()
+                    }
+                }
             }
         }
+    }
+
+    /// The rows of the last full read that the Momentum feed is laid over. A reference, so keeping it redraws nothing.
+    final class LastRead {
+        struct Read {
+            var input: ForgeTimeline.Input
+            let context: MomentumBuilder.Context
+            let nightPending: UnsettledNightReadout.Reading?
+            let allDays: [DailyMetric]
+            let todayKey: String
+            let now: Date
+        }
+        var read: Read?
+    }
+
+    /// The Momentum feed again, now in the coach's words, over the last full read: the timeline's notices and the
+    /// published feed the Today card, the Momentum page and the widget read. The words change a row's text, never
+    /// which rows there are, so the evening close and the rest of the timeline stay as read.
+    private func refreshMomentumFeed() {
+        guard var read = lastRead.read else { return }
+        let momentum = MomentumResolver.feed(context: read.context, snoozedRaw: momentumSnoozedRaw,
+                                             lastKind: momentumLastKind, lastAt: momentumLastAt, retrospective: false)
+        read.input.notices = ForgeNotices.notices(momentum: momentum, nightPending: read.nightPending,
+                                                  coachNoteWaits: coachFeatureEnabled && CoachBriefStamp.lastBriefDay() != read.todayKey,
+                                                  day: read.todayKey, now: read.now)
+        lastRead.read = read
+        let timeline = ForgeTimeline.build(read.input, now: read.now, days: Self.timelineDays,
+                                           dayKey: { Repository.logicalDayKey($0) })
+        if timeline != snapshot.timeline { snapshot.timeline = timeline }
+        DashboardMomentum.publish(context: read.context, allDays: read.allDays,
+                                  snoozedRaw: momentumSnoozedRaw, lastKind: momentumLastKind, lastAt: momentumLastAt,
+                                  retrospective: false)
     }
 }
 

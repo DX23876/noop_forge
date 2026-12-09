@@ -126,33 +126,12 @@ enum GoalEvents {
 
     @MainActor
     static func announce(_ snapshots: [PeriodGoalSnapshot]) {
-        var posted = Set(UserDefaults.standard.stringArray(forKey: postedKey) ?? [])
-        var changed = false
-        for snapshot in snapshots where snapshot.goal.status == .active && snapshot.state == .achieved {
-            let key = "achieved:\(snapshot.id.uuidString):\(snapshot.periodStart)"
-            guard !posted.contains(key) else { continue }
-            posted.insert(key)
-            changed = true
-            AlertInbox.post(.goalAchieved, title: String(localized: "Goal reached"),
-                            message: GoalFormat.title(snapshot.goal))
-            StrandHaptic.success.play()
+        let posted = UserDefaults.standard.stringArray(forKey: postedKey) ?? []
+        let (events, next) = GoalEventPlan.pageEvents(snapshots, posted: posted)
+        for event in events {
+            _ = UpdateStore.shared.postMessage(event.kind, id: event.id, title: event.title, body: event.body)
+            if event.kind == .goalAchieved { StrandHaptic.success.play() }
         }
-        if let week = snapshots.first(where: { $0.goal.period == .week && $0.goal.status == .active && !$0.history.isEmpty }),
-           week.todayIndex == 0 {
-            let key = "review:\(week.periodStart)"
-            if !posted.contains(key) {
-                posted.insert(key)
-                changed = true
-                let last = snapshots.filter { $0.goal.period == .week }.compactMap(\.history.last)
-                let reached = last.filter { $0.outcome == .achieved }.count
-                AlertInbox.post(.goalReview, title: String(localized: "Your week in goals"),
-                                message: String(localized: "\(reached) of \(last.count) goals reached last week."))
-            }
-        }
-        if changed {
-            // Keep the record small: only this year's keys matter.
-            let trimmed = Array(posted.sorted().suffix(400))
-            UserDefaults.standard.set(trimmed, forKey: postedKey)
-        }
+        if next != posted { UserDefaults.standard.set(next, forKey: postedKey) }
     }
 }

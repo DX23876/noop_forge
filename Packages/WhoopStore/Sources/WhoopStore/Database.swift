@@ -2402,6 +2402,70 @@ extension WhoopStore {
             try db.execute(sql: "DROP TABLE workoutRecording")
             try db.execute(sql: "ALTER TABLE workoutRecording_new RENAME TO workoutRecording")
         }
+        // The per-second streams no reader addresses by rowid become WITHOUT ROWID tables, so their
+        // (deviceId, ts) key is stored once instead of twice (the table and its autoindex). One migration
+        // per table, smallest first: each commits on its own, so an app killed half-way keeps the tables
+        // already done, and the pages one frees are reused by the next instead of growing the file. Same
+        // columns, same key, same rows, same dedupe; `rawStreamCounter` takes over the rowid frontier the
+        // fingerprint read. A table the volume has no room to copy keeps its old layout (counter installed)
+        // and is converted on a later open (`CompactSampleLayout.compactRemaining`), so a full phone never
+        // fails the store open over it. See `CompactSampleLayout`. Storage layout only.
+        // Analysis migration required: no.
+        migrator.registerMigration("v100-compact-ppgHrSample") { db in
+            try CompactSampleLayout.migrate(db, table: "ppgHrSample", freeBytes: CompactSampleLayout.freeBytes(db))
+        }
+        migrator.registerMigration("v101-compact-v18AuxSample") { db in
+            try CompactSampleLayout.migrate(db, table: "v18AuxSample", freeBytes: CompactSampleLayout.freeBytes(db))
+        }
+        migrator.registerMigration("v102-compact-sleepStateSample") { db in
+            try CompactSampleLayout.migrate(db, table: "sleepStateSample", freeBytes: CompactSampleLayout.freeBytes(db))
+        }
+        migrator.registerMigration("v103-compact-stepSample") { db in
+            try CompactSampleLayout.migrate(db, table: "stepSample", freeBytes: CompactSampleLayout.freeBytes(db))
+        }
+
+        // The journal branch's two migrations were built as v100 and v101 while the compact layout took v100 to
+        // v103 on the release branch; merged, they follow it as v104 and v105. A store that ran them under the old
+        // names runs them once more under the new ones, which both bodies meet safely (column and table checks).
+        // Journal round two (decisions 2026-12-07): one behaviour merged into another keeps its rows and points at
+        // the survivor, so "Separate" undoes the merge without rewriting anything. Wearer input, one nullable
+        // column, nothing existing touched. Analysis migration required: no of its own; the merge changes what
+        // the next daily effects pass reads, which rides on AI-40.
+        migrator.registerMigration("v104-journal-merge") { db in
+            // Built as v99 on the journal branch before main took v99: a store that ran it already has the column.
+            guard try !db.columns(in: "journalBehaviour").contains(where: { $0.name == "mergedInto" }) else { return }
+            try db.execute(sql: "ALTER TABLE journalBehaviour ADD COLUMN mergedInto TEXT")
+        }
+
+        // The phone's unlocks and locks (fork, 2026-12-07): a wearer using the phone is awake, which the strap
+        // cannot tell from lying still. Phone-side input of no strap, one new table, nothing existing touched.
+        // Analysis migration required: yes, carried by AI-40 (the sleep detector reads it as wake).
+        migrator.registerMigration("v105-phone-use-event") { db in
+            // Built as v100 on its own branch while the journal branch took v100: a store that ran it already has
+            // the table.
+            try db.execute(sql: """
+                CREATE TABLE IF NOT EXISTS phoneUseEvent (
+                  ts INTEGER NOT NULL,
+                  unlocked INTEGER NOT NULL,
+                  PRIMARY KEY (ts, unlocked)
+                )
+                """)
+        }
+
+        // Part two: the eight streams the self-hosted push used to page by rowid. The push now pages them
+        // through `RawPushCursor` over the bucket log each of these migrations seeds from the rowids it is
+        // about to drop (`CompactSampleLayout.seedBuckets`), so a cursor saved by the rowid version carries
+        // over. Same room rule and deferral as v100 to v103; smallest first, `rrInterval` (the largest on
+        // a WHOOP MG store, key plus `rrMs, seq`) last. Storage layout only.
+        // Analysis migration required: no.
+        // Built as v106 to v113; they follow the journal's v104 and v105 since the merge.
+        for (version, table) in [("v106", "spo2Sample"), ("v107", "respSample"), ("v108", "battery"),
+                                 ("v109", "event"), ("v110", "hrSample"), ("v111", "skinTempSample"),
+                                 ("v112", "gravitySample"), ("v113", "rrInterval")] {
+            migrator.registerMigration("\(version)-compact-\(table)") { db in
+                try CompactSampleLayout.migrate(db, table: table, freeBytes: CompactSampleLayout.freeBytes(db))
+            }
+        }
         return migrator
     }
 }

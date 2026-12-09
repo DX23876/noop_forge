@@ -3,19 +3,21 @@ package com.noop.data
 import kotlinx.coroutines.flow.Flow
 
 /** Kept as one compile-time constant so Room and the plain-JVM SQLite regression test execute the exact
- * same statement. Swift's twin lives in WhoopStore.analysisFingerprint(). */
+ * same statement. Swift's twin lives in WhoopStore.analysisFingerprint(). Every raw stream is a WITHOUT
+ * ROWID table since core migrations v100 to v111 (`CompactSampleLayout`), so its frontier is the
+ * trigger-kept insert counter in `rawStreamCounter`, seeded with the old MAX(rowid). */
 internal const val ANALYSIS_FINGERPRINT_SQL =
     "SELECT 'v5|' || " +
         "'h' || (SELECT COUNT(*) FROM hrSample) || ':' || (SELECT COALESCE(MAX(ts), 0) FROM hrSample) || '|' || " +
-        "'p' || (SELECT COALESCE(MAX(rowid), 0) FROM ppgHrSample) || '|' || " +
-        "'r' || (SELECT COALESCE(MAX(rowid), 0) FROM rrInterval) || '|' || " +
-        "'x' || (SELECT COALESCE(MAX(rowid), 0) FROM respSample) || '|' || " +
-        "'g' || (SELECT COALESCE(MAX(rowid), 0) FROM gravitySample) || '|' || " +
-        "'s' || (SELECT COALESCE(MAX(rowid), 0) FROM sleepStateSample) || '|' || " +
-        "'e' || (SELECT COALESCE(MAX(rowid), 0) FROM event) || '|' || " +
-        "'o' || (SELECT COALESCE(MAX(rowid), 0) FROM spo2Sample) || '|' || " +
-        "'t' || (SELECT COALESCE(MAX(rowid), 0) FROM skinTempSample) || '|' || " +
-        "'z' || (SELECT COALESCE(MAX(rowid), 0) FROM stepSample) || " +
+        "'p' || (SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = 'ppgHrSample') || '|' || " +
+        "'r' || (SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = 'rrInterval') || '|' || " +
+        "'x' || (SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = 'respSample') || '|' || " +
+        "'g' || (SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = 'gravitySample') || '|' || " +
+        "'s' || (SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = 'sleepStateSample') || '|' || " +
+        "'e' || (SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = 'event') || '|' || " +
+        "'o' || (SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = 'spo2Sample') || '|' || " +
+        "'t' || (SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = 'skinTempSample') || '|' || " +
+        "'z' || (SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = 'stepSample') || " +
         "'|w5' || (SELECT COUNT(*) FROM rrInterval WHERE srcChannel = 5 AND (tsSuspect IS NULL OR tsSuspect <> 1)) || " +
         "'|w7' || (SELECT COUNT(*) FROM rrInterval WHERE srcChannel = 7 AND (tsSuspect IS NULL OR tsSuspect <> 1)) || " +
         "'|tagged' || (SELECT COUNT(*) FROM rrInterval WHERE srcChannel IN (5, 6, 7)) || " +

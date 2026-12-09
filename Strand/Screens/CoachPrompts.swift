@@ -37,6 +37,8 @@ enum CoachPrompts {
         var hasPendingDraft = false
         /// Last night produced a sleep figure.
         var hasSleepLastNight = false
+        /// No strength plan is being followed, so "build me a plan" is worth a chip (strength planner).
+        var noStrengthPlan = false
 
         public init() {}
     }
@@ -49,6 +51,9 @@ enum CoachPrompts {
         String(localized: "Analyse my sleep"),
         String(localized: "Why am I run down?"),
     ]
+
+    /// The chip that hands the wearer's wishes to the strength planner.
+    static var buildPlan: String { String(localized: "Build me a strength plan") }
 
     /// How many chips to offer. Four is the point where a row of shortcuts stops being a shortcut and
     /// becomes a menu to read.
@@ -80,6 +85,12 @@ enum CoachPrompts {
         // thing looked at.
         if context.hasPendingDraft {
             out.append(String(localized: "Talk me through the draft you prepared"))
+        }
+
+        // The planner reads what the coach heard (`propose_strength_plan`), so a wearer without a plan can start
+        // by talking instead of tapping cards.
+        if context.noStrengthPlan {
+            out.append(buildPlan)
         }
 
         if context.hevyConnected {

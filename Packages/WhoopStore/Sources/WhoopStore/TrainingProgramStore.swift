@@ -121,6 +121,31 @@ extension WhoopStore {
         try Self.writeSchedule(program.schedule, programId: program.id, in: db)
     }
 
+    /// A plan changed on the board saved over itself (`PlanBuilder.replacing`): the plan row, its routines and its
+    /// week in one transaction, and the plan's routines the change no longer has removed. Logged workouts never
+    /// point at a routine through a foreign key, so the history stays whole.
+    public func replaceTrainingPlan(_ program: TrainingProgram, routines: [TrainingRoutine]) async throws {
+        try syncWrite { db in
+            let keep = Set(routines.map(\.id.uuidString))
+            let stale = try String.fetchAll(db, sql: "SELECT id FROM trainingRoutineNative WHERE programId = ?",
+                                            arguments: [program.id.uuidString]).filter { !keep.contains($0) }
+            try db.execute(sql: "DELETE FROM trainingSchedule WHERE programId = ?", arguments: [program.id.uuidString])
+            for id in stale {
+                try db.execute(sql: "DELETE FROM trainingRoutineNative WHERE id = ?", arguments: [id])
+            }
+            var withoutWeek = program
+            withoutWeek.schedule = [:]
+            try Self.writeProgram(withoutWeek, in: db)
+            for routine in routines {
+                var placed = routine
+                placed.programId = program.id
+                try Self.writeTrainingRoutine(placed, in: db)
+            }
+            try Self.writeSchedule(program.schedule, programId: program.id, in: db)
+            try Self.enforceActivation(program, in: db)
+        }
+    }
+
     /// Removes a plan with its routines and its week. Completed workouts are untouched: they live in
     /// their own tables and keep what was logged, exactly as deleting a single routine already did.
     public func deleteTrainingProgram(id: UUID) async throws {

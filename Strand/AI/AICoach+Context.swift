@@ -9,6 +9,7 @@ import Combine
 import WhoopStore
 import StrandAnalytics
 import StrandImport
+import StrandTraining
 import SemanticMemory
 
 // AICoachEngine context builder, the plain-text data summary every turn sends.
@@ -73,6 +74,14 @@ extension AICoachEngine {
     /// The names the app shows for the three scores, so the coach says what the screen says (`ScoreNaming`):
     /// WHOOP's English names by default, the app language's words when the wearer chose them.
     nonisolated static func scoreNamesNote() -> String {
+        let (charge, effort, rest) = scoreNames()
+        return "SCORE NAMES — in this app the three daily scores are called \"\(charge)\" "
+            + "(the charge figures below), \"\(effort)\" (effort) and "
+            + "\"\(rest)\" (rest). Use exactly these names when you talk to the user."
+    }
+
+    /// The three daily scores as this wearer reads them (Charge, Effort, Rest, or the names they chose).
+    nonisolated static func scoreNames() -> (charge: String, effort: String, rest: String) {
         #if !canImport(StrandDesign)
         // No StrandDesign here (Android, and the core package built on its own): the catalogue keys resolve through the core table, which already holds the
         // English names or, with the switch on, the names table (`CoreShadow.localizationFile`).
@@ -81,9 +90,7 @@ extension AICoachEngine {
         let (charge, effort, rest) = (DomainTheme.charge.productName, DomainTheme.effort.productName,
                                       DomainTheme.rest.productName)
         #endif
-        return "SCORE NAMES — in this app the three daily scores are called \"\(charge)\" "
-            + "(the charge figures below), \"\(effort)\" (effort) and "
-            + "\"\(rest)\" (rest). Use exactly these names when you talk to the user."
+        return (charge, effort, rest)
     }
 
     func buildContext(includeGoals: Bool = true) -> String {
@@ -115,8 +122,12 @@ extension AICoachEngine {
             return lines.joined(separator: "\n")
         }
 
-        // Last ~14 days, newest first for readability.
-        let recent = Array(days.suffix(14)).reversed()
+        // Last ~14 days up to the newest one with a measurement, newest first for readability. Trailing rows of dashes
+        // (the strap was off) pushed real days out of the window and told the model nothing; the line before the
+        // table says how long the gap is instead (photo round 2026-12-08, same rule as the compact context).
+        let lastMeasured = days.lastIndex(where: Self.holdsMeasurement) ?? days.count - 1
+        let shown = Array(days.prefix(lastMeasured + 1))
+        let recent = Array(shown.suffix(14)).reversed()
         if let axisNote = Self.effortAxisNote(scale: UnitPrefs.currentEffortScale()) {
             lines.append("")
             lines.append(axisNote)
@@ -125,6 +136,9 @@ extension AICoachEngine {
         lines.append("")
         lines.append("Recent days (newest first) — charge(0-100), effort(0-100), rest/sleep(h), "
                      + "deep/REM/light(h), eff(%), HRV(ms), RHR(bpm). A dash means NOT MEASURED, not zero:")
+        if let newest = shown.last?.day, newest != StoreReader.localDayKey(Date()) {
+            lines.append("  No strap data since \(newest); nothing below describes the days after it.")
+        }
         for d in recent {
             lines.append("  " + dayLine(d))
         }
@@ -184,10 +198,17 @@ extension AICoachEngine {
             lines.append(axisNote)
         }
         lines.append(Self.scoreNamesNote())
-        if let latest = days.last {
+        // The newest day that holds a measurement: a trailing row with only dashes (a day the strap was off) told the
+        // model nothing and hid the day it could talk about (photo round 2026-12-08).
+        let measured = days.last(where: Self.holdsMeasurement)
+        if let latest = measured ?? days.last {
             lines.append("Latest recorded day: " + dayLine(latest))
         }
-        let last7 = Array(days.suffix(7))
+        let lastMeasured = days.lastIndex(where: Self.holdsMeasurement) ?? days.count - 1
+        let last7 = Array(days.prefix(lastMeasured + 1).suffix(7))
+        if let newest = last7.last?.day, newest != StoreReader.localDayKey(Date()) {
+            lines.append("No data since \(newest): the averages below describe the days before that, not this week.")
+        }
         lines.append("7-day averages: charge \(avgInt(last7.compactMap { $0.recovery })), "
                      + "effort \(avgOne(last7.compactMap { $0.strain })), "
                      + "sleep \(avgSleepHours(last7))h, HRV \(avgInt(last7.compactMap { $0.avgHrv })) ms, "
@@ -264,6 +285,15 @@ extension AICoachEngine {
             peakMETByDay = await repo.energyPeakMETByDay(fromDay: fromDay, toDay: toDay)
         }
         let strapByKey = await repo.strapSessionEnergy(for: quoted)
+        // The wearer's own rating of how hard each quoted session felt (session RPE, 1 to 10), which the
+        // Training Load screen asks for after a workout. Read only for the quoted window.
+        var ratings: [CoachSelfReports.SessionRating] = []
+        if let oldest = quoted.map(\.startTs).min(), let newest = quoted.map(\.startTs).max(),
+           let store = await repo.storeHandle() {
+            let slack = CoachSelfReports.ratingMatchToleranceS
+            ratings = await SessionRPEEntry.read(store: store, from: oldest - slack, to: newest + slack)
+                .map { CoachSelfReports.SessionRating(startTs: $0.startTs, rpe: $0.rpe, ratedAtTs: $0.ratedAtTs) }
+        }
 
         lines.append("Newest sessions:")
         for w in quoted {
@@ -284,6 +314,10 @@ extension AICoachEngine {
             }
             if let dist = w.distanceM {
                 parts.append(UnitFormatter.distanceFromMeters(dist, system: distanceSystem))
+            }
+            if let rating = CoachSelfReports.rating(forWorkoutStart: w.startTs, in: ratings,
+                                                    workoutStarts: quoted.map(\.startTs)) {
+                parts.append(CoachSelfReports.ratingPhrase(rating))
             }
             lines.append(parts.joined(separator: ", "))
         }
@@ -370,7 +404,27 @@ extension AICoachEngine {
                                updatedAtTs: workout.updatedAtTs, createdAtTs: workout.createdAtTs,
                                exercises: matches, source: workout.source)
         }
-        guard !sessions.isEmpty else { return "Strength history: no matching sessions in the last \(window) days." }
+        // How the wearer said their muscles feel (the muscle model's own question), for a whole-body question
+        // only: an exercise filter asks about one lift, not about every muscle.
+        // The same holds for the "this joint hurts" reports, which keep an exercise out of the swap suggestions.
+        var muscleFeel: String?
+        if needle?.isEmpty ?? true, let store = await repo.storeHandle() {
+            let now = Int(Date().timeIntervalSince1970)
+            let answers = (try? await store.muscleRecoveryFeedback(since: now - 14 * 86_400)) ?? []
+            let reports = ExerciseSwap.decode(UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey))
+            var titles: [String: String] = [:]
+            if !reports.isEmpty {
+                for exercise in await repo.nativeTrainingExercises() { titles[exercise.id] = exercise.title }
+            }
+            let blocks = [CoachSelfReports.muscleFeelBlock(answers, now: now),
+                          CoachSelfReports.jointPainBlock(reports, titles: titles,
+                                                          today: StoreReader.localDayKey(Date()))].compactMap { $0 }
+            muscleFeel = blocks.isEmpty ? nil : blocks.joined(separator: "\n\n")
+        }
+        guard !sessions.isEmpty else {
+            let none = "Strength history: no matching sessions in the last \(window) days."
+            return muscleFeel.map { none + "\n\n" + $0 } ?? none
+        }
 
         var lines = ["STRENGTH HISTORY: \(sessions.count) sessions, \(dateString(sessions.last!.startTs)) → \(dateString(sessions.first!.startTs)), searched \(window) days."]
         let sourceCounts = Dictionary(grouping: sessions, by: \.source).mapValues(\.count)
@@ -400,7 +454,11 @@ extension AICoachEngine {
         lines.append("Exercise trends (e1RM is an estimate; top weight is measured; the trend is the median of every pairwise slope, so one bad session cannot flip it):")
         for name in points.keys.sorted().prefix(20) {
             let values = points[name]!.sorted { $0.ts < $1.ts }
-            guard let first = values.first, let latest = values.last else { continue }
+            // First and latest are SESSION values (each session's best working set), as the comment above promises:
+            // the last set of a session is often a lighter back-off set, which made "latest" read 221 kg after a
+            // 260 kg session best (photo round 2026-12-08).
+            let perSession = (sessionBest[name] ?? [:]).values.sorted { $0.ts < $1.ts }
+            guard let first = perSession.first ?? values.first, let latest = perSession.last ?? values.last else { continue }
             let best = values.max { $0.e1rm < $1.e1rm }!
             let top = values.max { $0.weight < $1.weight }!
             var line = "  \(name): first e1RM \(String(format: "%.1f", first.e1rm)) kg, latest \(String(format: "%.1f", latest.e1rm)) kg, best \(String(format: "%.1f", best.e1rm)) kg; measured top \(String(format: "%.1f", top.weight)) kg × \(top.reps)."
@@ -467,6 +525,10 @@ extension AICoachEngine {
                 lines.append("    \(movement.title): \(sets.joined(separator: "; "))")
             }
         }
+        if let muscleFeel {
+            lines.append("")
+            lines.append(muscleFeel)
+        }
         return lines.joined(separator: "\n")
     }
 
@@ -531,6 +593,12 @@ extension AICoachEngine {
     private func avgInt(_ xs: [Double]) -> String {
         guard !xs.isEmpty else { return "—" }
         return "\(Int((xs.reduce(0, +) / Double(xs.count)).rounded()))"
+    }
+
+    /// Whether a day holds anything the strap measured. One rule for both context builders, so the full and the
+    /// compact context agree on which day is the latest recorded one.
+    nonisolated static func holdsMeasurement(_ d: DailyMetric) -> Bool {
+        d.recovery != nil || d.strain != nil || d.avgHrv != nil || d.restingHr != nil
     }
 
     private func avgSleepHours(_ days: [DailyMetric]) -> String {

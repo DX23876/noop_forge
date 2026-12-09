@@ -183,7 +183,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
     // opted-out user still gets the plain surface. Mirrors the liquid Today scaffold.
     LazyScreenScaffold(
         title = uiString(R.string.l10n_hydration_screen_hydration_bdfb040f),
-        subtitle = "Your fluid intake today, on this phone only.",
+        subtitle = uiString(R.string.hydration_subtitle),
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         // Sky-behind-cards fills the viewport so the transparent cards reveal the sky the whole way
         // down (Today / Trends / Sleep / metric-detail parity - same two prefs, same two behaviours).
@@ -316,7 +316,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
         item {
             NoopCard(padding = 18.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Overline("Last 7 days")
+                    Overline(uiString(R.string.hydration_last_7_days))
                     HydrationHistoryBars(history = history, goalMl = goalMl, accent = accent)
                 }
             }
@@ -327,7 +327,7 @@ fun HydrationScreen(viewModel: AppViewModel) {
         item {
             NoopCard(padding = 18.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Overline("Today")
+                    Overline(uiString(R.string.hydration_today))
                     if (totalMl <= 0.0) {
                         Text(
                             uiString(R.string.l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72),
@@ -543,10 +543,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRoundRectBar(
     )
 }
 
-/** The single-letter weekday for a yyyy-MM-dd key (M T W T F S S), or "·" when unparseable. */
+/** The single-letter weekday for a yyyy-MM-dd key in the app's language, or "·" when unparseable. */
 private fun weekdayInitial(dayKey: String): String =
     runCatching {
-        LocalDate.parse(dayKey).format(DateTimeFormatter.ofPattern("EEE", Locale.US)).take(1)
+        LocalDate.parse(dayKey).dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault())
     }.getOrDefault("·")
 
 /**

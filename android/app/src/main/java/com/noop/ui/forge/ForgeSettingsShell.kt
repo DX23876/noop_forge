@@ -71,7 +71,7 @@ internal fun CoachSettingsPages(title: String, onBack: () -> Unit, headPage: For
         sub == "info" -> Hosted(vm.info.collectAsStateWithLifecycle().value?.infoTitle.orEmpty(),
                                 { sub = CoachSettingsSection.Privacy.name }) { com.noop.ui.CoachInfoPage(vm) }
         section != null && section != CoachSettingsSection.Hub && section != CoachSettingsSection.All ->
-            Hosted(stringResource(when (section) {
+            Hosted(com.noop.ui.coachSectionTitle(section) ?: stringResource(when (section) {
                 CoachSettingsSection.Connection -> R.string.fsp6_coach_conn
                 CoachSettingsSection.Coaching -> R.string.fsp6_coach_coaching
                 else -> R.string.fsp6_coach_privacy

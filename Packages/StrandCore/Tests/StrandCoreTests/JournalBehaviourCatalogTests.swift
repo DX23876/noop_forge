@@ -30,7 +30,8 @@ final class JournalBehaviourCatalogTests: XCTestCase {
 
     func testEveryFeelingHasFiveStepsWithEmojiInEveryLanguage() {
         let feelings = JournalBehaviourCatalog.all.filter(\.isFeeling).map(\.id)
-        XCTAssertEqual(feelings, JournalBehaviourCatalog.dayCheck)
+        XCTAssertEqual(Set(feelings), Set(JournalBehaviourCatalog.outcomeScales))
+        XCTAssertEqual(JournalBehaviourCatalog.dayCheck.count, 3, "the day check stays at three")
         for id in feelings {
             let steps = JournalBehaviourNames.scaleSteps[id]
             XCTAssertEqual(steps?.count, 5, id)
@@ -107,6 +108,18 @@ final class JournalBehaviourCatalogTests: XCTestCase {
         XCTAssertNil(JournalWordingTable.target(for: "Did you walk the dog?"))
     }
 
+    func testTheEnglishAndSpanishExportSamplesAreCovered() {
+        XCTAssertEqual(JournalWordingTable.whoopEnglish.count, 11)
+        XCTAssertEqual(JournalWordingTable.whoopSpanish.count, 6)
+        XCTAssertEqual(JournalWordingTable.target(for: "Consumed caffeine?"), .init("caffeine"))
+        XCTAssertEqual(JournalWordingTable.target(for: "experienced a MIGRAINE?"), .init("migraine"))
+        XCTAssertEqual(JournalWordingTable.target(for: "¿Consumiste cafeína?"), .init("caffeine"))
+        // Breathing practice is its own entry, not meditation.
+        XCTAssertEqual(JournalWordingTable.target(for: "¿Practicaste la respiración?"), .init("breathing"))
+        XCTAssertEqual(JournalBehaviourCatalog.behaviour("breathing")?.autoSources, [.breathe])
+        XCTAssertFalse(JournalBehaviourCatalog.behaviour("meditation")!.autoSources.contains(.breathe))
+    }
+
     // MARK: - Language resolution
 
     func testLanguageColumns() {
@@ -125,6 +138,39 @@ final class JournalBehaviourCatalogTests: XCTestCase {
         XCTAssertNil(JournalBehaviourNames.name("walk_the_dog", languageTag: "en"))
     }
 
+    func testCountedUnitTakesItsNumber() {
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 1, languageTag: "de"), "Getränk")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 2, languageTag: "de"), "Getränke")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 1.5, languageTag: "en"), "drinks")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 1, languageTag: "en"), "drink")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 21, languageTag: "ru"), "порция")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 3, languageTag: "ru"), "порции")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 5, languageTag: "ru"), "порций")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 12, languageTag: "pl"), "porcji")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 22, languageTag: "pl"), "porcje")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.mg, count: 1, languageTag: "de"), "mg")
+    }
+
+    func testTheLargeCatalogueHoldsItsResearchedEntries() {
+        // docs/fork/research/journal-catalogue.md: 77 entries before the large catalogue, 41 added.
+        XCTAssertEqual(JournalBehaviourCatalog.all.count, 118)
+        for id in ["glycine", "warm_bath", "pet_in_bed", "late_workout", "nap_long", "alcohol_late", "period",
+                   "hot_flushes", "jet_lag", "night_shift", "nicotine", "cannabis", "tiredness"] {
+            XCTAssertNotNil(JournalBehaviourCatalog.behaviour(id), id)
+        }
+        XCTAssertFalse(JournalBehaviourCatalog.behaviours(in: .cycle).isEmpty)
+        XCTAssertTrue(JournalBehaviourCatalog.recommendedStart.isSubset(of: Set(JournalBehaviourCatalog.all.map(\.id))))
+        XCTAssertEqual(JournalBehaviourCatalog.recommendedStart.count, 12, "the day check and nine entries")
+    }
+
+    func testPrivateByDefault() {
+        XCTAssertTrue(JournalBehaviourCatalog.behaviour("cannabis")!.isCoachPrivateByDefault)
+        XCTAssertTrue(JournalBehaviourCatalog.behaviour("period")!.isCoachPrivateByDefault)
+        XCTAssertTrue(JournalBehaviourCatalog.behaviour("work_pressure")!.isCoachPrivateByDefault)
+        XCTAssertFalse(JournalBehaviourCatalog.behaviour("nicotine")!.isCoachPrivateByDefault)
+        XCTAssertFalse(JournalBehaviourCatalog.behaviour("caffeine")!.isCoachPrivateByDefault)
+    }
+
     func testUnitsAndScaleSteps() {
         XCTAssertEqual(JournalBehaviourNames.unitName(.mg, languageTag: "de"), "mg")
         XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, languageTag: "de"), "Getränke")
@@ -133,5 +179,14 @@ final class JournalBehaviourCatalogTests: XCTestCase {
         XCTAssertNil(JournalBehaviourNames.scaleStep("mood", step: 6, languageTag: "de"))
         XCTAssertNil(JournalBehaviourNames.scaleStep("caffeine", step: 1, languageTag: "de"))
         XCTAssertEqual(JournalBehaviourNames.categoryName(.sleepEvening, languageTag: "de"), "Schlaf und Abend")
+    }
+
+    func testTheNewEntriesOfGenerationTwoExistAndAreAsked() {
+        XCTAssertEqual(Set(JournalBehaviourCatalog.newInGeneration2).count, JournalBehaviourCatalog.newInGeneration2.count)
+        for id in JournalBehaviourCatalog.newInGeneration2 {
+            let def = JournalBehaviourCatalog.behaviour(id)
+            XCTAssertNotNil(def, id)
+            XCTAssertNotEqual(def?.kind, .derived, "\(id) is worked out, never offered")
+        }
     }
 }

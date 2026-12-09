@@ -329,6 +329,9 @@ class WhoopConnectionService : Service() {
                     IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED),
                     ContextCompat.RECEIVER_NOT_EXPORTED,
                 )
+
+                // Phone unlocks and screen-offs, read by the sleep detector as wake. Same lifecycle as above.
+                com.noop.core.CorePhoneUse.register(this)
             }.onSuccess { bluetoothReceiverRegistered = true }
         }
 
@@ -513,6 +516,7 @@ class WhoopConnectionService : Service() {
                         val curve = if (widgetPlaced != false) {
                             StressWidgetProducer.todayCurve(
                                 repo, (application as NoopApplication).activeDeviceId,
+                                personalBaseline = NoopPrefs.stressPersonalBaseline(this@WhoopConnectionService),
                             )
                         } else {
                             null
@@ -850,9 +854,12 @@ class WhoopConnectionService : Service() {
             // covers the rare case the OS already reclaimed it.
             runCatching { unregisterReceiver(bluetoothStateReceiver) }
             runCatching { unregisterReceiver(bondStateReceiver) }
+            runCatching { unregisterReceiver(com.noop.core.CorePhoneUse.receiver) }
             bluetoothReceiverRegistered = false
         }
         scope.cancel()
+        // The stress check-in holds its state in memory between writes; keep what is outstanding.
+        com.noop.ui.StressStateStore.flush()
         super.onDestroy()
     }
 

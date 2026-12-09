@@ -20,6 +20,12 @@ class EndpointScopedProgressStore(
     override suspend fun saveCursor(table: PushAppendTable, deviceId: String, cursor: PushCursor) =
         delegate.saveCursor(table, scoped(deviceId), cursor)
 
+    override suspend fun sweep(table: PushAppendTable, deviceId: String): PushSweep? =
+        delegate.sweep(table, scoped(deviceId))
+
+    override suspend fun saveProgress(table: PushAppendTable, deviceId: String, cursor: PushCursor?, sweep: PushSweep) =
+        delegate.saveProgress(table, scoped(deviceId), cursor, sweep)
+
     override suspend fun window(table: PushMutableTable, deviceId: String): PushWindowProgress? =
         delegate.window(table, scoped(deviceId))
 

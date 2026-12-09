@@ -47,11 +47,13 @@ public struct WhoopRowFold {
     }
 
     /// Every table with a `deviceId` column, read from the schema rather than a list, so a table added by
-    /// a later migration (or one present in a build from another branch) is never left behind.
+    /// a later migration (or one present in a build from another branch) is never left behind. The push's
+    /// bucket log is bookkeeping, not data: the move trigger on each stream raises the canonical device's
+    /// buckets as its rows arrive, and the source's leftover buckets point at no rows.
     static func deviceTables(in db: Database) throws -> [String] {
         let tables = try String.fetchAll(db, sql: """
             SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
-            AND name NOT IN ('pairedDevice', 'device', 'grdb_migrations')
+            AND name NOT IN ('pairedDevice', 'device', 'grdb_migrations', '\(CompactSampleLayout.bucketTable)')
             """)
         return try tables.filter { table in
             try db.columns(in: table).contains { $0.name == "deviceId" }
@@ -200,6 +202,9 @@ public struct WhoopRowFold {
     static func moveChunk(writer: some DatabaseWriter, table: String, from: String, to: String,
                           chunkSize: Int) throws -> Int {
         try writer.write { db -> Int in
+            if try CompactSampleLayout.isWithoutRowid(db, table: table) {
+                return try moveKeyedChunk(db, table: table, from: from, to: to, chunkSize: chunkSize)
+            }
             let rowids = try Int64.fetchAll(db, sql: "SELECT rowid FROM \(table) WHERE deviceId = ? LIMIT ?",
                                             arguments: [from, chunkSize])
             guard !rowids.isEmpty else { return 0 }
@@ -213,6 +218,27 @@ public struct WhoopRowFold {
                            arguments: [from])
             return rowids.count
         }
+    }
+
+    /// `moveChunk` for a `WITHOUT ROWID` table (`CompactSampleLayout`), which has no rowid to list. Its key
+    /// starts `(deviceId, ts)`, so a chunk is the source's first `chunkSize` timestamps: every row of the
+    /// source at or before the last of them moves, with the same rule as above (the canonical row wins a
+    /// clash). A table without `ts` moves in one step.
+    static func moveKeyedChunk(_ db: Database, table: String, from: String, to: String, chunkSize: Int) throws -> Int {
+        guard try db.columns(in: table).contains(where: { $0.name == "ts" }) else {
+            let count = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(table) WHERE deviceId = ?",
+                                         arguments: [from]) ?? 0
+            try db.execute(sql: "UPDATE OR IGNORE \(table) SET deviceId = ? WHERE deviceId = ?", arguments: [to, from])
+            try db.execute(sql: "DELETE FROM \(table) WHERE deviceId = ?", arguments: [from])
+            return count
+        }
+        let stamps = try Int64.fetchAll(db, sql: "SELECT ts FROM \(table) WHERE deviceId = ? ORDER BY ts LIMIT ?",
+                                        arguments: [from, chunkSize])
+        guard let last = stamps.last else { return 0 }
+        try db.execute(sql: "UPDATE OR IGNORE \(table) SET deviceId = ? WHERE deviceId = ? AND ts <= ?",
+                       arguments: [to, from, last])
+        try db.execute(sql: "DELETE FROM \(table) WHERE deviceId = ? AND ts <= ?", arguments: [from, last])
+        return stamps.count
     }
 
     /// A folded source's last traces: its provenance moves onto the canonical id (provenance names the

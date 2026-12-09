@@ -1777,22 +1777,10 @@
     <string name="settings_disclosure_collapsed">已收起</string>
 
     <!-- 升级电量提醒（临界电量 + 睡前守护）。 -->
-    <string name="battery_critical_title">请立即为 WHOOP 充电</string>
-    <string name="battery_critical_body">剩余 %1$d%%。手环在约 10%% 时就会停止记录——不充电就无法记录今晚。</string>
-    <string name="battery_bedtime_title">撑不过今晚</string>
-    <string name="battery_bedtime_body">还能记录 %1$s，但今晚约需 %2$s。请在睡前充电。</string>
 
     <!-- #867: the three older battery notifications, previously raw Kotlin literals in
          BatteryAlertNotifier and therefore English in every locale. Wording and translations are the
          Apple catalog's, moved across unchanged. -->
-    <string name="battery_runtime_title">手环电量低</string>
-    <string name="battery_runtime_body">你的 WHOOP 还剩 %1$s，今晚请充电。</string>
-    <string name="battery_stale_title">WHOOP 上次电量偏低</string>
-    <string name="battery_stale_body">NOOP 上次连接时为 %1$d%%，在 %2$s前。请在今晚之前充电。</string>
-    <string name="battery_low_title">电量低</string>
-    <string name="battery_low_body">今晚之前给你的 WHOOP 充电。</string>
-    <string name="battery_full_title">手环已充满电</string>
-    <string name="battery_full_body">你的 WHOOP 电量为 100%。</string>
 
     <!-- Foreground-service notification (WhoopConnectionService). Always on screen while the strap is
          connected, and hardcoded English until now: com/noop/ble is outside i18n_audit.py's scan roots,
@@ -1813,6 +1801,7 @@
     <!-- The remaining notifier titles/bodies, surfaced by extending i18n_audit.py to the
          notification builders. Same defect as the block above: user-visible, never localised. -->
     <string name="illness_alert_title">早期预警：放轻松</string>
+    <string name="illness_alert_disclaimer">设备端估算（近似值），不是诊断。</string>
     <string name="illness_alert_window">夜晚：%1$s、%2$s</string>
     <string name="inactivity_title">活动提醒</string>
     <string name="smart_alarm_title">早上好</string>
@@ -2174,7 +2163,7 @@
     <string name="today_source_joiner">" + "</string>
     <string name="today_readiness_push">加大强度</string>
     <string name="today_readiness_maintain">保持</string>
-    <string name="today_readiness_rest">Sleep</string>
+    <string name="today_readiness_rest">休息</string>
     <string name="today_no_sources_yet">暂无数据源</string>
     <string name="today_synced_from">同步自：%1$s</string>
     <string name="today_calibration_restart_cause">已在 %1$s 重新校准后重启，无需再次点击。</string>
@@ -8882,4 +8871,165 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <plurals name="jb_answers_count">
         <item quantity="other">%1$d 个回答</item>
     </plurals>
+    <string name="messages_section_title">消息</string>
+    <string name="messages_put_away">隐藏</string>
+    <string name="messages_group_new">新消息</string>
+    <string name="messages_group_week">本周</string>
+    <string name="messages_group_older">更早</string>
+    <string name="messages_origin_app">App</string>
+    <string name="messages_origin_coach">教练</string>
+    <string name="messages_topics_title">通知我以下内容</string>
+    <string name="messages_topics_note">关闭的主题仍留在此页面，但不会发送通知。</string>
+    <string name="messages_topic_strap">手环</string>
+    <string name="messages_topic_sleep">睡眠</string>
+    <string name="messages_topic_body">身体</string>
+    <string name="messages_topic_activity">活动</string>
+    <string name="messages_topic_goals">目标</string>
+    <string name="messages_topic_data">数据</string>
+    <string name="messages_topic_coach">教练</string>
+    <string name="messages_week_recap_notify">每周一的周回顾</string>
+    <string name="messages_coach_adjust">调整计划</string>
+    <string name="messages_coach_not_now">暂不</string>
+    <string name="messages_coach_too_often">太频繁了</string>
+    <string name="messages_coach_not_right">这不对</string>
+    <string name="messages_coach_not_helpful">没有帮助</string>
+    <string name="jb_all_answered">全部已回答</string>
+    <string name="jb_another_time">再来一次</string>
+    <string name="jb_ask_about_it">开始询问</string>
+    <string name="jb_ask_amount_time">数量和时间</string>
+    <string name="jb_ask_what_time">时间</string>
+    <string name="jb_ask_when_how_long">何时、多久</string>
+    <string name="jb_asked_as">提问方式</string>
+    <string name="jb_assign_to_one">归到同一个项目</string>
+    <string name="jb_cancel">取消</string>
+    <string name="jb_clear">清除</string>
+    <string name="jb_counts_as">计入 %1$s</string>
+    <string name="jb_counts_here">%1$s 计入这里</string>
+    <string name="jb_deselect">取消选择</string>
+    <string name="jb_details">详情</string>
+    <string name="jb_duration">时长</string>
+    <string name="jb_fills_in">回答几天之后，这里就会有内容。</string>
+    <string name="jb_in_place_of">替换 %1$s</string>
+    <string name="jb_keep_named">保留 %1$s</string>
+    <string name="jb_less">更少</string>
+    <string name="jb_make_one_new">合成一个新项目</string>
+    <string name="jb_merge_message">另一个会被归档，它的回答计入这里。随时可以用“分开”撤销。</string>
+    <string name="jb_merge_with">与其他项目合并</string>
+    <string name="jb_merged">已合并</string>
+    <string name="jb_mode_least">你被问到的项目，信息量最少的排在前面：它们没有变化，或差别最小。</string>
+    <string name="jb_mode_new">目录中的新项目，每一个都有研究或睡眠问卷作为依据。打开适合你日常的项目。</string>
+    <string name="jb_more">更多</string>
+    <string name="jb_no_amount">未填数量</string>
+    <string name="jb_no_thanks">不用了</string>
+    <string name="jb_no_time">没有时间</string>
+    <string name="jb_not_now">暂不</string>
+    <string name="jb_origin_adopted">来自旧日记</string>
+    <string name="jb_origin_coach">与教练一起归类</string>
+    <string name="jb_origin_name">同名</string>
+    <string name="jb_origin_table">已知问法</string>
+    <string name="jb_origin_user">由你归类</string>
+    <string name="jb_question_wordings">问题文本</string>
+    <string name="jb_release">解除</string>
+    <string name="jb_release_title">解除这个问题？</string>
+    <string name="jb_remove">移除</string>
+    <string name="jb_remove_this_one">删除这一条</string>
+    <string name="jb_separate">分开</string>
+    <string name="jb_show_everything">显示全部</string>
+    <string name="jb_show_least">查看最没信息量的</string>
+    <string name="jb_show_them">查看</string>
+    <string name="jb_suggest_by_coach">由教练根据你的目标、聊天和无法解释的早晨挑选。</string>
+    <string name="jb_suggest_computed">这些项目有充分依据，因为有几个状态差的早晨还没有解释。</string>
+    <string name="jb_suggested">建议</string>
+    <string name="jb_swap">互换</string>
+    <string name="jb_this_day">当天</string>
+    <string name="jb_via">经由 %1$s</string>
+    <string name="jb_what_went_together">哪些情况同时出现</string>
+    <string name="jb_which_stays">保留哪一个？</string>
+    <string name="jb_wordings_lead">每个来自导入或旧日记的问题，以及其回答所计入的项目。解除一个即可重新归类。</string>
+    <string name="jb_worth_adding">值得添加</string>
+    <plurals name="jb_entries_count">
+        <item quantity="other">%1$d 条记录</item>
+    </plurals>
+    <plurals name="jb_entries_went_together">
+        <item quantity="other">有 %1$d 个条目和你的日子同时出现。</item>
+    </plurals>
+    <plurals name="jb_hint_new_in_catalogue">
+        <item quantity="other">目录新增了 %1$d 个项目，每个都有来源依据。</item>
+    </plurals>
+    <plurals name="jb_hint_unchanged_several">
+        <item quantity="other">%1$d 个条目 30 天没有变化，所以暂时看不出差别。</item>
+    </plurals>
+    <plurals name="jb_hint_unsorted">
+        <item quantity="other">有 %1$d 个导入的问题还没有对应的项目。归类一次，所有回答都会随之归类。</item>
+    </plurals>
+    <plurals name="jb_more_days_first_look">
+        <item quantity="other">再过 %1$d 天，就能看到初步趋势。</item>
+    </plurals>
+    <plurals name="jb_release_message_here">
+        <item quantity="other">它的 %1$d 个回答不再计入这里，会在“整理”中等待你重新归类。不会删除任何内容。</item>
+    </plurals>
+    <plurals name="jb_release_message_there">
+        <item quantity="other">它的 %1$d 个回答不再计入那里，会在“整理”中等待你重新归类。不会删除任何内容。</item>
+    </plurals>
+    <plurals name="jb_selected_count">
+        <item quantity="other">已选 %1$d 个</item>
+    </plurals>
+    <plurals name="jb_what_to_ask_ideas">
+        <item quantity="other">要问什么 · %1$d 个建议</item>
+    </plurals>
+    <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
+    <string name="chatgpt_account_header">ChatGPT 账户</string>
+    <string name="chatgpt_signed_in_as">已登录：%1$s</string>
+    <string name="chatgpt_plan_note">回复会计入你的 ChatGPT 套餐额度。你可以限制 NOOP 可使用的额度。</string>
+    <string name="chatgpt_manage_usage">管理用量</string>
+    <string name="chatgpt_sign_out">退出登录</string>
+    <string name="chatgpt_intro">使用你的 ChatGPT 套餐代替 API 密钥。你在 OpenAI 自己的页面上登录，NOOP 永远看不到你的密码。</string>
+    <string name="chatgpt_continue">通过 ChatGPT 继续</string>
+    <string name="chatgpt_signing_in">正在登录…</string>
+    <string name="chatgpt_sign_in_failed">无法通过 ChatGPT 登录，请重试。</string>
+    <string name="chatgpt_welcome_title">你正在使用 ChatGPT 套餐</string>
+    <string name="chatgpt_welcome_message">教练现在使用你的 ChatGPT 套餐运行。它的回复会计入套餐额度，你可以在“管理用量”中为 NOOP 设置上限。</string>
+    <string name="chatgpt_welcome_ok">知道了</string>
+    <string name="inbox_overline">收件箱</string>
+    <string name="inbox_unread">%1$d 条未读</string>
+    <string name="inbox_all_caught_up">已全部同步</string>
+    <string name="inbox_empty_subtitle">应用和你的数据的最新动态</string>
+    <string name="hydration_subtitle">你今天喝了多少，只保存在这部手机上。</string>
+    <string name="hydration_last_7_days">过去 7 天</string>
+    <string name="hydration_today">今天</string>
+    <string name="forge_you_sub_what_works">与你的分数相关的因素</string>
+    <string name="forge_you_sub_momentum">接下来</string>
+    <string name="forge_you_sub_badges">徽章和纪录</string>
+    <string name="forge_you_sub_records">你的化验数值</string>
+    <string name="forge_you_sub_body">体重与身体数据</string>
+    <string name="forge_you_sub_breathe">节奏呼吸</string>
+    <string name="forge_you_sub_explore">所有指标</string>
+    <string name="forge_you_sub_compare">指标并排对比</string>
+    <string name="forge_you_sleep_need">睡眠需求</string>
+    <string name="forge_you_bedtime">就寝时间</string>
+    <string name="forge_you_learned">已学习</string>
+    <string name="forge_you_starting_value">初始值</string>
+    <string name="forge_you_from_wake">根据你的起床时间</string>
+    <string name="forge_tr_your_plans">你的计划</string>
+    <string name="forge_tr_new_plan">新计划</string>
+    <string name="forge_tr_which_plan">哪个计划？</string>
+    <string name="forge_tr_strength_plan">力量计划</string>
+    <string name="forge_tr_strength_plan_pitch">按你的日子安排动作、组数和递增方式</string>
+    <string name="forge_tr_week_link">周</string>
+    <string name="stress_expl_high_both">静息心率偏高且 HRV 低于你的基线，这两者都是高度激活的典型信号。请优先休息、补水，安排轻松的一天。</string>
+    <string name="stress_expl_high_hrv">HRV 已明显低于你的基线，提示压力或疲劳升高。放慢节奏，给身体时间恢复。</string>
+    <string name="stress_expl_high_rhr">静息心率相对于你的常态偏高。你的身体今天负荷较大，请保持轻度活动。</string>
+    <string name="stress_expl_high_other">你今天的自主神经指标偏向压力。把今天当作以恢复为主的一天。</string>
+    <string name="stress_expl_mid_rhr">略偏离基线（静息心率稍高），你处于中度激活状态。无需担心，只是别过度用力。</string>
+    <string name="stress_expl_mid_hrv">略偏离基线（HRV 稍低），你处于中度激活状态。无需担心，只是别过度用力。</string>
+    <string name="stress_expl_mid_other">你正处于典型的自主神经基线附近：压力适中，是正常、平衡的一天。</string>
+    <string name="stress_expl_low_both">静息心率偏低且 HRV 上升。你的神经系统看起来恢复良好且平静。如果你想突破一下，今天是个好日子。</string>
+    <string name="stress_expl_low_hrv">HRV 高于基线，说明神经系统放松、恢复良好。压力较低。</string>
+    <string name="stress_expl_low_other">静息心率和 HRV 处于基线或以下：生理压力较低。你正处于平静、已恢复的状态。</string>
+    <string name="stress_expl_stale">这是你最近一次的测量，不是今天的。今晚戴上手环，就会有最新的数据。</string>
+    <string name="coach_setup_provider">服务商</string>
+    <string name="coach_setup_model">模型</string>
+    <string name="coach_setup_key">API 密钥</string>
+    <string name="coach_setup_server_url">服务器 URL</string>
+    <string name="coach_setup_key_optional">API 密钥（可选）</string>
 </resources>

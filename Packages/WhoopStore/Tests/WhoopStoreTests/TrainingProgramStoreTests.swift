@@ -209,6 +209,25 @@ final class TrainingProgramStoreTests: XCTestCase {
         XCTAssertEqual(routines.map(\.title), ["Full body A"])
     }
 
+    func testAPlanChangedOnTheBoardIsSavedOverItselfAndLosesTheSessionItNoLongerHas() async throws {
+        let store = try await WhoopStore.inMemory()
+        var plan = TrainingProgram(title: "Built")
+        let a = TrainingRoutine(title: "A", programId: plan.id)
+        let b = TrainingRoutine(title: "B", programId: plan.id)
+        plan.schedule = [.monday: [a.id], .thursday: [b.id]]
+        try await store.replaceTrainingPlan(plan, routines: [a, b])
+
+        var changed = plan
+        changed.schedule = [.tuesday: [a.id]]
+        let renamed = TrainingRoutine(id: a.id, title: "A neu", programId: plan.id)
+        try await store.replaceTrainingPlan(changed, routines: [renamed])
+
+        let stored = try await store.trainingPrograms().first { $0.id == plan.id }
+        XCTAssertEqual(stored?.schedule, [.tuesday: [a.id]])
+        let routines = try await store.trainingRoutines(programId: plan.id)
+        XCTAssertEqual(routines.map(\.title), ["A neu"])
+    }
+
     /// Why that order is not a matter of taste: a week naming a routine that does not exist is
     /// refused, and the plan does not land half written either.
     func testAWeekNamingARoutineThatDoesNotExistIsRefusedWhole() async throws {

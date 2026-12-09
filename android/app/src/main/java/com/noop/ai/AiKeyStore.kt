@@ -36,6 +36,8 @@ object AiKeyStore {
     private const val KEY_CUSTOM_URL = "custom_base_url"
     private const val KEY_CUSTOM_AUTH_HEADER = "custom_auth_header"
     private const val KEY_CUSTOM_CONNECTED = "custom_connected"
+    /** Sign in with ChatGPT: its own slot, so signing in never replaces a pasted API key (the core keeps one per provider). */
+    private const val KEY_CHATGPT = "chatgpt_credential"
 
     /** Per-provider model preference key, so each provider remembers its own last model. */
     private fun modelKey(provider: AiProvider) = "model_${provider.name}"
@@ -88,6 +90,7 @@ object AiKeyStore {
      * another provider's (or an arbitrary Custom) endpoint.
      */
     fun read(ctx: Context, provider: AiProvider): String? {
+        if (provider == AiProvider.CHATGPT) return readChatGpt(ctx)
         val key = read(ctx) ?: return null
         val owner = keyOwner(ctx)
         return when {
@@ -103,6 +106,16 @@ object AiKeyStore {
             .remove(KEY_API)
             .remove(KEY_KEY_OWNER)
             .apply()
+    }
+
+    /** The stored Sign in with ChatGPT credential (the core's JSON), or null when not signed in. */
+    fun readChatGpt(ctx: Context): String? = prefs(ctx).getString(KEY_CHATGPT, null)?.takeIf { it.isNotBlank() }
+
+    /** Keeps the core's current credential, a rotated refresh token included. Blank clears it. */
+    fun saveChatGpt(ctx: Context, credential: String) {
+        if (credential.isBlank()) { prefs(ctx).edit().remove(KEY_CHATGPT).apply(); return }
+        if (readChatGpt(ctx) == credential) return
+        prefs(ctx).edit().putString(KEY_CHATGPT, credential).apply()
     }
 
     /** True when a non-blank key is stored — the gate the UI uses to enable sending. */

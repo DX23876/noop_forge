@@ -112,7 +112,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .coach:
             return String(localized: "The coach needs a key from an AI provider. Add it in the coach settings, then tap the coach button at the top of any page and ask what you like.")
         case .backup:
-            return String(localized: "Everything NOOP stores stays on this phone. Choose a backup folder under Backup & Sync so a lost or new phone does not mean lost data.")
+            return String(localized: "Everything NOOP stores stays on this phone. Choose a backup folder under Backup so a lost or new phone does not mean lost data.")
         case .importHistory:
             return String(localized: "Open Data Sources to bring in your past from a WHOOP export, Apple Health and other apps. NOOP then has your history from the first day.")
         case .reportProblem:

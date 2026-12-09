@@ -95,6 +95,10 @@ public enum ForgeWatchPalette {
         /// The tiny marker inside a complication ("cal" under a calibrating score).
         public static let complicationCaption = SwiftUI.Font.system(size: 8, weight: .semibold, design: .rounded)
         public static let unit = SwiftUI.Font.system(.footnote, design: .rounded).weight(.semibold)
+        /// The name in capitals under a score ring on Today; the compact size when one of the three names
+        /// is long ("ANSTRENGUNG"), so all three keep one size.
+        public static let ringLabel = SwiftUI.Font.system(size: 11, weight: .semibold, design: .rounded)
+        public static let ringLabelCompact = SwiftUI.Font.system(size: 9, weight: .semibold, design: .rounded)
     }
 }
 

@@ -52,6 +52,8 @@ class NoopApplication : Application() {
         CrashCapture.recordSystemExit(this)
         // #91: the cache is trimmed once it passes its budget, off the main thread.
         Thread({ runCatching { com.noop.storage.CacheJanitor.run(this) } }, "cache-janitor").start()
+        // The core's ChatGPT sign-in is copied to the encrypted store after every coach call.
+        com.noop.ai.ChatGptCredentialSync.install(this)
         if (com.noop.core.CoreExerciseMedia.downloadId(this) > 0) com.noop.core.CoreExerciseMedia.enqueueInstall(this)
         // #1008: pin the pre-change Overnight-only default for existing installs before anything
         // reads it. Idempotent; a no-op on fresh installs and on every launch after the first.
@@ -63,6 +65,9 @@ class NoopApplication : Application() {
         // this is a no-op once a schedule exists, and the worker retires itself when no widget is
         // placed — which is what stops this costing anything for an install that has never had one.
         com.noop.widget.StressWidgetRefresh.ensureScheduled(this)
+        // The personal stress lens survives the process, so a widget wake after the app was killed reads it
+        // instead of folding thirty days of heart rate again (review 2026-12-08).
+        com.noop.ui.StressLensCache.disk = com.noop.ui.StressLensCache.PrefsDisk(this)
         // #2556: the stale-battery warning needs a wake that does NOT depend on the BLE link, because the
         // case it exists for is a strap that stopped talking. Scheduled here rather than beside a widget
         // so it does not inherit that widget's lifecycle. KEEP, so this is a no-op once scheduled.

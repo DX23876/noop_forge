@@ -39,14 +39,25 @@ public enum TrainingNotificationKind: String, Equatable, Sendable, Codable, Case
     /// The evening food reminder. Not a training notification: it does not count toward the three, only the
     /// bedtime and quiet rules apply.
     case foodReminder
+    /// A message from the app's one message list (`AppMessageKind`, the Nachrichtenseite plan) that asks for
+    /// attention: a strap running low, an early sign of illness. It shares the day's three with the training
+    /// notifications, so the whole app stays at three a day.
+    case appMessage
+    /// An urgent message from that list (the strap stops recording tonight, last night is missing). It does not
+    /// count toward the three and may speak in the hours before bed, the one time a warning still helps; the
+    /// night itself and the quiet hours hold it for the morning like everything else.
+    case urgentMessage
 
     /// Whether it counts toward the day's three.
-    public var countsTowardBudget: Bool { self != .foodReminder }
+    public var countsTowardBudget: Bool { self != .foodReminder && self != .urgentMessage }
+
+    /// Whether it may still go out in the two hours before bedtime.
+    public var speaksWhileWindingDown: Bool { self == .urgentMessage }
 
     /// Whether "essentials" still sends it: what the day's training rests on, nothing that asks for more.
     public var isEssential: Bool {
         switch self {
-        case .morningAdvice, .trainingLoad, .foodReminder: return true
+        case .morningAdvice, .trainingLoad, .foodReminder, .appMessage, .urgentMessage: return true
         case .strainTarget, .activitySuggestion: return false
         }
     }
@@ -54,7 +65,7 @@ public enum TrainingNotificationKind: String, Equatable, Sendable, Codable, Case
     /// Whether a message held by the night goes out in the morning instead of being dropped.
     public var waitsForMorning: Bool {
         switch self {
-        case .activitySuggestion, .foodReminder: return true
+        case .activitySuggestion, .foodReminder, .appMessage, .urgentMessage: return true
         case .morningAdvice, .trainingLoad, .strainTarget: return false
         }
     }
@@ -63,7 +74,7 @@ public enum TrainingNotificationKind: String, Equatable, Sendable, Codable, Case
     public var mayFollowUp: Bool {
         switch self {
         case .activitySuggestion, .morningAdvice: return true
-        case .trainingLoad, .strainTarget, .foodReminder: return false
+        case .trainingLoad, .strainTarget, .foodReminder, .appMessage, .urgentMessage: return false
         }
     }
 }
@@ -210,7 +221,7 @@ public enum TrainingNotificationPolicy {
         }
         let minute = minuteOfDay(request.at, calendar: calendar)
         let restReason: Reason? = sleep.contains(minute: minute) ? .sleep
-            : sleep.isWindingDown(minute: minute) ? .windDown
+            : sleep.isWindingDown(minute: minute) && !request.kind.speaksWhileWindingDown ? .windDown
             : QuietHours.isQuiet(minute: minute, settings: quiet, sleep: sleep) ? .quietHours : nil
         if let restReason {
             guard request.kind.waitsForMorning, !request.followUp else { return .drop(restReason) }

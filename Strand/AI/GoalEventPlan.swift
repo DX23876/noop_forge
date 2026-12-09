@@ -176,6 +176,75 @@ enum GoalEventPlan {
         return (message, state)
     }
 
+    // MARK: - The messages page (plan B4)
+
+    /// A waypoint a long-term goal passed, as a note for the messages page: one per goal, route and waypoint.
+    struct PageMark: Equatable {
+        let id: String, line: String
+    }
+
+    /// The page's own count of waypoints per goal, kept apart from the notifications' so a note lands on the page
+    /// whether or not goal notifications are switched on.
+    struct PageLedger: Codable, Equatable {
+        var counts: [String: Int] = [:]
+        var routes: [String: String] = [:]
+    }
+
+    /// The waypoints passed since the ledger was last kept. A goal seen for the first time only records where it
+    /// stands (`MilestoneLedger`), so turning this on never tells old news.
+    static func pageMarks(_ snapshots: [GoalTrackingSnapshot], ledger input: PageLedger) -> ([PageMark], PageLedger) {
+        var ledger = input
+        var marks: [PageMark] = []
+        for snapshot in snapshots where snapshot.goal.status == .active {
+            guard let (window, metric) = milestones(snapshot.reading) else { continue }
+            let key = snapshot.id.uuidString
+            let step = MilestoneLedger.advance(high: ledger.counts[key], storedRoute: ledger.routes[key], window: window)
+            let route = MilestoneLedger.route(window)
+            if step.fresh > 0 {
+                marks.append(PageMark(id: "goal-milestone:\(key):\(route):\(step.high)",
+                                      line: String(localized: "\(snapshot.displayTitle): \(LongTermFormat.value(window.values[step.high - 1], metric))")))
+            }
+            ledger.counts[key] = step.high
+            ledger.routes[key] = route
+        }
+        return (marks, ledger)
+    }
+
+    /// One goal event for the messages page: its kind, id and words.
+    struct PageEvent: Equatable {
+        let kind: AppMessageKind, id: String, title: String, body: String
+    }
+
+    /// The goals reached and the finished week, each once (`posted` holds the keys already told), for the messages
+    /// page only: the goal notifications tell them on their own terms. Shared with the Android core
+    /// (`messages.goalMarks`). Returns the events and the keys to keep.
+    static func pageEvents(_ snapshots: [PeriodGoalSnapshot], posted input: [String]) -> ([PageEvent], [String]) {
+        var posted = Set(input)
+        var events: [PageEvent] = []
+        for snapshot in snapshots where snapshot.goal.status == .active && snapshot.state == .achieved {
+            let key = "achieved:\(snapshot.id.uuidString):\(snapshot.periodStart)"
+            guard !posted.contains(key) else { continue }
+            posted.insert(key)
+            events.append(PageEvent(kind: .goalAchieved, id: "goal-achieved:\(snapshot.id.uuidString):\(snapshot.periodStart)",
+                                    title: String(localized: "Goal reached"), body: GoalFormat.title(snapshot.goal)))
+        }
+        if let week = snapshots.first(where: { $0.goal.period == .week && $0.goal.status == .active && !$0.history.isEmpty }),
+           week.todayIndex == 0 {
+            let key = "review:\(week.periodStart)"
+            if !posted.contains(key) {
+                posted.insert(key)
+                let last = snapshots.filter { $0.goal.period == .week }.compactMap(\.history.last)
+                let reached = last.filter { $0.outcome == .achieved }.count
+                events.append(PageEvent(kind: .goalReview, id: "goal-review:\(week.periodStart)",
+                                        title: String(localized: "Your week in goals"),
+                                        body: String(localized: "\(reached) of \(last.count) goals reached last week.")))
+            }
+        }
+        guard posted.count != input.count else { return (events, input) }
+        // Keep the record small: only this year's keys matter.
+        return (events, Array(posted.sorted().suffix(400)))
+    }
+
     private static func milestones(_ reading: GoalShapeReading?) -> (LongTermGoalMath.MilestoneWindow, LongTermMetric)? {
         switch reading {
         case .sum(let d)?: return d.milestones.map { ($0, d.metric) }

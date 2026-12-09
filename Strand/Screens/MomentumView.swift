@@ -526,7 +526,7 @@ enum MomentumSymbol {
         case .strapBattery:       return "battery.25"
         case .cyclePhase:         return "drop.fill"
         case .goalCheckIn:        return "target"
-        case .trainingAdvice:     return "figure.run"
+        case .trainingAdvice:     return "figure.strengthtraining.functional"
         case .trainingNote:       return "sparkles"
         }
     }

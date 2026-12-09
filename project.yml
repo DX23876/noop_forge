@@ -185,6 +185,9 @@ targets:
         # re-sign), so this matters only for a SIGNED/sandboxed build (where the sandbox
         # otherwise blocks the Coach's request — #128). Data path stays network-free.
         com.apple.security.network.client: true
+        # Sign in with ChatGPT: a listener on 127.0.0.1 for the length of one sign-in, which OpenAI's open-source
+        # flow returns to. Loopback only (`ChatGPTLoginController`), never reachable from the network.
+        com.apple.security.network.server: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).noop.staging
@@ -390,7 +393,7 @@ targets:
         # server transcription. Only the resulting TEXT reaches the provider, via the same channel
         # a typed question already uses.
         NSSpeechRecognitionUsageDescription: "NOOP transcribes your question on-device so you can ask the coach out loud instead of typing. Audio never leaves your iPhone."
-        NSMicrophoneUsageDescription: "NOOP uses the microphone to let you ask the coach a question by voice. The audio is transcribed on-device and never leaves your iPhone."
+        NSMicrophoneUsageDescription: "NOOP uses the microphone so you can ask the coach by voice. Dictation is written down on your iPhone. A voice message goes to your coach provider only while you allow that in the Coach settings."
         # #187: the opt-in AI Coach's "Custom (OpenAI-compatible)" provider can point at a LOCAL LLM on
         # the LAN (Ollama / LM Studio at http://192.168.x.x:11434). ATS blocks cleartext by default;
         # NSAllowsLocalNetworking exempts loopback/.local/private-LAN hosts ONLY — public HTTPS endpoints

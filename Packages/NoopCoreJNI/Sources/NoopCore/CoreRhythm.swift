@@ -37,6 +37,59 @@ enum CoreRhythm {
         switch op {
         case "sleep.window":
             return CoreRead.json(WindowWire(await window()))
+        case "messages.nightCheck":
+            // Whether last night is missing (`MissingNightRead`, messages page plan B1), as the message to raise:
+            // its kind, episode id and figures; `kind` null when nothing is missing.
+            struct Wire: Encodable { let kind: String?; let id: String?; let numbers: [String: Double] }
+            let at = now()
+            guard let finding = await MissingNightRead.check(reader: reader, now: at,
+                                                             wakeMinute: await window().wakeMinute) else {
+                return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:]))
+            }
+            let m = AppMessageText.message(for: finding, now: at)
+            return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers))
+        case "messages.sleepDebtCheck":
+            // Whether sleep debt is growing (`SleepDebtRead`, messages page plan B3), as the message to raise (`kind`
+            // null when it is not), whether this one may notify (a week after `lastPushDay`), the evening it waits for
+            // and the day Kotlin records once it went out.
+            struct Wire: Encodable {
+                let kind: String?; let id: String?; let numbers: [String: Double]
+                let mayNotify: Bool; let notBefore: Int; let day: String
+            }
+            let at = Date(timeIntervalSince1970: TimeInterval(now()))
+            let day = StoreReader.localDayKey(at)
+            let evening = Int(Calendar.current.startOfDay(for: at).timeIntervalSince1970) + SleepDebtRule.eveningMinute * 60
+            guard let finding = await SleepDebtRead.check(reader: reader, now: at) else {
+                return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:], mayNotify: false, notBefore: evening, day: day))
+            }
+            let m = AppMessageText.message(for: finding)
+            return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers,
+                                      mayNotify: SleepDebtRule.mayNotify(today: day,
+                                                                         lastNotifiedDay: args["lastPushDay"] as? String),
+                                      notBefore: evening, day: day))
+        case "messages.weekRecap":
+            // The weekly review on the first day of the week (`WeekRecapRead`, plan B5), with the morning minute it
+            // may notify from; `kind` null on other days or a thin week.
+            struct Wire: Encodable {
+                let kind: String?; let id: String?; let numbers: [String: Double]; let notBefore: Int
+            }
+            let at = Date(timeIntervalSince1970: TimeInterval(now()))
+            let morning = Int(Calendar.current.startOfDay(for: at).timeIntervalSince1970) + WeekRecapRule.morningMinute * 60
+            guard let finding = await WeekRecapRead.check(reader: reader, now: at, firstWeekday: int("firstWeekday") ?? 2) else {
+                return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:], notBefore: morning))
+            }
+            let m = AppMessageText.message(for: finding)
+            return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers, notBefore: morning))
+        case "messages.streakCheck":
+            // A run of recorded days reaching a round length (`DayStreakRead`, messages page plan B4), as the
+            // message to note on the page; `kind` null when there is none.
+            struct Wire: Encodable { let kind: String?; let id: String?; let numbers: [String: Double] }
+            guard let finding = await DayStreakRead.check(reader: reader,
+                                                          now: Date(timeIntervalSince1970: TimeInterval(now()))) else {
+                return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:]))
+            }
+            let m = AppMessageText.message(for: finding)
+            return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers))
         case "notify.quiet":
             // The quiet hours in force (`enabled` false while they are off) and the times a reader that borrows
             // the night uses whether or not they are on.

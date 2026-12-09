@@ -302,4 +302,8 @@ extension Repository: HealthspanSeriesReading {
     func healthspanSeries(key: String, days: Int?) async -> [(day: String, value: Double)] {
         await exploreSeries(key: key, source: Repository.whoopSource, days: days ?? 4000)
     }
+    /// The same series in one store read.
+    func healthspanSeries(keys: [String], days: Int?) async -> [String: [(day: String, value: Double)]] {
+        await exploreSeries(keys: keys, source: Repository.whoopSource, days: days ?? 4000)
+    }
 }

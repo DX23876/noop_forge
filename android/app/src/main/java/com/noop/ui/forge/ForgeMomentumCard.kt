@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.Hiking
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.SportsScore
+import androidx.compose.material.icons.rounded.SportsGymnastics
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.EventBusy
 import androidx.compose.material3.Icon
@@ -142,7 +143,7 @@ internal fun momentumIcon(kind: String): androidx.compose.ui.graphics.vector.Ima
     "strapBattery" -> Icons.Rounded.Battery2Bar
     "cyclePhase" -> Icons.Rounded.WaterDrop
     "goalCheckIn" -> Icons.Rounded.TrackChanges
-    "trainingAdvice" -> Icons.Rounded.DirectionsRun
+    "trainingAdvice" -> Icons.Rounded.SportsGymnastics
     "trainingNote" -> Icons.Rounded.AutoAwesome
     else -> Icons.Rounded.FavoriteBorder
 }

@@ -1,10 +1,13 @@
 import SwiftUI
 import StrandDesign
+import StrandCore
 
-/// Backup & Sync (folder destination). The Apple mirror of the Android `BackupSyncScreen`: pick a
-/// folder, turn on daily auto-backup (an on-launch catch-up), back up now, or restore from a snapshot
-/// already in that folder. Snapshots are the existing `.noopbak` whole-DB format. Point the folder at
-/// Google Drive / iCloud / Dropbox for off-device sync with no in-app cloud account.
+/// Backup: the one page for every backup (decision 2026-12-08). Pick a folder, turn on the daily backup (an
+/// on-launch catch-up), back up now, see each backup in the folder with what NOOP knows about it (checked,
+/// thoroughly checked, not yet checked, damaged), check one thoroughly or restore it, and, at the bottom,
+/// export or import a file outside the folder. Daily and Back up now write the same full `.noopbak` file.
+/// Point the folder at Google Drive / iCloud / Dropbox for off-device sync with no in-app cloud account.
+/// The Apple mirror of the Android `ForgeSettingsBackupSync`.
 struct BackupSyncView: View {
     @EnvironmentObject var model: AppModel
 
@@ -27,10 +30,21 @@ struct BackupSyncView: View {
     @State private var pendingRestore: FolderBackup.Snapshot?
     @State private var confirmRestore = false
 
+    // The list of backups on the page and the actions on one of them.
+    @State private var listed: [FolderBackup.Snapshot] = []
+    @State private var failing = FolderBackup.isFailing
+    @State private var chosen: FolderBackup.Snapshot?
+    @State private var checkingName: String?
+    // Import of a file from outside the folder that is over the size NOOP restores without asking (#1807).
+    @State private var showOversizeImport = false
+    @State private var oversizeImportMessage = ""
+
     var body: some View {
         ScreenScaffold(
-            title: "Backup & Sync",
-            subtitle: "Save a full backup to a folder you choose - point it at Google Drive, iCloud or Dropbox for off-device sync."
+            title: NoopVisualStyle.skin == .forge ? "Backup" : "Backup & Sync",
+            subtitle: NoopVisualStyle.skin == .forge
+                ? "Every backup is one full file with everything NOOP holds. NOOP reads each one back after writing it."
+                : "Save a full backup to a folder you choose - point it at Google Drive, iCloud or Dropbox for off-device sync."
         ) {
             if NoopVisualStyle.skin == .forge {
                 forgeBody
@@ -46,6 +60,26 @@ struct BackupSyncView: View {
         .alert(alertTitle, isPresented: $showAlert) {
             Button("OK", role: .cancel) {}
         } message: { Text(alertMessage) }
+        .task { reloadList() }
+        .onChangeCompat(of: folderLabel) { _ in reloadList() }
+        // What to do with one backup in the list.
+        .confirmationDialog(chosen.map { primaryLabel($0) } ?? "", isPresented: Binding(
+            get: { chosen != nil }, set: { if !$0 { chosen = nil } }
+        ), titleVisibility: .visible, presenting: chosen) { snap in
+            Button("Check thoroughly") { runThoroughCheck(snap) }
+            Button("Restore this backup", role: .destructive) {
+                pendingRestore = snap
+                confirmRestore = true
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Check thoroughly restores the backup into a throwaway copy and opens it. Your data is not touched.")
+        }
+        // Title and buttons reuse catalogue strings that already carry every locale (#1807, as in Settings).
+        .alert("Backup problem", isPresented: $showOversizeImport) {
+            Button("Restore") { runImport(allowOversize: true) }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text(oversizeImportMessage) }
         // Pick which snapshot to restore - the folder's own snapshots, newest first (must-fix #1).
         .sheet(isPresented: $showRestoreSheet) {
             RestorePickerSheet(snapshots: snapshots) { chosen in
@@ -104,8 +138,8 @@ struct BackupSyncView: View {
                 }
             }
             SettingsSubGroup(
-                title: "Two ways to back up",
-                note: Text("Each backup is one file with everything NOOP holds: strap history, sleeps, workouts, journal and settings.")
+                title: "Backing up",
+                note: Text("The daily backup and Back up now write the same full file: strap history, sleeps, workouts, journal and settings.")
             ) {
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     SettingsSubToggle(title: "Daily auto-backup", isOn: $auto)
@@ -134,13 +168,99 @@ struct BackupSyncView: View {
                 }
                 .padding(.vertical, NoopMetrics.space1)
             }
+            if folderLabel != nil {
+                backupListGroup
+            }
             SettingsSubGroup(
-                footer: Text("Replace this device's data with one of the backups in your folder. This overwrites current data, so back up first if you're unsure.")
+                title: "Other files",
+                note: Text("Import replaces everything on \(Platform.deviceNounPhrase). The file is not encrypted.")
             ) {
-                SettingsSubAction(title: "Restore from a backup…", role: .destructive) { openRestorePicker() }
-                    .disabled(folderLabel == nil || busy)
+                backupActionRow("Export…", systemImage: "square.and.arrow.up") { runExport() }
+                backupActionRow("Import…", systemImage: "square.and.arrow.down") { runImport() }
+                backupActionRow("Export CSV…", systemImage: "tablecells") { runCsvExport() }
+            }
+            .disabled(busy)
+        }
+    }
+
+    /// Every backup in the folder, newest first, each with its state. A tap offers the thorough check and
+    /// the restore; the footer says what the states mean.
+    private var backupListGroup: some View {
+        SettingsSubGroup(
+            title: "Your backups",
+            footer: Text("Checked: read back in full after it was written, and again once a week while it is on \(Platform.deviceNounPhrase). Thoroughly checked: restored once into a throwaway copy that opened without a fault. Not yet checked: made before NOOP checked backups, or not read back yet. Damaged: its contents are no longer what was saved, so it cannot be restored.")
+        ) {
+            if listed.isEmpty {
+                Text("No backups in this folder yet.")
+                    .settingsCaption()
+                    .frame(minHeight: 44, alignment: .leading)
+            } else {
+                ForEach(listed) { snap in
+                    Button { chosen = snap } label: { backupRow(snap) }
+                        .buttonStyle(.plain)
+                        .disabled(busy)
+                }
             }
         }
+    }
+
+    private func backupRow(_ snap: FolderBackup.Snapshot) -> some View {
+        let look = stateLook(snap.state)
+        return HStack(alignment: .center, spacing: SettingsListMetrics.gap) {
+            Image(systemName: look.symbol)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(look.color)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(primaryLabel(snap))
+                    .font(SettingsRowFont.title)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .monospacedDigit()
+                Text(rowDetail(snap, look: look))
+                    .settingsCaption()
+                    .foregroundStyle(snap.state == .damaged ? StrandPalette.statusCritical : StrandPalette.textSecondary)
+            }
+            Spacer(minLength: 0)
+            if checkingName == snap.name {
+                ProgressView().controlSize(.small)
+            } else {
+                Image(systemName: "ellipsis.circle")
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private func rowDetail(_ snap: FolderBackup.Snapshot, look: (symbol: String, color: Color, word: String)) -> String {
+        var parts = [look.word]
+        if snap.size > 0 { parts.append(ByteCountFormatter.string(fromByteCount: snap.size, countStyle: .file)) }
+        if !snap.onDevice { parts.append(String(localized: "in iCloud")) }
+        return parts.joined(separator: " · ")
+    }
+
+    private func stateLook(_ state: BackupChecks.State) -> (symbol: String, color: Color, word: String) {
+        switch state {
+        case .checked:
+            return ("checkmark.circle.fill", StrandPalette.statusPositive, String(localized: "Checked"))
+        case .thoroughlyChecked:
+            return ("checkmark.seal.fill", StrandPalette.statusPositive, String(localized: "Thoroughly checked"))
+        case .notChecked:
+            return ("circle.dashed", StrandPalette.textTertiary, String(localized: "Not yet checked"))
+        case .damaged:
+            return ("xmark.octagon.fill", StrandPalette.statusCritical, String(localized: "Damaged"))
+        }
+    }
+
+    /// One action row at the bottom, as Settings listed them before they moved here.
+    private func backupActionRow(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            SettingsLinkLabel(icon: SettingsIcon(systemImage), title: Text(title))
+        }
+        .buttonStyle(.plain)
     }
 
     /// The page's one readout of the backup state: when the last one ran (date and time, or none yet),
@@ -151,7 +271,7 @@ struct BackupSyncView: View {
         return SettingsList {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 HStack(alignment: .center, spacing: SettingsListMetrics.gap) {
-                    SettingsTile(icon: SettingsIcon(lastMs > 0 ? "checkmark.shield.fill" : "externaldrive.fill"), size: 40)
+                    SettingsTile(icon: SettingsIcon(failing ? "exclamationmark.shield.fill" : (lastMs > 0 ? "checkmark.shield.fill" : "externaldrive.fill")), size: 40)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Last backup")
                             .font(StrandFont.footnote)
@@ -170,6 +290,28 @@ struct BackupSyncView: View {
                     Image(systemName: auto && folderLabel != nil ? "clock.arrow.circlepath" : "pause.circle")
                         .foregroundStyle(auto && folderLabel != nil ? StrandPalette.statusPositive : StrandPalette.textTertiary)
                         .accessibilityHidden(true)
+                }
+                if failing {
+                    Label {
+                        Text("The last backups failed. Check that the backup folder is still there, then tap Back up now.")
+                            .settingsCaption()
+                            .foregroundStyle(StrandPalette.statusCritical)
+                    } icon: {
+                        Image(systemName: "xmark.octagon.fill")
+                            .foregroundStyle(StrandPalette.statusCritical)
+                            .accessibilityHidden(true)
+                    }
+                }
+                if listed.contains(where: { $0.state == .damaged }) {
+                    Label {
+                        Text("A backup in your list is damaged. The others are not affected by it.")
+                            .settingsCaption()
+                            .foregroundStyle(StrandPalette.statusCritical)
+                    } icon: {
+                        Image(systemName: "exclamationmark.octagon.fill")
+                            .foregroundStyle(StrandPalette.statusCritical)
+                            .accessibilityHidden(true)
+                    }
                 }
                 if stale {
                     Label {
@@ -447,9 +589,10 @@ struct BackupSyncView: View {
             let ok = await FolderBackup.backupNow(checkpoint: { await model.repo.checkpointForBackup() })
             await MainActor.run {
                 lastMs = FolderBackup.lastBackupMs
+                reloadList()
                 alertTitle = ok ? String(localized: "Backed up") : String(localized: "Backup problem")
                 alertMessage = ok
-                    ? String(localized: "Saved a backup to your folder.")
+                    ? String(localized: "Saved a backup to your folder and read it back in full: it is whole.")
                     : String(localized: "Backup failed - re-pick the folder and try again.")
                 showAlert = true
             }
@@ -490,13 +633,129 @@ struct BackupSyncView: View {
                     // than leaving the user with a refusal and nowhere to go.
                     let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
                     alertTitle = String(localized: "Backup problem")
-                    alertMessage = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. You can still restore it from Settings → Backup & restore → Import, which will ask you to confirm.")
+                    alertMessage = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. You can still restore it with Import… at the bottom of this page, which will ask you to confirm.")
                 case .cancelled, .exported, .exportedOversize:
                     alertTitle = String(localized: "Restore problem"); alertMessage = String(localized: "Couldn't restore that backup.")
                 }
+                reloadList()
                 showAlert = true
             }
         }
+    }
+
+    /// Reads the folder again: the list, its states and whether backups keep failing.
+    private func reloadList() {
+        listed = folderLabel == nil ? [] : FolderBackup.listSnapshots()
+        failing = FolderBackup.isFailing
+    }
+
+    private func runThoroughCheck(_ snap: FolderBackup.Snapshot) {
+        busy = true
+        checkingName = snap.name
+        Task {
+            defer { busy = false; checkingName = nil }
+            let outcome = await Task.detached(priority: .userInitiated) {
+                await FolderBackup.thoroughCheck(snap)
+            }.value
+            reloadList()
+            switch outcome {
+            case .passed:
+                alertTitle = String(localized: "Backup checked thoroughly")
+                alertMessage = String(localized: "This backup restored into a throwaway copy without a fault. Your data was not touched.")
+            case .damaged:
+                alertTitle = String(localized: "This backup is damaged")
+                var message = String(localized: "It cannot be restored. Your current data was not touched.")
+                if let usable = FolderBackup.newestUsableSnapshot(), usable.name != snap.name {
+                    message += "\n\n" + FolderBackup.suggestion(for: usable)
+                }
+                alertMessage = message
+            case .needsSpace(let needed, let free):
+                let neededText = ByteCountFormatter.string(fromByteCount: needed, countStyle: .file)
+                let freeText = ByteCountFormatter.string(fromByteCount: max(free, 0), countStyle: .file)
+                alertTitle = String(localized: "Not enough free space")
+                alertMessage = String(localized: "Checking this backup thoroughly needs \(neededText) free for a moment. \(freeText) is free now. Nothing was checked.")
+            case .couldNotCheck:
+                alertTitle = String(localized: "Couldn't check this backup")
+                alertMessage = String(localized: "NOOP couldn't read the file. If it is in iCloud, open the folder in Files once so it downloads, then try again.")
+            }
+            showAlert = true
+        }
+    }
+
+    // MARK: - Export and import outside the folder (moved here from Settings, same strings)
+
+    private func runExport() {
+        busy = true
+        Task {
+            let result = await DataBackup.runExport(checkpoint: { await model.repo.checkpointForBackup() })
+            handleFileResult(result)
+        }
+    }
+
+    private func runImport(allowOversize: Bool = false) {
+        busy = true
+        Task {
+            let result = await DataBackup.runImport(allowOversize: allowOversize)
+            handleFileResult(result)
+        }
+    }
+
+    private func runCsvExport() {
+        busy = true
+        Task {
+            let result = await CsvExport.run(repo: model.repo)
+            busy = false
+            switch result {
+            case .cancelled:
+                return
+            case .exported(let url):
+                alertTitle = String(localized: "CSV exported")
+                alertMessage = String(localized: "Saved to \(url.lastPathComponent). The zip re-imports into NOOP (Data Sources → WHOOP Export) on any Mac, iPhone, or Android device.")
+            case .failure(let message):
+                alertTitle = String(localized: "Export problem")
+                alertMessage = message
+            }
+            showAlert = true
+        }
+    }
+
+    @MainActor
+    private func handleFileResult(_ result: DataBackup.BackupResult) {
+        busy = false
+        switch result {
+        case .cancelled:
+            return
+        case .exported(let url):
+            alertTitle = String(localized: "Backup exported")
+            alertMessage = String(localized: "Saved to \(url.lastPathComponent). Copy this file to your other \(Platform.deviceNoun) and use Import there to restore everything.")
+        case .exportedOversize(let url, let bytes, let limit):
+            let size = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+            let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
+            alertTitle = String(localized: "Backup exported")
+            alertMessage = String(localized: "Saved to \(url.lastPathComponent). Your database is \(size), over the \(cap) NOOP restores without asking — the backup is complete and valid, and restoring it will ask you to confirm once.")
+        case .restoreTooLarge(let name, let limit):
+            let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
+            oversizeImportMessage = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
+            showOversizeImport = true
+            return
+        case .imported:
+            alertTitle = String(localized: "Backup imported")
+            alertMessage = String(localized: "Your data has been restored. Quit and reopen NOOP for it to take effect.")
+        case .failure(let message):
+            alertTitle = String(localized: "Backup problem")
+            var text = message
+            // A file from outside the folder that turns out damaged: point at the newest whole one in the folder.
+            if text == String(localized: "This backup file is damaged: its contents are no longer what was saved. Nothing was restored and your current data was left untouched. Try an earlier backup file."),
+               let usable = FolderBackup.newestUsableSnapshot() {
+                text += "\n\n" + FolderBackup.suggestion(for: usable)
+            }
+            alertMessage = text
+        }
+        showAlert = true
+    }
+
+    private func primaryLabel(_ snap: FolderBackup.Snapshot) -> String {
+        snap.timeMs > 0 ? absoluteTime(snap.timeMs) : snap.name
     }
 
     // MARK: - Formatting

@@ -28,10 +28,16 @@ object InactivityNotifier {
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
     fun onNudged(context: Context, minutes: Int) {
-        // Mirror the iOS master gate: the engine already honours it before buzzing, re-check anyway.
-        if (!NotifPrefs.getBool(context, NotifPrefs.MASTER, false)) return
         val body = if (minutes > 0) context.getString(R.string.notif_inactivity_body_minutes, minutes)
                    else context.getString(R.string.notif_inactivity_body)
+        // On the messages page first, as the iPhone's `AlertInbox` does: a denied notification hides the banner,
+        // never the entry. Information only, so it never counts against the day's notifications.
+        runCatching {
+            com.noop.ui.UpdateStore.from(context).postMessage("inactivity", title = context.getString(R.string.inactivity_title),
+                                                            body = body)
+        }
+        // Mirror the iOS master gate: the engine already honours it before buzzing, re-check anyway.
+        if (!NotifPrefs.getBool(context, NotifPrefs.MASTER, false)) return
         // Defensive: never let a notify() throw (revoked POST_NOTIFICATIONS, OEM quirk) crash the offload.
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return

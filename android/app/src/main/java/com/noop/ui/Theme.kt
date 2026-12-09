@@ -144,6 +144,11 @@ object Palette {
     /** HR zones indexed 1..5; index 0 mirrors zone1 for convenience. */
     val hrZones: List<Color> get() = listOf(zone1, zone1, zone2, zone3, zone4, zone5)
 
+    // OpenAI's own colours for the "Continue with ChatGPT" button (Sign in with ChatGPT UI guidelines), the twin of
+    // StrandPalette.chatGPTButtonInk / Paper: black with the white mark or white with the black mark, never themed.
+    val chatGptButtonInk = Color(0xFF000000)
+    val chatGptButtonPaper = Color(0xFFFFFFFF)
+
     // Status (Classic = green/amber/red).
     val statusPositive get() = ramp.statusPositive
     val statusWarning get() = ramp.statusWarning

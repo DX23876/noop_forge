@@ -20,7 +20,12 @@ object CoreIllness {
         val baselineTrusted: Boolean,
         /** True when the heads-up is lower because the wearer's own cycle rise explains it. */
         val cycleAdjusted: Boolean,
+        /** A body signal for the messages page (plan B2), worked out by the core's `BodySignalRule`. */
+        val body: BodySignal? = null,
     )
+
+    /** A body signal as the message it becomes: kind, episode id, figures and the day to record as the family's last. */
+    data class BodySignal(val kind: String, val id: String, val numbers: Map<String, Number>, val day: String)
 
     /**
      * The early-warning text the banner and the notification show, from the core's one illness reading: the
@@ -31,6 +36,8 @@ object CoreIllness {
     fun alertMessage(context: Context, days: List<com.noop.data.DailyMetric>): String? {
         if (days.size < 14) return null
         val reading = runCatching { read(context, journalContext(days)) }.getOrNull() ?: return null
+        // The body signals ride on the same reading, so they follow the watch's switch and the same history gate.
+        reading.body?.let { com.noop.notif.BodySignalNotifier.raise(context, it) }
         val level = reading.result.level
         if (level != IllnessSignalEngine.Level.RAISED && level != IllnessSignalEngine.Level.ALREADY_UNWELL) return null
         return if (reading.cycleAdjusted)
@@ -55,6 +62,8 @@ object CoreIllness {
             .put("sex", profile.sex).put("bodyFormulaSex", profile.bodyFormulaSex)
             .put("cycleTracking", NoopPrefs.cycleTracking(context))
             .put("context", NoopPrefs.of(context).getString(CoreCycle.KEY_CONTEXT, "") ?: "")
+            .put("bodyLastDay", NoopPrefs.of(context).getString(com.noop.notif.BodySignalNotifier.KEY_LAST_DAY, null)
+                ?: JSONObject.NULL)
         val json = SwiftCore.call("health.illness", args.toString()) ?: return null
         if (json.trim() == "null") return null
         return runCatching {
@@ -71,6 +80,12 @@ object CoreIllness {
                                                   o.getBoolean("distanceFires"), o.getBoolean("usedDiagonalFallback")),
                 baselineTrusted = o.getBoolean("baselineTrusted"),
                 cycleAdjusted = o.optBoolean("cycleAdjusted"),
+                body = o.optJSONObject("body")?.let { b ->
+                    val n = b.optJSONObject("numbers")
+                    BodySignal(b.getString("kind"), b.getString("id"),
+                               n?.keys()?.asSequence()?.associateWith { n.getDouble(it) as Number }.orEmpty(),
+                               b.getString("day"))
+                },
             )
         }.getOrNull()
     }

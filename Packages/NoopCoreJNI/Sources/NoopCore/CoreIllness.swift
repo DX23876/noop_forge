@@ -14,6 +14,14 @@ enum CoreIllness {
         let restingHR: Double?, skinTemp: Double?, hrv: Double?, respiration: Double?
         let distance: Double, deviatingFeatures: Int, distanceFires: Bool, usedDiagonalFallback: Bool
         let cycleAdjusted: Bool
+        /// A body signal for the messages page (`BodySignalRule`, plan B2), nil when there is none to tell.
+        let body: Body?
+    }
+
+    /// The message a body signal becomes: its kind, episode id and figures, and the day Kotlin records as the
+    /// family's last (`BodySignalRule.lastDayKey`).
+    struct Body: Encodable {
+        let kind: String, id: String, numbers: [String: Double], day: String
     }
 
     /// The history a reading needs: the baseline's month and the earlier cycles the wearer's own rise is learned from.
@@ -42,6 +50,14 @@ enum CoreIllness {
         }
         func z(_ r: IllnessSignalEngine.SignalReading?) -> Double? { r.flatMap { $0.present ? $0.zIllnessward : nil } }
         let r = out.result, i = out.prepared.inputs
+        let raised = r.level == .raised || r.level == .alreadyUnwell
+        let body = BodySignalRule.evaluate(days, today: today, illnessRaised: raised,
+                                           cycleSecondHalf: cycle?.inSecondHalf ?? false,
+                                           lastRaisedDay: args["bodyLastDay"] as? String)
+            .map { finding -> Body in
+                let m = AppMessageText.message(for: finding, now: Int(now.timeIntervalSince1970))
+                return Body(kind: m.kind.rawValue, id: m.id, numbers: m.numbers, day: today)
+            }
         return CoreRead.json(Wire(score: r.score, level: r.level.rawValue, firedSignals: r.firedSignals,
                                   suppressedBy: r.suppressedBy, signalCount: r.signalCount, copy: r.copy,
                                   message: r.message?.rawValue, baselineTrusted: out.prepared.baselineTrusted,
@@ -49,6 +65,6 @@ enum CoreIllness {
                                   respiration: z(i.respiration), distance: out.distance.distance,
                                   deviatingFeatures: out.distance.deviatingFeatures, distanceFires: out.distance.fires,
                                   usedDiagonalFallback: out.distance.usedDiagonalFallback,
-                                  cycleAdjusted: out.cycleAdjusted))
+                                  cycleAdjusted: out.cycleAdjusted, body: body))
     }
 }

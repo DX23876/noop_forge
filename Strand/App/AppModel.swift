@@ -1644,6 +1644,16 @@ final class AppModel: ObservableObject {
                 gpsRecorder.journal.clear()
                 lastWorkout = recording.row
                 let personalBest = try? await repo.personalBest(for: recording)
+                if let best = personalBest {
+                    // A note on the messages page too (plan B4), so it is still there after the summary closes.
+                    let m = AppMessageText.personalBestMessage(recordingStart: recording.row.startTs,
+                                                               seconds: best.current.seconds,
+                                                               previousSeconds: best.previous.seconds,
+                                                               meters: best.current.meters)
+                    if let words = AppMessageText.words(m.kind, numbers: m.numbers) {
+                        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id)
+                    }
+                }
                 guard workoutCompletion?.id == recording.id else { return }
                 workoutCompletion?.personalBest = personalBest
                 workoutCompletion?.status = .saved
@@ -2676,6 +2686,92 @@ final class AppModel: ObservableObject {
             enabled: behavior.batteryAlerts)
     }
 
+    /// Raises "last night is missing" or "strap not worn?" on the page (`MissingNightRead`, messages page plan B1),
+    /// from the same wakes as `checkStrapNotSeen` and the return to the app. Never in a demo, whose history ends
+    /// on a fixed day. Kotlin twin: `StaleBatteryWorker` asking `messages.nightCheck`.
+    @MainActor
+    func checkMissingNight() async {
+        if CommandLine.arguments.contains("--demo-data") || CommandLine.arguments.contains("--demo-seed") { return }
+        guard let store = await repo.storeHandle() else { return }
+        await checkSleepDebt(reader: repo.storeReader(store))
+        await checkDayStreak(reader: repo.storeReader(store))
+        await checkWeekRecap(reader: repo.storeReader(store))
+        await checkCoachMessages()
+        let window = await SleepWindowProvider.refresh(repo: repo)
+        let now = Int(Date().timeIntervalSince1970)
+        guard let finding = await MissingNightRead.check(reader: repo.storeReader(store), now: now,
+                                                         wakeMinute: window.wakeMinute) else {
+            // The night is there (or it is too early to tell): a message saying otherwise must not stay.
+            AppMessageNotifier.withdraw(.nightMissing)
+            AppMessageNotifier.withdraw(.notWorn)
+            return
+        }
+        let m = AppMessageText.message(for: finding, now: now)
+        // A missing night and a strap left off are one fact told two ways; only the current one stays.
+        AppMessageNotifier.withdraw(m.kind == .nightMissing ? .notWorn : .nightMissing)
+        guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
+        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id)
+    }
+
+    /// The coach's own message for the page (`CoachMessagePlan`, messages page plan C): worded at most once a day and
+    /// five times a week, from these daily wakes and never on opening the page. Only the plan offer may notify, held
+    /// for the morning. Kotlin twin: `CoachMessageNotifier` asking `coach.messages.compose`.
+    @MainActor
+    private func checkCoachMessages() async {
+        let now = Date()
+        guard let draft = await coach.composeCoachMessageIfDue(now: now) else { return }
+        let morning = Calendar.current.startOfDay(for: now).addingTimeInterval(9 * 3600)
+        AppMessageNotifier.raise(draft.kind, words: AppMessageText.Words(title: draft.title, body: draft.body),
+                                 numbers: [:], id: draft.id, now: now, mayNotify: draft.mayNotify, notBefore: morning)
+    }
+
+    /// The weekly review on the first day of the week (`WeekRecapRead`, messages page plan B5): on the page, and as a
+    /// notification at 09:00 only when the wearer switched that on. Kotlin twin: `WeekRecapNotifier`.
+    @MainActor
+    private func checkWeekRecap(reader: StoreReader) async {
+        let now = Date()
+        let defaults = UserDefaults.standard
+        let firstWeekday = defaults.string(forKey: TrainingPreferences.weekStartKey) == "sunday" ? 1 : 2
+        guard let finding = await WeekRecapRead.check(reader: reader, now: now, firstWeekday: firstWeekday) else { return }
+        let m = AppMessageText.message(for: finding)
+        guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
+        let morning = Calendar.current.startOfDay(for: now).addingTimeInterval(TimeInterval(WeekRecapRule.morningMinute * 60))
+        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id, now: now,
+                                 mayNotify: defaults.bool(forKey: WeekRecapRule.notifyKey), notBefore: morning)
+    }
+
+    /// Notes a run of recorded days reaching 7, 14, 30, 60 or 100 on the page (`DayStreakRead`, messages page plan
+    /// B4), never as a notification. Kotlin twin: `DayStreakNotifier` asking `messages.streakCheck`.
+    @MainActor
+    private func checkDayStreak(reader: StoreReader) async {
+        guard let finding = await DayStreakRead.check(reader: reader) else { return }
+        let m = AppMessageText.message(for: finding)
+        guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
+        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id)
+    }
+
+    /// Raises "sleep debt is growing" on the page (`SleepDebtRead`, messages page plan B3), from the same wakes as
+    /// `checkMissingNight`. A notification at most once a week, held for the evening; the message goes once the run
+    /// of growing nights ends. Kotlin twin: `SleepDebtNotifier` asking `messages.sleepDebtCheck`.
+    @MainActor
+    private func checkSleepDebt(reader: StoreReader) async {
+        let now = Date()
+        guard let finding = await SleepDebtRead.check(reader: reader, now: now) else {
+            AppMessageNotifier.withdraw(.sleepDebt)
+            return
+        }
+        let m = AppMessageText.message(for: finding)
+        guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
+        let defaults = UserDefaults.standard
+        let today = StoreReader.localDayKey(now)
+        let evening = Calendar.current.startOfDay(for: now).addingTimeInterval(TimeInterval(SleepDebtRule.eveningMinute * 60))
+        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id, now: now,
+                                 mayNotify: SleepDebtRule.mayNotify(today: today,
+                                                                    lastNotifiedDay: defaults.string(forKey: SleepDebtRule.lastPushKey)),
+                                 notBefore: evening,
+                                 onNotified: { UserDefaults.standard.set(today, forKey: SleepDebtRule.lastPushKey) })
+    }
+
     func applySmartAlarm() {
         let overrides = WindDownNudge.perDayWakeOverrides
         guard behavior.smartAlarmEnabled else {
@@ -2973,8 +3069,11 @@ final class AppModel: ObservableObject {
                                             zoneSet: workoutZoneSet,
                                             targetZone: target,
                                             enabled: gate)
-        zoneTrainingTargetZone = gate ? target : nil
-        zoneTrainingState = zoneTrainingEngine.stableState
+        // Assigned only on a change: this runs on every heart-rate arrival, and a `@Published` assignment
+        // announces a change even when the value is the same, redrawing every view that observes the model.
+        let nextTarget = gate ? target : nil
+        if zoneTrainingTargetZone != nextTarget { zoneTrainingTargetZone = nextTarget }
+        if zoneTrainingState != zoneTrainingEngine.stableState { zoneTrainingState = zoneTrainingEngine.stableState }
 
         let owner = HRCoachingHapticOwner.resolve(
             ceilingActive: ceilingCue != nil || hrCeilingEngine.episodeActive,
@@ -3158,6 +3257,26 @@ final class AppModel: ObservableObject {
         // Notifications retain their established copy contract; Home renders the semantic result.
         IllnessNotifier.report(raised: healthAlert != nil,
                                message: output.cycleAdjusted ? result.copy + " " + HeadsUpCard.probablyCycle : result.copy)
+        applyBodySignals(days, illnessRaised: healthAlert != nil, cycle: cycle)
+    }
+
+    /// The body signals the messages page tells on their own (messages page plan B2): a resting heart rate or a skin
+    /// temperature above the usual, one at a time, with one shared pause. Android asks the same rule through
+    /// `health.illness`.
+    private func applyBodySignals(_ days: [DailyMetric], illnessRaised: Bool,
+                                  cycle: IllnessSignalReading.CycleState?) {
+        let defaults = UserDefaults.standard
+        let now = Date()
+        let today = StoreReader.localDayKey(now)
+        guard let finding = BodySignalRule.evaluate(days, today: today, illnessRaised: illnessRaised,
+                                                    cycleSecondHalf: cycle?.inSecondHalf ?? false,
+                                                    lastRaisedDay: defaults.string(forKey: BodySignalRule.lastDayKey))
+        else { return }
+        let message = AppMessageText.message(for: finding, now: Int(now.timeIntervalSince1970))
+        guard let words = AppMessageText.words(message.kind, numbers: message.numbers) else { return }
+        defaults.set(today, forKey: BodySignalRule.lastDayKey)
+        AppMessageNotifier.withdraw(message.kind == .restingHRUp ? .skinTempUp : .restingHRUp)
+        AppMessageNotifier.raise(message.kind, words: words, numbers: message.numbers, id: message.id, now: now)
     }
 
     /// #593: once-a-day "optimal strain reached" nudge. Reads the resolved today-row (the same

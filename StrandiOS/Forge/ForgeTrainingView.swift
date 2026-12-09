@@ -78,8 +78,10 @@ struct ForgeTrainingView: View {
                     ForgeLargeHeader(title: "Training", onProfile: onProfile) {
                         ForgeCoachButton(page: .training, day: Repository.logicalDayKey(Date()))
                         ForgeSearchButton()
+                        // Sliders, not a second gear: the header's own gear opens the app settings (photo round
+                        // 2026-12-08 showed two gears side by side).
                         Button { settingsOpen = true } label: {
-                            Image(systemName: "gearshape")
+                            Image(systemName: "slider.horizontal.3")
                                 .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
                                 .frame(width: 36, height: 36).forgeGlassCapsule()
                                 .frame(width: 44, height: 44).contentShape(Rectangle())

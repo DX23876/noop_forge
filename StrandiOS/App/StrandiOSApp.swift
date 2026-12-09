@@ -192,6 +192,7 @@ struct StrandiOSApp: App {
         // makes false. Registered unconditionally and re-armed from inside its own handler.
         StaleBatteryBackgroundScheduler.register(perform: { [weak model] in
             await model?.checkStrapNotSeen()
+            await model?.checkMissingNight()
         })
         StaleBatteryBackgroundScheduler.schedule()
         // The automatic Hevy import's wake. Submitted only while the wearer chose an interval and a key is stored.
@@ -200,6 +201,8 @@ struct StrandiOSApp: App {
             await HevyAutoImportRunner.runIfDue(repo: model.repo)
         })
         HevyAutoImportBackgroundScheduler.schedule()
+        // Phone unlocks and locks, read by the sleep detector as wake.
+        PhoneUseRecorder.shared.start(repo: model.repo)
         let bridge = HealthKitBridge(
             repo: model.repo,
             appleDeviceId: model.appleDeviceId,
@@ -320,6 +323,8 @@ struct StrandiOSApp: App {
             _ = await bridge?.writeBackAfterNewData()
             // New data is also the moment a workout note or the evening recap may be due (new design only).
             await model?.coach.runForgeNotesInBackground()
+            // A night that just arrived takes "last night is missing" back off the page.
+            await model?.checkMissingNight()
         }
     }
 
@@ -589,6 +594,8 @@ struct StrandiOSApp: App {
                 // one is three hours from now unless a sync moves it further.
                 SyncReminder.clearDelivered()
                 model.rearmSyncReminder()
+                // Last night missing, or a strap left off for days: one look per return to the app.
+                Task { @MainActor in await model.checkMissingNight() }
                 // Re-arm the strap's smart alarm on foreground: the firmware alarm is a single instant
                 // and iOS can't re-arm it while suspended, so it would otherwise fire once and stop.
                 model.applySmartAlarm()

@@ -30,6 +30,11 @@ public enum TrainingWeekStart: String, Codable, CaseIterable, Sendable {
 
     /// As a `Calendar.firstWeekday` number: 1 Sunday, 2 Monday.
     public var firstWeekday: Int { self == .sunday ? 1 : 2 }
+
+    /// The seven weekdays in the order this week start shows them (N2): the planner board's columns, the week strip.
+    public var weekdays: [TrainingWeekday] {
+        self == .sunday ? [.sunday] + TrainingWeekday.allCases.filter { $0 != .sunday } : TrainingWeekday.allCases
+    }
 }
 
 public struct TrainingDayOverride: Identifiable, Codable, Equatable, Sendable {
@@ -50,20 +55,34 @@ public struct TrainingPlan: Codable, Equatable, Sendable {
     public var schedule: [TrainingWeekday: [UUID]]
     public var overrides: [TrainingDayOverride]
     public var weekStartsOn: TrainingWeekStart
+    /// Plans whose sessions take turns (`TrainingRotation`). Nil and empty mean every day keeps its weekday.
+    public var rotations: [TrainingRotation]?
 
     public init(routines: [TrainingRoutine] = [], schedule: [TrainingWeekday: [UUID]] = [:],
-                overrides: [TrainingDayOverride] = [], weekStartsOn: TrainingWeekStart = .monday) {
+                overrides: [TrainingDayOverride] = [], weekStartsOn: TrainingWeekStart = .monday,
+                rotations: [TrainingRotation]? = nil) {
         self.routines = routines
         self.schedule = schedule
         self.overrides = overrides
         self.weekStartsOn = weekStartsOn
+        self.rotations = rotations
     }
 
+    /// The one answer to what a day holds: a day's own change wins, then a rotation's turn, then the weekday.
     public func effectiveRoutineIds(day: String, weekday: TrainingWeekday) -> [UUID] {
         if let override = overrides.last(where: { $0.day == day }) {
             return override.isRest ? [] : valid(override.routineIds)
         }
-        return valid(schedule[weekday] ?? [])
+        var ids = schedule[weekday] ?? []
+        for rotation in rotations ?? [] {
+            guard let turn = rotation.routine(on: day) else { continue }
+            let own = Set(rotation.routineIds)
+            guard let at = ids.firstIndex(where: own.contains) else { continue }
+            ids = ids.enumerated().compactMap { index, id in
+                index == at ? turn : (own.contains(id) ? nil : id)
+            }
+        }
+        return valid(ids)
     }
 
     public func routines(day: String, weekday: TrainingWeekday) -> [TrainingRoutine] {

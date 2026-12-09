@@ -135,7 +135,7 @@ public enum JournalAnswers {
 
     /// The resolver for the wearer's stored decisions.
     public static func resolver(store: WhoopStore) async -> JournalWordingResolver {
-        JournalWordingResolver(decisions: (try? await store.journalWordingDecisions()) ?? [])
+        await JournalWordingResolver.load(store: store)
     }
 
     /// Whether a row's key is the habit a stored question names (a goal's question, a goal action's

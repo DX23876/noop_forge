@@ -14,10 +14,12 @@ import StrandCore
 /// says today's heart rate actually moved. A publish that changed nothing costs those queries and
 /// reuses the previous curve.
 ///
-/// SCORING MODE. Background callers keep the `.dayRelative` default: resolving the personal lens reads
-/// trailing days of heart rate, which a foreground screen can afford and an unprompted publish cannot.
-/// Today's hosted card passes its selected foreground lens explicitly, so it agrees with Stress detail;
-/// the home-screen widget does not opt in and remains a deliberately cheaper background surface.
+/// SCORING MODE. Every caller gets the wearer's lens (`PuffinExperiment.stressPersonalBaselineEnabled`) by
+/// default, the widget publisher and the coach included, so the widget, Today, Stress detail and the coach
+/// read one stress for one hour (2026-12 stress audit: the widget and coach stayed day-relative while the
+/// screen used the personal lens, two readouts of one fact that could disagree). The trailing-history fold
+/// the personal lens needs is memoised per local day in `StressLensCache`, shared by every surface, so the
+/// publisher pays it at most once a day and usually finds it already resolved by Today.
 enum StressDayCurve {
 
     /// What the last scoring saw and produced, swapped in as ONE value.
@@ -36,8 +38,8 @@ enum StressDayCurve {
     /// ONE SLOT PER LENS, not one slot carrying the lens.
     ///
     /// The lens became part of the memo's identity so an unchanged heart-rate fingerprint could not
-    /// replay one surface's curve into the other. With a single slot that is correct and useless: the
-    /// background publishers ask with the default lens and Today asks with the selected one, so when the
+    /// replay one surface's curve into the other. With a single slot that is correct and useless: when
+    /// two callers ask with different lenses (the background publishers once asked with the default), the
     /// toggle is on each call evicts the other's entry and every call misses whatever the fingerprint
     /// says. Today re-asks on a timer, so the trailing-history read the fingerprint gate exists to avoid
     /// was being paid on essentially every tick. Keyed by lens, each surface keeps its own gate.
@@ -56,7 +58,8 @@ enum StressDayCurve {
     @MainActor
     static func today(repo: Repository, now: Date = Date(),
                       calendar: Calendar = .current,
-                      personalBaseline: Bool = false) async -> (result: DaytimeStress.Result, day: Int)? {
+                      personalBaseline: Bool = PuffinExperiment.stressPersonalBaselineEnabled)
+        async -> (result: DaytimeStress.Result, day: Int)? {
         let startOfDay = calendar.startOfDay(for: now)
         let from = Int(startOfDay.timeIntervalSince1970)
         let to = Int(now.timeIntervalSince1970)

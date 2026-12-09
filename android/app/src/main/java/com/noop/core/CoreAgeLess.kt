@@ -24,11 +24,16 @@ object CoreAgeLess {
         val targetPosition: Double?, val trendRising: Boolean?, val trendBetter: Boolean?,
     )
 
-    fun snapshot(context: Context): Output? {
+    fun snapshot(context: Context): Output? = read(context, "ageless.snapshot")
+
+    /** The newest week only (core `ageless.latest`): the week [snapshot] ends on, without pricing every stored week. */
+    fun latest(context: Context): Week? = read(context, "ageless.latest")?.weeks?.lastOrNull()
+
+    private fun read(context: Context, op: String): Output? {
         if (!SwiftCore.available) return null
         CoreUserInputs.ensure(context)
         val profile = ProfileStore.from(context)
-        val json = SwiftCore.call("ageless.snapshot", JSONObject().put("age", profile.age).put("sex", profile.sex).toString())
+        val json = SwiftCore.call(op, JSONObject().put("age", profile.age).put("sex", profile.sex).toString())
             ?: return null
         return parse(json)
     }

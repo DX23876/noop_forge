@@ -76,7 +76,10 @@ struct ForgeTrainingFlagship: View {
                                       muscles: (todayRoutines.first ?? nextStrength?.routine).map {
                                           TrainingMuscleProjection.routine($0, exercises: hub.exerciseById)
                                       },
-                                      onStart: onStartRoutine, onAsk: onAsk) {
+                                      onStart: onStartRoutine, onAsk: onAsk,
+                                      onSkip: { routine, reason in
+                                          Task { await hub.skipToday(routine, reason: reason, repo: repo) }
+                                      }) {
                     if let id = strengthProgram?.id { openProgram = OpenedProgram(id: id) }
                 }
             }
@@ -543,6 +546,8 @@ struct ForgeStrengthPlanCard: View {
     var muscles: [String: Double]? = nil
     var onStart: (TrainingRoutine) -> Void
     var onAsk: ((String) -> Void)?
+    /// Today's session will not happen, with the wearer's reason (L6).
+    var onSkip: ((TrainingRoutine, PlanSkipReason?) -> Void)? = nil
     var onOpen: () -> Void
 
     private var today: String { Repository.localDayKey(Date()) }
@@ -581,7 +586,7 @@ struct ForgeStrengthPlanCard: View {
                 .disabled(program == nil)
                 // Start lives in the tab's one big button, whose sheet offers today's plan first (owner 2026-12-05:
                 // two start buttons on one screen). What changes today's session stays here in one menu.
-                if routine != nil, onAsk != nil || todayRoutines.count > 1 {
+                if let routine, onAsk != nil || todayRoutines.count > 1 || onSkip != nil {
                     Menu {
                         if let onAsk {
                             Button(String(localized: "Shorter, please"), systemImage: "arrow.down.right.and.arrow.up.left") {
@@ -596,6 +601,18 @@ struct ForgeStrengthPlanCard: View {
                                 ForEach(todayRoutines.dropFirst(), id: \.id) { other in
                                     Button(other.title) { onStart(other) }
                                 }
+                            }
+                        }
+                        if let onSkip {
+                            Menu {
+                                ForEach(PlanSkipReason.allCases, id: \.self) { reason in
+                                    Button(PlanBoardText.skipReason(reason), systemImage: PlanBoardText.symbol(reason)) {
+                                        onSkip(routine, reason)
+                                    }
+                                }
+                                Button(PlanBoardText.noReason) { onSkip(routine, nil) }
+                            } label: {
+                                Label(PlanBoardText.notToday, systemImage: "calendar.badge.minus")
                             }
                         }
                     } label: {

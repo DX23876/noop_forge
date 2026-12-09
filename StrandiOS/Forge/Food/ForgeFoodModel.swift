@@ -679,33 +679,23 @@ final class ForgeFoodModel {
     @discardableResult
     func log(_ lines: [FoodCartLine], at: Date, meal: FoodLog.MealKind?, repo: Repository, coach: AICoachEngine?) async -> Bool {
         guard let store = await repo.storeHandle(), !lines.isEmpty else { return false }
-        let originals = lines.map(\.item)
-        var items = originals
-        // A result found online is kept as the wearer's own food, so it is there offline next time.
-        for index in items.indices where items[index].source == .online {
-            if let saved = await FoodLibrary.saveOwn(store: store, items[index], origin: .online) { items[index] = saved }
+        // The whole sequence is the core's (`FoodCartLog`), the same Android runs: an online result kept as the
+        // wearer's own food, the origin, the meal photo, and with the coach on its part. Missing vitamins and
+        // minerals only when the wearer chose that (`FoodEstimate.enabledKey`).
+        let cartCoach = coach.flatMap { coach in
+            CoachFeaturePrefs.isEnabled
+                ? coach.foodCartLogCoach(store: store, fillGaps: UserDefaults.standard.bool(forKey: FoodEstimate.enabledKey))
+                : nil
         }
-        let coachOn = coach != nil && CoachFeaturePrefs.isEnabled
-        // Missing vitamins and minerals only when the wearer chose that, before saving, since they change the
-        // entries' totals (`AICoachEngine.enriching`). What each product is made of comes after the save.
-        if let coach, coachOn, UserDefaults.standard.bool(forKey: FoodEstimate.enabledKey) {
-            items = await coach.enriching(items, store: store, fillGaps: true, classify: false)
-        }
-        let origin: FoodLogEntry.Origin = items.contains { $0.source == .recipe } ? .recipe : .search
-        let entries = zip(lines, items).map { line, item in
-            FoodLog.entry(for: item, grams: line.grams, at: at, origin: origin, portionLabel: line.portionLabel, meal: meal,
-                          photoId: line.photoId)
-        }
-        guard await FoodLog.save(store: store, entries) else { return false }
-        await FoodHealthSync.wrote(entries, store: store)
+        let cart = lines.map { FoodCartLog.Line(item: $0.item, grams: $0.grams, portionLabel: $0.portionLabel, photoId: $0.photoId) }
+        guard let logged = await FoodCartLog.log(cart, at: at, meal: meal, store: store, coach: cartCoach) else { return false }
+        await FoodHealthSync.wrote(logged.entries, store: store)
         await reload(store: store)
         savedRevision += 1
-        // What each product is made of, so the score can count it, after the save so logging never waits for the
-        // model; with the found products' ingredient lists, which the stored copies do not keep.
-        if let coach, coachOn {
-            let kept = items
+        // The score counts what each product is made of once the coach has classified it, after the save.
+        if let classifying = logged.classifying {
             Task { [weak self] in
-                guard await coach.classifyingLogged(kept, originals: originals, store: store) > 0, let self else { return }
+                guard await classifying.value > 0, let self else { return }
                 self.factsById = [:]
                 await self.loadQuality(store: store)
             }

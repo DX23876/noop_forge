@@ -50,12 +50,9 @@ enum BatteryNotifier {
         ///
         /// Deliberately plural-free. "6 hours ago" needs a plural rule in every locale to avoid printing
         /// "1 hours", and the age here is never below the two-hour window anyway, so the compact form
-        /// carries the same meaning for none of the cost. Shared with the Kotlin twin so the two
-        /// notifications cannot word the same fact differently.
-        static func ageLabel(_ seconds: Int) -> String {
-            let hours = seconds / 3600
-            return hours >= 48 ? "\(hours / 24)d" : "\(hours)h"
-        }
+        /// carries the same meaning for none of the cost. Written once in the shared message words, which
+        /// Android reads through the core, so the two notifications cannot word the same fact differently.
+        static func ageLabel(_ seconds: Int) -> String { AppMessageText.ageLabel(seconds) }
 
         private static let no = Decision(fire: false, ageSeconds: 0)
 
@@ -148,24 +145,17 @@ enum BatteryNotifier {
         d.set(result.newLowAlerted, forKey: lowAlertedKey)
         d.set(result.newFullAlerted, forKey: fullAlertedKey)
         if result.fireLow {
-            AlertInbox.post(.batteryLow,
-                            title: String(localized: "Low battery"),
-                            message: String(localized: "Recharge your WHOOP before tonight."))
-            post(identifier: "battery-low",
-                 title: String(localized: "Low battery"),
-                 body: String(localized: "Recharge your WHOOP before tonight."))
+            AppMessageNotifier.raise(.batteryLow, words: AppMessageText.batteryLow(pct: pct),
+                                     numbers: ["pct": Double(pct)])
         }
+        // A full strap is news for the page, not a notification (`AppMessagePriority.info`).
         if result.fireFull {
-            AlertInbox.post(.batteryFull,
-                            title: String(localized: "Strap fully charged"),
-                            message: String(localized: "Your WHOOP is at 100%."))
-            post(identifier: "battery-full",
-                 title: String(localized: "Strap fully charged"),
-                 body: String(localized: "Your WHOOP is at 100%."))
+            AppMessageNotifier.raise(.batteryFull, words: AppMessageText.batteryFull(), numbers: ["pct": Double(pct)])
         }
         // #514: the strap has dropped below 100% — pull the stale "fully charged" note (delivered
         // banner + any still-pending request) so it can't linger after the cell discharges.
         if result.clearFull {
+            Task { @MainActor in UpdateStore.shared.removeMessages(.batteryFull) }
             let center = UNUserNotificationCenter.current()
             center.removeDeliveredNotifications(withIdentifiers: ["battery-full"])
             center.removePendingNotificationRequests(withIdentifiers: ["battery-full"])
@@ -186,13 +176,9 @@ enum BatteryNotifier {
                                                    alerted: d.bool(forKey: runtimeAlertedKey))
         d.set(result.newAlerted, forKey: runtimeAlertedKey)
         if result.fire {
-            let message = String(localized: "\(BatteryEstimator.label(hours: remainingHours)) left on your WHOOP — recharge tonight.")
-            AlertInbox.post(.batteryRuntime,
-                            title: String(localized: "Strap battery low"),
-                            message: message)
-            post(identifier: "battery-runtime",
-                 title: String(localized: "Strap battery low"),
-                 body: message)
+            AppMessageNotifier.raise(.batteryRuntime,
+                                     words: AppMessageText.batteryRuntime(hoursLabel: BatteryEstimator.label(hours: remainingHours)),
+                                     numbers: ["hours": remainingHours])
         }
     }
 
@@ -229,11 +215,9 @@ enum BatteryNotifier {
             connected: connected,
             alertedForTs: d.object(forKey: staleAlertedTsKey) as? Int)
         guard decision.fire, let lastSocPct, let lastTsSec else { return }
-        let age = StaleBatteryAlertPolicy.ageLabel(decision.ageSeconds)
-        post(identifier: "battery-stale",
-             title: String(localized: "WHOOP last seen low"),
-             body: String(localized: "\(lastSocPct)% when NOOP last heard from it, \(age) ago. Charge it before tonight."),
-             interruptionLevel: .timeSensitive)
+        AppMessageNotifier.raise(.batteryStale,
+                                 words: AppMessageText.batteryStale(pct: lastSocPct, ageLabel: StaleBatteryAlertPolicy.ageLabel(decision.ageSeconds)),
+                                 numbers: ["pct": Double(lastSocPct), "ageSeconds": Double(decision.ageSeconds)])
         // Persisted AFTER posting, keyed on the reading, so a failed post retries on the next wake.
         d.set(lastTsSec, forKey: staleAlertedTsKey)
     }
@@ -246,13 +230,8 @@ enum BatteryNotifier {
                                                     alerted: d.bool(forKey: criticalAlertedKey))
         d.set(result.newAlerted, forKey: criticalAlertedKey)
         if result.fire {
-            let title = String(localized: "Charge your WHOOP now")
-            let message = String(localized: "\(pct)% left. The strap stops recording near 10% — it won't capture tonight unless you charge it.")
-            AlertInbox.post(.batteryCritical, title: title, message: message)
-            post(identifier: "battery-critical",
-                 title: title,
-                 body: message,
-                 interruptionLevel: .timeSensitive)
+            AppMessageNotifier.raise(.batteryCritical, words: AppMessageText.batteryCritical(pct: pct),
+                                     numbers: ["pct": Double(pct)])
         }
     }
 
@@ -280,33 +259,10 @@ enum BatteryNotifier {
                                                    alerted: d.bool(forKey: bedtimeAlertedKey))
         d.set(result.newAlerted, forKey: bedtimeAlertedKey)
         if result.fire, let runway = result.runway {
-            let title = String(localized: "Won't last the night")
-            let message = String(localized: "\(BatteryEstimator.label(hours: runway.usableHours)) of recording left, but tonight needs about \(BatteryEstimator.label(hours: runway.requiredHours)). Charge before bed.")
-            AlertInbox.post(.batteryBedtime, title: title, message: message)
-            post(identifier: "battery-bedtime",
-                 title: title,
-                 body: message,
-                 interruptionLevel: .timeSensitive)
-        }
-    }
-
-    private static func post(identifier: String, title: String, body: String,
-                             interruptionLevel: UNNotificationInterruptionLevel = .active) {
-        let center = UNUserNotificationCenter.current()
-        // Authorization is requested once via requestAuthorization() when alerts are enabled; here
-        // we only check status (no second system prompt).
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized else { return }
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            content.sound = .default
-            // The two escalation alerts ask for .timeSensitive so they can break through a sleep Focus —
-            // the whole point is reaching the user in the hour before bed. Without the time-sensitive
-            // entitlement the OS silently treats this as .active, so it is safe to request either way.
-            content.interruptionLevel = interruptionLevel
-            center.add(UNNotificationRequest(identifier: identifier,
-                                             content: content, trigger: nil))
+            AppMessageNotifier.raise(.batteryBedtime,
+                                     words: AppMessageText.batteryBedtime(leftLabel: BatteryEstimator.label(hours: runway.usableHours),
+                                                                          neededLabel: BatteryEstimator.label(hours: runway.requiredHours)),
+                                     numbers: ["left": runway.usableHours, "needed": runway.requiredHours])
         }
     }
 }

@@ -23,6 +23,7 @@ class PushCoordinator(
         } catch (_: Throwable) {
             return rejected(PushFailure(PushFailureCode.LOCAL_DATABASE))
         }
+        if (source.pagesByKey) return pushAppendByKey(table, deviceId, stored)
         val effective = if (stored == null || stored.rowId <= 0) {
             null
         } else {
@@ -65,6 +66,71 @@ class PushCoordinator(
             return rejected(PushFailure(PushFailureCode.LOCAL_DATA))
         } catch (_: Throwable) {
             // The endpoint may have applied the bytes. Keeping the old cursor safely repeats the same upserts.
+            rejected(PushFailure(PushFailureCode.LOCAL_DATABASE))
+        }
+    }
+
+    /**
+     * Append delivery over a source without rowids (`RawPushCursor` in the core): a keyset sweep over the
+     * buckets changed since the last completed sweep. The wire cursor keeps its v1 shape; its position is
+     * the previous end position plus the records sent, and the sweep is saved with it after the ack.
+     */
+    private suspend fun pushAppendByKey(table: PushAppendTable, deviceId: String, stored: PushCursor?): PushResult {
+        var cursor = stored?.takeIf { it.rowId > 0 }
+        val saved = try {
+            progress.sweep(table, deviceId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Throwable) {
+            return rejected(PushFailure(PushFailureCode.LOCAL_DATABASE))
+        }
+        // Without a delivered cursor there is nothing a sweep could stand on: start from nothing.
+        var sweep = if (cursor == null) PushSweep.START else saved ?: PushSweep.START
+        val page = try {
+            // A sweep the store no longer matches (restored, replaced, the last row gone) starts over from
+            // nothing, as the rowid cursor did on a missing or changed row; receivers upsert the replay.
+            if (!source.sweepIsValid(table, deviceId, sweep)) {
+                cursor = null
+                sweep = PushSweep.START
+            }
+            source.appendPage(table, deviceId, sweep, cursor?.rowId ?: 0L, PushProtocol.MAX_RECORDS + 1)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (invalid: PushProtocolException) {
+            return rejected(PushFailure(PushFailureCode.LOCAL_DATA))
+        } catch (_: Throwable) {
+            return rejected(PushFailure(PushFailureCode.LOCAL_DATABASE))
+        }
+        if (page.records.isEmpty()) {
+            val completed = page.sweepAfter(0)
+            if (completed != sweep && cursor != null) {
+                try {
+                    progress.saveProgress(table, deviceId, cursor, completed)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Throwable) {
+                    // Harmless: the next run completes the same sweep again.
+                }
+            }
+            return PushResult.NoData
+        }
+        val batch = try {
+            PushProtocol.appendBatch(table, sourceId, deviceId, cursor, page.records)
+        } catch (t: PushProtocolException) {
+            return rejected(PushFailure(PushFailureCode.LOCAL_DATA))
+        }
+        val accepted = deliver(batch)
+        if (accepted !is PushResult.Accepted) return accepted
+        val end = batch.endCursor ?: return rejected(PushFailure(PushFailureCode.LOCAL_DATA))
+        return try {
+            progress.saveProgress(table, deviceId, end, page.sweepAfter(batch.recordCount))
+            accepted.copy(hasMore = page.records.size > batch.recordCount)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (invalid: PushProtocolException) {
+            return rejected(PushFailure(PushFailureCode.LOCAL_DATA))
+        } catch (_: Throwable) {
+            // The endpoint may have applied the bytes. Keeping the old progress safely repeats the same upserts.
             rejected(PushFailure(PushFailureCode.LOCAL_DATABASE))
         }
     }

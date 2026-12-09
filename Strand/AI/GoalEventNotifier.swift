@@ -212,3 +212,23 @@ enum GoalEventNotifier {
     }
 
 }
+
+/// Long-term waypoints as notes on the messages page (plan B4), whether or not goal notifications are on: the
+/// page's own ledger (`GoalEventPlan.pageMarks`) so each waypoint is noted once. Kotlin twin: the core op
+/// `messages.goalMarks` asked from `GoalNoticeNotifier`.
+@MainActor
+enum GoalMilestoneMessages {
+    static let ledgerKey = "messages.goalMarks"
+
+    static func post(_ snapshots: [GoalTrackingSnapshot]) {
+        let defaults = UserDefaults.standard
+        let ledger = defaults.data(forKey: ledgerKey)
+            .flatMap { try? JSONDecoder().decode(GoalEventPlan.PageLedger.self, from: $0) } ?? GoalEventPlan.PageLedger()
+        let (marks, next) = GoalEventPlan.pageMarks(snapshots, ledger: ledger)
+        if next != ledger, let data = try? JSONEncoder().encode(next) { defaults.set(data, forKey: ledgerKey) }
+        for mark in marks {
+            AppMessageNotifier.raise(.goalMilestone, words: AppMessageText.Words(title: String(localized: "Milestone reached"),
+                                                                                 body: mark.line), id: mark.id)
+        }
+    }
+}

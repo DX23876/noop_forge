@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 
 /// A transparent local routing rule. It recognises only an explicit long-history request and selects
 /// one known metric; ordinary coaching questions still use the compact recent-data context. This is
@@ -70,7 +71,16 @@ struct CoachLocalQueryRouter {
             "what data", "which data", "what metrics", "which metrics", "available data", "available metrics",
             "welche daten", "welche werte", "welche metriken", "verfugbare daten", "vorhandene daten"
         ]
-        return phrases.contains { text.contains($0) }
+        // "What do you know about me?" asks for the same inventory, answered by `get_data_overview`.
+        return phrases.contains { text.contains($0) } || CoachDataInventory.asksWhatCoachKnows(question)
+    }
+
+    /// Whether a provider without tools gets the data overview, saved memory included, in this turn's context:
+    /// only for a question about what the coach knows or holds. `requestsDataCatalog` is wider on purpose ("which
+    /// metrics should I watch", "welche Werte") because it only offers a metadata tool; the overview would put the
+    /// wearer's saved facts into an ordinary coaching turn. A long-history question goes to the aggregate router.
+    static func injectsDataOverview(for question: String) -> Bool {
+        explicitHistoryDays(for: question) == nil && CoachDataInventory.asksWhatCoachKnows(question)
     }
 
     /// Structured diary values can be sensitive even though they are not free-form prose. A direct log

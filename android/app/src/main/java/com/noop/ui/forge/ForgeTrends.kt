@@ -30,6 +30,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -73,7 +74,9 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.unit.Dp
 import com.noop.R
+import com.noop.core.CoreForgeDisplay
 import com.noop.core.CoreRead
+import com.noop.core.CoreTrendWindow
 import com.noop.core.CoreTrendsChange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -84,26 +87,14 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-/**
- * A metric over the chosen window beside the same number of days before it. [change] is the relative change of
- * the averages in percent, null when either window has no value.
- */
-data class TrendStats(val current: List<CoreRead.Point>, val average: Double?, val previousAverage: Double?) {
-    val change: Int? get() = if (average != null && previousAverage != null && previousAverage != 0.0)
-        ((average - previousAverage) / previousAverage * 100).roundToInt() else null
-
-    companion object {
-        /** Splits [points] into the [days] ending with [today] and the [days] before them. */
-        fun of(points: List<CoreRead.Point>, days: Int, today: LocalDate): TrendStats {
-            val start = today.minusDays(days - 1L).toString()
-            val previousStart = today.minusDays(2L * days - 1).toString()
-            val current = points.filter { it.day >= start && it.day <= today.toString() }
-            val previous = points.filter { it.day >= previousStart && it.day < start }
-            return TrendStats(current, current.map { it.value }.average().takeIf { current.isNotEmpty() },
-                              previous.map { it.value }.average().takeIf { previous.isNotEmpty() })
-        }
-    }
+/** The points of the [days] ending with [today], the window a trend card draws. Whether it moved is the core's. */
+private fun lastDays(points: List<CoreRead.Point>, days: Int, today: LocalDate): List<CoreRead.Point> {
+    val start = today.minusDays(days - 1L).toString()
+    return points.filter { it.day >= start && it.day <= today.toString() }
 }
+
+/** A share of change (0.2) as the whole percent a card prints (20). */
+private fun wholePercent(share: Double?): Int? = share?.let { (it * 100).roundToInt() }
 
 private const val SHORT_DATE_SKELETON = "dMMM"
 
@@ -134,6 +125,16 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     val range = TrendRange.valueOf(rangeName)
     var weekOffset by rememberSaveable { mutableIntStateOf(0) }
     var history by remember { mutableStateOf(false) }
+    // The change summary's rows (`CoreTrendsChange`): the card under the range bar and the heart tiles read the same
+    // rows, as iOS's `moveBadge` does, so a tile and the summary cannot report one measure's move differently.
+    // iOS `ForgeTrendsView.span`: all history has no span before it, so it compares the last year with the one before.
+    val summaryDays = (range.days ?: 365).coerceAtMost(365)
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    var summary by remember { mutableStateOf<CoreTrendsChange.Summary?>(null) }
+    LaunchedEffect(summaryDays, revision) {
+        // Opening waits for a session the screen may still be starting, so the first read is not refused.
+        summary = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(summaryDays) }
+    }
     var series by remember { mutableStateOf<Map<CoreRead.Metric, List<CoreRead.Point>>?>(null) }
     LaunchedEffect(Unit) {
         series = withContext(Dispatchers.IO) {
@@ -164,7 +165,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             return@Column
         }
         RangeBar(range, all[CoreRead.Metric.Charge].orEmpty(), today) { rangeName = it.name }
-        ChangeSummaryCard(range)
+        ChangeSummaryCard(summaryDays, summary)
         // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
         fun window(m: CoreRead.Metric) = resolveWindow(all[m].orEmpty(), range, today).first
         val subtitle = range.days?.let { stringResource(R.string.forge_tr_trailing_days, it) }
@@ -192,7 +193,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                               colors.charge, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
         }
         // iOS `heartSignals`: heart rate variability and resting heart rate side by side, each with its range average,
-        // the move against the window before and its line.
+        // the move against the window before (the summary's own row, as iOS's `moveBadge`) and its line.
         SectionHeader(stringResource(R.string.forge_mcat_heart))
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -202,7 +203,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             ).forEach { (metric, names, tint) ->
                 val pts = window(metric)
                 val mean = pts.map { it.value }.average().takeIf { pts.isNotEmpty() }
-                val change = TrendStats.of(all[metric].orEmpty(), range.days ?: 30, today).change
+                val key = if (metric == CoreRead.Metric.Hrv) "hrv" else "rhr"
+                val change = wholePercent(summary?.rows?.firstOrNull { it.key == key }?.change)
                 MetricTile(
                     icon = if (metric == CoreRead.Metric.Hrv) Icons.Rounded.MonitorHeart else Icons.Rounded.Favorite,
                     tint = tint, label = stringResource(names.first), value = mean?.roundToInt()?.toString(),
@@ -451,6 +453,11 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
                       format: (Double) -> String = WHOLE_NUMBER, fixedRange: ClosedFloatingPointRange<Double>? = null) {
     val colors = Forge.colors
     val locale = Locale.getDefault()
+    // `TrendsView.periodChange` through the core (`TrendWindow.halves`): the later half of the shown readings against
+    // the earlier half, split by date with the coverage rule, so a half holding almost nothing shows no chip.
+    val move by produceState<CoreTrendWindow.Change?>(null, points) {
+        value = withContext(Dispatchers.IO) { CoreTrendWindow.halves(points) }
+    }
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
@@ -492,22 +499,17 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
             Spacer(Modifier.weight(1f))
             Text(today.format(f), style = Forge.type.caption, color = colors.textTertiary)
         }
-        // `TrendsView.periodChange`: the mean of the recent half against the earlier half, from four readings on.
-        if (values.size >= 4) {
-            val mid = values.size / 2
-            val d = values.drop(mid).average() - values.take(mid).average()
-            if (kotlin.math.abs(d) > 0.0001) {
-                val chip = when {
-                    higherIsBetter == null -> colors.textTertiary
-                    (d > 0) == higherIsBetter -> colors.recoveryStops.last().second
-                    else -> colors.recoveryStops.first().second
-                }
-                Spacer(Modifier.height(ForgeMetrics.space2))
-                Text(stringResource(R.string.forge_tr_trend).uppercase(), style = Forge.type.footnote, color = colors.textTertiary)
-                Text(signedValue(d, format), style = Forge.type.captionNumber, color = chip,
-                     modifier = Modifier.background(chip.copy(alpha = 0.14f), RoundedCornerShape(percent = 50))
-                         .padding(horizontal = 8.dp, vertical = 2.dp))
+        move?.absolute?.takeIf { kotlin.math.abs(it) > 0.0001 }?.let { d ->
+            val chip = when {
+                higherIsBetter == null -> colors.textTertiary
+                (d > 0) == higherIsBetter -> colors.recoveryStops.last().second
+                else -> colors.recoveryStops.first().second
             }
+            Spacer(Modifier.height(ForgeMetrics.space2))
+            Text(stringResource(R.string.forge_tr_trend).uppercase(), style = Forge.type.footnote, color = colors.textTertiary)
+            Text(signedValue(d, format), style = Forge.type.captionNumber, color = chip,
+                 modifier = Modifier.background(chip.copy(alpha = 0.14f), RoundedCornerShape(percent = 50))
+                     .padding(horizontal = 8.dp, vertical = 2.dp))
         }
     }
 }
@@ -542,20 +544,8 @@ private fun changeColor(change: Int, higherIsBetter: Boolean?): Color = when {
 private fun signed(change: Int) = if (change > 0) "+$change%" else "$change%"
 
 @Composable
-private fun AverageRing(labelRes: Int, stats: TrendStats, tint: Color, higherIsBetter: Boolean?, metric: OrganicMetric,
-                        format: (Double) -> String = WHOLE_NUMBER) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(labelRes).uppercase(), style = Forge.type.overline, color = tint, maxLines = 1)
-        OrganicRing(stats.average, tint, 96.dp, metric, format = format)
-        val change = stats.change
-        Text(change?.let(::signed) ?: " ", style = Forge.type.captionNumber,
-             color = change?.let { changeColor(it, higherIsBetter) } ?: Forge.colors.textTertiary, maxLines = 1)
-    }
-}
-
-@Composable
-private fun TrendCard(titleRes: Int, unit: String, stats: TrendStats, days: Int, tint: Color, higherIsBetter: Boolean,
-                      tall: Boolean, hours: Boolean = false) {
+private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>, average: Double?, change: Int?, days: Int,
+                      tint: Color, higherIsBetter: Boolean, tall: Boolean, hours: Boolean = false) {
     // A duration in minutes reads as hours and minutes ("6:53 h"), as its Today tile shows it.
     val hoursUnit = stringResource(R.string.forge_goals_u_h)
     val axis: (Double) -> String = { v -> if (hours) TodayTimeline.hoursMinutes(v) else v.roundToInt().toString() }
@@ -565,8 +555,8 @@ private fun TrendCard(titleRes: Int, unit: String, stats: TrendStats, days: Int,
         Text(stringResource(titleRes).uppercase(), style = Forge.type.overline, color = colors.textSecondary,
              maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(ForgeMetrics.space1))
-        val avg = stats.average
-        if (avg == null || stats.current.size < 2) {
+        val avg = average
+        if (avg == null || current.size < 2) {
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = colors.textTertiary)
             return@ForgeCard
         }
@@ -574,12 +564,12 @@ private fun TrendCard(titleRes: Int, unit: String, stats: TrendStats, days: Int,
                       else stringResource(R.string.forge_value_unit, avg.roundToInt(), unit)
         Text(stringResource(R.string.forge_average_value, avgText), style = Forge.type.title2,
              color = colors.text, maxLines = 1)
-        stats.change?.let { change ->
-            Text(stringResource(R.string.forge_vs_previous, signed(change), days), style = Forge.type.caption,
-                 color = changeColor(change, higherIsBetter), maxLines = 1)
+        change?.let {
+            Text(stringResource(R.string.forge_vs_previous, signed(it), days), style = Forge.type.caption,
+                 color = changeColor(it, higherIsBetter), maxLines = 1)
         }
         Spacer(Modifier.height(ForgeMetrics.space4))
-        val values = stats.current.map { it.value }
+        val values = current.map { it.value }
         val lo = floor(values.min() / 5) * 5
         val hi = ceil(values.max() / 5) * 5 + if (values.max() == values.min()) 5 else 0
         Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 150.dp)) {
@@ -590,7 +580,7 @@ private fun TrendCard(titleRes: Int, unit: String, stats: TrendStats, days: Int,
                      maxLines = 1, softWrap = false)
                 Text(axis(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
             }
-            LineChart(stats.current, days, lo, hi, avg, tint, Modifier.weight(1f).fillMaxSize())
+            LineChart(current, days, lo, hi, avg, tint, Modifier.weight(1f).fillMaxSize())
         }
         val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
         Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1)) {
@@ -657,49 +647,49 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
             CoreRead.series(metric, today.minusDays(179).toString(), today.toString())
         }
     }
+    val today = LocalDate.now()
+    val all = points.orEmpty()
+    val current = remember(all, days) { lastDays(all, days, today) }
+    val average = current.map { it.value }.average().takeIf { current.isNotEmpty() }
+    // Both judged in the core: the shown days against the days before (`WhatChanged.change`, with the coverage rule
+    // of decision 2026-11-15) and the verdict word (`MetricDetailTrend.rangeVerdict`, as the Health detail reads it).
+    val change by produceState<Int?>(null, all, days) {
+        value = withContext(Dispatchers.IO) { wholePercent(CoreTrendWindow.span(all, days, today.toString())?.relative) }
+    }
+    val verdict by produceState<String?>(null, current) {
+        value = current.lastOrNull()?.let { latest ->
+            withContext(Dispatchers.IO) { CoreForgeDisplay.rangeVerdict(latest.value, current.map { it.value }) }
+        }
+    }
     SettingsColumn {
         PageTitle(stringResource(titleRes), onBack)
         WindowPicker(days) { days = it }
-        val stats = TrendStats.of(points.orEmpty(), days, LocalDate.now())
-        TrendCard(titleRes, unit, stats, days, tint, higherIsBetter, tall = true, hours = hours)
+        TrendCard(titleRes, unit, current, average, change, days, tint, higherIsBetter, tall = true, hours = hours)
         // The verdict in a word, as iOS's metric detail says it: where the latest value sits against the person's own
         // spread over the shown window (needs a week of readings).
-        stats.current.lastOrNull()?.let { latest ->
-            rangeVerdict(latest.value, stats.current.map { it.value })?.let { (word, inRange) ->
-                val colors = Forge.colors
-                Text(stringResource(word), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
-                     modifier = Modifier.background((if (inRange) colors.charge else colors.effort).copy(alpha = 0.28f), CircleShape)
-                         .padding(horizontal = 12.dp, vertical = 5.dp))
+        verdict?.let { v ->
+            val inRange = v == "in"
+            val word = when (v) {
+                "above" -> R.string.forge_range_above
+                "below" -> R.string.forge_range_below
+                else -> R.string.forge_h_badge_in_range
             }
+            val colors = Forge.colors
+            Text(stringResource(word), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+                 modifier = Modifier.background((if (inRange) colors.charge else colors.effort).copy(alpha = 0.28f), CircleShape)
+                     .padding(horizontal = 12.dp, vertical = 5.dp))
         }
         // "Ask coach" (`TodayView`'s card context): what the page shows, as the line the coach reads.
         val title = stringResource(titleRes)
-        val latest = stats.current.lastOrNull()
+        val latest = current.lastOrNull()
         if (onAskCoach != null && latest != null) {
             val summary = "$title: ${latest.value.roundToInt()} $unit (${latest.day})." +
-                (stats.average?.let { " ${days}d average: ${it.roundToInt()} $unit." } ?: "") +
-                (stats.change?.let { " Change against the ${days} days before: $it %." } ?: "")
+                (average?.let { " ${days}d average: ${it.roundToInt()} $unit." } ?: "") +
+                (change?.let { " Change against the ${days} days before: $it %." } ?: "")
             androidx.compose.material3.TextButton(onClick = { onAskCoach(title, summary) }) {
                 Text(stringResource(R.string.forge_ask_coach), style = Forge.type.headline, color = tint)
             }
         }
-    }
-}
-
-/**
- * Where the latest reading sits against the person's own spread over the shown window, as iOS's
- * `MetricDetailView.rangeVerdict`: inside one standard deviation of the mean is "in your range". Needs a week of
- * readings and some spread. Returns the word's string resource and whether it is inside.
- */
-internal fun rangeVerdict(latest: Double, window: List<Double>): Pair<Int, Boolean>? {
-    if (window.size < 7) return null
-    val mean = window.average()
-    val sd = kotlin.math.sqrt(window.sumOf { (it - mean) * (it - mean) } / (window.size - 1))
-    if (sd <= 0.0) return null
-    return when {
-        latest > mean + sd -> R.string.forge_range_above to false
-        latest < mean - sd -> R.string.forge_range_below to false
-        else -> R.string.forge_h_badge_in_range to true
     }
 }
 
@@ -815,17 +805,8 @@ private fun changeTitleRes(key: String): Int? = when (key) {
  * words are chosen here.
  */
 @Composable
-private fun ChangeSummaryCard(range: TrendRange) {
-    // iOS `ForgeTrendsView.span`: all history has no span before it, so it compares the last year with the one before.
-    val days = (range.days ?: 365).coerceAtMost(365)
+private fun ChangeSummaryCard(days: Int, summary: CoreTrendsChange.Summary?) {
     val colors = Forge.colors
-    val context = LocalContext.current
-    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    var summary by remember { mutableStateOf<CoreTrendsChange.Summary?>(null) }
-    LaunchedEffect(days, revision) {
-        // Opening waits for a session the screen may still be starting, so the first read is not refused.
-        summary = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(days) }
-    }
     val loaded = summary ?: return
     val rows = loaded.rows
     if (rows.isEmpty()) return

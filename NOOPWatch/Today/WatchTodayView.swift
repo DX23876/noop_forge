@@ -4,10 +4,11 @@ import StrandWatchLink
 
 // MARK: - WatchTodayView — page 1 of the deck
 //
-// The day at a glance, Apple fitness style on the true black canvas: the three NOOP scores as concentric
-// rings (Charge outside, Effort, Rest inside) with their numbers and names beside them, the wrist's own
-// live heart rate, and how old the phone's numbers are. Below, one tile per thing the phone has data for;
-// each opens its detail page. A tap on a ring opens that score.
+// The day at a glance on the true black canvas. The wrist's live pulse sits beside the time; the three
+// NOOP scores stand side by side as rings with their number inside and their name beneath; under them,
+// last night and the stress of the moment as two small tiles; then one tile per further thing the phone
+// has data for, each opening its detail page. No page title and no "as of today" stamp: the page is today
+// by definition, and only an aged bundle says how old it is.
 //
 // Honesty carries through from the phone: a calibrating, missing or aged-out score draws an empty track
 // and a dash, never a number. Every value comes from `TodayContext`, read once per drawing, so a tile and
@@ -15,11 +16,6 @@ import StrandWatchLink
 struct WatchTodayView: View {
     @Environment(WatchLink.self) private var link
     @Environment(WatchLiveHR.self) private var liveHR
-    /// Pushes a detail page onto the page's stack. A ring tap has no NavigationLink of its own (the
-    /// finger's distance from the centre picks the ring), so it goes through the stack's path, the same
-    /// one the tiles' value links push onto.
-    var open: (TodayDetail) -> Void = { _ in }
-
     var body: some View {
         let ctx = TodayContext(link: link)
         ScrollView {
@@ -28,7 +24,8 @@ struct WatchTodayView: View {
                 if ctx.hasNothing {
                     TodayEmptyState()
                 } else {
-                    TodayHero(ctx: ctx, liveHR: liveHR, onSelect: open)
+                    TodayHero(ctx: ctx)
+                    TodayGlance(ctx: ctx)
                     if link.isWaitingForPhone { TodayWaitingLine() }
                     TodayTiles(ctx: ctx)
                 }
@@ -37,150 +34,201 @@ struct WatchTodayView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .watchCanvas()
-        .navigationTitle(Text("Today"))
-        .navigationDestination(for: TodayDetail.self, destination: TodayDetailView.init)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { TodayPulse(liveHR: liveHR) }
+        }
         .onAppear { liveHR.start() }
         .onDisappear { liveHR.stop() }
     }
 }
 
-// MARK: - Hero: rings, legend, live heart rate, age
+// MARK: - Hero: the three scores side by side, the pulse beside the time
 
 struct TodayHero: View {
     let ctx: TodayContext
-    let liveHR: WatchLiveHR
-    let onSelect: (TodayDetail) -> Void
 
     var body: some View {
         let scores = ctx.scores
-        // Activity-style: the rings centred where the round display is widest, the three numbers in a
-        // row beneath them, each opening its score, then the wrist's heart rate.
-        VStack(spacing: 8) {
-            TodayRings(scores: scores, onSelect: onSelect)
-                .frame(width: 108, height: 108)
-                .frame(maxWidth: .infinity)
-            HStack(spacing: 4) {
+        // One label size for all three: the compact one as soon as any name is long.
+        let compact = (scores.map(\.label.count).max() ?? 0) > 9
+        VStack(spacing: 6) {
+            HStack(alignment: .top, spacing: 6) {
                 ForEach(scores) { score in
-                    NavigationLink(value: score.detail) { TodayLegendRow(score: score) }
+                    NavigationLink(value: score.detail) { TodayScoreRing(score: score, compactLabel: compact) }
                         .buttonStyle(.plain)
                         .frame(maxWidth: .infinity)
                 }
             }
-            // Heart rate and the scores' age on two lines: side by side, a long localized heart-rate
-            // state ("HF nicht verfügbar") cut the age off.
-            VStack(spacing: 2) {
-                TodayLiveHeartRate(liveHR: liveHR)
-                // Fresh scores need no stamp; only an old bundle says how old it is.
-                if let snap = ctx.snapshot, snap.isStale(now: ctx.now) {
-                    Text(String(localized: "stale · \(snap.freshnessText(now: ctx.now))"))
-                        .font(ForgeWatchPalette.Font.caption)
-                        .foregroundStyle(ForgeWatchPalette.tertiaryText)
-                        .lineLimit(1)
-                        .watchDimmable()
-                }
+            // Fresh scores carry no stamp; only an aged bundle says how old it is.
+            if let snap = ctx.snapshot, snap.isStale(now: ctx.now) {
+                Text(String(localized: "stale · \(snap.freshnessText(now: ctx.now))"))
+                    .font(ForgeWatchPalette.Font.caption)
+                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity)
+                    .watchDimmable()
             }
-            .frame(maxWidth: .infinity)
         }
-        .padding(.bottom, 2)
+        .padding(.top, 2)
+        .padding(.bottom, 4)
     }
 }
 
-/// The three scores as one Activity-style stack. A tap lands on the ring under the finger.
-struct TodayRings: View {
-    let scores: [TodayScore]
-    let onSelect: (TodayDetail) -> Void
-
-    var body: some View {
-        GeometryReader { geo in
-            let side = min(geo.size.width, geo.size.height)
-            let line = side * 0.11
-            let gap = side * 0.025
-            ZStack {
-                ForEach(Array(scores.enumerated()), id: \.element.id) { index, score in
-                    WatchRing(fraction: score.fraction, color: score.color, lineWidth: line)
-                        .padding(CGFloat(index) * (line + gap))
-                }
-            }
-            .frame(width: side, height: side)
-            .contentShape(Circle())
-            .gesture(SpatialTapGesture().onEnded { value in
-                let dx = value.location.x - side / 2
-                let dy = value.location.y - side / 2
-                let fromEdge = side / 2 - (dx * dx + dy * dy).squareRoot()
-                let index = min(scores.count - 1, max(0, Int(fromEdge / (line + gap))))
-                guard scores.indices.contains(index) else { return }
-                onSelect(scores[index].detail)
-            })
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// A score's number (or a dash and "cal") above its name, under the rings.
-struct TodayLegendRow: View {
+/// One score: its ring over a track in its own colour, the number inside in that colour (a dash, or a
+/// dash and "cal" while calibrating), the name beneath in capitals.
+struct TodayScoreRing: View {
     let score: TodayScore
+    var compactLabel = false
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                if let number = score.numberText {
-                    Text(number)
-                        .font(ForgeWatchPalette.Font.value)
-                        .foregroundStyle(score.color)
-                } else {
-                    Text("–")
-                        .font(ForgeWatchPalette.Font.value)
-                        .foregroundStyle(ForgeWatchPalette.tertiaryText)
-                    if score.calibrating && !score.stale {
-                        Text("cal")
-                            .font(ForgeWatchPalette.Font.caption)
-                            .foregroundStyle(score.color)
-                    }
+        VStack(spacing: 4) {
+            ZStack {
+                Circle()
+                    .inset(by: ForgeWatchPalette.Metrics.ringLine / 2)
+                    .stroke(score.color.opacity(0.25), lineWidth: ForgeWatchPalette.Metrics.ringLine)
+                if let fraction = score.fraction {
+                    Circle()
+                        .inset(by: ForgeWatchPalette.Metrics.ringLine / 2)
+                        .trim(from: 0, to: max(0.001, min(1, fraction)))
+                        .stroke(score.color, style: StrokeStyle(lineWidth: ForgeWatchPalette.Metrics.ringLine,
+                                                                lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .shadow(color: score.color.opacity(isLuminanceReduced ? 0 : 0.5), radius: 4)
                 }
+                number
+                    .padding(ForgeWatchPalette.Metrics.ringLine + 3)
             }
-            Text(score.label)
-                .font(ForgeWatchPalette.Font.caption)
+            .aspectRatio(1, contentMode: .fit)
+            Text(score.label.uppercased())
+                .font(compactLabel ? ForgeWatchPalette.Font.ringLabelCompact : ForgeWatchPalette.Font.ringLabel)
+                .tracking(0.3)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
                 .watchDimmable()
         }
-        .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(score.label)
         .accessibilityValue(score.numberText ?? String(localized: "Needs more data"))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    @ViewBuilder private var number: some View {
+        if let text = score.numberText {
+            Text(text)
+                .font(ForgeWatchPalette.Font.large)
+                .foregroundStyle(score.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        } else {
+            VStack(spacing: 0) {
+                Text("–")
+                    .font(ForgeWatchPalette.Font.value)
+                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
+                if score.calibrating && !score.stale {
+                    Text("cal")
+                        .font(ForgeWatchPalette.Font.caption)
+                        .foregroundStyle(score.color)
+                }
+            }
+        }
     }
 }
 
-/// The wrist's own heart rate. "HR unavailable" when Health access was refused, a dash until the first
-/// sample lands.
-struct TodayLiveHeartRate: View {
+/// The wrist's own pulse beside the time: a heart beating at the measured rate and the number. A dash
+/// until the first sample lands; the heart alone, dimmed, when Health access was refused.
+struct TodayPulse: View {
     let liveHR: WatchLiveHR
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 3) {
-            WatchBeatingHeart(bpm: liveHR.denied ? nil : liveHR.bpm)
-                .font(ForgeWatchPalette.Font.caption)
-            if liveHR.denied {
-                Text("HR unavailable")
-                    .font(ForgeWatchPalette.Font.caption)
-                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
-            } else {
+        HStack(spacing: 3) {
+            WatchBeatingHeart(bpm: liveHR.denied ? nil : liveHR.bpm,
+                              color: liveHR.denied ? ForgeWatchPalette.tertiaryText : ForgeWatchPalette.heart)
+            if !liveHR.denied {
                 Text(liveHR.bpm.map { "\($0)" } ?? "–")
-                    .font(ForgeWatchPalette.Font.value)
                     .foregroundStyle(ForgeWatchPalette.primaryText)
                     .contentTransition(.numericText())
                     .animation(isLuminanceReduced ? nil : .snappy, value: liveHR.bpm)
-                Text("bpm")
-                    .font(ForgeWatchPalette.Font.caption)
-                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
             }
         }
+        .font(ForgeWatchPalette.Font.title)
+        .monospacedDigit()
         .fixedSize()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Heart rate"))
+        .accessibilityValue(liveHR.denied ? Text("HR unavailable")
+                                          : Text(liveHR.bpm.map { "\($0) bpm" } ?? "–"))
+    }
+}
+
+// MARK: - Glance: last night and the stress of the moment
+
+/// Two small tiles under the rings, so the first screen answers "how did I sleep" and "how am I now"
+/// without scrolling. Each opens its detail page; the list below does not repeat them.
+struct TodayGlance: View {
+    let ctx: TodayContext
+
+    var body: some View {
+        let stress = ctx.stressTrace.flatMap { trace in ctx.stressNow.map { (trace, $0) } }
+        if ctx.sleep != nil || stress != nil {
+            HStack(spacing: ForgeWatchPalette.Metrics.spacing) {
+                if let sleep = ctx.sleep {
+                    NavigationLink(value: TodayDetail.rest) {
+                        TodayGlanceTile(symbol: "bed.double.fill", color: ForgeWatchPalette.rest,
+                                        value: TodayFormat.duration(minutes: sleep.totalMin)) {
+                            TodayStageBar(sleep: sleep)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Last night"))
+                }
+                if let (trace, now) = stress {
+                    NavigationLink(value: TodayDetail.stress) {
+                        TodayGlanceTile(symbol: "waveform.path.ecg", color: ForgeWatchPalette.stress,
+                                        value: StressTrace.formatLevel(now)) {
+                            TodaySparkline(trace: trace, domain: 0...StressTrace.domainMax,
+                                           color: ForgeWatchPalette.stress)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Stress"))
+                }
+            }
+        }
+    }
+}
+
+struct TodayGlanceTile<Accessory: View>: View {
+    let symbol: String
+    let color: Color
+    let value: String
+    @ViewBuilder var accessory: Accessory
+
+    var body: some View {
+        // The value gets the whole width; the symbol leads the small picture beneath it.
+        VStack(alignment: .leading, spacing: 6) {
+            Text(value)
+                .font(ForgeWatchPalette.Font.title)
+                .foregroundStyle(ForgeWatchPalette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            HStack(spacing: 5) {
+                Image(systemName: symbol)
+                    .font(ForgeWatchPalette.Font.caption)
+                    .foregroundStyle(color)
+                accessory
+                    .frame(height: 12)
+                    .clipped()
+                    .watchDimmable()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(ForgeWatchPalette.Metrics.tilePadding)
+        .background(ForgeWatchPalette.tile,
+                    in: RoundedRectangle(cornerRadius: ForgeWatchPalette.Metrics.tileCorner, style: .continuous))
     }
 }
 
@@ -240,23 +288,7 @@ struct TodayTiles: View {
         // Two groups: a view builder block takes at most ten children.
         VStack(spacing: ForgeWatchPalette.Metrics.spacing) {
             Group {
-                if let sleep = ctx.sleep { link(.rest) { TodaySleepTile(sleep: sleep) } }
-                if let trace = ctx.stressTrace, let now = ctx.stressNow {
-                    link(.stress) {
-                        WatchTile(title: String(localized: "Stress"), symbol: "waveform.path.ecg",
-                                  color: ForgeWatchPalette.stress) {
-                            HStack(alignment: .center, spacing: 8) {
-                                Text(StressTrace.formatLevel(now))
-                                    .font(ForgeWatchPalette.Font.large)
-                                    .foregroundStyle(ForgeWatchPalette.primaryText)
-                                TodaySparkline(trace: trace, domain: 0...StressTrace.domainMax,
-                                               color: ForgeWatchPalette.stress)
-                                    .frame(height: 26)
-                                    .watchDimmable()
-                            }
-                        }
-                    }
-                }
+                // Last night and stress sit under the rings (`TodayGlance`), not again here.
                 if let trace = ctx.hrTrace, let range = ctx.hrRange {
                     link(.heartRate) {
                         WatchTile(title: String(localized: "Heart rate today"), symbol: "heart.fill",
@@ -392,20 +424,6 @@ struct TodayTiles: View {
         let label = content()
         return NavigationLink(value: detail) { label }
             .buttonStyle(.plain)
-    }
-}
-
-struct TodaySleepTile: View {
-    let sleep: FitnessWidgetSnapshot.Sleep
-
-    var body: some View {
-        WatchTile(title: String(localized: "Last night"), symbol: "bed.double.fill", color: ForgeWatchPalette.rest) {
-            TodayValueLine(value: TodayFormat.duration(minutes: sleep.totalMin), unit: nil)
-            if let need = sleep.needMin {
-                TodayCaption(String(localized: "Need \(TodayFormat.duration(minutes: need))"))
-            }
-            TodayStageBar(sleep: sleep).watchDimmable()
-        }
     }
 }
 

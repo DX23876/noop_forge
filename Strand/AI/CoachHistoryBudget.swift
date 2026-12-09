@@ -46,7 +46,7 @@ enum CoachHistoryBudget {
     /// large one only costs some scrollback.
     static func tokens(provider: AIProvider, model: String) -> Int {
         switch provider {
-        case .anthropic, .openAI, .gemini:
+        case .anthropic, .openAI, .chatGPT, .gemini:
             return spaciousTokens
         case .openRouter, .custom:
             return isKnownLargeWindow(model) ? spaciousTokens : conservativeTokens

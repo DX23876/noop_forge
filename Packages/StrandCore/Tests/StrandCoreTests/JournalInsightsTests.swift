@@ -70,6 +70,14 @@ final class JournalInsightsTests: XCTestCase {
                                              today: "2026-12-07"), [])
     }
 
+    func testHintsStayShort() {
+        var rows: [BehaviourEffectRow] = []
+        for id in ["a", "b", "c"] { var r = row(id, "recovery", delta: -5); r.weekdayShare = 0.8; rows.append(r) }
+        for id in ["x", "y", "z"] { var r = row(id, "recovery", delta: 0, shown: false); r.unchanged30 = true; rows.append(r) }
+        let hints = JournalInsights.hints(rows, dailyQuestionCount: 5, lastAnsweredDay: nil, today: "2026-12-07")
+        XCTAssertEqual(hints, [.weekdayPattern("a"), .weekdayPattern("b"), .unchangedSeveral(3)])
+    }
+
     func testWeekSummary() {
         let obs = [
             JournalObservation(day: "2026-12-01", behaviourId: "mood", answer: nil, scale: 4, provenance: .wearer),
@@ -88,5 +96,22 @@ final class JournalInsightsTests: XCTestCase {
         XCTAssertEqual(week.moodAverage, 3)
         XCTAssertEqual(week.totals.first, .init(behaviourId: "caffeine", days: 2, amount: 240, unit: "mg"))
         XCTAssertEqual(week.highlight?.behaviourId, "alcohol")
+    }
+
+    func testImportAndCatalogueHintsComeFirstAndLeastDifferenceSortsTheQuestions() {
+        let hints = JournalInsights.hints([], dailyQuestionCount: 20, lastAnsweredDay: nil, today: "2026-12-07",
+                                          unsortedCount: 3, newInCatalogue: 12)
+        XCTAssertEqual(hints, [.unsorted(3), .newInCatalogue(12), .manyQuestions(20)])
+
+        func row(_ id: String, d: Double?, unchanged: Bool = false) -> BehaviourEffectRow {
+            BehaviourEffectRow(behaviourId: id, outcome: "recovery", kind: "occurrence", window: "all", lag: 0,
+                               nWith: 10, nWithout: 10, cohensD: d, stage: "tendency", shown: true,
+                               unchanged30: unchanged, computedDay: "2026-12-07")
+        }
+        let order = JournalInsights.leastDifferenceFirst(
+            ["alcohol", "sauna", "single", "reading", "outdoors"],
+            rows: [row("alcohol", d: -0.8), row("sauna", d: 0.1), row("single", d: nil, unchanged: true),
+                   row("outdoors", d: 0.3)])
+        XCTAssertEqual(order, ["single", "sauna", "outdoors", "alcohol", "reading"])
     }
 }

@@ -49,6 +49,45 @@ public enum CoreGoalNotices {
         }
     }
 
+    /// A waypoint note for the messages page: its id, title and line.
+    public struct PageMark: Encodable {
+        public var id: String, title: String, body: String
+    }
+
+    public struct PageMarks: Encodable {
+        public var marks: [PageMark]
+        /// The page's ledger to store and send back next time, as JSON.
+        public var ledger: String
+        /// Goals reached and the finished week (`GoalEventPlan.pageEvents`), each with its kind, and the keys
+        /// already told to keep.
+        public var events: [PageEvent] = []
+        public var posted: [String] = []
+    }
+
+    public struct PageEvent: Encodable {
+        public var kind: String, id: String, title: String, body: String
+    }
+
+    /// The long-term waypoints passed since `ledger` (`GoalEventPlan.pageMarks`, messages page plan B4), whether or
+    /// not goal notifications are on, as Apple's `GoalMilestoneMessages` notes them.
+    @MainActor
+    public static func pageMarks(reader: StoreReader, settings: CoreGoals.Settings, ledger: String?,
+                                 posted: [String] = [], now: Date = Date()) async throws -> PageMarks {
+        let source = try await CoreGoals.source(reader: reader, settings: settings, now: now)
+        let stored = ledger.flatMap { try? JSONDecoder().decode(GoalEventPlan.PageLedger.self, from: Data($0.utf8)) }
+            ?? GoalEventPlan.PageLedger()
+        return try await CoreGoalState.read(store: reader.store) { context in
+            let model = CoreGoals.evaluate(source: source, context: context, now: now)
+            let (marks, next) = GoalEventPlan.pageMarks(model.snapshots, ledger: stored)
+            let encoded = (try? JSONEncoder().encode(next)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+            let (events, kept) = GoalEventPlan.pageEvents(model.periodSnapshots, posted: posted)
+            return PageMarks(marks: marks.map { PageMark(id: $0.id, title: String(localized: "Milestone reached"), body: $0.line) },
+                             ledger: encoded,
+                             events: events.map { PageEvent(kind: $0.kind.rawValue, id: $0.id, title: $0.title, body: $0.body) },
+                             posted: kept)
+        }
+    }
+
     @MainActor
     public static func evaluate(reader: StoreReader, settings: CoreGoals.Settings, host: Host,
                                 now: Date = Date(), calendar: Calendar = .autoupdatingCurrent) async throws -> Output {

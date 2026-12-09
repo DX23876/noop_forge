@@ -210,6 +210,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     var helpSettingsSub by remember { mutableStateOf<ForgeSettingsSub?>(null) }
     var helpSettingsPage by remember { mutableStateOf<ForgeSettingsPage?>(null) }
     val helpTarget = ForgeHelpRequest.target
+    val openCoachFromInbox = LocalForgeOpenCoach.current
     // The tour on Today (`HelpTour` in the core): a step is done when the wearer does it, so each of these marks one.
     val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
     var tourRevision by remember { mutableIntStateOf(0) }
@@ -235,6 +236,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             "momentum" -> more.push(MoreRoute.Dest(MoreDest.Momentum))
             "goals" -> more.push(MoreRoute.Dest(MoreDest.Goals))
             "sleep" -> selectTab(ForgeTab.Sleep)
+            // The weekly review leads to the trends, which the new design keeps on the Health tab, as iOS does.
+            "trends" -> selectTab(ForgeTab.Health)
             "metricHRV" -> selectTab(ForgeTab.Health)
             "dataSources" -> helpSettingsSub = ForgeSettingsSub.DataSources
             "backupSync" -> helpSettingsSub = ForgeSettingsSub.BackupSync
@@ -350,7 +353,13 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                     Column {
                         PageTitle(null, onBack = { updatesOpen = false })
                         com.noop.ui.UpdatesInboxScreen(store = com.noop.ui.UpdateStore.from(context), onClose = { updatesOpen = false },
-                                                       onDeepLink = { updatesOpen = false }, onRestore = {})
+                                                       onDeepLink = { key ->
+                                                           updatesOpen = false
+                                                           // A coach message opens the coach on the chat it set up;
+                                                           // the other message keys ("devices", "backupSync") are help targets.
+                                                           if (key == "coach") openCoachFromInbox?.invoke(null)
+                                                           else ForgeHelpRequest.target = key
+                                                       }, onRestore = {})
                     }
                 }
             }

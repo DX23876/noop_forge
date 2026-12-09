@@ -560,8 +560,8 @@
     <string name="l10n_hydration_screen_millilitres_ml_0fb0d2a4">Mililitros (ml)</string>
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">Nenhuma bebida registada ainda. Toque em Sip, Cup ou Bottle para começar.</string>
     <string name="l10n_hydration_screen_no_history_yet_933f417e">Ainda não há histórico.</string>
-    <string name="l10n_hydration_screen_sip_78cca3e8">Beber</string>
-    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Beber %1$s ml · Copo %2$s ml · Frasco %3$s ml</string>
+    <string name="l10n_hydration_screen_sip_78cca3e8">Gole</string>
+    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Gole %1$s ml · Copo %2$s ml · Garrafa %3$s ml</string>
     <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$sml</string>
     <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">Anular último (%1$s ml)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">“Dose” aqui é o tempo (mais tarde = mais forte), não miligramas.</string>
@@ -1848,22 +1848,10 @@
     </plurals>
 
     <!-- Alertas de bateria escalados (cruzamento crítico de carga + guarda noturna antes de deitar). -->
-    <string name="battery_critical_title">Carrega já o teu WHOOP</string>
-    <string name="battery_critical_body">Restam %1$d%%. A bracelete deixa de gravar perto dos 10%% – não vai captar esta noite se não a carregares.</string>
-    <string name="battery_bedtime_title">Não dura a noite</string>
-    <string name="battery_bedtime_body">Restam %1$s de gravação, mas esta noite precisa de cerca de %2$s. Carrega antes de te deitares.</string>
 
     <!-- #867: the three older battery notifications, previously raw Kotlin literals in
          BatteryAlertNotifier and therefore English in every locale. Wording and translations are the
          Apple catalog's, moved across unchanged. -->
-    <string name="battery_runtime_title">Bateria fraca da correia</string>
-    <string name="battery_runtime_body">Autonomia restante no teu WHOOP: %1$s. Recarrega-o esta noite.</string>
-    <string name="battery_stale_title">WHOOP visto com pouca bateria</string>
-    <string name="battery_stale_body">%1$d%% no último contacto do NOOP, há %2$s. Carrega-o antes desta noite.</string>
-    <string name="battery_low_title">Bateria fraca</string>
-    <string name="battery_low_body">Recarrega o teu WHOOP antes desta noite.</string>
-    <string name="battery_full_title">Correia totalmente carregada</string>
-    <string name="battery_full_body">O teu WHOOP está a 100%.</string>
 
     <!-- Foreground-service notification (WhoopConnectionService). Always on screen while the strap is
          connected, and hardcoded English until now: com/noop/ble is outside i18n_audit.py's scan roots,
@@ -1884,6 +1872,7 @@
     <!-- The remaining notifier titles/bodies, surfaced by extending i18n_audit.py to the
          notification builders. Same defect as the block above: user-visible, never localised. -->
     <string name="illness_alert_title">Aviso prévio: vá com calma</string>
+    <string name="illness_alert_disclaimer">Estimativa no dispositivo (aproximada), não um diagnóstico.</string>
     <string name="illness_alert_window">Noites: %1$s, %2$s</string>
     <string name="inactivity_title">Mover lembrete</string>
     <string name="smart_alarm_title">Bom dia</string>
@@ -8843,7 +8832,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="jb_from_your_data">dos teus dados</string>
     <string name="jb_from_the_times">das horas</string>
     <string name="jb_confirm_all">Confirmar tudo</string>
-    <string name="jb_rest_no">Resto: não</string>
+    <string name="jb_rest_no">Tudo o resto: não</string>
     <string name="jb_days_further_back">Os dias mais antigos ficam como estão.</string>
     <string name="jb_answered_of">%1$d de %2$d respondidas</string>
     <string name="jb_minutes_short">%1$d min</string>
@@ -8957,4 +8946,175 @@ Traçar cada série como variação face à sua própria primeira medição colo
         <item quantity="one">%1$d resposta</item>
         <item quantity="other">%1$d respostas</item>
     </plurals>
+    <string name="messages_section_title">Mensagens</string>
+    <string name="messages_put_away">Ocultar</string>
+    <string name="messages_group_new">Novo</string>
+    <string name="messages_group_week">Esta semana</string>
+    <string name="messages_group_older">Mais antigas</string>
+    <string name="messages_origin_app">App</string>
+    <string name="messages_origin_coach">Coach</string>
+    <string name="messages_topics_title">Notificar-me sobre</string>
+    <string name="messages_topics_note">Um tema desativado fica nesta página e não envia notificações.</string>
+    <string name="messages_topic_strap">Correia</string>
+    <string name="messages_topic_sleep">Sono</string>
+    <string name="messages_topic_body">Corpo</string>
+    <string name="messages_topic_activity">Atividade</string>
+    <string name="messages_topic_goals">Objetivos</string>
+    <string name="messages_topic_data">Dados</string>
+    <string name="messages_topic_coach">Coach</string>
+    <string name="messages_week_recap_notify">O resumo semanal à segunda-feira</string>
+    <string name="messages_coach_adjust">Ajustar plano</string>
+    <string name="messages_coach_not_now">Agora não</string>
+    <string name="messages_coach_too_often">Aparece demasiadas vezes</string>
+    <string name="messages_coach_not_right">Não está certo</string>
+    <string name="messages_coach_not_helpful">Não é útil</string>
+    <string name="jb_all_answered">Tudo respondido</string>
+    <string name="jb_another_time">Outra vez</string>
+    <string name="jb_ask_about_it">Perguntar por isso</string>
+    <string name="jb_ask_amount_time">Quantidade e hora</string>
+    <string name="jb_ask_what_time">Hora</string>
+    <string name="jb_ask_when_how_long">Quando e quanto tempo</string>
+    <string name="jb_asked_as">Perguntado como</string>
+    <string name="jb_assign_to_one">Atribuir a uma entrada</string>
+    <string name="jb_cancel">Cancelar</string>
+    <string name="jb_clear">Claro</string>
+    <string name="jb_counts_as">Conta como %1$s</string>
+    <string name="jb_counts_here">%1$s conta aqui</string>
+    <string name="jb_deselect">Desmarcar</string>
+    <string name="jb_details">Detalhes</string>
+    <string name="jb_duration">Duração</string>
+    <string name="jb_fills_in">Depois de alguns dias de respostas, isto fica preenchido.</string>
+    <string name="jb_in_place_of">Em vez de %1$s</string>
+    <string name="jb_keep_named">Manter %1$s</string>
+    <string name="jb_less">Menos</string>
+    <string name="jb_make_one_new">Criar uma entrada nova</string>
+    <string name="jb_merge_message">A outra é arquivada e as respostas dela contam aqui. Separar desfaz isto a qualquer momento.</string>
+    <string name="jb_merge_with">Juntar com outra entrada</string>
+    <string name="jb_merged">Juntas</string>
+    <string name="jb_mode_least">O que te é perguntado, primeiro o que diz menos. Não mudou ou mostrou a menor diferença.</string>
+    <string name="jb_mode_new">Novo no catálogo. Cada uma tem um estudo ou um questionário de sono por trás. Ativa o que se adequa aos teus dias.</string>
+    <string name="jb_more">Mais</string>
+    <string name="jb_no_amount">Sem quantidade</string>
+    <string name="jb_no_thanks">Não, obrigado</string>
+    <string name="jb_no_time">Não há tempo</string>
+    <string name="jb_not_now">Agora não</string>
+    <string name="jb_origin_adopted">Do diário anterior</string>
+    <string name="jb_origin_coach">Ordenada com o coach</string>
+    <string name="jb_origin_name">Mesmo nome</string>
+    <string name="jb_origin_table">Texto conhecido</string>
+    <string name="jb_origin_user">Ordenada por ti</string>
+    <string name="jb_question_wordings">Textos das perguntas</string>
+    <string name="jb_release">Soltar</string>
+    <string name="jb_release_title">Soltar esta pergunta?</string>
+    <string name="jb_remove">Remover</string>
+    <string name="jb_remove_this_one">Remover esta</string>
+    <string name="jb_separate">Separar</string>
+    <string name="jb_show_everything">Mostrar tudo</string>
+    <string name="jb_show_least">Mostrar o que diz menos</string>
+    <string name="jb_show_them">Mostrar</string>
+    <string name="jb_suggest_by_coach">Escolhidas pelo coach a partir dos teus objetivos, do chat e das manhãs que nada explica.</string>
+    <string name="jb_suggest_computed">Entradas com boa evidência, porque várias manhãs fracas ainda não têm explicação.</string>
+    <string name="jb_suggested">Sugerido</string>
+    <string name="jb_swap">Trocar</string>
+    <string name="jb_this_day">Este dia</string>
+    <string name="jb_via">via %1$s</string>
+    <string name="jb_what_went_together">O que coincidiu</string>
+    <string name="jb_which_stays">Qual fica?</string>
+    <string name="jb_wordings_lead">Cada pergunta de uma importação ou do diário anterior e a entrada para a qual as respostas contam. Solta uma para a ordenar de novo.</string>
+    <string name="jb_worth_adding">Vale a pena juntar</string>
+    <plurals name="jb_entries_count">
+        <item quantity="one">%1$d entrada</item>
+        <item quantity="other">%1$d entradas</item>
+    </plurals>
+    <plurals name="jb_entries_went_together">
+        <item quantity="one">%1$d entrada coincidiu com os teus dias.</item>
+        <item quantity="other">%1$d entradas coincidiram com os teus dias.</item>
+    </plurals>
+    <plurals name="jb_hint_new_in_catalogue">
+        <item quantity="one">O catálogo tem %1$d entrada nova com uma fonte por trás.</item>
+        <item quantity="other">O catálogo tem %1$d entradas novas, cada uma com uma fonte por trás.</item>
+    </plurals>
+    <plurals name="jb_hint_unchanged_several">
+        <item quantity="one">%1$d entrada não mudou em 30 dias, por isso ainda não pode mostrar diferença.</item>
+        <item quantity="other">%1$d entradas não mudaram em 30 dias, por isso ainda não podem mostrar diferença.</item>
+    </plurals>
+    <plurals name="jb_hint_unsorted">
+        <item quantity="one">%1$d pergunta importada ainda não corresponde a nenhuma entrada. Ordena-a uma vez e todas as respostas seguem-na.</item>
+        <item quantity="other">%1$d perguntas importadas ainda não correspondem a nenhuma entrada. Ordena-as uma vez e todas as respostas seguem-nas.</item>
+    </plurals>
+    <plurals name="jb_more_days_first_look">
+        <item quantity="one">Mais %1$d dia e depois uma primeira tendência.</item>
+        <item quantity="other">Mais %1$d dias e depois uma primeira tendência.</item>
+    </plurals>
+    <plurals name="jb_release_message_here">
+        <item quantity="one">A sua %1$d resposta deixa de contar aqui e espera em Arrumar até a ordenares de novo. Nada é apagado.</item>
+        <item quantity="other">As suas %1$d respostas deixam de contar aqui e esperam em Arrumar até a ordenares de novo. Nada é apagado.</item>
+    </plurals>
+    <plurals name="jb_release_message_there">
+        <item quantity="one">A sua %1$d resposta deixa de contar ali e espera em Arrumar até a ordenares de novo. Nada é apagado.</item>
+        <item quantity="other">As suas %1$d respostas deixam de contar ali e esperam em Arrumar até a ordenares de novo. Nada é apagado.</item>
+    </plurals>
+    <plurals name="jb_selected_count">
+        <item quantity="one">Selecionadas: %1$d</item>
+        <item quantity="other">Selecionadas: %1$d</item>
+    </plurals>
+    <plurals name="jb_what_to_ask_ideas">
+        <item quantity="one">O que perguntar · %1$d ideia</item>
+        <item quantity="other">O que perguntar · %1$d ideias</item>
+    </plurals>
+    <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
+    <string name="chatgpt_account_header">Conta ChatGPT</string>
+    <string name="chatgpt_signed_in_as">Sessão iniciada como %1$s</string>
+    <string name="chatgpt_plan_note">As respostas contam para os limites do teu plano ChatGPT. Podes limitar quanto o NOOP pode usar.</string>
+    <string name="chatgpt_manage_usage">Gerir utilização</string>
+    <string name="chatgpt_sign_out">Terminar sessão</string>
+    <string name="chatgpt_intro">Usa o teu plano ChatGPT em vez de uma chave de API. Inicias sessão na página da OpenAI, por isso o NOOP nunca vê a tua palavra-passe.</string>
+    <string name="chatgpt_continue">Continuar com o ChatGPT</string>
+    <string name="chatgpt_signing_in">A iniciar sessão…</string>
+    <string name="chatgpt_sign_in_failed">Não foi possível iniciar sessão com o ChatGPT. Tenta novamente.</string>
+    <string name="chatgpt_welcome_title">Estás a usar o teu plano ChatGPT</string>
+    <string name="chatgpt_welcome_message">O coach funciona agora com o teu plano ChatGPT. As respostas contam para os limites do plano e podes definir um teto para o NOOP em Gerir utilização.</string>
+    <string name="chatgpt_welcome_ok">Percebi</string>
+    <string name="inbox_overline">CAIXA DE ENTRADA</string>
+    <string name="inbox_unread">%1$d não lido</string>
+    <string name="inbox_all_caught_up">Todos apanhados</string>
+    <string name="inbox_empty_subtitle">O que há de novo na aplicação e nos teus dados</string>
+    <string name="hydration_subtitle">O que bebeste hoje, só neste telemóvel.</string>
+    <string name="hydration_last_7_days">Últimos 7 dias</string>
+    <string name="hydration_today">Hoje</string>
+    <string name="forge_you_sub_what_works">O que acompanha as tuas pontuações</string>
+    <string name="forge_you_sub_momentum">O que vem a seguir</string>
+    <string name="forge_you_sub_badges">Insígnias e recordes</string>
+    <string name="forge_you_sub_records">Os teus valores laboratoriais</string>
+    <string name="forge_you_sub_body">Peso e medidas</string>
+    <string name="forge_you_sub_breathe">Respiração ritmada</string>
+    <string name="forge_you_sub_explore">Todas as medidas</string>
+    <string name="forge_you_sub_compare">Medidas lado a lado</string>
+    <string name="forge_you_sleep_need">Necessidade de sono</string>
+    <string name="forge_you_bedtime">Hora de dormir</string>
+    <string name="forge_you_learned">aprendida</string>
+    <string name="forge_you_starting_value">valor inicial</string>
+    <string name="forge_you_from_wake">a partir da tua hora de acordar</string>
+    <string name="forge_tr_your_plans">Os teus planos</string>
+    <string name="forge_tr_new_plan">Plano novo</string>
+    <string name="forge_tr_which_plan">Que plano?</string>
+    <string name="forge_tr_strength_plan">Plano de força</string>
+    <string name="forge_tr_strength_plan_pitch">Exercícios, séries e progressão, à medida dos teus dias</string>
+    <string name="forge_tr_week_link">Semana</string>
+    <string name="stress_expl_high_both">A FC em repouso está elevada e a VFC está abaixo do valor inicial, ambos sinais clássicos de elevada ativação. Privilegie o descanso, a hidratação e um dia tranquilo.</string>
+    <string name="stress_expl_high_hrv">A VFC caiu bem abaixo da linha de base, apontando para stress elevado ou fadiga. Relaxe e dê tempo ao teu corpo para recuperar.</string>
+    <string name="stress_expl_high_rhr">A frequência cardíaca em repouso é elevada em relação ao normal. O teu corpo está sob carga hoje. Mantenha o esforço leve.</string>
+    <string name="stress_expl_high_other">Os teus marcadores autonómicos estão direcionados ao stress hoje. Trate-o como um dia focado na recuperação.</string>
+    <string name="stress_expl_mid_rhr">Um pouco fora da linha de base (a FC em repouso é um pouco elevada), pelo que está moderadamente ativado. Nada de alarmante; apenas não exagere.</string>
+    <string name="stress_expl_mid_hrv">Um pouco fora da linha de base (a VFC está um pouco baixa), pelo que está moderadamente ativado. Nada de alarmante; apenas não exagere.</string>
+    <string name="stress_expl_mid_other">Está sentado em torno da tua linha de base autonómica típica: stress moderado, um dia normal e equilibrado.</string>
+    <string name="stress_expl_low_both">A frequência cardíaca em repouso é baixa e a VFC está elevada. O teu sistema nervoso parece bem recuperado e calmo. Um ótimo dia para empurrar, se quiser.</string>
+    <string name="stress_expl_low_hrv">A VFC está acima do valor inicial, um sinal de um sistema nervoso relaxado e bem recuperado. O stress é baixo.</string>
+    <string name="stress_expl_low_other">A frequência cardíaca em repouso e a VFC estão iguais ou abaixo do valor inicial: baixo stress fisiológico. Está num estado calmo e recuperado.</string>
+    <string name="stress_expl_stale">Esta é a tua última medição, não a de hoje. Usa a pulseira esta noite para teres uma atual.</string>
+    <string name="coach_setup_provider">Provedor</string>
+    <string name="coach_setup_model">Modelo</string>
+    <string name="coach_setup_key">Chave API</string>
+    <string name="coach_setup_server_url">URL do servidor</string>
+    <string name="coach_setup_key_optional">Chave API (opcional)</string>
 </resources>

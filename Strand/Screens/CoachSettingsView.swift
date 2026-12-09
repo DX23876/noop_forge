@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandCore
 
 /// Everything that configures Coach, moved out of the chat so the conversation stays clean: provider /
 /// key / model setup, the data-consent opt-ins, coaching persona, daily check-in, persistent memory,
@@ -29,6 +30,12 @@ struct CoachSettingsView: View {
     /// Whether `keyDraft` renders as plaintext (show/hide toggle, #P4 5.1) — while TYPING a new key
     /// only; the already-stored key is never loaded back into this field to be revealed.
     @State private var keyDraftVisible: Bool = false
+    /// Sign in with ChatGPT: the attempt in flight (kept alive for its length), and what to say when it failed.
+    @State private var chatGPTLogin: ChatGPTLoginController?
+    @State private var chatGPTSignInError: String?
+    /// OpenAI's guidelines ask for a one-time note on the first sign-in that the plan is now in use.
+    @AppStorage("ai.chatgpt.welcomed") private var chatGPTWelcomed = false
+    @State private var showChatGPTWelcome = false
     /// Confirmation gate before `clearKey()` — a deliberately separate, harder-to-reach action from
     /// Disconnect (#P4 4.3), since it actually deletes the Keychain key.
     @State private var showForgetKeyConfirm = false
@@ -88,13 +95,6 @@ struct CoachSettingsView: View {
         coach.model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// Any active goal whose date has passed (#R-multi-goal: there can be several now) — the same
-    /// condition `expiredGoalCard` acts on — is exactly the state B2 gave a decision UI to; the badge is
-    /// what tells you one is waiting.
-    private var goalNeedsAttention: Bool {
-        goalStore.activeGoals.contains { $0.status == .active && (ProactiveCoach.daysPastTarget($0) ?? 0) >= 1 }
-    }
-
     /// The daily check-in LOOKS on but silently never fires once notification authorization is revoked
     /// (in iOS Settings, outside the app) — `checkInDenied` alone only catches a denial from THIS
     /// session's toggle; `refreshCheckInAuthorization` below also catches a revocation from any time.
@@ -124,21 +124,10 @@ struct CoachSettingsView: View {
     @ObservedObject private var goalStore = CoachGoalStore.shared
     @ObservedObject private var usage = CoachUsageLog.shared
     @State private var memoryExpanded: Bool = false
-    /// Independently configurable banner and floating Coach button.
-    @AppStorage(CoachEntryPrefs.bannerKey) private var coachBannerEnabled = true
-    @AppStorage(CoachEntryPrefs.floatingButtonKey) private var coachFloatingButtonEnabled = true
-    /// Master switch for the Coach's home-surface UI (#R7). Off hides both entries above; card- and
-    /// background-AI, and the coach settings themselves, are untouched.
-    @AppStorage(CoachEntryPrefs.uiEnabledKey) private var coachUIEnabled = true
-    /// Show the coach's avatar on the banner entry (#R11); off restores the plain sparkle icon.
-    @AppStorage(CoachEntryPrefs.todayAvatarKey) private var todayAvatar = true
     /// Opt-in: opening Today on a new day generates a workout suggestion. Same key MorningSuggestionCard
     /// reads. Default OFF — a Today-triggered generation is the one thing that talks to the network on
     /// open, so it must be chosen.
     @AppStorage("coach.morningSuggestion") private var morningSuggestionOn = false
-    /// Which corner the floating button is pinned to (`.custom` once dragged), and whether it's locked.
-    @AppStorage(CoachButtonCorner.storageKey) private var fabCornerRaw = CoachButtonCorner.bottomTrailing.rawValue
-    @AppStorage(CoachButtonCorner.lockedKey) private var fabLocked = false
     /// In-place fact editing: the fact being edited + its working text.
     @State private var editingFactID: UUID?
     @State private var editingFactText: String = ""
@@ -338,23 +327,29 @@ struct CoachSettingsView: View {
     /// The new design's index of the Coach pages: one card of rows, what each holds behind its info symbol.
     private var hubRows: some View {
         SettingsList {
-            hubRow("key.fill", .orange, Text("Connection & model"), Text("Provider, API key and which model answers."),
-                   attention: connectionNeedsAttention) { connectionSubpage }
-            hubRow("target", .green, Text("Goal & Journey"), Text("Set a target and see your progress."),
-                   attention: goalNeedsAttention) { goalJourneySubpage }
-            hubRow("bubble.left.and.bubble.right.fill", .blue, Text("Coaching"),
-                   Text("Style, how you open Coach, and daily check-ins."),
-                   attention: coachingNeedsAttention) { coachingSubpage }
-            hubRow("brain", .pink, Text("Memory"), Text("What the coach remembers, and chat summaries."),
+            hubRow("person.crop.circle.fill", .purple, Text("Personality"),
+                   Text("Who the coach is, how it talks, and your own instructions."),
+                   attention: false) { personalitySubpage }
+            hubRow("bubble.left.and.bubble.right.fill", .blue, Text("Chat"),
+                   Text("Reading aloud, suggestions and how long chats are kept."),
+                   attention: false) { chatSubpage }
+            hubRow("bell.badge.fill", .red, Text("When the coach gets in touch"),
+                   Text("Morning brief, check-ins and reminders."),
+                   attention: coachingNeedsAttention) { contactSubpage }
+            hubRow("brain", .pink, Text("Memory"), Text("What the coach remembers."),
                    attention: memoryNeedsAttention) { memorySubpage }
-            hubRow("lock.shield.fill", .mint, Text("Privacy & data"), Text("What's shared, and the coach's instructions."),
+            hubRow("lock.shield.fill", .mint, Text("Data and privacy"),
+                   Text("What the coach may read, voice messages and photos."),
                    attention: false) { privacySubpage }
+            hubRow("key.fill", .orange, Text("Provider and model"),
+                   Text("API key, models, usage and a daily limit."),
+                   attention: connectionNeedsAttention) { connectionSubpage }
         }
     }
 
     private func hubRow<Page: View>(_ symbol: String, _ tint: Color, _ title: Text, _ info: Text,
                                     attention: Bool, @ViewBuilder page: @escaping () -> Page) -> some View {
-        NavigationLink { page() } label: {
+        NavigationLink { CoachLiveSubpage(coach: coach, content: page) } label: {
             HStack(spacing: 8) {
                 SettingsRowLabel(icon: SettingsIcon(symbol, tint: tint), title: title, info: info)
                 Spacer(minLength: 8)
@@ -372,135 +367,50 @@ struct CoachSettingsView: View {
 
     @ViewBuilder
     private var hubCards: some View {
-                NavigationLink { connectionSubpage } label: {
-                    NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "key.fill")
-                                .foregroundStyle(appleHealthColors
-                                                 ? CoachIconColors.color(for: "coach.settings.connection")
-                                                 : StrandPalette.accent)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Connection & model")
-                                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                                Text("Provider, API key and which model answers.")
-                                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 8)
-                            attentionBadge(connectionNeedsAttention)
-                            Image(systemName: "chevron.right")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityValue(connectionNeedsAttention ? "Needs attention" : "")
+        hubCard("person.crop.circle", Text("Personality"),
+                Text("Who the coach is, how it talks, and your own instructions."),
+                attention: false) { personalitySubpage }
+        hubCard("bubble.left.and.bubble.right", Text("Chat"),
+                Text("Reading aloud, suggestions and how long chats are kept."),
+                attention: false) { chatSubpage }
+        hubCard("bell.badge", Text("When the coach gets in touch"),
+                Text("Morning brief, check-ins and reminders."),
+                attention: coachingNeedsAttention) { contactSubpage }
+        hubCard("brain", Text("Memory"), Text("What the coach remembers."),
+                attention: memoryNeedsAttention) { memorySubpage }
+        hubCard("lock.shield", Text("Data and privacy"),
+                Text("What the coach may read, voice messages and photos."),
+                attention: false) { privacySubpage }
+        hubCard("key.fill", Text("Provider and model"),
+                Text("API key, models, usage and a daily limit."),
+                attention: connectionNeedsAttention) { connectionSubpage }
+        privacyFootnote
+    }
 
-                NavigationLink { goalJourneySubpage } label: {
-                    NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "target")
-                                .foregroundStyle(appleHealthColors
-                                                 ? CoachIconColors.color(for: "coach.settings.goalJourney")
-                                                 : StrandPalette.accent)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Goal & Journey")
-                                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                                Text("Set a target and see your progress.")
-                                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 8)
-                            attentionBadge(goalNeedsAttention)
-                            Image(systemName: "chevron.right")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                                .accessibilityHidden(true)
-                        }
+    private func hubCard<Page: View>(_ symbol: String, _ title: Text, _ info: Text, attention: Bool,
+                                     @ViewBuilder page: @escaping () -> Page) -> some View {
+        NavigationLink { CoachLiveSubpage(coach: coach, content: page) } label: {
+            NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
+                HStack(spacing: 10) {
+                    Image(systemName: symbol)
+                        .foregroundStyle(StrandPalette.accent)
+                        .frame(width: 22)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        title.font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        info.font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    Spacer(minLength: 8)
+                    attentionBadge(attention)
+                    Image(systemName: "chevron.right")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        .accessibilityHidden(true)
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityValue(goalNeedsAttention ? "Needs attention" : "")
-
-                NavigationLink { coachingSubpage } label: {
-                    NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "bubble.left.and.bubble.right")
-                                .foregroundStyle(appleHealthColors
-                                                 ? CoachIconColors.color(for: "coach.settings.coaching")
-                                                 : StrandPalette.accent)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Coaching")
-                                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                                Text("Style, how you open Coach, and daily check-ins.")
-                                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 8)
-                            attentionBadge(coachingNeedsAttention)
-                            Image(systemName: "chevron.right")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityValue(coachingNeedsAttention ? "Needs attention" : "")
-
-                NavigationLink { memorySubpage } label: {
-                    NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "brain")
-                                .foregroundStyle(appleHealthColors
-                                                 ? CoachIconColors.color(for: "coach.settings.memory")
-                                                 : StrandPalette.accent)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Memory")
-                                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                                Text("What the coach remembers, and chat summaries.")
-                                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 8)
-                            attentionBadge(memoryNeedsAttention)
-                            Image(systemName: "chevron.right")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityValue(memoryNeedsAttention ? "Needs attention" : "")
-
-                NavigationLink { privacySubpage } label: {
-                    NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "lock.shield")
-                                .foregroundStyle(appleHealthColors
-                                                 ? CoachIconColors.color(for: "coach.settings.privacy")
-                                                 : StrandPalette.accent)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Privacy & data")
-                                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                                Text("What's shared, and the coach's instructions.")
-                                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 8)
-                            Image(systemName: "chevron.right")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                }
-                .accessibilityElement(children: .combine)
-
-                privacyFootnote
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(attention ? "Needs attention" : "")
     }
 
     /// A small dot on a hub row when something on its subpage needs the user's attention — computed
@@ -536,14 +446,17 @@ struct CoachSettingsView: View {
         subpageScaffold {
             providerConfigFields
             connectionTestRow
+            CoachProviderCapabilitiesCard()
+                .environmentObject(coach)
             backgroundModelsSection
+            CoachDailyLimitCard()
             tokenUsageBar
             cumulativeUsageBar
             openRouterBalanceBar
             disconnectRow
         }
-        .navigationTitle("Connection & model")
-        .coachSubpageHead("Connection & model")
+        .navigationTitle("Provider and model")
+        .coachSubpageHead("Provider and model")
         .sheet(item: $modelSearchTarget) { target in
             switch target {
             case .chat:         ModelSearchSheet(models: coach.availableModels, selection: $coach.model)
@@ -770,37 +683,45 @@ struct CoachSettingsView: View {
         custom.wrappedValue = false
     }
 
-    /// The goal + journey content now lives in the standalone `CoachGoalJourneyView` (#R6) — which owns
-    /// the ONE enum-driven sheet + ONE enum-driven confirmation dialog the goal card needs (the R2 fix,
-    /// carried over) — so the same surface is reachable both here (settings hub) and as a top-level menu
-    /// entry. This subpage just hosts it in the shared scaffold.
-    private var goalJourneySubpage: some View {
+    /// Who the coach is and how it talks: portrait and name, a style to start from with its parts under
+    /// it, the coach's own language, and the wearer's own instructions.
+    private var personalitySubpage: some View {
         subpageScaffold {
-            CoachGoalJourneyView()
+            identityBar
+            presetBar
+            personaBar
+            verbosityBar
+            emojiBar
+            CoachLanguageCard()
+            systemPromptBar
         }
-        .navigationTitle("Goal & Journey")
-        .coachSubpageHead("Goal & Journey")
+        .navigationTitle("Personality")
+        .coachSubpageHead("Personality")
     }
 
-    private var coachingSubpage: some View {
+    /// The chat itself: reading aloud, suggestions, summaries, how long chats are kept, exporting them.
+    private var chatSubpage: some View {
         subpageScaffold {
-            coachVisibilityBar
-            presetBar
-            identityBar
-            personaBar
-            emojiBar
-            verbosityBar
-            coachEntryBar
-            morningSuggestionBar
+            CoachChatSettingsCards()
+                .environmentObject(coach)
+        }
+        .navigationTitle("Chat")
+        .coachSubpageHead("Chat")
+    }
+
+    /// Everything the coach starts on its own, in one place.
+    private var contactSubpage: some View {
+        subpageScaffold {
             proactiveBar
-            checkInBar
+            morningSuggestionBar
             #if os(iOS)
             morningBriefBar
             #endif
+            checkInBar
             planReminderBar
         }
-        .navigationTitle("Coaching")
-        .coachSubpageHead("Coaching")
+        .navigationTitle("When the coach gets in touch")
+        .coachSubpageHead("When the coach gets in touch")
         .task { await refreshCheckInAuthorization() }
     }
 
@@ -915,13 +836,9 @@ struct CoachSettingsView: View {
                         .foregroundStyle(appleHealthColors
                                         ? CoachIconColors.color(for: "coach.settings.verbosity") : StrandPalette.accent)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Reply length")
-                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        Text(LocalizedStringKey(coach.verbosity.blurb))
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    // The length's blurb is stated once, under the picker.
+                    Text("Reply length")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     Spacer(minLength: 8)
                 }
                 Picker("Reply length", selection: $coach.verbosity) {
@@ -949,13 +866,9 @@ struct CoachSettingsView: View {
                             : (appleHealthColors ? CoachIconColors.color(for: "coach.settings.proactive")
                                                   : StrandPalette.accent))
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Proactive messages")
-                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        Text(LocalizedStringKey(coach.proactiveLevel.blurb))
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    // The level's blurb is stated once, under the picker; repeating it here read twice.
+                    Text("Proactive messages")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     Spacer(minLength: 8)
                 }
                 Picker("Proactive messages", selection: $coach.proactiveLevel) {
@@ -1023,6 +936,8 @@ struct CoachSettingsView: View {
                     .accessibilityLabel("Semantic memory")
                 }
 
+                // The engine's own numbers are for testing; they show while a Test Centre domain is on.
+                if TestCentre.anyActive {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Model: Nomic Embed Text v2 (Q4_K_M, 256 dimensions)")
                     Text("Indexed: \(semanticMemory.status.indexedDocuments) · Pending: \(semanticMemory.status.pendingDocuments)")
@@ -1055,6 +970,7 @@ struct CoachSettingsView: View {
                 }
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textSecondary)
+                }
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
@@ -1111,15 +1027,14 @@ struct CoachSettingsView: View {
     private var privacySubpage: some View {
         subpageScaffold {
             howItWorksRow
-            consentBar
+            dataLevelBar
             if coach.dataConsent { dataAccessRow }
-            // Coach Instructions (the actual editable setting) before the explanatory note (#R4) — the
-            // settings lead, the rationale follows.
-            systemPromptBar
+            CoachVoicePhotoPrivacyCard()
+                .environmentObject(coach)
             dataTransparencyNote
         }
-        .navigationTitle("Privacy & data")
-        .coachSubpageHead("Privacy & data")
+        .navigationTitle("Data and privacy")
+        .coachSubpageHead("Data and privacy")
     }
 
     /// Entry into `dataAccessSubpage` — per-purpose tool consent (#coach-tool-consent), one level under
@@ -1656,145 +1571,6 @@ struct CoachSettingsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Coach UI master switch (#R7) — hides the home-surface entry points, keeps card/background AI
-
-    private var coachVisibilityBar: some View {
-        NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
-            VStack(alignment: .leading, spacing: 8) {
-                Toggle(isOn: $coachUIEnabled) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Show Coach on Today")
-                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        Text("Turn off to hide the Coach card and floating button. Per-metric “Ask coach” and the AI that writes your card summaries keep working.")
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .appleInspiredTint("coach")
-
-                if coachUIEnabled {
-                    Divider().overlay(StrandPalette.hairline)
-                    Toggle(isOn: $todayAvatar) {
-                        HStack(spacing: 10) {
-                            CoachAvatarView(size: 30)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text("Show coach avatar")
-                                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                                Text("Use your coach’s picture on the Today entry instead of a plain icon.")
-                                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                    }
-                    .appleInspiredTint("coach")
-                }
-            }
-        }
-    }
-
-    // MARK: - Coach entry preference (iOS: card vs. draggable floating button vs. both)
-
-    @ViewBuilder private var coachEntryBar: some View {
-        #if os(iOS)
-        if coachUIEnabled {
-        NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    Image(systemName: "hand.tap")
-                        .foregroundStyle(appleHealthColors
-                                        ? CoachIconColors.color(for: "coach.settings.entry") : StrandPalette.accent)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Coach entry")
-                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        Text("How you open Coach from Today — pick any combination.")
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 8)
-                }
-                // The banner and floating button remain independently selectable.
-                Toggle(isOn: $coachBannerEnabled) {
-                    Text("Banner")
-                    Text("A full-width card in Today's card list, movable via Arrange Today")
-                }
-                .accessibilityLabel("Coach entry: banner")
-                Toggle(isOn: $coachFloatingButtonEnabled) {
-                    Text("Floating button")
-                    Text("A draggable button that floats over every screen")
-                }
-                .accessibilityLabel("Coach entry: floating button")
-
-                // Button placement only matters when the floating button is actually shown.
-                if coachFloatingButtonEnabled {
-                    Divider().overlay(StrandPalette.hairline)
-                    buttonPlacementControls
-                }
-            }
-        }
-        }
-        #else
-        EmptyView()
-        #endif
-    }
-
-    #if os(iOS)
-    /// Pin the floating button to one of four chrome-clear corners, or lock it where it is. Four tappable
-    /// icons rather than a Picker: a segmented Picker can't show a no-corner-selected state for a dragged button.
-    @ViewBuilder private var buttonPlacementControls: some View {
-        let corner = CoachButtonCorner(rawValue: fabCornerRaw) ?? .bottomTrailing
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Button position").strandOverline()
-            HStack(spacing: 8) {
-                ForEach(CoachButtonCorner.pickable) { c in
-                    let active = c == corner
-                    Button {
-                        withAnimation(StrandMotion.interactive) { fabCornerRaw = c.rawValue }
-                    } label: {
-                        Image(systemName: c.symbol)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(active ? .white : StrandPalette.textSecondary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                            .background(
-                                RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
-                                    .fill(active ? StrandPalette.accent : StrandPalette.surfaceInset)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
-                                    .strokeBorder(StrandPalette.hairline, lineWidth: active ? 0 : 1)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(LocalizedStringKey(c.label)))
-                    .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
-                }
-            }
-            // Both branches resolved via String(localized:) rather than left as a literal ternary (#P14):
-            // the pinned branch embeds `corner.label`, a fixed-set English computed property, and a plain
-            // Text(String) never performs a catalog lookup — so without pre-resolving it here, the label
-            // itself would ride along in English even once the surrounding sentence translates.
-            Text(corner == .custom
-                 ? String(localized: "Dragged freely — tap a corner to pin it. Corners stay clear of the tab bar and header.")
-                 : String(localized: "Pinned: \(corner.label.localizedCatalogValue). Drag the button anytime to place it freely."))
-                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Toggle(isOn: $fabLocked) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Lock position")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    Text("Stops the button moving if you brush it. Tapping still opens Coach.")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .toggleStyle(.switch)
-            .appleInspiredTint("coach")
-        }
-    }
-    #endif
-
     // MARK: - Memory maintenance (cheap-model summaries)
 
     private var memoryMaintenanceBar: some View {
@@ -2073,7 +1849,7 @@ struct CoachSettingsView: View {
             // Deliberately a SEPARATE, smaller action from Disconnect (#P4 4.3): disconnecting stops
             // using the provider but keeps the key so reconnecting is one tap; forgetting the key is the
             // only thing that actually deletes it from the Keychain, and needs its own confirmation.
-            if coach.provider != .custom && coach.hasKey {
+            if coach.provider != .custom && coach.provider != .chatGPT && coach.hasKey {
                 Button(role: .destructive) {
                     showForgetKeyConfirm = true
                 } label: {
@@ -2129,27 +1905,47 @@ struct CoachSettingsView: View {
 
     // MARK: - Consent
 
-    private var consentBar: some View {
+    /// One choice for what the coach may read, from Off to Expert. Off is the sharing switch turned off;
+    /// every other step turns sharing on with that level's areas, the same table the Data access page
+    /// writes. The areas stay adjustable one by one behind "Data access".
+    private var dataLevelBar: some View {
         NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
-            HStack(spacing: 10) {
-                Image(systemName: coach.dataConsent ? "lock.open.fill" : "lock.fill")
-                    .foregroundStyle(coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Let the coach use my data")
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Image(systemName: coach.dataConsent ? "lock.open.fill" : "lock.fill")
+                        .foregroundStyle(coach.dataConsent ? StrandPalette.accent : StrandPalette.textTertiary)
+                        .accessibilityHidden(true)
+                    Text("What the coach may read")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    Text(coach.dataConsent
-                         ? "On: your charge, rest, HRV and workouts are shared with the provider for tailored coaching."
-                         : "Off: the coach answers generally and sends none of your metrics.")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Picker("What the coach may read", selection: dataLevelBinding) {
+                        Text("Off").tag(CoachDataAccessMode?.none)
+                        Text("Essentials").tag(CoachDataAccessMode?.some(.essentials))
+                        Text("Personal").tag(CoachDataAccessMode?.some(.personal))
+                        Text("Deep insights").tag(CoachDataAccessMode?.some(.deepInsights))
+                        Text("Expert").tag(CoachDataAccessMode?.some(.expert))
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
                 }
-                Spacer(minLength: 8)
-                Toggle("", isOn: $coach.dataConsent)
-                    .labelsHidden().toggleStyle(.switch).appleInspiredTint("coach")
-                    .accessibilityLabel("Let the coach use my data")
+                Text(coach.dataConsent
+                     ? LocalizedStringKey(dataAccessModeDetail)
+                     : "Off: the coach answers generally and sends none of your metrics.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private var dataLevelBinding: Binding<CoachDataAccessMode?> {
+        Binding(
+            get: { coach.dataConsent ? CoachDataAccessMode.current(for: coach.toolConsent.enabled) : nil },
+            set: { level in
+                guard let level else { coach.dataConsent = false; return }
+                coach.dataConsent = true
+                dataAccessModeBinding.wrappedValue = level
+            }
+        )
     }
 
     private var onDeviceSignalsBar: some View {
@@ -2929,6 +2725,17 @@ struct CoachSettingsView: View {
             }
         }
 
+        if coach.provider == .chatGPT {
+            chatGPTAccountSection
+            if coach.chatGPTAccountLabel != nil { modelSelector }
+        } else {
+            apiKeyFields
+        }
+    }
+
+    /// Model, key and the save or connect button: every provider except ChatGPT, which signs in instead.
+    @ViewBuilder
+    private var apiKeyFields: some View {
         modelSelector
 
         VStack(alignment: .leading, spacing: 6) {
@@ -2997,6 +2804,81 @@ struct CoachSettingsView: View {
         }
     }
 
+    /// Sign in with ChatGPT: the button before, the account, "Manage usage" and Sign out after. The sign-in runs in
+    /// the system browser sheet; NOOP never sees the password.
+    @ViewBuilder
+    private var chatGPTAccountSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("ChatGPT account").strandOverline()
+            if let account = coach.chatGPTAccountLabel {
+                Label("Signed in as \(account)", systemImage: "checkmark.circle.fill")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.statusPositive.legibleText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Replies count against your ChatGPT plan's limits. You can cap how much NOOP may use.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Link(destination: ChatGPTSignIn.usageSettingsURL) {
+                        Label("Manage usage", systemImage: "gauge.with.dots.needle.33percent")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.accent)
+                    }
+                    Spacer()
+                    Button(role: .destructive) {
+                        Task { await coach.signOutOfChatGPT() }
+                    } label: {
+                        Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
+                            .font(StrandFont.subhead)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(StrandPalette.statusCritical)
+                    .accessibilityHint("Signs NOOP out of your ChatGPT account. Your conversations stay.")
+                }
+            } else {
+                Text("Use your ChatGPT plan instead of an API key. You sign in on OpenAI's own page, so NOOP never sees your password.")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    ChatGPTContinueButton(signingIn: chatGPTLogin != nil, action: signInWithChatGPT)
+                    Spacer()
+                }
+            }
+            if let chatGPTSignInError {
+                Label(chatGPTSignInError, systemImage: "exclamationmark.triangle.fill")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.statusCritical)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .alert("You're using your ChatGPT plan", isPresented: $showChatGPTWelcome) {
+            Button("Got it") { chatGPTWelcomed = true }
+        } message: {
+            Text("The coach now runs on your ChatGPT plan. Its replies count toward your plan's limits, and you can set a cap for NOOP under Manage usage.")
+        }
+    }
+
+    private func signInWithChatGPT() {
+        chatGPTSignInError = nil
+        let controller = ChatGPTLoginController()
+        chatGPTLogin = controller
+        Task { @MainActor in
+            let outcome = await controller.signIn()
+            chatGPTLogin = nil
+            switch outcome {
+            case .signedIn:
+                await coach.chatGPTSignedIn()
+                if !chatGPTWelcomed { showChatGPTWelcome = true }
+            case .cancelled:
+                break
+            case .failed(let why):
+                chatGPTSignInError = why
+            }
+        }
+    }
+
     /// A first-time, non-technical user hits a wall at paste-your-API-key with no idea where one comes
     /// from. One static link to the provider's own key page — no telemetry, no in-app browser, just
     /// `Link` opening the system browser. Nothing to show for Custom: a self-hosted server has no key
@@ -3023,7 +2905,7 @@ struct CoachSettingsView: View {
         case .anthropic:  return URL(string: "https://console.anthropic.com/settings/keys")
         case .gemini:     return URL(string: "https://aistudio.google.com/apikey")
         case .openRouter: return URL(string: "https://openrouter.ai/keys")
-        case .custom:     return nil
+        case .custom, .chatGPT: return nil
         }
     }
 
@@ -3207,4 +3089,47 @@ private extension View {
             self
         }
     }
+}
+
+/// "Continue with ChatGPT" in one of the two formats OpenAI approves for this button: black with the white mark,
+/// or white with the black mark in dark mode (`StrandPalette.chatGPTButtonInk` / `Paper`, OpenAI's colours, so the
+/// button stays recognisable as their sign-in); the mark is their own file (`chatgptMarkWhite` / `chatgptMarkBlack`,
+/// from sign-in-with-chatgpt-devkit), unchanged and no larger than the label.
+private struct ChatGPTContinueButton: View {
+    let signingIn: Bool
+    let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let dark = colorScheme == .dark
+        Button(action: action) {
+            HStack(spacing: NoopButtonMetrics.iconSpacing) {
+                Image(dark ? "chatgptMarkBlack" : "chatgptMarkWhite")
+                    .resizable()
+                    .frame(width: 21, height: 21)
+                    .accessibilityHidden(true)
+                Text(signingIn ? "Signing in…" : "Continue with ChatGPT")
+                    .font(StrandFont.headline.weight(.semibold))
+            }
+            .foregroundStyle(dark ? StrandPalette.chatGPTButtonInk : StrandPalette.chatGPTButtonPaper)
+            .padding(.horizontal, NoopButtonMetrics.hPadding)
+            .frame(height: NoopButtonMetrics.height)
+            .background(Capsule().fill(dark ? StrandPalette.chatGPTButtonPaper : StrandPalette.chatGPTButtonInk))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(signingIn)
+        .opacity(signingIn ? NoopButtonMetrics.disabledOpacity : 1)
+    }
+}
+
+/// A coach settings subpage that follows the coach while it is open. The page itself is built by
+/// `CoachSettingsView`, whose pushed copy did not redraw when the coach changed: switching the provider left the
+/// old provider's fields on screen (photo round 2026-12-08). Observing the coach here rebuilds it on each change.
+private struct CoachLiveSubpage<Content: View>: View {
+    @ObservedObject var coach: AICoachEngine
+    @ViewBuilder var content: () -> Content
+    // The app's accent on pickers and buttons, which a pushed page does not inherit: the voice, model and expert
+    // pickers were the system's blue (photo round 2026-12-08).
+    var body: some View { content().tint(StrandPalette.accent) }
 }

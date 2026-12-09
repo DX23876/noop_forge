@@ -599,7 +599,7 @@ fun TodayScreen(
         // HealthScreen uses — a hardcoded "my-whoop-noop" misses a live-BLE strap's "whoop-<mac>-noop" (#349).
         // Take the latest value (series are day-ascending), null → the card shows a dash, never a fabricated number.
         // #753: build the SAME StressModel the detail screen (StressScreen) shows and take `model.score`,
-        // rather than the stress series' last banked row. StressModel.build prefers today's stored stress row
+        // rather than the stress series' last banked row. StressModel.load (the core's `stress.daily`) prefers today's stored stress row
         // but otherwise DERIVES today's score from the live `days` RHR/HRV baseline; the old `.lastOrNull()`
         // read returned the latest *banked* day, so on a day with no stored stress row the pinned card sat on
         // yesterday's number (e.g. "2") while the detail page moved on. Reading the stored series the same way
@@ -614,7 +614,7 @@ fun TodayScreen(
             withContext(Dispatchers.Default) {
                 val stored = viewModel.repo.metricSeries("my-whoop", "stress", "0000-01-01", "9999-12-31")
                     .associate { it.day to it.value.coerceIn(0.0, 3.0) }
-                StressModel.build(days, stored)?.score
+                StressModel.load(context, days, stored)?.score
             }
         }.getOrNull()
         fitnessAgeToday = runCatching {

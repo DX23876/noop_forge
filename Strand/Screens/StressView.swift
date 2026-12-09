@@ -29,8 +29,9 @@ func stressActivityMaskedHoursCaption(_ count: Int) -> String? {
 //
 //        zRHR = (todayRHR − meanRHR) / sdRHR        // positive when RHR is UP
 //        zHRV = (meanHRV − todayHRV) / sdHRV        // positive when HRV is DOWN
-//        raw  = zRHR + zHRV                          // combined autonomic load
+//        raw  = (zRHR + zHRV) / sqrt(2 + 2ρ)        // combined load; ρ = their window correlation
 //        stress = 3 / (1 + e^(−raw))                // 0 calm · 1.5 baseline · 3 high
+//      (`StressMath.level`, the one daily formula the stored series uses too)
 //
 // Bands:  0–1 LOW · 1–2 MEDIUM · 2–3 HIGH.
 //
@@ -335,6 +336,10 @@ struct StressView: View {
                         .frame(width: 112, height: 112)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(word).font(Font.title2.weight(.bold)).foregroundStyle(tint)
+                        if let asOf = model.staleDateText {
+                            Text("Last reading \(asOf)").font(StrandFont.footnote.weight(.semibold))
+                                .foregroundStyle(StrandPalette.statusWarning)
+                        }
                         Text(model.explanation).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -402,11 +407,11 @@ struct StressView: View {
     private func forgeMarkers(_ model: StressModel) -> some View {
         NoopCard(padding: 0) {
             VStack(spacing: 0) {
-                forgeMarkerRow(String(localized: "Resting heart rate"), detail: String(localized: "this morning"),
+                forgeMarkerRow(String(localized: "Resting heart rate"), detail: model.staleDateText ?? String(localized: "this morning"),
                                value: model.rhrToday.map { "\($0)" } ?? "—", unit: "bpm",
                                chip: Self.forgeDeltaChip(model.rhrDelta, higherIsStress: true))
                 Divider().overlay(StrandPalette.hairline).padding(.leading, 16)
-                forgeMarkerRow(String(localized: "HRV"), detail: String(localized: "last night"),
+                forgeMarkerRow(String(localized: "HRV"), detail: model.staleDateText ?? String(localized: "last night"),
                                value: model.hrvToday.map { "\(Int($0.rounded()))" } ?? "—", unit: "ms",
                                chip: Self.forgeDeltaChip(model.hrvDelta, higherIsStress: false))
                 Divider().overlay(StrandPalette.hairline).padding(.leading, 16)
@@ -1109,6 +1114,17 @@ struct StressModel {
     let calmTimeValue: String    // e.g. "58%"
     let calmTimeCaption: String  // e.g. "of last 30 days"
     let usingStored: Bool        // true when today's value came from the stored series
+    /// The day the reading belongs to: the newest day with a resting HR, an HRV or a stored value.
+    let day: String
+
+    /// The reading's date when it is not today's, so an old reading is never shown as "this morning" (photo round
+    /// 2026-12-08: values from ten days back read as today's while Health said no measurements this week).
+    var staleDateText: String? {
+        guard day != Repository.localDayKey(Date()), let date = Self.dayParser.date(from: day) else { return nil }
+        var style = Date.FormatStyle(date: .abbreviated, time: .omitted)
+        style.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return date.formatted(style)
+    }
 
     /// Last up-to-14 trend values, for the hero tile sparkline.
     var sparkValues: [Double] { Array(fullTrend.suffix(14)).map(\.value) }
@@ -1124,79 +1140,38 @@ struct StressModel {
     /// Build from oldest→newest daily metrics plus any stored "stress" series.
     /// Returns nil only when there is no usable signal at all.
     init?(days: [DailyMetric], stored: [(day: String, value: Double)], cut: StressMath.Cut) {
-        // Stored values keyed by day, clamped to 0–3.
-        let storedByDay: [String: Double] = Dictionary(
-            stored.map { ($0.day, min(max($0.value, 0), 3)) },
-            uniquingKeysWith: { _, b in b }
-        )
+        // One resolver for both phones (`StressMath.daily`; Android reads it through `stress.daily`): the #543
+        // carry, stored values clamped to 0–3 first, else the daily formula against the scored day's window
+        // after the recalibration cut, and the comparable trend.
+        guard let reading = StressMath.daily(
+            days: days,
+            stored: Dictionary(stored.map { ($0.day, $0.value) }, uniquingKeysWith: { _, b in b }),
+            cut: cut
+        ) else { return nil }
 
-        // Carry (#543): today's own row is often vitals-less until the overnight is analyzed —
-        // especially right after an app update relaunches and re-runs the pass — so score the NEWEST
-        // day that actually carries usable signal (RHR/HRV, or a stored/imported stress value) instead of
-        // calibrating, the same last-night carry every other Today vital uses. The predicate mirrors the
-        // storedToday||derived gate below, so an imported stress-only latest day is still honored (not
-        // skipped). Falls back to the last row when no day has any signal (cold start).
-        guard let idx = days.lastIndex(where: {
-            $0.restingHr != nil || $0.avgHrv != nil || storedByDay[$0.day] != nil
-        }) ?? days.indices.last
-        else { return nil }   // no days at all
-        let today = days[idx]
-
-        // Baseline window: up to 30 days ending the day BEFORE the scored day, so it's measured
-        // against its own recent past rather than itself, minus the nights a recalibration dropped.
-        let reference = StressMath.reference(before: idx, in: days, cut: cut)
-        let meanRHR = reference.meanRHR
-        let sdRHR   = reference.sdRHR
-        let meanHRV = reference.meanHRV
-        let sdHRV   = reference.sdHRV
-
-        let rhrT = today.restingHr.map(Double.init)
-        let hrvT = today.avgHrv
-
-        // Resolve today's score: prefer a stored value, else derive.
-        let derivedAvailable = (rhrT != nil && meanRHR != nil) || (hrvT != nil && meanHRV != nil)
-        let storedToday = storedByDay[today.day]
-        guard storedToday != nil || derivedAvailable else { return nil }
-
-        let derivedToday: Double? = derivedAvailable
-            ? StressMath.squash(StressMath.rawScore(
-                rhrToday: rhrT, meanRHR: meanRHR, sdRHR: sdRHR,
-                hrvToday: hrvT, meanHRV: meanHRV, sdHRV: sdHRV))
-            : nil
-
-        let s = storedToday ?? derivedToday ?? 1.5
-        self.usingStored = storedToday != nil
+        let s = reading.score
+        self.usingStored = reading.usingStored
+        self.day = reading.day
         self.score = s
         self.band = StressBand(score: s)
-        self.rhrToday = today.restingHr
-        self.hrvToday = hrvT
-        self.rhrDelta = (rhrT != nil && meanRHR != nil) ? (rhrT! - meanRHR!) : nil
-        self.hrvDelta = (hrvT != nil && meanHRV != nil) ? (hrvT! - meanHRV!) : nil
+        self.rhrToday = reading.rhrToday
+        self.hrvToday = reading.hrvToday
+        self.rhrDelta = reading.rhrDelta
+        self.hrvDelta = reading.hrvDelta
 
-        self.explanation = StressMath.explanation(
-            band: self.band,
-            rhrDelta: self.rhrDelta,
-            hrvDelta: self.hrvDelta,
-            usingStored: self.usingStored
-        )
-
-        // Full daily proxy history: stored value if present for the day, else the
-        // z-score derivation against the SAME baseline so the line is comparable.
-        var pts: [TrendPoint] = []
-        for d in days {
-            guard let date = Self.dayParser.date(from: d.day) else { continue }
-            if let v = storedByDay[d.day] {
-                pts.append(TrendPoint(date: date, value: v))
-                continue
-            }
-            let dRHR = d.restingHr.map(Double.init)
-            let dHRV = d.avgHrv
-            guard (dRHR != nil && meanRHR != nil) || (dHRV != nil && meanHRV != nil) else { continue }
-            let r = StressMath.rawScore(
-                rhrToday: dRHR, meanRHR: meanRHR, sdRHR: sdRHR,
-                hrvToday: dHRV, meanHRV: meanHRV, sdHRV: sdHRV
+        // The verdicts speak about today ("a great day to push"); an older reading gets a sentence that says what it
+        // is instead, so a ten-day-old calm night never reads as advice for today (photo round 2026-12-08).
+        self.explanation = reading.day == Repository.localDayKey(Date())
+            ? StressMath.explanation(
+                band: self.band,
+                rhrDelta: self.rhrDelta,
+                hrvDelta: self.hrvDelta,
+                usingStored: self.usingStored
             )
-            pts.append(TrendPoint(date: date, value: StressMath.squash(r)))
+            : String(localized: "This is your last reading, not today's. Wear the strap tonight for a current one.")
+
+        let pts: [TrendPoint] = reading.trend.compactMap { p in
+            Self.dayParser.date(from: p.day).map { TrendPoint(date: $0, value: p.value) }
         }
         self.fullTrend = pts
 

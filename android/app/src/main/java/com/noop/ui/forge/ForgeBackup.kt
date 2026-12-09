@@ -138,7 +138,8 @@ private fun failureText(why: String): String = when {
     why == "notSQLite" || why == "noDatabaseEntry" || why.startsWith("archiveUnreadable") ->
         stringResource(R.string.forge_backup_not_backup)
     why == "foreignBackup" -> stringResource(R.string.forge_backup_foreign)
-    why == "damaged" || why.startsWith("postRestore") -> stringResource(R.string.forge_backup_damaged)
+    why == "damaged" || why == "contentDamaged" || why.startsWith("postRestore") ->
+        stringResource(R.string.forge_backup_damaged)
     why.startsWith("copyFailedKept") -> stringResource(R.string.forge_backup_not_written)
     else -> stringResource(R.string.forge_backup_failed, why)
 }

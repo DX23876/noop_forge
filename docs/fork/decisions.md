@@ -2855,6 +2855,57 @@ entitlement. The profile alone did not prove it, so the app also asks HealthKit 
 
 **Analysis migration required: no** — sharing only; nothing derived changes.
 
+## 2026-12-07 — The journal's catalogue is built from published instruments, and imports are sorted with help
+
+Owner decisions for the journal release, before any of it is built:
+
+- **Imported questions.** After every import a hint at the top of the journal says how many questions fit no
+  entry and opens the tidy-up. The tidy-up gains batch actions: leave several out, give several to one entry,
+  make several one new entry. The coach is asked only on a tap (nothing is sent on import) and keeps the
+  stronger model, since a wrong match moves years of answers.
+- **Decisions can be seen and undone.** An entry's sheet lists every wording that points at it ("Asked as")
+  with a way to release it; a released wording's answers go back to the tidy-up, nothing is deleted. Matches the
+  coach made carry a mark. "What to ask about" lists all of them.
+- **Entries can be merged.** The wearer picks the entry that stays; the other is archived and its answers
+  follow through a stored link, so the merge can be undone. Own intakes of both add up on a day.
+- **Two imported wordings of one entry on one day** keep "a yes wins"; their amounts take the larger value
+  instead of the sum, since an export can ask the same intake twice. Own intakes still add up. This rides on
+  recipe 40, which has not shipped.
+- **Hints act.** "Unchanged for 30 days" offers to move exactly those entries to Mostly the same; "many
+  questions" opens What to ask about, sorted by least difference shown.
+- **The wording table** keeps the German export and NOOP's starters and adds the English and Spanish wordings
+  found in public samples (a Spanish test export in whoop-lab, an English one attached to ryanbr/noop#631).
+  Testers are not asked for more; the tidy-up and the coach handle the rest.
+- **A larger catalogue from published sources.** About 120 to 150 entries in the existing categories, each
+  traced to a published link with sleep, recovery, HRV, resting heart rate or mood, or to a recognised
+  instrument (Consensus Sleep Diary, Sleep Hygiene Index, the Hooper and McLean wellness questionnaires),
+  answerable in seconds and covered by no other entry. Wordings are NOOP's own plain language; no protected
+  questionnaire text is copied. New wearers start with 8 to 10 recommended entries; existing wearers keep
+  their set, new entries start off, and a one-time hint points to them.
+- **Felt scales** (muscle soreness, felt sleep quality, tiredness) join as optional scales outside the day
+  check, which stays at three. Like the day check they are outcomes, never a cause of the same morning's
+  charge. Breathing practice becomes its own entry, separate from meditation; NOOP's breathing session fills it.
+- **Coach suggestions.** With the coach on, it may propose catalogue entries to add, based on days the current
+  entries do not explain, goals, what the wearer mentions in chat, and the food log and workouts: at most once
+  a week, two at a time, each with one sentence why, as a swap once there are more than 15 daily questions. It
+  uses the cheap model. Without the coach the app proposes the best-supported untracked entries when many bad
+  days stay unexplained. Medication and mind entries are proposed only when the wearer mentions them in chat.
+- **Done in an entry's sheet** saves a changed amount or time instead of dropping it.
+
+All of it lands in this release: logic in the core first, then the iPhone screens, then Android in one pass.
+
+**Analysis migration required: yes** — the amount rule above changes what stored rows read as; it rides on
+the unshipped recipe 40, so no further bump.
+
+## 2026-12-07 — A journal tendency is corrected too, only more loosely than "clear"
+
+Tests with planted links and with none (`JournalEffectFormulaTests`) showed that a first tendency, shown at an
+uncorrected p below 0.1, put 37 of 400 pairs with no link at all on the journal's cards; in the demo journal,
+magnesium (taken with no link) showed as a tendency to more energy. Owner decision: a tendency is shown only when its
+Benjamini–Hochberg corrected p-value passes `JournalEffectEngine.tendencyQ` (0.25), the same family correction as
+"clear" (0.10) but looser. With no link nothing of the 400 is shown; a real link on eight days against thirty-two is
+still shown as a tendency. Analysis migration required: yes, carried by the unshipped AI-40.
+
 ## 2026-12-07 — The scores carry WHOOP's names; one switch names them in the app's language
 
 Charge, Effort and Rest are called Recovery, Strain and Sleep in every language by default (owner,
@@ -2870,3 +2921,72 @@ call reaches neither public method. Keys shared with workout rest or RPE keep th
 renamed. Languages other than English and German were renamed mechanically and still need a review.
 
 **Analysis migration required: no** — names only; no stored or derived value changes.
+
+## 2026-12-08 — Every backup proves it holds the database that was checked, and a damaged one is refused early
+
+A `.noopbak` now records the SHA-256 of its database in `manifest.json` (`databaseSha256`), computed from the
+snapshot that passed `quick_check`. The write reads the whole file back (every byte decompressed, which checks
+the ZIP CRC-32, then hashed) and compares; a damaged first write is discarded and written once more from the same
+snapshot, two in a row fail and leave no file. A restore hashes the database while extracting it and refuses a
+file that does not match, or fails its CRC, as `contentDamaged`, before the live store is touched. Files without
+the field (older backups, upstream) restore exactly as before. `BackupArchive.verifyContents` gives one of four
+verdicts (verified, no fingerprint, damaged, unreadable); "unreadable" never leads to a delete.
+
+The container check alone (`verifyWritten`) only opened the ZIP directory, so one changed byte inside the
+compressed database passed it and surfaced months later as a failed restore. Both platforms write through the
+core, so Android gets the same check.
+
+Decided with the owner the same day; on the owner's word the screen ships in 13.1 as well, not in 13.2 as first
+planned:
+
+- One "Backup" page replaces "Backup & restore" and "Backup & Sync" on both platforms; the daily backup and
+  "Back up now" are the same full file and say so. Export and import of a file outside the folder stay as two
+  rows at the bottom.
+- The backup list shows four states: checked, thoroughly checked (after a test restore), not yet checked (no
+  fingerprint, or a check that was interrupted) and damaged. The bell only speaks when a backup fails twice.
+- "Check thoroughly" is a button: a test restore into a throwaway copy that never touches the data. It says up
+  front how much free space it needs and does not start without it.
+- Once a week the backups that are on the device are read back against their fingerprint, one per app start;
+  a file a cloud client moved off the device is not downloaded for it.
+- Retention stays the newest N. The newest checked backup is already safe: the folder prunes only after a
+  backup that passed, and a failed one deletes itself.
+- Rejected for now: encryption (later, its own topic), a weekly chain of older backups (doubles the cloud space
+  for a rare case), and a built-in iCloud or Google Drive connection (needs an iCloud container that free and
+  sideloaded signing does not get, or a Google app registration under someone's name; the folder route already
+  works with any sync client).
+
+How it is built: the list's states live in the core (`BackupChecks` in StrandCore: one record per file name and
+size in the core's defaults, the weekly choice, the newest usable backup, the run counter for the bell, the test
+restore with its space estimate), so both phones answer from one rule. Android reaches it through the
+`backup.checks.*` ops and copies a folder file into its cache before the core reads it; the Android page takes its
+words from the core (`backup.texts`), out of the same catalogue. A write that fails its read-back counts as two
+failed attempts and rings at once; a folder out of reach counts one. The bell has a two-day lifetime and opens the
+Backup page. When an import or restore is refused as damaged, the message names the newest checked backup in the
+folder.
+
+**Analysis migration required: no** — backup container and restore checks only; nothing derived changes.
+
+### 2026-12-08 — Logging food reuses the wearer's kept copy; a recipe cart is a recipe everywhere
+
+Logging a cart runs one core sequence on both phones (`FoodCartLog`, StrandCore; Android through
+`food.logCart`). Owner, 2026-12-08:
+- An online product the wearer kept before is logged under that kept copy, with any correction the wearer made
+  to it. Before, every log made a new own food with the raw online values.
+- A cart or favourite that holds a recipe is stored with origin `recipe` on Android too, as on the iPhone.
+- Rows already stored with the old origin stay as they are; nothing reads the origin for a value.
+
+**Analysis migration required: no** — no derived value reads the origin; the kept copy changes only new logs.
+
+## 2026-12-08 — Voice messages to the coach may send audio to the chosen provider
+
+The coach chat gets voice messages (owner, 2026-12-08). Where the connected provider accepts audio, the
+recording goes to it as audio; where it does not, the phone transcribes on device as the K4 dictation does
+today and only text is sent. The text the coach understood is shown under every voice message, and the
+recording itself stays on the device.
+
+This lifts the K4 rule that audio never leaves the device, for this one path. Sending audio is on by default
+because it is a comfort feature many people use. A switch under Privacy turns it off, and then the
+voice-message button is not shown. Nothing changes before a provider is connected: the coach is off until the
+wearer adds a key, so the app stays offline by default.
+
+**Analysis migration required: no** — chat input only; nothing stored or derived changes.

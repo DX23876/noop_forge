@@ -340,7 +340,7 @@ struct TrainingHubView: View {
                         let routines = model.routines(on: date)
                         Button { editingDay = TrainingDaySelection(date: date) } label: {
                             VStack(spacing: 6) {
-                                Text(date.formatted(.dateTime.weekday(.narrow)))
+                                Text(date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale)))
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                                 Text(date.formatted(.dateTime.day()))
                                     .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
@@ -429,13 +429,16 @@ struct TrainingHubView: View {
         var parts: [String] = []
         let days = program.schedule.values.filter { !$0.isEmpty }.count
         if days > 0 { parts.append(String(localized: "\(days) days a week")) }
-        if let state = TrainingBlockState.resolve(block: program.block,
-                                                  today: Repository.localDayKey(Date())) {
+        let today = Repository.localDayKey(Date())
+        if let state = TrainingBlockState.shown(program: program, today: today) {
             parts.append(state.isFinished
                          ? String(localized: "Block finished")
                          : String(localized: "Week \(state.week) of \(state.weeks)"))
         } else if let block = program.block {
             parts.append(String(localized: "\(block.weeks) week block"))
+        }
+        if TrainingBlockState.lighterWeekFactor(program: program, today: today) != nil {
+            parts.append(String(localized: "lighter week"))
         }
         // A plan that IS being followed never reads "Resting": the badge beside it says the opposite,
         // and one of the two would be wrong.
@@ -659,8 +662,13 @@ struct TrainingHubView: View {
     private var coachContext: CoachCardContext? {
         guard !model.plan.routines.isEmpty else { return nil }
         let scheduled = TrainingWeekday.allCases.compactMap { weekday -> String? in
-            let names = (model.plan.schedule[weekday] ?? []).compactMap { id in
-                model.plan.routines.first { $0.id == id }?.title
+            // A session that takes turns (A/B, L7) names every routine of its turn, not just the first.
+            let names = (model.plan.schedule[weekday] ?? []).compactMap { id -> String? in
+                if let rotation = model.plan.rotations?.first(where: { $0.routineIds.contains(id) }) {
+                    let titles = rotation.routineIds.compactMap { r in model.plan.routines.first { $0.id == r }?.title }
+                    return titles.isEmpty ? nil : titles.joined(separator: " / ")
+                }
+                return model.plan.routines.first { $0.id == id }?.title
             }
             guard !names.isEmpty else { return nil }
             return "\(weekday.title): \(names.joined(separator: " + "))"
@@ -1455,6 +1463,8 @@ struct NativeWorkoutLoggerView: View {
     /// "This joint hurts" (Q24): the entry it was said for and the swaps the core suggests for it.
     @State private var painSwap: PainSwap?
     @State private var confirmingPartialFinish = false
+    /// Finishing with no completed set: asked before the rating sheet, which could only end in a refusal.
+    @State private var confirmingEmptyFinish = false
     /// The finish sheet, where the session is rated before it is saved. Android has asked since its
     /// logger was written; this screen saved with no rating at all, and the only screen that did ask
     /// (`LiftSessionView`) is not reachable from anywhere (2026-11-20).
@@ -1663,6 +1673,12 @@ struct NativeWorkoutLoggerView: View {
                 Button("Keep logging", role: .cancel) {}
             } message: {
                 Text("Some sets are incomplete. Only completed sets will be saved.")
+            }
+            .alert("No completed sets", isPresented: $confirmingEmptyFinish) {
+                Button("Discard workout", role: .destructive) { discardNow() }
+                Button("Keep logging", role: .cancel) {}
+            } message: {
+                Text("Complete at least one set before finishing.")
             }
             .alert("Discard this workout?", isPresented: $confirmingDiscard) {
                 Button("Discard workout", role: .destructive) { discardNow() }
@@ -3155,6 +3171,9 @@ struct NativeWorkoutLoggerView: View {
         let validation = NativeWorkoutEngine.completionValidation(for: model.draft)
         if validation.state == .partial {
             confirmingPartialFinish = true
+        } else if !validation.canComplete {
+            // The rating sheet first and the refusal after it was the order a wearer met (photo round 2026-12-08).
+            confirmingEmptyFinish = true
         } else {
             finishing = true
         }
@@ -3268,7 +3287,7 @@ private extension View {
 /// One line of measured work, in the units the movement is logged in. The summary, the workout
 /// detail, the logger's "last time" line and the in-workout history read the same function, so the
 /// same set can never be written three different ways.
-private enum TrainingSetText {
+enum TrainingSetText {
     static func summary(_ set: TrainingPerformanceHistory.PerformedSet,
                         mode: TrainingMeasurementMode, unilateral: Bool,
                         unit: TrainingWeightUnit = TrainingPreferences.weightUnit) -> String {
@@ -4504,7 +4523,8 @@ private struct TrainingDayEditorView: View {
         let dayKey = TrainingHubModel.dayString(date)
         day = dayKey
         let existing = plan.overrides.last { $0.day == dayKey }
-        let weekly = plan.schedule[TrainingHubModel.weekday(date)] ?? []
+        // The day as it stands, a rotation's turn included (L7), not the weekday's first routine.
+        let weekly = plan.effectiveRoutineIds(day: dayKey, weekday: TrainingHubModel.weekday(date))
         _selected = State(initialValue: Set(existing?.routineIds ?? weekly))
         _isRest = State(initialValue: existing?.isRest ?? false)
     }

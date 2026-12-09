@@ -168,7 +168,8 @@ enum TrainingFlagshipText {
         case .knee: return String(localized: "Knee")
         case .hip: return String(localized: "Hip")
         case .ankle: return String(localized: "Ankle")
-        case .back: return String(localized: "Back")
+        // Its own key: plain "Back" is the navigation action ("Zurück").
+        case .back: return String(localized: "body.region.back", defaultValue: "Back")
         case .shoulder: return String(localized: "Shoulder")
         case .elbow: return String(localized: "Elbow")
         case .wrist: return String(localized: "Wrist")
@@ -365,12 +366,18 @@ enum TrainingFlagshipText {
     /// The strength plan's progress in words, from the one block rule (`TrainingBlockState`): the block's week, a
     /// lighter week or a finished block; a plan without a block says how many days it trains.
     static func strengthProgress(_ program: TrainingProgram, today: String) -> String {
-        if let state = TrainingBlockState.resolve(block: program.block, today: today) {
-            if state.isFinished { return String(localized: "Block finished") }
-            let week = String(localized: "Week \(state.week) of \(state.weeks)")
-            return state.isDeload ? "\(week) · \(String(localized: "lighter week"))" : week
+        let line: String
+        if let state = TrainingBlockState.shown(program: program, today: today) {
+            line = state.isFinished ? String(localized: "Block finished")
+                : String(localized: "Week \(state.week) of \(state.weeks)")
+        } else {
+            // "3 training days a week" rather than "Training days a week: 3", which broke before its number.
+            let days = program.schedule.filter { !$0.value.isEmpty }.count
+            line = String(localized: "\(days) training days a week")
         }
-        return String(localized: "Training days a week: \(program.schedule.filter { !$0.value.isEmpty }.count)")
+        // A lighter week, the block's own or one the wearer took, from the funnel the sessions are prescribed by.
+        guard TrainingBlockState.lighterWeekFactor(program: program, today: today) != nil else { return line }
+        return "\(line) · \(String(localized: "lighter week"))"
     }
 
     static var startWalkPlan: String { String(localized: "Start a walking plan") }

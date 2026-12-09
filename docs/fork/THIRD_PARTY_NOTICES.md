@@ -39,3 +39,18 @@ The credit is visible in the app's Acknowledgements and survives selected-only s
 no exercise media is fetched by this metadata request. A single public `limit=1` request on 2026-10-27
 returned a `data` array with one definition, plus `meta` and `success` fields. No personal credential or
 health data was used. Other user-configured providers retain their own applicable terms.
+
+## ChatGPT mark on the sign-in button
+
+The "Continue with ChatGPT" button in the coach settings shows OpenAI's ChatGPT mark. ChatGPT and the ChatGPT logo
+are trademarks of OpenAI; NOOP is not made, endorsed or sponsored by OpenAI. The mark is OpenAI's own button asset
+(`assets/brand/chatgpt-button-white-21.svg` and `-black-21.svg` from
+[openai/sign-in-with-chatgpt-devkit](https://github.com/openai/sign-in-with-chatgpt-devkit), commit `0a36fefeb`),
+used unchanged in one of the two button formats OpenAI's
+[Sign in with ChatGPT UI guidelines](https://developers.openai.com/siwc/ui-ux-guidelines) show, and only on the
+control that signs in to OpenAI's service, as the [OpenAI brand guidelines](https://openai.com/brand/) allow. Apple
+carries the SVGs as `chatgptMarkWhite` / `chatgptMarkBlack` in `Strand/Resources/Assets.xcassets` and
+`StrandiOS/Resources/Assets.xcassets`; Android carries
+the same path as `ic_chatgpt_mark_white.xml` / `ic_chatgpt_mark_black.xml`. The devkit's code licence does not cover
+the mark, and this repository's licence does not either. If OpenAI withdraws the permission or changes the
+guidelines, the two assets are removed and the button falls back to plain text.

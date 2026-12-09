@@ -100,7 +100,21 @@
   "v96-planned-day",
   "v97-removed-import",
   "v98-journal-events",
-  "v99-workout-recording-follows-key"
+  "v99-workout-recording-follows-key",
+  "v100-compact-ppgHrSample",
+  "v101-compact-v18AuxSample",
+  "v102-compact-sleepStateSample",
+  "v103-compact-stepSample",
+  "v104-journal-merge",
+  "v105-phone-use-event",
+  "v106-compact-spo2Sample",
+  "v107-compact-respSample",
+  "v108-compact-battery",
+  "v109-compact-event",
+  "v110-compact-hrSample",
+  "v111-compact-skinTempSample",
+  "v112-compact-gravitySample",
+  "v113-compact-rrInterval"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -6468,6 +6482,12 @@
      "affinity": "INTEGER",
      "notNull": true,
      "default": null
+    },
+    {
+     "name": "mergedInto",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
     }
    ],
    "primaryKey": [
@@ -6703,6 +6723,87 @@
     "outcome",
     "kind",
     "window"
+   ],
+   "indices": []
+  },
+  "rawStreamCounter": {
+   "platform": "ios_only",
+   "reason": "Fork compact raw-stream layout (GRDB v100 to v103, 2026-12-08): insert counter that replaces the rowid frontier of the WITHOUT ROWID stream tables, kept by triggers. Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "tableName",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "inserted",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "tableName"
+   ],
+   "indices": []
+  },
+  "phoneUseEvent": {
+   "platform": "ios_only",
+   "reason": "Fork phone unlocks and locks (GRDB v105) the sleep detector reads as wake. Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "ts",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "unlocked",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "ts",
+    "unlocked"
+   ],
+   "indices": []
+  },
+  "rawStreamBucket": {
+   "platform": "ios_only",
+   "reason": "Fork compact raw-stream layout part two (GRDB v106 to v113, 2026-12-08): per stream, device and 4096-second bucket, the insert counter value of the latest row there, kept by triggers; the self-hosted push pages the WITHOUT ROWID streams by it instead of by rowid. Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "tableName",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "deviceId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "bucket",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "seq",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "tableName",
+    "deviceId",
+    "bucket"
    ],
    "indices": []
   }

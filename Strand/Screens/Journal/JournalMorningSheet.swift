@@ -50,15 +50,13 @@ struct JournalMorningSheet: View {
                     // Last night's span and the sleep rating from the 13.1 "Last night" sheet: the morning keeps one sheet.
                     ForgeLastNightHeader()
                     #endif
-                    Text("How was yesterday?")
-                        .font(StrandFont.title2.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text("Before you look at today's figures: a few taps on yesterday.")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    JournalDayCard(model: model, dayOffset: $offset, fixedDay: true)
+                    JournalDayCard(model: model, dayOffset: $offset, fixedDay: true,
+                                   title: String(localized: "How was yesterday?"),
+                                   subtitle: String(localized: "Before you look at today's figures: a few taps on yesterday."))
                 }
-                .padding(16)
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
             #if os(iOS)

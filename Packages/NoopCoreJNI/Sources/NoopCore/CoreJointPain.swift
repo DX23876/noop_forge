@@ -4,7 +4,8 @@ import WhoopStore
 
 /// `training.jointPain`: "this joint hurts" for Android, the iPhone's `reportJointPain` in the core (Q24, Q73). It
 /// records the report, keeps the reported exercise out of the swaps for two weeks and says when the same exercise
-/// hurt twice in two weeks; Android stores the returned `reports` under `ExerciseSwap.settingsKey`.
+/// hurt twice in two weeks. Android stores the returned `reports` in its own preferences; the core keeps the same list
+/// under `ExerciseSwap.settingsKey`, where the shared coach reads it (`CoreDefaults` keeps it across launches).
 enum CoreJointPain {
     struct Output: Encodable {
         var reports: String
@@ -13,8 +14,16 @@ enum CoreJointPain {
         var library: String, keep: String
     }
 
+    /// Keeps `reports` where the shared coach reads them.
+    static func adopt(_ reports: String) {
+        UserDefaults.standard.set(reports, forKey: ExerciseSwap.settingsKey)
+    }
+
+    /// Android's own list is the one it passes and wins; without one, the core's copy is the base.
     static func report(store: WhoopStore, exerciseId: String, reports: String?, equipment: [String], today: String) async -> Output {
-        let updated = ExerciseSwap.report(exerciseId, on: today, to: ExerciseSwap.decode(reports))
+        let base = reports ?? UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey)
+        let updated = ExerciseSwap.report(exerciseId, on: today, to: ExerciseSwap.decode(base))
+        adopt(ExerciseSwap.encode(updated))
         let library = (try? await store.trainingExercises()) ?? []
         let suggestions = library.first { $0.id == exerciseId }.map {
             ExerciseSwap.suggestions(for: $0, library: library, equipment: Set(equipment.map { $0.lowercased() }),

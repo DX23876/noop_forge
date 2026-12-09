@@ -478,6 +478,20 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         ForgeWeightPage(onBack)
         return
     }
+    if (dest == MoreDest.Journal) {
+        // The journal as its own page, as iOS's ForgeJournalView; What works (the effects, the caffeine card and the
+        // experiment) is one tap away from it.
+        var whatWorks by remember { mutableStateOf(false) }
+        androidx.activity.compose.BackHandler(enabled = whatWorks) { whatWorks = false }
+        if (whatWorks) {
+            Hosted(null, onBack = { whatWorks = false }) {
+                com.noop.ui.InsightsScreen(viewModel, onOpenInsightsHub = { onOpen(MoreDest.Insights) })
+            }
+        } else {
+            Hosted(title, onBack) { ForgeJournalPage(viewModel, title, onBack, onWhatWorks = { whatWorks = true }) }
+        }
+        return
+    }
     when (dest) {
         // iOS pushes the Training hub onto More's stack; Android shows its Training tab there with a way back.
         MoreDest.Training -> {

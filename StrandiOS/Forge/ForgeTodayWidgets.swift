@@ -1859,7 +1859,7 @@ struct ForgeAgeLessWidget: View {
     /// The week the AgeLess page opens on, read through the shipped engine; nil without a sex in the profile.
     static func latestWeek(repo: Repository, profile: ProfileStore) async -> HealthspanWeek? {
         guard let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { return nil }
-        return await HealthspanSnapshot.load(repo: repo, age: profile.age, sex: sex)?.weeks.last
+        return await HealthspanSnapshot.latestWeek(repo: repo, age: profile.age, sex: sex)
     }
 }
 

@@ -117,7 +117,60 @@ object CoreTrainingFlagship {
         prefs.edit().putString("training.bodyCare", next).apply()
     }
 
+    /** The planner's sore spots on saving (`bodycare.marking`): [parts] spared for two weeks, a planner mark taken off removed. */
+    fun markBodyCare(context: Context, parts: Collection<String>) {
+        if (!SwiftCore.available) return
+        val prefs = NoopPrefs.of(context)
+        val current = prefs.getString("training.bodyCare", null) ?: "[]"
+        val next = SwiftCore.call("bodycare.marking", JSONObject().put("current", current)
+            .put("parts", org.json.JSONArray(parts.toList())).toString()) ?: return
+        if (next != current) prefs.edit().putString("training.bodyCare", next).apply()
+    }
+
+    /** The parts whose planner mark ran out, for the inbox's "Does it still hurt?" (`bodycare.toAsk`). */
+    fun bodyCareToAsk(context: Context): List<String> {
+        if (!SwiftCore.available) return emptyList()
+        val current = NoopPrefs.of(context).getString("training.bodyCare", null) ?: return emptyList()
+        val json = SwiftCore.call("bodycare.toAsk", JSONObject().put("current", current).toString()) ?: return emptyList()
+        return runCatching { org.json.JSONArray(json).let { a -> (0 until a.length()).map { a.getString(it) } } }.getOrDefault(emptyList())
+    }
+
+    /** The answer to "Does it still hurt?" for one part (`bodycare.answer`). */
+    fun answerBodyCare(context: Context, part: String, stillHurts: Boolean) {
+        if (!SwiftCore.available) return
+        val prefs = NoopPrefs.of(context)
+        val next = SwiftCore.call("bodycare.answer", JSONObject().put("current", prefs.getString("training.bodyCare", null) ?: "[]")
+            .put("part", part).put("stillHurts", stillHurts).toString()) ?: return
+        prefs.edit().putString("training.bodyCare", next).apply()
+    }
+
+    fun bodyCare(context: Context): String? = NoopPrefs.of(context).getString("training.bodyCare", null)
+
     // MARK: Safety
+
+    /** The stored record. */
+    fun safetyJSON(context: Context): String = safety(context)
+
+    /**
+     * The stored record with the planner's health answers laid over it, without storing anything: each answer goes
+     * through `safety.update` on a copy, so the board is built with what saving would store.
+     */
+    fun safetyWith(context: Context, knownCondition: Boolean?, pulseMedication: Boolean?, lifeState: String?): String {
+        var s = safety(context)
+        if (!SwiftCore.available) return s
+        fun step(args: JSONObject) { SwiftCore.call("safety.update", args.put("settings", s).toString())?.let { s = it } }
+        knownCondition?.let { step(JSONObject().put("action", "knownCondition").put("value", it)) }
+        pulseMedication?.let { step(JSONObject().put("action", "pulseMedication").put("value", it)) }
+        if (lifeState != null && lifeState != safetyAnswers(context).lifeState) {
+            step(JSONObject().put("action", "lifeState").put("state", lifeState))
+        }
+        return s
+    }
+
+    /** Stores the record [safetyWith] produced, when it differs from the stored one. */
+    fun storeSafety(context: Context, json: String) {
+        if (json != safety(context)) NoopPrefs.of(context).edit().putString(TrainingGuidancePrefs.SAFETY, json).apply()
+    }
 
     private fun safety(context: Context): String = NoopPrefs.of(context).getString(TrainingGuidancePrefs.SAFETY, null) ?: "{}"
 

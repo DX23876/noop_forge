@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.noop.analytics.Baselines
 import com.noop.analytics.DaytimeStress
 import com.noop.analytics.HrvFreqDomain
 import com.noop.analytics.StressIndex
@@ -73,9 +74,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
-import kotlin.math.exp
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -193,9 +192,12 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
         }
     }
 
-    // Rebuild the model only when the inputs (days, stored) actually change — the
-    // derivation is O(n) over the full history, so we memoize on the inputs.
-    val model = remember(days, stored) { StressModel.build(days, stored) }
+    // Rebuilt only when the inputs (days, stored) change, off the main thread: the core scores the whole history
+    // (`stress.daily`). `first` says whether this input's model is in, so the empty state never flashes first.
+    val built = androidx.compose.runtime.produceState<Pair<Boolean, StressModel?>>(false to null, days, stored) {
+        value = true to withContext(Dispatchers.Default) { StressModel.load(context, days, stored) }
+    }.value
+    val model = built.second
 
     LazyScreenScaffold(
         title = uiString(R.string.l10n_stress_screen_stress_bad33342),
@@ -214,7 +216,7 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
             model != null -> StressContent(
                 model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe,
             )
-            !storedLoaded -> item { StressLoading() }
+            !storedLoaded || !built.first -> item { StressLoading() }
             else -> item { StressEmpty() }
         }
     }
@@ -1723,67 +1725,23 @@ internal class StressModel private constructor(
     }
 
     companion object {
-        /** Build from oldest→newest daily metrics plus any stored "stress" series.
-         *  Returns null only when there is no usable signal at all. */
-        fun build(days: List<DailyMetric>, stored: Map<String, Double>): StressModel? {
-            // Carry (#543): today's own row is often vitals-less until the overnight is analyzed —
-            // especially right after an app update relaunches and re-runs the pass — so score the NEWEST
-            // day that actually carries usable signal (RHR/HRV, or a stored/imported stress value) instead
-            // of calibrating, the same last-night carry every other Today vital uses. The predicate mirrors
-            // the storedToday||derived gate below, so an imported stress-only latest day is still honored
-            // (not skipped). Falls back to the last row when no day has any signal (cold start).
-            val idx = days.indexOfLast {
-                it.restingHr != null || it.avgHrv != null || stored.containsKey(it.day)
-            }.let { if (it >= 0) it else days.size - 1 }
-            if (idx < 0) return null   // no days at all
-            val today = days[idx]
+        /**
+         * Today's model for [days] (oldest first) and the stored "stress" series, scored by the core (`stress.daily`,
+         * `StressMath.daily`) with the recalibration cut, so a day without a stored row reads the one daily formula
+         * Apple's screen reads (the z-sum divided by sqrt(2 + 2ρ)). Null when there is no usable signal or no core.
+         * Blocking; call off the main thread.
+         */
+        fun load(context: android.content.Context, days: List<DailyMetric>, stored: Map<String, Double>): StressModel? {
+            val prefs = NoopPrefs.of(context)
+            return build(CoreStress.daily(days, stored, prefs.getLong(Baselines.hrvBaselineEpochKey, 0L),
+                                          prefs.getLong(Baselines.recoveryBaselineEpochKey, 0L)))
+        }
 
-            // Baseline window: up to 30 days ending the day BEFORE the scored day, so it's measured
-            // against its own recent past rather than itself.
-            val baseline = if (idx > 0) days.subList(0, idx).takeLast(30) else emptyList()
-
-            val rhrBase = baseline.mapNotNull { it.restingHr?.toDouble() }
-            val hrvBase = baseline.mapNotNull { it.avgHrv }
-
-            val meanRHR = mean(rhrBase)
-            val sdRHR = std(rhrBase, meanRHR)
-            val meanHRV = mean(hrvBase)
-            val sdHRV = std(hrvBase, meanHRV)
-
-            val rhrT = today.restingHr?.toDouble()
-            val hrvT = today.avgHrv
-
-            val derivedAvailable = (rhrT != null && meanRHR != null) || (hrvT != null && meanHRV != null)
-            val storedToday = stored[today.day]
-            if (storedToday == null && !derivedAvailable) return null
-
-            val derivedToday: Double? = if (derivedAvailable) {
-                squash(rawScore(rhrT, meanRHR, sdRHR, hrvT, meanHRV, sdHRV))
-            } else {
-                null
-            }
-
-            val s = storedToday ?: derivedToday ?: 1.5
-            val usingStored = storedToday != null
-            val band = StressBand.forScore(s)
-            val rhrDelta = if (rhrT != null && meanRHR != null) rhrT - meanRHR else null
-            val hrvDelta = if (hrvT != null && meanHRV != null) hrvT - meanHRV else null
-            val explanation = explanation(band, rhrDelta, hrvDelta)
-
-            // Full daily proxy history: stored value if present for the day, else the
-            // z-score derivation against the SAME baseline so the line is comparable.
-            val pts = ArrayList<TrendPoint>()
-            for (d in days) {
-                val v = stored[d.day]
-                if (v != null) {
-                    pts.add(TrendPoint(d.day, v.coerceIn(0.0, 3.0)))
-                    continue
-                }
-                val dRHR = d.restingHr?.toDouble()
-                val dHRV = d.avgHrv
-                if ((dRHR == null || meanRHR == null) && (dHRV == null || meanHRV == null)) continue
-                pts.add(TrendPoint(d.day, squash(rawScore(dRHR, meanRHR, sdRHR, dHRV, meanHRV, sdHRV))))
-            }
+        /** The model for the core's reading; the band, the words and the calm share are presentation. */
+        fun build(daily: CoreStress.Daily?): StressModel? {
+            daily ?: return null
+            val band = StressBand.forScore(daily.score)
+            val pts = daily.trend.map { (day, value) -> TrendPoint(day, value) }
 
             // "Calm time": share of the last 30 charted days that sat in the LOW band.
             val recent = pts.takeLast(30)
@@ -1800,73 +1758,47 @@ internal class StressModel private constructor(
             }
 
             return StressModel(
-                score = s,
+                score = daily.score,
                 band = band,
-                explanation = explanation,
-                rhrToday = today.restingHr,
-                hrvToday = hrvT,
-                rhrDelta = rhrDelta,
-                hrvDelta = hrvDelta,
+                // The verdicts speak about today ("a great day to push"); an older reading gets a sentence that says what
+                // it is instead, as iOS's `StressModel` (photo round 2026-12-08).
+                explanation = if (daily.day == java.time.LocalDate.now().toString())
+                    explanation(band, daily.rhrDelta, daily.hrvDelta)
+                else uiString(R.string.stress_expl_stale),
+                rhrToday = daily.rhrToday,
+                hrvToday = daily.hrvToday,
+                rhrDelta = daily.rhrDelta,
+                hrvDelta = daily.hrvDelta,
                 fullTrend = pts,
                 calmTimeValue = calmValue,
                 calmTimeCaption = calmCaption,
-                usingStored = usingStored,
+                usingStored = daily.usingStored,
             )
         }
-
-        // MARK: Stress math (pure helpers, ported from StressMath)
-
-        private fun mean(xs: List<Double>): Double? =
-            if (xs.isEmpty()) null else xs.sum() / xs.size
-
-        /** Population standard deviation; 0 when there's no spread. */
-        private fun std(xs: List<Double>, m: Double?): Double {
-            if (m == null || xs.size <= 1) return 0.0
-            val v = xs.sumOf { (it - m) * (it - m) } / xs.size
-            return sqrt(v)
-        }
-
-        /** Combined autonomic z-score. RHR-up and HRV-down both push it positive. */
-        private fun rawScore(
-            rhrToday: Double?, meanRHR: Double?, sdRHR: Double,
-            hrvToday: Double?, meanHRV: Double?, sdHRV: Double,
-        ): Double {
-            var sum = 0.0
-            if (rhrToday != null && meanRHR != null && sdRHR > 0.0001) {
-                sum += (rhrToday - meanRHR) / sdRHR        // up = stress
-            }
-            if (hrvToday != null && meanHRV != null && sdHRV > 0.0001) {
-                sum += (meanHRV - hrvToday) / sdHRV        // down = stress
-            }
-            return sum
-        }
-
-        /** Logistic squash of the raw z-sum onto 0–3 (baseline 0 → 1.5). */
-        private fun squash(raw: Double): Double =
-            (3.0 / (1.0 + exp(-raw))).coerceIn(0.0, 3.0)
 
         private fun explanation(band: StressBand, rhrDelta: Double?, hrvDelta: Double?): String {
             val rhrUp = (rhrDelta ?: 0.0) > 1.0
             val hrvDn = (hrvDelta ?: 0.0) < -1.0
             val hrvUp = (hrvDelta ?: 0.0) > 1.0
             val rhrDn = (rhrDelta ?: 0.0) < -1.0
-            return when (band) {
+            return uiString(when (band) {
                 StressBand.High -> when {
-                    rhrUp && hrvDn -> "Resting HR is elevated and HRV is below your baseline, both classic signs of high activation. Prioritise rest, hydration and an easy day."
-                    hrvDn -> "HRV has dropped well below your baseline, pointing to elevated stress or fatigue. Ease off and give your body time to recover."
-                    rhrUp -> "Resting heart rate is running high versus your norm. Your body is under load today. Keep effort light."
-                    else -> "Your autonomic markers are skewed toward stress today. Treat it as a recovery-focused day."
+                    rhrUp && hrvDn -> R.string.stress_expl_high_both
+                    hrvDn -> R.string.stress_expl_high_hrv
+                    rhrUp -> R.string.stress_expl_high_rhr
+                    else -> R.string.stress_expl_high_other
                 }
                 StressBand.Medium -> when {
-                    rhrUp || hrvDn -> "Slightly off baseline (${if (rhrUp) "resting HR is a touch high" else "HRV is a little low"}), so you're moderately activated. Nothing alarming; just don't overreach."
-                    else -> "You're sitting around your typical autonomic baseline: moderate stress, a normal, balanced day."
+                    rhrUp -> R.string.stress_expl_mid_rhr
+                    hrvDn -> R.string.stress_expl_mid_hrv
+                    else -> R.string.stress_expl_mid_other
                 }
                 StressBand.Low -> when {
-                    rhrDn && hrvUp -> "Resting heart rate is low and HRV is up. Your nervous system looks well-recovered and calm. A great day to push if you want to."
-                    hrvUp -> "HRV is above baseline, a sign of a relaxed, well-recovered nervous system. Stress is low."
-                    else -> "Resting heart rate and HRV are sitting at or below baseline: low physiological stress. You're in a calm, recovered state."
+                    rhrDn && hrvUp -> R.string.stress_expl_low_both
+                    hrvUp -> R.string.stress_expl_low_hrv
+                    else -> R.string.stress_expl_low_other
                 }
-            }
+            })
         }
     }
 }

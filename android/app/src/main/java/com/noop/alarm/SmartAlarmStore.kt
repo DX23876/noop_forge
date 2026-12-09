@@ -93,6 +93,9 @@ class SmartAlarmStore(private val prefs: SharedPreferences) {
             )
             .apply()
 
+    /** Whether the wearer set a wake time in Alarms, as one time or per weekday (iOS `WindDownNudge.hasSetWakeTime`). */
+    val hasSetWakeTime: Boolean get() = prefs.contains(KEY_TARGET) || prefs.contains(KEY_TARGET_OVERRIDES)
+
     /** The earliest-wake minute for [dayOfWeek] — its override, else the single [targetMinutes]. */
     fun targetFor(dayOfWeek: Int): Int = targetOverrides[dayOfWeek] ?: targetMinutes
 

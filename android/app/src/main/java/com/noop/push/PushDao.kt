@@ -37,6 +37,42 @@ internal object PushDeviceDiscovery {
 }
 
 /**
+ * The keyset page statement of `RawPushCursor.pageSQL` in the core (WhoopStore), text for text: the bucket
+ * log `rawStreamBucket` as the outer loop in bucket order, each bucket one range of the stream's own
+ * `(deviceId, ts, …)` key. Binds deviceId, doneSeq, first bucket, deviceId, the last key (when resuming),
+ * limit. The core's tests pin its rows, its paging and its query plan; keep the two in step.
+ */
+internal object RawPushSql {
+    const val BUCKET_SHIFT = 12
+    const val FRONTIER = "SELECT COALESCE(MAX(inserted), 0) FROM rawStreamCounter WHERE tableName = ?"
+
+    fun page(table: String, keyColumns: List<String>, columns: List<String>, afterKey: Boolean): String {
+        val selected = columns.joinToString(", ") { "s.\"$it\"" }
+        val key = keyColumns.map { "s.\"$it\"" }
+        val sql = StringBuilder(
+            "SELECT $selected FROM rawStreamBucket AS b CROSS JOIN $table AS s " +
+                "WHERE b.tableName = '$table' AND b.deviceId = ? AND b.seq > ? AND b.bucket >= ? " +
+                "AND s.deviceId = ? AND s.ts >= (b.bucket << $BUCKET_SHIFT) AND s.ts < ((b.bucket + 1) << $BUCKET_SHIFT)",
+        )
+        if (afterKey) {
+            val placeholders = keyColumns.joinToString(", ") { "?" }
+            sql.append(
+                if (key.size == 1) " AND ${key[0]} > ?" else " AND (${key.joinToString(", ")}) > ($placeholders)",
+            )
+        }
+        sql.append(" ORDER BY b.bucket, ${key.joinToString(", ")} LIMIT ?")
+        return sql.toString()
+    }
+
+    fun arguments(keyColumns: List<String>, deviceId: String, sweep: PushSweep, limit: Int): List<Any?> {
+        val lastTs = sweep.lastKey?.get("ts") as? Long
+        val firstBucket = if (lastTs != null) lastTs shr BUCKET_SHIFT else Long.MIN_VALUE shr BUCKET_SHIFT
+        val lastKey = sweep.lastKey?.let { last -> keyColumns.map { last[it] } }.orEmpty()
+        return listOf<Any?>(deviceId, sweep.doneSeq, firstBucket, deviceId) + lastKey + listOf<Any?>(limit)
+    }
+}
+
+/**
  * Narrow, read-only Room snapshot adapter. SQL identifiers come exclusively from the closed enums below;
  * user/config input is always a bind argument. Every cursor is consumed and closed inside [withTransaction].
  */
@@ -50,37 +86,69 @@ class PushDao internal constructor(@Suppress("unused") private val db: WhoopData
         }
     }
 
+    // The core's raw streams have no rowid since migrations v106 to v113, so append streams page by key.
+    override val pagesByKey: Boolean get() = true
+
     override suspend fun appendRecordAt(
         table: PushAppendTable,
         deviceId: String,
         rowId: Long,
-    ): PushAppendRecord? {
-        val spec = appendSpec(table)
-        ensureSnapshotBounded(
-            PushSnapshotPreflight.query(spec.sqlName, spec.columns, "deviceId = ? AND rowid = ?", "rowid ASC"),
-            listOf(deviceId, rowId, 1),
-        )
-        val sql = "SELECT rowid AS _pushRowId, ${spec.columns.joinToString()} FROM ${spec.sqlName} " +
-            "WHERE deviceId = ? AND rowid = ? LIMIT 1"
-        return CoreDb.queryPositional(sql, listOf(deviceId, rowId)).firstOrNull()?.appendRecord(spec)
-    }
+    ): PushAppendRecord? = throw PushProtocolException("append streams page by key since core v104")
 
     override suspend fun appendRows(
         table: PushAppendTable,
         deviceId: String,
         afterRowId: Long,
         limit: Int,
-    ): List<PushAppendRecord> {
-        require(limit in 1..PushProtocol.MAX_RECORDS + 1)
+    ): List<PushAppendRecord> = throw PushProtocolException("append streams page by key since core v104")
+
+    override suspend fun sweepIsValid(table: PushAppendTable, deviceId: String, sweep: PushSweep): Boolean {
         val spec = appendSpec(table)
-        ensureSnapshotBounded(
-            PushSnapshotPreflight.query(spec.sqlName, spec.columns, "deviceId = ? AND rowid > ?", "rowid ASC"),
-            listOf(deviceId, afterRowId, limit),
-        )
-        val sql = "SELECT rowid AS _pushRowId, ${spec.columns.joinToString()} FROM ${spec.sqlName} " +
-            "WHERE deviceId = ? AND rowid > ? ORDER BY rowid ASC LIMIT ?"
-        return CoreDb.queryPositional(sql, listOf(deviceId, afterRowId, limit)).map { it.appendRecord(spec) }
+        if (frontier(spec) < maxOf(sweep.doneSeq, sweep.targetSeq ?: 0L)) return false
+        val last = sweep.lastKey ?: return true
+        if (last.keys.toList() != spec.keyColumns) return false
+        val match = spec.keyColumns.joinToString(" AND ") { "$it = ?" }
+        val sql = "SELECT EXISTS(SELECT 1 FROM ${spec.sqlName} WHERE deviceId = ? AND $match)"
+        return (CoreDb.scalarLong(CoreDb.queryPositional(sql, listOf<Any?>(deviceId) + spec.keyColumns.map { last[it] }))
+            ?: 0L) != 0L
     }
+
+    override suspend fun appendPage(
+        table: PushAppendTable,
+        deviceId: String,
+        sweep: PushSweep,
+        afterPosition: Long,
+        limit: Int,
+    ): PushAppendPage {
+        require(limit in 1..PushProtocol.MAX_RECORDS + 1)
+        require(afterPosition >= 0)
+        val spec = appendSpec(table)
+        var current = sweep
+        // `RawPushCursor.page`: a sweep that finds nothing completes, and the next starts at once when rows
+        // arrived meanwhile, so an empty page means nothing at all is waiting.
+        repeat(2) {
+            if (current.targetSeq == null) {
+                val frontier = frontier(spec)
+                if (frontier <= current.doneSeq) return PushAppendPage(emptyList(), current)
+                current = PushSweep(current.doneSeq, frontier, null)
+            }
+            val sql = RawPushSql.page(spec.sqlName, spec.keyColumns, spec.columns, afterKey = current.lastKey != null)
+            val args = RawPushSql.arguments(spec.keyColumns, deviceId, current, limit)
+            ensureSnapshotBounded(
+                "SELECT COALESCE(SUM(${PushSnapshotPreflight.rowEstimateExpression(spec.columns)}), 0) FROM ($sql)",
+                args,
+            )
+            val rows = CoreDb.queryPositional(sql, args)
+            if (rows.isNotEmpty()) {
+                return PushAppendPage(rows.mapIndexed { i, row -> row.appendRecord(spec, afterPosition + i + 1) }, current)
+            }
+            current = PushSweep(current.targetSeq ?: current.doneSeq, null, null)
+        }
+        return PushAppendPage(emptyList(), current)
+    }
+
+    private suspend fun frontier(spec: TableSpec): Long =
+        CoreDb.scalarLong(CoreDb.queryPositional(RawPushSql.FRONTIER, listOf(spec.sqlName))) ?: 0L
 
     override suspend fun mutableRows(
         table: PushMutableTable,
@@ -118,10 +186,10 @@ class PushDao internal constructor(@Suppress("unused") private val db: WhoopData
         }
     }
 
-    private fun CoreDb.Row.appendRecord(spec: TableSpec): PushAppendRecord {
+    private fun CoreDb.Row.appendRecord(spec: TableSpec, position: Long): PushAppendRecord {
         val values = values(spec)
         return PushAppendRecord(
-            long("_pushRowId"),
+            position,
             spec.keyColumns.associateWith(values::get),
             spec.dataColumns.associateWith(values::get),
         )

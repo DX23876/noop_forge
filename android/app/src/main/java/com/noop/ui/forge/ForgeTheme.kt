@@ -269,7 +269,7 @@ private fun variable(res: Int) = FontFamily((100..900 step 100).map { w ->
     Font(res, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 })
 
-private val roundedFamily = variable(R.font.nunito)
+internal val roundedFamily = variable(R.font.nunito)
 private val textFamily = variable(R.font.inter)
 
 private fun ForgeFont.style(color: Color = Color.Unspecified) = TextStyle(

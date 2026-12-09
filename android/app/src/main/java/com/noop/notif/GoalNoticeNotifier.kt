@@ -51,6 +51,7 @@ object GoalNoticeNotifier {
         val kinds = Kind.values().filter { isOn(context, it) }.map { it.key }
         val periodKinds = PeriodKind.values().filter { isOn(context, it) }
         if (!CoreRead.isOpen) return
+        postPageMarks(context, dismissedWorkouts)
         if (kinds.isEmpty() && periodKinds.isEmpty()) { schedulePeriod(context, emptyList()); return }
         val prefs = NoopPrefs.of(context)
         var planned: List<CoreGoals.PeriodNotice>? = null
@@ -75,6 +76,31 @@ object GoalNoticeNotifier {
         )
         // What is planned replaces what was scheduled: a switch turned off, or a week that moved on, drops its alarm.
         planned?.let { schedulePeriod(context, it.filter { n -> periodKinds.any { k -> k.noticeId == n.id } }) }
+    }
+
+    /** The page's own waypoint ledger, the key the iPhone keeps it under (`GoalMilestoneMessages.ledgerKey`). */
+    private const val PAGE_LEDGER_KEY = "messages.goalMarks"
+    /** The goal events already told, the key the iPhone keeps them under (`GoalEvents.postedKey`). */
+    private const val POSTED_KEY = "goals.events.posted"
+
+    /**
+     * Long-term waypoints as notes on the messages page (plan B4), whether or not goal notifications are on; never a
+     * notification of their own. Twin of `GoalMilestoneMessages`.
+     */
+    private fun postPageMarks(context: Context, dismissedWorkouts: List<String>) {
+        runCatching {
+            val prefs = NoopPrefs.of(context)
+            val posted = prefs.getString(POSTED_KEY, null)?.let { runCatching { org.json.JSONArray(it) }.getOrNull() }
+                ?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()
+            val result = CoreGoals.pageMarks(context, dismissedWorkouts, prefs.getString(PAGE_LEDGER_KEY, null), posted)
+                ?: return
+            prefs.edit().putString(PAGE_LEDGER_KEY, result.ledger)
+                .putString(POSTED_KEY, org.json.JSONArray(result.posted).toString()).apply()
+            // On the page only: the goal notifications tell these on their own terms.
+            result.marks.forEach {
+                com.noop.ui.UpdateStore.from(context).postMessage(it.kind, id = it.id, title = it.title, body = it.body)
+            }
+        }
     }
 
     private const val ACTION_PERIOD = "com.noop.goal.PERIOD"
