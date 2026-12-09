@@ -8894,4 +8894,20 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="l10n_data_sources_screen_health_connect_be6bca3e">Health Connect</string>
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">VO₂max %1$s</string>
+    <string name="forge_tr_hours">Часы</string>
+    <string name="forge_tr_efficiency">Эффективность</string>
+    <string name="forge_tr_consistency">Регулярность</string>
+    <string name="forge_tr_restorative">Восстановительный</string>
+    <string name="forge_tr_resting_hr">Пульс покоя</string>
+    <string name="forge_tr_breathing">Дыхание</string>
+    <string name="forge_tr_breaths_unit">вд./мин</string>
+    <string name="forge_tr_usually">обычно %1$s %2$s</string>
+    <string name="forge_tr_need">потребность %1$s ч</string>
+    <string name="forge_tr_week_of">Неделя с %1$s</string>
+    <string name="forge_tr_usual_higher">Ваша норма · выше значит лучше</string>
+    <string name="forge_tr_usual_lower">Ваша норма · ниже значит лучше</string>
+    <string name="forge_tr_your_need">Ваша потребность</string>
+    <string name="forge_tr_zoom_in">Приблизить</string>
+    <string name="forge_tr_zoom_out">Отдалить</string>
+    <string name="forge_tr_chart">%1$s по ночам</string>
 </resources>

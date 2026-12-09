@@ -8893,4 +8893,20 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="coach_setup_key_optional">Klucz API (opcjonalnie)</string>
     <string name="jb_how_was_yesterday">Jak było wczoraj?</string>
     <string name="jb_morning_lead">Zanim spojrzysz na dzisiejsze liczby: kilka stuknięć o wczoraj.</string>
+    <string name="forge_tr_hours">Godziny</string>
+    <string name="forge_tr_efficiency">Wydajność</string>
+    <string name="forge_tr_consistency">Regularność</string>
+    <string name="forge_tr_restorative">Regenerujący</string>
+    <string name="forge_tr_resting_hr">Tętno spoczynkowe</string>
+    <string name="forge_tr_breathing">Oddech</string>
+    <string name="forge_tr_breaths_unit">oddechy/min</string>
+    <string name="forge_tr_usually">zwykle %1$s %2$s</string>
+    <string name="forge_tr_need">potrzeba %1$s h</string>
+    <string name="forge_tr_week_of">Tydzień od %1$s</string>
+    <string name="forge_tr_usual_higher">Twoja norma · wyżej znaczy lepiej</string>
+    <string name="forge_tr_usual_lower">Twoja norma · niżej znaczy lepiej</string>
+    <string name="forge_tr_your_need">Twoja potrzeba</string>
+    <string name="forge_tr_zoom_in">Powiększ</string>
+    <string name="forge_tr_zoom_out">Pomniejsz</string>
+    <string name="forge_tr_chart">%1$s noc po nocy</string>
 </resources>

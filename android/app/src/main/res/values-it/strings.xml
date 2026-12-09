@@ -8801,4 +8801,20 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="coach_setup_key_optional">Chiave API (opzionale)</string>
     <string name="jb_how_was_yesterday">Com’è andata ieri?</string>
     <string name="jb_morning_lead">Prima di guardare i valori di oggi: qualche tocco su ieri.</string>
+    <string name="forge_tr_hours">Ore</string>
+    <string name="forge_tr_efficiency">Efficienza</string>
+    <string name="forge_tr_consistency">Regolarità</string>
+    <string name="forge_tr_restorative">Ristoratore</string>
+    <string name="forge_tr_resting_hr">FC a riposo</string>
+    <string name="forge_tr_breathing">Respirazione</string>
+    <string name="forge_tr_breaths_unit">resp./min</string>
+    <string name="forge_tr_usually">di solito %1$s %2$s</string>
+    <string name="forge_tr_need">fabbisogno %1$s h</string>
+    <string name="forge_tr_week_of">Settimana del %1$s</string>
+    <string name="forge_tr_usual_higher">Il tuo solito · più alto è meglio</string>
+    <string name="forge_tr_usual_lower">Il tuo solito · più basso è meglio</string>
+    <string name="forge_tr_your_need">Il tuo fabbisogno</string>
+    <string name="forge_tr_zoom_in">Ingrandisci</string>
+    <string name="forge_tr_zoom_out">Riduci</string>
+    <string name="forge_tr_chart">%1$s notte per notte</string>
 </resources>

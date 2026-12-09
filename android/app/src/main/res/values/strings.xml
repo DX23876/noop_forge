@@ -8824,4 +8824,20 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="coach_setup_key_optional">API key (optional)</string>
     <string name="jb_how_was_yesterday">How was yesterday?</string>
     <string name="jb_morning_lead">Before you look at today’s figures: a few taps on yesterday.</string>
+    <string name="forge_tr_hours">Hours</string>
+    <string name="forge_tr_efficiency">Efficiency</string>
+    <string name="forge_tr_consistency">Consistency</string>
+    <string name="forge_tr_restorative">Restorative</string>
+    <string name="forge_tr_resting_hr">Resting HR</string>
+    <string name="forge_tr_breathing">Breathing</string>
+    <string name="forge_tr_breaths_unit">breaths/min</string>
+    <string name="forge_tr_usually">usually %1$s %2$s</string>
+    <string name="forge_tr_need">need %1$s h</string>
+    <string name="forge_tr_week_of">Week of %1$s</string>
+    <string name="forge_tr_usual_higher">Your usual · higher is better</string>
+    <string name="forge_tr_usual_lower">Your usual · lower is better</string>
+    <string name="forge_tr_your_need">Your need</string>
+    <string name="forge_tr_zoom_in">Zoom in</string>
+    <string name="forge_tr_zoom_out">Zoom out</string>
+    <string name="forge_tr_chart">%1$s night by night</string>
 </resources>

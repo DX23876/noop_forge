@@ -8833,4 +8833,20 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="coach_setup_key_optional">Clave de API (opcional)</string>
     <string name="jb_how_was_yesterday">¿Qué tal ayer?</string>
     <string name="jb_morning_lead">Antes de mirar las cifras de hoy: unos toques sobre ayer.</string>
+    <string name="forge_tr_hours">Horas</string>
+    <string name="forge_tr_efficiency">Eficiencia</string>
+    <string name="forge_tr_consistency">Regularidad</string>
+    <string name="forge_tr_restorative">Reparador</string>
+    <string name="forge_tr_resting_hr">FC en reposo</string>
+    <string name="forge_tr_breathing">Respiración</string>
+    <string name="forge_tr_breaths_unit">resp./min</string>
+    <string name="forge_tr_usually">normalmente %1$s %2$s</string>
+    <string name="forge_tr_need">necesidad %1$s h</string>
+    <string name="forge_tr_week_of">Semana del %1$s</string>
+    <string name="forge_tr_usual_higher">Tu valor habitual · más alto es mejor</string>
+    <string name="forge_tr_usual_lower">Tu valor habitual · más bajo es mejor</string>
+    <string name="forge_tr_your_need">Tu necesidad</string>
+    <string name="forge_tr_zoom_in">Acercar</string>
+    <string name="forge_tr_zoom_out">Alejar</string>
+    <string name="forge_tr_chart">%1$s noche a noche</string>
 </resources>

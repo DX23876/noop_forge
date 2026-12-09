@@ -8764,4 +8764,20 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="coach_setup_key_optional">API-Schlüssel (optional)</string>
     <string name="jb_how_was_yesterday">Wie war gestern?</string>
     <string name="jb_morning_lead">Bevor du auf die heutigen Werte schaust: ein paar Tipps zu gestern.</string>
+    <string name="forge_tr_hours">Stunden</string>
+    <string name="forge_tr_efficiency">Effizienz</string>
+    <string name="forge_tr_consistency">Regelmäßigkeit</string>
+    <string name="forge_tr_restorative">Erholsam</string>
+    <string name="forge_tr_resting_hr">Ruhepuls</string>
+    <string name="forge_tr_breathing">Atmung</string>
+    <string name="forge_tr_breaths_unit">Atemzüge/min</string>
+    <string name="forge_tr_usually">üblich %1$s %2$s</string>
+    <string name="forge_tr_need">Bedarf %1$s h</string>
+    <string name="forge_tr_week_of">Woche ab %1$s</string>
+    <string name="forge_tr_usual_higher">Dein üblicher Wert · höher ist besser</string>
+    <string name="forge_tr_usual_lower">Dein üblicher Wert · niedriger ist besser</string>
+    <string name="forge_tr_your_need">Dein Bedarf</string>
+    <string name="forge_tr_zoom_in">Vergrößern</string>
+    <string name="forge_tr_zoom_out">Verkleinern</string>
+    <string name="forge_tr_chart">%1$s Nacht für Nacht</string>
 </resources>
