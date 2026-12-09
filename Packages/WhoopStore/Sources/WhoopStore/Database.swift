@@ -2481,6 +2481,9 @@ extension WhoopStore {
                 t.column("byte86", .integer)
                 t.primaryKey(["deviceId", "ts"])
             }
+            // A row a second on a WHOOP 4.0: built in the compact layout from the start (v100 to v113), so no rowid
+            // and autoindex double it, with its insert counter. The new table is empty, so this copies nothing.
+            try CompactSampleLayout.migrate(db, table: "whoop4AuxSample", freeBytes: nil)
         }
         return migrator
     }

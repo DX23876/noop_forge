@@ -24,6 +24,20 @@ final class Whoop4AuxSampleTests: XCTestCase {
         XCTAssertEqual(pk, ["deviceId", "ts"])
     }
 
+    /// A row a second on a WHOOP 4.0 is the volume the compact layout exists for (v100 to v113): the table is
+    /// created `WITHOUT ROWID`, so its key is the table and no rowid or autoindex doubles it, and its inserts are
+    /// counted like every other compact stream, so the storage footprint can read it.
+    func testTheTableIsCreatedInTheCompactLayoutAndCounted() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.insert(Streams(whoop4Aux: rows), deviceId: "my-whoop")
+        try await store.registryWriter.read { db in
+            XCTAssertTrue(try CompactSampleLayout.isWithoutRowid(db, table: "whoop4AuxSample"))
+            XCTAssertTrue(CompactSampleLayout.tables.contains("whoop4AuxSample"))
+            let counted = try Int.fetchOne(db, sql: "SELECT \(CompactSampleLayout.frontierSQL("whoop4AuxSample"))")
+            XCTAssertEqual(counted, 3)
+        }
+    }
+
     func testRoundTripIsRawAndIdempotent() async throws {
         let store = try await WhoopStore.inMemory()
         _ = try await store.insert(Streams(whoop4Aux: rows), deviceId: "my-whoop")
