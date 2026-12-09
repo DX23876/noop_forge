@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import StrandDesign
 import StrandAnalytics
 import StrandImport
@@ -18,12 +19,17 @@ import StrandCore
 /// link in. No em-dash in any string here.
 struct TestCentreView: View {
     @EnvironmentObject var model: AppModel
-    @EnvironmentObject var live: LiveState
+    /// Read, not watched. `LiveState` publishes with every heart rate and R-R value, and watching it ran this
+    /// whole page again several times a second while it was open. `liveFacts` runs it again only when one of
+    /// the strap facts this page prints moves (connection, bond, worn, the 5/MG probe results).
+    private var live: LiveState { model.live }
+    @StateObject private var liveFacts = SettingsLiveGate()
 
     /// The Report orchestrator: assembles the redacted bundle, runs the mandatory review gate, shares.
     @StateObject private var report = TestCentreReport()
 
-    /// Re-read activation on appear so a toggle flip elsewhere reflects here.
+    /// Re-read activation on appear so a toggle flip elsewhere reflects here. Rebuilds the test-mode rows
+    /// only: it used to rebuild the whole page on every appear, also on coming back from one of its own pages.
     @State private var refreshToken = 0
     /// Puts the strap log together for "Save…" and shows how far it is.
     @StateObject private var logBuilder = LogBuilder()
@@ -191,9 +197,13 @@ struct TestCentreView: View {
             }
         }
         .pagePicture("stethoscope", accent: "wrench.and.screwdriver.fill", tint: .indigo, forgeUsesBanner: true)
-        .id(refreshToken)
         .onAppear {
+            liveFacts.attach(model.live)
             refreshToken &+= 1
+            // What the page-wide rebuild used to re-read: the scheduled export may have been changed in Settings.
+            debugExportOn = ScheduledDebugExport.isEnabled
+            debugExportMinutes = ScheduledDebugExport.timeMinutes
+            debugExportKeep = ScheduledDebugExport.keepCount
             ScheduledDebugExport.activateIfEnabled()
         }
         .sheet(item: $report.pending) { _ in
@@ -234,10 +244,13 @@ struct TestCentreView: View {
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 let modes = TestCentreLayout.visibleModes(is5MG: is5MG)
-                ForEach(Array(modes.enumerated()), id: \.element.id) { idx, mode in
-                    if idx > 0 { Divider().overlay(StrandPalette.hairline) }
-                    TestModeRow(mode: mode, report: report)
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    ForEach(Array(modes.enumerated()), id: \.element.id) { idx, mode in
+                        if idx > 0 { Divider().overlay(StrandPalette.hairline) }
+                        TestModeRow(mode: mode, report: report, live: live, model: model)
+                    }
                 }
+                .id(refreshToken)
                 LogBuildStatus(builder: report.builder)
             }
         }
@@ -749,27 +762,31 @@ struct TestCentreView: View {
     @ViewBuilder private var forgeBody: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
             SettingsSubGroup(title: "Report a problem") {
-                Menu {
-                    Button("Copy") { PlatformPasteboard.copy(live.exportableLogText()) }
-                    Button("Save…") { saveStrapLog() }
-                } label: {
-                    SettingsSubRowLabel(title: "Strap log", hint: Text("Grab this when you report a bug. It tells me what the app saw."))
+                // Each status sits in its action's row: on its own, an idle status (it draws nothing) still became an
+                // empty row of the card, with a hairline under it.
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    Menu {
+                        Button("Copy") { PlatformPasteboard.copy(live.exportableLogText()) }
+                        Button("Save…") { saveStrapLog() }
+                    } label: {
+                        SettingsSubRowLabel(title: "Strap log", hint: Text("Grab this when you report a bug. It tells me what the app saw."))
+                    }
+                    .buttonStyle(.plain)
+                    LogBuildStatus(builder: logBuilder)
                 }
-                .buttonStyle(.plain)
-                LogBuildStatus(builder: logBuilder)
-                Divider().overlay(StrandPalette.hairline)
-                SettingsSubAction(title: "Report a bug with my log",
-                                  hint: Text("Builds a redacted .zip and shows you what it contains.")) {
-                    report.start(mode: TestCentreView.masterReportMode, live: live, repo: model.repo)
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    SettingsSubAction(title: "Report a bug with my log",
+                                      hint: Text("Builds a redacted .zip and shows you what it contains.")) {
+                        report.start(mode: TestCentreView.masterReportMode, live: live, repo: model.repo)
+                    }
+                    LogBuildStatus(builder: report.builder)
                 }
-                LogBuildStatus(builder: report.builder)
                 if let status = report.lastStatus {
                     Text(status).settingsCaption()
                 }
                 if let reportText = report.copyableReport {
                     SettingsSubAction(title: "Copy report.txt") { PlatformPasteboard.copy(reportText) }
                 }
-                Divider().overlay(StrandPalette.hairline)
                 autoExportControls
                 SettingsSubAction(title: "Clear scheduled exports", role: .destructive) { showClearExportsConfirm = true }
             }
@@ -777,13 +794,11 @@ struct TestCentreView: View {
                 SettingsSubLink(title: "Test modes", hint: Text("Per area: strap, sleep, workouts and more")) {
                     ScreenScaffold(title: "Test modes") { domainModesCard }
                 }
-                Divider().overlay(StrandPalette.hairline)
                 SettingsSubLink(title: "Raw-data collector",
                                 hint: Text(is5MG ? "5.0 and MG" : "4.0, unconfirmed on real hardware")) {
                     RawDataCollectorView()
                 }
                 if is5MG {
-                    Divider().overlay(StrandPalette.hairline)
                     SettingsSubLink(title: "Protocol diagnostics", hint: Text("5.0 and MG")) {
                         ScreenScaffold(title: "Protocol diagnostics") { fiveMGProtocolDiagnosticsCard }
                     }
@@ -794,7 +809,6 @@ struct TestCentreView: View {
                                   hint: Text("Asks first. No stored day is deleted.")) {
                     showRecalibrateConfirm = true
                 }
-                Divider().overlay(StrandPalette.hairline)
                 SettingsSubAction(title: "Backfill skin-temp absolutes",
                                   hint: Text("Fills gaps only, never overwrites a reading.")) {
                     runSkinTempBackfill()
@@ -803,10 +817,8 @@ struct TestCentreView: View {
                 if let status = skinTempBackfillStatus {
                     Text(status).settingsCaption()
                 }
-                Divider().overlay(StrandPalette.hairline)
                 SettingsSubAction(title: "Copy environment dump") { PlatformPasteboard.copy(live.exportableLogText()) }
                 if let identity = polarIdentity {
-                    Divider().overlay(StrandPalette.hairline)
                     SettingsSubToggle(title: "Polar debug logging", hint: Text(identity), isOn: $polarDebugLogging)
                 }
             }
@@ -816,7 +828,6 @@ struct TestCentreView: View {
                     ScreenScaffold(title: "Experimental algorithms") { experimentalAlgorithmsCard }
                 }
                 if ouraPaired {
-                    Divider().overlay(StrandPalette.hairline)
                     SettingsSubLink(title: "Oura ring options", hint: Text("Experimental")) {
                         ScreenScaffold(title: "Oura ring options") { ouraCard }
                     }
@@ -1029,24 +1040,68 @@ struct TestCentreView: View {
 private struct TestModeRow: View {
     let mode: TestMode
     @ObservedObject var report: TestCentreReport
-    @EnvironmentObject var live: LiveState
-    @EnvironmentObject var model: AppModel
+    /// Read, not watched: the row changes when the log does (`logRevision`), not with every heart rate.
+    let live: LiveState
+    let model: AppModel
     @State private var on: Bool = false
+    /// The last `logRevision` seen, which starts a recount of the captured days.
+    @State private var logRevision: UInt64 = 0
+    /// Distinct days this mode captured, counted off the main thread; nil until the first count lands.
+    @State private var capturedDays: Int?
+    /// When the last count ran, so a busy log recounts at most every `recountInterval` seconds.
+    @State private var lastCountAt: TimeInterval?
+
+    /// The count reads the whole strap log from disk, so it is never redone for each new line.
+    private static let recountInterval: TimeInterval = 10
+
+    /// The modes that have a live readout panel below their blurb.
+    private static let panelDomains: Set<TestDomain> = [
+        .sleep, .battery, .connection, .recovery, .hrv, .steps, .workouts, .dataImport, .display,
+    ]
+
+    private struct CountKey: Equatable {
+        let on: Bool
+        let revision: UInt64
+    }
 
     private var elapsed: Double? {
         TestCentre.startedAt(mode.domain).map { Date().timeIntervalSince($0) }
     }
 
     /// The HONEST per-mode captured-day count for a guided row (#965): distinct days THIS mode produced its
-    /// own trace on, read from the same shareable log the report exports, so each active mode accumulates
-    /// its OWN count instead of every guided row sharing one elapsed-clock number. nil for a toggle mode
-    /// (no "K of N") and when the mode is off. Recomputes with `live.log`, which the coalesced `logRevision` invalidates (#2547), so the row updates as
-    /// new capture days land.
+    /// own trace on, read from the same strap log the report exports, so each active mode accumulates its
+    /// OWN count instead of every guided row sharing one elapsed-clock number. nil for a toggle mode (no
+    /// "K of N") and when the mode is off. Counted by `recountCapturedDays` when the coalesced `logRevision`
+    /// moves (#2547), so the row updates as new capture days land.
     private var capturedUnits: Int? {
         guard on, case .guided = mode.capture else { return nil }
-        return CaptureAccumulator.capturedDays(domain: mode.domain,
-                                               reportText: live.exportableLogText(),
-                                               tzOffsetSeconds: TimeZone.current.secondsFromGMT())
+        return capturedDays
+    }
+
+    /// Counts the captured days off the main thread. This used to run in `body`: it built the whole export
+    /// (diagnostics header plus every run's log, read from disk) and split it into lines for every guided
+    /// row that was on, each time `LiveState` published, which is several times a second while a strap
+    /// streams. The header lines carry no capture trace, so only the log body is read.
+    private func recountCapturedDays() async {
+        guard on, case .guided = mode.capture else { capturedDays = nil; return }
+        if let last = lastCountAt {
+            let wait = Self.recountInterval - (ProcessInfo.processInfo.systemUptime - last)
+            if wait > 0 {
+                // Cancelled when a newer revision arrives; that task waits out the same window.
+                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+                if Task.isCancelled { return }
+            }
+        }
+        lastCountAt = ProcessInfo.processInfo.systemUptime
+        let domain = mode.domain
+        let tz = TimeZone.current.secondsFromGMT()
+        let count = await Task.detached(priority: .utility) {
+            CaptureAccumulator.capturedDays(domain: domain, reportText: LiveState.archive.exportText(),
+                                            tzOffsetSeconds: tz)
+        }.value
+        // Kept even when a newer revision cancelled this task meanwhile: the count is fresh, and dropping it
+        // would leave a steadily logging strap with no count at all.
+        if on { capturedDays = count }
     }
 
     var body: some View {
@@ -1080,32 +1135,21 @@ private struct TestModeRow: View {
                 .fixedSize(horizontal: false, vertical: true)
             // Live readout (Group E/F): the per-mode panel binding the registry's liveReadout ids. Shown
             // only while the mode is on, so an inactive row stays compact.
-            if on, mode.domain == .sleep {
-                SleepReadoutPanel(live: live)
-            }
-            if on, mode.domain == .battery {
-                BatteryReadoutPanel(live: live)
-            }
-            if on, mode.domain == .connection {
-                ConnectionReadoutPanel(live: live)
-            }
-            if on, mode.domain == .recovery {
-                RecoveryReadoutPanel(live: live)
-            }
-            if on, mode.domain == .hrv {
-                HrvReadoutPanel(live: live)
-            }
-            if on, mode.domain == .steps {
-                StepsReadoutPanel(live: live)
-            }
-            if on, mode.domain == .workouts {
-                WorkoutsReadoutPanel(live: live)
-            }
-            if on, mode.domain == .dataImport {
-                ImportReadoutPanel(live: live)
-            }
-            if on, mode.domain == .display {
-                DisplayReadoutPanel(live: live)
+            if on, Self.panelDomains.contains(mode.domain) {
+                ThrottledLiveReadout(live: live) { live, tick in
+                    switch mode.domain {
+                    case .sleep: SleepReadoutPanel(live: live, revision: tick)
+                    case .battery: BatteryReadoutPanel(live: live, revision: tick)
+                    case .connection: ConnectionReadoutPanel(live: live, revision: tick)
+                    case .recovery: RecoveryReadoutPanel(live: live, revision: tick)
+                    case .hrv: HrvReadoutPanel(live: live, revision: tick)
+                    case .steps: StepsReadoutPanel(live: live, revision: tick)
+                    case .workouts: WorkoutsReadoutPanel(live: live, revision: tick)
+                    case .dataImport: ImportReadoutPanel(live: live, revision: tick)
+                    case .display: DisplayReadoutPanel(live: live, revision: tick)
+                    default: EmptyView()
+                    }
+                }
             }
             HStack {
                 Spacer()
@@ -1117,6 +1161,11 @@ private struct TestModeRow: View {
                     .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
             }
         }
+        .onReceive(live.$logRevision) { revision in
+            // Only a guided row that is on counts anything; the others need not run again per log line.
+            if on, case .guided = mode.capture { logRevision = revision }
+        }
+        .task(id: CountKey(on: on, revision: logRevision)) { await recountCapturedDays() }
         .onAppear {
             on = TestCentre.active(mode.domain)
             // If the Display mode was already on when the screen appears (left on across a relaunch, or
@@ -1154,7 +1203,9 @@ private struct TestModeRow: View {
 /// fired tonight, bound from the pure `SleepReadout` source over LiveState's live buffers + tagged log
 /// tail. No hardcoded colours; uses the same tokens as the surrounding Test Centre rows.
 private struct SleepReadoutPanel: View {
-    @ObservedObject var live: LiveState
+    let live: LiveState
+    /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
+    var revision: UInt64 = 0
 
     var body: some View {
         let hrDensity = SleepReadout.hrDensityPerMinute(hr: live.recentHrSamples)
@@ -1177,7 +1228,9 @@ private struct SleepReadoutPanel: View {
 /// diverges from the headline number. No hardcoded colours; uses the same ReadoutRow tokens as the Sleep
 /// panel above. No em-dash in any string here.
 private struct BatteryReadoutPanel: View {
-    @ObservedObject var live: LiveState
+    let live: LiveState
+    /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
+    var revision: UInt64 = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -1195,7 +1248,9 @@ private struct BatteryReadoutPanel: View {
 /// Recovery / HRV panels, so the BLE layer needs no new published properties. No hardcoded colours; uses the
 /// same ReadoutRow tokens as the other panels. No em-dash in any string here.
 private struct ConnectionReadoutPanel: View {
-    @ObservedObject var live: LiveState
+    let live: LiveState
+    /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
+    var revision: UInt64 = 0
 
     var body: some View {
         let tail = live.taggedTail(domain: .connection)
@@ -1252,7 +1307,9 @@ private struct ConnectionReadoutPanel: View {
 /// emitter writes, so the panel never diverges from the headline Charge number. No hardcoded colours;
 /// uses the same ReadoutRow tokens as the Sleep / Battery panels. No em-dash in any string here.
 private struct RecoveryReadoutPanel: View {
-    @ObservedObject var live: LiveState
+    let live: LiveState
+    /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
+    var revision: UInt64 = 0
 
     var body: some View {
         let last = TestReadout.lastChargeBreakdown(taggedTail: live.taggedTail(domain: .recovery))
@@ -1268,7 +1325,9 @@ private struct RecoveryReadoutPanel: View {
 /// pure `TestReadout.lastHrvComputation`, parsed from the SAME tagged lines the HRV emitter writes, so the
 /// panel reads the same outcome the snapshot screen showed. No hardcoded colours. No em-dash here.
 private struct HrvReadoutPanel: View {
-    @ObservedObject var live: LiveState
+    let live: LiveState
+    /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
+    var revision: UInt64 = 0
 
     var body: some View {
         let last = TestReadout.lastHrvComputation(taggedTail: live.taggedTail(domain: .hrv))
@@ -1285,7 +1344,9 @@ private struct HrvReadoutPanel: View {
 /// so the analytics layer needs no new published properties. No hardcoded colours; uses the same ReadoutRow
 /// tokens as the other panels. No em-dash in any string here.
 private struct StepsReadoutPanel: View {
-    @ObservedObject var live: LiveState
+    let live: LiveState
+    /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
+    var revision: UInt64 = 0
 
     var body: some View {
         let tail = live.taggedTail(domain: .steps)
@@ -1304,7 +1365,9 @@ private struct StepsReadoutPanel: View {
 /// off the tagged tail mirrors the Recovery / HRV / Steps panels, so the app layer needs no new published
 /// properties. No hardcoded colours; uses the same ReadoutRow tokens as the other panels. No em-dash here.
 private struct WorkoutsReadoutPanel: View {
-    @ObservedObject var live: LiveState
+    let live: LiveState
+    /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
+    var revision: UInt64 = 0
 
     var body: some View {
         let summary = WorkoutsReadout.lastSessionSummary(taggedTail: live.taggedTail(domain: .workouts))
@@ -1321,7 +1384,9 @@ private struct WorkoutsReadoutPanel: View {
 /// panels, so the import layer needs no new published properties. No hardcoded colours; uses the same
 /// ReadoutRow tokens as the other panels. No em-dash in any string here.
 private struct ImportReadoutPanel: View {
-    @ObservedObject var live: LiveState
+    let live: LiveState
+    /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
+    var revision: UInt64 = 0
 
     var body: some View {
         let summary = ImportReadout.lastImportSummary(taggedTail: live.taggedTail(domain: .dataImport))
@@ -1338,7 +1403,9 @@ private struct ImportReadoutPanel: View {
 /// tagged tail mirrors the other app-level panels, so the monitor needs no new published property. No
 /// hardcoded colours; uses the same ReadoutRow tokens as the other panels. No em-dash in any string here.
 private struct DisplayReadoutPanel: View {
-    @ObservedObject var live: LiveState
+    let live: LiveState
+    /// Changes when the panel should read `live` again (see `ThrottledLiveReadout`).
+    var revision: UInt64 = 0
 
     var body: some View {
         let tail = live.taggedTail(domain: .display)
@@ -1349,6 +1416,36 @@ private struct DisplayReadoutPanel: View {
             ReadoutRow(label: String(localized: "Frame summary"), value: frames ?? String(localized: "no window yet"))
         }
         .padding(.top, 2)
+    }
+}
+
+/// Draws a Test Centre live readout at most once a second. The panels read buffers that move with every heart
+/// rate and filter the in-memory log; watching `LiveState` directly ran them several times a second.
+private struct ThrottledLiveReadout<Content: View>: View {
+    let live: LiveState
+    @ViewBuilder let content: (LiveState, UInt64) -> Content
+    @StateObject private var ticker = LiveReadoutTicker()
+
+    var body: some View {
+        content(live, ticker.tick)
+            .onAppear { ticker.attach(live) }
+    }
+}
+
+/// Passes on `LiveState`'s changes, at most one a second.
+@MainActor
+private final class LiveReadoutTicker: ObservableObject {
+    @Published private(set) var tick: UInt64 = 0
+    private var subscription: AnyCancellable?
+
+    /// Starts passing changes on. A second call is ignored, so it can sit in `onAppear`.
+    func attach(_ live: LiveState) {
+        guard subscription == nil else { return }
+        subscription = live.objectWillChange
+            .throttle(for: .seconds(1), scheduler: DispatchQueue.main, latest: true)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated { self?.tick &+= 1 }
+            }
     }
 }
 

@@ -47,10 +47,20 @@ struct SettingsLiveFacts: Equatable {
 /// value is stored, so the comparison waits for the main queue, which also runs while a page scrolls.
 @MainActor
 final class SettingsLiveGate: ObservableObject {
-    private var last: SettingsLiveFacts
+    private var last: SettingsLiveFacts?
     private var subscription: AnyCancellable?
 
     init(live: LiveState) {
+        attach(live)
+    }
+
+    /// For a screen that reaches `LiveState` only through the environment and so cannot build the gate in its
+    /// initialiser (the Test Centre): it attaches on appear. Until then the gate passes nothing on.
+    init() {}
+
+    /// Starts passing on changes of `live`. A second call is ignored, so it can sit in `onAppear`.
+    func attach(_ live: LiveState) {
+        guard subscription == nil else { return }
         last = SettingsLiveFacts(live)
         subscription = live.objectWillChange
             .receive(on: DispatchQueue.main)
