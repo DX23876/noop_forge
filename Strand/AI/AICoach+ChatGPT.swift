@@ -20,7 +20,8 @@ extension AICoachEngine {
     }
 
     /// Loads the plan's models and keeps the chosen one if the plan still offers it, otherwise takes the first.
-    /// Leaves `model` empty when the list could not be loaded; `send` then says so instead of asking anyway.
+    /// Leaves `model` empty when the list could not be loaded (the refresh's error says why) or came back empty;
+    /// `send` then stops instead of asking anyway.
     func adoptChatGPTModel() async {
         await refreshModels()
         if model.trimmingCharacters(in: .whitespaces).isEmpty || !availableModels.contains(model),

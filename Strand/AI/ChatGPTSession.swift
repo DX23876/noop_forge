@@ -106,7 +106,6 @@ enum ChatGPTAccount {
         case .success(let credential): return credential
         case .failure(.signInAgain): throw AICoachError.chatGPTSignInAgain
         case .failure(.planNotEnabled): throw AICoachError.chatGPTPlan(.notEligible)
-        case .failure(.badIDToken(let why)): throw AICoachError.server(failedStatus, "ID token check failed: \(why)")
         case .failure(let failure): throw AICoachError.server(failedStatus, ChatGPTSignInWording.text(for: failure))
         }
     }
@@ -242,7 +241,8 @@ enum ChatGPTSignInWording {
         // Thrown as their own errors before this is asked; worded here too so the switch stays complete.
         case .signInAgain: return AICoachError.chatGPTSignInAgain.errorDescription ?? ""
         case .planNotEnabled: return AICoachError.chatGPTPlan(.notEligible).errorDescription ?? ""
-        case .badIDToken(let why): return "ID token check failed: \(why)"
+        // The reason (issuer, audience, nonce) is for the log, not the screen.
+        case .badIDToken: return String(localized: "The sign-in could not be confirmed. Sign in with ChatGPT again.")
         }
     }
 }

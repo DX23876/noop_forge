@@ -334,7 +334,7 @@ enum AICoachError: LocalizedError, Equatable {
     case keySaveFailed
     case badCustomURL(String)
     case noModel
-    /// Sign in with ChatGPT: the plan's model list could not be loaded, so there is no model to ask.
+    /// Sign in with ChatGPT: the plan's model list loaded without a model this app can use.
     case chatGPTNoModels
     /// Sign in with ChatGPT: the grant ran out or was revoked, so the wearer signs in again.
     case chatGPTSignInAgain
@@ -366,7 +366,7 @@ enum AICoachError: LocalizedError, Equatable {
         case .noKey, .noModel, .emptyQuestion, .keySaveFailed, .badCustomURL:
             return .none
         case .chatGPTNoModels:
-            return .retry(after: nil)
+            return .none
         }
     }
 
@@ -377,7 +377,7 @@ enum AICoachError: LocalizedError, Equatable {
         case .noKey:
             return String(localized: "Add your own API key first to use the coach.")
         case .chatGPTNoModels:
-            return String(localized: "Your ChatGPT plan's models could not be loaded. Check your connection and try again.")
+            return String(localized: "Your ChatGPT plan lists no model this app can use. Use an API key instead.")
         case .noModel:
             // Reachable mainly on the Custom provider, whose model list starts empty on purpose. Say
             // what to do rather than forwarding the server's 400, which reads as if the request itself
@@ -1947,7 +1947,10 @@ final class AICoachEngine: ObservableObject {
         if provider == .chatGPT, model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             await adoptChatGPTModel()
             guard !model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                errorText = AICoachError.chatGPTNoModels.errorDescription; return
+                // A failed refresh has said why (sign in again, offline); keep that. Only a list that loaded
+                // empty is left to say so here.
+                if errorText == nil { errorText = AICoachError.chatGPTNoModels.errorDescription }
+                return
             }
         }
         // Catch an unset model here rather than letting it reach the provider: every server answers a

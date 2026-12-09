@@ -4921,6 +4921,64 @@
         }
       }
     },
+    "The sign-in could not be confirmed. Sign in with ChatGPT again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung konnte nicht bestätigt werden. Melde dich noch einmal mit ChatGPT an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo confirmar el inicio de sesión. Vuelve a iniciar sesión con ChatGPT."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion n'a pas pu être confirmée. Reconnecte-toi avec ChatGPT."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile confermare l'accesso. Accedi di nuovo con ChatGPT."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się potwierdzić logowania. Zaloguj się ponownie przez ChatGPT."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível confirmar o início de sessão. Inicia sessão novamente com o ChatGPT."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подтвердить вход. Войдите снова через ChatGPT."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法确认登录。请重新使用 ChatGPT 登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法確認登入。請重新使用 ChatGPT 登入。"
+          }
+        }
+      }
+    },
     "The token answer carried no access token." : {
       "localizations" : {
         "de" : {
@@ -5223,60 +5281,60 @@
         }
       }
     },
-    "Your ChatGPT plan's models could not be loaded. Check your connection and try again." : {
+    "Your ChatGPT plan lists no model this app can use. Use an API key instead." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Modelle deines ChatGPT-Plans konnten nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal."
+            "value" : "Dein ChatGPT-Plan bietet kein Modell an, das diese App nutzen kann. Verwende stattdessen einen API-Schlüssel."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron cargar los modelos de tu plan de ChatGPT. Comprueba tu conexión y vuelve a intentarlo."
+            "value" : "Tu plan de ChatGPT no ofrece ningún modelo que esta app pueda usar. Usa una clave de API en su lugar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les modèles de ton forfait ChatGPT n'ont pas pu être chargés. Vérifie ta connexion et réessaie."
+            "value" : "Ton forfait ChatGPT ne propose aucun modèle utilisable par cette app. Utilise plutôt une clé API."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è stato possibile caricare i modelli del tuo piano ChatGPT. Controlla la connessione e riprova."
+            "value" : "Il tuo piano ChatGPT non offre alcun modello utilizzabile da questa app. Usa invece una chiave API."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się wczytać modeli z Twojego planu ChatGPT. Sprawdź połączenie i spróbuj ponownie."
+            "value" : "Twój plan ChatGPT nie oferuje żadnego modelu, z którego ta aplikacja może korzystać. Użyj zamiast tego klucza API."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível carregar os modelos do teu plano ChatGPT. Verifica a ligação e tenta novamente."
+            "value" : "O teu plano ChatGPT não oferece nenhum modelo que esta app possa usar. Usa antes uma chave de API."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось загрузить модели вашего тарифа ChatGPT. Проверьте подключение и попробуйте снова."
+            "value" : "Ваш тариф ChatGPT не предлагает ни одной модели, которую может использовать это приложение. Используйте вместо этого ключ API."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法加载你的 ChatGPT 套餐中的模型。请检查网络连接后重试。"
+            "value" : "你的 ChatGPT 套餐中没有此应用可用的模型。请改用 API 密钥。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法載入你的 ChatGPT 方案中的模型。請檢查網路連線後再試一次。"
+            "value" : "你的 ChatGPT 方案中沒有此 App 可用的模型。請改用 API 金鑰。"
           }
         }
       }

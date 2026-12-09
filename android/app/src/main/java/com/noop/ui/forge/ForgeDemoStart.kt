@@ -139,6 +139,10 @@ object ForgeDemoStart {
         return Parsed(tab, target).also { parsed = it }
     }
 
+    /** A debug launch that names a tab or a route (the screen captures): nothing should open over it by itself. */
+    internal fun requested(context: Context): Boolean =
+        BuildConfig.DEBUG && parse(context).let { it.tab != null || it.target != null }
+
     private fun takeTab(context: Context): ForgeTab? {
         if (!BuildConfig.DEBUG || tabTaken) return null
         tabTaken = true

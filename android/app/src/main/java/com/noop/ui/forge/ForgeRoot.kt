@@ -136,6 +136,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
  * Yesterday's journal page over the app on the first opening of the morning (journal plan 2026-12-07): checked on
  * every resume, `JournalMorning.due` says yes once a morning, between four and noon, while the wearer leaves the
  * switch on. iOS opens the same sheet from its shell (`RootTabView`); the classic Android shell did until it went.
+ * A debug launch aimed at a tab or route (the screen captures) is left alone.
  */
 @Composable
 private fun ForgeMorningJournalHost(paused: Boolean) {
@@ -146,7 +147,8 @@ private fun ForgeMorningJournalHost(paused: Boolean) {
     val pausedNow by androidx.compose.runtime.rememberUpdatedState(paused)
     androidx.compose.runtime.DisposableEffect(owner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !open && !pausedNow) {
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !open && !pausedNow &&
+                !ForgeDemoStart.requested(context)) {
                 scope.launch {
                     val due = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         runCatching { com.noop.ui.JournalMorning.due(context.applicationContext) }.getOrDefault(false)
