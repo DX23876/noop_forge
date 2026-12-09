@@ -72,9 +72,6 @@ class NoopApplication : Application() {
         // case it exists for is a strap that stopped talking. Scheduled here rather than beside a widget
         // so it does not inherit that widget's lifecycle. KEEP, so this is a no-op once scheduled.
         com.noop.notif.StaleBatteryWorker.ensureScheduled(this)
-        // The Body page's reminders re-arm at their clock time, as iOS refreshes them on launch.
-        com.noop.notif.BodyMeasurementReminder.refresh(this)
-        com.noop.notif.JournalReminder.refresh(this)
         // Fork (DX23876), Android plan D-5: load the shared Swift core on the main thread (its main actor binds
         // there) and log its recipe; nothing reads it yet.
         com.noop.core.SwiftCore.start(this)
@@ -85,6 +82,14 @@ class NoopApplication : Application() {
         com.noop.core.CoreDb.init(this)
         com.noop.analytics.IntelligenceEngine.coreOwnsScores = { com.noop.core.SwiftCore.available }
         com.noop.core.CoreMath.enabled = { com.noop.core.SwiftCore.available }
+        // The Body page's and the journal's reminders re-arm at their clock time, as iOS refreshes them on launch.
+        // Off the main thread and after the core started: the weigh-in reminder asks the core (`weight.nextReminder`),
+        // which opens the store and runs on the core's main actor, and from here that hung the app on its splash
+        // screen at every launch (#101).
+        kotlin.concurrent.thread(name = "reminder-refresh", isDaemon = true) {
+            runCatching { com.noop.notif.BodyMeasurementReminder.refresh(this) }
+            runCatching { com.noop.notif.JournalReminder.refresh(this) }
+        }
         // The diet plan into the core's defaults, where the shared coach looks for it (2026-11-30), off the main thread.
         kotlin.concurrent.thread(name = "plan-mirror", isDaemon = true) {
             runCatching { com.noop.core.CoreDietPlan.mirror(com.noop.core.CoreDietPlan.load(this)) }

@@ -51,7 +51,7 @@ public enum Bridge {
             }
             done.signal()
         }
-        done.wait()
+        BlockingWait.wait(done)
         return box.value
     }
 
@@ -92,7 +92,7 @@ public enum Bridge {
                                                 hostSettings: hostSettings.map { Data($0.utf8) })
             done.signal()
         }
-        done.wait()
+        BlockingWait.wait(done)
         return box.value.line
     }
 
@@ -110,7 +110,7 @@ public enum Bridge {
                                            willReplaceDatabase: { ShadowSession.markStoreReplaced() })
             done.signal()
         }
-        done.wait()
+        BlockingWait.wait(done)
         return box.value.line
     }
 
@@ -140,7 +140,7 @@ public enum Bridge {
             await CoreGoalHost.with(reader.store) { DemoDataset.seedGoalsIfEmpty() }
             done.signal()
         }
-        done.wait()
+        BlockingWait.wait(done)
         return box.value
     }
 
@@ -154,7 +154,7 @@ public enum Bridge {
             box.value = await CoreCall.run(op, args)
             done.signal()
         }
-        done.wait()
+        BlockingWait.wait(done)
         return box.value
     }
 
@@ -167,7 +167,7 @@ public enum Bridge {
             box.value = await read(reader)
             done.signal()
         }
-        done.wait()
+        BlockingWait.wait(done)
         return box.value
     }
 }

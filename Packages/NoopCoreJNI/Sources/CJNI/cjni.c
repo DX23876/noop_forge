@@ -31,4 +31,16 @@ int noop_install_main_queue_drain(void) {
     installed = 1;
     return 0;
 }
+
+int noop_is_main_thread(void) {
+    // Android's main thread is the process's first thread, whose thread id is the process id.
+    return gettid() == getpid();
+}
+
+void noop_pump_main_queue(void) {
+    // Runs the main queue's pending work in place. libdispatch ignores a call made while it is already draining the
+    // main queue on this thread, so a wait reached from inside a main-queue job cannot recurse into itself. The
+    // eventfd is left as it is: the looper callback then finds an empty queue, which costs nothing.
+    if (installed) _dispatch_main_queue_callback_4CF(NULL);
+}
 #endif
