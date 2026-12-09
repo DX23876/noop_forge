@@ -21,7 +21,12 @@ enum StudentT {
     static func regularizedIncompleteBeta(_ x: Double, a: Double, b: Double) -> Double {
         if x <= 0 { return 0 }
         if x >= 1 { return 1 }
-        let front = exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * log(x) + b * log(1 - x))
+        // Typed steps, summed in the same left-to-right order as one expression: Xcode 26.6 gave up type-checking
+        // the single line in reasonable time.
+        var logFront: Double = lgamma(a + b) - lgamma(a) - lgamma(b)
+        logFront += a * log(x)
+        logFront += b * log(1 - x)
+        let front = exp(logFront)
         if x < (a + 1) / (a + b + 2) { return front * continuedFraction(x, a: a, b: b) / a }
         return 1 - front * continuedFraction(1 - x, a: b, b: a) / b
     }
