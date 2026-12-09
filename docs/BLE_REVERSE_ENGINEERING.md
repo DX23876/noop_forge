@@ -318,8 +318,11 @@ record's **version is the `seq` byte** (`frame[5]`); the schema resolves it via 
 | 74 | `unknown_74` (u16; was `ambient`) | Not ambient light on a WHOOP 4.0. |
 | 76 | `skin_temp_raw` (u16) | Skin temperature in decidegrees (°C = raw/10); was labelled `led_drive_1`. Absolute accuracy unchecked. |
 | 78 | `unknown_78` (u16; was `led_drive_2`) | Optical slot-control word 1 of 3 (78/80/82). |
-| 80 | `resp_rate_raw` (u16) | Legacy raw respiration-related field; not independently a rate in breaths/min. |
+| 80 | `resp_rate_raw` (u16) | Misnamed: optical slot-control word 2 of 3 (78/80/82), not a breathing signal. The name is kept for stored rows and the decoder oracles; it is still banked raw as `respSample`, and since AI-40 never reaches the sleep stager. |
 | 82 | `unknown_82` (u16; was `signal_quality`) | Optical slot-control word 3 of 3. |
+| 84 | `sleep_state` (bits 4–5) / `sleep_state_byte` (u8) | The strap's own state: 0 wake, 1 still, 2 asleep, 3 up (not sleep stages). Same codes and bit position as the 5/MG v18 @81 byte, and fed to the same `sleep_state` key. Equals @34 bits 5–6 in every record measured (114,971), and matches the firmware's SLEEPFLAG transitions (15/15). The other bits are not interpreted. Version 24 only. |
+| 86 | `spo2_candidate_86` (u8) | Candidate, unvalidated: possibly the strap's own SpO₂ %. 77–100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere. With the Lab switches on, a nightly mean is stored as the separate `spo2_candidate` metric: the Blood Oxygen tile shows it as an unverified strap estimate, and like any metric it can appear in Metric Explorer and in the CSV archive's `noop_metric_series.json` sidecar. It is never `spo2Pct` and never a score. |
+| 92 | `step_counter_92` (u32) | Candidate: a cumulative step-like counter that usually increases (on one strap, no decrease across 170,108 pairs of consecutive record counters; one across a multi-day capture gap). About 21 % above seven hand-counted walks, and it counts arm shaking. Logged only, not shown as steps. |
 
 Versions 5/7/9 are generic HR/R-R-only records with no DSP sensor block; version 12 shares the v24
 layout; **version 25** is a different WHOOP 4.0 firmware layout (84-byte, timestamp + gravity/motion,
