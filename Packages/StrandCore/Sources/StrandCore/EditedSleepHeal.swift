@@ -24,27 +24,57 @@ public enum EditedSleepHeal {
             self.init(method: sleepV2 ? .v2 : .v1, motionAwareWake: motionAwareWake)
         }
         /// The value stored after a heal; a change re-stages every edited night once.
+        ///
+        /// `|restage=2` marks the heart-rate-only restage (`restage`): an edited night that had heart rate and no
+        /// motion kept the reclipped stages until then, so every edited night in the heal window is staged once
+        /// more. Only this signature carries it; the day scan's own signature is untouched.
         public var signature: String {
             "sleepMethod=\(method.rawValue)\(recipe.signatureSuffix)|motionAwareWake=\(motionAwareWake ? 1 : 0)"
+                + "|restage=2"
         }
     }
 
     /// The stage JSON the raw streams give over `[start, end]` on `deviceId`, nil while the raw is not dense
-    /// enough (about one motion sample per two minutes) to stage from.
+    /// enough to stage from: about one motion sample per two minutes, or, with no motion, heart rate in about
+    /// one minute of every two.
+    ///
+    /// A window with heart rate and no motion is staged from heart rate and R-R alone, by the same V2-family
+    /// stager with an empty gravity array that the day scan uses for such a night
+    /// (`SleepStager.hrOnlySessions`, #1801). It used to return nil, and the edit then kept the reclipped stages,
+    /// which call every minute the old window never covered awake. On 2026-12-09 a WHOOP MG whose history offload
+    /// had stopped two days before (live heart rate and R-R only, no gravity) was detected from 04:43; moving the
+    /// bed time back to 23:30 stored 5 h 13 min of a sleeping night as awake.
     public static func restage(store: WhoopStore, deviceId: String, start: Int, end: Int,
                                staging: Staging) async -> String? {
         let lo = start - 3_600, hi = end + 3_600
         let grav = (try? await store.gravitySamples(deviceId: deviceId, from: lo, to: hi, limit: Int.max)) ?? []
         let inWindowGravity = grav.lazy.filter { $0.ts >= start && $0.ts <= end }.count
         let windowSeconds = max(1, end - start)
-        guard inWindowGravity >= max(20, windowSeconds / 120) else { return nil }
+        let densityFloor = max(20, windowSeconds / 120)
+        let motionDense = inWindowGravity >= densityFloor
         let hr = (try? await store.hrSamples(deviceId: deviceId, from: lo, to: hi, limit: Int.max)) ?? []
+        if !motionDense {
+            // Minutes, not samples: a 1 Hz stream with a long dropout would pass a sample count while the
+            // stager carried one label across the hole.
+            let hrMinutes = Set(hr.lazy.filter { $0.ts >= start && $0.ts <= end }
+                .map { $0.ts / SleepStager.hrOnlyEpochS }).count
+            guard hrMinutes >= densityFloor else { return nil }
+        }
         let rr = (try? await store.rrIntervals(deviceId: deviceId, from: lo, to: hi, limit: Int.max)) ?? []
         // Same provenance refusal as the nightly scan: an Oura ring's respiration rows are its own per-window
         // rate, not the ~1 Hz raw waveform this stager reads (`OuraRespScale.forScoring`).
         let resp = OuraRespScale.forScoring(
             (try? await store.respSamples(deviceId: deviceId, from: lo, to: hi, limit: Int.max)) ?? [],
             deviceId: deviceId)
+        if !motionDense {
+            // Without motion only the V2 family can stage (V1 needs the gravity spine), and there is nothing
+            // for the motion-aware wake pass to read.
+            let recipe = staging.recipe
+            let segs = await Task.detached(priority: .utility) {
+                SleepStager.stageV2Family(recipe, start: start, end: end, grav: [], hr: hr, rr: rr, resp: resp)
+            }.value
+            return AnalyticsEngine.encodeStages(segs)
+        }
         let steps = staging.motionAwareWake
             ? ((try? await store.stepSamples(deviceId: deviceId, from: lo, to: hi, limit: Int.max)) ?? [])
             : []
