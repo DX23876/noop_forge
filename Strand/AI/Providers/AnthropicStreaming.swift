@@ -56,7 +56,7 @@ extension AnthropicClient: StreamingToolClient {
 
             // A tool request → echo the assistant turn, answer every tool_use block, loop.
             if round.stopReason == "tool_use" {
-                wire.append(["role": "assistant", "content": round.content])
+                wire.append(["role": "assistant", "content": Self.assistantEcho(round.content)])
                 var results: [[String: Any]] = []
                 for block in round.content where (block["type"] as? String) == "tool_use" {
                     guard let id = block["id"] as? String, let name = block["name"] as? String else { continue }
