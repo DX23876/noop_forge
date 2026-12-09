@@ -176,17 +176,19 @@ The fork runs the macOS workflows only around a release, which changes what vali
 
 | Workflow | Covers | Trigger |
 |---|---|---|
-| `swift-packages.yml` | `swift test` for `Packages/**` (incl. the fork-only `SemanticMemory`) | dispatch; called by `publish-ios-release.yml` before it publishes. **Not on PR or push** (since 2026-10-10): run the package tests locally before pushing a change under `Packages/**` or an upstream merge |
+| `swift-packages.yml` | `swift test` for `Packages/**` on macOS (incl. the fork-only `SemanticMemory` and, since 2026-12-08, the Android core `NoopCoreJNI`) | dispatch; called by `publish-ios-release.yml` before it publishes. **Not on PR or push** (since 2026-10-10): `core-linux.yml` covers push and PR |
+| `core-linux.yml` | `Tools/core-linux.sh`: `swift test` on Ubuntu for the 13 Linux-capable packages, the Android core `NoopCoreJNI` included (StrandDesign and MuscleMap need SwiftUI) | PR + push touching `Packages/**`, `Strand/**` and `StrandTests/**` (both linked into the core), `Tools/parity_cases/**`; dispatch; called by the release and testing builds |
 | `app-build.yml` | Compile of `Strand` (macOS) + `NOOPiOS` (iOS), **plus `StrandTests` on the macOS leg only** | PR touching `Strand/**`, `StrandiOS*/**`, `Packages/**`, `project.yml`; dispatch; called by `fork-release.yml` before it publishes. **Not on push to `main`** (since 2026-09-30) |
 | `tools-python.yml` | The `Tools/` suites (they read product source) + the `Tools/linux-capture` suite with a test-count floor | every PR and push to `main`, no path filter |
 | `tools-python-windows.yml` | The `Tools/linux-capture` tests again under Windows console encodings | PR + push touching `Tools/linux-capture/**` |
 | `source-hygiene.yml` | Detached doc comments + **commit attribution** (above) | every PR and push to `main` |
-| `i18n-coverage.yml` | EN source + DE/ES/FR/PT-PT complete (zero-tolerance); IT/RU/ZH-Hans/ZH-Hant ratcheted (see "Localization" below) | every PR and push to `main` |
+| `i18n-coverage.yml` | `Tools/i18n_audit.py --ci`: every offered language complete, no translation that reads English unless the glossary, the allowlist or the shrinking backlog names it, core keys catalogued (see "Localization" below) | every PR and push to `main` |
+| `android-screens.yml` | The core's device tests on an emulator, then every page of `docs/fork/pages.json` in every language, scanned for visible English (`Tools/i18n_screen_scan.py`) | dispatch only until its first runs are green; then push with a path filter (the list is in the file) |
 | `android.yml` | Gradle debug builds of the full and demo flavours with the shared Swift core (toolchain, Swift SDK for Android and NDK r30 installed first) + the JVM unit tests | PR + push touching `android/**`, `project.yml` (the version name), `Packages/**` (the core), `Strand/**` (app sources linked into `NoopCoreJNI`, the string catalogue) or `Tools/parity_cases/**` (Android plan D-5, D-7) |
 | `android-release.yml` | Signed, minified release APK | dispatch; called by `publish-ios-release.yml` |
 | `android-signing-check.yml` | Opens the Android release keystore with its password secret, prints the public fingerprint | dispatch only |
-| `fork-testing-build.yml` | Testing build (`testing-latest`) for testers | dispatch only |
-| `fork-release.yml` | Older release path: bumps the version in source, gates on `app-build.yml`, publishes `v<VERSION>` | dispatch only |
+| `fork-testing-build.yml` | Testing build (`testing-latest`) for testers; waits for `core-linux` and Android CI before it recreates the release | dispatch only |
+| `fork-release.yml` | Older release path: bumps the version in source, gates on `app-build.yml`, `core-linux`, Android CI and `i18n_audit.py --strict`, publishes `v<VERSION>` | dispatch only |
 | `publish-ios-release.yml` | Cuts a release: unsigned IPA + universal macOS zip + the Android APK, updates the AltStore source, marks it latest | `workflow_dispatch` |
 | `sync-upstream.yml` | Opens a sync PR from `ryanbr/noop` | weekly cron + dispatch |
 | `prune-stale-branches.yml` | Deletes branches whose PR merged or closed | weekly cron + dispatch |
@@ -203,11 +205,22 @@ step in the same job, so a red *build* step silently **skips** the tests rather 
 red `main` is not a background condition to work around.
 
 **`Tools/local-tests.sh` is that local run, and `.githooks/pre-push` enforces it** (since 2026-10-10). It
-diffs against `origin/main` (or a base given as its argument) and runs `swift test` in every changed package
-plus, for any app or package change, the macOS `StrandTests` and the iOS build, and for a change to
-`android/` or what its build reads, the Gradle builds and unit tests. On a clean tree that passes,
-it records the tree hash in the git dir. A push to `main` that changes app code, a package or `project.yml`
-is refused without a record for exactly that tree; `NOOP_SKIP_LOCAL_TESTS=1` skips the check on purpose.
+diffs against `origin/main` (or a base given as its argument); `Tools/local_tests_select.py` decides the legs:
+`swift test` in every changed package **and every package built on it** (read from the `Package.swift`
+files), `NoopCoreJNI` whenever a dependency or a `Strand/` or `StrandTests/` file linked into it changes, for
+any app or package change the macOS `StrandTests` and the iOS `NOOPiOSTests` on a named simulator, and for a
+change to what `android.yml` watches, the Gradle builds and unit tests. On a clean tree that passes, it
+records the tree hash and the legs in the git dir. A push to `main` is refused unless every leg the push
+needs is recorded for exactly that tree, and unless CI on the commit it builds on is complete, green and
+stable: no runs, queued or approval-parked runs are findings, not passes (`Tools/pre_push_ci.py`). A
+deliberate exception leaves its reason in history as a trailer in a pushed commit,
+`Local-tests: skipped (<reason>)` or `Main-CI: overridden (<reason>)`; the old environment variables alone
+only print how.
+
+**Every test suite has a run.** `Tools/test_inventory.py` lists each suite and where it runs (CI job,
+`local-tests.sh` leg, release gate) in the generated [`fork/TEST_MATRIX.md`](fork/TEST_MATRIX.md), and fails
+when a suite runs nowhere, an entry points at nothing, or an Android test exclusion names a test that does not
+exist. A suite that can only run by hand is listed there with its reason.
 
 **Always pass `-R DX23876/noop_forge` to `gh`, or check what it resolved to.** This clone has two remotes
 and no `gh repo set-default`, so a bare `gh run list` silently answers about **`ryanbr/noop`** —
@@ -217,38 +230,30 @@ is an easy and very misleading mistake.
 ### Localization
 
 **The fork ships exactly the locale set `ryanbr/noop` ships, on both platforms — never a narrower
-one.** Apple (all four String Catalogs — `Strand/`, `Packages/StrandDesign/`, `NOOPWatch/`,
-`NOOPWatchComplications/`): `en` source + `de, es, fr, it, pl, pt-PT, ru, zh-Hans, zh-Hant`. Android
-(`values-<lang>/`): `de, es, fr, pl, pt-rPT, zh`. Don't hardcode this list anywhere else — `LANGS` in
-`Tools/i18n_audit.py` is the single source of truth, so if upstream ever adds a locale, updating that
-constant (and running the importer/extractor for it) is the whole change.
+one.** Apple (the String Catalogs of `Strand/`, `Packages/StrandDesign/`, `NOOPWatch/`,
+`NOOPWatchComplications/`, `StrandiOSWidgets/`): `en` source + `de, es, fr, it, pl, pt-PT, ru, zh-Hans,
+zh-Hant`. Android (`values-<lang>/`): the same minus `zh-Hant`. The list lives in one place,
+`AppLanguageCatalog` (StrandCore) and the Android language picker; `Tools/i18n_audit.py` reads both, so a new
+locale is checked from the commit that offers it.
 
-`pl` arrived that way with the 10.1.0 sync (upstream #1250) and is in the ZERO-TOLERANCE tier, not
-the ratchet: upstream translated only the keys it ships, so the ~1300 fork-only strings were filled
-here in the same pass rather than baselined as an accepted gap. A locale that lands mid-ratchet is
-the harder case — see the 2026-08-15 row in [`fork/decisions.md`](fork/decisions.md).
+**Every offered language is held to the same bar, per key** (since 2026-12-08, `docs/fork/I18N_CI_PLAN.md`).
+`i18n-coverage.yml` runs `python3 Tools/i18n_audit.py --ci <base>` on every push and PR, over the whole tree:
 
-Two tiers, not one, because `i18n-coverage.yml` runs on **every** push/PR against the **whole tree**,
-not a diff — a lingering gap fails every subsequent push regardless of what it touches:
+- every key has a value in every offered language, Apple and Android, plural and device forms included;
+- no translation reads the same as its **English value** (single words included), unless
+  [`fork/i18n/glossary.json`](fork/i18n/glossary.json) keeps that term English in that language,
+  `Tools/i18n_allow.json` names the entry with a reason (brand, unit, cognate, owner decision), or
+  `Tools/i18n_backlog.json` still lists it. The backlog only shrinks: a new entry fails, and a fixed entry
+  must be removed with `--prune`;
+- every `String(localized:)` key in the core packages has a catalogue entry, and plain English sentences in
+  core source are listed per file and text in `Tools/i18n_core_baseline.json`, which only shrinks;
+- a `stale` catalogue entry fails unless its key is still spelled in source.
 
-- **DE, ES, FR, PT-PT: zero tolerance.** `LANGS` in `Tools/i18n_audit.py` holds these at 100%
-  complete, no exceptions. A new string — anywhere, including `StrandDesign` and the Watch targets —
-  ships translated into all four in the SAME PR, or `main` goes red on the very next unrelated push.
-- **IT, RU, ZH-Hans, ZH-Hant (plus Android's single `zh`): ratcheted, not gated.** A pre-existing
-  backlog is grandfathered per catalog/locale in `Tools/i18n_extra_locale_baseline.txt`. That number
-  may only shrink — the file's own header says so ("Ratchet DOWN as translations land — never up") —
-  so a new string doesn't strictly need these four translated, but every one that ships without them
-  eats into the tolerated gap. If the backlog for a target is already at zero (several are), a single
-  untranslated new string reopens a FAIL there immediately.
-
-Before pushing a change that adds UI copy — app screens, `StrandDesign`, or a Watch target — run the
-exact CI check locally:
-```bash
-python3 Tools/i18n_audit.py --ci origin/main
-```
-Translating into DE/ES/FR/PT-PT is mandatory. Translating into IT/RU/ZH-Hans/ZH-Hant/`zh` too is
-appreciated and keeps the ratchet file honest, but isn't gating by itself — check the tool's own
-output, not this paragraph, for the current per-target allowance before deciding whether to bother.
+New UI copy ships translated into all nine languages in the same commit. Work lists for a translator (a
+person or an agent) come from `python3 Tools/i18n_audit.py --backlog-export <lang> --out <file>`;
+`python3 Tools/i18n_apply.py <file>` writes the answers back in each format's own layout and prunes the
+backlog. Before a release, `--strict` checks the same over the whole tree, and the screen scan
+(`android-screens.yml`, `Tools/screens/run_ios.sh`) looks for English that only appears at run time.
 
 ## Documentation & session workflow
 

@@ -4,6 +4,24 @@ import StrandCore
 import WhoopStore
 @testable import NoopCore
 
+/// A goal bundle's entries decoded, so two bundles compare by what they hold rather than by their bytes. Off Apple,
+/// swift-corelibs-foundation writes a dictionary's binary property list in the order its Swift dictionary iterates,
+/// which depends on the process's hash seed and on how the dictionary was built: the same `goals.future` value encoded
+/// its two keys in either order, and a byte comparison passed or failed by chance on Linux. Nil for no bundle or one
+/// that does not decode.
+func goalBundleContents(_ bundle: String?) -> NSDictionary? {
+    guard let data = bundle?.data(using: .utf8),
+          let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let entries = object["entries"] as? [String: String] else { return nil }
+    var contents: [String: Any] = ["v": object["v"] ?? NSNull()]
+    for (key, encoded) in entries {
+        guard let plist = Data(base64Encoded: encoded),
+              let value = try? PropertyListSerialization.propertyList(from: plist, format: nil) else { return nil }
+        contents[key] = value
+    }
+    return NSDictionary(dictionary: contents)
+}
+
 @MainActor
 final class CoreGoalBackupTests: XCTestCase {
     private func directory() throws -> URL {
@@ -52,11 +70,13 @@ final class CoreGoalBackupTests: XCTestCase {
                 GoalBackupBundle.apply(goals, to: appleImage)
             })
         guard case .imported = outcome else { return XCTFail("restore failed: \(outcome)") }
-        XCTAssertEqual(GoalBackupBundle.encode(from: appleImage), GoalBackupBundle.encode(from: image))
+        XCTAssertEqual(goalBundleContents(GoalBackupBundle.encode(from: appleImage)),
+                       try XCTUnwrap(goalBundleContents(GoalBackupBundle.encode(from: image))))
         let restored = try await WhoopStore(path: target.path)
         let stored = try await restored.goalPreferenceState()
         let copied = try GoalPreferenceImage(serialized: stored)
-        XCTAssertEqual(GoalBackupBundle.encode(from: copied), GoalBackupBundle.encode(from: appleImage))
+        XCTAssertEqual(goalBundleContents(GoalBackupBundle.encode(from: copied)),
+                       try XCTUnwrap(goalBundleContents(GoalBackupBundle.encode(from: appleImage))))
     }
 
     func testAppleSettingsOverrideAnOlderDatabaseImageAndPreserveGoalHistory() async throws {
@@ -79,7 +99,7 @@ final class CoreGoalBackupTests: XCTestCase {
         let restored = try await WhoopStore(path: target)
         let stored = try await restored.goalPreferenceState()
         let recovered = try GoalPreferenceImage(serialized: stored)
-        XCTAssertEqual(GoalBackupBundle.encode(from: recovered), bundle)
+        XCTAssertEqual(goalBundleContents(GoalBackupBundle.encode(from: recovered)), try XCTUnwrap(goalBundleContents(bundle)))
         let periods = PeriodGoalStore(defaults: recovered)
         XCTAssertEqual(periods.goals.first?.status, .paused)
         XCTAssertEqual(periods.goals.first?.pauseIntervals.first?.reason, .travel)
@@ -146,7 +166,8 @@ final class CoreGoalBackupTests: XCTestCase {
         XCTAssertEqual(CoreBackup.restore(from: sourcePath, toDatabaseAt: target, scratch: dir.path), .imported)
         let restored = try await WhoopStore(path: target)
         let recovered = try GoalPreferenceImage(serialized: await restored.goalPreferenceState())
-        XCTAssertEqual(GoalBackupBundle.encode(from: recovered), GoalBackupBundle.encode(from: image))
+        XCTAssertEqual(goalBundleContents(GoalBackupBundle.encode(from: recovered)),
+                       try XCTUnwrap(goalBundleContents(GoalBackupBundle.encode(from: image))))
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: sourcePath)), original)
     }
 }

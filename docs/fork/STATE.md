@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 ## Release
 
@@ -250,6 +250,41 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
 - Found to be data or settings, not code: the planner's step count (the cards depend on known equipment, health
   answers and an eating plan), the golden buttons on iOS (the simulator's colour profile), the missing sleep-debt
   message on the emulator (its own database) and "3 unread" (messages plus updates).
+
+## Stress v2 (proposal, not part of 13.1)
+
+- [`STRESS_PLAN.md`](STRESS_PLAN.md) (German): findings on today's stress (day-relative default reads 57 % of
+  waking hours high, motion gate misses slow walking, eleven double readouts, Android dashboards show Effort as
+  Stress), the evidence, a 5-minute core scorer with recovery states, the page design and packages P0 to P4.
+  Mockup: [`design/mockup-stress.html`](design/mockup-stress.html).
+- [`Tools/StressBench`](../../Tools/StressBench/README.md) measures today's scorer and the candidate on two PhysioNet
+  datasets (data git-ignored, `fetch.sh`). Nothing in the app or the core changed.
+- Branch `claude/practical-allen-32lq19`. Waits on the owner's decisions D1 to D7 (plan §8); P0 needs none of
+  them and no recipe bump.
+
+## Translations and test coverage (implemented on the branch, not on `main`)
+
+- [`I18N_CI_PLAN.md`](I18N_CI_PLAN.md) (German), §0 has the implementation state. Branch
+  `claude/practical-allen-32lq19`, commits `6d85e1b` to `b6f4831`. Owner decisions E1 to E7
+  taken as recommended, except E2 (score names stay English by default) and E3 (the Android screens job starts
+  dispatch-only).
+- Now in place: a test inventory gate (`Tools/test_inventory.py`, [`TEST_MATRIX.md`](TEST_MATRIX.md)); `NoopCoreJNI`
+  in the package matrix; `local-tests.sh` runs dependents and the iOS tests; `pre-push` refuses a push to `main`
+  while CI is missing, running or red, and a skip needs a `Local-tests: skipped (<reason>)` or
+  `Main-CI: overridden (<reason>)` trailer; the core packages run on Linux (`core-linux.yml`, 8151 tests, 0
+  failures); the i18n gate checks every key in every offered language, the core included; the backlog is 0;
+  Android lint checks translations in CI; debug Android builds offer the pseudo-locale `en-XA`; 140 pages have
+  route IDs for the scrolling capture, the screen text scan and `/screen-review`.
+- Fixed on the way: on Android the goal settings (limits, rest days, motivation, step goal) were written to the
+  core's UserDefaults while the goal code reads the goal image, so they did nothing. Introduced 2026-12-06
+  (`29f0d5c`), never released; fixed in `b6f4831`. The goal keys now live in the image only; earlier values move there once.
+  Still open (older): Android Momentum takes the step goal from the daily step goal action only, while Apple's also
+  reads the Settings step goal.
+- Not verified here: every Apple build and test, `NOOPiOSUITests` (never compiled), an APK with the Swift core,
+  emulator and devices, the new workflows on GitHub. Before `main`: one `Tools/local-tests.sh` run on the Mac (the
+  stamp format changed, an old stamp no longer counts).
+- Owner to-dos: review the German translations; the Watch and complications name the scores
+  "Ladung/Anstrengung/Ruhe" against E2; the score-name switch works in German only.
 
 ## Checked and not checked
 

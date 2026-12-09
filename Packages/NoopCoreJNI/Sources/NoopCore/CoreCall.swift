@@ -45,10 +45,13 @@ public enum CoreCall {
             let values = (args["values"] as? [NSNumber])?.map(\.doubleValue) ?? []
             let points = zip(days, values).map { MeasureFacts.Point(day: $0, value: $1) }
             let key = args["key"] as? String ?? ""
+            // A goal the screen did not hand in is the stored one, read from the goal image: the step goal's one
+            // store on this platform, which Settings writes and the goal sync keeps (`CorePrefs.storedTarget`).
+            var target = (args["target"] as? NSNumber)?.doubleValue
+            if target == nil { target = await CorePrefs.storedTarget(forKey: key, store: ShadowSession.storeAndPath?.store) }
             let facts = MeasureFacts.read(points: points,
                                           today: args["today"] as? String ?? LogicalDay.key(Date()),
-                                          target: (args["target"] as? NSNumber)?.doubleValue
-                                              ?? MeasureFacts.storedTarget(forKey: key),
+                                          target: target,
                                           direction: MeasureFacts.direction(forKey: key))
             // Formatted here as well as computed here: a figure rounded once on each phone is a figure
             // that can read differently on the two, which is the thing this whole reading exists to stop.
@@ -367,8 +370,9 @@ public enum CoreCall {
             // iPhone's hold one person. Kotlin writes it into its own prefs file; the figures are not
             // its to choose.
             return CoreRead.json(DemoDataset.person())
-        case "prefs.read": return CorePrefs.readJSON()
-        case "prefs.write": return ok(CorePrefs.write(key: string("key"), value: args["value"]))
+        case "prefs.read": return await CorePrefs.readJSON(store: ShadowSession.storeAndPath?.store)
+        case "prefs.write":
+            return ok(await CorePrefs.write(key: string("key"), value: args["value"], store: ShadowSession.storeAndPath?.store))
         case "provider.defaults": return CoreRead.json(CoreExerciseProvider.Defaults())
         case "provider.invalidate": await CoreExerciseProvider.shared.invalidate(); return ok(true)
         case "hevy.verify":
@@ -408,6 +412,9 @@ public enum CoreCall {
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
         }
+        // The goal screens below read the goal keys from the goal image; values an earlier build's Settings left in
+        // UserDefaults move there first. Returns at once when there are none, which is every call after the first.
+        await CorePrefs.adoptLegacyDefaults(into: store)
         // Correcting, retiring and restoring a night, on the rows the night itself names (`CoreSleepEdit`).
         if let answer = await CoreSleepEdit.run(op, args, store: store, reader: reader) { return answer }
         if op == "demo.seed" {

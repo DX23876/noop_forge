@@ -118,9 +118,12 @@ enum MeasureFacts {
     ///
     /// Read here rather than on each phone: the step goal lives under one key both apps already write
     /// (`momentum.stepGoal`, Android's `CorePrefs.STEP_GOAL`), and a tile that read it itself would be a
-    /// second readout of a number the goals screen owns. Zero or unset means no goal, which is not the same
+    /// second readout of a number the goals screen owns. That key belongs to the goal preferences, where
+    /// the goal sync keeps it (`GoalActionStore.syncStepGoal`): on Apple they are UserDefaults, on Android
+    /// the persisted goal image, which the core hands in. Zero or unset means no goal, which is not the same
     /// as a goal of nothing: the tile then shows no goal bar and no count of days over it.
-    static func storedTarget(forKey key: String, defaults: UserDefaults = .standard) -> Double? {
+    static func storedTarget(forKey key: String,
+                             defaults: any GoalPreferenceStorage = GoalPreferences.standard) -> Double? {
         switch key {
         case "steps":
             let goal = defaults.integer(forKey: "momentum.stepGoal")

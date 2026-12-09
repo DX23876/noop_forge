@@ -729,7 +729,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Active"
+            "value" : "Actif"
           }
         },
         "it" : {
@@ -2573,124 +2573,6 @@
         }
       }
     },
-    "\\(bpm) bpm" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(bpm) S/min"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(bpm) lpm"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(bpm) batt./min"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(bpm) batt./min"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(bpm) ud./min"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(bpm) bat./min"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(bpm) уд/мин"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(bpm) 次/分"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(bpm) 次/分"
-          }
-        }
-      }
-    },
-    "\\(context.state.bpm.map(String.init) ?? \"–\") bpm" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(context.state.bpm.map(String.init) ?? \"–\") S/min"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(context.state.bpm.map(String.init) ?? \"–\") lpm"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(context.state.bpm.map(String.init) ?? \"–\") batt./min"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(context.state.bpm.map(String.init) ?? \"–\") batt./min"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(context.state.bpm.map(String.init) ?? \"–\") ud./min"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(context.state.bpm.map(String.init) ?? \"–\") bat./min"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(context.state.bpm.map(String.init) ?? \"–\") уд/мин"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(context.state.bpm.map(String.init) ?? \"–\") 次/分"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "\\(context.state.bpm.map(String.init) ?? \"–\") 次/分"
-          }
-        }
-      }
-    },
     "avg %@" : {
       "localizations" : {
         "de" : {
@@ -3114,7 +2996,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bpm"
+            "value" : "ppm"
           }
         },
         "fr" : {
@@ -3144,7 +3026,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bpm"
+            "value" : "уд/мин"
           }
         },
         "zh-Hans" : {
@@ -6751,7 +6633,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV"
+            "value" : "VFC"
           }
         },
         "ru" : {

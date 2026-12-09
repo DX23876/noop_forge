@@ -65,71 +65,6 @@
     "%@ · %@" : {
       "shouldTranslate" : false
     },
-    "%@ · %@s in / %@s out" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@s ein / %@s aus"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@s in / %@s out"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@s inhala / %@s exhala"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@s inspire / %@s expire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@s dentro / %@s fuori"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@ wejścia / %@ wyjścia"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@ entra / %@ sai"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@с вдох / %@с выдох"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · 吸气 %@ 秒 / 呼气 %@ 秒"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · 吸 %@ 秒 / 呼 %@ 秒"
-          }
-        }
-      }
-    },
     "%@ · %lld kcal" : {
       "localizations" : {
         "de" : {
@@ -183,13 +118,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · %lld kcal"
+            "value" : "%@ · %lld 千卡"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · %lld kcal"
+            "value" : "%@ · %lld 千卡"
           }
         }
       }
@@ -293,7 +228,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ br/min"
+            "value" : "%@ resp/min"
           }
         },
         "ru" : {
@@ -312,71 +247,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 次/分"
-          }
-        }
-      }
-    },
-    "%@ pace" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ Tempo"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ pace"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ritmo %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allure %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ritmo %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tempo %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ritmo"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ темп"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "配速 %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "配速 %@"
           }
         }
       }
@@ -810,7 +680,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "5m"
+            "value" : "5 Min."
           }
         },
         "es" : {
@@ -834,7 +704,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "5m"
+            "value" : "5 min"
           }
         },
         "pt-PT" : {
@@ -936,7 +806,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10m"
+            "value" : "10 Min."
           }
         },
         "es" : {
@@ -960,7 +830,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10m"
+            "value" : "10 min"
           }
         },
         "pt-PT" : {
@@ -1059,7 +929,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15m"
+            "value" : "15 Min."
           }
         },
         "es" : {
@@ -1083,7 +953,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15m"
+            "value" : "15 min"
           }
         },
         "pt-PT" : {
@@ -1789,13 +1659,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "cal"
+            "value" : "卡"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "cal"
+            "value" : "卡"
           }
         }
       }
@@ -1998,7 +1868,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coherent"
+            "value" : "Kohärent"
           }
         },
         "en" : {
@@ -2010,13 +1880,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coherent"
+            "value" : "Coherente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coherent"
+            "value" : "Cohérent"
           }
         },
         "it" : {
@@ -2034,7 +1904,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coherent"
+            "value" : "Coerente"
           }
         },
         "ru" : {
@@ -2062,7 +1932,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deep"
+            "value" : "Tief"
           }
         },
         "en" : {
@@ -2074,13 +1944,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deep"
+            "value" : "Profundo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deep"
+            "value" : "Profond"
           }
         },
         "it" : {
@@ -2092,19 +1962,19 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deep"
+            "value" : "Głęboko"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deep"
+            "value" : "Profundo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deep"
+            "value" : "Глубокий"
           }
         },
         "zh-Hans" : {
@@ -2941,13 +2811,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold…"
+            "value" : "Retén…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold…"
+            "value" : "Retenir…"
           }
         },
         "it" : {
@@ -2965,7 +2835,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold…"
+            "value" : "Segura…"
           }
         },
         "ru" : {
@@ -3121,7 +2991,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Mittel"
           }
         },
         "en" : {
@@ -3133,13 +3003,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Medio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Milieu"
           }
         },
         "it" : {
@@ -3157,13 +3027,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Médio"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Средний"
           }
         },
         "zh-Hans" : {
@@ -3442,7 +3312,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presence"
+            "value" : "Präsenz"
           }
         },
         "en" : {
@@ -3454,13 +3324,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presence"
+            "value" : "Presencia"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presence"
+            "value" : "Présence"
           }
         },
         "it" : {
@@ -3478,25 +3348,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presence"
+            "value" : "Presença"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presence"
+            "value" : "Присутствие"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presence"
+            "value" : "临场"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Presence"
+            "value" : "臨場"
           }
         }
       }
@@ -3519,7 +3389,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Punch"
+            "value" : "Impacto"
           }
         },
         "fr" : {
@@ -3543,13 +3413,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Punch"
+            "value" : "Impacto"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Punch"
+            "value" : "Удар"
           }
         },
         "zh-Hans" : {
@@ -3815,7 +3685,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relax"
+            "value" : "Entspannen"
           }
         },
         "en" : {
@@ -4363,7 +4233,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SEC"
+            "value" : "SEG"
           }
         },
         "ru" : {
@@ -10555,7 +10425,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Status: %@"
+            "value" : "Stan: %@"
           }
         },
         "pt-PT" : {
@@ -12121,7 +11991,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Status"
+            "value" : "Stan"
           }
         },
         "pt-PT" : {
@@ -12213,7 +12083,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Journal"
+            "value" : "Tagebuch"
           }
         },
         "es" : {
@@ -19389,13 +19259,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kg"
+            "value" : "公斤"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kg"
+            "value" : "公斤"
           }
         }
       }

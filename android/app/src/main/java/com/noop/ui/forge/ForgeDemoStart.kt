@@ -38,6 +38,8 @@ object ForgeDemoStart {
         object Cycle : Target
         object WeeklyReport : Target
         object WeekPlan : Target
+        /** The You page behind the profile photo, which the shell opens itself. */
+        object You : Target
     }
 
     /** Tab names as iOS's `--demo-tab` spells them. */
@@ -71,7 +73,7 @@ object ForgeDemoStart {
         "labbook" to MoreDest.Biomarkers, "stress" to MoreDest.Stress, "ecg" to MoreDest.Ecg,
         "live" to MoreDest.Live, "breathe" to MoreDest.Breathe, "intervals" to MoreDest.Intervals,
         "hydration" to MoreDest.Hydration, "alarms" to MoreDest.Alarms,
-        "intelligence" to MoreDest.Scoring,
+        "intelligence" to MoreDest.Scoring, "journal" to MoreDest.Journal,
     )
 
     private val settingsSubs: Map<String, ForgeSettingsSub> = mapOf(
@@ -84,13 +86,19 @@ object ForgeDemoStart {
         "limits" to ForgeSettingsSub.Limitations, "nooplimitations" to ForgeSettingsSub.Limitations,
         "sub-limitations" to ForgeSettingsSub.Limitations,
         "sub-heartratesharing" to ForgeSettingsSub.HeartRateSharing, "devices" to ForgeSettingsSub.Devices,
+        "sub-equipment" to ForgeSettingsSub.Equipment, "sub-exercisemedia" to ForgeSettingsSub.ExerciseMedia,
+        "howitworks" to ForgeSettingsSub.HowItWorks,
     )
 
     /** Route names as iOS's `--demo-route` spells them; null when this app has no page for the name. */
     internal fun resolveRoute(name: String): Target? {
         val key = name.lowercase()
         return when {
+            // "settings" is the Settings hub here and the You page on iOS; "settings-hub" and "you" name each page
+            // the same way on both (docs/fork/pages.json).
             key == "settings" -> Target.Settings(null, null)
+            key == "settings-hub" -> Target.Settings(null, null)
+            key == "you" -> Target.You
             key == "settings-strap" -> Target.Settings(ForgeSettingsPage.Strap, null)
             key.startsWith("page-") ->
                 ForgeSettingsPage.entries.firstOrNull { "page-" + it.name.lowercase() == key }
@@ -106,7 +114,7 @@ object ForgeDemoStart {
 
     /** Every route name this build can open, for the screenshot tool's self-check. */
     internal fun knownRoutes(): Set<String> =
-        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-strap", "trends", "forgecycle", "weekly", "weekplan")
+        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan")
 
     private class Parsed(val tab: ForgeTab?, val target: Target?)
 
@@ -166,6 +174,7 @@ object ForgeDemoStart {
         LaunchedEffect(Unit) {
             when (val t = takeTarget(context)) {
                 is Target.More -> nav.push(MoreRoute.Dest(t.dest))
+                Target.You -> onOpenSettings()
                 null -> Unit
                 else -> open = t
             }

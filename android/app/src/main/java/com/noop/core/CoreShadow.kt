@@ -152,7 +152,7 @@ object CoreShadow {
      * without a table leaves the core on its English source.
      */
     private fun localizationFile(context: Context, dir: File): File? {
-        val code = languageTag(context).substringBefore('-').lowercase()
+        val code = tableCode(languageTag(context), com.noop.BuildConfig.DEBUG)
         // The table with the scores named in the app language while the wearer's switch is on (`ScoreNames`), where
         // the language has one; English has its own table for the strings whose words differ from their key.
         val named = com.noop.ui.ScoreNames.inAppLanguage(context) &&
@@ -168,6 +168,18 @@ object CoreShadow {
             key?.let { runCatching { marker.writeText(it) } }
             target
         }.getOrNull()
+    }
+
+    /**
+     * The name of the core's table for a language tag: the language's code ("de" for "de-AT", "pt" for "pt-PT"), or
+     * in a debug build "xa" for Android's accented pseudo-locale en-XA. That table holds every core text accented
+     * and padded as AAPT2 treats the app's own resources, so on an en-XA phone plain English is text that comes
+     * from no table (docs/fork/I18N_CI_PLAN.md §3.2). Release builds ship no such table; en-XA reads "en" there.
+     */
+    internal fun tableCode(tag: String, debug: Boolean): String {
+        val locale = java.util.Locale.forLanguageTag(tag)
+        if (debug && locale.language == "en" && locale.country == "XA") return "xa"
+        return tag.substringBefore('-').lowercase()
     }
 
     /** The installed APK's update time: it changes with every install or update, and with it the bundled assets. */

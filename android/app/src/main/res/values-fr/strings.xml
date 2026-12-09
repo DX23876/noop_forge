@@ -11,7 +11,6 @@
     <string name="sleep_status_not_detected_body">La synchronisation est terminée, mais NOOP n’a pas pu identifier avec certitude une période de sommeil. Gardez le bracelet connecté et relancez la synchronisation ; la nuit plus ancienne ci-dessous reste votre dernier sommeil détecté.</string>
 
     <!-- #453 generated Compose literal migration -->
-    <string name="l10n_add_device_wizard_0123456789abcdef0123456789abcdef_b1775a78">0123456789abcdef0123456789abcdef</string>
     <string name="l10n_add_device_wizard_a_whoop_strap_bonds_to_a_d39bdf4a">Un bracelet WHOOP se lie à un seul appareil. Alors qu\'il est connecté à NOOP il ne va pas diffuser to the official WHOOP app, and the other way round. It\'s reversible: pair it in the other app whenever you want it back.</string>
     <string name="l10n_add_device_wizard_add_61cc55aa">Ajouter</string>
     <string name="l10n_add_device_wizard_advanced_i_already_have_my_ring_e87b9b49">Avancé : j\'ai déjà la clé de mon anneau</string>
@@ -125,7 +124,7 @@
     <string name="l10n_breathe_screen_pace_7a9a6226">Rythme</string>
     <string name="l10n_breathe_screen_quick_sweep_7_min_5d58f88d">Balayage rapide · ~7 min</string>
     <string name="l10n_breathe_screen_relaxation_guidance_from_your_own_numbers_16ee0ba1">Conseils de relaxation basés sur vos propres chiffres : ce n\'est pas une alerte de santé, ni un diagnostic. Les tendances comptent plus qu\'un chiffre isolé.</string>
-    <string name="l10n_breathe_screen_sign_kotlin_math_abs_trend_hrv_e9362899">%1$s%2$s%% HRV</string>
+    <string name="l10n_breathe_screen_sign_kotlin_math_abs_trend_hrv_e9362899">%1$s%2$s%% VFC</string>
     <string name="l10n_breathe_screen_sit_still_and_breathe_with_the_b7c53c40">Restez immobile et respirez au rythme des vibrations. Vous pouvez arrêter à tout moment ; un balayage arrêté ne fixera pas de rythme.</string>
     <string name="l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284">Tonalité douce sur chaque phase · rend hommage au mode silencieux</string>
     <string name="l10n_breathe_screen_started_at_it_bpm_the_rhythm_dda6a573">Commencé à %1$s bpm · le rythme suit votre cœur vers le bas.</string>
@@ -204,8 +203,6 @@
     <string name="l10n_compare_screen_p_a_metric_title_p_b_06c36e56">%1$s ↓ %2$s</string>
     <string name="l10n_compare_screen_p_n_overlapping_days_strengthword_p_8a8f56c7">%1$s jours de chevauchement · %2$s %3$s corrélation</string>
     <string name="l10n_compare_screen_s_metric_format_s_realmin_unitsystem_0da2a1f2">%1$s-%2$s</string>
-    <string name="l10n_components_dothalo_3332546c">dotHalo</string>
-    <string name="l10n_components_dotscale_5bc02101">dotScale</string>
     <string name="l10n_coupled_screen_calibrating_calibrationnights_of_baselines_minnightsseed_nights_1a7e8f8e">Étalonnage, %1$s des nuitées %2$s</string>
     <string name="l10n_coupled_screen_hoursminutes_asleepmin_slept_732a5b21">%1$s dormi</string>
     <string name="l10n_coupled_screen_hoursminutes_needmin_needed_7fc1eb15">%1$s nécessaire</string>
@@ -223,7 +220,7 @@
     <string name="l10n_data_sources_screen_cancel_77dfd213">Annuler</string>
     <string name="l10n_data_sources_screen_data_sources_5e43d6bb">Sources de données</string>
     <string name="l10n_data_sources_screen_every_3560d90b">Chaque</string>
-    <string name="l10n_data_sources_screen_health_connect_be6bca3e">Connexion santé</string>
+    <string name="l10n_data_sources_screen_health_connect_be6bca3e">Health Connect</string>
     <string name="health_connect_categories_title">Choisissez ce que NOOP peut lire</string>
     <string name="health_connect_categories_detail">Activez un groupe, ou touchez-le pour choisir des types un par un. Vous pourrez modifier ce choix plus tard.</string>
     <string name="health_connect_category_recovery">Récupération et bien-être</string>
@@ -287,7 +284,7 @@
     <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Bracelet WHOOP (BLE en direct)</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Fichier d\'entraînement (GPX / TCX / FIT)</string>
     <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Écrit dans Health Connect ce que NOOP mesure avec votre bracelet, pour que d\'autres applications puissent l\'utiliser. Choisissez ci-dessous ce qui est écrit. Les données importées ne sont jamais renvoyées.</string>
-    <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Bande Xiaomi Mi</string>
+    <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Ajouter un appareil</string>
     <string name="l10n_devices_screen_battery_4a9be042">Batterie</string>
     <string name="l10n_devices_screen_battery_clamped_2494c8c9">Batterie %1$s%%</string>
@@ -316,7 +313,6 @@
     <string name="l10n_devices_screen_device_config_probe_explainer_dd23169f">Demande au bracelet les VALEURS de configuration : GET_DEVICE_CONFIG_VALUE (0x79) et GET_FF_VALUE (0x80), une clé par échange. Ces deux commandes n’existent peut-être tout simplement pas dans ce micrologiciel — le savoir est précisément le but. Lecture seule : aucune valeur n’est écrite et les commandes SET ne sont jamais envoyées par cette sonde. Le résultat est affiché ici et écrit dans le journal du bracelet.</string>
     <string name="l10n_devices_screen_battery_probe_explainer_2858bb6a">Deux tables de protocole indépendantes divergent sur l\'opcode de batterie étendue (98 contre 87). Ceci envoie le 98 curé en lecture seule et consigne la réponse brute complète du bracelet dans le journal. Une charge de type batterie confirme 98 sur votre firmware ; un stub court le laisse ambigu. Rien n\'est écrit sur le bracelet. Exportez et partagez le journal ensuite.</string>
     <string name="l10n_devices_screen_cancel_77dfd213">Annuler</string>
-    <string name="l10n_devices_screen_clamped_1f39cebb">%1$s%%</string>
     <string name="l10n_devices_screen_close_bbfa773e">Fermer</string>
     <string name="l10n_devices_screen_copy_af74f7c5">Copier</string>
     <string name="l10n_devices_screen_device_name_79d7a157">Nom de l\'appareil</string>
@@ -385,7 +381,6 @@
     <string name="l10n_how_noop_works_screen_sleep_scores_recording_where_your_numbers_1b3e981f">Sommeil · scores · enregistrement · d\'où viennent vos chiffres</string>
     <string name="l10n_hrv_snapshot_screen_an_hrv_reading_needs_the_live_11b70bff">Une lecture de VFC nécessite le flux R-R en direct. Ouvrez l\'écran En direct et connectez votre bracelet, puis revenez.</string>
     <string name="l10n_hrv_snapshot_screen_beats_12aafda0">Battements</string>
-    <string name="l10n_hrv_snapshot_screen_hrvdial_4c244c45">hrvDial</string>
     <string name="l10n_hrv_snapshot_screen_mean_hr_6c9272dd">FC moyenne</string>
     <string name="l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2">Pas assez de beats propres - restez assis et essayez à nouveau. %1$s de %2$s beats survived filtering (need %3$s).</string>
     <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">RMSSD</string>
@@ -465,7 +460,6 @@
     <string name="l10n_intervals_screen_pause_to_change_work_rest_or_f54f9cc5">Pause pour changer de travail, de repos ou de ronde.</string>
     <string name="l10n_intervals_screen_reset_44c57abd">Réinitialiser</string>
     <string name="l10n_intervals_screen_rest_b79e5f48">Repos</string>
-    <string name="l10n_intervals_screen_rounds_1c13358c">/ %1$s</string>
     <string name="l10n_intervals_screen_rounds_ceeac4ac">Cycles</string>
     <string name="l10n_intervals_screen_timestring_elapsed_timestring_totalplanned_7b68f8d7">%1$s / %2$s</string>
     <string name="l10n_intervals_screen_work_00040bab">Travail</string>
@@ -517,9 +511,6 @@
     <string name="l10n_live_session_screen_done_e9b450d1">Terminé</string>
     <string name="l10n_live_session_screen_end_session_8c0f4c33">Terminer la session</string>
     <string name="l10n_live_session_screen_guarded_for_elapsedclock_snap_elapsedsec_tolong_a61f2d32">Garde pour %1$s</string>
-    <string name="l10n_live_session_screen_guardianbreath_f76a0607">tuteur</string>
-    <string name="l10n_live_session_screen_guardianbreathscale_38b62ee7">tuteurBreathScale</string>
-    <string name="l10n_live_session_screen_guardianringcolor_f20ad757">tuteurRingColor</string>
     <string name="l10n_live_session_screen_in_band_2c23d86e">Dans la zone</string>
     <string name="l10n_live_session_screen_live_session_73c925a5">Séance en direct</string>
     <string name="l10n_live_session_screen_revealedbpm_dbe24cbe">%1$s</string>
@@ -560,7 +551,6 @@
     <string name="l10n_noop_compact_glance_widget_strap_battery_a6c7f09c">Batterie du bracelet</string>
     <string name="l10n_noop_glance_widget_heart_rate_410aa15c">Fréquence cardiaque</string>
     <string name="l10n_noop_glance_widget_strap_battery_a6c7f09c">Batterie du bracelet</string>
-    <string name="l10n_notifications_settings_screen_02d_02d_ce23a78c">%1$02d:%2$02d</string>
     <string name="l10n_notifications_settings_screen_all_other_apps_51a8af2c">Toutes les autres applications</string>
     <string name="l10n_notifications_settings_screen_app_name_wrist_alerts_dd3540fa">Alertes aux poignets %1$s</string>
     <string name="l10n_notifications_settings_screen_behaviour_171ca038">Comportement</string>
@@ -611,7 +601,6 @@
     <string name="l10n_onboarding_screen_make_it_yours_54135155">Faites-le vôtre</string>
     <string name="l10n_onboarding_screen_no_whoop_you_can_still_continue_ec58d88d">Pas de WHOOP ? Vous pouvez continuer. Associez un bracelet de fréquence cardiaque (Polar, Wahoo, Coospo, Garmin HRM...)</string>
     <string name="l10n_onboarding_screen_nothing_leaves_your_phone_502d5d0c">Rien ne laisse ton téléphone</string>
-    <string name="l10n_onboarding_screen_onboardingprogress_6e1e5c29">à bord Progrès accomplis</string>
     <string name="l10n_onboarding_screen_own_your_data_offline_997fe15e">Tes données restent chez toi</string>
     <string name="l10n_onboarding_screen_page_total_50b38f9a">%1$s / %2$s</string>
     <string name="l10n_onboarding_screen_put_your_strap_on_031d4807">Mettez votre bracelet</string>
@@ -648,7 +637,6 @@
     <string name="l10n_scoring_guide_screen_how_sure_is_noop_solid_building_c21d86d7">À quel point NOOP est sûr ?  ·  Solide · En cours d\'assemblage · Calibration en cours</string>
     <string name="l10n_scoring_guide_screen_how_your_scores_work_21a0e2be">Comment fonctionnent vos scores</string>
     <string name="l10n_scoring_guide_screen_noop_gives_you_three_daily_scores_36244209">NOOP vous donne trois scores quotidiens (charge, effort et repos), chacun sur un 0-100</string>
-    <string name="l10n_scoring_guide_screen_scorecardhighlight_4af6985c">scoreCardHighlight</string>
     <string name="l10n_scoring_guide_screen_these_are_independent_approximations_from_a_301457ed">Ce sont des approximations indépendantes issues d\'un bracelet grand public, fondées sur la science ouverte : ni un conseil médical, ni les scores officiels de WHOOP.</string>
     <string name="l10n_scoring_guide_screen_vs_whoop_9a8126a7">VS WHOOP</string>
     <string name="l10n_settings_screen_12_hour_41c18ba0">12 heures</string>
@@ -665,7 +653,6 @@
     <string name="l10n_sleep_screen_asleep_last_night_b969b068">endormi la nuit dernière</string>
     <string name="l10n_sleep_screen_bedtime_wake_time_b2a22c32">Heure de coucher &amp; réveil</string>
     <string name="l10n_sleep_screen_consistency_0ea7b95e">Régularité</string>
-    <string name="l10n_sleep_screen_consistencypct_roundtoint_b23a9d40">%1$s%%</string>
     <string name="l10n_sleep_screen_delete_this_nap_1adf0a3f">Supprimer cette sieste</string>
     <string name="l10n_sleep_screen_fell_asleep_at_asleep_woke_at_80465b2d">Je me suis endormi à %1$s, réveillé à %2$s</string>
     <string name="l10n_sleep_screen_going_to_sleep_9c6c63fd">Endormissement</string>
@@ -678,7 +665,7 @@
     <string name="l10n_sleep_screen_log_going_to_sleep_6c2b519d">Enregistrer l\'endormissement</string>
     <string name="l10n_sleep_screen_log_waking_up_2f9c230e">Enregistrer le réveil</string>
     <string name="l10n_sleep_screen_logged_as_a_nap_wrong_tap_4285d23e">Enregistré comme sieste. Ce n\'est pas correct ? Touchez Modifier pour ajuster vos heures de coucher et de réveil.</string>
-    <string name="l10n_sleep_screen_nap_window_durationtext_durmin_bbc35167">Nap %1$s, %2$s</string>
+    <string name="l10n_sleep_screen_nap_window_durationtext_durmin_bbc35167">Sieste %1$s, %2$s</string>
     <string name="l10n_sleep_screen_night_detail_8f271bcf">Détail de nuit</string>
     <string name="l10n_sleep_screen_no_movement_detail_for_this_night_a6f9736a">Pas de mouvement pour cette nuit.</string>
     <string name="l10n_sleep_screen_move_relative_to_tonight_fd71d87b">Mouvement, par rapport à cette nuit</string>
@@ -687,8 +674,6 @@
     <string name="l10n_sleep_screen_not_enough_history_in_this_range_7e2fd640">Pas assez d\'histoire dans ce domaine. Essayez 3M, 6M ou tout.</string>
     <string name="l10n_sleep_screen_not_enough_history_yet_0e2f93b6">Pas encore assez d\'histoire</string>
     <string name="l10n_sleep_screen_per_night_sleep_balance_ledger_nightcount_f339d0ab">Solde de sommeil par nuit: %1$s nuits, net %2$s</string>
-    <string name="l10n_sleep_screen_percent_2281d326">%1$s%%</string>
-    <string name="l10n_sleep_screen_score_roundtoint_a2d1cc99">%1$s%%</string>
     <string name="l10n_sleep_screen_sleep_consistency_nightly_bed_and_wake_14526f89">Cohérence du sommeil lit et sillage</string>
     <string name="l10n_sleep_screen_sleep_debt_3aec7d9c">Dette de sommeil</string>
     <string name="l10n_sleep_screen_sleep_debt_ledger_8cc9a992">Registre de la dette de sommeil</string>
@@ -716,7 +701,7 @@
     <string name="l10n_sleep_screen_woke_cfbb59a8">Réveillé</string>
     <string name="l10n_smart_alarm_screen_a_backup_alarm_is_set_for_cf8b94fb">Une alarme de sauvegarde est activée pour %1$s. Elle se déclenche même si Bluetooth tombe, le bracelet n\'est pas porté, ou NOOP est fermé.</string>
     <string name="l10n_smart_alarm_screen_alarms_131dd3d6">Alarmes</string>
-    <string name="l10n_smart_alarm_screen_buzz_strapname_813772f4">Buzz %1$s</string>
+    <string name="l10n_smart_alarm_screen_buzz_strapname_813772f4">Vibration %1$s</string>
     <string name="l10n_smart_alarm_screen_how_the_smart_wake_works_8cf34930">Comment fonctionne la veille intelligente</string>
     <string name="l10n_smart_alarm_screen_lengthen_window_c947ea1d">Longueur de la fenêtre</string>
     <string name="l10n_smart_alarm_screen_noop_doesn_t_have_permission_to_5b67cef0">NOOP n\'a pas la permission de régler les alarmes exactes, votre réveil n\'est donc pas garanti. Tap to allow it in system settings.</string>
@@ -765,7 +750,6 @@
     <string name="l10n_strand_components_previous_day_e2b6b0a1">Jour précédent</string>
     <string name="l10n_stress_screen_band_title_hours_hours_f9779fd3">%1$s %2$s heures</string>
     <string name="l10n_stress_screen_calm_time_fa546d52">Temps calme</string>
-    <string name="l10n_stress_screen_hourlabel_pt_hour_tenths_10_tenths_cd4c9c16">%1$s · %2$s.%3$s</string>
     <string name="l10n_stress_screen_hours_h_7610ac7c">%1$sh</string>
     <string name="l10n_stress_screen_no_stress_history_yet_ec962e3c">Pas encore de stress</string>
     <string name="l10n_stress_screen_reading_your_heart_rate_variability_and_c0249246">Lecture de votre variabilité de la fréquence cardiaque et FC au repos…</string>
@@ -807,7 +791,6 @@
     <string name="l10n_test_centre_screen_test_modes_e21f1d3c">Modes d\'essai</string>
     <string name="l10n_test_centre_screen_this_is_exactly_what_your_report_77278bdd">C\'est exactement ce que votre rapport contiendra. Rien ne quitte ce téléphone jusqu\'à ce que tu touches Partager.</string>
     <string name="l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377">Cela relance la montée en puissance d\'environ 4 nuits pour la charge et votre référence VFC. Votre historique reste.</string>
-    <string name="l10n_time_of_day_background_atmospherephase_5ce21300">atmosphèrePhase</string>
     <string name="l10n_today_screen_arrange_today_6b699147">Arrange aujourd\'hui</string>
     <string name="l10n_today_screen_calibrating_37c2c9bd">Calibration en cours</string>
     <string name="l10n_today_screen_choose_which_cards_show_on_today_f79942e1">Choisissez les cartes affichées sur Today et réarrangez-les avec les flèches.</string>
@@ -845,7 +828,6 @@
     <string name="l10n_wheel_picker_cancel_77dfd213">Annuler</string>
     <string name="l10n_wheel_picker_done_e9b450d1">Terminé</string>
     <string name="l10n_whoop_model_comparison_screen_4_0_vs_5_0_mg_56099a02">4,0 vs 5,0/MG</string>
-    <string name="l10n_whoop_model_comparison_screen_5_mg_62eaa522">5/MG</string>
     <string name="l10n_whoop_model_comparison_screen_both_straps_are_supported_8545557a">Les deux bracelets sont pris en charge</string>
     <string name="l10n_whoop_model_comparison_screen_cap_feature_whoop_4_0_cap_bc142cb8">%1$s. WHOOP 4.0: %2$s. WHOOP 5 ou MG: %3$s.</string>
     <string name="l10n_whoop_model_comparison_screen_close_bbfa773e">Fermer</string>
@@ -864,7 +846,6 @@
     <string name="l10n_workout_start_start_selected_name_10603889">Démarrer %1$s</string>
     <string name="l10n_workout_start_start_workout_d0f3f2cd">Démarrer l\'entraînement</string>
     <string name="l10n_workout_start_track_gps_route_133861c5">Voie GPS</string>
-    <string name="l10n_workout_start_w_sport_name_uppercase_e59bc678">● %1$s</string>
     <string name="l10n_workouts_screen_activity_breakdown_214431d6">Répartition de l\'activité</string>
     <string name="l10n_workouts_screen_add_workout_a196a2cc">Ajouter un entraînement</string>
     <string name="l10n_workouts_screen_all_sessions_03bc4eb4">Toutes les séances</string>
@@ -953,7 +934,7 @@
     <string name="l10n_app_changelog_android_today_clearer_empty_states_39ad5d2c">Android Aujourd\'hui: des états vides plus clairs</string>
     <string name="l10n_app_changelog_android_whoop_4_on_newer_firmware_383314db">Android: WHOOP 4 sur le nouveau firmware enregistre maintenant les données</string>
     <string name="l10n_app_changelog_apple_health_export_sleep_nights_recovered_1fc04ee2">Apple Health exportation, nuit de sommeil récupérée, et l\'effort importé</string>
-    <string name="l10n_app_changelog_auto_sync_health_connect_android_698f0129">Auto-sync Health Connect (Android)</string>
+    <string name="l10n_app_changelog_auto_sync_health_connect_android_698f0129">Synchronisation auto Health Connect (Android)</string>
     <string name="l10n_app_changelog_background_gps_sleep_time_editing_log_7baa5d7a">Le GPS de fond, l\'édition du temps de sommeil, log-ahead, et une tuile de repos plus pointue</string>
     <string name="l10n_app_changelog_backup_controls_and_a_lighter_app_a08f0fe4">Contrôles de sauvegarde, et une application plus légère</string>
     <string name="l10n_app_changelog_backup_restore_fixed_plus_appearance_controls_d0b9c0fe">Sauvegarde restaurer fixe, plus contrôles d\'apparence</string>
@@ -1155,7 +1136,7 @@
     <string name="l10n_app_changelog_toggle_the_live_hr_dynamic_island_d3bd70cb">Buggle l\'île dynamique en direct-HR</string>
     <string name="l10n_app_changelog_track_a_workout_manually_2eb43402">Suivre un entraînement manuellement</string>
     <string name="l10n_app_changelog_trends_report_explains_its_scores_e338d1ee">Le rapport sur les tendances explique ses résultats</string>
-    <string name="l10n_app_changelog_true_battery_a_sync_indicator_and_89037fc3">Vrai batterie %, un indicateur de synchronisation et HR sur les entraînements importés</string>
+    <string name="l10n_app_changelog_true_battery_a_sync_indicator_and_89037fc3" formatted="false">Vrai batterie %, un indicateur de synchronisation et HR sur les entraînements importés</string>
     <string name="l10n_app_changelog_two_quick_fixes_the_blue_titanium_4c021d78">Deux corrections rapides : l\'icône Titanium Bleu, et Mac "Vos Cartes"</string>
     <string name="l10n_app_changelog_under_the_hood_current_api_migration_672da037">Au-dessous de l\'âge: migration API actuelle (pas de changement de comportement)</string>
     <string name="l10n_app_changelog_universal_mac_build_iphone_import_fix_363425a0">Universal Mac build + Correction d\'importation iPhone</string>
@@ -1171,7 +1152,7 @@
     <string name="l10n_app_changelog_whoop_5_0_mg_history_offload_76f5af44">WHOOP 5.0/MG historique décharge (Android)</string>
     <string name="l10n_app_changelog_whoop_5_mg_deep_data_live_2612bf3d">WHOOP 5/MG données profondes: la confirmation en direct fonctionne</string>
     <string name="l10n_app_changelog_whoop_5_mg_deep_sync_decode_652c34d2">WHOOP 5/MG décodage en profondeur + corrections de sommeil et d\'entraînement</string>
-    <string name="l10n_app_changelog_whoop_5_mg_frame_capture_mac_9e84ee52">WHOOP 5/MG frame capture (Mac)</string>
+    <string name="l10n_app_changelog_whoop_5_mg_frame_capture_mac_9e84ee52">Capture de trames WHOOP 5/MG (Mac)</string>
     <string name="l10n_app_changelog_whoop_5_mg_heart_rate_on_11816e98">WHOOP 5/MG fréquence cardiaque sur Android</string>
     <string name="l10n_app_changelog_whoop_5_mg_heart_rate_on_b66c6752">WHOOP 5/MG fréquence cardiaque sur Mac + un correctif de préparation</string>
     <string name="l10n_app_changelog_whoop_5_mg_history_the_missing_b4d5db99">Historique WHOOP 5/MG : l\'horloge manquante</string>
@@ -1194,10 +1175,7 @@
     <string name="l10n_compare_screen_remove_title_ddb5361c">Supprimer %1$s</string>
     <string name="l10n_components_chunks_chunks_pulled_cec186cf">Des morceaux %1$s tirés</string>
     <string name="l10n_components_decrease_accessibility_df5f1511">Diminution de %1$s</string>
-    <string name="l10n_components_glowring_fraction_5bcc7cd7">Infraction aux anneaux lumineux</string>
-    <string name="l10n_components_glowring_value_ac0e87de">Valeur d\'éclat</string>
     <string name="l10n_components_increase_accessibility_0949c0e9">Augmenter %1$s</string>
-    <string name="l10n_components_ringfill_59cd4fb9">bagueRemplir</string>
     <string name="l10n_components_close_bbfa773e">Fermer</string>
     <string name="l10n_components_copy_af74f7c5">Copier</string>
     <string name="l10n_connection_help_allow_nearby_devices_f7c74880">Permettre aux périphériques à proximité</string>
@@ -1267,10 +1245,8 @@
     <string name="l10n_journal_reminder_journal_57d7f743">Journal</string>
     <string name="l10n_journal_reminder_logged_today_0071a46c">Enregistré aujourd\'hui</string>
     <string name="l10n_journal_reminder_tap_a_day_to_catch_up_10d16728">Touchez un jour pour le compléter</string>
-    <string name="l10n_liquid_primitives_liquidpressalpha_2c4048a8">liquidePresseAlpha</string>
-    <string name="l10n_liquid_primitives_liquidpressscale_7520ddb3">liquidePressScale</string>
     <string name="l10n_live_screen_avg_cdc93143">Moy.</string>
-    <string name="l10n_live_screen_buzz_edbd47b2">Buzz</string>
+    <string name="l10n_live_screen_buzz_edbd47b2">Vibration</string>
     <string name="l10n_live_screen_can_t_connect_your_strap_s_cf78be83">Impossible de se connecter - le couplage de votre bracelet a été réinitialisé</string>
     <string name="l10n_live_screen_charging_5f99fe21">En charge</string>
     <string name="l10n_live_screen_distance_42320809">Distance</string>
@@ -1287,13 +1263,8 @@
     <string name="l10n_live_screen_start_workout_d0f3f2cd">Démarrer l\'entraînement</string>
     <string name="l10n_live_screen_strap_02b88eeb">Bracelet</string>
     <string name="l10n_live_screen_take_an_hrv_reading_20ecb2d2">Effectuer une lecture de VFC</string>
-    <string name="l10n_live_screen_w_sport_name_uppercase_e59bc678">● %1$s</string>
     <string name="l10n_live_screen_whoop_5_0_mg_pairs_with_b93143f2">WHOOP 5.0/MG pair avec une application à la fois. Si un scan ne trouve rien, décompresser dans the official WHOOP app and fully close that app, then Connect again.</string>
-    <string name="l10n_noop_button_noopbutton_scale_1bee88be">NoopButton.échelle</string>
     <string name="l10n_noop_button_save_changes_179359b3">Enregistrer les modifications</string>
-    <string name="l10n_noop_motion_countuptext_749c73fb">Nombre de textes</string>
-    <string name="l10n_noop_motion_staggeredappear_7e1a3335">décalés Apparence</string>
-    <string name="l10n_pip_bar_pipbar_197c22c4">PipBar</string>
     <string name="l10n_rhythm_screen_an_experimental_picture_of_your_beat_966289c6">Une image expérimentale de votre rythme battement par battement. Veuillez d\'abord lire ceci.</string>
     <string name="l10n_rhythm_screen_before_you_turn_on_rhythm_e85a832c">Avant d\'activer Rhythm</string>
     <string name="l10n_rhythm_screen_i_understand_this_is_an_experimental_3dab06e6">Je comprends qu\'il s\'agit d\'une fonctionnalité de bien-être expérimentale, pas d\'un dispositif médical ni d\'un diagnostic.</string>
@@ -1452,16 +1423,17 @@
     <string name="l10n_today_screen_heart_rate_variability_a137586d">Variabilité de la fréquence cardiaque</string>
     <string name="l10n_today_screen_move_item_metric_title_down_890afe60">Déplacer %1$s vers le bas</string>
     <string name="l10n_today_screen_move_item_metric_title_up_52d2104c">Déplacer %1$s vers le haut</string>
-    <string name="l10n_today_screen_pct_ee63e247">%1$s%%</string>
     <string name="l10n_today_screen_recovery_ea924f72">Récupération</string>
     <string name="l10n_today_screen_sync_chip_now_c9bc849a">à l\'instant</string>
     <string name="l10n_today_screen_sync_chip_live_98aadb37">en direct</string>
     <plurals name="sync_chip_chunks_count">
         <item quantity="one">%1$d bloc</item>
+        <item quantity="many">%1$d blocs</item>
         <item quantity="other">%1$d blocs</item>
     </plurals>
     <plurals name="sync_chip_pages_behind_count">
         <item quantity="one">%1$d page de retard à la connexion</item>
+        <item quantity="many">%1$d pages de retard à la connexion</item>
         <item quantity="other">%1$d pages de retard à la connexion</item>
     </plurals>
     <string name="l10n_today_screen_respiratory_1cd8c175">Respiratoire</string>
@@ -1488,7 +1460,6 @@
     <string name="l10n_weekly_digest_card_informational_only_not_medical_advice_593feb77">À titre informatif uniquement, pas un avis médical.</string>
     <string name="l10n_weekly_digest_card_sleep_steadiness_rest_varied_fmt1_sd_44997f21">Stabilité du sommeil : repos varié ±%1$s pts de nuit à nuit.</string>
     <string name="l10n_wheel_picker_accessibility_tap_to_choose_1314c4ed">%1$s. Appuyez sur pour choisir.</string>
-    <string name="l10n_workouts_screen_minutes_total_100_roundtoint_5bb7c6d8">%1$s%%</string>
     <!-- #453 manually migrated complex Kotlin templates. -->
     <string name="intervals_range_step">%1$s – %2$s%3$s · pas %4$d</string>
     <string name="live_workout_saved_summary">✓ %1$s enregistré · %2$s</string>
@@ -1498,7 +1469,6 @@
     <string name="today_load_ratio">charge %1$s</string>
 
     <!-- #453 base-catalog locale completion -->
-    <string name="app_name">NOOP Forge</string>
     <string name="widget_description">Le repos, la charge et l\'effort d\'aujourd\'hui, avec la fréquence cardiaque et le bracelet en un coup d\'oeil.</string>
     <string name="widget_compact_name">Compact NOOP</string>
     <string name="widget_compact_description">Widget Compact Sleep, Recovery et Strain, avec fréquence cardiaque et batterie du bracelet.</string>
@@ -1563,6 +1533,7 @@
     <string name="trends_trend_a11y">Tendance : %1$s</string>
     <plurals name="trends_n_days">
         <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
     <string name="trends_charge">Recovery</string>
@@ -1605,7 +1576,7 @@
     <string name="explore_summary">Résumé</string>
     <string name="explore_over_visible_window">Sur la fenêtre visible</string>
     <string name="explore_n_pts">%1$d pts</string>
-    <string name="explore_vs_prev_window">vs prev %1$s</string>
+    <string name="explore_vs_prev_window">vs %1$s préc.</string>
     <string name="explore_all_history">tout l\'historique</string>
     <string name="explore_no_prior_window">aucun %1$s antérieur</string>
     <string name="explore_empty_metric">Pas encore de %1$s enregistré. Synchronisez votre bracelet pour peupler cette tendance.</string>
@@ -1688,22 +1659,27 @@
     <string name="l10n_workouts_screen_hrr_last_90_days_516">90 derniers jours</string>
     <plurals name="intelligence_days_count">
         <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
     <plurals name="lab_book_readings_count">
         <item quantity="one">%1$d mesure · votre propre entrée</item>
+        <item quantity="many">%1$d mesures · vos propres entrées</item>
         <item quantity="other">%1$d mesures · vos propres entrées</item>
     </plurals>
     <plurals name="trends_weeks_ago">
         <item quantity="one">il y a %1$d semaine</item>
+        <item quantity="many">il y a %1$d semaines</item>
         <item quantity="other">il y a %1$d semaines</item>
     </plurals>
     <plurals name="explore_n_days">
         <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
     <plurals name="l10n_workouts_screen_hrr_workout_count_516">
         <item quantity="one">%1$d entraînement</item>
+        <item quantity="many">%1$d entraînements</item>
         <item quantity="other">%1$d entraînements</item>
     </plurals>
     <string name="timeline_spo2_not_on_whoop5">Ce bracelet n\'envoie pas de SpO₂ par Bluetooth. Importez un export WHOOP ou Health Connect pour le voir.</string>
@@ -1713,6 +1689,7 @@
     <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Le dernier partage n’a pas abouti — NOOP réessaiera automatiquement.</string>
     <plurals name="settings_streak_run">
         <item quantity="one">%1$d jour d\'affilée</item>
+        <item quantity="many">%1$d jours d\'affilée</item>
         <item quantity="other">%1$d jours d\'affilée</item>
     </plurals>
 
@@ -1833,6 +1810,7 @@
     <string name="stress_timeline_caption_personal">La ligne représente l\'indice 0–3 de chaque heure éveillée, évalué par rapport à votre référence diurne personnelle (le déroulement habituel de vos journées). La barre ci-dessous répartit votre journée en périodes de stress faible, modéré et élevé.</string>
     <plurals name="stress_hours_excluded_moving">
         <item quantity="one">%1$d heure exclue — vous étiez en mouvement.</item>
+        <item quantity="many">%1$d heures exclues — vous étiez en mouvement.</item>
         <item quantity="other">%1$d heures exclues — vous étiez en mouvement.</item>
     </plurals>
     <string name="score_state_title_needs_strap">Nécessite le bracelet</string>
@@ -1843,6 +1821,7 @@
     <string name="score_state_detail_carried_stale">Voici votre dernière séance notée. Portez le bracelet pendant la nuit pour obtenir un nouveau score.</string>
     <plurals name="score_state_detail_calibrating">
         <item quantity="one">Construction de votre référence. Encore environ %1$d nuit avant que vos scores soient personnels.</item>
+        <item quantity="many">Construction de votre référence. Encore environ %1$d nuits avant que vos scores soient personnels.</item>
         <item quantity="other">Construction de votre référence. Encore environ %1$d nuits avant que vos scores soient personnels.</item>
     </plurals>
     <string name="l10n_app_changelog_widgets_stop_inventing_numbers_naps_count_4f7491bb">Les widgets n\'inventent plus de chiffres, les siestes comptent pour la dette de sommeil, et les indicateurs Android parlent votre langue</string>
@@ -2047,7 +2026,7 @@
     <string name="vo2max_method_uth">Sur l’appareil · Uth 2004</string>
     <string name="vo2max_method_unknown">Sur l’appareil · Méthode inconnue</string>
     <string name="today_source_whoop">WHOOP</string>
-    <string name="today_source_apple_health">Apple Health</string>
+    <string name="today_source_apple_health">Apple Santé</string>
     <string name="today_source_health_connect">Google Health Connect</string>
     <string name="today_source_mi_band">Xiaomi Mi Band</string>
     <string name="today_source_nutrition">Alimentation</string>
@@ -2102,7 +2081,7 @@
     <string name="today_metric_charge">Énergie</string>
     <string name="today_metric_effort">Strain</string>
     <string name="today_metric_rest">Sleep</string>
-    <string name="today_metric_hrv">HRV</string>
+    <string name="today_metric_hrv">VFC</string>
     <string name="today_metric_resting_hr">FC au repos</string>
     <string name="today_metric_blood_oxygen">Oxygène sanguin</string>
     <string name="today_metric_respiratory">Respiration</string>
@@ -2111,7 +2090,7 @@
     <string name="today_metric_calories">Calories</string>
     <string name="today_readiness_title">Préparation</string>
     <string name="today_readiness_wear_for_nights">Portez le bracelet quelques nuits et votre lecture de préparation apparaîtra ici.</string>
-    <string name="today_readiness_signal_hrv">HRV</string>
+    <string name="today_readiness_signal_hrv">VFC</string>
     <string name="today_readiness_hrv_good">au-dessus de votre référence - bonne récupération</string>
     <string name="today_readiness_normal_range">Dans votre plage habituelle</string>
     <string name="today_readiness_hrv_watch">un peu sous la référence</string>
@@ -2169,26 +2148,32 @@
     <string name="today_calibrating">Étalonnage</string>
     <plurals name="today_strap_hours_left">
         <item quantity="one">environ %1$d heure restante</item>
+        <item quantity="many">environ %1$d heures restantes</item>
         <item quantity="other">environ %1$d heures restantes</item>
     </plurals>
     <plurals name="today_strap_days_left">
         <item quantity="one">environ %1$d jour restant</item>
+        <item quantity="many">environ %1$d jours restants</item>
         <item quantity="other">environ %1$d jours restants</item>
     </plurals>
     <plurals name="today_new_history_ready">
         <item quantity="one">%1$d nouveau jour d’historique est disponible dans Tendances.</item>
+        <item quantity="many">%1$d nouveaux jours d’historique sont disponibles dans Tendances.</item>
         <item quantity="other">%1$d nouveaux jours d’historique sont disponibles dans Tendances.</item>
     </plurals>
     <plurals name="today_hr_a11y_workouts_marked">
         <item quantity="one">%1$d entraînement marqué</item>
+        <item quantity="many">%1$d entraînements marqués</item>
         <item quantity="other">%1$d entraînements marqués</item>
     </plurals>
     <plurals name="today_source_days">
         <item quantity="one">%1$s jour</item>
+        <item quantity="many">%1$s jours</item>
         <item quantity="other">%1$s jours</item>
     </plurals>
     <plurals name="today_source_workouts">
         <item quantity="one">%1$s entraînement</item>
+        <item quantity="many">%1$s entraînements</item>
         <item quantity="other">%1$s entraînements</item>
     </plurals>
     <string name="today_driver_hrv">Variabilité de la fréquence cardiaque</string>
@@ -2228,13 +2213,13 @@
     <string name="scoring_guide_intro_body">NOOP propose trois scores quotidiens : Énergie, Strain et Sleep, de 0 à 100. Ils sont calculés sur votre appareil à partir des signaux du bracelet et de travaux publiés en sciences du sport. Ce sont des estimations indépendantes, pas les scores privés de WHOOP ; ils peuvent donc évoluer de façon similaire sans coïncider.</string>
     <string name="scoring_guide_charge_headline">Énergie : quel est votre niveau de récupération ?</string>
     <string name="scoring_guide_charge_body">L’Énergie dépend surtout de votre VFC comparée à votre référence personnelle, ainsi que de la fréquence cardiaque au repos, du Sleep de la nuit dernière, de la respiration et de la température cutanée. Une VFC plus élevée donne davantage d’Énergie. NOOP a besoin de quelques nuits pour apprendre votre référence ; entre-temps, il affiche « Calibration en cours ».</string>
-    <string name="scoring_guide_charge_vs_whoop">L’idée est proche du Recovery % de WHOOP, mais notre pondération et notre référence sont indépendantes et documentées.</string>
+    <string name="scoring_guide_charge_vs_whoop" formatted="false">L’idée est proche du Recovery % de WHOOP, mais notre pondération et notre référence sont indépendantes et documentées.</string>
     <string name="scoring_guide_effort_headline">Strain : à quel point votre cœur a-t-il travaillé ?</string>
     <string name="scoring_guide_effort_body">Votre charge cardiovasculaire. Chaque minute de fréquence cardiaque compte d’autant plus qu’elle est proche de votre maximum, mesurée sur votre réserve de fréquence cardiaque (Karvonen) entre votre fréquence cardiaque de repos la nuit et le maximum que NOOP apprend de vos entraînements (ou celui que vous saisissez). La charge de la journée est placée sur une courbe de 0-100 ajustée sur 3 760 entraînements, avec un plafond doux, de sorte que les journées faciles restent basses et que 100 reste hors d’atteinte. La fréquence cardiaque sous la moitié de votre réserve ne compte pas pour la journée : des heures debout ou à marcher ne font pas une journée difficile. Un entraînement compte toujours ses minutes plus légères ; la journée ne descend jamais sous son entraînement le plus intense.</string>
     <string name="scoring_guide_effort_vs_whoop">Même idée de charge cardiovasculaire que le Day Strain de WHOOP (0–21). La courbe est ajustée sur le Strain de WHOOP lui-même pour 3 760 entraînements partagés, et son sommet est ramené de 21 à 100 pour que les trois scores partagent une échelle.</string>
     <string name="scoring_guide_rest_headline">Sleep : votre sommeil a-t-il été réparateur ?</string>
     <string name="scoring_guide_rest_body">Le Sleep combine la durée par rapport à vos besoins, l’efficacité, le sommeil profond et paradoxal réparateur, et la régularité des heures de coucher et de réveil.</string>
-    <string name="scoring_guide_rest_vs_whoop">L’idée est proche du Sleep Performance % de WHOOP, mais notre calcul est indépendant.</string>
+    <string name="scoring_guide_rest_vs_whoop" formatted="false">L’idée est proche du Sleep Performance % de WHOOP, mais notre calcul est indépendant.</string>
     <string name="scoring_guide_solid">Fiable</string>
     <string name="scoring_guide_building">En cours</string>
     <string name="scoring_guide_confidence_body">Chaque score indique sa fiabilité. « Calibration en cours » signifie que NOOP apprend votre référence ou manque de données. « En cours » signifie que les données suffisent mais restent limitées. « Fiable » signifie que toutes les entrées sont présentes. Si le calcul n’est pas fiable, NOOP n’affiche rien plutôt que d’inventer.</string>
@@ -2377,7 +2362,6 @@
     <string name="ground_truth_legacy_no_sensors">Ancienne session : les événements sont exportables, mais le bracelet ne peut pas être identifié pour l’export des capteurs.</string>
     <string name="ground_truth_capture_status">État de la capture</string>
     <string name="ground_truth_recording">Enregistrement · %1$s</string>
-    <string name="ground_truth_imu_coverage">IMU %1$s · %2$s</string>
     <string name="ground_truth_band_connected_paired">Bracelet : connecté et appairé</string>
     <string name="ground_truth_band_connected_pairing">Bracelet : connecté ; appairage</string>
     <string name="ground_truth_band_disconnected">Bracelet : déconnecté</string>
@@ -2402,12 +2386,10 @@
     <string name="ground_truth_ready_missing">Prêt avec %1$d s manquantes · l’historique peut les récupérer</string>
     <string name="ground_truth_waiting_history">En attente de l’historique jusqu’à %1$s</string>
     <string name="ground_truth_ready_no_imu">Prêt sans données IMU</string>
-    <string name="ground_truth_duration_size">%1$s · IMU %2$s</string>
     <string name="ground_truth_last_exported">Dernier export : %1$s · nouvel export possible</string>
     <string name="ground_truth_coverage">%1$d/%2$d s · %3$.1f%% · %4$d s manquantes%5$s</string>
     <string name="ground_truth_coverage_startup">" · %1$d s de démarrage"</string>
     <string name="ground_truth_marker_row">%1$s · %2$s%3$s</string>
-    <string name="ground_truth_marker_note_suffix">" · %1$s"</string>
     <string name="raw_diag_title">Diagnostics du protocole 5/MG</string>
     <string name="raw_diag_protocol_probes">Sondes de protocole</string>
     <string name="raw_diag_broadcast_hr">Diffuser la fréquence cardiaque du bracelet</string>
@@ -2430,7 +2412,6 @@
     <string name="raw_diag_share">Partager la trace passive</string>
     <string name="raw_diag_export_log">Exporter la trace passive et le journal du bracelet</string>
     <string name="ground_truth_marker_times">Repère %1$s · Maintenant %2$s</string>
-    <string name="ground_truth_marker_now_button">0</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Vérifier automatiquement</string>
     <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Une fois par jour, NOOP demande à GitHub le numéro de la dernière version et dépose une note dans Mises à jour s’il en existe une plus récente. Aucune donnée vous concernant n’est envoyée, et rien n’est jamais installé.</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">NOOP %1$s est disponible</string>
@@ -2540,14 +2521,17 @@
     <string name="l10n_smart_alarm_screen_alarm_in_less_than_a_minute_9821dce0">Alarme dans moins d\'une minute</string>
     <plurals name="alarm_countdown_days">
         <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
     <plurals name="alarm_countdown_hours">
         <item quantity="one">%1$d heure</item>
+        <item quantity="many">%1$d heures</item>
         <item quantity="other">%1$d heures</item>
     </plurals>
     <plurals name="alarm_countdown_minutes">
         <item quantity="one">%1$d minute</item>
+        <item quantity="many">%1$d minutes</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
     <string name="oura_notify_mask_full_title">Masque de notification Oura ff (expérimental)</string>
@@ -2674,7 +2658,7 @@
     <string name="forge_about_section">À propos</string>
     <string name="forge_version">Version %1$s</string>
     <string name="forge_privacy">Tout reste sur cet appareil. Pas de compte, pas de serveur.</string>
-    <string name="forge_strap_section">Strap</string>
+    <string name="forge_strap_section">Bracelet</string>
     <string name="forge_strap_connected">Connecté</string>
     <string name="forge_strap_searching">Recherche…</string>
     <string name="forge_strap_syncing">Synchronisation de l’historique…</string>
@@ -2732,7 +2716,7 @@
     <string name="forge_settings_icon_titanium">Titane</string>
     <string name="forge_settings_icon_blue">Titane bleu</string>
     <string name="forge_settings_auto_backup_detail">Une sauvegarde datée chaque jour dans un dossier</string>
-    <string name="forge_settings_imports">Imports</string>
+    <string name="forge_settings_imports">Importations</string>
     <string name="forge_settings_data_sources_detail">Historique WHOOP, Apple Santé et Health Connect</string>
     <string name="forge_settings_guides">Guides</string>
     <string name="forge_settings_diagnostics">Diagnostic</string>
@@ -2759,7 +2743,7 @@
     <string name="forge_more_tools_sub">Fréquence cardiaque en direct, respiration et intervalles</string>
     <string name="forge_more_search">Rechercher écrans et réglages</string>
     <string name="forge_more_no_results">Aucun résultat</string>
-    <string name="forge_more_insights">Insights</string>
+    <string name="forge_more_insights">Perspectives</string>
     <string name="forge_more_scoring">Comment fonctionnent les scores</string>
     <string name="forge_more_journal">Journal</string>
     <string name="forge_more_biomarkers">Biomarqueurs</string>
@@ -3278,6 +3262,7 @@
     <string name="forge_library_search">Exercice, muscle ou équipement</string>
     <plurals name="forge_library_sets">
         <item quantity="one">%1$d série</item>
+        <item quantity="many">%1$d séries</item>
         <item quantity="other">%1$d séries</item>
     </plurals>
     <string name="forge_library_subtitle">Retrouvez exercices, consignes et records</string>
@@ -3321,6 +3306,7 @@
     <string name="forge_history_estimate_note">Les sommets pâles sont estimés à partir de la fréquence cardiaque moyenne d’un entraînement lorsqu’aucun tracé cardiaque n’a été conservé. Ils ne comptent ni dans le niveau ni dans la bande.</string>
     <plurals name="forge_history_unknown_days">
         <item quantity="one">%1$d jour non mesuré</item>
+        <item quantity="many">%1$d jours non mesurés</item>
         <item quantity="other">%1$d jours non mesurés</item>
     </plurals>
     <string name="forge_history_all">Tout</string>
@@ -3399,6 +3385,7 @@
     <string name="forge_hevy_counts">Stockées : %1$d · mises à jour : %2$d · supprimées : %3$d · ignorées : %4$d</string>
     <plurals name="forge_hevy_stored">
         <item quantity="one">%1$d séance stockée</item>
+        <item quantity="many">%1$d séances stockées</item>
         <item quantity="other">%1$d séances stockées</item>
     </plurals>
     <string name="forge_hevy_last_sync">Dernière synchronisation : %1$s</string>
@@ -3604,23 +3591,32 @@
     <string name="forge_goals_first_month_prorated">Premier mois, au prorata : encore %1$s</string>
     <plurals name="forge_goals_streak_weeks">
         <item quantity="one">%1$d semaine d’affilée</item>
+        <item quantity="many">%1$d semaines d’affilée</item>
         <item quantity="other">%1$d semaines d’affilée</item>
     </plurals>
     <plurals name="forge_goals_streak_months">
+        <item quantity="one">%1$d mois d’affilée</item>
+        <item quantity="many">%1$d mois d’affilée</item>
         <item quantity="other">%1$d mois d’affilée</item>
     </plurals>
     <plurals name="forge_goals_streak_weeks_best">
         <item quantity="one">%1$d semaine d’affilée · record %2$d</item>
+        <item quantity="many">%1$d semaines d’affilée · record %2$d</item>
         <item quantity="other">%1$d semaines d’affilée · record %2$d</item>
     </plurals>
     <plurals name="forge_goals_streak_months_best">
+        <item quantity="one">%1$d mois d’affilée · record %2$d</item>
+        <item quantity="many">%1$d mois d’affilée · record %2$d</item>
         <item quantity="other">%1$d mois d’affilée · record %2$d</item>
     </plurals>
     <plurals name="forge_goals_best_weeks">
         <item quantity="one">Meilleure série : %1$d semaine</item>
+        <item quantity="many">Meilleure série : %1$d semaines</item>
         <item quantity="other">Meilleure série : %1$d semaines</item>
     </plurals>
     <plurals name="forge_goals_best_months">
+        <item quantity="one">Meilleure série : %1$d mois</item>
+        <item quantity="many">Meilleure série : %1$d mois</item>
         <item quantity="other">Meilleure série : %1$d mois</item>
     </plurals>
     <string name="forge_goals_s_achieved">Atteint</string>
@@ -3972,7 +3968,7 @@
     <string name="forge_body_cm">%1$s cm</string>
     <string name="forge_body_kg">%1$s kg</string>
     <string name="forge_body_lb">%1$s lb</string>
-    <string name="forge_body_in">%1$s in</string>
+    <string name="forge_body_in">%1$s po</string>
     <string name="forge_body_no_tape">Pas encore de mesures au mètre. Touchez Mesurer pour enregistrer une séance.</string>
     <string name="forge_body_cancel">Annuler</string>
     <string name="forge_body_weigh_ins">Pesées</string>
@@ -3999,16 +3995,16 @@
     <string name="forge_lj_made_it_text">Cet objectif est clos comme atteint. Tout ce qui suit est son histoire — définis-en un nouveau quand tu veux.</string>
     <string name="forge_lj_set_aside">Cet objectif a été mis de côté</string>
     <string name="forge_lj_set_aside_text">Son histoire ci-dessous reste la tienne. Un nouvel objectif est à un geste dans les réglages du Coach.</string>
-    <string name="forge_lj_appears">Your measured target appears reached</string>
-    <string name="forge_lj_appears_text">NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you.</string>
+    <string name="forge_lj_appears">Votre cible mesurée semble atteinte</string>
+    <string name="forge_lj_appears_text">NOOP ne clôturera pas l’objectif à votre place. Confirmez uniquement si cette mesure signifie pour vous que l’objectif est atteint.</string>
     <string name="forge_lj_mark">Marquer comme atteint</string>
-    <string name="forge_lj_keep_working">Keep working</string>
+    <string name="forge_lj_keep_working">Continuez</string>
     <string name="forge_lj_date_passed">Ta date cible est passée</string>
     <string name="forge_lj_date_passed_text">Comment ça s\'est passé ? Clôture-le, donne-lui plus de temps ou mets-le de côté — c\'est toi qui décides.</string>
     <string name="forge_lj_reached_it">Je l\'ai atteint</string>
     <string name="forge_lj_extend">Prolonger la date</string>
-    <string name="forge_lj_activities">Supporting activities</string>
-    <string name="forge_lj_activities_text">These show execution, not proof that the outcome itself was reached.</string>
+    <string name="forge_lj_activities">Activités associées</string>
+    <string name="forge_lj_activities_text">Cela montre l’exécution, pas la preuve que le résultat lui-même a été atteint.</string>
     <string name="forge_lj_changes">Modifications de cet objectif</string>
     <string name="forge_lj_pace_ack">Rythme confirmé : « %1$s »</string>
     <string name="forge_tc_skin_backfill">Compléter les températures cutanées absolues</string>
@@ -4694,9 +4690,13 @@
     <string name="forge_cb_cooler">Plus frais que votre référence</string>
     <string name="forge_cb_typical">Typique pour vous</string>
     <plurals name="forge_cb_pts">
+        <item quantity="one">%1$d pt</item>
+        <item quantity="many">%1$d pts</item>
         <item quantity="other">%1$d pts</item>
     </plurals>
     <plurals name="forge_cb_pts_plus">
+        <item quantity="one">+%1$d pt</item>
+        <item quantity="many">+%1$d pts</item>
         <item quantity="other">+%1$d pts</item>
     </plurals>
     <string name="forge_tr_widened">%1$d lectures · éparses, élargies à %2$s</string>
@@ -4772,7 +4772,7 @@
     <string name="forge_db_title">Tableau de bord</string>
     <string name="forge_db_arrange">Organiser le tableau de bord</string>
     <string name="forge_db_sleep_detail">%1$dh %2$dm · qualité %3$s\n%4$s</string>
-    <string name="forge_db_hm">%1$dh %2$dm</string>
+    <string name="forge_db_hm">%1$d h %2$d min</string>
     <string name="forge_db_minutes">%1$d min</string>
     <string name="today_card_weight">Poids</string>
     <string name="today_card_weight_subtitle">Poids actuel</string>
@@ -4883,7 +4883,7 @@
     <string name="forge_w_live_heart">Fréquence cardiaque en direct</string>
     <string name="forge_w_live_heart_sub">Petit · un cœur qui bat à votre rythme</string>
     <string name="forge_th_tools">Outils</string>
-    <string name="forge_th_interval_timer">Interval timer</string>
+    <string name="forge_th_interval_timer">Minuteur d’intervalles</string>
     <string name="forge_th_interval_timer_sub">Tours et pauses</string>
     <string name="forge_th_breathe_sub">Respiration guidée</string>
     <string name="forge_sleep_naps">Siestes</string>
@@ -4916,6 +4916,7 @@
     <string name="forge_tw_no_workout">Pas de séance</string>
     <plurals name="forge_tw_count">
         <item quantity="one">%1$d entraînement</item>
+        <item quantity="many">%1$d entraînements</item>
         <item quantity="other">%1$d entraînements</item>
     </plurals>
     <string name="forge_tl_empty_today">Enregistrez un entraînement et NOOP comparera votre entraînement à votre charge habituelle.</string>
@@ -4985,6 +4986,7 @@
     <string name="forge_nx_tomorrow">Demain</string>
     <plurals name="forge_nx_exercises">
         <item quantity="one">%1$d exercice</item>
+        <item quantity="many">%1$d exercices</item>
         <item quantity="other">%1$d exercices</item>
     </plurals>
     <string name="forge_lw_when">%1$s %2$s · %3$s</string>
@@ -5403,7 +5405,7 @@
     <string name="diet_effort_demanding">Exigeant</string>
     <string name="diet_effort_very_hard">Très dur</string>
     <string name="diet_note_pace_capped">Le rythme a été réglé au plus haut que permet ce mode.</string>
-    <string name="diet_note_pace_above">Plus de 1 % par semaine coûte du muscle et donne plus faim. Autorisé, mais pas ce que Forge suggère.</string>
+    <string name="diet_note_pace_above" formatted="false">Plus de 1 % par semaine coûte du muscle et donne plus faim. Autorisé, mais pas ce que Forge suggère.</string>
     <string name="diet_note_floor">Ta semaine reste au moins à 1 200 kcal par jour en moyenne. Forge ne planifie pas de régimes express.</string>
     <string name="diet_note_protein_low">Les protéines sont sous ce que ton objectif demande. Tes muscles pourraient en payer le prix.</string>
     <string name="diet_note_young">Avant 18 ans, Forge planifie de garder ton poids et de bien manger, pas un déficit.</string>
@@ -6123,6 +6125,7 @@
     <string name="forge_wk_cal_label">Jours d\'entraînement des 13 dernières semaines</string>
     <plurals name="forge_wk_cal_value">
         <item quantity="one">%1$d jour avec entraînement</item>
+        <item quantity="many">%1$d jours avec entraînement</item>
         <item quantity="other">%1$d jours avec entraînement</item>
     </plurals>
     <string name="forge_steps_from">Pas depuis</string>
@@ -6503,6 +6506,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="diet_train_fasting">Une forme de jeûne a ses propres jours, rien ne bouge donc entre jours d\'entraînement et de repos.</string>
     <plurals name="body_site_over">
         <item quantity="one">sur %1$d mesure</item>
+        <item quantity="many">sur %1$d mesures</item>
         <item quantity="other">sur %1$d mesures</item>
     </plurals>
     <string name="body_site_history">Historique</string>
@@ -6620,10 +6624,10 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="lw_zn_threshold">Seuil</string>
     <string name="lw_zn_max">Maximum</string>
     <string name="lw_zone_named">Zone %1$d · %2$s</string>
-    <string name="lw_band">Zone %1$d: %2$d-%3$d bpm (%4$d-%5$d%% max HR)</string>
+    <string name="lw_band">Zone %1$d : %2$d-%3$d bpm (%4$d-%5$d %% de la FC max)</string>
     <string name="lw_target_marker">Zone cible</string>
     <string name="forge_body_change_cm">%1$s → %2$s cm</string>
-    <string name="forge_body_change_in">%1$s → %2$s in</string>
+    <string name="forge_body_change_in">%1$s → %2$s po</string>
     <string name="forge_percent_value">%1$s %%</string>
     <string name="diet_goal_in_one">Objectif dans environ une semaine.</string>
     <string name="lw_sensor">Capteur</string>
@@ -6705,10 +6709,12 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="health_age_same">à peu près votre âge</string>
     <plurals name="health_age_younger">
         <item quantity="one">%1$d an de moins</item>
+        <item quantity="many">%1$d ans de moins</item>
         <item quantity="other">%1$d ans de moins</item>
     </plurals>
     <plurals name="health_age_older">
         <item quantity="one">%1$d an de plus</item>
+        <item quantity="many">%1$d ans de plus</item>
         <item quantity="other">%1$d ans de plus</item>
     </plurals>
     <string name="coach_connect_custom">Pointez le coach vers n\'importe quel serveur compatible OpenAI : un modèle local (Ollama, LM Studio, llama.cpp) garde tout sur votre appareil ; la clé d\'API est facultative.</string>
@@ -6764,6 +6770,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_plan_resting">En pause</string>
     <plurals name="forge_plan_days_a_week">
         <item quantity="one">%1$d jour par semaine</item>
+        <item quantity="many">%1$d jours par semaine</item>
         <item quantity="other">%1$d jours par semaine</item>
     </plurals>
     <string name="forge_plan_block_week">Semaine %1$d sur %2$d</string>
@@ -6790,6 +6797,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_plan_sessions_of">%1$d séances sur %2$d</string>
     <plurals name="forge_plan_sessions">
         <item quantity="one">%1$d séance</item>
+        <item quantity="many">%1$d séances</item>
         <item quantity="other">%1$d séances</item>
     </plurals>
     <string name="forge_plan_work_sets">%1$d séries de travail</string>
@@ -6799,6 +6807,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_plan_fewer_sets_than_before">%1$d séries de travail de moins que le bloc précédent</string>
     <plurals name="forge_plan_target_sessions">
         <item quantity="one">%1$d séance par semaine</item>
+        <item quantity="many">%1$d séances par semaine</item>
         <item quantity="other">%1$d séances par semaine</item>
     </plurals>
     <string name="forge_plan_target_cardio">%1$d minutes de cardio par semaine</string>
@@ -6903,6 +6912,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_import_step_saving">Enregistrement des données</string>
     <plurals name="forge_import_progress_entries">
         <item quantity="one">%1$d entrée</item>
+        <item quantity="many">%1$d entrées</item>
         <item quantity="other">%1$d entrées</item>
     </plurals>
     <string name="forge_roadmap_title">Feuille de route</string>
@@ -6914,30 +6924,37 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_roadmap_summary">%1$d signalés</string>
     <plurals name="forge_cmp_n_series">
         <item quantity="one">%1$d série</item>
+        <item quantity="many">%1$d séries</item>
         <item quantity="other">%1$d séries</item>
     </plurals>
     <plurals name="forge_cmp_n_pairs">
         <item quantity="one">%1$d paire</item>
+        <item quantity="many">%1$d paires</item>
         <item quantity="other">%1$d paires</item>
     </plurals>
     <plurals name="forge_hl_n_bars">
         <item quantity="one">%1$d barre</item>
+        <item quantity="many">%1$d barres</item>
         <item quantity="other">%1$d barres</item>
     </plurals>
     <plurals name="forge_hl_n_readings">
         <item quantity="one">%1$d mesure</item>
+        <item quantity="many">%1$d mesures</item>
         <item quantity="other">%1$d mesures</item>
     </plurals>
     <plurals name="forge_lb_n_markers">
         <item quantity="one">%1$d repère</item>
+        <item quantity="many">%1$d repères</item>
         <item quantity="other">%1$d repères</item>
     </plurals>
     <plurals name="forge_wo_n_sports">
         <item quantity="one">%1$d sport</item>
+        <item quantity="many">%1$d sports</item>
         <item quantity="other">%1$d sports</item>
     </plurals>
     <plurals name="forge_wo_n_of_sessions">
         <item quantity="one">%1$d sur %2$d séance</item>
+        <item quantity="many">%1$d sur %2$d séances</item>
         <item quantity="other">%1$d sur %2$d séances</item>
     </plurals>
     <string name="forge_wo_n_total">%1$d au total</string>
@@ -7184,10 +7201,12 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_tile_years_same">Pile votre âge</string>
     <plurals name="forge_tile_years_under">
         <item quantity="one">%1$d an sous votre âge</item>
+        <item quantity="many">%1$d ans sous votre âge</item>
         <item quantity="other">%1$d ans sous votre âge</item>
     </plurals>
     <plurals name="forge_tile_years_over">
         <item quantity="one">%1$d an au-dessus de votre âge</item>
+        <item quantity="many">%1$d ans au-dessus de votre âge</item>
         <item quantity="other">%1$d ans au-dessus de votre âge</item>
     </plurals>
     <string name="forge_tile_calm_share">%1$d %% de la journée au calme</string>
@@ -7305,6 +7324,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="food_warn_logging">Avertir pendant l’enregistrement</string>
     <plurals name="food_streak_days">
         <item quantity="one">%d jour d’affilée enregistré</item>
+        <item quantity="many">%d jours d’affilée enregistrés</item>
         <item quantity="other">%d jours d’affilée enregistrés</item>
     </plurals>
     <string name="food_quality_title">Qualité de l’alimentation</string>
@@ -7458,6 +7478,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp1_hz_percent_unit" formatted="false">%</string>
     <plurals name="fsp1_profile_years">
         <item quantity="one">%1$d an</item>
+        <item quantity="many">%1$d ans</item>
         <item quantity="other">%1$d ans</item>
     </plurals>
     <string name="fsp2_strap_conn_title">Connexion, pas et partage</string>
@@ -7588,7 +7609,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp3_hi_rhythm_help">Une image expérimentale du rythme battement par battement de votre cœur. Ce n\'est ni un ECG ni un diagnostic. Vous lirez et accepterez une remarque expérimentale avant qu\'elle n\'affiche quoi que ce soit.</string>
     <string name="fsp3_hi_open">Ouvrir Rhythm</string>
     <string name="fsp3_ba_blurb">Recevez une notification lorsque la batterie du bracelet est faible (15 %) afin de pouvoir la recharger avant ce soir, et lorsqu\'elle a fini de charger.</string>
-    <string name="fsp3_ba_toggle_help">Un rappel de recharger avant de dormir quand le bracelet descend à 15%, et un avertissement quand il atteint 100%, chacun au maximum une fois par cycle de charge.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">Un rappel de recharger avant de dormir quand le bracelet descend à 15%, et un avertissement quand il atteint 100%, chacun au maximum une fois par cycle de charge.</string>
     <string name="fsp3_ba_predictive_help">Un avertissement précoce de « recharge ce soir » lorsqu\'il reste environ une journée d\'autonomie estimée à la sangle, au plus une fois par cycle de décharge. Désactivez-le pour conserver uniquement l\'avertissement 15% w.</string>
     <string name="fsp3_st_title">Objectif d\'effort</string>
     <string name="fsp3_st_blurb">Un rappel une fois par jour lorsque votre effort atteint le bas de la plage optimale du jour, calculée à partir de votre récupération.</string>
@@ -7609,9 +7630,9 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp4_week_start_note">Utilisé par l\'entraînement, le bilan de la semaine, Tendances et le calendrier des objectifs.</string>
     <string name="fsp4_preset">Préréglage</string>
     <string name="fsp4_preset_health">Apple Santé</string>
-    <string name="fsp4_preset_ocean">Ocean</string>
+    <string name="fsp4_preset_ocean">Océan</string>
     <string name="fsp4_preset_midnight">Minuit</string>
-    <string name="fsp4_preset_frosted">Frosted</string>
+    <string name="fsp4_preset_frosted">Givré</string>
     <string name="fsp4_custom_colour">Couleur personnalisée</string>
     <string name="fsp4_today_transparency">Transparence sur Aujourd\'hui</string>
     <string name="fsp4_today_transparency_note">Quelle part de l\'image du jour transparaît à travers les tuiles et les notes sur Aujourd\'hui. Gauche = opaque, droite = transparent.</string>
@@ -7891,18 +7912,22 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="wt_widget_desc_event">Ce que vous pèserez probablement à une date choisie, avec compte à rebours.</string>
     <plurals name="wt_days">
         <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
     <plurals name="wt_in_days">
         <item quantity="one">dans %1$d jour</item>
+        <item quantity="many">dans %1$d jours</item>
         <item quantity="other">dans %1$d jours</item>
     </plurals>
     <plurals name="wt_date_in_days">
         <item quantity="one">%1$s, dans %2$d jour</item>
+        <item quantity="many">%1$s, dans %2$d jours</item>
         <item quantity="other">%1$s, dans %2$d jours</item>
     </plurals>
     <plurals name="wt_weigh_ins">
         <item quantity="one">%1$d pesée</item>
+        <item quantity="many">%1$d pesées</item>
         <item quantity="other">%1$d pesées</item>
     </plurals>
     <string name="wt_water">Marque d\'eau</string>
@@ -8137,6 +8162,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="food_fix_restate">Corriger ce qui est enregistré</string>
     <plurals name="food_fix_restate_detail">
         <item quantity="one">%1$d entrées des 14 derniers jours reprennent les valeurs corrigées. Leurs quantités et heures restent.</item>
+        <item quantity="many">%1$d entrées des 14 derniers jours reprennent les valeurs corrigées. Leurs quantités et heures restent.</item>
         <item quantity="other">%1$d entrées des 14 derniers jours reprennent les valeurs corrigées. Leurs quantités et heures restent.</item>
     </plurals>
     <string name="food_fix_stays">Votre correction reste sur ce téléphone. Elle est conservée comme votre propre aliment et remplace ce produit partout où il apparaît.</string>
@@ -8158,10 +8184,12 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_bat_pending_detail">NOOP a demandé une nouvelle mesure. Certains appareils ne la transmettent qu’une fois la connexion entièrement prête.</string>
     <plurals name="forge_bat_hours_left">
         <item quantity="one">Environ %1$d heures restantes</item>
+        <item quantity="many">Environ %1$d heures restantes</item>
         <item quantity="other">Environ %1$d heures restantes</item>
     </plurals>
     <plurals name="forge_bat_days_left">
         <item quantity="one">Environ %1$d jours restants</item>
+        <item quantity="many">Environ %1$d jours restants</item>
         <item quantity="other">Environ %1$d jours restants</item>
     </plurals>
     <string name="forge_bat_history">Historique de la batterie</string>
@@ -8179,6 +8207,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="diet_change_no_breaks">Pas de pause</string>
     <plurals name="diet_change_breaks">
         <item quantity="one">Une semaine de maintien toutes les %1$d semaines</item>
+        <item quantity="many">Une semaine de maintien toutes les %1$d semaines</item>
         <item quantity="other">Une semaine de maintien toutes les %1$d semaines</item>
     </plurals>
     <string name="diet_change_shift">Déplacé vers les jours d\'entraînement : %1$s</string>
@@ -8383,20 +8412,24 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_goals_series_rule" formatted="false">Une période à 80 % ou plus garde la série comme « Presque ». Les périodes en pause ne la cassent pas.</string>
     <plurals name="forge_goals_tally_weeks">
         <item quantity="one">Atteint %1$d semaines sur %2$d</item>
+        <item quantity="many">Atteint %1$d semaines sur %2$d</item>
         <item quantity="other">Atteint %1$d semaines sur %2$d</item>
     </plurals>
     <plurals name="forge_goals_tally_months">
         <item quantity="one">Atteint %1$d mois sur %2$d</item>
+        <item quantity="many">Atteint %1$d mois sur %2$d</item>
         <item quantity="other">Atteint %1$d mois sur %2$d</item>
     </plurals>
     <string name="forge_goals_t_target_by_today">Prévu à ce jour</string>
     <string name="forge_goals_t_needed">Nécessaire</string>
     <plurals name="forge_goals_best_of_weeks">
         <item quantity="one">Meilleur sur %1$d semaine</item>
+        <item quantity="many">Meilleur sur %1$d semaines</item>
         <item quantity="other">Meilleur sur %1$d semaines</item>
     </plurals>
     <plurals name="forge_goals_best_of_months">
         <item quantity="one">Meilleur sur %1$d mois</item>
+        <item quantity="many">Meilleur sur %1$d mois</item>
         <item quantity="other">Meilleur sur %1$d mois</item>
     </plurals>
     <string name="forge_goals_last_weeks">Dernières semaines</string>
@@ -8593,22 +8626,27 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="jb_ask_yesterday_morning">Demander la veille le matin</string>
     <plurals name="jb_times">
         <item quantity="one">%1$d fois</item>
+        <item quantity="many">%1$d fois</item>
         <item quantity="other">%1$d fois</item>
     </plurals>
     <plurals name="jb_days_count">
         <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
     <plurals name="jb_lag_days_later">
         <item quantity="one">%1$d jour plus tard</item>
+        <item quantity="many">%1$d jours plus tard</item>
         <item quantity="other">%1$d jours plus tard</item>
     </plurals>
     <plurals name="jb_minutes_long">
         <item quantity="one">%1$d minute</item>
+        <item quantity="many">%1$d minutes</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
     <plurals name="jb_answers_count">
         <item quantity="one">%1$d réponse</item>
+        <item quantity="many">%1$d réponses</item>
         <item quantity="other">%1$d réponses</item>
     </plurals>
     <string name="messages_section_title">Messages</string>

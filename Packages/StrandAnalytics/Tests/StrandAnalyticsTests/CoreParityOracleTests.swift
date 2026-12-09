@@ -761,7 +761,7 @@ final class CoreParityOracleTests: XCTestCase {
         switch (expected, actual) {
         case (is NSNull, is NSNull): return nil
         case (let e as NSNumber, let a as NSNumber):
-            if CFGetTypeID(e) == CFBooleanGetTypeID() || CFGetTypeID(a) == CFBooleanGetTypeID() {
+            if isBoolean(e) || isBoolean(a) {
                 return e.boolValue == a.boolValue ? nil : "\(path): expected \(e), got \(a)"
             }
             let x = e.doubleValue, y = a.doubleValue
@@ -777,6 +777,17 @@ final class CoreParityOracleTests: XCTestCase {
             return nil
         default: return "\(path): expected \(expected), got \(actual)"
         }
+    }
+
+    /// Whether a number is a boolean (from JSON or from Swift) rather than a 0 or 1.
+    static func isBoolean(_ number: NSNumber) -> Bool {
+        #if canImport(Darwin)
+        return CFGetTypeID(number) == CFBooleanGetTypeID()
+        #else
+        // swift-corelibs-foundation has no public CFGetTypeID; its booleans are the two shared instances that
+        // `NSNumber(value:)` returns, for a JSON `true` as for a Swift `true`.
+        return number === NSNumber(value: true) || number === NSNumber(value: false)
+        #endif
     }
 
     func testEveryOracleMatchesTheSwiftCode() throws {

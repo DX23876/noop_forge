@@ -488,6 +488,24 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/NOOP Forge.app/NOOP Forge"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
+  # UI tests of the page capture (docs/fork/I18N_CI_PLAN.md §3.3): ScreenCaptureTests opens every page of
+  # docs/fork/pages.json per language from the demo seed, scrolls it and records the visible texts and
+  # screenshots. Driven by Tools/screens/run_ios.sh, through its own scheme (NOOPiOSScreens) so the NOOPiOS
+  # scheme's unit tests stay fast; without the plan that script writes, the test skips.
+  NOOPiOSUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - NOOPiOSUITests
+    dependencies:
+      - target: NOOPiOS
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).noop.ios.uitests
+        TEST_TARGET_NAME: NOOPiOS
+
   # WidgetKit + Live Activity extension — the iOS analogue of the macOS menu-bar
   # extra. Reads a tiny snapshot the app publishes into the shared App Group.
   NOOPiOSWidgets:
@@ -712,6 +730,17 @@ schemes:
       region: DE
       targets:
         - NOOPiOSTests
+  # `xcodebuild -scheme NOOPiOSScreens … test` runs only the page capture (NOOPiOSUITests); see
+  # Tools/screens/run_ios.sh. The language comes from each launch's -AppleLanguages, not from the scheme.
+  NOOPiOSScreens:
+    build:
+      targets:
+        NOOPiOS: all
+        NOOPiOSUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - NOOPiOSUITests
   # `xcodebuild -scheme NOOPWatch …` compile-verifies the watchOS app + its embedded complication
   # extension (M3). Name matches the app-build CI matrix entry the verify script adds.
   NOOPWatch:
