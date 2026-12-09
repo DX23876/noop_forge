@@ -8892,4 +8892,82 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="coach_setup_key_optional">Klucz API (opcjonalnie)</string>
     <string name="jb_how_was_yesterday">Jak było wczoraj?</string>
     <string name="jb_morning_lead">Zanim spojrzysz na dzisiejsze liczby: kilka stuknięć o wczoraj.</string>
+    <string name="data_sources_intro">Wszystko zostaje na tym telefonie. Zaimportuj swoją historię raz i jest już Twoja.</string>
+    <string name="data_sources_whoop_subtitle">Regeneracja, obciążenie, sen i treningi, zapisane lokalnie. Zaimportuj pełny eksport danych WHOOP (.zip) z app.whoop.com → Data Management, a cała historia pojawi się w około minutę.</string>
+    <string name="data_sources_apple_subtitle">Zaimportuj tętno, HRV, sen, SpO₂ i kroki z eksportu Apple Zdrowie. Na iPhonie: aplikacja Zdrowie → dotknij swojego zdjęcia → Eksportuj wszystkie dane zdrowotne, a potem zaimportuj tutaj plik .zip.</string>
+    <string name="data_sources_hc_subtitle">Pobierz kroki, tętno, HRV, sen, SpO₂, wagę i treningi prosto z Health Connect na Androidzie. Plik nie jest potrzebny. Wszystko na urządzeniu; bogatsze dane WHOOP nigdy nie są nadpisywane, a nic nie jest zapisywane, dopóki nie włączysz zwrotnego udostępniania poniżej.</string>
+    <string name="data_sources_nutrition_subtitle">Zaimportuj dzienne kalorie, białko, węglowodany, tłuszcz i masę ciała z pliku CSV z żywieniem: eksportu z MyFitnessPal lub Cronometer albo dowolnego arkusza z kolumną daty i tymi wartościami. Wiersze posiłków są sumowane na dzień.</string>
+    <string name="data_sources_xiaomi_subtitle">Zaimportuj pełną historię opaski Mi Band / Smart Band 8, 9 lub 10 (kroki, tętno, tętno spoczynkowe, fazy snu, SpO₂, stres i wynik snu) prosto z bazy danych aplikacji Mi Fitness na urządzeniu. W pełni offline; bez konta Xiaomi i bez Bluetooth. Wyeksportuj folder Mi Fitness (lub jego plik .db albo .zip) z telefonu i wybierz go tutaj.</string>
+    <string name="data_sources_lifting_subtitle">Zaimportuj historię treningu siłowego z eksportu CSV z Hevy lub JSON z Liftosaur. Każdy trening staje się sesją siłową z oszacowaniem objętości treningowej (ciężar × powtórzenia). To wartość objętości, a nie zmierzone obciążenie, więc nigdy nie zmienia Twojego Effort.</string>
+    <string name="data_sources_activity_subtitle">Zaimportuj pojedynczy wyeksportowany plik treningu z dowolnej marki (Garmin, Coros, Suunto, Wahoo, Polar, Strava, Apple) prosto z telefonu. Trasa GPS, dystans, tętno i kalorie zostaną wczytane, jeśli są w pliku. W pełni offline; nic nie opuszcza telefonu.</string>
+    <string name="data_sources_wearable_subtitle">Zaimportuj własny eksport danych z Oura, Fitbit lub Garmin: sen, tętno spoczynkowe, HRV, kroki i więcej, o ile eksport to zawiera. Pobierz go w aplikacji danej marki (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data), a potem wybierz plik tutaj. W pełni offline; nic nie opuszcza telefonu. Wynik gotowości lub snu danej marki jest zachowywany tylko jako odniesienie. Twoje wyniki pozostają Twoje.</string>
+    <string name="data_sources_broadcast_subtitle">Udostępnij tętno z opaski na żywo przez Bluetooth jako standardowy czujnik tętna, aby bieżnia na siłowni, rower, Zwift, Peloton lub dowolna aplikacja fitness w pobliżu mogła je odczytać. Działa z każdym WHOOP (4.0 lub 5.0/MG), bo nadaje Twój telefon. Jeśli Twoja opaska lub zegarek już nadaje tętno bezpośrednio do innego urządzenia, możesz zostawić tę opcję wyłączoną. Tylko lokalny Bluetooth. Nic nie opuszcza telefonu. Domyślnie wyłączone.</string>
+    <string name="data_sources_status_bonded_streaming">Sparowano, odbiera dane.</string>
+    <string name="data_sources_status_live_hr">Tętno na żywo (niepełne parowanie)</string>
+    <string name="data_sources_status_connecting">Połączono, trwa parowanie…</string>
+    <string name="data_sources_status_disconnected">Brak połączenia. Otwórz Live, aby sparować.</string>
+    <string name="data_sources_streaming_locally">Odbiór lokalny</string>
+    <string name="data_sources_no_samples">Brak jeszcze próbek</string>
+    <string name="data_sources_counting">Liczenie…</string>
+    <string name="data_sources_not_yet">jeszcze nie</string>
+    <string name="data_sources_hours_short">%d godz.</string>
+    <string name="data_sources_hc_not_set_up">Health Connect nie jest skonfigurowany na tym urządzeniu. Zainstaluj go z Google Play, a potem wróć tutaj, aby zaimportować dane.</string>
+    <string name="data_sources_broadcasting">Nadaje</string>
+    <string name="data_sources_starting">Uruchamianie…</string>
+    <string name="data_sources_standard_hr_sensor">Standardowy czujnik tętna (0x180D)</string>
+    <string name="data_sources_sharing_bpm">Udostępnianie %s bpm · czekanie na urządzenie</string>
+    <string name="data_sources_no_live_hr">Brak tętna na żywo · otwórz Live, aby sparować opaskę</string>
+    <string name="data_sources_lifting_secondary">objętość treningowa na sesję</string>
+    <string name="data_sources_activity_secondary">GPX · TCX · FIT (jeden trening na plik)</string>
+    <string name="data_sources_wearable_secondary">Oura JSON · Fitbit Takeout · Garmin GDPR (wskaźniki dzienne + sen)</string>
+    <string name="data_sources_hc_write_denied">Nie przyznano dostępu do zapisu w Health Connect.</string>
+    <string name="data_sources_apple_removed">Usunięto zaimportowane dane Apple Zdrowie.</string>
+    <plurals name="data_sources_days_count">
+        <item quantity="one">%d dzień</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dni</item>
+        <item quantity="other">%d dnia</item>
+    </plurals>
+    <plurals name="data_sources_workouts_stored">
+        <item quantity="one">%d trening zapisany</item>
+        <item quantity="few">%d treningi zapisane</item>
+        <item quantity="many">%d treningów zapisanych</item>
+        <item quantity="other">%d treningu zapisanego</item>
+    </plurals>
+    <plurals name="data_sources_workouts_count">
+        <item quantity="one">%d trening</item>
+        <item quantity="few">%d treningi</item>
+        <item quantity="many">%d treningów</item>
+        <item quantity="other">%d treningu</item>
+    </plurals>
+    <plurals name="data_sources_days_logged">
+        <item quantity="one">%d dzień zapisany</item>
+        <item quantity="few">%d dni zapisane</item>
+        <item quantity="many">%d dni zapisanych</item>
+        <item quantity="other">%d dnia zapisanego</item>
+    </plurals>
+    <plurals name="data_sources_weigh_ins">
+        <item quantity="one">%d ważenie</item>
+        <item quantity="few">%d ważenia</item>
+        <item quantity="many">%d ważeń</item>
+        <item quantity="other">%d ważenia</item>
+    </plurals>
+    <plurals name="data_sources_days_imported">
+        <item quantity="one">%d dzień zaimportowany</item>
+        <item quantity="few">%d dni zaimportowane</item>
+        <item quantity="many">%d dni zaimportowanych</item>
+        <item quantity="other">%d dnia zaimportowanego</item>
+    </plurals>
+    <plurals name="data_sources_day_metrics">
+        <item quantity="one">%d wskaźnik dzienny</item>
+        <item quantity="few">%d wskaźniki dzienne</item>
+        <item quantity="many">%d wskaźników dziennych</item>
+        <item quantity="other">%d wskaźnika dziennego</item>
+    </plurals>
+    <plurals name="data_sources_devices_reading">
+        <item quantity="one">%d urządzenie odczytuje</item>
+        <item quantity="few">%d urządzenia odczytują</item>
+        <item quantity="many">%d urządzeń odczytuje</item>
+        <item quantity="other">%d urządzenia odczytuje</item>
+    </plurals>
 </resources>

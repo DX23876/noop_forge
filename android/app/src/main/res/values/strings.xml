@@ -8823,4 +8823,66 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="coach_setup_key_optional">API key (optional)</string>
     <string name="jb_how_was_yesterday">How was yesterday?</string>
     <string name="jb_morning_lead">Before you look at today’s figures: a few taps on yesterday.</string>
+    <string name="data_sources_intro">Everything stays on this phone. Bring your history in once, then it\'s yours.</string>
+    <string name="data_sources_whoop_subtitle">Recovery, strain, sleep and workouts, stored locally. Import a full WHOOP data export (.zip) from app.whoop.com → Data Management and it backfills your whole history in about a minute.</string>
+    <string name="data_sources_apple_subtitle">Import HR, HRV, sleep, SpO₂ and steps from an Apple Health export. On an iPhone: Health app → tap your photo → Export All Health Data, then import the .zip here.</string>
+    <string name="data_sources_hc_subtitle">Pull steps, heart rate, HRV, sleep, SpO₂, weight and workouts straight from Android\'s Health Connect. No file needed. On-device; it never overwrites richer WHOOP data, and writes nothing unless you opt in to sharing back below.</string>
+    <string name="data_sources_nutrition_subtitle">Import daily calories, protein, carbs, fat and body weight from a nutrition CSV: a MyFitnessPal or Cronometer export, or any spreadsheet with a date column plus those values. Meal-level rows are summed per day.</string>
+    <string name="data_sources_xiaomi_subtitle">Import a Mi Band / Smart Band 8, 9 or 10\'s full history (steps, heart rate, resting HR, sleep stages, SpO₂, stress and sleep score) straight from the Mi Fitness app\'s on-device database. Fully offline; no Xiaomi account or Bluetooth. Export the Mi Fitness folder (or its .db / a .zip of it) from your phone and choose it here.</string>
+    <string name="data_sources_lifting_subtitle">Import your strength-training history from a Hevy CSV export or a Liftosaur JSON export. Each workout becomes a Strength session with a training-volume estimate (weight × reps). It\'s a volume figure, not a measured strain, so it never changes your Effort.</string>
+    <string name="data_sources_activity_subtitle">Import a single exported workout file from any brand (Garmin, Coros, Suunto, Wahoo, Polar, Strava, Apple) straight off your phone. GPS route, distance, heart rate and calories come in where the file has them. Fully offline; nothing leaves your phone.</string>
+    <string name="data_sources_wearable_subtitle">Import your own data export from Oura, Fitbit or Garmin: sleep, resting heart rate, HRV, steps and more, where the export has them. Download it from the brand\'s app (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data), then choose the file here. Fully offline; nothing leaves your phone. Each brand\'s own readiness or sleep score is kept for reference only. Your scores stay yours.</string>
+    <string name="data_sources_broadcast_subtitle">Re-share your live strap heart rate over Bluetooth as a standard heart-rate sensor, so a gym treadmill, bike, Zwift, Peloton or any fitness app nearby can read it. Works on any WHOOP (4.0 or 5.0/MG) because your phone does the broadcasting. If your strap or watch already broadcasts heart rate directly to another device, you can leave this off. Local Bluetooth only. Nothing leaves your phone. Off by default.</string>
+    <string name="data_sources_status_bonded_streaming">Bonded, streaming.</string>
+    <string name="data_sources_status_live_hr">Live HR (not fully paired)</string>
+    <string name="data_sources_status_connecting">Connected, pairing…</string>
+    <string name="data_sources_status_disconnected">Not connected. Open Live to pair.</string>
+    <string name="data_sources_streaming_locally">Streaming locally</string>
+    <string name="data_sources_no_samples">No samples yet</string>
+    <string name="data_sources_counting">Counting…</string>
+    <string name="data_sources_not_yet">not yet</string>
+    <string name="data_sources_hours_short">%dh</string>
+    <string name="data_sources_hc_not_set_up">Health Connect isn\'t set up on this device. Install it from Google Play, then return here to import.</string>
+    <string name="data_sources_broadcasting">Broadcasting</string>
+    <string name="data_sources_starting">Starting…</string>
+    <string name="data_sources_standard_hr_sensor">Standard HR sensor (0x180D)</string>
+    <string name="data_sources_sharing_bpm">Sharing %s bpm · waiting for a device</string>
+    <string name="data_sources_no_live_hr">No live heart rate yet · open Live to pair your strap</string>
+    <string name="data_sources_lifting_secondary">volume load shown per session</string>
+    <string name="data_sources_activity_secondary">GPX · TCX · FIT (one workout per file)</string>
+    <string name="data_sources_wearable_secondary">Oura JSON · Fitbit Takeout · Garmin GDPR (daily metrics + sleep)</string>
+    <string name="data_sources_hc_write_denied">Health Connect write access not granted.</string>
+    <string name="data_sources_apple_removed">Removed Apple Health imported data.</string>
+    <plurals name="data_sources_days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="data_sources_workouts_stored">
+        <item quantity="one">%d workout stored</item>
+        <item quantity="other">%d workouts stored</item>
+    </plurals>
+    <plurals name="data_sources_workouts_count">
+        <item quantity="one">%d workout</item>
+        <item quantity="other">%d workouts</item>
+    </plurals>
+    <plurals name="data_sources_days_logged">
+        <item quantity="one">%d day logged</item>
+        <item quantity="other">%d days logged</item>
+    </plurals>
+    <plurals name="data_sources_weigh_ins">
+        <item quantity="one">%d weigh-in</item>
+        <item quantity="other">%d weigh-ins</item>
+    </plurals>
+    <plurals name="data_sources_days_imported">
+        <item quantity="one">%d day imported</item>
+        <item quantity="other">%d days imported</item>
+    </plurals>
+    <plurals name="data_sources_day_metrics">
+        <item quantity="one">%d day metric</item>
+        <item quantity="other">%d day metrics</item>
+    </plurals>
+    <plurals name="data_sources_devices_reading">
+        <item quantity="one">%d device reading</item>
+        <item quantity="other">%d devices reading</item>
+    </plurals>
 </resources>

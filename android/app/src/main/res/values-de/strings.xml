@@ -373,10 +373,10 @@
     <string name="l10n_coupled_screen_sleep_performance_4611539f">SCHLAFLEISTUNG</string>
     <string name="l10n_data_sources_screen_acts_as_a_standard_bluetooth_heart_f8d13439">Verhält sich wie ein Standard-Bluetooth-Herzfrequenzgurt. Kopple NOOP von deinem Laufband, Rad oder deiner App aus, um dort die Herzfrequenz deines Straps zu sehen.</string>
     <string name="l10n_data_sources_screen_apple_health_b19b87da">Apple Health</string>
-    <string name="l10n_data_sources_screen_auto_sync_health_connect_periodically_6f3f4d92">Auto-Sync Health Connect regelmäßig</string>
+    <string name="l10n_data_sources_screen_auto_sync_health_connect_periodically_6f3f4d92">Health Connect regelmäßig synchronisieren</string>
     <string name="l10n_data_sources_screen_auto_sync_periodically_5f3041e8">Auto-Sync periodisch</string>
     <string name="l10n_data_sources_screen_broadcast_heart_rate_as_a_bluetooth_6a44fdb4">Herzfrequenz als Bluetooth-Sensor senden</string>
-    <string name="l10n_data_sources_screen_broadcast_hr_from_this_phone_10e5605c">Broadcast HR von diesem Telefon</string>
+    <string name="l10n_data_sources_screen_broadcast_hr_from_this_phone_10e5605c">Puls von diesem Telefon senden</string>
     <string name="l10n_data_sources_screen_broadcast_hr_is_on_your_strap_0ad5368a">Herzfrequenzübertragung ist EIN. Dieses Smartphone sendet kontinuierlich die Herzfrequenz, wodurch Bluetooth aktiv bleibt und der Akku schneller entladen wird. Schalte die Funktion aus, wenn du sie nicht mit einem anderen Gerät verwendest.</string>
     <string name="l10n_data_sources_screen_cancel_77dfd213">Abbrechen</string>
     <string name="l10n_data_sources_screen_data_sources_5e43d6bb">Datenquellen</string>
@@ -420,13 +420,13 @@
     <string name="health_connect_routes_held_back">Health Connect hat einige Routen deiner Workouts noch nicht freigegeben. Erlaube NOOP dort Trainingsrouten, dann erscheinen sie auf der Karte.</string>
     <string name="health_connect_category_body_composition">Körperzusammensetzung</string>
     <string name="health_connect_category_body_composition_detail">Gewicht, Körperfett und fettfreie Masse</string>
-    <string name="l10n_data_sources_screen_import_apple_health_export_533fca27">Importiere Apple Health Export …</string>
+    <string name="l10n_data_sources_screen_import_apple_health_export_533fca27">Apple-Health-Export importieren…</string>
     <string name="l10n_data_sources_screen_import_from_health_connect_35d55e21">Import von Health Connect</string>
-    <string name="l10n_data_sources_screen_import_lifting_log_8fac7b68">Lifting Log …</string>
-    <string name="l10n_data_sources_screen_import_mi_band_export_e587801c">Import Mi Band Export …</string>
-    <string name="l10n_data_sources_screen_import_nutrition_csv_2c748273">Import Nutrition CSV …</string>
+    <string name="l10n_data_sources_screen_import_lifting_log_8fac7b68">Krafttrainings-Log importieren…</string>
+    <string name="l10n_data_sources_screen_import_mi_band_export_e587801c">Mi-Band-Export importieren…</string>
+    <string name="l10n_data_sources_screen_import_nutrition_csv_2c748273">Ernährungs-CSV importieren…</string>
     <string name="l10n_data_sources_screen_import_wearable_export_0545c430">Wearable-Exporte importieren…</string>
-    <string name="l10n_data_sources_screen_import_whoop_export_zip_16f4176b">Import WHOOP Export (.zip)</string>
+    <string name="l10n_data_sources_screen_import_whoop_export_zip_16f4176b">WHOOP-Export (.zip) importieren</string>
     <string name="l10n_data_sources_screen_import_workout_file_a3a28e06">Workout-Datei importieren…</string>
     <string name="l10n_data_sources_screen_imported_434eb26f">Importiert</string>
     <string name="l10n_data_sources_screen_last_sync_b793ffab">Letzte Synchronisierung: %1$s</string>
@@ -438,8 +438,8 @@
     <string name="l10n_data_sources_screen_remove_apple_health_imported_data_5f878502">Aus Apple Health importierte Daten entfernen?</string>
     <string name="l10n_data_sources_screen_remove_e963907d">Entfernen</string>
     <string name="l10n_data_sources_screen_remove_imported_data_813e4695">Importierte Daten entfernen</string>
-    <string name="l10n_data_sources_screen_share_back_to_health_connect_1d578f4a">Teile zurück zu Health Connect</string>
-    <string name="l10n_data_sources_screen_share_computed_metrics_back_to_health_c11f5d70">Teile berechnete Metriken zurück zu Health Connect</string>
+    <string name="l10n_data_sources_screen_share_back_to_health_connect_1d578f4a">An Health Connect zurückgeben</string>
+    <string name="l10n_data_sources_screen_share_computed_metrics_back_to_health_c11f5d70">Berechnete Werte an Health Connect zurückgeben</string>
     <string name="l10n_data_sources_screen_this_permanently_deletes_everything_imported_from_f42e760e">Das löscht dauerhaft alles, was aus Apple Health importiert wurde: Herzfrequenz, HRV, Schlaf, Schritte, Workouts und mehr. Deine Live-Strap-Daten bleiben unberührt. Das kann nicht rückgängig gemacht werden.</string>
     <string name="l10n_data_sources_screen_whoop_history_db101974">WHOOP-Verlauf</string>
     <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP-Strap (Live-BLE)</string>
@@ -8763,4 +8763,66 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="coach_setup_key_optional">API-Schlüssel (optional)</string>
     <string name="jb_how_was_yesterday">Wie war gestern?</string>
     <string name="jb_morning_lead">Bevor du auf die heutigen Werte schaust: ein paar Tipps zu gestern.</string>
+    <string name="data_sources_intro">Alles bleibt auf diesem Telefon. Hol deinen Verlauf einmal herein, dann gehört er dir.</string>
+    <string name="data_sources_whoop_subtitle">Erholung, Belastung, Schlaf und Trainings, lokal gespeichert. Importiere einen vollständigen WHOOP-Datenexport (.zip) von app.whoop.com → Data Management, dann ist dein ganzer Verlauf in etwa einer Minute da.</string>
+    <string name="data_sources_apple_subtitle">Importiere Puls, HRV, Schlaf, SpO₂ und Schritte aus einem Apple-Health-Export. Auf einem iPhone: Health-App → Foto antippen → Alle Gesundheitsdaten exportieren, dann die .zip hier importieren.</string>
+    <string name="data_sources_hc_subtitle">Hole Schritte, Puls, HRV, Schlaf, SpO₂, Gewicht und Trainings direkt aus Health Connect von Android. Keine Datei nötig. Alles auf dem Gerät; reichhaltigere WHOOP-Daten werden nie überschrieben, und es wird nichts zurückgeschrieben, solange du das Zurückgeben unten nicht aktivierst.</string>
+    <string name="data_sources_nutrition_subtitle">Importiere tägliche Kalorien, Protein, Kohlenhydrate, Fett und Körpergewicht aus einer Ernährungs-CSV: ein Export von MyFitnessPal oder Cronometer oder jede Tabelle mit Datumsspalte und diesen Werten. Zeilen pro Mahlzeit werden pro Tag summiert.</string>
+    <string name="data_sources_xiaomi_subtitle">Importiere den ganzen Verlauf eines Mi Band / Smart Band 8, 9 oder 10 (Schritte, Puls, Ruhepuls, Schlafphasen, SpO₂, Stress und Schlaf-Score) direkt aus der Datenbank der Mi-Fitness-App auf dem Gerät. Komplett offline, ohne Xiaomi-Konto und ohne Bluetooth. Exportiere den Ordner von Mi Fitness (oder seine .db bzw. eine .zip davon) vom Telefon und wähle ihn hier aus.</string>
+    <string name="data_sources_lifting_subtitle">Importiere deinen Krafttrainingsverlauf aus einem Hevy-CSV-Export oder einem Liftosaur-JSON-Export. Jedes Training wird zu einer Krafteinheit mit einer Schätzung des Trainingsvolumens (Gewicht × Wiederholungen). Das ist eine Volumenzahl und keine gemessene Belastung, deshalb ändert sie deinen Effort nie.</string>
+    <string name="data_sources_activity_subtitle">Importiere eine einzelne exportierte Trainingsdatei von jeder Marke (Garmin, Coros, Suunto, Wahoo, Polar, Strava, Apple) direkt von deinem Telefon. GPS-Route, Distanz, Puls und Kalorien kommen mit, wenn die Datei sie enthält. Komplett offline; nichts verlässt dein Telefon.</string>
+    <string name="data_sources_wearable_subtitle">Importiere deinen eigenen Datenexport von Oura, Fitbit oder Garmin: Schlaf, Ruhepuls, HRV, Schritte und mehr, soweit der Export sie enthält. Lade ihn in der App der Marke herunter (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data) und wähle die Datei dann hier aus. Komplett offline; nichts verlässt dein Telefon. Der Bereitschafts- oder Schlaf-Score der jeweiligen Marke wird nur zur Ansicht gespeichert. Deine Scores bleiben deine.</string>
+    <string name="data_sources_broadcast_subtitle">Gib den Live-Puls deines Straps per Bluetooth als Standard-Pulssensor weiter, damit ein Laufband, Rad, Zwift, Peloton oder jede Fitness-App in der Nähe ihn lesen kann. Funktioniert mit jedem WHOOP (4.0 oder 5.0/MG), weil dein Telefon sendet. Wenn dein Strap oder deine Uhr den Puls schon direkt an ein anderes Gerät sendet, kannst du das ausgeschaltet lassen. Nur lokales Bluetooth. Nichts verlässt dein Telefon. Standardmäßig aus.</string>
+    <string name="data_sources_status_bonded_streaming">Gekoppelt, empfängt.</string>
+    <string name="data_sources_status_live_hr">Live-Puls (nicht ganz gekoppelt)</string>
+    <string name="data_sources_status_connecting">Verbunden, koppelt…</string>
+    <string name="data_sources_status_disconnected">Nicht verbunden. Zum Koppeln Live öffnen.</string>
+    <string name="data_sources_streaming_locally">Lokaler Empfang</string>
+    <string name="data_sources_no_samples">Noch keine Messwerte</string>
+    <string name="data_sources_counting">Wird gezählt…</string>
+    <string name="data_sources_not_yet">noch nie</string>
+    <string name="data_sources_hours_short">%d Std.</string>
+    <string name="data_sources_hc_not_set_up">Health Connect ist auf diesem Gerät nicht eingerichtet. Installiere es über Google Play und komm dann zum Importieren hierher zurück.</string>
+    <string name="data_sources_broadcasting">Sendet</string>
+    <string name="data_sources_starting">Startet…</string>
+    <string name="data_sources_standard_hr_sensor">Standard-Pulssensor (0x180D)</string>
+    <string name="data_sources_sharing_bpm">Teilt %s bpm · wartet auf ein Gerät</string>
+    <string name="data_sources_no_live_hr">Noch kein Live-Puls · öffne Live, um deinen Strap zu koppeln</string>
+    <string name="data_sources_lifting_secondary">Trainingsvolumen pro Einheit</string>
+    <string name="data_sources_activity_secondary">GPX · TCX · FIT (ein Training pro Datei)</string>
+    <string name="data_sources_wearable_secondary">Oura JSON · Fitbit Takeout · Garmin GDPR (Tageswerte + Schlaf)</string>
+    <string name="data_sources_hc_write_denied">Schreibzugriff auf Health Connect wurde nicht erteilt.</string>
+    <string name="data_sources_apple_removed">Importierte Apple-Health-Daten entfernt.</string>
+    <plurals name="data_sources_days_count">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <plurals name="data_sources_workouts_stored">
+        <item quantity="one">%d Training gespeichert</item>
+        <item quantity="other">%d Trainings gespeichert</item>
+    </plurals>
+    <plurals name="data_sources_workouts_count">
+        <item quantity="one">%d Training</item>
+        <item quantity="other">%d Trainings</item>
+    </plurals>
+    <plurals name="data_sources_days_logged">
+        <item quantity="one">%d Tag erfasst</item>
+        <item quantity="other">%d Tage erfasst</item>
+    </plurals>
+    <plurals name="data_sources_weigh_ins">
+        <item quantity="one">%d Wiegung</item>
+        <item quantity="other">%d Wiegungen</item>
+    </plurals>
+    <plurals name="data_sources_days_imported">
+        <item quantity="one">%d Tag importiert</item>
+        <item quantity="other">%d Tage importiert</item>
+    </plurals>
+    <plurals name="data_sources_day_metrics">
+        <item quantity="one">%d Tageswert</item>
+        <item quantity="other">%d Tageswerte</item>
+    </plurals>
+    <plurals name="data_sources_devices_reading">
+        <item quantity="one">%d Gerät liest mit</item>
+        <item quantity="other">%d Geräte lesen mit</item>
+    </plurals>
 </resources>

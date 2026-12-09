@@ -8893,4 +8893,82 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="l10n_data_sources_screen_health_connect_be6bca3e">Health Connect</string>
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_health_screen_vo_max_vo2max_roundtoint_c32a04b3">VO₂max %1$s</string>
+    <string name="data_sources_intro">Всё остаётся на этом телефоне. Загрузите историю один раз, и она ваша.</string>
+    <string name="data_sources_whoop_subtitle">Восстановление, нагрузка, сон и тренировки хранятся локально. Импортируйте полный экспорт данных WHOOP (.zip) с app.whoop.com → Data Management, и вся история загрузится примерно за минуту.</string>
+    <string name="data_sources_apple_subtitle">Импортируйте пульс, ВСР, сон, SpO₂ и шаги из экспорта Apple Health. На iPhone: приложение «Здоровье» → нажмите на фото → «Экспортировать все данные о здоровье», затем импортируйте .zip сюда.</string>
+    <string name="data_sources_hc_subtitle">Получайте шаги, пульс, ВСР, сон, SpO₂, вес и тренировки прямо из Health Connect на Android. Файл не нужен. Всё на устройстве; более полные данные WHOOP не перезаписываются, и ничего не записывается обратно, пока вы не включите возврат данных ниже.</string>
+    <string name="data_sources_nutrition_subtitle">Импортируйте ежедневные калории, белки, углеводы, жиры и вес тела из CSV по питанию: экспорта MyFitnessPal или Cronometer либо любой таблицы со столбцом даты и этими значениями. Строки по приёмам пищи суммируются за день.</string>
+    <string name="data_sources_xiaomi_subtitle">Импортируйте всю историю Mi Band / Smart Band 8, 9 или 10 (шаги, пульс, пульс покоя, фазы сна, SpO₂, стресс и оценка сна) прямо из базы данных приложения Mi Fitness на устройстве. Полностью офлайн; без аккаунта Xiaomi и Bluetooth. Экспортируйте папку Mi Fitness (или её .db, либо .zip) с телефона и выберите её здесь.</string>
+    <string name="data_sources_lifting_subtitle">Импортируйте историю силовых тренировок из экспорта Hevy (CSV) или Liftosaur (JSON). Каждая тренировка становится силовой сессией с оценкой тренировочного объёма (вес × повторения). Это показатель объёма, а не измеренная нагрузка, поэтому он никогда не меняет ваш Effort.</string>
+    <string name="data_sources_activity_subtitle">Импортируйте один экспортированный файл тренировки любого бренда (Garmin, Coros, Suunto, Wahoo, Polar, Strava, Apple) прямо с телефона. GPS-маршрут, дистанция, пульс и калории загружаются, если они есть в файле. Полностью офлайн; ничто не покидает телефон.</string>
+    <string name="data_sources_wearable_subtitle">Импортируйте собственный экспорт данных из Oura, Fitbit или Garmin: сон, пульс покоя, ВСР, шаги и другое, если они есть в экспорте. Скачайте его в приложении бренда (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data), затем выберите файл здесь. Полностью офлайн; ничто не покидает телефон. Собственные оценки готовности или сна каждого бренда хранятся только для справки. Ваши оценки остаются вашими.</string>
+    <string name="data_sources_broadcast_subtitle">Передавайте пульс с браслета в реальном времени по Bluetooth как стандартный датчик пульса, чтобы его могли считывать беговая дорожка в зале, велотренажёр, Zwift, Peloton или любое фитнес-приложение поблизости. Работает с любым WHOOP (4.0 или 5.0/MG), потому что вещает ваш телефон. Если ваш браслет или часы уже передают пульс напрямую на другое устройство, можно оставить выключенным. Только локальный Bluetooth. Ничто не покидает телефон. По умолчанию выключено.</string>
+    <string name="data_sources_status_bonded_streaming">Сопряжён, идёт приём.</string>
+    <string name="data_sources_status_live_hr">Пульс онлайн (сопряжение не завершено)</string>
+    <string name="data_sources_status_connecting">Подключено, идёт сопряжение…</string>
+    <string name="data_sources_status_disconnected">Нет подключения. Откройте Live для сопряжения.</string>
+    <string name="data_sources_streaming_locally">Локальный приём</string>
+    <string name="data_sources_no_samples">Пока нет данных</string>
+    <string name="data_sources_counting">Подсчёт…</string>
+    <string name="data_sources_not_yet">ещё нет</string>
+    <string name="data_sources_hours_short">%d ч</string>
+    <string name="data_sources_hc_not_set_up">Health Connect не настроен на этом устройстве. Установите его из Google Play и вернитесь сюда для импорта.</string>
+    <string name="data_sources_broadcasting">Вещание</string>
+    <string name="data_sources_starting">Запуск…</string>
+    <string name="data_sources_standard_hr_sensor">Стандартный датчик пульса (0x180D)</string>
+    <string name="data_sources_sharing_bpm">Передаётся %s уд/мин · ожидание устройства</string>
+    <string name="data_sources_no_live_hr">Пульса онлайн пока нет · откройте Live, чтобы сопрячь браслет</string>
+    <string name="data_sources_lifting_secondary">объём нагрузки за сессию</string>
+    <string name="data_sources_activity_secondary">GPX · TCX · FIT (одна тренировка на файл)</string>
+    <string name="data_sources_wearable_secondary">Oura JSON · Fitbit Takeout · Garmin GDPR (дневные показатели + сон)</string>
+    <string name="data_sources_hc_write_denied">Доступ на запись в Health Connect не предоставлен.</string>
+    <string name="data_sources_apple_removed">Импортированные данные Apple Health удалены.</string>
+    <plurals name="data_sources_days_count">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
+    <plurals name="data_sources_workouts_stored">
+        <item quantity="one">%d тренировка сохранена</item>
+        <item quantity="few">%d тренировки сохранены</item>
+        <item quantity="many">%d тренировок сохранено</item>
+        <item quantity="other">%d тренировки сохранено</item>
+    </plurals>
+    <plurals name="data_sources_workouts_count">
+        <item quantity="one">%d тренировка</item>
+        <item quantity="few">%d тренировки</item>
+        <item quantity="many">%d тренировок</item>
+        <item quantity="other">%d тренировки</item>
+    </plurals>
+    <plurals name="data_sources_days_logged">
+        <item quantity="one">%d день записан</item>
+        <item quantity="few">%d дня записано</item>
+        <item quantity="many">%d дней записано</item>
+        <item quantity="other">%d дня записано</item>
+    </plurals>
+    <plurals name="data_sources_weigh_ins">
+        <item quantity="one">%d взвешивание</item>
+        <item quantity="few">%d взвешивания</item>
+        <item quantity="many">%d взвешиваний</item>
+        <item quantity="other">%d взвешивания</item>
+    </plurals>
+    <plurals name="data_sources_days_imported">
+        <item quantity="one">%d день импортирован</item>
+        <item quantity="few">%d дня импортировано</item>
+        <item quantity="many">%d дней импортировано</item>
+        <item quantity="other">%d дня импортировано</item>
+    </plurals>
+    <plurals name="data_sources_day_metrics">
+        <item quantity="one">%d дневной показатель</item>
+        <item quantity="few">%d дневных показателя</item>
+        <item quantity="many">%d дневных показателей</item>
+        <item quantity="other">%d дневного показателя</item>
+    </plurals>
+    <plurals name="data_sources_devices_reading">
+        <item quantity="one">%d устройство читает</item>
+        <item quantity="few">%d устройства читают</item>
+        <item quantity="many">%d устройств читают</item>
+        <item quantity="other">%d устройства читают</item>
+    </plurals>
 </resources>

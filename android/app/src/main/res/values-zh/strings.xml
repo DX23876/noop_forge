@@ -8656,4 +8656,58 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="coach_setup_key_optional">API 密钥（可选）</string>
     <string name="jb_how_was_yesterday">昨天怎么样？</string>
     <string name="jb_morning_lead">先别看今天的数据：花几秒记一下昨天。</string>
+    <string name="data_sources_intro">一切都保存在这部手机上。导入一次历史数据，它就属于你。</string>
+    <string name="data_sources_whoop_subtitle">恢复、负荷、睡眠和训练记录均保存在本地。从 app.whoop.com → Data Management 导入完整的 WHOOP 数据导出文件（.zip），约一分钟即可补全全部历史。</string>
+    <string name="data_sources_apple_subtitle">从 Apple 健康导出文件导入心率、HRV、睡眠、SpO₂ 和步数。在 iPhone 上：打开“健康”App → 点按头像 → 导出所有健康数据，然后在此导入 .zip 文件。</string>
+    <string name="data_sources_hc_subtitle">直接从 Android 的 Health Connect 获取步数、心率、HRV、睡眠、SpO₂、体重和训练。无需文件。全部在设备上完成；绝不会覆盖更完整的 WHOOP 数据，除非你在下方开启回写，否则不会写入任何内容。</string>
+    <string name="data_sources_nutrition_subtitle">从营养 CSV 导入每日热量、蛋白质、碳水化合物、脂肪和体重：可以是 MyFitnessPal 或 Cronometer 的导出文件，或任何含日期列和这些数值的表格。按餐记录的行会按天汇总。</string>
+    <string name="data_sources_xiaomi_subtitle">直接从设备上 Mi Fitness 应用的数据库导入 Mi Band / Smart Band 8、9 或 10 的完整历史（步数、心率、静息心率、睡眠阶段、SpO₂、压力和睡眠评分）。完全离线；无需小米账号或蓝牙。从手机导出 Mi Fitness 文件夹（或其 .db 文件，或其 .zip），然后在此选择。</string>
+    <string name="data_sources_lifting_subtitle">从 Hevy 的 CSV 导出或 Liftosaur 的 JSON 导出导入力量训练历史。每次训练都会成为一次力量训练，并附带训练量估算（重量 × 次数）。这只是训练量数值，不是实测负荷，因此不会改变你的 Effort。</string>
+    <string name="data_sources_activity_subtitle">直接从手机导入任意品牌（Garmin、Coros、Suunto、Wahoo、Polar、Strava、Apple）导出的单个训练文件。文件中包含的 GPS 路线、距离、心率和热量会一并导入。完全离线；数据不会离开你的手机。</string>
+    <string name="data_sources_wearable_subtitle">导入你自己从 Oura、Fitbit 或 Garmin 导出的数据：睡眠、静息心率、HRV、步数等（以导出文件所含内容为准）。在该品牌的应用中下载（Oura：Account → Export Data；Fitbit：Google Takeout；Garmin：Export Your Data），然后在此选择文件。完全离线；数据不会离开你的手机。各品牌自己的准备度或睡眠评分仅供参考。你的评分仍由你自己掌握。</string>
+    <string name="data_sources_broadcast_subtitle">通过蓝牙将手环的实时心率作为标准心率传感器转发，让健身房跑步机、单车、Zwift、Peloton 或附近的任何健身应用都能读取。适用于任何 WHOOP（4.0 或 5.0/MG），因为由手机负责广播。如果你的手环或手表已直接向其他设备广播心率，可以保持关闭。仅限本地蓝牙。数据不会离开你的手机。默认关闭。</string>
+    <string name="data_sources_status_bonded_streaming">已配对，正在接收。</string>
+    <string name="data_sources_status_live_hr">实时心率（未完全配对）</string>
+    <string name="data_sources_status_connecting">已连接，正在配对…</string>
+    <string name="data_sources_status_disconnected">未连接。打开 Live 进行配对。</string>
+    <string name="data_sources_streaming_locally">本地接收中</string>
+    <string name="data_sources_no_samples">暂无样本</string>
+    <string name="data_sources_counting">正在统计…</string>
+    <string name="data_sources_not_yet">尚未同步</string>
+    <string name="data_sources_hours_short">%d 小时</string>
+    <string name="data_sources_hc_not_set_up">此设备上尚未设置 Health Connect。请从 Google Play 安装，然后返回此处导入。</string>
+    <string name="data_sources_broadcasting">正在广播</string>
+    <string name="data_sources_starting">正在启动…</string>
+    <string name="data_sources_standard_hr_sensor">标准心率传感器 (0x180D)</string>
+    <string name="data_sources_sharing_bpm">正在共享 %s bpm · 等待设备</string>
+    <string name="data_sources_no_live_hr">暂无实时心率 · 打开 Live 配对手环</string>
+    <string name="data_sources_lifting_secondary">每次训练显示训练量</string>
+    <string name="data_sources_activity_secondary">GPX · TCX · FIT（每个文件一次训练）</string>
+    <string name="data_sources_wearable_secondary">Oura JSON · Fitbit Takeout · Garmin GDPR（每日指标 + 睡眠）</string>
+    <string name="data_sources_hc_write_denied">未授予 Health Connect 写入权限。</string>
+    <string name="data_sources_apple_removed">已移除导入的 Apple 健康数据。</string>
+    <plurals name="data_sources_days_count">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <plurals name="data_sources_workouts_stored">
+        <item quantity="other">已保存 %d 次训练</item>
+    </plurals>
+    <plurals name="data_sources_workouts_count">
+        <item quantity="other">%d 次训练</item>
+    </plurals>
+    <plurals name="data_sources_days_logged">
+        <item quantity="other">已记录 %d 天</item>
+    </plurals>
+    <plurals name="data_sources_weigh_ins">
+        <item quantity="other">%d 次称重</item>
+    </plurals>
+    <plurals name="data_sources_days_imported">
+        <item quantity="other">已导入 %d 天</item>
+    </plurals>
+    <plurals name="data_sources_day_metrics">
+        <item quantity="other">%d 项每日指标</item>
+    </plurals>
+    <plurals name="data_sources_devices_reading">
+        <item quantity="other">%d 台设备正在读取</item>
+    </plurals>
 </resources>
