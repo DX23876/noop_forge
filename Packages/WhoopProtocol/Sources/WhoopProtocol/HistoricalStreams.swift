@@ -398,6 +398,12 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
             if p["hist_version"]?.intValue == 24 {
                 let cand = p["spo2_candidate_86"]?.intValue
                 if let c = cand, c != 0 { out.v18Aux.append(V18AuxSample(ts: ts, auxByte82: c)) }
+                // #85: keep @35, @36, @19 and @86 for every second, so the ACK no longer discards them.
+                let aux = Whoop4AuxSample(ts: ts, beatConfidence: p["beat_confidence"]?.intValue,
+                                          motionIntensity: p["motion_intensity"]?.doubleValue
+                                              .flatMap { $0.isFinite && $0 >= 0 ? $0 : nil },
+                                          coarseTemp: p["coarse_temp"]?.intValue, byte86: cand)
+                if !aux.isEmpty { out.whoop4Aux.append(aux) }
                 out.whoop4Tail.add(ts: ts, confidence: p["beat_confidence"]?.intValue,
                                    rr: p["rr_intervals"]?.intArrayValue ?? [],
                                    spo2Candidate: cand, counter: p["step_counter_92"]?.intValue)

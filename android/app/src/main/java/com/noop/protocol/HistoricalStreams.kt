@@ -14,6 +14,7 @@ import com.noop.data.SkinTempRow
 import com.noop.data.SleepStateRow
 import com.noop.data.V18AuxRow
 import com.noop.data.V18AuxSlot
+import com.noop.data.Whoop4AuxRow
 import com.noop.data.Spo2Row
 import com.noop.data.StepRow
 import com.noop.data.StreamBatch
@@ -331,6 +332,10 @@ fun decodeHistorical(frame: ByteArray, family: DeviceFamily = DeviceFamily.WHOOP
         // offload by [Whoop4TailProbe]; only the in-window SpO2 candidate is banked (as the aux byte).
         frame.histU8(35, limit)?.let { out["beat_confidence"] = it }
         frame.histU8(86, limit)?.let { out["spo2_candidate_86"] = it }
+        // #85: whole-degree temperature @19 (u16, tenths) and motion intensity @36 (f32), twin of
+        // whoop_protocol.json v24 `coarse_temp` / `motion_intensity`.
+        frame.histU16(19, limit)?.let { out["coarse_temp"] = it }
+        frame.histF32(36, limit)?.let { out["motion_intensity"] = it }
         frame.histU32(92, limit)?.let { out["step_counter_92"] = it }
     }
 
@@ -1047,6 +1052,7 @@ fun extractHistoricalStreams(
     val ecgWaveform = ArrayList<EcgWaveformRow>()
     // Every remaining v18 per-second field the decoder produces and this funnel used to discard.
     val v18Aux = ArrayList<V18AuxRow>()
+    val whoop4Aux = ArrayList<Whoop4AuxRow>()
 
     for (frame in rawFrames) {
         // Packet type byte: WHOOP 5/MG's longer puffin envelope puts it at frame[8]; WHOOP 4 at frame[4].
@@ -1180,6 +1186,13 @@ fun extractHistoricalStreams(
                     // measuring window) banks nothing. Twin of Swift `extractHistoricalStreams`.
                     val cand = p.intOrNull("spo2_candidate_86")
                     if (cand != null && cand != 0) v18Aux.add(V18AuxRow(ts = ts, auxByte82 = cand.toLong()))
+                    // #85: @35, @36, @19 and @86 for every second. Twin of Swift `extractHistoricalStreams`.
+                    val aux = Whoop4AuxRow(
+                        ts = ts, beatConfidence = p.intOrNull("beat_confidence"),
+                        motionIntensity = p.doubleOrNull("motion_intensity")?.takeIf { it.isFinite() && it >= 0.0 },
+                        coarseTemp = p.intOrNull("coarse_temp"), byte86 = cand,
+                    )
+                    if (!aux.isEmpty) whoop4Aux.add(aux)
                     @Suppress("UNCHECKED_CAST")
                     whoop4Tail.add(
                         ts = ts, confidence = p.intOrNull("beat_confidence"),
@@ -1368,6 +1381,7 @@ fun extractHistoricalStreams(
         ppgWaveform = ppgWaveform,
         ecgWaveform = ecgWaveform,
         v18Aux = v18Aux,
+        whoop4Aux = whoop4Aux,
         unhandledPacketTypes = unhandledTypes,   // #891 diag census (not persisted)
         unhandledPacketSamples = unhandledSamples,   // #891 one frame per unmapped type (not persisted)
         droppedImplausibleTs = droppedImplausible,

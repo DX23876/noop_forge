@@ -99,6 +99,27 @@ final class Whoop4HistoricalV24HardwareTests: XCTestCase {
         XCTAssertEqual(st.gravity.first?.unit, "g")
     }
 
+    /// #85: the real record's @35, @36, @19 and @86 reach `Streams.whoop4Aux` for its second, raw. Its @86 is 0
+    /// (outside a measurement window) and is KEPT, where `v18Aux.auxByte82` banks only a nonzero value.
+    func testRealWhoop4FeedsWhoop4AuxFields() {
+        let st = extractHistoricalStreams([parseFrame(bytes(realV24Hex))], deviceClockRef: 0, wallClockRef: 0)
+        XCTAssertEqual(st.whoop4Aux, [Whoop4AuxSample(ts: 1780928574, beatConfidence: 255,
+                                                      motionIntensity: 0.013276338577270508,
+                                                      coarseTemp: 280, byte86: 0)])
+        XCTAssertTrue(st.v18Aux.isEmpty, "a zero @86 still banks no v18Aux row")
+        XCTAssertFalse(st.isEmpty)
+    }
+
+    /// #85: the fields round-trip through `Streams`' Codable, and a fixture without the key still decodes.
+    func testWhoop4AuxCodableAndOlderFixtures() throws {
+        let st = Streams(whoop4Aux: [Whoop4AuxSample(ts: 1, beatConfidence: 200, motionIntensity: 0.5,
+                                                     coarseTemp: 330, byte86: 97),
+                                     Whoop4AuxSample(ts: 2, beatConfidence: 180)])
+        let back = try JSONDecoder().decode(Streams.self, from: JSONEncoder().encode(st))
+        XCTAssertEqual(back.whoop4Aux, st.whoop4Aux)
+        XCTAssertEqual(try JSONDecoder().decode(Streams.self, from: Data("{}".utf8)).whoop4Aux, [])
+    }
+
     // MARK: - Band sleep_state at @84 bits 4-5 (WHOOP 4.0 v24)
 
     func testRealWhoop4BandSleepStateIsWakeAndMatchesAt34() {

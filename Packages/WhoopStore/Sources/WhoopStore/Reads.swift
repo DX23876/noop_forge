@@ -1030,6 +1030,7 @@ extension WhoopStore {
         ("sleepState", "sleepStateSample"), ("ppgWaveform", "ppgWaveformSample"),
         ("ecgWaveform", "ecgWaveformSample"),
         ("v18Aux", "v18AuxSample"),
+        ("whoop4Aux", "whoop4AuxSample"),
     ]
 
     /// The raw outbox alone: batch count and total byteSize, with NO decoded-table counting.

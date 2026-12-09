@@ -577,6 +577,32 @@ public enum V18AuxSlot: Int, CaseIterable, Sendable {
 ///
 /// INSTRUMENTATION ONLY: nothing reads this stream. Every slot is optional, so an absent field stays
 /// absent and never becomes a fabricated 0.
+/// #85: four WHOOP 4.0 v24 per-second fields that were decoded and then lost at the history ACK. Carried raw;
+/// nothing scores from them yet. Each is nil when the record did not carry it, never a fabricated 0.
+///
+/// - `beatConfidence` (`beat_confidence@35`, u8): the strap's per-record beat confidence, 255 = best.
+/// - `motionIntensity` (`motion_intensity@36`, f32): the strap's own per-second motion intensity. Non-finite or
+///   negative decodes are dropped.
+/// - `coarseTemp` (`coarse_temp@19`, u16): whole-degree temperature in tenths of a degree C.
+/// - `byte86` (`spo2_candidate_86@86`, u8): the unvalidated SpO2 candidate, INCLUDING 0 (outside the strap's
+///   measurement windows), so the windows themselves are kept. `v18AuxSample.auxByte82` keeps only nonzero values.
+public struct Whoop4AuxSample: Equatable, Codable, Sendable {
+    public let ts: Int
+    public let beatConfidence: Int?
+    public let motionIntensity: Double?
+    public let coarseTemp: Int?
+    public let byte86: Int?
+
+    public init(ts: Int, beatConfidence: Int? = nil, motionIntensity: Double? = nil, coarseTemp: Int? = nil,
+                byte86: Int? = nil) {
+        self.ts = ts; self.beatConfidence = beatConfidence; self.motionIntensity = motionIntensity
+        self.coarseTemp = coarseTemp; self.byte86 = byte86
+    }
+
+    /// True when the record carried none of the four.
+    public var isEmpty: Bool { beatConfidence == nil && motionIntensity == nil && coarseTemp == nil && byte86 == nil }
+}
+
 public struct V18AuxSample: Equatable, Codable, Sendable {
     public let ts: Int
     public let recordIndex: Int?
@@ -681,6 +707,8 @@ public struct Streams: Equatable, Codable {
     /// Every remaining 5/MG v18 per-second field the decoder produces and this funnel used to discard —
     /// carried verbatim for a later census. Empty on WHOOP 4.0 and on the live path. Nothing reads it.
     public var v18Aux: [V18AuxSample]
+    /// The WHOOP 4.0 v24 per-second fields #85 keeps (`Whoop4AuxSample`). Empty on 5/MG and on the live path.
+    public var whoop4Aux: [Whoop4AuxSample] = []
     public var events: [WhoopEvent]
     public var battery: [BatterySample]
     /// #547 diagnostic: how many historical records `extractHistoricalStreams` DROPPED this chunk for an
@@ -809,6 +837,7 @@ public struct Streams: Equatable, Codable {
                 ppgHr: [PpgHrSample] = [], ppgWaveform: [PpgWaveformSample] = [],
                 ecgWaveform: [EcgWaveformSample] = [],
                 v18Aux: [V18AuxSample] = [],
+                whoop4Aux: [Whoop4AuxSample] = [],
                 events: [WhoopEvent] = [], battery: [BatterySample] = []) {
         self.hr = hr; self.rr = rr
         self.spo2 = spo2; self.skinTemp = skinTemp; self.resp = resp; self.gravity = gravity
@@ -816,6 +845,7 @@ public struct Streams: Equatable, Codable {
         self.ppgWaveform = ppgWaveform
         self.ecgWaveform = ecgWaveform
         self.v18Aux = v18Aux
+        self.whoop4Aux = whoop4Aux
         self.events = events; self.battery = battery
     }
 
@@ -825,7 +855,7 @@ public struct Streams: Equatable, Codable {
     public var isEmpty: Bool {
         hr.isEmpty && rr.isEmpty && spo2.isEmpty && skinTemp.isEmpty && resp.isEmpty
             && gravity.isEmpty && steps.isEmpty && sleepState.isEmpty && ppgHr.isEmpty
-            && ppgWaveform.isEmpty && ecgWaveform.isEmpty && v18Aux.isEmpty && events.isEmpty
+            && ppgWaveform.isEmpty && ecgWaveform.isEmpty && v18Aux.isEmpty && whoop4Aux.isEmpty && events.isEmpty
             && battery.isEmpty
     }
 
@@ -836,6 +866,7 @@ public struct Streams: Equatable, Codable {
         case ppgWaveform = "ppg_waveform"
         case ecgWaveform = "ecg_waveform"
         case v18Aux = "v18_aux"
+        case whoop4Aux = "whoop4_aux"
         case events, battery
     }
 
@@ -855,6 +886,7 @@ public struct Streams: Equatable, Codable {
         ppgWaveform = try c.decodeIfPresent([PpgWaveformSample].self, forKey: .ppgWaveform) ?? []
         ecgWaveform = try c.decodeIfPresent([EcgWaveformSample].self, forKey: .ecgWaveform) ?? []
         v18Aux = try c.decodeIfPresent([V18AuxSample].self, forKey: .v18Aux) ?? []
+        whoop4Aux = try c.decodeIfPresent([Whoop4AuxSample].self, forKey: .whoop4Aux) ?? []
         events = try c.decodeIfPresent([WhoopEvent].self, forKey: .events) ?? []
         battery = try c.decodeIfPresent([BatterySample].self, forKey: .battery) ?? []
     }
