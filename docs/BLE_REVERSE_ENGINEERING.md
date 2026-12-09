@@ -237,6 +237,8 @@ choices, not evidence that every alias has an equivalent producer on the strap:
 
 | Payload len | Kind | Contents |
 |---|---|---|
+| 1917 | IMU | Heart rate, R-R, then 100 samples per axis of accelerometer and gyroscope (i16 LE); see `whoop_protocol.json` variant `1917`. |
+| 1921 | Optical (R11) | Four slots at @17 + 425k (k = 0..3). Each slot is a 25-byte descriptor (not decoded), then lane A at slot + 25 and lane B at slot + 225: 50 samples each, signed 24-bit LE in a 4-byte container whose top byte is the sign extension. About 52 Hz per lane. Slot 1 carries the pulse at rest; slots 1 and 4 are active in most frames, all four in some (496 of 24,219 on one strap); every frame seen has record subtype 11 at @5; an inactive slot's lanes are all zero. @1717 to the CRC is a constant trailer. Decoded as `r11_slot{k}_{a,b}_mean`, `r11_slot{k}_desc` and `r11_active_slots`; `ppg_mean` is slot 1 lane A. |
 
 
 ### Why NOOP disables it on connect

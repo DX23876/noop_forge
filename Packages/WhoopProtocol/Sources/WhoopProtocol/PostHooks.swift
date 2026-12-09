@@ -325,27 +325,57 @@ func registerPostHooks() {
             }
             fb.region(tailFrom, length, "tail (optical? - not parsed by app)", "unknown")
         } else if variant.kind == "optical" {
-            guard let ppgOff = variant.ppgOff,
-                  let ppgStride = variant.ppgStride,
-                  let ppgSamples = variant.ppgSamples,
-                  let configFrom = variant.configFrom else { return }
-            fb.region(configFrom, ppgOff, "optical config header (UNKNOWN)", "unknown", note: variant.note)
-            var vals: [Int] = []
-            for i in 0..<ppgSamples {
-                guard let v = s24(frame, ppgOff + i * ppgStride, limit) else { break }
-                vals.append(v)
+            // WHOOP 4.0 R11 (#87): four slots, each a descriptor and two lanes of s24 samples (see the schema note).
+            // A lane is read only when the frame holds all of it; a slot whose lanes are all zero is inactive.
+            // Every R11 frame seen carries record subtype 11 at @5; another subtype is not read as this layout.
+            guard u8(frame, 5, limit) == 11 else {
+                fb.region(17, length, "optical payload, subtype not 11 (not decoded)", "unknown")
+                return
             }
-            if !vals.isEmpty {
-                let mean = round1(Double(vals.reduce(0, +)) / Double(vals.count))
-                fb.add(ppgOff, vals.count * ppgStride, "ppg_green_ac", "ppg",
-                       value: .string("mean=\(formatMean(mean)) (\(vals.count)xs24)"), note: variant.note)
-                fb.parsed["ppg_sample_count"] = .int(vals.count)
-                // Same integral-mean rule used for IMU axis means above.
-                if mean == mean.rounded() && !mean.isNaN {
-                    fb.parsed["ppg_mean"] = .int(Int(mean))
-                } else {
-                    fb.parsed["ppg_mean"] = .double(mean)
+            guard let ppgStride = variant.ppgStride,
+                  let ppgSamples = variant.ppgSamples,
+                  let slotFrom = variant.slotFrom,
+                  let slotStride = variant.slotStride,
+                  let slots = variant.slots,
+                  let descLen = variant.slotDescLen,
+                  !variant.laneOffs.isEmpty else { return }
+            // Same integral-mean rule used for IMU axis means above.
+            func meanValue(_ mean: Double) -> ParsedValue {
+                mean == mean.rounded() && !mean.isNaN ? .int(Int(mean)) : .double(mean)
+            }
+            var active: [Int] = []
+            for k in 0..<slots {
+                let slot = slotFrom + k * slotStride
+                let n = k + 1
+                guard slot + slotStride <= limit else { break }
+                let desc = frame[slot..<(slot + descLen)].map { String(format: "%02x", $0) }.joined()
+                fb.add(slot, descLen, "r11_slot\(n)_desc", "unknown", value: .string(desc),
+                       note: n == 1 ? variant.note : "descriptor, not decoded")
+                fb.parsed["r11_slot\(n)_desc"] = .string(desc)   // `add` keeps "unknown" fields out of parsed
+                var anyNonZero = false
+                for (laneIndex, laneOff) in variant.laneOffs.enumerated() {
+                    let lane = laneIndex == 0 ? "a" : "b"
+                    var vals: [Int] = []
+                    for i in 0..<ppgSamples {
+                        guard let v = s24(frame, slot + laneOff + i * ppgStride, limit) else { break }
+                        vals.append(v)
+                    }
+                    guard vals.count == ppgSamples else { continue }
+                    if vals.contains(where: { $0 != 0 }) { anyNonZero = true }
+                    let mean = round1(Double(vals.reduce(0, +)) / Double(vals.count))
+                    fb.add(slot + laneOff, ppgSamples * ppgStride, "r11_slot\(n)_\(lane)", "ppg",
+                           value: .string("mean=\(formatMean(mean)) (\(vals.count)xs24)"))
+                    fb.parsed["r11_slot\(n)_\(lane)_mean"] = meanValue(mean)
+                    if n == 1, laneIndex == 0 {
+                        fb.parsed["ppg_sample_count"] = .int(vals.count)
+                        fb.parsed["ppg_mean"] = meanValue(mean)
+                    }
                 }
+                if anyNonZero { active.append(n) }
+            }
+            fb.parsed["r11_active_slots"] = .intArray(active)
+            if let trailerFrom = variant.trailerFrom {
+                fb.region(trailerFrom, limit, "r11 trailer (constant in every frame seen)", "unknown")
             }
         }
     }
