@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 ## Release
 
@@ -59,19 +59,29 @@ Last updated: 2026-12-08
 - Branch `claude/practical-allen-32lq19`. Waits on the owner's decisions D1 to D7 (plan §8); P0 needs none of
   them and no recipe bump.
 
-## Translations and test coverage (proposal, not part of 13.1)
+## Translations and test coverage (implemented on the branch, not on `main`)
 
-- [`I18N_CI_PLAN.md`](I18N_CI_PLAN.md) (German): 476 active catalogue translations are still the English text, the
-  i18n gate hard-checks 5 of 9 languages and not the shared core, and no run shows a screen in another language. On
-  the test side, `NoopCoreJNI` (554 tests) runs in no CI and locally only when its own folder changes, the 42
-  `NOOPiOSTests` run nowhere, and 7 of 14 Android test exclusions name tests that no longer exist. Packages Q0 to Q6,
-  owner decisions E1 to E7. Measurement scripts: `Tools/i18n/measure/`.
-- Linux probe of `NoopCoreJNI` (2026-12-08, not committed): it builds after four small changes (the
-  `String(localized:)` shim also under Linux, `getrusage` for glibc, async `setUp`/`tearDown` in two test files).
-  Then 539 of 554 tests pass and one is skipped. All 14 failed assertions are in
-  `GoalPreferenceImageTests.testTypedReadsMatchFoundationDefaults`, which compares against the platform's own
-  Foundation. Open question: whether Android, on the same Foundation, reads any preference strings differently
-  from iOS.
+- [`I18N_CI_PLAN.md`](I18N_CI_PLAN.md) (German), §0 has the implementation state. Branch
+  `claude/practical-allen-32lq19`, commits `6d85e1b` to `b6f4831`. Owner decisions E1 to E7
+  taken as recommended, except E2 (score names stay English by default) and E3 (the Android screens job starts
+  dispatch-only).
+- Now in place: a test inventory gate (`Tools/test_inventory.py`, [`TEST_MATRIX.md`](TEST_MATRIX.md)); `NoopCoreJNI`
+  in the package matrix; `local-tests.sh` runs dependents and the iOS tests; `pre-push` refuses a push to `main`
+  while CI is missing, running or red, and a skip needs a `Local-tests: skipped (<reason>)` or
+  `Main-CI: overridden (<reason>)` trailer; the core packages run on Linux (`core-linux.yml`, 8151 tests, 0
+  failures); the i18n gate checks every key in every offered language, the core included; the backlog is 0;
+  Android lint checks translations in CI; debug Android builds offer the pseudo-locale `en-XA`; 140 pages have
+  route IDs for the scrolling capture, the screen text scan and `/screen-review`.
+- Fixed on the way: on Android the goal settings (limits, rest days, motivation, step goal) were written to the
+  core's UserDefaults while the goal code reads the goal image, so they did nothing. Introduced 2026-12-06
+  (`29f0d5c`), never released; fixed in `b6f4831`. The goal keys now live in the image only; earlier values move there once.
+  Still open (older): Android Momentum takes the step goal from the daily step goal action only, while Apple's also
+  reads the Settings step goal.
+- Not verified here: every Apple build and test, `NOOPiOSUITests` (never compiled), an APK with the Swift core,
+  emulator and devices, the new workflows on GitHub. Before `main`: one `Tools/local-tests.sh` run on the Mac (the
+  stamp format changed, an old stamp no longer counts).
+- Owner to-dos: review the German translations; the Watch and complications name the scores
+  "Ladung/Anstrengung/Ruhe" against E2; the score-name switch works in German only.
 
 ## Checked and not checked
 

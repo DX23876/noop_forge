@@ -1,7 +1,7 @@
 # Übersetzungen und Testläufe – Untersuchung und Plan
 
-Stand: 2026-12-08 · Branch: `claude/practical-allen-32lq19` · Status: **Vorschlag, nichts davon ist umgesetzt.**
-Offene Entscheidungen des Owners stehen in §6.
+Stand: 2026-12-09 · Branch: `claude/practical-allen-32lq19` · Status: **auf dem Branch umgesetzt, nicht auf `main`.**
+Was umgesetzt, was geprüft und was offen ist, steht in §0. Die Untersuchung ab §1 beschreibt den Stand vom 2026-12-08.
 
 Zwei Fragen des Owners:
 1. **Übersetzungen:** Warum tauchen in Deutsch, Spanisch und den anderen Sprachen englische Wörter auf, und wie lässt sich
@@ -9,7 +9,74 @@ Zwei Fragen des Owners:
 2. **Testläufe:** Läuft alles, was laufen sollte? Fehlt etwas, wird etwas ohne Grund ausgelassen, oder ist etwas
    fahrlässig?
 
-Alle Zahlen stammen aus dem Baum `a679621` (2026-12-08). Die Messskripte stehen in §7.
+Alle Zahlen ab §1 stammen aus dem Baum `a679621` (2026-12-08). Die Messskripte stehen in §7.
+
+---
+
+## 0. Umsetzungsstand (2026-12-09)
+
+Die Entscheidungen E1 bis E7 (§6) sind so getroffen:
+- E1: Echos werden pro Schlüssel geprüft.
+- E2: Die Score-Namen bleiben standardmäßig englisch.
+- E3: Der Android-Bildschirm-Job startet nur von Hand, bis ein erster Lauf grün ist.
+- E4: Der iOS-Scan und die iOS-Tests sind vor jedem Release Pflicht.
+- E5: Agenten übersetzen, Deutsch sieht der Owner durch.
+- E6: Kein traditionelles Chinesisch auf Android.
+- E7: Die Kotlin-Kopien werden mit dem Kern-Umzug gelöscht.
+
+| Paket | Commit | Was jetzt gilt |
+|---|---|---|
+| Q0, Q6 | `6d85e1b` | Jede Test-Suite steht in einem Lauf. `Tools/test_inventory.py` prüft das und schreibt [`TEST_MATRIX.md`](TEST_MATRIX.md). `NoopCoreJNI` steht in der Paket-Matrix. `local-tests.sh` testet auch die abhängigen Pakete und die iOS-Tests. `pre-push` lehnt einen Push auf `main` ab, solange CI fehlt, noch läuft oder rot ist. Auslassen geht nur mit Begründung im Commit: `Local-tests: skipped (<Grund>)` oder `Main-CI: overridden (<Grund>)`. Release- und Testing-Build warten auf `core-linux` und Android-CI. Zwei Tests, die immer übersprungen wurden, sind entfernt. |
+| Q3 | `62cb78b` | `Tools/core-linux.sh` und `core-linux.yml` testen alle Kernpakete unter Linux: 13 Pakete, 8151 Tests, 0 Fehler, 5 übersprungen. `GoalPreferenceImageTests` vergleicht mit einer festen Apple-Tabelle; ein zusätzlicher Test prüft auf Apple-Geräten gegen das echte Foundation. Die Android-Kern-Tabelle kennt Pluralformen. |
+| Q1, Q5 | `b498fdf` | Das Übersetzungs-Gate prüft jeden Schlüssel in jeder angebotenen Sprache. Eine Übersetzung, die dem Englischen gleicht, fällt durch. Ausnahmen müssen benannt sein: im Glossar (112 Begriffe), in der Allowlist mit Begründung oder im Rückstand, der nur schrumpfen darf. Das Gate prüft auch die Kernpakete; 252 bekannte Fundstellen stehen in `Tools/i18n_core_baseline.json`. 684 verwaiste Einträge sind gelöscht. Vor einem Release läuft `--strict`. |
+| Q2 | `a4da29d`, `ea74d66` | Der Rückstand ist abgebaut, von 2791 auf 0. Die deutschen Übersetzungen sieht der Owner noch durch. |
+| Q4 | `b731331`, `ea74d66` | 140 Seiten haben eine feste ID (`docs/fork/pages.json`). Die Erfassung scrollt jede Seite bis zum Ende, fotografiert sie und liest den Text aus. `Tools/i18n_screen_scan.py` findet englischen Text darin. `/screen-review` lässt Haiku die Fotos auf Darstellungsfehler prüfen. Debug-Builds auf Android haben die Pseudo-Sprache `en-XA`. Android-Lint prüft in CI fehlende Übersetzungen, Pluralformen und Platzhalter. |
+| Fehler | `b6f4831` | Android: Die Ziel-Einstellungen landen jetzt dort, wo die Ziele sie lesen (§0.1). |
+
+### 0.1 Nebenbei gefundener Fehler
+
+Auf Android hatten die Ziel-Einstellungen keine Wirkung, und zwar Ziel-Limits, Ruhetage, Motivation und Schrittziel.
+Die Einstellungsseiten schrieben sie in den UserDefaults des Kerns. Die Ziele lesen sie aber aus dem gespeicherten
+Ziel-Abbild in der Datenbank. Der Fehler kam am 2026-12-06 mit `29f0d5c` hinein und war in keinem Release.
+
+Seit der Korrektur gilt:
+- Die Ziel-Schlüssel liegen auf Android nur noch im Ziel-Abbild.
+- Werte, die ein früherer Build in die UserDefaults geschrieben hat, werden übernommen, wo das Abbild keinen Wert hat.
+- Das Schrittziel hat einen einzigen Speicher für Einstellungen, Kacheln und Ziel-Abgleich.
+- Apple ist unverändert.
+
+### 0.2 Hier geprüft, nicht geprüft
+
+**Geprüft auf Linux:**
+- alle Kernpakete (siehe Q3);
+- die `Tools/`-Tests und `i18n_audit.py --strict`;
+- Android ohne Swift-Kern (`-Pnoop.swiftCore=false`, JDK 17): Kompilieren, die Unit-Tests beider Varianten mit je
+  6843 Tests sowie Lint mit 0 Befunden. Drei Fehler in `StrapLogArchiveTest` treten auch auf dem unveränderten Baum
+  auf, weil der Lauf als root `setWritable(false)` ignoriert.
+
+**Nicht geprüft:**
+- alles, was einen Mac braucht: Apple-Builds, `StrandTests`, `NOOPiOSTests`, das neue Target `NOOPiOSUITests`
+  (nie kompiliert) und der Darwin-Teil von `GoalPreferenceImageTests`;
+- eine APK mit dem Swift-Kern, Emulator und Geräte;
+- die neuen und geänderten Workflows auf GitHub.
+
+Vor einem Push auf `main` läuft `Tools/local-tests.sh` einmal auf dem Mac. Das Format des Prüfstempels hat sich
+geändert, ein alter Stempel gilt nicht mehr.
+
+### 0.3 Offen
+
+- Der Owner sieht die deutschen Übersetzungen durch. Unsichere Stellen haben die Übersetzungs-Agenten gemeldet,
+  etwa „Still“ → „Ruhig“, die Theme-Namen Frosted und Mint, italienisch „Record“.
+- Watch und Complications zeigen „Ladung/Anstrengung/Ruhe“. Nach E2 sollten dort die englischen Score-Namen stehen.
+- Der Schalter „Score-Namen in meiner Sprache“ wirkt nur auf Deutsch. Für die anderen acht Sprachen fehlen die Namen
+  in `ScoreNames.xcstrings`.
+- Q5 läuft weiter: Die 252 Kern-Fundstellen werden schrittweise übersetzbar gemacht.
+- `core-linux.yml` legt einen SwiftPM-Cache von rund 8 GB an. Beim ersten Lauf auf GitHub ist zu prüfen, ob das
+  Cache-Limit reicht.
+- Android-Momentum nimmt das Schrittziel nur aus dem täglichen Schrittziel der Ziele, Apple liest zusätzlich das
+  Schrittziel aus den Einstellungen. Diese Lücke bestand schon vor der Korrektur.
+- `android-screens.yml` wird auf Push umgestellt, sobald ein erster Lauf von Hand grün war. Die Pfadliste dafür
+  steht im Workflow als Kommentar.
 
 ---
 
