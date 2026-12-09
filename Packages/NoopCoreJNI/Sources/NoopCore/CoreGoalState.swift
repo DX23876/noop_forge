@@ -22,6 +22,12 @@ enum CoreGoalState {
         return try withImage(data, body)
     }
 
+    /// The persisted goal preferences alone, for a caller that reads plain values (the Settings pages, a tile's
+    /// step goal) and needs none of the goal stores. A copy: changing it changes nothing stored.
+    nonisolated static func preferences(store: WhoopStore) async throws -> GoalPreferenceImage {
+        try GoalPreferenceImage(serialized: try await store.goalPreferenceState())
+    }
+
     /// A failed mutation or commit never publishes its image. Another caller can commit while this
     /// one awaits SQLite, so compare the persisted source image before replacing the whole state.
     static func change<T>(store: WhoopStore, _ body: (Context) throws -> T) async throws -> T {
