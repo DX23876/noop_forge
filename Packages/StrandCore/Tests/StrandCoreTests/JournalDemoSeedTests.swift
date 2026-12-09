@@ -18,16 +18,17 @@ final class JournalDemoSeedTests: XCTestCase {
         }
     }
 
-    /// A fixed day, so the result does not depend on the weekday the suite runs on: the seed's weaker links
-    /// (the sauna, a late cup) sit near the comparison's threshold, and on some weekdays one of them drops out or
-    /// magnesium passes by chance. Monday 7 December 2026 at noon, a day on which every link below holds.
-    private let now: Date = {
+    /// A fixed week, so a failure names a day anyone can rerun. The demo is seeded on whatever day the app opens, so
+    /// the links must hold on every weekday: the comparison runs on seven days in a row from this Monday noon.
+    private let firstDay: Date = {
         var parts = DateComponents()
         (parts.year, parts.month, parts.day, parts.hour) = (2026, 12, 7, 12)
         return Calendar.current.date(from: parts)!
     }()
 
-    private func seeded() async throws -> (WhoopStore, [BehaviourEffectRow]) {
+    private var now: Date { firstDay }
+
+    private func seeded(now: Date) async throws -> (WhoopStore, [BehaviourEffectRow]) {
         let today = StoreReader.localDayKey(now)
         let store = try await WhoopStore.inMemory()
         _ = try await store.upsertDailyMetrics(mornings(today: today), deviceId: JournalDemoSeed.deviceId)
@@ -38,19 +39,24 @@ final class JournalDemoSeedTests: XCTestCase {
 
     /// The links the seed leans on are found by the same comparison the app runs, and the one it leaves out is not.
     func testTheComparisonFindsWhatTheSeedPutThere() async throws {
-        let (_, rows) = try await seeded()
-        func shown(_ id: String, _ outcome: String, kind: String = "occurrence") -> BehaviourEffectRow? {
-            rows.first { $0.behaviourId == id && $0.outcome == outcome && $0.kind == kind && $0.shown }
+        for offset in 0..<7 {
+            let now = firstDay.addingTimeInterval(Double(offset) * 86_400)
+            let day = StoreReader.localDayKey(now)
+            let (_, rows) = try await seeded(now: now)
+            func shown(_ id: String, _ outcome: String, kind: String = "occurrence") -> BehaviourEffectRow? {
+                rows.first { $0.behaviourId == id && $0.outcome == outcome && $0.kind == kind && $0.shown }
+            }
+            XCTAssertLessThan(shown("alcohol", "hrv")?.delta ?? 0, 0, "\(day): drinks before the lower HRV mornings")
+            XCTAssertGreaterThan(shown("sauna", "hrv")?.delta ?? 0, 0, "\(day): the sauna before the higher HRV mornings")
+            XCTAssertNotNil(rows.first { $0.behaviourId == "caffeine_late" && $0.shown },
+                            "\(day): a late cup before the worse nights")
+            XCTAssertNil(rows.first { $0.behaviourId == "magnesium" && $0.shown }, "\(day): magnesium is taken with no link")
         }
-        XCTAssertLessThan(shown("alcohol", "hrv")?.delta ?? 0, 0, "drinks before the lower HRV mornings")
-        XCTAssertGreaterThan(shown("sauna", "hrv")?.delta ?? 0, 0, "the sauna before the higher HRV mornings")
-        XCTAssertNotNil(rows.first { $0.behaviourId == "caffeine_late" && $0.shown }, "a late cup before the worse nights")
-        XCTAssertNil(rows.first { $0.behaviourId == "magnesium" && $0.shown }, "magnesium is taken with no link")
     }
 
     /// Today stays open, a journal that already holds events is left alone, and the asked set is switched on.
     func testLeavesTodayOpenAndNeverSeedsTwice() async throws {
-        let (store, _) = try await seeded()
+        let (store, _) = try await seeded(now: now)
         let today = StoreReader.localDayKey(now)
         let todays = try await store.journalEvents(from: today, to: today)
         XCTAssertTrue(todays.isEmpty)

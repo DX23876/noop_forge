@@ -61,7 +61,6 @@ public enum JournalDemoSeed {
     }
 
     public static func build(mornings: [DailyMetric], today: String, calendar: Calendar = .current) -> Plan {
-        var rng = Generator(seed: 0x10_2026_12_07)
         let byDay = Dictionary(mornings.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
         let hrv = standardiser(mornings.compactMap(\.avgHrv))
         let recovery = standardiser(mornings.compactMap(\.recovery))
@@ -82,7 +81,10 @@ public enum JournalDemoSeed {
             let day = WeeklyDigestEngine.addDays(today, -back)
             let next = WeeklyDigestEngine.addDays(day, 1)
             // A few days go unanswered, as in any real journal; the comparison simply leaves them out.
-            guard rng.next() > 0.06 else { continue }
+            // Every entry draws from its own stream for this day, so a change to one entry's pattern leaves the
+            // others' draws where they were.
+            var draw = Streams(day: day)
+            guard draw["answered"].next() > 0.06 else { continue }
             guard let date = dayDate(day, calendar: calendar) else { continue }
 
             // The morning after the day (what the habit is compared with) and the morning of the day itself.
@@ -107,64 +109,61 @@ public enum JournalDemoSeed {
 
             // Drinks: coffee in the morning nearly every day; on some days a last cup in the afternoon, more often
             // before a night that went badly.
-            if rng.next() < 0.93 {
-                add("caffeine", yes: true, ts: at(7.5 + rng.next() * 1.5), amount: [80, 120, 160][Int(rng.next() * 3)],
+            if draw["caffeine"].next() < 0.93 {
+                add("caffeine", yes: true, ts: at(7.5 + draw["caffeine"].next() * 1.5), amount: [80, 120, 160][Int(draw["caffeine"].next() * 3)],
                     unit: .mg)
-                if rng.next() < logistic(-1.1 - 2.0 * nightAfter) {
-                    add("caffeine", yes: true, ts: at(15.5 + rng.next() * 2), amount: [80, 120][Int(rng.next() * 2)],
+                if draw["caffeine_late"].next() < logistic(-0.6 - 3.4 * nightAfter) {
+                    add("caffeine", yes: true, ts: at(15.5 + draw["caffeine_late"].next() * 2), amount: [80, 120][Int(draw["caffeine_late"].next() * 2)],
                         unit: .mg)
                 }
             } else {
                 add("caffeine", yes: false)
             }
             // Alcohol: mostly at the weekend, and more of it before the mornings whose HRV and Charge came in low.
-            let drinks = !sick && rng.next() < logistic(-1.7 + (friSat ? 1.1 : 0) - 1.3 * hrvAfter - 0.5 * recoveryAfter)
+            let drinks = !sick && draw["alcohol"].next() < logistic(-1.7 + (friSat ? 1.1 : 0) - 1.3 * hrvAfter - 0.5 * recoveryAfter)
             if drinks {
-                let count = max(1, min(4, Int((1.6 - 0.9 * hrvAfter + rng.gauss(0, 0.6)).rounded())))
-                add("alcohol", yes: true, ts: at(19.5 + rng.next() * 2.5), amount: Double(count), unit: .drinks)
+                let count = max(1, min(4, Int((1.6 - 0.9 * hrvAfter + draw["alcohol"].gauss(0, 0.6)).rounded())))
+                add("alcohol", yes: true, ts: at(19.5 + draw["alcohol"].next() * 2.5), amount: Double(count), unit: .drinks)
             } else {
                 add("alcohol", yes: false)
             }
-            // Supplements: magnesium in the evening almost always, and with no link to anything.
-            if rng.next() < 0.85 {
-                add("magnesium", yes: true, ts: at(21.5), amount: 300, unit: .mg)
-            } else {
-                add("magnesium", yes: false)
-            }
+            // Supplements: magnesium every evening, so there is nothing to compare it with and no link to show. A few
+            // skipped evenings would leave a without-group of five or six days, small enough for a chance tendency.
+            add("magnesium", yes: true, ts: at(21.5), amount: 300, unit: .mg)
             // Food: a late dinner leans on a higher resting heart rate the next morning.
-            add("late_meal", yes: rng.next() < logistic(-1.3 + 0.8 * rhrAfter + (friSat ? 0.4 : 0)))
+            add("late_meal", yes: draw["late_meal"].next() < logistic(-1.3 + 0.8 * rhrAfter + (friSat ? 0.4 : 0)))
 
             // Sleep and evening.
-            add("screen_in_bed", yes: rng.next() < logistic(0.1 - 0.7 * nightAfter))
-            add("read_in_bed", yes: rng.next() < logistic(-0.6 + 0.5 * nightAfter))
+            add("screen_in_bed", yes: draw["screen_in_bed"].next() < logistic(0.1 - 0.7 * nightAfter))
+            add("read_in_bed", yes: draw["read_in_bed"].next() < logistic(-0.6 + 0.5 * nightAfter))
             add("sleep_quality_felt", yes: true,
-                scale: step(3 + 0.9 * nightAfter + 0.4 * recoveryAfter + rng.gauss(0, 0.6)))
+                scale: step(3 + 0.9 * nightAfter + 0.4 * recoveryAfter + draw["sleep_quality_felt"].gauss(0, 0.6)))
 
             // Movement and recovery: the sauna before the mornings with the better HRV, time outside on the
             // brighter days, a few minutes of meditation on the tenser ones.
-            if !sick, rng.next() < logistic(-1.9 + 1.1 * hrvAfter) {
-                let start = at(18.5 + rng.next())
-                let minutes = [15.0, 20, 25][Int(rng.next() * 3)]
+            if !sick, draw["sauna"].next() < logistic(-1.4 + 1.8 * hrvAfter) {
+                let start = at(18.5 + draw["sauna"].next())
+                let minutes = [15.0, 20, 25][Int(draw["sauna"].next() * 3)]
                 add("sauna", yes: true, ts: start, endTs: start + Int(minutes * 60), amount: minutes, unit: .minutes)
             } else {
                 add("sauna", yes: false)
             }
-            let outside = !sick && rng.next() < logistic(0.4 + 0.6 * recoveryToday)
+            let outside = !sick && draw["outdoors"].next() < logistic(0.4 + 0.6 * recoveryToday)
             if outside {
-                let minutes = Double(Int(20 + rng.next() * 70) / 5 * 5)
-                add("outdoors", yes: true, ts: at(12.5 + rng.next() * 4), amount: minutes, unit: .minutes)
+                let minutes = Double(Int(20 + draw["outdoors"].next() * 70) / 5 * 5)
+                add("outdoors", yes: true, ts: at(12.5 + draw["outdoors"].next() * 4), amount: minutes, unit: .minutes)
             } else {
                 add("outdoors", yes: false)
             }
-            let tense = step(3 - 0.7 * recoveryToday + (away ? 0.6 : 0) + rng.gauss(0, 0.7))
-            let meditates = rng.next() < logistic(-1.0 + 0.5 * Double(tense - 3))
+            let tense = step(3 - 0.7 * recoveryToday + (away ? 0.6 : 0) + draw["tension"].gauss(0, 0.7))
+            let meditates = draw["meditation"].next() < logistic(-1.0 + 0.5 * Double(tense - 3))
             if meditates {
-                add("meditation", yes: true, ts: at(7), amount: [10.0, 15, 20][Int(rng.next() * 3)], unit: .minutes)
+                add("meditation", yes: true, ts: at(7), amount: [10.0, 15, 20][Int(draw["meditation"].next() * 3)], unit: .minutes)
             } else {
                 add("meditation", yes: false)
             }
             add("muscle_soreness", yes: true,
-                scale: step(2 + Double(morning?.exerciseCount ?? 0) * 0.8 + rng.gauss(0, 0.7)))
+                scale: step(2 + Double(morning?.exerciseCount ?? 0) * 0.8 + draw["muscle_soreness"].gauss(0, 0.7)))
 
             // Body and surroundings.
             add("sick", yes: sick)
@@ -173,9 +172,9 @@ public enum JournalDemoSeed {
             // The day check: energy follows the morning's Charge, mood follows it a little and time outside a
             // little more, tension falls when there was a calm few minutes.
             add("mood", yes: true, scale: step(3 + 0.5 * recoveryToday + (outside ? 0.6 : -0.2) - (sick ? 1 : 0)
-                                                 + rng.gauss(0, 0.6)))
+                                                 + draw["mood"].gauss(0, 0.6)))
             add("tension", yes: true, scale: step(Double(tense) - (meditates ? 0.8 : 0)))
-            add("energy", yes: true, scale: step(3 + 0.9 * recoveryToday - (sick ? 1.2 : 0) + rng.gauss(0, 0.6)))
+            add("energy", yes: true, scale: step(3 + 0.9 * recoveryToday - (sick ? 1.2 : 0) + draw["energy"].gauss(0, 0.6)))
         }
         return Plan(settings: settings, events: events)
     }
@@ -199,6 +198,23 @@ public enum JournalDemoSeed {
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+
+    /// One generator per entry and day, seeded from the day and the entry's id (FNV-1a over UTF-8), so a day's
+    /// draws for one entry do not depend on what the other entries drew or on which days the window holds.
+    struct Streams {
+        let day: String
+        private var generators: [String: Generator] = [:]
+        init(day: String) { self.day = day }
+        subscript(id: String) -> Generator {
+            mutating get { generators[id] ?? Self.generator(day: day, id: id) }
+            set { generators[id] = newValue }
+        }
+        static func generator(day: String, id: String) -> Generator {
+            var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+            for byte in "\(day)|\(id)".utf8 { hash = (hash ^ UInt64(byte)) &* 0x0000_0100_0000_01b3 }
+            return Generator(seed: 0x10_2026_12_07 ^ hash)
+        }
     }
 
     /// SplitMix64, written out so both platforms draw the same answers for the same mornings.
