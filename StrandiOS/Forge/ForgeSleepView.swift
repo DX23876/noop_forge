@@ -33,6 +33,8 @@ struct ForgeSleepView: View {
     @State private var shownNight: Night?
     @State private var restByDay: [String: Double] = [:]
     @State private var historyRange: HistoryRange = .month
+    @State private var historyMetric: SleepTrendMetric = .hours
+    @State private var consistencyByDay: [String: Double] = [:]
     @State private var loaded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -161,6 +163,8 @@ struct ForgeSleepView: View {
             loaded = true
             let series = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 400)
             restByDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+            let consistency = await repo.exploreSeries(key: "sleep_consistency", source: Repository.whoopSource, days: 400)
+            consistencyByDay = Dictionary(consistency.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
         }
         .task(id: nightOffset) {
             defer {
@@ -497,7 +501,18 @@ struct ForgeSleepView: View {
                 ForEach(HistoryRange.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
-            if points.count > 1 {
+            SleepTrendMetricPicker(selection: $historyMetric)
+            if historyMetric != .hours {
+                let line: [(Date, Double)] = repo.days.suffix(historyRange.days).compactMap { d in
+                    guard let v = historyMetric.value(d, consistency: consistencyByDay),
+                          let date = Self.dayParser.date(from: d.day) else { return nil }
+                    return (date, v)
+                }
+                if line.count > 1 {
+                    SleepTrendLineChart(metric: historyMetric, points: line, showsPoints: historyRange == .week)
+                        .forgeCard(radius: ForgeRadius.card, padding: 16)
+                }
+            } else if points.count > 1 {
                 VStack(alignment: .leading, spacing: 10) {
                 Chart {
                     ForEach(Array(points.enumerated()), id: \.offset) { index, p in
