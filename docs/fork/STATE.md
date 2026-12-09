@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-09 (after the merge push)
+Last updated: 2026-12-09 (after the PR and parity push)
 
 ## Release
 
@@ -19,6 +19,23 @@ None open. On 2026-12-09 every open branch was merged through `feature/merge-202
 `journal-entries` and `opt-dbsize2`), `feature/strength-planner`, `claude/practical-allen-32lq19` (Stress v2
 plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
 feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
+
+## Checkpoint 2026-12-09 evening (PRs and iOS/Android parity)
+
+- `origin/main` at `407d56d4c`, pushed from `merge/prs-2026-12-09` after `Tools/local-tests.sh` passed on the
+  tree (`95ccefccf`). App-target Swift compiled under Xcode 27.2 only, not the pinned 26.6.
+- In it: PRs #102 to #107 (@magnetarQ) and #95 (@vkashyap13) merged with their authors' commits and credited;
+  issues #97, #98, #81, #100, #101, #108 answered in code (not commented on GitHub); journal and Test Centre
+  stutter fixes; Training arrange (#96) on both platforms.
+- Screen comparison (screen-review, Journal, Settings hub, Test Centre, Training, de ru pl zh): Android now
+  follows iOS (owner rule: iOS is always the model). Fixed: Android demo journal lacked meals and strength (seed
+  wrote one week of meals and left journal sources to the next pass), whole minutes and two-line details in the
+  journal, Training order/arrange/muscles/sliders header, the extra "How NOOP calculates" hub row.
+- Left as is: data-only differences between the long-running iOS simulator and a fresh Android demo (week
+  totals, plan names, the yesterday rating card, the catalogue-news hint); the muscle map's front/back control
+  differs in style (Android segmented, iOS flip button); platform-only Settings rows (Siri on iOS, battery and
+  recording on Android); the Test Centre's diagnostics rows are grouped differently.
+- Still not on main: `feature/sleep-trend-picker` (sleep fix, strap warning).
 
 ## Checkpoint 2026-12-09
 
