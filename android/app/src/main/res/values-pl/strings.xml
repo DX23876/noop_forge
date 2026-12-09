@@ -8970,4 +8970,12 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
         <item quantity="many">%d urządzeń odczytuje</item>
         <item quantity="other">%d urządzenia odczytuje</item>
     </plurals>
+    <string name="forge_tr_arrange_page">Ułóż stronę</string>
+    <string name="forge_tr_arrange_footer">Zmień kolejność strzałkami. „Rozpocznij trening” zawsze zostaje na górze.</string>
+    <string name="forge_tr_arrange_hide">Ukryj</string>
+    <string name="forge_tr_arrange_show">Pokaż</string>
+    <string name="forge_tr_arrange_up">Przesuń w górę</string>
+    <string name="forge_tr_arrange_down">Przesuń w dół</string>
+    <string name="forge_tr_arrange_reset">Resetuj</string>
+    <string name="forge_tr_section_body">Twoje ciało</string>
 </resources>

@@ -8885,4 +8885,12 @@ Plotting each series as change from its own first reading puts them on one scale
         <item quantity="one">%d device reading</item>
         <item quantity="other">%d devices reading</item>
     </plurals>
+    <string name="forge_tr_arrange_page">Arrange page</string>
+    <string name="forge_tr_arrange_footer">Use the arrows to change the order. Start training always stays on top.</string>
+    <string name="forge_tr_arrange_hide">Hide</string>
+    <string name="forge_tr_arrange_show">Show</string>
+    <string name="forge_tr_arrange_up">Move up</string>
+    <string name="forge_tr_arrange_down">Move down</string>
+    <string name="forge_tr_arrange_reset">Reset</string>
+    <string name="forge_tr_section_body">Your body</string>
 </resources>

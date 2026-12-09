@@ -8825,4 +8825,12 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
         <item quantity="one">%d Gerät liest mit</item>
         <item quantity="other">%d Geräte lesen mit</item>
     </plurals>
+    <string name="forge_tr_arrange_page">Seite anordnen</string>
+    <string name="forge_tr_arrange_footer">Mit den Pfeilen umordnen. „Training starten“ bleibt immer oben.</string>
+    <string name="forge_tr_arrange_hide">Ausblenden</string>
+    <string name="forge_tr_arrange_show">Anzeigen</string>
+    <string name="forge_tr_arrange_up">Nach oben</string>
+    <string name="forge_tr_arrange_down">Nach unten</string>
+    <string name="forge_tr_arrange_reset">Zurücksetzen</string>
+    <string name="forge_tr_section_body">Dein Körper</string>
 </resources>

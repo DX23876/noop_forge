@@ -8971,4 +8971,12 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="many">%d устройств читают</item>
         <item quantity="other">%d устройства читают</item>
     </plurals>
+    <string name="forge_tr_arrange_page">Упорядочить страницу</string>
+    <string name="forge_tr_arrange_footer">Меняйте порядок стрелками. «Начать тренировку» всегда остаётся сверху.</string>
+    <string name="forge_tr_arrange_hide">Скрыть</string>
+    <string name="forge_tr_arrange_show">Показать</string>
+    <string name="forge_tr_arrange_up">Переместить вверх</string>
+    <string name="forge_tr_arrange_down">Переместить вниз</string>
+    <string name="forge_tr_arrange_reset">Сбросить</string>
+    <string name="forge_tr_section_body">Твоё тело</string>
 </resources>

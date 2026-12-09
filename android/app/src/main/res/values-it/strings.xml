@@ -8862,4 +8862,12 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
         <item quantity="one">%d dispositivo in lettura</item>
         <item quantity="other">%d dispositivi in lettura</item>
     </plurals>
+    <string name="forge_tr_arrange_page">Disponi la pagina</string>
+    <string name="forge_tr_arrange_footer">Usa le frecce per cambiare l’ordine. «Inizia allenamento» resta sempre in alto.</string>
+    <string name="forge_tr_arrange_hide">Nascondi</string>
+    <string name="forge_tr_arrange_show">Mostra</string>
+    <string name="forge_tr_arrange_up">Sposta su</string>
+    <string name="forge_tr_arrange_down">Sposta giù</string>
+    <string name="forge_tr_arrange_reset">Reimposta</string>
+    <string name="forge_tr_section_body">Il tuo corpo</string>
 </resources>

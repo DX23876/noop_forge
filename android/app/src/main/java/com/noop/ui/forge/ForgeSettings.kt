@@ -438,9 +438,8 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
             group(R.string.forge_hub_look_language, listOf(page(ForgeSettingsPage.Appearance), page(ForgeSettingsPage.TodayTrends),
                                                            page(ForgeSettingsPage.LanguageUnits)))
             group(R.string.forge_hub_reminders, listOf(page(ForgeSettingsPage.Notifications, R.string.forge_hub_alerts_reminders)))
-            group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup), page(ForgeSettingsPage.Calculations),
-                { HubRow(Icons.Rounded.Speed, ForgeTokens.Color.systemGreen.resolve(), stringResource(R.string.forge_set_how_scores),
-                         "") { onSub(ForgeSettingsSub.HowScores) } }))
+            // As iOS's hub: data and calculations only; how the scores work sits under Help ("How your scores work").
+            group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup), page(ForgeSettingsPage.Calculations)))
             group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),
                 page(ForgeSettingsPage.Lab), page(ForgeSettingsPage.About)))
             Spacer(Modifier.height(72.dp))

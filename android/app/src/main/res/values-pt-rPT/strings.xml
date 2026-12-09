@@ -8886,4 +8886,12 @@ Traçar cada série como variação face à sua própria primeira medição colo
         <item quantity="one">%d dispositivo a ler</item>
         <item quantity="other">%d dispositivos a ler</item>
     </plurals>
+    <string name="forge_tr_arrange_page">Organizar página</string>
+    <string name="forge_tr_arrange_footer">Usa as setas para mudar a ordem. «Iniciar treino» fica sempre no topo.</string>
+    <string name="forge_tr_arrange_hide">Ocultar</string>
+    <string name="forge_tr_arrange_show">Mostrar</string>
+    <string name="forge_tr_arrange_up">Mover para cima</string>
+    <string name="forge_tr_arrange_down">Mover para baixo</string>
+    <string name="forge_tr_arrange_reset">Repor</string>
+    <string name="forge_tr_section_body">O teu corpo</string>
 </resources>

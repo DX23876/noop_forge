@@ -8710,4 +8710,12 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <plurals name="data_sources_devices_reading">
         <item quantity="other">%d 台设备正在读取</item>
     </plurals>
+    <string name="forge_tr_arrange_page">排列页面</string>
+    <string name="forge_tr_arrange_footer">用箭头更改顺序。“开始训练”始终在最上方。</string>
+    <string name="forge_tr_arrange_hide">隐藏</string>
+    <string name="forge_tr_arrange_show">显示</string>
+    <string name="forge_tr_arrange_up">上移</string>
+    <string name="forge_tr_arrange_down">下移</string>
+    <string name="forge_tr_arrange_reset">重置</string>
+    <string name="forge_tr_section_body">你的身体</string>
 </resources>

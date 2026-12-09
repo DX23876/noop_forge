@@ -91,18 +91,24 @@ private fun offerText(o: CoreTrainingGuidance.Offer): String = when (o.kind) {
 /** Today's advice: the stance, its reason, the offers and the session waiting for a rating. */
 @Composable
 internal fun ForgeAdviceCard(guidance: CoreTrainingGuidance.Snapshot, showOffers: Boolean = true,
-                             showPlanned: Boolean = true) {
+                             showPlanned: Boolean = true, showAdvice: Boolean = true) {
     val colors = Forge.colors
     val a = guidance.advice
+    // As iOS's `TrainingAdviceCard(showAdvice: false)` on the Training tab, where the advice's words are said in
+    // Momentum: only what can be acted on here stays, and without it there is no card.
+    val hasActions = guidance.movablePlan != null || (guidance.askYesterday && guidance.askRating != null)
+    if (!showAdvice && !hasActions) return
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+          if (showAdvice) {
             Text(stringResource(R.string.forge_tg_overline), style = Forge.type.footnote, color = colors.textSecondary)
             // The core's words when it gave them (the same sentences iOS shows), the old resources otherwise.
             Text(a.headline.ifEmpty { stanceTitle(a.stance) }, style = Forge.type.subhead, color = colors.text)
             Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.body, color = colors.text)
             if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.footnote, color = colors.textSecondary)
             if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.footnote, color = colors.textSecondary)
-            if (showOffers) guidance.offers.filter { showPlanned || it.kind != "planned" }.forEach { o ->
+          }
+            if (showAdvice && showOffers) guidance.offers.filter { showPlanned || it.kind != "planned" }.forEach { o ->
                 Text("•  " + offerText(o), style = Forge.type.body, color = colors.text)
             }
             // A planned session against the advice, moved to tomorrow only on a tap (Q17, Q27).

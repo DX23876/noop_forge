@@ -8894,4 +8894,12 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
         <item quantity="one">%d dispositivo leyendo</item>
         <item quantity="other">%d dispositivos leyendo</item>
     </plurals>
+    <string name="forge_tr_arrange_page">Ordenar página</string>
+    <string name="forge_tr_arrange_footer">Usa las flechas para cambiar el orden. «Iniciar entrenamiento» siempre queda arriba.</string>
+    <string name="forge_tr_arrange_hide">Ocultar</string>
+    <string name="forge_tr_arrange_show">Mostrar</string>
+    <string name="forge_tr_arrange_up">Subir</string>
+    <string name="forge_tr_arrange_down">Bajar</string>
+    <string name="forge_tr_arrange_reset">Restablecer</string>
+    <string name="forge_tr_section_body">Tu cuerpo</string>
 </resources>

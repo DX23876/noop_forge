@@ -112,7 +112,10 @@ import java.time.format.TextStyle
 internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onChanged: () -> Unit,
                                   strengthToday: (@Composable () -> Unit)? = null, hasStrengthToday: Boolean = false,
                                   onNewStrength: (() -> Unit)? = null, onOpenStrength: ((String) -> Unit)? = null,
-                                  onWeek: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null) {
+                                  onWeek: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null,
+                                  showPlans: Boolean = true, showBody: Boolean = true, showSafety: Boolean = showPlans) {
+    // The Training tab places "Your plans" and "Your body" as sections of their own (#96, `training.layout.*`), so it
+    // draws this twice, each with one part; the safety notes ride with the plans, or with the body while those are hidden.
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reload by remember { mutableIntStateOf(0) }
@@ -156,7 +159,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     val kinds = plans.map { it.kind }.toSet()
 
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        guidance?.let { g ->
+        if (showSafety) guidance?.let { g ->
             SafetyNotes(g.safety, t) { args ->
                 scope.launch {
                     withContext(Dispatchers.IO) { CoreTrainingFlagship.updateSafety(context, args) }
@@ -171,7 +174,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         // "Your plans", as iOS: every plan in one place, strength beside walking and running, one way to a new plan, the
         // week's plan from the heading, and the coach for today under them while nothing is left today.
         val hub = onNewStrength != null
-        if (plans.isNotEmpty() || !stopped || lines.isNotEmpty() || (hub && (strength != null || strengthToday != null))) {
+        if (showPlans && (plans.isNotEmpty() || !stopped || lines.isNotEmpty() || (hub && (strength != null || strengthToday != null)))) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.weight(1f)) { SectionTitle(if (hub) stringResource(R.string.forge_tr_your_plans) else m.yourPlan) }
                 if (onWeek != null) TextButton(onClick = onWeek) {
@@ -230,8 +233,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                 if ("run" !in kinds) PlanStartRow("run", t.startRunPlan, m.runPlanPitch, "walk" !in kinds) { setup = "run" }
             }
         }
-        SectionTitle(m.yourBody)
-        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        if (showBody) SectionTitle(m.yourBody)
+        if (showBody) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             guidance?.bodyCare?.forEach { (part, text) ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -256,7 +259,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             }
         }
         // The one offer of Detailed after about four weeks (§9.3), a quiet line, never a switch the wearer did not make.
-        if (guidance?.offerDetailedMode == true) Column(Modifier.padding(horizontal = ForgeMetrics.space1, vertical = ForgeMetrics.space2)) {
+        if (showPlans && guidance?.offerDetailedMode == true) Column(Modifier.padding(horizontal = ForgeMetrics.space1, vertical = ForgeMetrics.space2)) {
             Text(t.offerDetailed, style = Forge.type.footnote, color = colors.textSecondary)
             Row {
                 TextButton(onClick = { CoreTrainingFlagship.setMode(context, "detailed", true); changed() }) {
