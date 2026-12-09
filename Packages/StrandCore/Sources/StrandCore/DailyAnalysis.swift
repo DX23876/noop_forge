@@ -464,6 +464,15 @@ public final class DailyAnalysis {
     /// Today is now capped at `now`, which keeps the only property the old bound was there for — never read
     /// past the present — and is what that original comment already assumed was happening. It stops the
     /// window from asserting that nobody wakes after 6 PM.
+    /// The beats a stored day's gate (#84) may read: the whole UTC days `[from, to]` touches, which are exactly the
+    /// days `analysisInputRevision(from:to:)` stamps. A beat that lands anywhere in them moves the revision the
+    /// day is reused on; a beat outside them cannot change the day.
+    public nonisolated static func dayBeatEvidenceSpan(from: Int, to: Int) -> ClosedRange<Int> {
+        // Floor division, as `WhoopStore.utcDay`.
+        func dayStart(_ t: Int) -> Int { (t >= 0 ? t / 86_400 : (t - 86_399) / 86_400) * 86_400 }
+        return dayStart(min(from, to)) ... dayStart(max(from, to)) + 86_399
+    }
+
     public nonisolated static func sleepReadWindowEnd(dayStart: Int, nowLocalMidnight: Int, now: Int) -> Int {
         let nextMidnight = dayStart + 86_400
         return dayStart < nowLocalMidnight ? nextMidnight : min(nextMidnight, now)
@@ -1118,8 +1127,17 @@ public final class DailyAnalysis {
             deviceId: owner, from: dayStart, to: dayEnd, limit: Int.max)
         async let existingRead = try? store.dailyMetrics(
             deviceId: computedId, from: day, to: day)
-        let (hrOptional, stepOptional, gravityOptional, existingOptional)
-            = await (hrRead, stepRead, gravityRead, existingRead)
+        // #84: the owner's beats, for the same gate the full pass applies, so this write cannot put back the
+        // Effort the pass corrected.
+        let ownerRow = devices.first { $0.id == owner }
+        let ownerFamily = DeviceFamily.forRegistryDevice(model: ownerRow?.model, brand: ownerRow?.brand)
+        async let rrRead = HRBeatSupport.applies(to: ownerFamily)
+            ? StoreReader.beatWindowRR(store: store, deviceId: owner, from: dayStart, to: dayEnd, hrLimit: Int.max)
+            : []
+        let (hrOptional, stepOptional, gravityOptional, existingOptional, dayRr)
+            = await (hrRead, stepRead, gravityRead, existingRead, rrRead)
+        let dayBeatsRecorded: Bool? = dayRr.isEmpty && HRBeatSupport.applies(to: ownerFamily)
+            ? await StoreReader.recordsBeats(store: store, deviceId: owner, from: dayStart, to: dayEnd) : nil
         let hr = hrOptional ?? []
         let stepSamples = stepOptional ?? []
         let gravity = gravityOptional ?? []
@@ -1150,7 +1168,8 @@ public final class DailyAnalysis {
             let strain = Self.dayEffort(hr: hr, gravity: gravity, restingHR: restingHR,
                                         effortRestingHR: effortRestingHR, maxHR: maxHR,
                                         profile: analyticsProfile, workoutSpans: spans,
-                                        dismissedBouts: dismissedBouts, strengthLoad: strengthLoad)
+                                        dismissedBouts: dismissedBouts, strengthLoad: strengthLoad,
+                                        rr: dayRr, hrFamily: ownerFamily, beatsRecorded: dayBeatsRecorded)
             let steps: Int? = {
                 guard let ticks = StepsCounter.stepsInWindow(stepSamples, excluding: stepExclusions) else { return nil }
                 let value = Int((Double(ticks) / max(ticksPerStep, 0.5)).rounded())
@@ -1247,11 +1266,21 @@ public final class DailyAnalysis {
                 let gravity = (try? await store.gravitySamples(deviceId: owner, from: dayStart,
                                                                to: dayStart + 86_400 - 1,
                                                                limit: Int.max)) ?? []
+                // #84: gated as the full pass gates the day.
+                let ownerRow = devices.first { $0.id == owner }
+                let ownerFamily = DeviceFamily.forRegistryDevice(model: ownerRow?.model, brand: ownerRow?.brand)
+                let dayRr = HRBeatSupport.applies(to: ownerFamily)
+                    ? await StoreReader.beatWindowRR(store: store, deviceId: owner, from: dayStart,
+                                                     to: dayStart + 86_400 - 1, hrLimit: Int.max) : []
+                let dayBeatsRecorded: Bool? = dayRr.isEmpty && HRBeatSupport.applies(to: ownerFamily)
+                    ? await StoreReader.recordsBeats(store: store, deviceId: owner, from: dayStart,
+                                                     to: dayStart + 86_400 - 1) : nil
                 let strain = Self.dayEffort(hr: hr, gravity: gravity, restingHR: row.restingHr,
                                             effortRestingHR: effortRestingHRByDay[row.day]
                                                 ?? StrainScorer.defaultRestingHR, maxHR: maxHR,
                                             profile: analyticsProfile, workoutSpans: spans,
-                                            dismissedBouts: dismissedBouts, strengthLoad: 0)
+                                            dismissedBouts: dismissedBouts, strengthLoad: 0,
+                                            rr: dayRr, hrFamily: ownerFamily, beatsRecorded: dayBeatsRecorded)
                 result.append((row.day, strain))
             }
             return result
@@ -1512,14 +1541,19 @@ public final class DailyAnalysis {
     /// `effortRestingHR`) lift the day as workouts do, a dismissed bout does not (`AnalyticsEngine.effortSpans`),
     /// and the day is scored against `effortRestingHR` (`EffortRestingHR.stored`). For the paths that score
     /// Effort without the full pass, so the value they store is the one the pass would store.
+    /// #84: `rr` and `hrFamily` gate the HR as `analyzeDay` does (`HRBeatSupport`): on a WHOOP 4.0 day only the
+    /// seconds with beats behind them score Effort and find bouts, and a long beatless run closes a bout.
     nonisolated static func dayEffort(hr: [HRSample], gravity: [GravitySample], restingHR: Int?,
                                       effortRestingHR: Double, maxHR: Double?,
                                       profile: UserProfile, workoutSpans: [Range<Int>],
-                                      dismissedBouts: [Range<Int>], strengthLoad: Double) -> Double? {
-        let bouts = AnalyticsEngine.detectDayBouts(hr: hr, gravity: gravity, restingHR: restingHR.map(Double.init),
+                                      dismissedBouts: [Range<Int>], strengthLoad: Double,
+                                      rr: [RRInterval] = [], hrFamily: DeviceFamily? = nil,
+                                      beatsRecorded: Bool? = nil) -> Double? {
+        let gated = HRBeatSupport.gate(hr: hr, rr: rr, family: hrFamily, beatsRecorded: beatsRecorded)
+        let bouts = AnalyticsEngine.detectDayBouts(hr: gated.hr, gravity: gravity, restingHR: restingHR.map(Double.init),
                                                    effortRestingHR: effortRestingHR,
-                                                   maxHR: maxHR, profile: profile)
-        return StrainScorer.strain(hr, maxHR: maxHR, restingHR: effortRestingHR,
+                                                   maxHR: maxHR, profile: profile, hrBreaks: gated.breaks)
+        return StrainScorer.strain(gated.hr, maxHR: maxHR, restingHR: effortRestingHR,
                                    lowIntensity: .day(workouts: AnalyticsEngine.effortSpans(
                                     workouts: workoutSpans, detected: bouts, dismissed: dismissedBouts)),
                                    strengthLoad: strengthLoad)
@@ -2455,6 +2489,33 @@ public final class DailyAnalysis {
                 } else {
                     dayHr = (try? await store.hrSamples(deviceId: owner, from: dayMid, to: dayEnd, limit: Int.max)) ?? []
                 }
+                // #84: the day's R-R over the same span as dayHr, so analyzeDay can tell which WHOOP 4.0 HR
+                // seconds have beats behind them. Same slice-or-read shape as dayHr.
+                // Widened by the gate's window each side, as every other gated read is, so a second near the day's
+                // edge counts the beats on both sides of it.
+                // A stored day is reused while the input revision of [from, to] holds, and that revision is kept
+                // per UTC day. So every beat this day's gate reads stays inside those UTC days
+                // (`dayBeatEvidenceSpan`): a beat outside them could change the day without moving the revision.
+                let beatSpan = Self.dayBeatEvidenceSpan(from: from, to: to)
+                let dayRrLo = max(dayMid - HRBeatSupport.windowS, beatSpan.lowerBound)
+                let dayRrHi = min(dayEnd + HRBeatSupport.windowS, beatSpan.upperBound)
+                let dayRr: [RRInterval]
+                if let slice = AnalyticsEngine.daySliceFromNight(rr, nightLo: from, nightHi: to,
+                                                                 dayLo: dayRrLo, dayHi: dayRrHi, ts: { $0.ts }) {
+                    dayRr = slice
+                } else {
+                    dayRr = (try? await store.rrIntervals(
+                        deviceId: owner, from: dayRrLo, to: dayRrHi,
+                        limit: Int.max,
+                        unlabelledAliasOfWhoop5: activeWhoop5RR && owner == MetricResolver.whoopSource)) ?? []
+                }
+                // #84: a wholly beatless day on a strap that records beats is gated whole, not kept whole.
+                let dayFamily = DeviceFamily.forRegistryDevice(
+                    model: regDevices.first(where: { $0.id == owner })?.model,
+                    brand: regDevices.first(where: { $0.id == owner })?.brand)
+                let dayBeatsRecorded: Bool? = dayRr.isEmpty && HRBeatSupport.applies(to: dayFamily)
+                    ? await StoreReader.recordsBeats(store: store, deviceId: owner, from: beatSpan.lowerBound,
+                                                     to: beatSpan.upperBound, context: 0) : nil
                 let daySteps: [StepSample]
                 if let slice = AnalyticsEngine.daySliceFromNight(steps, nightLo: from, nightHi: to,
                                                                  dayLo: dayMid, dayHi: dayEnd, ts: { $0.ts }) {
@@ -2607,7 +2668,13 @@ public final class DailyAnalysis {
                 let dayRestInputs = restInputs(day)
                 let res = AnalyticsEngine.analyzeDay(day: day, hr: hr, rr: rr, resp: resp,
                                                      vendorResp: vendorResp, gravity: grav,
-                                                     steps: steps, dayHr: dayHr, daySteps: daySteps,
+                                                     steps: steps, dayHr: dayHr,
+                                                     // #84: nil for a device the registry does not know
+                                                     // as a WHOOP, so only a positively identified 4.0 is gated.
+                                                     dayRr: dayRr,
+                                                     hrFamily: dayFamily,
+                                                     dayBeatsRecorded: dayBeatsRecorded,
+                                                     daySteps: daySteps,
                                                      stepExclusions: stepExclusionSpans.filter {
                                                          $0.lowerBound < dayStart + 2 * 86_400
                                                              && dayStart - 86_400 < $0.upperBound
@@ -4641,13 +4708,26 @@ public final class DailyAnalysis {
         func dayKey(_ ts: Int) -> String { StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(ts))) }
         let effortRestingHRByDay = await EffortRestingHR.stored(days: Array(Set(rows.map { dayKey($0.startTs) })),
                                                                 store: store, ids: [deviceId + "-noop"])
+        // #84: on a WHOOP 4.0, a session is rescored only from HR seconds with beats behind them.
+        let active = (try? DeviceRegistryStore(dbQueue: store.registryWriter).all())?.first { $0.id == deviceId }
+        let family = DeviceFamily.forRegistryDevice(model: active?.model, brand: active?.brand)
         // A manual row is eligible when it looks under-scored (negligible kcal, #137) OR it's missing
         // strain (the merged-workout case, where kcal is the SUM of inputs so it never looks under-scored
         // yet Effort stays blank forever). `improves` then accepts a strain-only gain for the latter.
         for row in rows where row.source == "manual"
             && (ManualWorkoutRescore.looksUnderScored(currentKcal: row.energyKcal) || row.strain == nil) {
-            guard let samples = try? await store.hrSamples(deviceId: deviceId, from: row.startTs,
-                                                           to: row.endTs, limit: 20_000),
+            guard let rawSamples = try? await store.hrSamples(deviceId: deviceId, from: row.startTs,
+                                                              to: row.endTs, limit: 20_000),
+                  case let rr = family == .whoop4 ? ((try? await store.rrIntervals(
+                      deviceId: deviceId, from: row.startTs - HRBeatSupport.windowS,
+                      to: row.endTs + HRBeatSupport.windowS, limit: 40_000)) ?? []) : [],
+                  // A session-wide read holds no beats when the session is wholly beatless: judge "this strap
+                  // records beats" over the day around it instead (`HRBeatSupport.beatContextS`).
+                  case let recorded = rr.isEmpty && family == .whoop4
+                      ? await StoreReader.recordsBeats(store: store, deviceId: deviceId, from: row.startTs,
+                                                       to: row.endTs) : !rr.isEmpty,
+                  case let samples = HRBeatSupport.gate(hr: rawSamples, rr: rr, family: family,
+                                                        beatsRecorded: recorded).hr,
                   let s = ManualWorkoutRescore.scored(windowSamples: samples, profile: up, hrMax: hrMax,
                                                       restingHR: restingHR,
                                                       effortRestingHR: effortRestingHRByDay[dayKey(row.startTs)],

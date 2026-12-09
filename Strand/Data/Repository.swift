@@ -1695,6 +1695,13 @@ final class Repository: ObservableObject {
         return await reader(store).hrSamples(from: from, to: to, limit: limit)
     }
 
+    /// The same union with each source's WHOOP 4.0 seconds that have no beats behind them left out, every id
+    /// gated by its own registry family and R-R (#84, `StoreReader.beatSupportedHRSamples`). For stress.
+    func beatSupportedHRSamples(from: Int, to: Int, limit: Int = 8000) async -> [HRSample] {
+        guard let store = await ensureStore() else { return [] }
+        return await reader(store).beatSupportedHRSamples(from: from, to: to, limit: limit)
+    }
+
     /// Timestamp of the newest raw HR sample stored across the imported sources, or nil when empty.
     ///
     /// The coverage EDGE, which is what tells a truncated sleep window apart from a real early wake: a

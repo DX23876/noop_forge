@@ -123,6 +123,31 @@ extension WhoopStore {
         }
     }
 
+    /// `hrFingerprint(deviceId:from:to:)` for `rrInterval`: the count and newest timestamp of a device's beats
+    /// in `[from, to]`, index-only over the `(deviceId, ts, rrMs)` key. For the caches whose result reads R-R as
+    /// well as HR (daytime stress, and #84's beat-gated Effort), so beats landing alone still invalidate them.
+    /// The per-row filter every scoring R-R read applies, ahead of the Oura per-hour channel choice (which
+    /// picks between eligible rows and so cannot make a window with eligible beats empty of them).
+    static let eligibleRRPredicate = """
+        AND (srcChannel IS NULL OR srcChannel <> \(RRSourceChannel.spo2Ibi.rawValue)) \
+        AND (tsSuspect IS NULL OR tsSuspect <> 1)
+        """
+
+    public nonisolated func rrFingerprint(deviceId: String, from: Int, to: Int) async throws -> (count: Int, maxTs: Int) {
+        // Counts only the beats a scoring read can return (#84): a quarantined beat (`tsSuspect`) or an SpO2
+        // pulse interval is no evidence of beats, and quarantining one moves the fingerprint.
+        let sql = """
+            SELECT COUNT(*) AS c, COALESCE(MAX(ts), 0) AS m FROM rrInterval
+            WHERE deviceId = ? AND ts >= ? AND ts <= ? \(Self.eligibleRRPredicate)
+            """
+        return try await asyncRead { db in
+            guard let row = try Row.fetchOne(db, sql: sql, arguments: [deviceId, from, to]) else { return (0, 0) }
+            let c: Int = row["c"]
+            let m: Int = row["m"]
+            return (c, m)
+        }
+    }
+
     /// Whether `deviceId` has ANY heart rate in the window, as a scalar EXISTS rather than a row.
     ///
     /// The day-owner resolver asks this once per candidate per day, so a 60-day steps-calibration window

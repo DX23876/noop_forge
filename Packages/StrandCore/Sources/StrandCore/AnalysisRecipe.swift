@@ -377,6 +377,10 @@ public enum AnalysisRecipe {
     // by `sqrt(2 + 2ρ)`, ρ their correlation over the same 30-night window (`StressMath.level`), because the two
     // move together and the plain sum counted one shift twice. Same order of days, calmer bands. The rebuild's
     // `.stressProxy` step rewrites every one of NOOP's own stress rows; imported WHOOP values stay as they were.
+    // AI-40 also carries (2026-12-09, DX23876/noop_forge#84): on a WHOOP 4.0 day, heart-rate seconds with too few
+    // R-R beats around them (`HRBeatSupport`) are left out of Effort and workout detection, and a long run of them
+    // closes a detected workout instead of being bridged. The rebuild scores every 4.0 day again; days without
+    // stored beats, and every 5/MG, ring or imported day, stay identical. Daytime stress reads today live.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
