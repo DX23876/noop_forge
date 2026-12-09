@@ -8856,34 +8856,42 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="data_sources_apple_removed">Dados importados do Apple Saúde removidos.</string>
     <plurals name="data_sources_days_count">
         <item quantity="one">%d dia</item>
+        <item quantity="many">%d dias</item>
         <item quantity="other">%d dias</item>
     </plurals>
     <plurals name="data_sources_workouts_stored">
         <item quantity="one">%d treino guardado</item>
+        <item quantity="many">%d treinos guardados</item>
         <item quantity="other">%d treinos guardados</item>
     </plurals>
     <plurals name="data_sources_workouts_count">
         <item quantity="one">%d treino</item>
+        <item quantity="many">%d treinos</item>
         <item quantity="other">%d treinos</item>
     </plurals>
     <plurals name="data_sources_days_logged">
         <item quantity="one">%d dia registado</item>
+        <item quantity="many">%d dias registados</item>
         <item quantity="other">%d dias registados</item>
     </plurals>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%d pesagem</item>
+        <item quantity="many">%d pesagens</item>
         <item quantity="other">%d pesagens</item>
     </plurals>
     <plurals name="data_sources_days_imported">
         <item quantity="one">%d dia importado</item>
+        <item quantity="many">%d dias importados</item>
         <item quantity="other">%d dias importados</item>
     </plurals>
     <plurals name="data_sources_day_metrics">
         <item quantity="one">%d métrica diária</item>
+        <item quantity="many">%d métricas diárias</item>
         <item quantity="other">%d métricas diárias</item>
     </plurals>
     <plurals name="data_sources_devices_reading">
         <item quantity="one">%d dispositivo a ler</item>
+        <item quantity="many">%d dispositivos a ler</item>
         <item quantity="other">%d dispositivos a ler</item>
     </plurals>
     <string name="forge_tr_arrange_page">Organizar página</string>

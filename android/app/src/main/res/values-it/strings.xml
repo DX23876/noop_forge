@@ -8832,34 +8832,42 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="data_sources_apple_removed">Dati importati da Apple Salute rimossi.</string>
     <plurals name="data_sources_days_count">
         <item quantity="one">%d giorno</item>
+        <item quantity="many">%d giorni</item>
         <item quantity="other">%d giorni</item>
     </plurals>
     <plurals name="data_sources_workouts_stored">
         <item quantity="one">%d allenamento salvato</item>
+        <item quantity="many">%d allenamenti salvati</item>
         <item quantity="other">%d allenamenti salvati</item>
     </plurals>
     <plurals name="data_sources_workouts_count">
         <item quantity="one">%d allenamento</item>
+        <item quantity="many">%d allenamenti</item>
         <item quantity="other">%d allenamenti</item>
     </plurals>
     <plurals name="data_sources_days_logged">
         <item quantity="one">%d giorno registrato</item>
+        <item quantity="many">%d giorni registrati</item>
         <item quantity="other">%d giorni registrati</item>
     </plurals>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%d pesata</item>
+        <item quantity="many">%d pesate</item>
         <item quantity="other">%d pesate</item>
     </plurals>
     <plurals name="data_sources_days_imported">
         <item quantity="one">%d giorno importato</item>
+        <item quantity="many">%d giorni importati</item>
         <item quantity="other">%d giorni importati</item>
     </plurals>
     <plurals name="data_sources_day_metrics">
         <item quantity="one">%d metrica giornaliera</item>
+        <item quantity="many">%d metriche giornaliere</item>
         <item quantity="other">%d metriche giornaliere</item>
     </plurals>
     <plurals name="data_sources_devices_reading">
         <item quantity="one">%d dispositivo in lettura</item>
+        <item quantity="many">%d dispositivi in lettura</item>
         <item quantity="other">%d dispositivi in lettura</item>
     </plurals>
     <string name="forge_tr_arrange_page">Disponi la pagina</string>

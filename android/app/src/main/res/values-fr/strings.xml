@@ -8863,34 +8863,42 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="data_sources_apple_removed">Données Apple Santé importées supprimées.</string>
     <plurals name="data_sources_days_count">
         <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
         <item quantity="other">%d jours</item>
     </plurals>
     <plurals name="data_sources_workouts_stored">
         <item quantity="one">%d entraînement enregistré</item>
+        <item quantity="many">%d entraînements enregistrés</item>
         <item quantity="other">%d entraînements enregistrés</item>
     </plurals>
     <plurals name="data_sources_workouts_count">
         <item quantity="one">%d entraînement</item>
+        <item quantity="many">%d entraînements</item>
         <item quantity="other">%d entraînements</item>
     </plurals>
     <plurals name="data_sources_days_logged">
         <item quantity="one">%d jour enregistré</item>
+        <item quantity="many">%d jours enregistrés</item>
         <item quantity="other">%d jours enregistrés</item>
     </plurals>
     <plurals name="data_sources_weigh_ins">
         <item quantity="one">%d pesée</item>
+        <item quantity="many">%d pesées</item>
         <item quantity="other">%d pesées</item>
     </plurals>
     <plurals name="data_sources_days_imported">
         <item quantity="one">%d jour importé</item>
+        <item quantity="many">%d jours importés</item>
         <item quantity="other">%d jours importés</item>
     </plurals>
     <plurals name="data_sources_day_metrics">
         <item quantity="one">%d mesure quotidienne</item>
+        <item quantity="many">%d mesures quotidiennes</item>
         <item quantity="other">%d mesures quotidiennes</item>
     </plurals>
     <plurals name="data_sources_devices_reading">
         <item quantity="one">%d appareil en lecture</item>
+        <item quantity="many">%d appareils en lecture</item>
         <item quantity="other">%d appareils en lecture</item>
     </plurals>
     <string name="forge_tr_arrange_page">Organiser la page</string>
