@@ -102,8 +102,8 @@ object ForgeTokens {
         const val hairlineWidth: Float = 1f
         const val headerControlReserveWidth: Float = 168f
         const val headerTextFadeWidth: Float = 48f
-        const val heroGap: Float = 32f
-        const val heroGapUnderCard: Float = 12f
+        const val heroGap: Float = 40f
+        const val heroGapUnderCard: Float = 20f
         const val heroRadius: Float = 30f
         const val hypnogramBandMinThickness: Float = 14f
         const val indicatorTrackHeight: Float = 8f
@@ -130,6 +130,8 @@ object ForgeTokens {
         const val syncIndicatorMinimumLabelScale: Float = 0.72f
         const val tabBarClearance: Float = 76f
         const val tileHeight: Float = 96f
+        const val todayMargin: Float = 22f
+        const val todayTileGap: Float = 16f
     }
     object NoopMotion {
         const val riseOffset: Float = 8f

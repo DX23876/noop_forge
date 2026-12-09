@@ -452,7 +452,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 )
             }
             .verticalScroll(scrollState).padding(padding)
-            .padding(horizontal = ForgeMetrics.screenPadding),
+            .padding(horizontal = ForgeMetrics.todayMargin),
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
     ) {
         val style = remember(layoutRevision) { DashboardStylePrefs.style(context) }

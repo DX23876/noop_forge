@@ -237,14 +237,14 @@ struct ForgeTodayView: View {
                                 }, onShow: tip.target.map { target in { router.open(help: target) } })
                             }
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, NoopMetrics.todayMargin)
                     }
                     VStack(alignment: .leading, spacing: 16) {
                         if !tilesBelowTimeline || !showsTimeline || editingWidgets {
                             ForgeTodayWidgetArea(editing: $editingWidgets)
                         }
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, NoopMetrics.todayMargin)
                     .padding(.top, NoopMetrics.heroGap - NoopMetrics.heroGapUnderCard)
                     .padding(.bottom, 16)
                     dayList
@@ -509,7 +509,7 @@ struct ForgeTodayView: View {
                 ForgeTodayWidgetArea(editing: $editingWidgets)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, NoopMetrics.todayMargin)
         .padding(.bottom, 130)
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -330,7 +330,7 @@ struct ForgeTodayWidgetArea: View {
     @State private var areaWidth: CGFloat = 0
     /// The tile being moved while arranging; the others trade places with it as it passes over them.
     @State private var dragged: UUID?
-    private static let gap: CGFloat = 12
+    private static let gap: CGFloat = NoopMetrics.todayTileGap
 
     @AppStorage(KeyMetricPrefs.columnsKey) private var columnsRaw = 0
     @AppStorage(ForgeTodayWidgetStore.belowTimelineKey) private var belowTimeline = false

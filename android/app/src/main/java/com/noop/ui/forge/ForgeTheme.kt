@@ -313,6 +313,9 @@ object ForgeMetrics {
     val sectionGap = ForgeTokens.NoopMetrics.sectionGap.dp
     /** Between the rings and whatever follows, as iOS keeps it: more than a section break. */
     val heroGap = ForgeTokens.NoopMetrics.heroGap.dp
+    /** Today's side margin and the room between its tiles, as iOS keeps them. */
+    val todayMargin = ForgeTokens.NoopMetrics.todayMargin.dp
+    val todayTileGap = ForgeTokens.NoopMetrics.todayTileGap.dp
     val rowSpacing = ForgeTokens.NoopMetrics.rowSpacing.dp
     val space1 = ForgeTokens.NoopMetrics.space1.dp
     val space2 = ForgeTokens.NoopMetrics.space2.dp
