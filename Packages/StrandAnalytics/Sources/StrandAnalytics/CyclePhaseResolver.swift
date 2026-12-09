@@ -38,6 +38,14 @@ public enum CycleAudience {
         default: return false
         }
     }
+
+    /// Whether the training plan asks about pregnancy and the time after a birth: the same people the cycle is for,
+    /// whatever their cycle tracking. A profile whose sex was never set reads male, as the profile screens show it
+    /// (iOS `Profile`, Android `ProfileStore`), so `nil` asks nothing; it used to read as "not given" and asked a
+    /// man whether he was pregnant.
+    public static func asksPregnancy(sex: String?, bodyFormulaSex: String) -> Bool {
+        applies(sex: sex ?? "male", bodyFormulaSex: bodyFormulaSex, trackingOn: true)
+    }
 }
 
 public enum CyclePhaseResolver {

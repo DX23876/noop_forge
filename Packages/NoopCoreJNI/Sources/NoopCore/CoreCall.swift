@@ -27,6 +27,13 @@ public enum CoreCall {
             return CoreRead.json(Wire(platesPerSideKg: loading.platesPerSideKg,
                                       achievableTotalKg: loading.achievableTotalKg, remainderKg: loading.remainderKg))
         }
+        if op == "plan.asksPregnancy" {
+            // Whether the plan board asks about pregnancy (`CycleAudience.asksPregnancy`); `sex` absent when never set.
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            let asks = CycleAudience.asksPregnancy(sex: args["sex"] as? String,
+                                                   bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "")
+            return asks ? "true" : "false"
+        }
         if op == "tile.delta" {
             // A Today measure tile's change against the wearer's usual and its colour (`MeasureTileReading`).
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
