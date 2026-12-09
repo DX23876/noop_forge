@@ -75,7 +75,9 @@ enum LiveEffort {
         // resolves it for the STORED day. The two meet in `effectiveEffort`, which takes the larger, so a live value on the
         // formula's yardstick would outvote an override set because the real maximum is above it.
         let maxHR = profile.effortHRmax
-        let hr = await repo.hrSamples(from: from, to: to, limit: LiveEffortScore.hrLimit)
+        // #84: the same beat-supported HR the stored day is scored from; otherwise Today shows the larger,
+        // ungated live value over the corrected stored Effort (`effectiveEffort` takes the larger).
+        let hr = await repo.beatSupportedHRSamples(from: from, to: to, limit: LiveEffortScore.hrLimit)
         let rows = await repo.rawWorkoutRows(from: workout.from, to: workout.to)
         guard !Task.isCancelled else { return nil }
         return await runUnescalated {

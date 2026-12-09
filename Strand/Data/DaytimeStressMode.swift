@@ -122,6 +122,8 @@ protocol DaytimeStressSource {
     func hrSamples(from: Int, to: Int, limit: Int) async -> [HRSample]
     func rrIntervals(from: Int, to: Int, limit: Int) async -> [RRInterval]
     func gravitySamplesUnion(from: Int, to: Int, limit: Int) async -> [GravitySample]
+    /// `hrSamples` with each source's WHOOP 4.0 seconds that have no beats behind them left out (#84).
+    func beatSupportedHRSamples(from: Int, to: Int, limit: Int) async -> [HRSample]
 }
 
 extension StoreReader: DaytimeStressSource {
@@ -148,12 +150,15 @@ enum DaytimeStressDay {
         let hr = await source.hrSamples(from: from, to: to, limit: 200_000)
         guard hr.count >= DaytimeStress.minHourHRSamples else { return nil }
         let rr = await source.rrIntervals(from: from, to: to, limit: 200_000)
+        // #84: a WHOOP 4.0 HR second with no beats behind it reads high on a loose strap; it is not stress.
+        // Gated per source, so imported HR without R-R is never judged by the strap's beats.
+        let hrScored = await source.beatSupportedHRSamples(from: from, to: to, limit: 200_000)
         // Wrist accelerometer for the motion gate, so an ambulatory hour reads as exertion rather than as
         // stress. Empty on hardware or imports without gravity, which degrades to no masking.
         let gravity = await source.gravitySamplesUnion(from: from, to: to, limit: 200_000)
         let mode = await DaytimeStressMode.selected(repo: source, startOfToday: startOfDay, calendar: calendar,
                                                     personalBaseline: personalBaseline)
-        return Inputs(hr: hr, rr: rr, gravity: gravity, tzOffsetSeconds: TimeZone.current.secondsFromGMT(for: now),
+        return Inputs(hr: hrScored, rr: rr, gravity: gravity, tzOffsetSeconds: TimeZone.current.secondsFromGMT(for: now),
                       mode: mode)
     }
 }

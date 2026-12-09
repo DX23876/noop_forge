@@ -301,7 +301,8 @@ public enum CoreRead {
         // formula had today scored against the formula while the stored row was scored against the
         // measurement, and `effectiveEffort` takes the larger of the two.
         let maxHR = await CoreAnalysis.passHRmax(overrideBpm: hrMaxOverride, age: age).bpm
-        let hr = await reader.hrSamples(from: from, to: to, limit: LiveEffortScore.hrLimit)
+        // #84: beat-supported HR, as the stored day is scored (the live value can only raise the shown Effort).
+        let hr = await reader.beatSupportedHRSamples(from: from, to: to, limit: LiveEffortScore.hrLimit)
         let rows = await reader.rawWorkoutRows(from: workout.from, to: workout.to, dismissedDetectedSpans: [])
         let restingHR = await reader.effortRestingHR(day: LiveEffortScore.day(now: now, mode: mode, cycle: cycle))
         let live = LiveEffortScore.score(hr: hr, workoutRows: rows, maxHR: maxHR, restingHR: restingHR)
