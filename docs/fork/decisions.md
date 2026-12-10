@@ -3029,3 +3029,37 @@ The owner took every decision in [`ONBOARDING_PLAN.md`](ONBOARDING_PLAN.md) sect
 - **D16** Cycle awareness is not asked in the onboarding; it stays in Settings, reached through its article.
 
 **Analysis migration required: no** — plan decisions; nothing built.
+
+## 2026-12-10 — Training Studio: one planner for everything, and its engine
+
+The owner wants the best training planner of all time as the app's showcase, in 13.1. Plan and working notes:
+[`training-studio/`](training-studio/) (inventory, technical checks, science with sources).
+
+- **S1** One plan and one board for every kind of training (strength, running, walking, cycling, swimming,
+  rowing, intervals, mobility, fixed sport sessions); the strength planner and the walking and running ladders
+  become building blocks of it. A Studio plan, once followed, stands down every other plan.
+- **S2** The coach writes the whole plan (exercises from the catalogue, sets, repetitions, endurance steps, weeks,
+  phases); the core validates and repairs every plan, whoever wrote it, and the wearer confirms on the board.
+- **S3** Everything can be set by hand: each exercise in detail (sets, reps, rest, RIR, tempo, supersets), the
+  weeks (split, phases, length, progression, date), endurance in detail (step builder with effort, zone, pace,
+  heart rate or power) and the day schedule (days, times, minutes, rest days, double sessions).
+- **S4** Extras: the living plan, the device calendar (only free windows reach the coach, never titles), guided
+  sessions on iPhone, watch and Android, and plan import through the coach.
+- **S5** Adaptations are offers with one tap, never silent (§9.2 rule 4 unchanged).
+- **S6** Several goals, ordered by priority; the first decides the phases, the others get at least their
+  maintenance dose.
+- **S7** Engine level, not templates: a personal athlete model with provenance, planning as optimisation with
+  three strategies, a pre-start simulation, pro periodisation, in-session autoregulation, re-planning of the next
+  7 to 14 days, a plan audit and learning after each block. The load model is never fitted per person and D′ from
+  ordinary runs is never used for planning (science.md, finding 1).
+- **S8** Easy endurance share: at least 70 % below three hours of endurance a week, 80 % above (was 80 % for all,
+  Q37).
+- **S9** Taper by race distance: 7 to 10 days up to 10 km, 10 to 14 for a half marathon, 2 to 3 weeks for a
+  marathon, volume down 41 to 60 %, intensity kept (was two weeks for every race, Q37).
+- **S10** After heavy leg work to failure the engine prefers 72 h before the next hard leg or run session when the
+  week allows; 48 h stays the hard limit.
+- **S11** The Studio is graphically the app's showcase: designed in the real app, impeccable critique at least
+  32 of 40 per page.
+
+**Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
+AI-40 as a new rebuild step, no second bump.

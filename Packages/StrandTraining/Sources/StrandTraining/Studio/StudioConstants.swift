@@ -22,7 +22,8 @@ public enum StudioConstants {
     public static let strengthFirstWhenStrengthRanksHigher = true
     /// No heavy lower-body session in the hours before a key endurance session (hard; Q73, `HybridWeek`). Thomas 2018.
     public static let heavyLegsBeforeKeyRunHours = 48
-    /// Heavy lower-body work taken to failure wants this long before the next hard leg or run session (soft).
+    /// Heavy lower-body work taken to failure wants this long before the next hard leg or run session (soft: planned
+    /// when the week allows, 48 h stays the hard limit; owner, 2026-12-10).
     /// Morán-Navarro 2017; Thomas 2018.
     public static let heavyLegsToFailureClearHours = 72
     /// A hard run before a heavy leg session (soft). NOOP, from topics 1 and 10.
@@ -32,6 +33,14 @@ public enum StudioConstants {
 
     /// Share of endurance minutes kept easy (soft; decided 0.80 in Q37). Seiler 2010; Rosenblat 2025.
     public static let easyShareFloor = 0.80
+    /// Below three hours of endurance a week the floor is 0.70: at low volume recreational athletes did as well or
+    /// better with more moderate work (Festa 2019; Rosenblat 2025, extrapolated by NOOP). Owner, 2026-12-10.
+    public static let easyShareFloorLowVolume = 0.70
+    public static let lowVolumeWeeklyMinutes = 180
+    /// The easy-share floor for a week with this many endurance minutes. Read this, not `easyShareFloor` directly.
+    public static func easyShareFloor(weeklyEnduranceMinutes: Int) -> Double {
+        weeklyEnduranceMinutes < lowVolumeWeeklyMinutes ? easyShareFloorLowVolume : easyShareFloor
+    }
     /// The easy ceiling as a share of critical speed. Hunter 2024 (82.3 %, CI 81.1 to 83.6).
     public static let easyCeilingFractionOfCS = 0.80
     /// Hard endurance sessions a week: one with up to three training days, two with four or more (hard; Q37).
@@ -54,7 +63,8 @@ public enum StudioConstants {
     public static let taperVolumeCut: ClosedRange<Double> = 0.41...0.60
     /// Intensity is kept through a taper (hard). Bosquet 2007.
     public static let taperKeepsIntensity = true
-    /// Taper length in days by race distance. Bosquet 2007; Smyth 2021; Travis 2020 (strength about 7).
+    /// Taper length in days by race distance (owner, 2026-12-10: by distance instead of two weeks for every race).
+    /// Bosquet 2007; Smyth 2021; Travis 2020 (strength about 7).
     public static func taperDays(distanceM: Double?) -> ClosedRange<Int> {
         guard let d = distanceM else { return 7...7 }
         switch d {
