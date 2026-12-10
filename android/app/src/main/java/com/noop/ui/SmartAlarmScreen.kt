@@ -313,14 +313,10 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                         vm.strapAlarmPlan()
                     }
                     val fire = plan.fireEpochSec
+                    val fireLabel = fire?.let { phoneAlarmFireLabel(it, ClockPrefs.uses24Hour(context)) }
                     Text(
-                        if (fire != null) {
-                            val day = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())
-                                .format(java.util.Date(fire * 1000L))
-                            stringResource(
-                                R.string.phone_alarm_follow_next,
-                                "$day ${clockTimeLabel(fire, ClockPrefs.uses24Hour(context))}",
-                            )
+                        if (fireLabel != null) {
+                            stringResource(R.string.phone_alarm_follow_next, fireLabel)
                         } else {
                             stringResource(R.string.phone_alarm_follow_none)
                         },
@@ -627,6 +623,12 @@ private fun RowDividerLocal() {
 }
 
 // MARK: - Helpers
+
+/** The followed phone alarm as a short weekday and the time in the Clock setting: "Thu 06:30". */
+private fun phoneAlarmFireLabel(fireSec: Long, is24h: Boolean): String {
+    val day = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault()).format(java.util.Date(fireSec * 1000L))
+    return "$day ${clockTimeLabel(fireSec, is24h)}"
+}
 
 private fun hhmm(minutes: Int): String {
     val m = ((minutes % (24 * 60)) + 24 * 60) % (24 * 60)
