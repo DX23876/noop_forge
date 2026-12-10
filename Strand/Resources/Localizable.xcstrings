@@ -768048,70 +768048,6 @@
         }
       }
     },
-    "Saved. Turn on \"Use the phone's alarm\" in NOOP's Alarms so the strap follows it." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved. Turn on \"Use the phone's alarm\" in NOOP's Alarms so the strap follows it."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gespeichert. Schalte unter Wecker in NOOP „Wecker des Handys nutzen“ ein, damit der Strap ihm folgt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado. Activa «Usar la alarma del teléfono» en Alarmas de NOOP para que la pulsera la siga."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistré. Activez « Utiliser le réveil du téléphone » dans les Alarmes de NOOP pour que le bracelet le suive."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardado. Ativa «Usar o alarme do telemóvel» nos Alarmes do NOOP para que a pulseira o siga."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapisano. Włącz „Używaj budzika z telefonu” w Alarmach NOOP, aby opaska za nim podążała."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salvato. Attiva «Usa la sveglia del telefono» nelle Sveglie di NOOP perché la fascia la segua."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сохранено. Включите «Использовать будильник телефона» в разделе «Будильники» NOOP, чтобы ремешок следовал за ним."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已保存。在 NOOP 的“闹钟”中打开“使用手机闹钟”，手环就会跟随它。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已儲存。在 NOOP 的「鬧鐘」中開啟「使用手機鬧鐘」，手環就會跟隨它。"
-          }
-        }
-      }
-    },
     "Set Strap Alarm" : {
       "localizations" : {
         "en" : {
@@ -768176,66 +768112,66 @@
         }
       }
     },
-    "Set the time your strap buzzes, from your phone's alarm. Works with \"Use the phone's alarm\" in NOOP's Alarms." : {
+    "Set the time your strap buzzes, from your phone's alarm. Turns on \"Use the phone's alarm\" in NOOP's Alarms." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set the time your strap buzzes, from your phone's alarm. Works with \"Use the phone's alarm\" in NOOP's Alarms."
+            "value" : "Set the time your strap buzzes, from your phone's alarm. Turns on \"Use the phone's alarm\" in NOOP's Alarms."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stellt die Uhrzeit, zu der dein Strap vibriert, nach dem Wecker deines Handys. Funktioniert mit „Wecker des Handys nutzen“ unter Wecker in NOOP."
+            "value" : "Stellt die Uhrzeit, zu der dein Strap vibriert, nach dem Wecker deines Handys. Schaltet „Wecker des Handys nutzen“ unter Wecker in NOOP ein."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pone la hora a la que vibra tu pulsera según la alarma de tu teléfono. Funciona con «Usar la alarma del teléfono» en Alarmas de NOOP."
+            "value" : "Pone la hora a la que vibra tu pulsera según la alarma de tu teléfono. Activa «Usar la alarma del teléfono» en Alarmas de NOOP."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Règle l'heure à laquelle votre bracelet vibre, d'après le réveil de votre téléphone. Fonctionne avec « Utiliser le réveil du téléphone » dans les Alarmes de NOOP."
+            "value" : "Règle l'heure à laquelle votre bracelet vibre, d'après le réveil de votre téléphone. Active « Utiliser le réveil du téléphone » dans les Alarmes de NOOP."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Define a hora a que a pulseira vibra, a partir do alarme do telemóvel. Funciona com «Usar o alarme do telemóvel» nos Alarmes do NOOP."
+            "value" : "Define a hora a que a pulseira vibra, a partir do alarme do telemóvel. Ativa «Usar o alarme do telemóvel» nos Alarmes do NOOP."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustawia godzinę wibracji opaski według budzika w telefonie. Działa z opcją „Używaj budzika z telefonu” w Alarmach NOOP."
+            "value" : "Ustawia godzinę wibracji opaski według budzika w telefonie. Włącza opcję „Używaj budzika z telefonu” w Alarmach NOOP."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imposta l'orario in cui vibra la fascia, dalla sveglia del telefono. Funziona con «Usa la sveglia del telefono» nelle Sveglie di NOOP."
+            "value" : "Imposta l'orario in cui vibra la fascia, dalla sveglia del telefono. Attiva «Usa la sveglia del telefono» nelle Sveglie di NOOP."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Задаёт время вибрации ремешка по будильнику телефона. Работает с настройкой «Использовать будильник телефона» в разделе «Будильники» NOOP."
+            "value" : "Задаёт время вибрации ремешка по будильнику телефона. Включает настройку «Использовать будильник телефона» в разделе «Будильники» NOOP."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按手机闹钟设置手环振动的时间。配合 NOOP“闹钟”中的“使用手机闹钟”使用。"
+            "value" : "按手机闹钟设置手环振动的时间。会打开 NOOP“闹钟”中的“使用手机闹钟”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "依手機鬧鐘設定手環振動的時間。搭配 NOOP「鬧鐘」中的「使用手機鬧鐘」使用。"
+            "value" : "依手機鬧鐘設定手環振動的時間。會開啟 NOOP「鬧鐘」中的「使用手機鬧鐘」。"
           }
         }
       }

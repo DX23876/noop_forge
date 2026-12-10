@@ -34,11 +34,14 @@ feasibility tooling. The next piece of work starts a fresh branch from `origin/m
   followed; the core keeps the wearer's later alarm when NOOP's own is next. Re-arms the strap only while the
   app's view model lives; otherwise at the next bond (same as every strap-alarm change before).
 - iOS: apps cannot read Clock alarms, so App Intents "Set Strap Alarm" (time) and "Clear Strap Alarm" take the
-  time from a personal Shortcuts automation; the Alarms screen has the switch and plain setup steps. Following
+  time from a personal Shortcuts automation; "Set Strap Alarm" also turns the setting on (setting up the
+  automation is the choice to follow); the Alarms screen has the switch and plain setup steps. Following
   the phone alarm cancels the backup notification (the phone rings itself). Mac: no setting.
 - One resolver: `NextStrapAlarm.resolve` (arming, Alarms screen, Today line) and `AppViewModel.strapAlarmPlan`
   (arming, strap card). The source "from your phone alarm" is stated once (iOS: the hero's date line).
-- Not built, follow-up: AlarmKit (iOS 26+) backup ring at the strap alarm time. Needs an
+- Owner left the open choices to the agent (2026-12-10): no phone alarm keeps the strap quiet, same moment as
+  the phone, Shortcuts turn the setting on, AlarmKit not built for now (the phone alarm already rings).
+- Not built, possible later: AlarmKit (iOS 26+) backup ring at the strap alarm time. Needs an
   `NSAlarmKitUsageDescription` in `project.yml`, an authorization request, `AlarmManager.shared.schedule` with a
   fixed schedule replaced on every `applySmartAlarm`, and cancel on disarm; all behind `if #available(iOS 26, *)`.
 - Unverified: everything on a real strap; the Android broadcast and the own-alarm filter on a device; the

@@ -110,10 +110,15 @@ enum StrapAlarmShortcut {
         }
     }
 
+    /// Setting up the automation is the wearer's choice to follow the phone alarm, so handing a time over turns
+    /// "Use the phone's alarm" on; clearing leaves the switch alone.
     @MainActor
-    static var follows: Bool {
-        AppModel.shared?.behavior.smartAlarmFollowsPhone
-            ?? (UserDefaults.standard.object(forKey: BehaviorStore.followsPhoneKey) as? Bool ?? false)
+    static func turnOnFollowing() {
+        if let model = AppModel.shared {
+            model.behavior.smartAlarmFollowsPhone = true
+        } else {
+            UserDefaults.standard.set(true, forKey: BehaviorStore.followsPhoneKey)
+        }
     }
 }
 
@@ -127,7 +132,7 @@ enum StrapAlarmShortcutError: Error, CustomLocalizedStringResourceConvertible {
 /// Hand the phone alarm's time to NOOP, so the strap buzzes then.
 struct SetStrapAlarmIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Strap Alarm"
-    static let description = IntentDescription("Set the time your strap buzzes, from your phone's alarm. Works with \"Use the phone's alarm\" in NOOP's Alarms.")
+    static let description = IntentDescription("Set the time your strap buzzes, from your phone's alarm. Turns on \"Use the phone's alarm\" in NOOP's Alarms.")
     static let openAppWhenRun = false
 
     @Parameter(title: "Alarm time")
@@ -138,10 +143,8 @@ struct SetStrapAlarmIntent: AppIntent {
         guard let epoch = PhoneAlarmFollow.epoch(forShortcutTime: time, now: Date()) else {
             throw StrapAlarmShortcutError.unreadableTime
         }
+        StrapAlarmShortcut.turnOnFollowing()
         StrapAlarmShortcut.store(epoch)
-        guard StrapAlarmShortcut.follows else {
-            return .result(dialog: "Saved. Turn on \"Use the phone's alarm\" in NOOP's Alarms so the strap follows it.")
-        }
         return .result(dialog: "Strap alarm set.")
     }
 }
