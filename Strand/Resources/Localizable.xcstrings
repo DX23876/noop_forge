@@ -770509,6 +770509,3014 @@
           }
         }
       }
+    },
+    "Acts as a standard Bluetooth heart-rate sensor. Shares the live heart rate NOOP is receiving, which needs a strap or a chest strap: the Apple Watch does not stream one all day. Shares only while this screen is open." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acts as a standard Bluetooth heart-rate sensor. Shares the live heart rate NOOP is receiving, which needs a strap or a chest strap: the Apple Watch does not stream one all day. Shares only while this screen is open."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wirkt wie ein normaler Bluetooth-Pulssensor. Teilt den Live-Puls, den NOOP empfängt, dafür braucht es einen Strap oder einen Brustgurt: Die Apple Watch streamt nicht den ganzen Tag einen. Teilt nur, solange dieser Bildschirm offen ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona como un sensor de pulso Bluetooth estándar. Comparte el pulso en vivo que recibe NOOP, lo que requiere un Strap o una banda pectoral: el Apple Watch no transmite uno todo el día. Solo comparte mientras esta pantalla está abierta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne comme un capteur de pouls Bluetooth standard. Partage le pouls en direct que NOOP reçoit, ce qui demande un Strap ou une ceinture thoracique : l'Apple Watch n'en diffuse pas toute la journée. Ne partage que tant que cet écran est ouvert."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona como um sensor de pulso Bluetooth normal. Partilha o pulso em direto que o NOOP recebe, o que exige um Strap ou uma cinta peitoral: o Apple Watch não transmite um o dia todo. Só partilha enquanto este ecrã estiver aberto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa jak zwykły czujnik tętna Bluetooth. Udostępnia tętno na żywo, które odbiera NOOP, więc potrzebny jest Strap albo pas piersiowy: Apple Watch nie przesyła go przez cały dzień. Udostępnia tylko, gdy ten ekran jest otwarty."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona come un normale sensore di polso Bluetooth. Condivide il polso in diretta che NOOP riceve, quindi serve uno Strap o una fascia toracica: l'Apple Watch non ne trasmette uno per tutto il giorno. Condivide solo finché questa schermata è aperta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает как обычный Bluetooth-датчик пульса. Передаёт пульс в реальном времени, который получает NOOP, поэтому нужен Strap или нагрудный ремень: Apple Watch не передаёт его весь день. Передаёт только пока открыт этот экран."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作为标准蓝牙心率传感器使用。分享 NOOP 正在接收的实时心率，因此需要 Strap 或胸带：Apple Watch 不会全天传输实时心率。仅在此屏幕打开时分享。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作為標準藍牙心率感測器使用。分享 NOOP 正在接收的即時心率，因此需要 Strap 或胸帶：Apple Watch 不會全天傳輸即時心率。僅在此畫面開啟時分享。"
+          }
+        }
+      }
+    },
+    "Apple Health · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health · %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Salud · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Santé · %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Saúde · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Zdrowie · %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Salute · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Здоровье · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康 · %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "健康 · %@"
+          }
+        }
+      }
+    },
+    "Apple Watch · live" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · live"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · aktuell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · en vivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · en direct"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · em direto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · na żywo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · in diretta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · сейчас"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · 实时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch · 即時"
+          }
+        }
+      }
+    },
+    "Asking your Apple Watch for your heart rate." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking your Apple Watch for your heart rate."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Apple Watch wird nach deinem Puls gefragt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pidiendo el pulso a tu Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande du pouls à ton Apple Watch."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pedir o pulso ao teu Apple Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobieranie tętna z Twojego Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiesta del polso al tuo Apple Watch."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашиваем пульс с вашего Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在向你的 Apple Watch 请求心率。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在向你的 Apple Watch 請求心率。"
+          }
+        }
+      }
+    },
+    "Automatic takes the count Apple Health holds." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic takes the count Apple Health holds."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch übernimmt den Wert, den Apple Health hält."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático toma el recuento que guarda Apple Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique reprend le total que conserve Apple Santé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático usa a contagem que o Apple Saúde guarda."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatyczny bierze liczbę zapisaną w Apple Zdrowie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico prende il conteggio che ha Apple Salute."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически берётся число, которое хранит Apple Здоровье."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动模式会采用“健康”App 中保存的计数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動模式會採用「健康」App 中儲存的計數。"
+          }
+        }
+      }
+    },
+    "Finding a nap needs a strap's motion. Naps you add by hand still count." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding a nap needs a strap's motion. Naps you add by hand still count."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Nickerchen zu erkennen braucht die Bewegung eines Straps. Nickerchen, die du von Hand einträgst, zählen weiterhin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detectar una siesta requiere el movimiento de un Strap. Las siestas que añades a mano siguen contando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repérer une sieste demande le mouvement d'un Strap. Les siestes que tu ajoutes à la main comptent toujours."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrar uma sesta exige o movimento de um Strap. As sestas que adicionas à mão continuam a contar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykrycie drzemki wymaga ruchu rejestrowanego przez Strap. Drzemki dodane ręcznie nadal się liczą."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trovare un pisolino richiede il movimento di uno Strap. I pisolini che aggiungi a mano contano ancora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для распознавания дневного сна нужно движение с Strap. Сон, добавленный вручную, по-прежнему учитывается."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别午睡需要 Strap 的动作数据。你手动添加的午睡仍然会计入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辨識午睡需要 Strap 的動作資料。你手動新增的午睡仍然會計入。"
+          }
+        }
+      }
+    },
+    "First look: your scale and your Apple Watch agree so far. Sure only after six weeks." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First look: your scale and your Apple Watch agree so far. Sure only after six weeks."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erster Eindruck: Deine Waage und deine Apple Watch stimmen bisher überein. Sicher erst nach sechs Wochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer vistazo: tu báscula y tu Apple Watch coinciden por ahora. Seguro solo tras seis semanas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premier aperçu : ta balance et ton Apple Watch concordent pour l'instant. Fiable seulement après six semaines."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeira vista: a tua balança e o teu Apple Watch concordam por agora. Seguro só após seis semanas."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwszy rzut oka: Twoja waga i Twój Apple Watch na razie się zgadzają. Pewność dopiero po sześciu tygodniach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima occhiata: la tua bilancia e il tuo Apple Watch per ora concordano. Sicuro solo dopo sei settimane."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый взгляд: ваши весы и Apple Watch пока совпадают. Точно будет только через шесть недель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初步来看：你的体重秤和 Apple Watch 目前一致。六周后才能确定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初步來看：你的體重秤和 Apple Watch 目前一致。六週後才能確定。"
+          }
+        }
+      }
+    },
+    "First look: your scale reads about %lld %% less than your Apple Watch. Sure only after six weeks." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First look: your scale reads about %lld %% less than your Apple Watch. Sure only after six weeks."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erster Eindruck: Deine Waage zeigt etwa %lld %% weniger als deine Apple Watch. Sicher erst nach sechs Wochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer vistazo: tu báscula marca un %lld %% menos que tu Apple Watch. Seguro solo tras seis semanas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premier aperçu : ta balance indique environ %lld %% de moins que ton Apple Watch. Fiable seulement après six semaines."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeira vista: a tua balança indica cerca de %lld %% a menos do que o teu Apple Watch. Seguro só após seis semanas."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwszy rzut oka: Twoja waga pokazuje około %lld %% mniej niż Twój Apple Watch. Pewność dopiero po sześciu tygodniach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima occhiata: la tua bilancia segna circa il %lld %% in meno del tuo Apple Watch. Sicuro solo dopo sei settimane."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый взгляд: ваши весы показывают примерно на %lld %% меньше, чем Apple Watch. Точно будет только через шесть недель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初步来看：你的体重秤显示的数值比 Apple Watch 低约 %lld %%。六周后才能确定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初步來看：你的體重秤顯示的數值比 Apple Watch 低約 %lld %%。六週後才能確定。"
+          }
+        }
+      }
+    },
+    "First look: your scale reads about %lld %% more than your Apple Watch. Sure only after six weeks." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First look: your scale reads about %lld %% more than your Apple Watch. Sure only after six weeks."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erster Eindruck: Deine Waage zeigt etwa %lld %% mehr als deine Apple Watch. Sicher erst nach sechs Wochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer vistazo: tu báscula marca un %lld %% más que tu Apple Watch. Seguro solo tras seis semanas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premier aperçu : ta balance indique environ %lld %% de plus que ton Apple Watch. Fiable seulement après six semaines."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeira vista: a tua balança indica cerca de %lld %% a mais do que o teu Apple Watch. Seguro só após seis semanas."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwszy rzut oka: Twoja waga pokazuje około %lld %% więcej niż Twój Apple Watch. Pewność dopiero po sześciu tygodniach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima occhiata: la tua bilancia segna circa il %lld %% in più del tuo Apple Watch. Sicuro solo dopo sei settimane."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый взгляд: ваши весы показывают примерно на %lld %% больше, чем Apple Watch. Точно будет только через шесть недель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初步来看：你的体重秤显示的数值比 Apple Watch 高约 %lld %%。六周后才能确定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初步來看：你的體重秤顯示的數值比 Apple Watch 高約 %lld %%。六週後才能確定。"
+          }
+        }
+      }
+    },
+    "For haptic guidance, open the breathing exercise in the NOOP app on your Apple Watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For haptic guidance, open the breathing exercise in the NOOP app on your Apple Watch."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Vibrationshinweise öffne die Atemübung in der NOOP App auf deiner Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para la guía con vibraciones, abre el ejercicio de respiración en la app NOOP de tu Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour le guidage par vibrations, ouvre l'exercice de respiration dans l'app NOOP sur ton Apple Watch."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para a orientação com vibrações, abre o exercício de respiração na app NOOP do teu Apple Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby poczuć wskazówki wibracjami, otwórz ćwiczenie oddechowe w aplikacji NOOP na Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per la guida con vibrazioni, apri l'esercizio di respirazione nell'app NOOP sul tuo Apple Watch."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для подсказок вибрацией откройте дыхательное упражнение в приложении NOOP на Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需振动提示，请在 Apple Watch 上的 NOOP App 中打开呼吸练习。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需震動提示，請在 Apple Watch 上的 NOOP App 中打開呼吸練習。"
+          }
+        }
+      }
+    },
+    "Hour by hour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hour by hour"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stunde für Stunde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora a hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure par heure"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora a hora"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godzina po godzinie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora per ora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По часам"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐小时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐小時"
+          }
+        }
+      }
+    },
+    "How recovery calibrates" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How recovery calibrates"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So kalibriert sich die Erholung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se calibra la recuperación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment la récupération se calibre"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como a recuperação se calibra"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak kalibruje się regeneracja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come si calibra il recupero"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как калибруется восстановление"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复分数如何校准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復分數如何校準"
+          }
+        }
+      }
+    },
+    "It reads a strap's motion, which the watch does not give NOOP. Your watch's own stand reminders still work." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It reads a strap's motion, which the watch does not give NOOP. Your watch's own stand reminders still work."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie liest die Bewegung eines Straps, die die Uhr NOOP nicht gibt. Die eigenen Steherinnerungen deiner Uhr funktionieren weiterhin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee el movimiento de un Strap, que el reloj no da a NOOP. Los recordatorios de ponerte de pie del propio reloj siguen funcionando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle lit le mouvement d'un Strap, que la montre ne donne pas à NOOP. Les rappels de se lever de ta montre fonctionnent toujours."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê o movimento de um Strap, que o relógio não dá ao NOOP. Os lembretes do próprio relógio para te levantares continuam a funcionar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korzysta z ruchu rejestrowanego przez Strap, którego zegarek nie przekazuje NOOP. Własne przypomnienia zegarka o wstawaniu nadal działają."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge il movimento di uno Strap, che l'orologio non dà a NOOP. I promemoria per alzarsi del tuo orologio funzionano ancora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Она использует движение с Strap, которого часы не передают NOOP. Собственные напоминания часов о разминке по-прежнему работают."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它读取 Strap 的动作数据，而手表不会把这些数据提供给 NOOP。手表自带的站立提醒仍然有效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它讀取 Strap 的動作資料，而手錶不會把這些資料提供給 NOOP。手錶自帶的站立提醒仍然有效。"
+          }
+        }
+      }
+    },
+    "Led by your heart-rate variability versus your own baseline. The watch samples HRV rather than streaming it, so this needs about four nights to give a first score and about two weeks to settle. Until then NOOP shows “needs more data”, never a guessed number." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Led by your heart-rate variability versus your own baseline. The watch samples HRV rather than streaming it, so this needs about four nights to give a first score and about two weeks to settle. Until then NOOP shows “needs more data”, never a guessed number."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestimmt von deiner Herzfrequenzvariabilität im Vergleich zu deiner eigenen Basis. Die Uhr misst die HRV nur stichprobenartig, statt sie dauernd zu streamen. Darum braucht es etwa vier Nächte bis zum ersten Wert und etwa zwei Wochen, bis er sich einpendelt. Bis dahin zeigt NOOP „braucht mehr Daten“, nie eine geratene Zahl."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiada por tu variabilidad de la frecuencia cardíaca frente a tu propia base. El reloj toma muestras de la HRV en vez de transmitirla, así que hacen falta unas cuatro noches para una primera puntuación y unas dos semanas para que se asiente. Hasta entonces NOOP muestra «necesita más datos», nunca una cifra inventada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle repose sur ta variabilité de la fréquence cardiaque comparée à ta propre base. La montre échantillonne la VFC au lieu de la diffuser en continu : il faut donc environ quatre nuits pour un premier score et environ deux semaines pour qu'il se stabilise. D'ici là, NOOP affiche « besoin de plus de données », jamais un chiffre deviné."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiada pela tua variabilidade da frequência cardíaca face à tua própria base. O relógio recolhe amostras da HRV em vez de a transmitir sempre, por isso são precisas cerca de quatro noites para uma primeira pontuação e cerca de duas semanas para estabilizar. Até lá, o NOOP mostra «precisa de mais dados», nunca um número inventado."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opiera się na zmienności rytmu serca w porównaniu z Twoim własnym punktem odniesienia. Zegarek pobiera próbki HRV zamiast przesyłać je ciągle, więc na pierwszy wynik potrzeba około czterech nocy, a na ustabilizowanie około dwóch tygodni. Do tego czasu NOOP pokazuje „potrzeba więcej danych”, nigdy zgadniętej liczby."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guidata dalla variabilità della frequenza cardiaca rispetto alla tua base personale. L'orologio campiona la HRV invece di trasmetterla di continuo, quindi servono circa quattro notti per un primo punteggio e circa due settimane perché si assesti. Fino ad allora NOOP mostra «servono più dati», mai un numero inventato."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определяется вашей вариабельностью пульса относительно вашей собственной базы. Часы берут ВСР выборочно, а не передают непрерывно, поэтому для первой оценки нужно около четырёх ночей, а чтобы она устоялась, около двух недель. До этого NOOP показывает «нужно больше данных», а не придуманное число."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主要由你的心率变异性与你自己的基线相比得出。手表只是抽样记录心率变异性，而不是持续传输，所以大约需要四个晚上才能得出第一个分数，大约两周才会稳定。在此之前，NOOP 会显示“需要更多数据”，绝不会给出猜出来的数字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主要由你的心率變異性與你自己的基準線相比得出。手錶只是抽樣記錄心率變異性，而不是持續傳輸，所以大約需要四個晚上才能得出第一個分數，大約兩週才會穩定。在此之前，NOOP 會顯示「需要更多資料」，絕不會給出猜出來的數字。"
+          }
+        }
+      }
+    },
+    "Live from your Apple Watch. It stops when you leave this page." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live from your Apple Watch. It stops when you leave this page."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live von deiner Apple Watch. Es endet, wenn du diese Seite verlässt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En vivo desde tu Apple Watch. Se detiene al salir de esta página."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En direct de ton Apple Watch. Cela s'arrête quand tu quittes cette page."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em direto do teu Apple Watch. Para quando saíres desta página."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na żywo z Twojego Apple Watch. Kończy się, gdy opuścisz tę stronę."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diretta dal tuo Apple Watch. Si ferma quando esci da questa pagina."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В реальном времени с вашего Apple Watch. Останавливается, когда вы покидаете эту страницу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自你的 Apple Watch 的实时数据。离开此页面后就会停止。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自你的 Apple Watch 的即時資料。離開此頁面後就會停止。"
+          }
+        }
+      }
+    },
+    "Measured by your Apple Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measured by your Apple Watch"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von deiner Apple Watch gemessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido por tu Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesuré par ton Apple Watch"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido pelo teu Apple Watch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmierzone przez Twój Apple Watch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misurato dal tuo Apple Watch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измерено вашим Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由你的 Apple Watch 测量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由你的 Apple Watch 測量"
+          }
+        }
+      }
+    },
+    "NOOP cannot spot a workout you did not start, because that needs a strap's motion. Workouts your watch records itself do arrive." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP cannot spot a workout you did not start, because that needs a strap's motion. Workouts your watch records itself do arrive."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP kann ein Training, das du nicht gestartet hast, nicht erkennen, weil dafür die Bewegung eines Straps nötig ist. Trainings, die deine Uhr selbst aufzeichnet, kommen an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no puede detectar un entrenamiento que no iniciaste, porque eso requiere el movimiento de un Strap. Los entrenamientos que registra tu reloj sí llegan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ne peut pas repérer une séance que tu n'as pas lancée, car cela demande le mouvement d'un Strap. Les séances que ta montre enregistre elle-même arrivent bien."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não consegue detetar um treino que não iniciaste, porque isso exige o movimento de um Strap. Os treinos que o teu relógio regista chegam na mesma."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie wykryje treningu, którego nie rozpoczęto, bo wymaga to ruchu rejestrowanego przez Strap. Treningi zapisane przez sam zegarek trafiają do aplikacji."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non può riconoscere un allenamento che non hai avviato, perché serve il movimento di uno Strap. Gli allenamenti registrati dal tuo orologio arrivano comunque."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не может заметить тренировку, которую вы не начали, потому что для этого нужно движение с Strap. Тренировки, которые записывают сами часы, приходят."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 无法发现你没有主动开始的锻炼，因为这需要 Strap 的动作数据。手表自己记录的锻炼仍会同步过来。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 無法發現你沒有主動開始的運動，因為這需要 Strap 的動作資料。手錶自己記錄的運動仍會同步過來。"
+          }
+        }
+      }
+    },
+    "NOOP is not on your Apple Watch, so this shows the latest reading from Apple Health." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP is not on your Apple Watch, so this shows the latest reading from Apple Health."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ist nicht auf deiner Apple Watch, deshalb zeigt das den neuesten Wert aus Apple Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no está en tu Apple Watch, así que esto muestra la lectura más reciente de Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n'est pas sur ton Apple Watch : cela affiche donc la dernière mesure d'Apple Santé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não está no teu Apple Watch, por isso aqui aparece a leitura mais recente do Apple Saúde."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie jest na Twoim Apple Watch, więc widać tu ostatni odczyt z Apple Zdrowie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è sul tuo Apple Watch, quindi qui compare l'ultima lettura di Apple Salute."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не установлен на вашем Apple Watch, поэтому здесь показано последнее значение из Apple Здоровье."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 上没有 NOOP，所以这里显示的是“健康”App 中的最新读数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 上沒有 NOOP，所以這裡顯示的是「健康」App 中的最新讀數。"
+          }
+        }
+      }
+    },
+    "Nap detection" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nap detection"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen erkennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detección de siestas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détection des siestes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deteção de sestas"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykrywanie drzemek"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevamento dei pisolini"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознавание дневного сна"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午睡检测"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午睡偵測"
+          }
+        }
+      }
+    },
+    "No heart rate from your Apple Watch yet. Keep it on your wrist and near your iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No heart rate from your Apple Watch yet. Keep it on your wrist and near your iPhone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Puls von deiner Apple Watch. Trag sie am Handgelenk und in der Nähe deines iPhones."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay pulso de tu Apple Watch. Llévalo en la muñeca y cerca de tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de pouls de ton Apple Watch. Garde-la au poignet et près de ton iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há pulso do teu Apple Watch. Mantém-no no pulso e perto do teu iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na razie brak tętna z Twojego Apple Watch. Miej go na nadgarstku i blisko iPhone'a."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun polso dal tuo Apple Watch. Tienilo al polso e vicino al tuo iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пульса с вашего Apple Watch пока нет. Держите часы на запястье рядом с iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂时还没有来自 Apple Watch 的心率。请戴在手腕上，并靠近你的 iPhone。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫時還沒有來自 Apple Watch 的心率。請戴在手腕上，並靠近你的 iPhone。"
+          }
+        }
+      }
+    },
+    "No heart rate in the last hour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No heart rate in the last hour"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Puls in der letzten Stunde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin pulso en la última hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun pouls durant la dernière heure"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem pulso na última hora"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak tętna w ostatniej godzinie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun polso nell'ultima ora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет пульса за последний час"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近一小时没有心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近一小時沒有心率"
+          }
+        }
+      }
+    },
+    "No live heart rate yet. Sharing needs a strap or a chest strap." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No live heart rate yet. Sharing needs a strap or a chest strap."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Live-Puls. Zum Teilen braucht es einen Strap oder einen Brustgurt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay pulso en vivo. Compartir requiere un Strap o una banda pectoral."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de pouls en direct. Le partage demande un Strap ou une ceinture thoracique."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há pulso em direto. Partilhar exige um Strap ou uma cinta peitoral."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na razie brak tętna na żywo. Udostępnianie wymaga Strapa lub pasa piersiowego."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun polso in diretta. Per condividere serve uno Strap o una fascia toracica."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пульса в реальном времени пока нет. Для передачи нужен Strap или нагрудный ремень."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂时没有实时心率。分享需要 Strap 或胸带。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫時沒有即時心率。分享需要 Strap 或胸帶。"
+          }
+        }
+      }
+    },
+    "No stress history yet. The daily stress score appears after a few nights of heart rate from your Apple Watch. The hour-by-hour view needs a strap." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No stress history yet. The daily stress score appears after a few nights of heart rate from your Apple Watch. The hour-by-hour view needs a strap."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Stressverlauf. Der tägliche Stresswert erscheint nach ein paar Nächten mit Puls von deiner Apple Watch. Die Stundenansicht braucht einen Strap."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay historial de estrés. La puntuación diaria aparece tras unas noches de pulso de tu Apple Watch. La vista por horas necesita un Strap."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore d'historique de stress. Le score quotidien apparaît après quelques nuits de pouls de ton Apple Watch. La vue heure par heure demande un Strap."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há histórico de stress. A pontuação diária aparece após algumas noites de pulso do teu Apple Watch. A vista hora a hora precisa de um Strap."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze historii stresu. Dzienny wynik pojawi się po kilku nocach z tętnem z Twojego Apple Watch. Widok godzina po godzinie wymaga Strapa."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuno storico dello stress. Il punteggio giornaliero compare dopo qualche notte di polso dal tuo Apple Watch. La vista ora per ora richiede uno Strap."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Истории стресса пока нет. Дневной показатель появится после нескольких ночей с пульсом с вашего Apple Watch. Почасовой вид требует Strap."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有压力记录。用你的 Apple Watch 记录几晚心率后，会出现每日压力分数。逐小时视图需要 Strap。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有壓力記錄。用你的 Apple Watch 記錄幾晚心率後，會出現每日壓力分數。逐小時檢視需要 Strap。"
+          }
+        }
+      }
+    },
+    "Off. Days show what your Apple Watch measured." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off. Days show what your Apple Watch measured."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus. Die Tage zeigen, was deine Apple Watch gemessen hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado. Los días muestran lo que midió tu Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé. Les jours montrent ce que ton Apple Watch a mesuré."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligado. Os dias mostram o que o teu Apple Watch mediu."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączone. Dni pokazują to, co zmierzył Twój Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spento. I giorni mostrano ciò che ha misurato il tuo Apple Watch."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключено. Дни показывают то, что измерили ваши Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关闭。每天显示 Apple Watch 测得的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已關閉。每天顯示 Apple Watch 測得的數據。"
+          }
+        }
+      }
+    },
+    "Open Live for your watch's heart rate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Live for your watch's heart rate"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Live für den Puls deiner Uhr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre En vivo para ver el pulso de tu reloj"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre En direct pour le pouls de ta montre"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Em direto para o pulso do teu relógio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Na żywo, by zobaczyć tętno z zegarka"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Live per il polso del tuo orologio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Сейчас», чтобы увидеть пульс с часов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“实时”查看手表的心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「即時」查看手錶的心率"
+          }
+        }
+      }
+    },
+    "Open Live to see the heart rate from your Apple Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Live to see the heart rate from your Apple Watch"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Live, um den Puls deiner Apple Watch zu sehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre En vivo para ver el pulso de tu Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre En direct pour voir le pouls de ton Apple Watch"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Em direto para veres o pulso do teu Apple Watch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Na żywo, by zobaczyć tętno z Apple Watch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Live per vedere il polso del tuo Apple Watch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Сейчас», чтобы увидеть пульс с Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“实时”查看 Apple Watch 的心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「即時」查看 Apple Watch 的心率"
+          }
+        }
+      }
+    },
+    "Recovery, NOOP's Charge score, is led by your heart-rate variability measured against your own personal baseline. Where the watch recorded a beat-to-beat series, NOOP works the variability out from those beats the way it does for a strap. Otherwise it uses the figure Apple states for the night, which is kept apart from a strap's. A chest strap streams beats densely all night, so it can learn the baseline fast. An Apple Watch records only a handful of series through the day plus overnight, so the signal is real but sparser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery, NOOP's Charge score, is led by your heart-rate variability measured against your own personal baseline. Where the watch recorded a beat-to-beat series, NOOP works the variability out from those beats the way it does for a strap. Otherwise it uses the figure Apple states for the night, which is kept apart from a strap's. A chest strap streams beats densely all night, so it can learn the baseline fast. An Apple Watch records only a handful of series through the day plus overnight, so the signal is real but sparser."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung, in NOOP der Charge-Wert, wird von deiner Herzfrequenzvariabilität bestimmt, gemessen an deiner eigenen Basis. Hat die Uhr eine Reihe von Schlag zu Schlag aufgezeichnet, berechnet NOOP die Variabilität aus diesen Schlägen, so wie bei einem Strap. Sonst nimmt es den Wert, den Apple für die Nacht angibt, und hält ihn getrennt von dem eines Straps. Ein Brustgurt streamt die ganze Nacht dicht Schläge, deshalb lernt er die Basis schnell. Eine Apple Watch zeichnet über den Tag und die Nacht nur einige Reihen auf, das Signal ist also echt, aber dünner."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación, la puntuación de Carga de NOOP, se guía por tu variabilidad de la frecuencia cardíaca medida frente a tu propia base. Donde el reloj registró una serie latido a latido, NOOP calcula la variabilidad a partir de esos latidos como hace con un Strap. Si no, usa la cifra que Apple da para la noche, que se mantiene aparte de la de un Strap. Una banda pectoral transmite latidos densos toda la noche, así que aprende la base rápido. Un Apple Watch solo registra unas pocas series durante el día y la noche, así que la señal es real pero más escasa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération, le score de Charge de NOOP, repose sur ta variabilité de la fréquence cardiaque mesurée par rapport à ta propre base. Quand la montre a enregistré une série battement par battement, NOOP calcule la variabilité à partir de ces battements, comme pour un Strap. Sinon il utilise le chiffre qu'Apple indique pour la nuit, gardé à part de celui d'un Strap. Une ceinture thoracique diffuse des battements denses toute la nuit et apprend donc vite la base. Un Apple Watch n'enregistre que quelques séries dans la journée et la nuit : le signal est réel, mais plus clairsemé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação, a pontuação de Carga do NOOP, é guiada pela tua variabilidade da frequência cardíaca medida face à tua própria base. Onde o relógio registou uma série batimento a batimento, o NOOP calcula a variabilidade a partir desses batimentos como faz com um Strap. Caso contrário, usa o valor que a Apple indica para a noite, mantido à parte do de um Strap. Uma cinta peitoral transmite batimentos densos a noite toda, por isso aprende a base depressa. Um Apple Watch regista apenas algumas séries ao longo do dia e da noite, pelo que o sinal é real mas mais escasso."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeneracja, czyli wynik Ładunku w NOOP, opiera się na Twojej zmienności rytmu serca w porównaniu z Twoim własnym punktem odniesienia. Gdy zegarek zapisał serię uderzenie po uderzeniu, NOOP liczy zmienność z tych uderzeń tak samo jak przy Strapie. W przeciwnym razie używa wartości, którą Apple podaje dla nocy, trzymanej osobno od wartości ze Strapa. Pas piersiowy przesyła gęste uderzenia przez całą noc, więc szybko uczy się punktu odniesienia. Apple Watch zapisuje tylko kilka serii w ciągu dnia i nocy, więc sygnał jest prawdziwy, ale rzadszy."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero, il punteggio Carica di NOOP, è guidato dalla tua variabilità della frequenza cardiaca misurata rispetto alla tua base personale. Dove l'orologio ha registrato una serie battito per battito, NOOP calcola la variabilità da quei battiti come fa con uno Strap. Altrimenti usa il valore che Apple indica per la notte, tenuto separato da quello di uno Strap. Una fascia toracica trasmette battiti fitti per tutta la notte e impara la base in fretta. Un Apple Watch registra solo poche serie durante il giorno e la notte, quindi il segnale è reale ma più rado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление, то есть показатель Заряд в NOOP, определяется вашей вариабельностью пульса относительно вашей собственной базы. Если часы записали серию удар за ударом, NOOP считает вариабельность по этим ударам так же, как для Strap. Иначе он берёт значение, которое Apple указывает за ночь, и хранит его отдельно от значений Strap. Нагрудный ремень передаёт удары плотно всю ночь, поэтому быстро узнаёт базу. Apple Watch записывает лишь несколько серий за день и ночь, так что сигнал настоящий, но более редкий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复分数，即 NOOP 的充能分数，主要取决于你的心率变异性与你个人基线的比较。如果手表记录了逐次心跳的数据，NOOP 会像处理 Strap 一样，根据这些心跳算出变异性。否则它会采用 Apple 给出的当晚数值，并与 Strap 的数值分开保存。胸带整晚密集地传输心跳，所以能很快学到基线。Apple Watch 在白天和夜间只记录少量数据，所以信号是真实的，但更稀疏。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復分數，即 NOOP 的充能分數，主要取決於你的心率變異性與你個人基準線的比較。如果手錶記錄了逐次心跳的資料，NOOP 會像處理 Strap 一樣，根據這些心跳算出變異性。否則它會採用 Apple 給出的當晚數值，並與 Strap 的數值分開保存。胸帶整晚密集地傳輸心跳，所以能很快學到基準線。Apple Watch 在白天和夜間只記錄少量資料，所以訊號是真實的，但更稀疏。"
+          }
+        }
+      }
+    },
+    "Sleep restlessness" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep restlessness"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unruhe im Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inquietud durante el sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agitation pendant le sommeil"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agitação durante o sono"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niespokojny sen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irrequietezza nel sonno"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Беспокойство во сне"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠躁动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠躁動"
+          }
+        }
+      }
+    },
+    "Strap · live" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · live"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · aktuell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · en vivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · en direct"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · em direto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · na żywo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · in diretta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · сейчас"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · 实时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap · 即時"
+          }
+        }
+      }
+    },
+    "That's why a watch-only Charge starts out “Calibrating”. NOOP needs about four nights of your HRV before it states a first Charge, and about two weeks before it counts the baseline as firm. Until it has the four it withholds the score rather than guess. Then your Charge appears with its confidence, on the same 0-100 scale as a strap's." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's why a watch-only Charge starts out “Calibrating”. NOOP needs about four nights of your HRV before it states a first Charge, and about two weeks before it counts the baseline as firm. Until it has the four it withholds the score rather than guess. Then your Charge appears with its confidence, on the same 0-100 scale as a strap's."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darum beginnt eine Charge nur mit der Uhr als „Kalibriert noch“. NOOP braucht etwa vier Nächte deiner HRV für eine erste Charge und etwa zwei Wochen, bis die Basis als stabil gilt. Solange die vier Nächte fehlen, hält NOOP den Wert zurück, statt zu raten. Danach erscheint deine Charge mit ihrer Zuverlässigkeit, auf derselben Skala von 0 bis 100 wie bei einem Strap."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por eso una Carga solo con el reloj empieza como «Calibrando». NOOP necesita unas cuatro noches de tu HRV para dar una primera Carga y unas dos semanas para considerar firme la base. Hasta tener las cuatro, retiene la puntuación en vez de adivinar. Luego tu Carga aparece con su confianza, en la misma escala de 0 a 100 que la de un Strap."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est pourquoi une Charge calculée avec la seule montre démarre en « Calibrage ». NOOP a besoin d'environ quatre nuits de ta VFC pour donner une première Charge et d'environ deux semaines pour considérer la base comme solide. Tant qu'il n'a pas les quatre, il retient le score plutôt que de deviner. Ensuite ta Charge apparaît avec sa confiance, sur la même échelle de 0 à 100 que celle d'un Strap."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É por isso que uma Carga só com o relógio começa em «A calibrar». O NOOP precisa de cerca de quatro noites da tua HRV para dar uma primeira Carga e de cerca de duas semanas para considerar a base firme. Enquanto não tem as quatro, retém a pontuação em vez de adivinhar. Depois a tua Carga aparece com a sua confiança, na mesma escala de 0 a 100 que a de um Strap."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dlatego Ładunek liczony tylko z zegarka zaczyna od „Kalibracja”. NOOP potrzebuje około czterech nocy Twojej HRV, by podać pierwszy Ładunek, i około dwóch tygodni, by uznać punkt odniesienia za stały. Dopóki nie ma tych czterech nocy, wstrzymuje wynik zamiast zgadywać. Potem Twój Ładunek pojawia się z poziomem pewności, na tej samej skali 0 do 100 co przy Strapie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per questo una Carica con il solo orologio parte come «In calibrazione». NOOP ha bisogno di circa quattro notti della tua HRV per dare una prima Carica e di circa due settimane per considerare solida la base. Finché non ha le quattro notti, trattiene il punteggio invece di tirare a indovinare. Poi la tua Carica compare con la sua affidabilità, sulla stessa scala da 0 a 100 di quella di uno Strap."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поэтому Заряд, посчитанный только по часам, начинается со статуса «Калибровка». NOOP нужно около четырёх ночей вашей ВСР, чтобы назвать первый Заряд, и около двух недель, чтобы счесть базу устойчивой. Пока четырёх ночей нет, он не показывает оценку, а не гадает. Затем ваш Заряд появляется со степенью уверенности, на той же шкале от 0 до 100, что и с Strap."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所以仅靠手表得出的充能分数一开始会显示“校准中”。NOOP 需要大约四个晚上的心率变异性才会给出第一个充能分数，需要大约两周才会认为基线已经稳固。在凑够这四个晚上之前，它会先不给分数，而不是乱猜。之后你的充能分数会连同可信度一起出现，刻度与 Strap 一样，都是 0 到 100。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所以僅靠手錶得出的充能分數一開始會顯示「校準中」。NOOP 需要大約四個晚上的心率變異性才會給出第一個充能分數，需要大約兩週才會認為基準線已經穩固。在湊夠這四個晚上之前，它會先不給分數，而不是亂猜。之後你的充能分數會連同可信度一起出現，刻度與 Strap 一樣，都是 0 到 100。"
+          }
+        }
+      }
+    },
+    "The alarm rings on your Apple Watch at your wake time. Open the NOOP app on your watch once so it can take the alarm, and keep a backup alarm for anything you cannot miss." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The alarm rings on your Apple Watch at your wake time. Open the NOOP app on your watch once so it can take the alarm, and keep a backup alarm for anything you cannot miss."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Wecker klingelt zu deiner Weckzeit auf deiner Apple Watch. Öffne die NOOP App einmal auf deiner Uhr, damit sie den Wecker übernehmen kann, und behalte einen Ersatzwecker für alles, was du nicht verpassen darfst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La alarma suena en tu Apple Watch a tu hora de despertar. Abre la app NOOP en tu reloj una vez para que reciba la alarma y guarda una alarma de respaldo para lo que no puedas perderte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le réveil sonne sur ton Apple Watch à ton heure de réveil. Ouvre l'app NOOP sur ta montre une fois pour qu'elle prenne le réveil, et garde un réveil de secours pour tout ce que tu ne peux pas manquer."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme toca no teu Apple Watch à tua hora de acordar. Abre a app NOOP no relógio uma vez para ela receber o alarme e mantém um alarme de reserva para o que não podes perder."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik dzwoni na Twoim Apple Watch o godzinie pobudki. Otwórz raz aplikację NOOP na zegarku, by mogła przejąć budzik, i zachowaj zapasowy budzik na to, czego nie możesz przegapić."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sveglia suona sul tuo Apple Watch all'ora del risveglio. Apri una volta l'app NOOP sull'orologio perché prenda la sveglia e tieni una sveglia di riserva per ciò che non puoi perdere."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник звонит на ваших Apple Watch в ваше время подъёма. Откройте приложение NOOP на часах один раз, чтобы оно приняло будильник, и оставьте запасной для всего, что нельзя пропустить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "闹钟会在你的起床时间在 Apple Watch 上响起。请在手表上打开一次 NOOP App，让它接收闹钟，并为绝不能错过的事保留一个备用闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬧鐘會在你的起床時間在 Apple Watch 上響起。請在手錶上打開一次 NOOP App，讓它接收鬧鐘，並為絕不能錯過的事保留一個備用鬧鐘。"
+          }
+        }
+      }
+    },
+    "The daily stress score works. The hour-by-hour view does not: the watch measures heart rate only every few minutes, so that view needs a strap." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The daily stress score works. The hour-by-hour view does not: the watch measures heart rate only every few minutes, so that view needs a strap."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der tägliche Stresswert funktioniert. Die Stundenansicht nicht: Die Uhr misst den Puls nur alle paar Minuten, deshalb braucht diese Ansicht einen Strap."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La puntuación diaria de estrés funciona. La vista por horas no: el reloj mide el pulso solo cada pocos minutos, así que esa vista necesita un Strap."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le score de stress quotidien fonctionne. Pas la vue heure par heure : la montre ne mesure le pouls que toutes les quelques minutes, donc cette vue demande un Strap."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pontuação diária de stress funciona. A vista hora a hora não: o relógio mede o pulso apenas de poucos em poucos minutos, por isso essa vista precisa de um Strap."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzienny wynik stresu działa. Widok godzina po godzinie nie: zegarek mierzy tętno tylko co kilka minut, więc ten widok wymaga Strapa."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il punteggio di stress giornaliero funziona. La vista ora per ora no: l'orologio misura il polso solo ogni pochi minuti, quindi quella vista richiede uno Strap."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дневной показатель стресса работает. Почасовой вид нет: часы измеряют пульс лишь раз в несколько минут, поэтому этому виду нужен Strap."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日压力分数可以使用，逐小时视图则不行：手表只每隔几分钟测一次心率，所以该视图需要 Strap。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日壓力分數可以使用，逐小時檢視則不行：手錶只每隔幾分鐘測一次心率，所以該檢視需要 Strap。"
+          }
+        }
+      }
+    },
+    "The honest catch: a watch isn't a chest strap. It's brilliant at sleep, steps, workouts and fitness, and lighter on the dense heart-rate-variability a strap measures all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. NOOP is upfront about all of it. Every watch-derived number carries a confidence, and where the watch can't be honest, NOOP shows nothing instead of a made-up figure." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The honest catch: a watch isn't a chest strap. It's brilliant at sleep, steps, workouts and fitness, and lighter on the dense heart-rate-variability a strap measures all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. NOOP is upfront about all of it. Every watch-derived number carries a confidence, and where the watch can't be honest, NOOP shows nothing instead of a made-up figure."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der ehrliche Haken: Eine Uhr ist kein Brustgurt. Sie ist großartig bei Schlaf, Schritten, Training und Fitness, aber schwächer bei der dichten Herzfrequenzvariabilität, die ein Strap die ganze Nacht misst. Darum braucht die Erholung ein paar Nächte zum Kalibrieren, einige Funktionen mit der Bewegung eines Straps gibt es nicht, und ein paar Werte hängen von deinem Uhrenmodell ab. NOOP ist dabei offen. Jede Zahl von der Uhr trägt eine Zuverlässigkeit, und wo die Uhr nicht ehrlich sein kann, zeigt NOOP nichts statt einer erfundenen Zahl."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inconveniente, con sinceridad: un reloj no es una banda pectoral. Es excelente para el sueño, los pasos, los entrenamientos y la forma física, y más flojo en la variabilidad de la frecuencia cardíaca densa que un Strap mide toda la noche. Por eso la recuperación tarda unas noches en calibrarse, algunas funciones que necesitan el movimiento de un Strap no se ofrecen y un par de métricas dependen del modelo de tu reloj. NOOP es claro con todo esto. Cada cifra que viene del reloj lleva su confianza, y donde el reloj no puede ser honesto, NOOP no muestra nada en lugar de una cifra inventada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le revers, en toute honnêteté : une montre n'est pas une ceinture thoracique. Elle est excellente pour le sommeil, les pas, les séances et la forme, et plus limitée sur la variabilité de la fréquence cardiaque dense qu'un Strap mesure toute la nuit. La récupération met donc quelques nuits à se calibrer, quelques fonctions qui demandent le mouvement d'un Strap ne sont pas proposées, et quelques mesures dépendent du modèle de ta montre. NOOP est franc sur tout cela. Chaque chiffre issu de la montre porte sa confiance, et là où la montre ne peut pas être honnête, NOOP n'affiche rien plutôt qu'un chiffre inventé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O senão, com franqueza: um relógio não é uma cinta peitoral. É excelente no sono, nos passos, nos treinos e na forma física, e mais fraco na variabilidade da frequência cardíaca densa que um Strap mede a noite toda. Por isso a recuperação demora algumas noites a calibrar, algumas funções que precisam do movimento de um Strap não são oferecidas e algumas métricas dependem do modelo do teu relógio. O NOOP é claro quanto a tudo isto. Cada número vindo do relógio traz a sua confiança, e onde o relógio não consegue ser honesto, o NOOP não mostra nada em vez de um número inventado."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uczciwy haczyk: zegarek to nie pas piersiowy. Świetnie radzi sobie ze snem, krokami, treningami i kondycją, a słabiej z gęstą zmiennością rytmu serca, którą Strap mierzy przez całą noc. Dlatego regeneracja kalibruje się kilka nocy, niektóre funkcje wymagające ruchu rejestrowanego przez Strap nie są dostępne, a kilka miar zależy od modelu zegarka. NOOP mówi o tym otwarcie. Każda liczba z zegarka ma swój poziom pewności, a tam, gdzie zegarek nie może być rzetelny, NOOP nie pokazuje nic zamiast zmyślonej liczby."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il rovescio della medaglia, onestamente: un orologio non è una fascia toracica. È ottimo per sonno, passi, allenamenti e forma fisica, meno per la variabilità della frequenza cardiaca fitta che uno Strap misura tutta la notte. Per questo il recupero impiega qualche notte a calibrarsi, alcune funzioni che richiedono il movimento di uno Strap non sono offerte e un paio di metriche dipendono dal modello del tuo orologio. NOOP è chiaro su tutto. Ogni numero che arriva dall'orologio porta la sua affidabilità, e dove l'orologio non può essere onesto, NOOP non mostra nulla invece di un numero inventato."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Честно о подвохе: часы не нагрудный ремень. Они отлично справляются со сном, шагами, тренировками и физической формой, но слабее в плотной вариабельности пульса, которую Strap измеряет всю ночь. Поэтому восстановлению нужно несколько ночей на калибровку, часть функций, которым нужно движение с Strap, недоступна, а пара показателей зависит от модели ваших часов. NOOP говорит об этом прямо. У каждого числа с часов есть степень уверенности, а там, где часы не могут быть честными, NOOP не показывает ничего вместо выдуманной цифры."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说实话有个限制：手表不是胸带。它在睡眠、步数、锻炼和体能方面表现出色，但在 Strap 整晚测得的高密度心率变异性上稍弱。所以恢复分数需要几个晚上来校准，一些需要 Strap 动作数据的功能不提供，还有几项指标取决于你的手表型号。NOOP 对这一切都坦率说明。来自手表的每个数字都带有可信度，手表无法给出可靠结果的地方，NOOP 宁可什么都不显示，也不编造数字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "說實話有個限制：手錶不是胸帶。它在睡眠、步數、運動和體能方面表現出色，但在 Strap 整晚測得的高密度心率變異性上稍弱。所以恢復分數需要幾個晚上來校準，一些需要 Strap 動作資料的功能不提供，還有幾項指標取決於你的手錶型號。NOOP 對這一切都坦率說明。來自手錶的每個數字都帶有可信度，手錶無法給出可靠結果的地方，NOOP 寧可什麼都不顯示，也不編造數字。"
+          }
+        }
+      }
+    },
+    "The hour-by-hour view needs a strap. The Apple Watch measures heart rate only every few minutes, too rarely to tell the hours apart. Your daily stress score above still works." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hour-by-hour view needs a strap. The Apple Watch measures heart rate only every few minutes, too rarely to tell the hours apart. Your daily stress score above still works."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stundenansicht braucht einen Strap. Die Apple Watch misst den Puls nur alle paar Minuten, zu selten, um die Stunden zu unterscheiden. Dein Stresswert für den Tag oben funktioniert weiterhin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vista por horas necesita un Strap. El Apple Watch mide el pulso solo cada pocos minutos, demasiado poco para distinguir las horas. Tu puntuación diaria de arriba sigue funcionando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vue heure par heure demande un Strap. L'Apple Watch ne mesure le pouls que toutes les quelques minutes, trop rarement pour distinguer les heures. Ton score quotidien plus haut fonctionne toujours."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A vista hora a hora precisa de um Strap. O Apple Watch mede o pulso apenas de poucos em poucos minutos, demasiado raro para distinguir as horas. A tua pontuação diária acima continua a funcionar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widok godzina po godzinie wymaga Strapa. Apple Watch mierzy tętno tylko co kilka minut, zbyt rzadko, by odróżnić godziny. Dzienny wynik powyżej nadal działa."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vista ora per ora richiede uno Strap. L'Apple Watch misura il polso solo ogni pochi minuti, troppo di rado per distinguere le ore. Il punteggio giornaliero qui sopra funziona ancora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почасовой вид требует Strap. Apple Watch измеряет пульс лишь раз в несколько минут, слишком редко, чтобы различать часы. Дневной показатель выше по-прежнему работает."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐小时视图需要 Strap。Apple Watch 只每隔几分钟测一次心率，太少，无法区分每个小时。上面的每日压力分数仍然可用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐小時檢視需要 Strap。Apple Watch 只每隔幾分鐘測一次心率，太少，無法區分每個小時。上面的每日壓力分數仍然可用。"
+          }
+        }
+      }
+    },
+    "The restlessness strip under a night is drawn from a strap's motion. The watch gives NOOP no motion trace, so it is not shown." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The restlessness strip under a night is drawn from a strap's motion. The watch gives NOOP no motion trace, so it is not shown."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Unruhestreifen unter einer Nacht wird aus der Bewegung eines Straps gezeichnet. Die Uhr gibt NOOP keine Bewegungsdaten, deshalb wird er nicht angezeigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La franja de inquietud bajo una noche se dibuja con el movimiento de un Strap. El reloj no da a NOOP ningún registro de movimiento, así que no se muestra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bande d'agitation sous une nuit est tracée à partir du mouvement d'un Strap. La montre ne fournit aucun mouvement à NOOP, elle n'est donc pas affichée."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa de agitação sob uma noite é desenhada a partir do movimento de um Strap. O relógio não dá ao NOOP nenhum registo de movimento, por isso não é mostrada."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasek niespokojności pod nocą powstaje z ruchu rejestrowanego przez Strap. Zegarek nie daje NOOP zapisu ruchu, więc pasek się nie wyświetla."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La striscia di irrequietezza sotto una notte si ricava dal movimento di uno Strap. L'orologio non dà a NOOP alcuna traccia di movimento, quindi non viene mostrata."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полоса беспокойства под ночью строится по движению, которое фиксирует Strap. Часы не передают NOOP данных о движении, поэтому она не показывается."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜晚下方的躁动条由 Strap 的动作数据绘制。手表不向 NOOP 提供动作数据，所以不会显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜晚下方的躁動條由 Strap 的動作資料繪製。手錶不向 NOOP 提供動作資料，所以不會顯示。"
+          }
+        }
+      }
+    },
+    "The watch alarm is a plain alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch alarm is a plain alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Wecker der Uhr ist ein einfacher Wecker"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La alarma del reloj es una alarma normal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le réveil de la montre est un simple réveil"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme do relógio é um alarme simples"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik na zegarku to zwykły budzik"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sveglia dell'orologio è una sveglia semplice"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник на часах обычный"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手表闹钟只是普通闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手錶鬧鐘只是普通鬧鐘"
+          }
+        }
+      }
+    },
+    "Wake me with my Apple Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wake me with my Apple Watch"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit meiner Apple Watch wecken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despertarme con mi Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me réveiller avec mon Apple Watch"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acordar-me com o meu Apple Watch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obudź mnie moim Apple Watch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svegliami con il mio Apple Watch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбудить меня на Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用我的 Apple Watch 唤醒我"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用我的 Apple Watch 喚醒我"
+          }
+        }
+      }
+    },
+    "Watch wake-alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch wake-alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wecker auf der Uhr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma de despertar del reloj"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réveil sur la montre"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme de despertar no relógio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik na zegarku"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia sull'orologio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник на часах"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手表唤醒闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手錶喚醒鬧鐘"
+          }
+        }
+      }
+    },
+    "Workout auto-detection" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout auto-detection"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training automatisch erkennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detección automática de entrenamientos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détection automatique des séances"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deteção automática de treinos"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatyczne wykrywanie treningów"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevamento automatico degli allenamenti"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоопределение тренировок"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动识别锻炼"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動辨識運動"
+          }
+        }
+      }
+    },
+    "Your Apple Watch did not open NOOP. Open NOOP on the watch, then come back here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Apple Watch did not open NOOP. Open NOOP on the watch, then come back here."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Apple Watch hat NOOP nicht geöffnet. Öffne NOOP auf der Uhr und komm dann hierher zurück."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Apple Watch no abrió NOOP. Abre NOOP en el reloj y vuelve aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton Apple Watch n'a pas ouvert NOOP. Ouvre NOOP sur la montre, puis reviens ici."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu Apple Watch não abriu o NOOP. Abre o NOOP no relógio e volta aqui."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój Apple Watch nie otworzył NOOP. Otwórz NOOP na zegarku, a potem wróć tutaj."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo Apple Watch non ha aperto NOOP. Apri NOOP sull'orologio, poi torna qui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши Apple Watch не открыли NOOP. Откройте NOOP на часах и вернитесь сюда."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 没有打开 NOOP。请在手表上打开 NOOP，然后回到这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 沒有打開 NOOP。請在手錶上打開 NOOP，然後回到這裡。"
+          }
+        }
+      }
+    },
+    "Your Apple Watch rings at the time you set, as a plain alarm. It does not look for light sleep first. It needs the NOOP app on your watch, opened at least once. Keep your phone's built-in Clock alarm as your real backup." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Apple Watch rings at the time you set, as a plain alarm. It does not look for light sleep first. It needs the NOOP app on your watch, opened at least once. Keep your phone's built-in Clock alarm as your real backup."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Apple Watch klingelt zur eingestellten Zeit, als ganz normaler Wecker. Sie sucht vorher nicht nach leichtem Schlaf. Dafür braucht es die NOOP App auf deiner Uhr, mindestens einmal geöffnet. Behalte den Wecker der Uhr-App deines iPhones als echte Absicherung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Apple Watch suena a la hora que fijes, como una alarma normal. No busca antes un sueño ligero. Requiere la app NOOP en tu reloj, abierta al menos una vez. Mantén la alarma del Reloj de tu teléfono como respaldo real."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton Apple Watch sonne à l'heure choisie, comme un simple réveil. Elle ne cherche pas d'abord un sommeil léger. Il faut l'app NOOP sur ta montre, ouverte au moins une fois. Garde le réveil de l'app Horloge de ton téléphone comme vraie sécurité."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu Apple Watch toca à hora que definires, como um alarme simples. Não procura antes um sono leve. Precisa da app NOOP no relógio, aberta pelo menos uma vez. Mantém o alarme da app Relógio do telemóvel como cópia de segurança a sério."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój Apple Watch dzwoni o ustawionej godzinie jak zwykły budzik. Nie szuka wcześniej płytkiego snu. Wymaga aplikacji NOOP na zegarku, otwartej co najmniej raz. Zachowaj budzik z aplikacji Zegar w telefonie jako prawdziwą kopię zapasową."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo Apple Watch suona all'ora impostata, come una sveglia normale. Non cerca prima un sonno leggero. Serve l'app NOOP sull'orologio, aperta almeno una volta. Tieni la sveglia dell'app Orologio del telefono come vero backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши Apple Watch звонят в заданное время как обычный будильник. Они не ищут заранее лёгкий сон. Нужно приложение NOOP на часах, открытое хотя бы один раз. Оставьте будильник из встроенных «Часов» телефона как настоящую подстраховку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 会在你设定的时间响铃，就是一个普通闹钟，不会先寻找浅睡阶段。它需要手表上装有 NOOP App，并且至少打开过一次。请保留手机自带“时钟”的闹钟作为真正的备用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 會在你設定的時間響鈴，就是一個普通鬧鐘，不會先尋找淺睡階段。它需要手錶上裝有 NOOP App，並且至少打開過一次。請保留手機內建「時鐘」的鬧鐘作為真正的備用。"
+          }
+        }
+      }
+    },
+    "Your Apple Watch wakes you at your wake time, as a plain alarm at the time you set. It needs the NOOP app on your watch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Apple Watch wakes you at your wake time, as a plain alarm at the time you set. It needs the NOOP app on your watch."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Apple Watch weckt dich zu deiner Weckzeit, als einfacher Wecker zur eingestellten Zeit. Dafür braucht es die NOOP App auf deiner Uhr."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Apple Watch te despierta a tu hora de despertar, como una alarma normal a la hora que fijes. Requiere la app NOOP en tu reloj."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton Apple Watch te réveille à ton heure de réveil, comme un simple réveil à l'heure choisie. Il faut l'app NOOP sur ta montre."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu Apple Watch acorda-te à tua hora de acordar, como um alarme simples à hora que definires. Precisa da app NOOP no relógio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój Apple Watch budzi Cię o ustawionej godzinie pobudki jak zwykły budzik. Wymaga aplikacji NOOP na zegarku."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo Apple Watch ti sveglia all'ora del risveglio, come una sveglia semplice all'ora impostata. Serve l'app NOOP sull'orologio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши Apple Watch будят вас в ваше время подъёма как обычный будильник в заданное время. Нужно приложение NOOP на часах."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 会在你的起床时间叫醒你，就是在设定时间响起的普通闹钟。它需要手表上装有 NOOP App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 會在你的起床時間叫醒你，就是在設定時間響起的普通鬧鐘。它需要手錶上裝有 NOOP App。"
+          }
+        }
+      }
+    },
+    "Your scale can check your Apple Watch after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your scale can check your Apple Watch after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Waage kann nach sechs Wochen deine Apple Watch prüfen: %lld von 21 vollständig erfassten Tagen, %lld von 10 Wiegungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu báscula puede comprobar tu Apple Watch tras seis semanas: %lld de 21 días registrados por completo, %lld de 10 pesajes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta balance peut vérifier ton Apple Watch après six semaines : %lld jours complets sur 21, %lld pesées sur 10."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua balança pode verificar o teu Apple Watch após seis semanas: %lld de 21 dias totalmente registados, %lld de 10 pesagens."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja waga może sprawdzić Twój Apple Watch po sześciu tygodniach: %lld z 21 w pełni zapisanych dni, %lld z 10 ważeń."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua bilancia può verificare il tuo Apple Watch dopo sei settimane: %lld giorni su 21 registrati per intero, %lld pesate su 10."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весы смогут проверить ваши Apple Watch через шесть недель: %lld из 21 полностью записанного дня, %lld из 10 взвешиваний."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六周后，你的体重秤可以核对 Apple Watch：已完整记录 %lld 天（共需 21 天），已称重 %lld 次（共需 10 次）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六週後，你的體重秤可以核對 Apple Watch：已完整記錄 %lld 天（共需 21 天），已稱重 %lld 次（共需 10 次）。"
+          }
+        }
+      }
+    },
+    "Your scale says %@ kcal a day, your Apple Watch %@. Adjust the watch figures to your scale?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your scale says %@ kcal a day, your Apple Watch %@. Adjust the watch figures to your scale?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Waage sagt %@ kcal am Tag, deine Apple Watch %@. Die Uhrwerte an deine Waage anpassen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu báscula dice %@ kcal al día, tu Apple Watch %@. ¿Ajustar las cifras del reloj a tu báscula?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta balance indique %@ kcal par jour, ton Apple Watch %@. Ajuster les chiffres de la montre sur ta balance ?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua balança diz %@ kcal por dia, o teu Apple Watch %@. Ajustar os valores do relógio à balança?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja waga mówi %@ kcal dziennie, Twój Apple Watch %@. Dopasować wartości z zegarka do wagi?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua bilancia dice %@ kcal al giorno, il tuo Apple Watch %@. Adattare i valori dell'orologio alla bilancia?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши весы показывают %@ ккал в день, Apple Watch %@. Подогнать показатели часов под весы?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的体重秤显示每天 %@ 千卡，Apple Watch 显示 %@ 千卡。要把手表的数据调整到与体重秤一致吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的體重秤顯示每天 %@ 大卡，Apple Watch 顯示 %@ 大卡。要把手錶的數據調整到與體重秤一致嗎？"
+          }
+        }
+      }
+    },
+    "Your sleep stages and night HRV come from your Apple Watch, so the sleep settings for a strap do not apply." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your sleep stages and night HRV come from your Apple Watch, so the sleep settings for a strap do not apply."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Schlafphasen und die nächtliche HRV kommen von deiner Apple Watch. Die Schlafeinstellungen für einen Strap gelten deshalb nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus fases de sueño y la HRV nocturna vienen de tu Apple Watch, así que los ajustes de sueño de un Strap no se aplican."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes phases de sommeil et ta VFC de nuit viennent de ton Apple Watch : les réglages de sommeil d'un Strap ne s'appliquent donc pas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas fases de sono e a HRV noturna vêm do teu Apple Watch, por isso as definições de sono de um Strap não se aplicam."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazy snu i nocna HRV pochodzą z Twojego Apple Watch, więc ustawienia snu dla Strapa nie mają zastosowania."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue fasi del sonno e la HRV notturna arrivano dal tuo Apple Watch, quindi le impostazioni del sonno per uno Strap non valgono."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фазы сна и ночная ВСР берутся с вашего Apple Watch, поэтому настройки сна для Strap не применяются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的睡眠阶段和夜间心率变异性来自 Apple Watch，因此 Strap 的睡眠设置不适用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的睡眠階段和夜間心率變異性來自 Apple Watch，因此 Strap 的睡眠設定不適用。"
+          }
+        }
+      }
+    },
+    "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Uhrenwecker und die Erinnerung zum Runterfahren nutzen beide diese Zeit. Sie weckt dich nur, wenn der Uhrenwecker an ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu alarma del reloj y el recordatorio para desconectar usan esta hora. Solo te despierta si la alarma del reloj está activada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton réveil de montre et le rappel de détente utilisent tous deux cette heure. Elle ne te réveille que si le réveil de la montre est activé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme do relógio e o lembrete para descontrair usam ambos esta hora. Só te acorda se o alarme do relógio estiver ligado."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik na zegarku i przypomnienie o wyciszeniu korzystają z tej godziny. Budzi Cię tylko wtedy, gdy budzik na zegarku jest włączony."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sveglia dell'orologio e il promemoria per rilassarsi usano entrambi quest'ora. Ti sveglia solo se la sveglia dell'orologio è attiva."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник на часах и напоминание о подготовке ко сну используют это время. Будит он только при включённом будильнике на часах."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手表闹钟和睡前放松提醒都使用这个时间。只有在手表闹钟开启时，它才会叫醒你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手錶鬧鐘和睡前放鬆提醒都使用這個時間。只有在手錶鬧鐘開啟時，它才會叫醒你。"
+          }
+        }
+      }
+    },
+    "Your watch alarm is what wakes you, next on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your watch alarm is what wakes you, next on %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Uhrenwecker weckt dich, das nächste Mal %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu alarma del reloj es la que te despierta, la próxima el %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est le réveil de ta montre qui te réveille, prochain : %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É o alarme do relógio que te acorda, o próximo em %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzi Cię budzik na zegarku, następny: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È la sveglia dell'orologio a svegliarti, la prossima %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вас будит будильник на часах, ближайший: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "叫醒你的是手表闹钟，下一次是 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "叫醒你的是手錶鬧鐘，下一次是 %@。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
