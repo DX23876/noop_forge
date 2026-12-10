@@ -28,6 +28,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
 
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var watch: WatchSessionBridge
+    @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
     @Environment(\.forgeTab) private var tab
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachEnabled = false
@@ -76,7 +77,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     pageRow(.training)
                     pageRow(.coach, value: coachEnabled ? String(localized: "On") : String(localized: "Off"))
                 }
-                group("Strap and devices") {
+                group(repo.activeDeviceIsAppleWatch ? "Devices" : "Strap and devices") {
                     StrapOnly { pageRow(.strapActions) }
                     NavigationLink(value: ForgeSettingsRoute.devicesSources) {
                         ForgeHubRowLabel(icon: SettingsIcon("arrow.triangle.branch", tint: .teal),
