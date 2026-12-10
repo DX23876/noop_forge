@@ -68,7 +68,10 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   and baseline run on 58 of the owner's nights, `docs/fork/research/oura-algorithms-comparison.md`. HRV
   agrees within about 1 ms, no change. Skin temperature: on 122 nights neither method is more reliable
   (about 0.2 between night halves and with the heart for both), Oura's swings twice as wide, NOOP keeps its
-  mean. Open: whether Charge, illness and cycle weigh a single wrist night too much. Harness outside the repo.
+  mean. Charge, body signal and illness handle single nights fine; the cycle rise does not: on the owner's
+  noise with a cycle added, today's first-single-night rule is more than two days early in 53 to 73 % of
+  cycles and finds a rise in 68 of 69 cycles without one. "Three over six" is early in 4 to 7 %. Not built;
+  owner to decide (analysis change, rule to move into the core). Harness outside the repo.
 - Not built: a device choice in Android's onboarding, the stress tile's "not with the watch" note, watch
   workout kcal from Apple.
 - Open: an Android emulator round, Oura with a real ring, the watch alarm on a real
