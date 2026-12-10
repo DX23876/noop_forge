@@ -972,7 +972,16 @@ private fun ImportStep(viewModel: AppViewModel, watchMode: Boolean = false) {
     var busy by remember { mutableStateOf(false) }
     var status by rememberSaveable { mutableStateOf<String?>(null) }
     var hcReadTypes by remember {
-        mutableStateOf(HealthConnectImporter.selectedTypes(context))
+        val stored = HealthConnectImporter.selectedTypes(context)
+        // A watch wearer's steps, workouts and calories come from the watch, so they start on with recovery.
+        val watchDefaults = HealthConnectImporter.DEFAULT_TYPES + listOf(
+            HealthConnectImporter.ImportCategory.STEPS, HealthConnectImporter.ImportCategory.TRAINING,
+            HealthConnectImporter.ImportCategory.CALORIES,
+        ).flatMap { it.types }
+        val initial = if (watchMode && stored == HealthConnectImporter.DEFAULT_TYPES) {
+            watchDefaults.also { HealthConnectImporter.setSelectedTypes(context, it) }
+        } else stored
+        mutableStateOf(initial)
     }
     val importingText = uiString(R.string.onboarding_importing)
     val importLabel = uiString(R.string.onboarding_import_label)

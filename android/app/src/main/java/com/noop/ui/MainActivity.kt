@@ -48,6 +48,7 @@ import com.noop.data.WhoopRepository
 import com.noop.push.SelfHostedPushScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -178,7 +179,14 @@ class MainActivity : ComponentActivity() {
         // appears, notifications when it enables the background keep-alive, so the OS prompt never
         // lands before the screen that justifies it.
         if (NoopPrefs.of(this).getBoolean(NoopPrefs.KEY_ONBOARDED, false)) {
-            requestBlePermissions()
+            // A wearer whose active device is a Health Connect watch has no Bluetooth link to ask for,
+            // so only notifications are pre-warmed (the onboarding skipped the Bluetooth step for them too).
+            lifecycleScope.launch {
+                val active = withContext(Dispatchers.IO) {
+                    runCatching { (application as NoopApplication).deviceRegistry.activeDeviceId() }.getOrNull()
+                }
+                requestBlePermissions(bluetooth = !com.noop.core.CoreHealthPlatform.isActive(active))
+            }
         }
 
         // Re-arm the daily debug export (#510) so its schedule self-heals after a reboot or app update
@@ -233,15 +241,17 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Request the BLE permissions appropriate to the running OS version. */
-    private fun requestBlePermissions() {
+    private fun requestBlePermissions(bluetooth: Boolean = true) {
         val needed = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                // Android 12+: granular Bluetooth permissions.
-                add(Manifest.permission.BLUETOOTH_SCAN)
-                add(Manifest.permission.BLUETOOTH_CONNECT)
-            } else {
-                // Pre-12: location is required for BLE scanning.
-                add(Manifest.permission.ACCESS_FINE_LOCATION)
+            if (bluetooth) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    // Android 12+: granular Bluetooth permissions.
+                    add(Manifest.permission.BLUETOOTH_SCAN)
+                    add(Manifest.permission.BLUETOOTH_CONNECT)
+                } else {
+                    // Pre-12: location is required for BLE scanning.
+                    add(Manifest.permission.ACCESS_FINE_LOCATION)
+                }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 add(Manifest.permission.POST_NOTIFICATIONS)
