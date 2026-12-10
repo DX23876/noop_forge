@@ -1,0 +1,698 @@
+import Foundation
+
+// MARK: - Training Studio: the solver's week
+//
+// The allocation half of `PlanSolver`: what each goal could use in a week (demand), what the wearer's days hold
+// (supply), and the small deterministic optimisation that chooses and places the week's sessions. The header of
+// PlanSolver.swift describes the method; this file holds its parts. Every number is read from `StudioConstants` or an
+// existing planner; the few NOOP solver weights are marked where they are declared.
+//
+// Analysis migration required: no. Planning, not derived values.
+
+// MARK: Demand
+
+/// What a goal could use in a week, or the least it needs, in the units the solver counts.
+struct SolverNeed: Equatable {
+    var enduranceMinutes = 0
+    var enduranceSessions = 0
+    var long = false
+    var quality = 0
+    var strengthSessions = 0
+    var hardSets = 0
+    var mobilitySessions = 0
+    /// Moderate-equivalent minutes (vigorous count double, WHO 2020).
+    var activeMinutes = 0
+}
+
+/// One goal as the solver weighs it.
+struct SolverDemand {
+    /// Nil for the WHO floor the balanced strategy keeps under every plan (science.md topic 11 d).
+    let goalId: String?
+    let kind: StudioGoal.Kind
+    let isPrimary: Bool
+    /// `StudioGoalStack.weight(of:)`, or one rank below the last goal for the WHO floor.
+    let rankWeight: Double
+    /// The endurance sport whose minutes count, nil for any.
+    let family: PlannedDay.Family?
+    /// What the goal could use: the lower edge of each evidence band (the coverage the outlooks report).
+    let full: SolverNeed
+    /// The upper edge of the bands, what the primary goal asks for when it comes first.
+    let ample: SolverNeed
+    /// The least it needs: its maintenance dose, for the primary goal its minimum effective dose.
+    let floor: SolverNeed
+
+    func need(_ strategy: StudioStrategy.Kind) -> SolverNeed {
+        switch strategy {
+        case .balanced: return full
+        case .primaryFirst: return isPrimary ? ample : floor
+        case .minimal: return floor
+        }
+    }
+
+    func weight(_ strategy: StudioStrategy.Kind) -> Double {
+        strategy == .primaryFirst && isPrimary ? 2 * rankWeight : rankWeight
+    }
+}
+
+enum SolverDemands {
+    /// Hard sets a strength goal counts per week: four main patterns (squat, hinge, push, pull; NOOP grouping) at the
+    /// lower end of `strengthSetsPerPattern`.
+    static let strengthPatterns = 4
+    /// Regions a muscle goal without chosen regions counts (NOOP: the five regions the builder's splits train).
+    static let defaultMuscleRegions: [TrainingBodyRegion] = [.legs, .back, .chest, .shoulders, .arms]
+    /// Endurance minutes a race or endurance goal asks for at the least in week one: three sessions of thirty
+    /// minutes. NOOP solver weight.
+    static let minimumEnduranceMinutes = 90
+    /// Minutes per endurance session when counting how many sessions a weekly volume wants. NOOP solver weight.
+    static let minutesPerEnduranceSession = 40
+
+    /// The endurance sport a goal's endurance minutes count in.
+    static func family(of goal: StudioGoal, stack: StudioGoalStack) -> PlannedDay.Family {
+        if let f = goal.family, isEndurance(f) { return f }
+        if goal.isEndurance { return .running }
+        // Health, weight loss, maintain and sport count the stack's endurance sport, else walking.
+        return stack.goals.first(where: \.isEndurance).map { $0.family ?? .running } ?? .walking
+    }
+
+    static func isEndurance(_ f: PlannedDay.Family) -> Bool {
+        [.running, .cycling, .walking, .hiking, .swimming, .rowing, .hiit].contains(f)
+    }
+
+    /// Weekly endurance minutes a race or endurance goal could use in week one: the running minutes the wearer
+    /// sustains grown by one `weeklyGrowth` step, at least `minimumEnduranceMinutes`, at most the peak goal.
+    static func enduranceMinutes(_ goal: StudioGoal, family: PlannedDay.Family, profile: AthleteProfile) -> Int {
+        let recent = family == .running ? Double(profile.recentRunMinutesPerWeek ?? 0) : 0
+        let peak = goal.kind == .race ? Periodization.peakWeekGoalMinutes(distanceM: goal.distanceM)
+                                      : StudioConstants.whoModerateMinutes.upperBound
+        return min(peak, max(minimumEnduranceMinutes, Int(recent * StudioConstants.weeklyGrowth)))
+    }
+
+    static func all(_ request: StudioRequest, strategy: StudioStrategy.Kind) -> [SolverDemand] {
+        let stack = request.goals
+        let e = request.setup.experience
+        let dose = Periodization.maintenanceDose(age: nil)
+        var out: [SolverDemand] = []
+        for goal in stack.goals {
+            let primary = goal.id == stack.primary?.id
+            let family = family(of: goal, stack: stack)
+            var full = SolverNeed()
+            var floor = SolverNeed()
+            var ample: SolverNeed?
+            switch goal.kind {
+            case .race, .endurance:
+                let m = enduranceMinutes(goal, family: family, profile: request.profile)
+                full.enduranceMinutes = m
+                full.enduranceSessions = min(6, max(3, m / minutesPerEnduranceSession))
+                full.long = true
+                full.quality = 2
+                // Ample: the week may reach `weeklyCeiling` over what the wearer sustains, one session more.
+                var more = full
+                let recent = family == .running ? Double(request.profile.recentRunMinutesPerWeek ?? 0) : 0
+                more.enduranceMinutes = max(m, min(goal.kind == .race
+                    ? Periodization.peakWeekGoalMinutes(distanceM: goal.distanceM)
+                    : StudioConstants.whoModerateMinutes.upperBound, Int(recent * StudioConstants.weeklyCeiling)))
+                more.enduranceSessions = min(6, full.enduranceSessions + 1)
+                ample = more
+                // Spiering 2021: two sessions at the usual intensity hold it; length may fall by up to two thirds.
+                floor.enduranceSessions = dose.enduranceSessions
+                floor.quality = 1
+                floor.enduranceMinutes = m / 3
+                floor.long = primary
+            case .strength:
+                full.strengthSessions = e == .beginner ? StudioConstants.strengthFrequencyPerPattern.lowerBound
+                                                       : StudioConstants.strengthFrequencyPerPattern.upperBound
+                full.hardSets = strengthPatterns * StudioConstants.strengthSetsPerPattern.lowerBound
+                var more = full
+                more.strengthSessions = StudioConstants.strengthFrequencyPerPattern.upperBound
+                more.hardSets = strengthPatterns * StudioConstants.strengthSetsPerPattern.upperBound
+                ample = more
+                if primary {
+                    // Androulakis-Korakakis 2020: one set per lift two to three times a week still adds 1RM.
+                    floor.strengthSessions = StudioConstants.strengthFrequencyPerPattern.lowerBound
+                    floor.hardSets = strengthPatterns * StudioConstants.strengthFrequencyPerPattern.lowerBound
+                } else {
+                    floor.strengthSessions = dose.strengthSessions
+                    floor.hardSets = strengthPatterns * dose.setsPerExercise
+                }
+            case .muscle:
+                let regions = goal.regions.isEmpty ? defaultMuscleRegions : goal.regions
+                let muscles = regions.reduce(0) { $0 + StudioConstants.majorMuscleGroups($1) }
+                full.strengthSessions = e == .beginner ? 2 : 3
+                full.hardSets = regions.reduce(0) { $0 + StudioConstants.regionHardSets($1, e).lowerBound }
+                var more = full
+                more.hardSets = regions.reduce(0) { $0 + StudioConstants.regionHardSets($1, e).upperBound }
+                ample = more
+                if primary {
+                    // Iversen 2021: at least four sets per muscle a week, two sessions.
+                    floor.strengthSessions = 2
+                    floor.hardSets = muscles * 4
+                } else {
+                    floor.strengthSessions = dose.strengthSessions
+                    floor.hardSets = muscles * dose.setsPerExercise
+                }
+            case .health:
+                full.activeMinutes = StudioConstants.whoModerateMinutes.lowerBound
+                full.strengthSessions = StudioConstants.whoStrengthDays
+                floor = full
+                var more = full
+                more.activeMinutes = StudioConstants.whoModerateMinutes.upperBound
+                ample = more
+            case .weightLoss:
+                // Activity minutes and strength to keep muscle; calories belong to the diet plan, never here.
+                full.activeMinutes = StudioConstants.whoModerateMinutes.upperBound
+                full.strengthSessions = StudioConstants.whoStrengthDays
+                floor.activeMinutes = StudioConstants.whoModerateMinutes.lowerBound
+                floor.strengthSessions = StudioConstants.whoStrengthDays
+            case .mobility:
+                full.mobilitySessions = 3
+                floor.mobilitySessions = 2
+            case .maintain:
+                full.enduranceSessions = dose.enduranceSessions
+                full.quality = 1
+                full.strengthSessions = dose.strengthSessions
+                full.hardSets = strengthPatterns * dose.setsPerExercise
+                floor = full
+            case .sport:
+                // NOOP: the sport itself is the wearer's fixed sessions; the plan adds two strength sessions, one
+                // mobility and one easy endurance session around it.
+                full.strengthSessions = StudioConstants.whoStrengthDays
+                full.mobilitySessions = 1
+                full.enduranceSessions = 1
+                floor.strengthSessions = dose.strengthSessions
+            }
+            out.append(SolverDemand(goalId: goal.id, kind: goal.kind, isPrimary: primary,
+                                    rankWeight: stack.weight(of: goal.id), family: family, full: full,
+                                    ample: ample ?? full, floor: floor))
+        }
+        if strategy == .balanced, !stack.goals.contains(where: { $0.kind == .health }) {
+            var who = SolverNeed()
+            who.activeMinutes = StudioConstants.whoModerateMinutes.lowerBound
+            who.strengthSessions = StudioConstants.whoStrengthDays
+            let family = stack.goals.first(where: \.isEndurance).map { $0.family ?? .running } ?? .walking
+            out.append(SolverDemand(goalId: nil, kind: .health, isPrimary: false,
+                                    rankWeight: pow(0.5, Double(stack.goals.count)), family: family,
+                                    full: who, ample: who, floor: who))
+        }
+        return out
+    }
+}
+
+// MARK: Items and the week
+
+/// A session the solver can place, before its content.
+struct SolverItem: Hashable, Comparable {
+    enum Kind: Int, Comparable {
+        case long, quality, strength, easy, mobility
+        static func < (a: Kind, b: Kind) -> Bool { a.rawValue < b.rawValue }
+    }
+    let kind: Kind
+    let family: PlannedDay.Family
+    /// The minutes it would like.
+    let size: Int
+    /// The fewest minutes it is worth placing with.
+    let minimum: Int
+
+    var isKey: Bool { kind == .long || kind == .quality }
+    /// Hard for the weekly count of hard endurance sessions (a brisk or hill walk is moderate).
+    var isHard: Bool { kind == .quality && family != .walking && family != .hiking }
+    var isEnduranceKind: Bool { kind == .long || kind == .quality || kind == .easy }
+    /// `StudioSession.countsTowardDayLimit`, the one rule, asked of a session of this item's family.
+    var countsTowardDayLimit: Bool {
+        StudioSession(id: "", family: family, effort: .easy, title: "", weekday: .monday, minutes: 0, content: .rest)
+            .countsTowardDayLimit
+    }
+
+    static func < (a: SolverItem, b: SolverItem) -> Bool {
+        if a.kind != b.kind { return a.kind < b.kind }
+        if a.family != b.family { return a.family.rawValue < b.family.rawValue }
+        if a.size != b.size { return a.size > b.size }
+        return a.minimum < b.minimum
+    }
+}
+
+struct SolverPlaced: Hashable {
+    let item: SolverItem
+    let weekday: TrainingWeekday
+    let minutes: Int
+}
+
+struct SolverLayout {
+    var placed: [SolverPlaced]
+    /// Soft-rule penalty of the placement.
+    var penalty: Double
+}
+
+/// What the wearer's week offers and the rules every placement obeys.
+struct SolverContext {
+    let request: StudioRequest
+    /// Days with minutes, Monday first.
+    let days: [StudioAvailability.Day]
+    let fixed: [StudioSession]
+    let fixedMinutes: [TrainingWeekday: Int]
+    let fixedCount: [TrainingWeekday: Int]
+    /// Weekdays of fixed sessions that are hard endurance (spacing and heavy-legs rules read them).
+    let fixedKeyDays: [TrainingWeekday]
+    let strengthEmphasis: TrainingEmphasis
+
+    init(_ request: StudioRequest) {
+        self.request = request
+        days = request.availability.days.filter { $0.minutes > 0 }
+        fixed = request.availability.fixed
+        var minutes: [TrainingWeekday: Int] = [:]
+        var count: [TrainingWeekday: Int] = [:]
+        for f in fixed {
+            minutes[f.weekday, default: 0] += f.minutes
+            if f.countsTowardDayLimit { count[f.weekday, default: 0] += 1 }
+        }
+        fixedMinutes = minutes
+        fixedCount = count
+        fixedKeyDays = fixed.filter { SolverDemands.isEndurance($0.family) && ($0.effort.isHard || $0.isKey) }
+            .map(\.weekday)
+        strengthEmphasis = SolverStrength.emphasis(request.goals)
+    }
+
+    func free(_ day: StudioAvailability.Day) -> Int { max(0, day.minutes - (fixedMinutes[day.weekday] ?? 0)) }
+
+    /// The single-session cap of a family: 110 % of the longest session of the last 30 days, never below a floor
+    /// (`LadderProgress.capFloorMinutes` for running; an hour for walks, hikes and other sports, since science.md
+    /// topic 3 applies the cap to walks only above an hour and to long rides as a labelled NOOP extrapolation).
+    func sessionCap(_ family: PlannedDay.Family) -> Int {
+        let floor = family == .running ? LadderProgress.capFloorMinutes : 60
+        let longest = Double(request.profile.longestRecentMinutes[family] ?? 0)
+        return max(floor, Int((longest * StudioConstants.singleSessionCap).rounded(.down)))
+    }
+
+    /// Whether the template of each strength session (by count) leans on the legs heavily: it holds a main squat,
+    /// hinge or lunge. Stricter than `PlanBuilder.leansOnLegs` on purpose: a heavy squat on a full-body day loads
+    /// the legs before a key run as much as on a leg day.
+    func legsTemplates(_ n: Int) -> [Bool] {
+        guard n > 0 else { return [] }
+        let templates = PlanBuilder.split(days: max(2, n), emphasis: strengthEmphasis)
+        return (0..<n).map { SolverStrength.heavyLegs(templates[$0 % templates.count]) }
+    }
+}
+
+// MARK: The search
+
+/// NOOP solver weights. They shape the search, not the plan's numbers; each is small against a goal's weight (1 for
+/// the primary goal) so a soft rule never outweighs a goal.
+enum SolverWeights {
+    /// Placement value per item kind (long run and key sessions first, then strength, easy, mobility).
+    static func placement(_ k: SolverItem.Kind) -> Double {
+        switch k { case .long: return 3; case .quality: return 2; case .strength: return 2; case .easy: return 1
+        case .mobility: return 0.5 }
+    }
+    /// Per unit of easy share below the floor.
+    static let easyShareShortfall = 2.0
+    /// A week without a day off.
+    static let noRestDay = 0.2
+    /// A hard run in the 24 h before a heavy leg session (`hardRunBeforeHeavyLegsHours`, soft).
+    static let hardRunBeforeLegs = 0.05
+    /// Heavy legs 48 to 72 h before a key session (`heavyLegsToFailureClearHours`, soft; owner 2026-12-10).
+    static let legsWithin72h = 0.02
+    /// Two sessions on one day (soft: next-day separation is preferred, Robineau 2016).
+    static let doubleDay = 0.05
+    /// Training on consecutive days, per pair (spreading the week).
+    static let consecutiveDays = 0.01
+    /// Two heavy leg sessions on consecutive days (`PlanReview`'s rule, soft here).
+    static let legsBackToBack = 0.05
+    /// Cost of a goal the week gives nothing (any strategy).
+    static let goalAbsent = 1.0
+    /// Balanced strategy: weight of each goal's floor, equal for every goal.
+    static let floorKept = 1.0
+    /// Minimal strategy: cost per planned minute, so of two weeks reaching the same floors the shorter wins.
+    static let minimalMinuteCost = 0.0005
+    /// Share of a quality session counted as hard when estimating the easy share before content exists.
+    static let qualityHardShare = 0.5
+    /// Coverage component weights.
+    static let minutes = 2.0, sessions = 1.0, long = 1.0, quality = 1.0, strength = 1.0, sets = 1.0
+    static let mobility = 1.0, active = 2.0
+    /// Placement search nodes and local-search rounds (bounded, deterministic).
+    static let placementNodes = 4_000
+    static let greedySteps = 24
+    static let localRounds = 8
+}
+
+/// Weekly totals of a layout, the inputs of coverage.
+struct SolverStats {
+    var enduranceMinutes: [PlannedDay.Family: Int] = [:]
+    var enduranceSessions: [PlannedDay.Family: Int] = [:]
+    var long: Set<PlannedDay.Family> = []
+    var quality: [PlannedDay.Family: Int] = [:]
+    var strengthSessions = 0
+    var strengthMinutes = 0
+    var mobilitySessions = 0
+    var activeMinutes = 0
+    var planMinutes = 0
+    /// Hard sets counted from built sessions, when known; otherwise estimated from the minutes.
+    var hardSets: Double?
+
+    init(_ placed: [SolverPlaced], fixed: [StudioSession]) {
+        for p in placed {
+            planMinutes += p.minutes
+            switch p.item.kind {
+            case .long, .quality, .easy:
+                enduranceMinutes[p.item.family, default: 0] += p.minutes
+                enduranceSessions[p.item.family, default: 0] += 1
+                activeMinutes += p.minutes * (p.item.isHard ? 2 : 1)
+                if p.item.kind == .long { long.insert(p.item.family) }
+                if p.item.kind == .quality { quality[p.item.family, default: 0] += 1 }
+            case .strength:
+                strengthSessions += 1; strengthMinutes += p.minutes
+            case .mobility:
+                mobilitySessions += 1
+            }
+        }
+        for f in fixed {
+            if SolverDemands.isEndurance(f.family) {
+                enduranceMinutes[f.family, default: 0] += f.minutes
+                enduranceSessions[f.family, default: 0] += 1
+                activeMinutes += f.minutes * (f.effort.isHard ? 2 : 1)
+                if f.effort.isHard { quality[f.family, default: 0] += 1 }
+            } else if f.family == .strength {
+                strengthSessions += 1; strengthMinutes += f.minutes
+            } else if f.family == .mobility {
+                mobilitySessions += 1
+            } else {
+                activeMinutes += f.minutes
+            }
+        }
+    }
+
+    /// Share of a goal's need the week supplies, 0...1: the weighted mean of each counted part's supplied share.
+    func coverage(_ need: SolverNeed, family: PlannedDay.Family?) -> Double {
+        func sum(_ d: [PlannedDay.Family: Int]) -> Int { family.map { d[$0] ?? 0 } ?? d.values.reduce(0, +) }
+        var parts: [(Double, Double, Double)] = []   // supplied, demanded, weight
+        if need.enduranceMinutes > 0 {
+            parts.append((Double(sum(enduranceMinutes)), Double(need.enduranceMinutes), SolverWeights.minutes))
+        }
+        if need.enduranceSessions > 0 {
+            parts.append((Double(sum(enduranceSessions)), Double(need.enduranceSessions), SolverWeights.sessions))
+        }
+        if need.long {
+            let has = family.map { long.contains($0) } ?? !long.isEmpty
+            parts.append((has ? 1 : 0, 1, SolverWeights.long))
+        }
+        if need.quality > 0 { parts.append((Double(sum(quality)), Double(need.quality), SolverWeights.quality)) }
+        if need.strengthSessions > 0 {
+            parts.append((Double(strengthSessions), Double(need.strengthSessions), SolverWeights.strength))
+        }
+        if need.hardSets > 0 {
+            let sets = hardSets ?? Double(strengthMinutes) / VolumeTargets.minutesPerSet
+            parts.append((sets, Double(need.hardSets), SolverWeights.sets))
+        }
+        if need.mobilitySessions > 0 {
+            parts.append((Double(mobilitySessions), Double(need.mobilitySessions), SolverWeights.mobility))
+        }
+        if need.activeMinutes > 0 {
+            parts.append((Double(activeMinutes), Double(need.activeMinutes), SolverWeights.active))
+        }
+        guard !parts.isEmpty else { return 1 }
+        let total = parts.reduce(0) { $0 + $1.2 }
+        return parts.reduce(0) { $0 + min(1, $1.0 / $1.1) * $1.2 } / total
+    }
+}
+
+/// Greedy allocation by marginal value per minute, then a bounded local search of removals and exchanges; every
+/// candidate set is placed by an exhaustive, node-bounded search over the days.
+struct SolverSearch {
+    let ctx: SolverContext
+    let demands: [SolverDemand]
+    let strategy: StudioStrategy.Kind
+    /// Placements already searched, by the sorted item list (the local search revisits sets).
+    private let memo = Memo()
+
+    private final class Memo { var placed: [[SolverItem]: SolverLayout?] = [:] }
+
+    init(ctx: SolverContext, demands: [SolverDemand], strategy: StudioStrategy.Kind) {
+        self.ctx = ctx; self.demands = demands; self.strategy = strategy
+    }
+
+    // MARK: Menu
+
+    /// The items the week can choose from, with how many of each kind and sport it may hold.
+    func menu() -> [(item: SolverItem, limit: Int)] {
+        var out: [(SolverItem, Int)] = []
+        var families: [PlannedDay.Family] = []
+        for d in demands {
+            let n = d.need(strategy)
+            let wantsEndurance = n.enduranceMinutes > 0 || n.enduranceSessions > 0 || n.long || n.quality > 0
+                || n.activeMinutes > 0
+            if wantsEndurance, let f = d.family, !families.contains(f) { families.append(f) }
+        }
+        let dayCount = ctx.days.count
+        for f in families {
+            let m = demands.filter { $0.family == f }.map {
+                max($0.need(strategy).enduranceMinutes, $0.need(strategy).activeMinutes, $0.full.enduranceMinutes)
+            }
+                .max() ?? SolverDemands.minimumEnduranceMinutes
+            let cap = ctx.sessionCap(f)
+            let longest = ctx.request.profile.longestRecentMinutes[f] ?? 0
+            let longSize = min(cap, max(Int(Double(m) * RunWeekPlanner.longShare), longest, 30))
+            let qualitySize = min(cap, max(30, Int(Double(m) * RunWeekPlanner.hardShare)))
+            let easySize = min(cap, max(20, Int(Double(m) * (1 - RunWeekPlanner.longShare - RunWeekPlanner.hardShare) / 2)))
+            let sized: [(SolverItem.Kind, Int, Int, Int)] = [
+                (.long, longSize, 20, 1), (.quality, qualitySize, 30, 2), (.easy, easySize, 20, min(5, dayCount))]
+            for (kind, size, minimum, limit) in sized where size >= minimum {
+                out.append((SolverItem(kind: kind, family: f, size: size, minimum: minimum), limit))
+                if strategy == .minimal, size > minimum {
+                    out.append((SolverItem(kind: kind, family: f, size: minimum, minimum: minimum), limit))
+                }
+            }
+        }
+        let strengthWanted = demands.contains { $0.need(strategy).strengthSessions > 0 }
+        if strengthWanted {
+            let heavy = demands.contains { ($0.kind == .strength || $0.kind == .muscle) && $0.goalId != nil }
+            let size = heavy ? 60 : 30   // NOOP: a full session, or the busy-week 30 minutes (Iversen 2021)
+            out.append((SolverItem(kind: .strength, family: .strength, size: size, minimum: 20), min(6, dayCount)))
+            if strategy == .minimal, size > 30 {
+                out.append((SolverItem(kind: .strength, family: .strength, size: 30, minimum: 20), min(6, dayCount)))
+            }
+        }
+        if demands.contains(where: { $0.need(strategy).mobilitySessions > 0 }) {
+            // NOOP: a short mobility session of ten to fifteen minutes.
+            out.append((SolverItem(kind: .mobility, family: .mobility, size: 15, minimum: 10), min(3, dayCount)))
+        }
+        return out
+    }
+
+    // MARK: Objective
+
+    func objective(_ layout: SolverLayout) -> Double {
+        let stats = SolverStats(layout.placed, fixed: ctx.fixed)
+        var v = 0.0
+        for d in demands { v += d.weight(strategy) * stats.coverage(d.need(strategy), family: d.family) }
+        // A goal left with nothing at all is what the audit calls uncovered: every strategy gives each goal
+        // something when the week can hold it.
+        for d in demands where d.goalId != nil && stats.coverage(d.floor, family: d.family) <= 0 {
+            v -= SolverWeights.goalAbsent
+        }
+        if strategy == .balanced {
+            // Every goal's floor first, whatever its rank (science.md topics 5 and 11: maintenance doses and the WHO
+            // floor are floors, not something another goal takes away).
+            for d in demands where d.goalId != nil {
+                v += SolverWeights.floorKept * stats.coverage(d.floor, family: d.family)
+            }
+        }
+        v -= layout.penalty
+        if strategy == .minimal { v -= SolverWeights.minimalMinuteCost * Double(stats.planMinutes) }
+        return v
+    }
+
+    // MARK: Run
+
+    func run() -> SolverLayout {
+        let menu = self.menu()
+        let empty = SolverLayout(placed: [], penalty: penalty(placed: []))
+        var selected: [SolverItem] = []
+        var layout = empty
+        var value = objective(empty)
+        func count(_ item: SolverItem, in list: [SolverItem]) -> Int {
+            list.filter { $0.kind == item.kind && $0.family == item.family }.count
+        }
+        // Greedy: the item with the best gain per minute, while anything gains.
+        for _ in 0..<SolverWeights.greedySteps {
+            var best: (rate: Double, items: [SolverItem], layout: SolverLayout, value: Double)?
+            for (item, limit) in menu where count(item, in: selected) < limit {
+                let trial = selected + [item]
+                guard let placed = place(trial) else { continue }
+                let v = objective(placed)
+                let gain = v - value
+                guard gain > 1e-9 else { continue }
+                let rate = gain / Double(item.size)
+                if best == nil || rate > best!.rate + 1e-12 { best = (rate, trial, placed, v) }
+            }
+            guard let best else { break }
+            selected = best.items; layout = best.layout; value = best.value
+        }
+        // Local search: remove or exchange one item when the week gets strictly better.
+        for _ in 0..<SolverWeights.localRounds {
+            var improved = false
+            for i in selected.indices {
+                var trial = selected; trial.remove(at: i)
+                if let placed = place(trial), objective(placed) > value + 1e-9 {
+                    selected = trial; layout = placed; value = objective(placed); improved = true; break
+                }
+            }
+            if !improved {
+                outer: for i in selected.indices {
+                    for (item, limit) in menu where item != selected[i] {
+                        var trial = selected; trial.remove(at: i)
+                        guard count(item, in: trial) < limit else { continue }
+                        trial.append(item)
+                        if let placed = place(trial), objective(placed) > value + 1e-9 {
+                            selected = trial; layout = placed; value = objective(placed); improved = true
+                            break outer
+                        }
+                    }
+                }
+            }
+            if !improved { break }
+        }
+        return layout
+    }
+
+    // MARK: Placement
+
+    /// The best placement of `items` on the days, nil when the hard rules leave none. Exhaustive in a fixed order
+    /// (items by kind, days Monday first, identical items in non-decreasing day order) up to a node limit.
+    func place(_ items: [SolverItem]) -> SolverLayout? {
+        let sorted = items.sorted()
+        if let hit = memo.placed[sorted] { return hit }
+        let made = search(sorted)
+        memo.placed[sorted] = made
+        return made
+    }
+
+    private func search(_ sorted: [SolverItem]) -> SolverLayout? {
+        let days = ctx.days
+        var usedMinutes = [Int](repeating: 0, count: days.count)
+        var sessions = days.map { ctx.fixedCount[$0.weekday] ?? 0 }
+        var mobility = [Bool](repeating: false, count: days.count)
+        var strengthDay = [Bool](repeating: false, count: days.count)
+        var keyDays: [TrainingWeekday] = ctx.fixedKeyDays
+        var current: [SolverPlaced] = []
+        var dayIndex: [Int] = []
+        var best: (score: Double, placed: [SolverPlaced], penalty: Double)?
+        var nodes = 0
+        // Branch and bound: a partial placement cannot end above its fill so far plus a full fill of what is left
+        // (penalties only subtract).
+        var rest = [Double](repeating: 0, count: sorted.count + 1)
+        for i in stride(from: sorted.count - 1, through: 0, by: -1) {
+            rest[i] = rest[i + 1] + SolverWeights.placement(sorted[i].kind)
+        }
+        var fill = 0.0
+        var hardPlaced = ctx.fixed.filter { SolverDemands.isEndurance($0.family) && $0.effort.isHard }.count
+        // With every template of this many strength sessions leaning on the legs (three or fewer: full-body days),
+        // each strength day must already keep clear of the key sessions, which are placed before it.
+        let strengthCount = sorted.filter { $0.kind == .strength }.count
+        let allLegs = strengthCount > 0 && ctx.legsTemplates(strengthCount).allSatisfy { $0 }
+
+        func dfs(_ i: Int) {
+            nodes += 1
+            guard nodes <= SolverWeights.placementNodes else { return }
+            if let best, fill + rest[i] <= best.score + 1e-9 { return }
+            if i == sorted.count {
+                guard leafAllowed(current) else { return }
+                let p = penalty(placed: current)
+                let score = fill - p
+                if best == nil || score > best!.score + 1e-9 { best = (score, current, p) }
+                return
+            }
+            let item = sorted[i]
+            let startDay = i > 0 && sorted[i - 1] == item ? dayIndex[i - 1] : 0
+            for d in startDay..<days.count {
+                let day = days[d]
+                let free = ctx.free(day) - usedMinutes[d]
+                guard free >= item.minimum else { continue }
+                let counts = item.countsTowardDayLimit
+                if counts {
+                    guard sessions[d] < (day.allowsDouble ? 2 : 1) else { continue }
+                } else {
+                    // A block that does not count toward the day (mobility) is placed once a day at most.
+                    guard !mobility[d] else { continue }
+                }
+                if item.kind == .strength && strengthDay[d] { continue }
+                if item.kind == .strength && allLegs && SolverRules.legsTooClose(day.weekday, keys: keyDays) {
+                    continue
+                }
+                if item.isHard && hardPlaced >= StudioConstants.maxHardEnduranceSessions(trainingDays: 7) { continue }
+                if item.isKey {
+                    let tooClose = keyDays.contains { SolverRules.distance($0, day.weekday) * 24
+                        < StudioConstants.hoursBetweenHardEndurance }
+                    if tooClose { continue }
+                }
+                let minutes = min(item.size, free)
+                usedMinutes[d] += minutes
+                if counts { sessions[d] += 1 } else { mobility[d] = true }
+                if item.kind == .strength { strengthDay[d] = true }
+                if item.isKey { keyDays.append(day.weekday) }
+                if item.isHard { hardPlaced += 1 }
+                current.append(SolverPlaced(item: item, weekday: day.weekday, minutes: minutes))
+                dayIndex.append(d)
+                let gained = SolverWeights.placement(item.kind) * Double(minutes) / Double(item.size)
+                fill += gained
+                dfs(i + 1)
+                fill -= gained
+                dayIndex.removeLast()
+                if item.isHard { hardPlaced -= 1 }
+                current.removeLast()
+                if item.isKey { keyDays.removeLast() }
+                if item.kind == .strength { strengthDay[d] = false }
+                if counts { sessions[d] -= 1 } else { mobility[d] = false }
+                usedMinutes[d] -= minutes
+            }
+        }
+        dfs(0)
+        guard let best else { return nil }
+        return SolverLayout(placed: best.placed, penalty: best.penalty)
+    }
+
+    /// The rules checked on a whole week: the hard-session count and heavy legs before key sessions.
+    func leafAllowed(_ placed: [SolverPlaced]) -> Bool {
+        let enduranceDays = Set(placed.filter(\.item.isEnduranceKind).map(\.weekday)
+            + ctx.fixed.filter { SolverDemands.isEndurance($0.family) }.map(\.weekday))
+        let hard = placed.filter(\.item.isHard).count
+            + ctx.fixed.filter { SolverDemands.isEndurance($0.family) && $0.effort.isHard }.count
+        guard hard <= StudioConstants.maxHardEnduranceSessions(trainingDays: enduranceDays.count) else { return false }
+        return SolverRules.strengthAssignment(placed, ctx: ctx) != nil
+    }
+
+    /// The soft rules of a week.
+    func penalty(placed: [SolverPlaced]) -> Double {
+        var p = 0.0
+        let endurance = placed.filter(\.item.isEnduranceKind).reduce(0) { $0 + $1.minutes }
+        if endurance > 0 {
+            let hard = placed.filter(\.item.isHard).reduce(0.0) {
+                $0 + Double($1.minutes) * SolverWeights.qualityHardShare
+            }
+            let share = 1 - hard / Double(endurance)
+            let floor = StudioConstants.easyShareFloor(weeklyEnduranceMinutes: endurance)
+            p += max(0, floor - share) * SolverWeights.easyShareShortfall
+        }
+        let trainingDays = Set(placed.map(\.weekday) + ctx.fixed.map(\.weekday))
+        if trainingDays.count >= 7 { p += SolverWeights.noRestDay }
+        for day in trainingDays where trainingDays.contains(SolverRules.next(day)) {
+            p += SolverWeights.consecutiveDays
+        }
+        var perDay: [TrainingWeekday: Int] = [:]
+        for s in placed where s.item.countsTowardDayLimit { perDay[s.weekday, default: 0] += 1 }
+        for f in ctx.fixed where f.countsTowardDayLimit { perDay[f.weekday, default: 0] += 1 }
+        p += Double(perDay.values.filter { $0 > 1 }.count) * SolverWeights.doubleDay
+        if let assignment = SolverRules.strengthAssignment(placed, ctx: ctx) {
+            let legsDays = assignment.filter(\.legs).map(\.weekday)
+            let keys = SolverRules.keyDays(placed, ctx: ctx)
+            let hardDays = placed.filter(\.item.isHard).map(\.weekday) + ctx.fixedKeyDays
+            for l in legsDays {
+                if hardDays.contains(where: { SolverRules.forward($0, l) * 24 == StudioConstants.hardRunBeforeHeavyLegsHours }) {
+                    p += SolverWeights.hardRunBeforeLegs
+                }
+                if keys.contains(where: { SolverRules.forward(l, $0) * 24 == StudioConstants.heavyLegsToFailureClearHours }) {
+                    p += SolverWeights.legsWithin72h
+                }
+                if legsDays.contains(SolverRules.next(l)) { p += SolverWeights.legsBackToBack }
+            }
+        }
+        return p
+    }
+}

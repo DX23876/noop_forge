@@ -431,7 +431,8 @@ struct PlanRepair {
     /// then sets, mobility drills.
     private mutating func fitDays(_ i: Int) {
         for inst in plan.week(i) {
-            guard Self.isPlanned(inst), let day = plan.availability.day(inst.weekday), day.minutes > 0 else { continue }
+            guard Self.isPlanned(inst), !inst.isRace, let day = plan.availability.day(inst.weekday), day.minutes > 0
+            else { continue }
             let now = minutes(inst)
             guard now > Double(day.minutes) + 0.5 else { continue }
             let changed: Bool
@@ -452,18 +453,16 @@ struct PlanRepair {
     /// days (four plan weeks, or the profile's longest while the plan is that young), are cut to the limit.
     private mutating func enduranceJumps(_ i: Int) {
         let week = plan.week(i)
+        let previous = (max(0, i - 4)..<i).map { plan.week($0) }
         var families: [PlannedDay.Family] = []
-        for s in week where Self.isEndurance(s) && !families.contains(s.family) { families.append(s.family) }
+        for s in week where Self.grows(s) && !families.contains(s.family) { families.append(s.family) }
         for f in families {
             let weekly = familyMinutes(i, f)
-            var ref = (max(0, i - 4)..<i).map { familyMinutes($0, f) }.max() ?? 0
-            if f == .running, let recent = context.profile?.recentRunMinutesPerWeek, daysAhead(i) < 28 {
-                ref = max(ref, Double(recent))
-            }
-            let limit = ref * StudioConstants.weeklyCeiling
-            guard ref > 0, weekly > limit + 0.5 else { continue }
+            guard let limit = StudioGrowthCaps.limits(family: f, previous: previous, daysAhead: daysAhead(i),
+                                                      profile: context.profile).week,
+                  weekly > limit + 0.5 else { continue }
             var changed = false
-            for s in plan.week(i) where Self.isEndurance(s) && s.family == f {
+            for s in plan.week(i) where Self.grows(s) && s.family == f {
                 changed = fit(s.id, week: i, to: minutes(s) * limit / weekly) || changed
             }
             let values = ["kind": "week", "family": f.rawValue, "value": "\(Int(weekly.rounded()))",
@@ -471,15 +470,11 @@ struct PlanRepair {
             if changed { fixed(.enduranceJumpCapped, week: i, session: nil, values) }
             else { notice(.enduranceJumpCapped, week: i, session: nil, values) }
         }
-        for s in plan.week(i) where Self.isEndurance(s) {
-            var ref = (max(0, i - 4)..<i).flatMap { plan.week($0) }
-                .filter { Self.isEndurance($0) && $0.family == s.family }.map(minutes).max() ?? 0
-            if let longest = context.profile?.longestRecentMinutes[s.family], daysAhead(i) < 30 {
-                ref = max(ref, Double(longest))
-            }
-            let limit = ref * StudioConstants.singleSessionCap
+        for s in plan.week(i) where Self.grows(s) {
             let now = minutes(s)
-            guard ref > 0, now > limit + 0.5 else { continue }
+            guard let limit = StudioGrowthCaps.limits(family: s.family, previous: previous, daysAhead: daysAhead(i),
+                                                      profile: context.profile).session,
+                  now > limit + 0.5 else { continue }
             let values = ["kind": "session", "family": s.family.rawValue, "value": "\(Int(now.rounded()))",
                           "limit": "\(Int(limit.rounded()))"]
             if fit(s.id, week: i, to: limit) { fixed(.enduranceJumpCapped, week: i, session: s.id, values) }
@@ -488,7 +483,7 @@ struct PlanRepair {
     }
 
     private func familyMinutes(_ i: Int, _ f: PlannedDay.Family) -> Double {
-        plan.week(i).filter { Self.isEndurance($0) && $0.family == f }.map(minutes).reduce(0, +)
+        plan.week(i).filter { Self.grows($0) && $0.family == f }.map(minutes).reduce(0, +)
     }
 
     /// Two sessions on a day that does not allow doubles: the one ranked lower (a fixed session first, then a key
@@ -497,7 +492,8 @@ struct PlanRepair {
         for w in TrainingWeekday.allCases where !(plan.availability.day(w)?.allowsDouble ?? false) {
             let week = plan.week(i)
             let extra = plan.availability.fixed.filter { f in f.weekday == w && !week.contains { $0.id == f.id } }
-            let here = week.enumerated().filter { $0.element.weekday == w && Self.isPlanned($0.element, fixedToo: true) }
+            let here = week.enumerated()
+                .filter { $0.element.weekday == w && $0.element.countsTowardDayLimit && Self.isPlanned($0.element, fixedToo: true) }
                 .sorted { a, b in
                     (Self.isFixed(a.element) ? 0 : 1, a.element.isKey ? 0 : 1, a.element.startMinute ?? 0, a.offset)
                         < (Self.isFixed(b.element) ? 0 : 1, b.element.isKey ? 0 : 1, b.element.startMinute ?? 0, b.offset)
@@ -571,7 +567,7 @@ struct PlanRepair {
     private mutating func regionSets(_ i: Int) {
         for r in TrainingBodyRegion.allCases where r != .other {
             let limit = context.profile?.volumeTolerance[r]?.high
-                ?? Double(StudioConstants.hypertrophySetsPerMuscle(experience).upperBound)
+                ?? Double(StudioConstants.regionHardSets(r, experience).upperBound)
             let before = catalogue.hardSets(plan.week(i))[r] ?? 0
             guard before > limit + 1e-9 else { continue }
             var changed = false
@@ -735,6 +731,9 @@ struct PlanRepair {
         if case .endurance = s.content { return true } else { return false }
     }
 
+    /// Endurance the growth caps measure: every endurance session but the race, whose length is the race's.
+    static func grows(_ s: StudioSession) -> Bool { isEndurance(s) && !s.isRace }
+
     static func isFixed(_ s: StudioSession) -> Bool {
         if case .fixed = s.content { return true } else { return false }
     }
@@ -797,5 +796,30 @@ struct PlanRepair {
 
     static func format(_ x: Double) -> String {
         x == x.rounded() ? "\(Int(x))" : String(format: "%.2f", x)
+    }
+}
+
+// MARK: - Endurance growth limits, one reader
+
+/// The two endurance growth limits of a week, read by the validator's repair and by the solver's growth check, so
+/// the two cannot drift: a family's week may reach `weeklyCeiling` times the most of the four weeks before (for runs,
+/// the wearer's recent running week while the week starts within 28 days), and one session `singleSessionCap` times
+/// the longest of about the last 30 days (the four weeks before, or the profile's longest while the week starts within
+/// 30 days). Minutes are `StudioDuration`'s; the race is not growth (`PlanRepair.grows`).
+enum StudioGrowthCaps {
+    /// `previous` holds the up to four weeks before the week (oldest first), `daysAhead` the days from today to the
+    /// week's start. Nil where there is nothing to measure against.
+    static func limits(family f: PlannedDay.Family, previous: [[StudioSession]], daysAhead: Int,
+                       profile: AthleteProfile?) -> (week: Double?, session: Double?) {
+        let grown = previous.suffix(4).map { $0.filter { PlanRepair.grows($0) && $0.family == f } }
+        let minutes = { (s: StudioSession) in StudioDuration.minutes(s, profile: profile) }
+        var weekRef = grown.map { $0.map(minutes).reduce(0, +) }.max() ?? 0
+        if f == .running, let recent = profile?.recentRunMinutesPerWeek, daysAhead < 28 {
+            weekRef = max(weekRef, Double(recent))
+        }
+        var sessionRef = grown.flatMap { $0 }.map(minutes).max() ?? 0
+        if let longest = profile?.longestRecentMinutes[f], daysAhead < 30 { sessionRef = max(sessionRef, Double(longest)) }
+        return (weekRef > 0 ? weekRef * StudioConstants.weeklyCeiling : nil,
+                sessionRef > 0 ? sessionRef * StudioConstants.singleSessionCap : nil)
     }
 }

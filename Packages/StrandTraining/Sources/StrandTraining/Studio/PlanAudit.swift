@@ -36,6 +36,7 @@ public enum PlanAudit {
         var seconds: [[StudioEffort: Double]] = []
         var sets: [[TrainingBodyRegion: Double]] = []
         var load: [Double] = []
+        var rampLoad: [Double] = []
         var spacing: [[Int]] = []
         for (i, week) in weeks.enumerated() {
             var bySeconds: [StudioEffort: Double] = [:]
@@ -45,6 +46,7 @@ public enum PlanAudit {
             seconds.append(bySeconds)
             sets.append(catalogue.hardSets(week))
             load.append(week.map { sessionLoad($0, profile: profile) }.reduce(0, +))
+            rampLoad.append(week.filter { !$0.isRace }.map { sessionLoad($0, profile: profile) }.reduce(0, +))
             let hard = StudioTimeline.events(plan, weeks: [i]).filter { isHard($0.session) }
             spacing.append(zip(hard, hard.dropFirst()).map { Int(StudioTimeline.hours($0, $1).rounded()) })
         }
@@ -58,7 +60,7 @@ public enum PlanAudit {
         }
 
         var check = AuditFindings(plan: plan, weeks: weeks, catalogue: catalogue, context: context,
-                                  experience: experience, seconds: seconds, sets: sets, load: load)
+                                  experience: experience, seconds: seconds, sets: sets, load: rampLoad)
         check.run(coverage: coverage)
 
         return StudioAudit(effortMinutes: seconds.map { $0.mapValues { Int(($0 / 60).rounded()) } },
@@ -140,8 +142,8 @@ public enum PlanAudit {
         case .muscle:
             let regions = goal.regions.isEmpty ? majorRegions : goal.regions
             let sets = catalogue.hardSets(serving)
-            let need = Double(StudioConstants.hypertrophySetsPerMuscle(experience).lowerBound)
-            return regions.map { share(sets[$0] ?? 0, need) }.reduce(0, +) / Double(regions.count)
+            return regions.map { share(sets[$0] ?? 0, Double(StudioConstants.regionHardSets($0, experience).lowerBound)) }
+                .reduce(0, +) / Double(regions.count)
         case .mobility:
             return share(Double(serving.count), Double(mobilitySessionsPerWeek))
         case .maintain:
@@ -176,6 +178,7 @@ private struct AuditFindings {
     let experience: TrainingExperience
     let seconds: [[StudioEffort: Double]]
     let sets: [[TrainingBodyRegion: Double]]
+    /// Weekly load without the race itself: the race is the goal, never a ramp to warn about.
     let load: [Double]
     var findings: [StudioFinding] = []
 
@@ -228,9 +231,9 @@ private struct AuditFindings {
     /// above the wearer's own tolerance (its point estimate) or, without one, above the top of the range. One finding
     /// per region, at the first week, with the number of weeks.
     private mutating func regions() {
-        let range = StudioConstants.hypertrophySetsPerMuscle(experience)
         for goal in plan.goals.goals where goal.kind == .muscle {
             for r in goal.regions.isEmpty ? PlanAudit.majorRegions : goal.regions {
+                let range = StudioConstants.regionHardSets(r, experience)
                 let below = weeks.indices.filter { i in
                     !isLighter(i)
                         && (catalogue.hardSets(weeks[i].filter { PlanAudit.serves($0, goal) })[r] ?? 0) < Double(range.lowerBound)
@@ -243,7 +246,7 @@ private struct AuditFindings {
         }
         for r in TrainingBodyRegion.allCases where r != .other {
             let personal = context.profile?.volumeTolerance[r]?.value
-            let limit = personal ?? Double(range.upperBound)
+            let limit = personal ?? Double(StudioConstants.regionHardSets(r, experience).upperBound)
             let over = weeks.indices.filter { (sets[$0][r] ?? 0) > limit + 1e-9 }
             guard let first = over.first else { continue }
             add(.regionOverTolerance, .notice, week: first,

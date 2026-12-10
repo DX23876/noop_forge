@@ -160,4 +160,32 @@ final class StudioPlanTests: XCTestCase {
         XCTAssertEqual(many.value, 3.9, accuracy: 1e-9)
         XCTAssertEqual(many.basis, .personal)
     }
+
+    // MARK: Changing one week
+
+    func testMovingReplacingAndRemovingTouchOnlyThatWeek() {
+        let base = StudioPhase(id: "p1", kind: .base, weeks: 3, template: [run(40), lift()])
+        let p = plan(phases: [base])
+        let moved = p.moving(sessionId: "run-\(TrainingWeekday.tuesday.rawValue)-40", inWeek: 1, to: .thursday, now: 5)
+        XCTAssertEqual(moved.week(1).first { $0.family == .running }?.weekday, .thursday)
+        XCTAssertTrue(moved.week(1).first { $0.family == .running }?.reasons.contains(.wantedByWearer) ?? false)
+        XCTAssertEqual(moved.week(0), p.week(0))
+        XCTAssertEqual(moved.week(2), p.week(2))
+        XCTAssertEqual(moved.phases, p.phases, "the template stays")
+        XCTAssertEqual(moved.updatedAt, 5)
+
+        var longer = p.week(2)[0]
+        longer.minutes = 55
+        let replaced = p.replacing(longer, inWeek: 2, now: 6)
+        XCTAssertEqual(replaced.week(2)[0].minutes, 55)
+        XCTAssertEqual(replaced.week(1), p.week(1))
+
+        let removed = p.removing(sessionId: "lift-\(TrainingWeekday.monday.rawValue)", inWeek: 0, now: 7)
+        XCTAssertFalse(removed.week(0).contains { $0.family == .strength })
+        XCTAssertTrue(removed.week(1).contains { $0.family == .strength })
+
+        // Unknown ids and a move to the same day change nothing.
+        XCTAssertEqual(p.moving(sessionId: "nope", inWeek: 0, to: .friday, now: 9), p)
+        XCTAssertEqual(p.removing(sessionId: "nope", inWeek: 0, now: 9), p)
+    }
 }

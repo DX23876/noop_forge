@@ -1,0 +1,533 @@
+import Foundation
+
+// MARK: - Training Studio: the solver's season and session content
+//
+// Turns the solver's week (which sessions, on which days, how long) into the plan's phases: a week template per phase
+// with a growth rule, the race week, and field-test weeks as explicit overrides built from the same growth rule. The
+// content reuses the existing planners instead of writing its own:
+//   - strength sessions are `PlanBuilder` drafts (split, exercise choice, sets, repetitions, rests, spared parts,
+//     wanted and avoided exercises, the safety limits), converted to `StudioStrength` with repetitions-in-reserve
+//     targets from `targetRIRStrength` / `targetRIRHypertrophy`;
+//   - endurance sessions are `LadderCatalog` steps (the running plan's easy, threshold and interval sessions, the
+//     walking ladder's brisk and hill walks) converted to `StudioStep`s, with critical-speed targets when the profile
+//     has a critical speed;
+//   - mobility sessions are fixed drill keys; fixed sessions are copied in as `.fixed`.
+// Endurance minutes grow by `weeklyGrowth` inside base and build phases, never past what the day holds and never past
+// `singleSessionCap` times the longest session of the previous four weeks; each phase is checked week by week through
+// `StudioGrowthRule`, the reader the board uses, and its growth is lowered until every week passes.
+//
+// Analysis migration required: no. Plans are input.
+
+enum SolverStrength {
+    static let mainPatterns: Set<TrainingMovementPattern> = [.squat, .hinge, .lunge, .horizontalPush, .verticalPush,
+                                                             .horizontalPull, .verticalPull]
+    static let legPatterns: Set<TrainingMovementPattern> = [.squat, .hinge, .lunge]
+
+    /// The split's lean from the highest-ranked strength or muscle goal.
+    static func emphasis(_ goals: StudioGoalStack) -> TrainingEmphasis {
+        switch goals.goals.first(where: \.isStrength)?.kind {
+        case .strength?: return .strength
+        case .muscle?: return .hypertrophy
+        default: return .balanced
+        }
+    }
+
+    static func heavyLegs(_ template: PlanBuilder.DayTemplate) -> Bool {
+        template.slots.contains { $0.isCompound && legPatterns.contains($0.pattern) }
+    }
+
+    /// How a strength session is prescribed in a phase.
+    struct Dose: Equatable {
+        var emphasis: TrainingEmphasis
+        var rirMain: Double
+        var rirAccessory: Double
+        /// Working sets added per exercise (realisation drops one).
+        var setsDelta: Int
+    }
+
+    static func dose(goals: StudioGoalStack, model: StudioPeriodization, phase: StudioPhase.Kind,
+                     dayIndex: Int) -> Dose {
+        let rs = StudioConstants.targetRIRStrength
+        let rh = StudioConstants.targetRIRHypertrophy
+        let mid = (rs.lowerBound + rs.upperBound) / 2
+        switch goals.goals.first(where: \.isStrength)?.kind {
+        case .muscle?:
+            return Dose(emphasis: .hypertrophy, rirMain: rh.upperBound - 1, rirAccessory: rh.lowerBound + 1,
+                        setsDelta: 0)
+        case .strength?:
+            switch model {
+            case .undulating:
+                // Heavy, volume and light days in turn (daily undulating).
+                switch dayIndex % 3 {
+                case 0: return Dose(emphasis: .strength, rirMain: mid, rirAccessory: mid, setsDelta: 0)
+                case 1: return Dose(emphasis: .hypertrophy, rirMain: mid, rirAccessory: mid, setsDelta: 0)
+                default: return Dose(emphasis: .balanced, rirMain: rs.upperBound, rirAccessory: rs.upperBound,
+                                     setsDelta: 0)
+                }
+            case .block:
+                switch phase {
+                case .intensification, .build:
+                    return Dose(emphasis: .strength, rirMain: mid, rirAccessory: mid, setsDelta: 0)
+                case .realization, .peak, .taper, .race:
+                    return Dose(emphasis: .strength, rirMain: rs.lowerBound, rirAccessory: mid, setsDelta: -1)
+                default:
+                    return Dose(emphasis: .hypertrophy, rirMain: rs.upperBound, rirAccessory: rs.upperBound,
+                                setsDelta: 0)
+                }
+            default:
+                return Dose(emphasis: .strength, rirMain: mid, rirAccessory: mid, setsDelta: 0)
+            }
+        default:
+            // Health, maintenance and support work: well short of failure.
+            return Dose(emphasis: .balanced, rirMain: rs.upperBound, rirAccessory: rs.upperBound, setsDelta: 0)
+        }
+    }
+}
+
+/// Builds the phases of one candidate.
+struct SolverSeason {
+    let ctx: SolverContext
+    let layout: SolverLayout
+    let strategy: StudioStrategy.Kind
+    let demands: [SolverDemand]
+    let shapes: [PhaseShape]
+    let catalog: [TrainingExercise]
+    /// Strength sessions already built, by everything that shapes them (the growth search rebuilds templates).
+    let cache: Cache
+
+    final class Cache {
+        var strength: [String: StudioSession?] = [:]
+        /// `PlanBuilder` drafts by the request fields that differ inside one solve.
+        var drafts: [String: PlanDraft] = [:]
+    }
+
+    private var request: StudioRequest { ctx.request }
+    private var goals: StudioGoalStack { request.goals }
+
+    // MARK: Fixed facts of the week
+
+    private var assignment: [(weekday: TrainingWeekday, template: Int, legs: Bool)] {
+        SolverRules.strengthAssignment(layout.placed, ctx: ctx) ?? []
+    }
+
+    /// The most minutes each placed session may grow to on its day.
+    private func dayCaps() -> [Int: Int] {
+        var caps: [Int: Int] = [:]
+        for day in ctx.days {
+            let here = layout.placed.enumerated().filter { $0.element.weekday == day.weekday }
+            let used = here.reduce(0) { $0 + $1.element.minutes }
+            let growing = here.filter { $0.element.item.isEnduranceKind }
+            let left = max(0, ctx.free(day) - used)
+            for (k, p) in here {
+                caps[k] = p.minutes + (p.item.isEnduranceKind ? left / max(1, growing.count) : 0)
+            }
+        }
+        return caps
+    }
+
+    private func serves(_ item: SolverItem) -> [String] {
+        demands.compactMap { d -> String? in
+            guard let id = d.goalId else { return nil }
+            let n = d.need(strategy)
+            switch item.kind {
+            case .long, .quality, .easy:
+                let endurance = d.family == item.family
+                    && (n.enduranceMinutes > 0 || n.enduranceSessions > 0 || n.long || n.quality > 0)
+                return endurance || n.activeMinutes > 0 ? id : nil
+            case .strength: return n.strengthSessions > 0 ? id : nil
+            case .mobility: return n.mobilitySessions > 0 ? id : nil
+            }
+        }
+    }
+
+    /// The most working sets per exercise a strength session holds in this strategy, nil for the full prescription:
+    /// the minimal week gives a muscle goal two (Iversen 2021: at least four sets per muscle over two sessions) and
+    /// everything else its maintenance set; the primary-first week holds strength at maintenance when the primary
+    /// goal is not a strength goal.
+    private var strengthSetCap: Int? {
+        let maintenance = Periodization.maintenanceDose(age: nil).setsPerExercise
+        let primaryStrength = goals.primary?.isStrength ?? false
+        switch strategy {
+        case .minimal: return goals.primary?.kind == .muscle ? 2 : maintenance
+        case .primaryFirst: return primaryStrength ? nil : maintenance
+        case .balanced: return nil
+        }
+    }
+
+    private var strengthAtMaintenance: Bool { strengthSetCap != nil && !(goals.primary?.isStrength ?? false) }
+
+    private var sparedGentle: Set<TrainingMovementPattern> {
+        request.setup.spare.reduce(into: Set<TrainingMovementPattern>()) { $0.formUnion($1.gentle) }
+    }
+
+    private var stepsHeld: Bool {
+        BodyCare.holdsSteps(request.setup.spare.map { BodyCare.Mark(part: $0, until: nil) })
+    }
+
+    // MARK: Build
+
+    func build() -> (phases: [StudioPhase], overrides: [Int: [StudioSession]]) {
+        let placed = layout.placed
+        let caps = dayCaps()
+        var levels: [Int: Int] = [:]
+        for (k, p) in placed.enumerated() where p.item.isEnduranceKind { levels[k] = p.minutes }
+        var preTaper = levels
+        // Every week built so far, as `StudioPlan.week` will read it (overrides included): the growth limits'
+        // reference.
+        var history: [[StudioSession]] = []
+        var phases: [StudioPhase] = []
+        var overrides: [Int: [StudioSession]] = [:]
+        var weekStart = 0
+        let lighterShare = goals.primary?.isStrength == true ? StudioConstants.deloadSetShare
+                                                             : RunWeekPlanner.lighterShare
+        let familyHolds = placed.contains { [.running, .walking, .hiking].contains($0.item.family) } && stepsHeld
+
+        for (pi, shape) in shapes.enumerated() {
+            if shape.kind == .taper || shape.kind == .race,
+               pi == 0 || (shapes[pi - 1].kind != .taper && shapes[pi - 1].kind != .race) {
+                preTaper = levels
+            }
+            if shape.kind == .race, let race = raceGoal {
+                var share = 1.0
+                var template = raceWeek(race: race, phaseIndex: pi, levels: preTaper, share: share)
+                for _ in 0..<20 where !passes([template], from: weekStart, history: history, caps: caps) {
+                    share *= 0.9
+                    template = raceWeek(race: race, phaseIndex: pi, levels: preTaper, share: share)
+                }
+                phases.append(StudioPhase(id: phaseId(pi), kind: .race, weeks: 1, template: template))
+                history.append(template)
+                weekStart += 1
+                continue
+            }
+            var step = shape.enduranceGrows && !familyHolds ? StudioConstants.weeklyGrowth - 1 : 0
+            let grown = (0..<shape.weeks).filter { !shape.isLighter($0) }
+                .map { $0 - (shape.lighterEvery > 0 ? $0 / shape.lighterEvery : 0) }.max() ?? 0
+            var minutes: [Int: Int] = [:]
+            for (k, level) in levels {
+                if shape.kind == .taper {
+                    minutes[k] = Int((Double(preTaper[k] ?? level) * (1 - StudioConstants.taperVolumeCut.lowerBound))
+                        .rounded())
+                } else {
+                    minutes[k] = phases.isEmpty ? level : min(Int(Double(level) * (1 + step)), caps[k] ?? level)
+                }
+            }
+            if grown > 0, step > 0, !minutes.isEmpty {
+                let start = Double(minutes.values.reduce(0, +))
+                let room = Double(minutes.keys.reduce(0) { $0 + (caps[$1] ?? 0) })
+                var limit = pow(max(1, room / max(1, start)), 1 / Double(grown)) - 1
+                if let race = raceGoal {
+                    let peak = Double(Periodization.peakWeekGoalMinutes(distanceM: race.distanceM))
+                    limit = min(limit, pow(max(1, peak / max(1, start)), 1 / Double(grown)) - 1)
+                }
+                step = max(0, min(step, limit))
+            }
+            for k in minutes.keys {
+                let room = Double(caps[k] ?? 0) / pow(1 + step, Double(grown))
+                minutes[k] = min(minutes[k]!, Int(room.rounded(.down)))
+            }
+            // Lower the growth, then the minutes, until every week of the phase (its field tests included) keeps the
+            // day and the growth limits the validator reads (`StudioGrowthCaps`).
+            var template: [StudioSession] = []
+            var growth = StudioGrowth()
+            var weeks: [[StudioSession]] = []
+            var tested: [Int: [StudioSession]] = [:]
+            for _ in 0..<60 {
+                template = phaseTemplate(shape: shape, phaseIndex: pi, minutes: minutes, caps: caps)
+                growth = StudioGrowth(enduranceStep: step, lighterEvery: shape.lighterEvery, lighterShare: lighterShare)
+                weeks = (0..<shape.weeks).map { StudioGrowthRule.apply(growth, to: template, weekInPhase: $0) }
+                tested = [:]
+                for n in shape.testWeeks where n < shape.weeks {
+                    if let t = fieldTest(weeks[n], caps: caps) { tested[n] = t }
+                }
+                let read = weeks.indices.map { tested[$0] ?? weeks[$0] }
+                if passes(read, from: weekStart, history: history, caps: caps) { break }
+                // A field test that alone breaks a limit is left out rather than shrinking the phase for it.
+                if !tested.isEmpty, passes(weeks, from: weekStart, history: history, caps: caps) { tested = [:]; break }
+                if step > 0 { step = max(0, step - 0.02); continue }
+                guard minutes.values.contains(where: { $0 > 10 }) else { break }
+                for k in minutes.keys { minutes[k] = max(10, Int(Double(minutes[k]!) * 0.9)) }
+            }
+            for (n, w) in weeks.enumerated() { history.append(tested[n] ?? w) }
+            for k in levels.keys {
+                let id = sessionId(pi, k)
+                let lastGrown = (0..<shape.weeks).last { !shape.isLighter($0) } ?? 0
+                if let s = weeks[lastGrown].first(where: { $0.id == id }) { levels[k] = s.minutes }
+            }
+            phases.append(StudioPhase(id: phaseId(pi), kind: shape.kind, weeks: shape.weeks, template: template,
+                                      growth: growth))
+            for (n, t) in tested { overrides[weekStart + n] = t }
+            weekStart += shape.weeks
+        }
+        return (phases, overrides)
+    }
+
+    private var raceGoal: StudioGoal? {
+        guard let anchor = goals.anchorEvent(today: request.today), anchor.isEndurance else { return nil }
+        return anchor
+    }
+
+    private func phaseId(_ pi: Int) -> String { "\(strategy.rawValue)-p\(pi)" }
+    private func sessionId(_ pi: Int, _ k: Int) -> String { "\(strategy.rawValue)-p\(pi)-s\(k)" }
+
+    // MARK: Caps
+
+    /// Minutes the validator and the audit measure for a session (`StudioDuration`).
+    private func measured(_ s: StudioSession) -> Double { StudioDuration.minutes(s, profile: request.profile) }
+
+    /// Days from today to the start of plan week `i`.
+    private func daysAhead(_ i: Int) -> Int {
+        StudioDay.days(from: request.today, to: StudioDay.add(request.startDay, i * 7)) ?? 0
+    }
+
+    /// Whether weeks `from`, `from + 1`, ... keep every planned session inside its day's share and every growing
+    /// family and session inside `StudioGrowthCaps`, the limits `PlanValidator` repairs to.
+    private func passes(_ weeks: [[StudioSession]], from start: Int, history: [[StudioSession]],
+                        caps: [Int: Int]) -> Bool {
+        var h = history
+        for (n, week) in weeks.enumerated() {
+            let previous = Array(h.suffix(4))
+            let ahead = daysAhead(start + n)
+            var families: [PlannedDay.Family: Double] = [:]
+            for s in week where PlanRepair.grows(s) {
+                let m = measured(s)
+                if let k = index(of: s.id), k < layout.placed.count, m > Double(caps[k] ?? layout.placed[k].minutes) { return false }
+                if let cap = StudioGrowthCaps.limits(family: s.family, previous: previous, daysAhead: ahead,
+                                                     profile: request.profile).session, m > cap { return false }
+                families[s.family, default: 0] += m
+            }
+            for (f, total) in families {
+                if let cap = StudioGrowthCaps.limits(family: f, previous: previous, daysAhead: ahead,
+                                                     profile: request.profile).week, total > cap { return false }
+            }
+            h.append(week)
+        }
+        return true
+    }
+
+    private func index(of id: String) -> Int? {
+        guard let r = id.range(of: "-s", options: .backwards) else { return nil }
+        return Int(id[r.upperBound...])
+    }
+
+    // MARK: Phase templates
+
+    private func phaseTemplate(shape: PhaseShape, phaseIndex pi: Int, minutes: [Int: Int],
+                               caps: [Int: Int]) -> [StudioSession] {
+        var out: [StudioSession] = []
+        var qualityIndex: [PlannedDay.Family: Int] = [:]
+        var easyIndex: [PlannedDay.Family: Int] = [:]
+        let strengthDays = assignment
+        for (k, p) in layout.placed.enumerated() {
+            let id = sessionId(pi, k)
+            let serving = serves(p.item)
+            switch p.item.kind {
+            case .long, .quality, .easy:
+                let m = minutes[k] ?? p.minutes
+                guard m >= 10 else { continue }
+                var nth = 0
+                if p.item.kind == .quality { nth = qualityIndex[p.item.family, default: 0]; qualityIndex[p.item.family] = nth + 1 }
+                if p.item.kind == .easy { nth = easyIndex[p.item.family, default: 0]; easyIndex[p.item.family] = nth + 1 }
+                let session = SolverContent.endurance(id: id, kind: p.item.kind, family: p.item.family, minutes: m,
+                                                      weekday: p.weekday, phase: shape.kind, nth: nth,
+                                                      model: Periodization.enduranceModel(request),
+                                                      profile: request.profile, serves: serving,
+                                                      primaryId: goals.primary?.id)
+                out.append(SolverContent.fitted(session, to: m, profile: request.profile))
+            case .strength:
+                guard let slot = strengthDays.first(where: { $0.weekday == p.weekday }),
+                      let dayIndex = strengthDays.firstIndex(where: { $0.weekday == p.weekday }) else { continue }
+                let weeksToRace = shape.kind == .taper || shape.kind == .race ? shape.weeksToEvent : nil
+                if let s = strengthSession(id: id, weekday: p.weekday, minutes: p.minutes, template: slot.template,
+                                           count: strengthDays.count, dayIndex: dayIndex, phase: shape.kind,
+                                           weeksToRace: weeksToRace, serves: serving) {
+                    out.append(s)
+                }
+            case .mobility:
+                out.append(SolverContent.fitted(SolverContent.mobility(id: id, weekday: p.weekday, minutes: p.minutes,
+                                                                       serves: serving, primaryId: goals.primary?.id),
+                                                to: p.minutes, profile: request.profile))
+            }
+        }
+        out += fixedCopies(pi)
+        return SolverContent.keepEasyShare(out).map { SolverContent.declaredAsMeasured($0, profile: request.profile) }
+    }
+
+    private func fixedCopies(_ pi: Int) -> [StudioSession] {
+        ctx.fixed.map { f in
+            StudioSession(id: f.id, family: f.family, effort: f.effort, title: f.title, weekday: f.weekday,
+                          startMinute: f.startMinute, minutes: f.minutes, isKey: f.isKey, serves: f.serves,
+                          content: .fixed, reasons: f.reasons)
+        }
+    }
+
+    // MARK: Race week
+
+    private func raceWeek(race: StudioGoal, phaseIndex pi: Int, levels: [Int: Int],
+                          share: Double) -> [StudioSession] {
+        guard let due = race.dueDay, let raceDay = StudioDay.weekday(due),
+              let startDay = StudioDay.weekday(request.startDay) else { return fixedCopies(pi) }
+        let raceOffset = SolverRules.forward(startDay, raceDay)
+        var out: [StudioSession] = []
+        var strides = false
+        for (k, p) in layout.placed.enumerated() {
+            let offset = SolverRules.forward(startDay, p.weekday)
+            guard offset < raceOffset else { continue }   // easy days after the race (`easyDaysAfterRace`)
+            let id = sessionId(pi, k)
+            switch p.item.kind {
+            case .long, .quality, .easy:
+                let m = Int((Double(levels[k] ?? p.minutes) * (1 - StudioConstants.taperVolumeCut.upperBound) * share)
+                    .rounded())
+                guard m >= 10 else { continue }
+                // Race week keeps its sessions short and easy; the first carries strides to keep the legs quick.
+                let session = SolverContent.endurance(id: id, kind: .easy, family: p.item.family, minutes: m,
+                                                      weekday: p.weekday, phase: strides ? .taper : .race, nth: 0,
+                                                      model: Periodization.enduranceModel(request),
+                                                      profile: request.profile, serves: serves(p.item),
+                                                      primaryId: goals.primary?.id)
+                out.append(SolverContent.fitted(session, to: m, profile: request.profile))
+                strides = true
+            case .strength:
+                guard let slot = assignment.first(where: { $0.weekday == p.weekday }),
+                      let dayIndex = assignment.firstIndex(where: { $0.weekday == p.weekday }),
+                      !(slot.legs && SolverRules.legsTooClose(p.weekday, keys: [raceDay])),
+                      let s = strengthSession(id: id, weekday: p.weekday, minutes: p.minutes, template: slot.template,
+                                              count: assignment.count, dayIndex: dayIndex, phase: .race,
+                                              weeksToRace: 0, serves: serves(p.item)) else { continue }
+                out.append(s)
+            case .mobility:
+                out.append(SolverContent.fitted(SolverContent.mobility(id: id, weekday: p.weekday, minutes: p.minutes,
+                                                                       serves: serves(p.item),
+                                                                       primaryId: goals.primary?.id),
+                                                to: p.minutes, profile: request.profile))
+            }
+        }
+        out.append(SolverContent.race(id: "\(strategy.rawValue)-p\(pi)-race", goal: race, weekday: raceDay,
+                                      profile: request.profile, isPrimary: race.id == goals.primary?.id))
+        return out + fixedCopies(pi)
+    }
+
+    // MARK: Strength
+
+    private func strengthSession(id: String, weekday: TrainingWeekday, minutes: Int, template: Int, count: Int,
+                                 dayIndex: Int, phase: StudioPhase.Kind, weeksToRace: Int?,
+                                 serves: [String]) -> StudioSession? {
+        let key = "\(id)|\(weekday.rawValue)|\(minutes)|\(template)|\(count)|\(dayIndex)|\(phase.rawValue)|\(weeksToRace ?? -1)"
+        if let hit = cache.strength[key] { return hit }
+        let made = makeStrengthSession(id: id, weekday: weekday, minutes: minutes, template: template, count: count,
+                                       dayIndex: dayIndex, phase: phase, weeksToRace: weeksToRace, serves: serves)
+        cache.strength[key] = made
+        return made
+    }
+
+    private func makeStrengthSession(id: String, weekday: TrainingWeekday, minutes: Int, template: Int, count: Int,
+                                     dayIndex: Int, phase: StudioPhase.Kind, weeksToRace: Int?,
+                                     serves: [String]) -> StudioSession? {
+        let model = Periodization.strengthModel(request)
+        let dose = SolverStrength.dose(goals: goals, model: model, phase: phase, dayIndex: dayIndex)
+        let days = max(2, count)
+        let templates = PlanBuilder.split(days: days, emphasis: ctx.strengthEmphasis)
+        guard template < templates.count else { return nil }
+        var plan = PlanRequest(daysPerWeek: days, equipment: request.setup.equipment,
+                               experience: request.setup.experience, emphasis: dose.emphasis,
+                               minutesPerSession: minutes, weightStepKg: request.setup.weightStepKg)
+        plan.focus = goals.goals.filter(\.isStrength).flatMap(\.regions).reduce(into: []) {
+            if !$0.contains($1) { $0.append($1) }
+        }
+        plan.spare = request.setup.spare
+        plan.limits = request.limits
+        plan.avoided = request.setup.avoided
+        plan.pins = pins()
+        let order = assignment.sorted { $0.template < $1.template }.map(\.weekday)
+        if order.count == days { plan.weekdays = order }
+        let draftKey = "\(days)|\(dose.emphasis.rawValue)|\(minutes)|\(order.map(\.rawValue))"
+        let draft = cache.drafts[draftKey] ?? PlanBuilder.draft(plan, exercises: catalog, now: 0)
+        cache.drafts[draftKey] = draft
+        guard let routine = draft.routines.first(where: { $0.title == templates[template].title }) else { return nil }
+        var exercises: [StudioExercise] = []
+        for (i, ex) in routine.exercises.enumerated() {
+            let main = draft.slots[ex.id].map { SolverStrength.mainPatterns.contains($0.pattern) } ?? false
+            let working = ex.sets.filter { $0.phase != .warmup }
+            var keep = working.count
+            if let cap = strengthSetCap { keep = min(keep, cap) }
+            keep = max(1, keep + dose.setsDelta)
+            keep = HybridWeek.taperedSets(keep, weeksToRace: weeksToRace)
+            let warmups = ex.sets.filter { $0.phase == .warmup }
+            let pattern = draft.slots[ex.id]?.pattern
+            let gentle = pattern.map { sparedGentle.contains($0) } ?? false
+            // A main lift kept gentler for a spared part is never taken heavy: at least the lower end of the
+            // hypertrophy repetitions and the widest strength reserve (BodyCare: hold, never ask for more).
+            let rir = gentle ? StudioConstants.targetRIRStrength.upperBound : (main ? dose.rirMain : dose.rirAccessory)
+            let sets = warmups.map { StudioSet(kind: .warmup, repsMin: $0.repsMin, repsMax: $0.repsMax) }
+                + working.prefix(keep).map { set -> StudioSet in
+                    var low = set.repsMin, high = set.repsMax
+                    if gentle, let l = low {
+                        low = max(l, StudioConstants.hypertrophyReps.lowerBound)
+                        high = max(high ?? low!, low! + 2)
+                    }
+                    return StudioSet(kind: .working, repsMin: low, repsMax: high, rir: rir,
+                                     durationS: set.targetDurationS)
+                }
+            exercises.append(StudioExercise(id: "\(id)-e\(i)", exerciseId: ex.exerciseId, sets: sets,
+                                            restSeconds: ex.restSeconds))
+        }
+        guard !exercises.isEmpty else { return nil }
+        var reasons: [StudioReason] = []
+        if let p = goals.primary?.id, serves.contains(p) { reasons.append(.servesPrimaryGoal) }
+        reasons.append(strengthAtMaintenance ? .maintenanceDose : .heavyDay)
+        if !request.setup.spare.isEmpty { reasons.append(.sparesBodyPart) }
+        if phase == .taper || phase == .race { reasons.append(.taper) }
+        let session = StudioSession(id: id, family: .strength, effort: .hard, title: routine.title, weekday: weekday,
+                                    minutes: minutes, isKey: false, serves: serves,
+                                    content: .strength(StudioStrength(exercises: exercises)), reasons: reasons)
+        return SolverContent.fitted(session, to: minutes, profile: request.profile)
+    }
+
+    /// Exercises the wearer wants, pinned to the first slot of their movement.
+    private func pins() -> [PlanPin] {
+        var seen: [TrainingMovementPattern: Int] = [:]
+        var out: [PlanPin] = []
+        for wanted in request.setup.wanted {
+            guard let ex = catalog.first(where: { $0.id == wanted || ExerciseIdentity.key($0) == wanted }),
+                  let anatomy = TrainingMuscleProjection.anatomy(for: ex) else { continue }
+            let n = seen[anatomy.movementPattern, default: 0]
+            seen[anatomy.movementPattern] = n + 1
+            out.append(PlanPin(pattern: anatomy.movementPattern, occurrence: n, exerciseId: ex.id))
+        }
+        return out
+    }
+
+    // MARK: Field tests
+
+    /// The week with a field test: the first key quality session of a run or walk becomes the test (it already has
+    /// the spacing of a hard session), and the first strength session's first main lift that loads no spared part
+    /// ends with an as-many-as-possible set (e1RM from a set of up to ten). Nil when nothing in the week can carry one.
+    private func fieldTest(_ week: [StudioSession], caps: [Int: Int]) -> [StudioSession]? {
+        var out = week
+        var changed = false
+        if let i = out.firstIndex(where: { s in
+            s.isKey && s.effort > .easy && (s.family == .running || s.family == .walking)
+                && !(SolverRules.isLong(s))
+        }), let k = index(of: out[i].id) {
+            let test = SolverContent.fieldTest(from: out[i])
+            if measured(test) <= Double(caps[k] ?? 0) { out[i] = test; changed = true }
+        }
+        let spared = request.setup.spare.reduce(into: Set<TrainingMovementPattern>()) {
+            $0.formUnion($1.avoided); $0.formUnion($1.gentle)
+        }
+        let byId = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        if let i = out.firstIndex(where: { if case .strength = $0.content { return true }; return false }),
+           case .strength(var st) = out[i].content {
+            if let e = st.exercises.firstIndex(where: { ex in
+                guard let exercise = byId[ex.exerciseId],
+                      let pattern = TrainingMuscleProjection.anatomy(for: exercise)?.movementPattern else { return false }
+                return SolverStrength.mainPatterns.contains(pattern) && !spared.contains(pattern)
+            }), let last = st.exercises[e].sets.lastIndex(where: { $0.kind == .working }) {
+                st.exercises[e].sets[last].kind = .amrap
+                out[i].content = .strength(st)
+                out[i].reasons.append(.fieldTest)
+                changed = true
+            }
+        }
+        return changed ? out : nil
+    }
+}

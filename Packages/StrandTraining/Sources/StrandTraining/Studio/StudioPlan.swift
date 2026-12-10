@@ -258,6 +258,40 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
         return (n + 1) % phase.growth.lighterEvery == 0
     }
 
+    // MARK: Changing one week
+
+    /// The plan with one session of week `index` replaced (matched by id). The week becomes an override, so the
+    /// phase template and every other week stay as they were. Unchanged when the week holds no such session.
+    public func replacing(_ session: StudioSession, inWeek index: Int, now: Int) -> StudioPlan {
+        var sessions = week(index)
+        guard let at = sessions.firstIndex(where: { $0.id == session.id }) else { return self }
+        sessions[at] = session
+        var out = self
+        out.overrides[index] = sessions
+        out.updatedAt = now
+        return out
+    }
+
+    /// The plan with a session of week `index` moved to another weekday of the same week. The board offers a day;
+    /// the validator then judges spacing as for any other change.
+    public func moving(sessionId: String, inWeek index: Int, to weekday: TrainingWeekday, now: Int) -> StudioPlan {
+        guard var s = week(index).first(where: { $0.id == sessionId }), s.weekday != weekday else { return self }
+        s.weekday = weekday
+        s.startMinute = nil
+        if !s.reasons.contains(.wantedByWearer) { s.reasons.append(.wantedByWearer) }
+        return replacing(s, inWeek: index, now: now)
+    }
+
+    /// The plan with a session of week `index` removed (a rest day where it was).
+    public func removing(sessionId: String, inWeek index: Int, now: Int) -> StudioPlan {
+        let sessions = week(index)
+        guard sessions.contains(where: { $0.id == sessionId }) else { return self }
+        var out = self
+        out.overrides[index] = sessions.filter { $0.id != sessionId }
+        out.updatedAt = now
+        return out
+    }
+
     // MARK: Storage
 
     public func encoded() -> String? {
