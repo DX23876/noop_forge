@@ -54,6 +54,10 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   since the analysis pass writes the watch's scores under `my-whoop-noop` too; a strap day keeps
   "On-device". Checked in the simulator on 2026-12-10: all eight on screen, rest days now 8 to 14 Effort.
   Android's readings table does not read provenance yet.
+- Oura in setup (2026-12-10): the device step offers "Oura ring (Beta)"; its step explains the takeover and opens
+  the existing Oura flow in the Devices wizard. Checked in the simulator (German): choice, ring step, takeover
+  sheet. Gadgetbridge's Ring 4 draft was read through a separate fact-only description and compared with
+  NOOP's decoder (`docs/OURA_PROTOCOL.md` §10): no decoder changed, seven Ring 4 candidates listed.
 - Not built: a device choice in Android's onboarding, the stress tile's "not with the watch" note, watch
   workout kcal from Apple.
 - Open: an Android emulator round, Oura with a real ring, the watch alarm on a real

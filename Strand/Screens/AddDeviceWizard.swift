@@ -141,10 +141,10 @@ struct AddDeviceWizard: View {
     /// for real on `finishAdd`, where the registered `PairedDevice` carries the ring generation. Built once.
     @StateObject private var ouraScanner: OuraLiveSource
 
-    /// - Parameter startAt: DEBUG-only deep-link into a specific (type, step) so a seeded simulator build
-    ///   can screenshot one wizard step deterministically (e.g. the Oura onboarding gate) without tapping
-    ///   through. nil in production: the wizard starts on the type list. Pre-seeds the `@State` so the first
-    ///   render is already on that step.
+    /// - Parameter startAt: deep-link into a specific (type, step). The setup's Oura step opens the Oura
+    ///   takeover at its consent gate with `(.oura, .type)`; DEBUG demo screens use it to screenshot one
+    ///   wizard step without tapping through. nil otherwise: the wizard starts on the type list. Pre-seeds
+    ///   the `@State` so the first render is already on that step.
     init(live: LiveState, onClose: @escaping () -> Void,
          startAt: (type: DeviceType, step: Step)? = nil) {
         self.onClose = onClose

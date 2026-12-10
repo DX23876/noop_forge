@@ -38,7 +38,7 @@ public struct OnboardingWizard: View {
     // handles the bond→celebration transition without re-rendering the root.
 
     private enum Step: Int, CaseIterable {
-        case welcome, what, expectations, device, watch, bluetooth, wear, scan, bonded, profile, priorities, tiles,
+        case welcome, what, expectations, device, watch, ring, bluetooth, wear, scan, bonded, profile, priorities, tiles,
              importData, backup, notifications, appearance, done
 
         var isFirst: Bool { self == .welcome }
@@ -47,15 +47,17 @@ public struct OnboardingWizard: View {
         /// The steps this platform walks for the chosen device. What matters to the wearer, the tiles it proposes
         /// and the backup are the phone's (onboarding round 7): the Mac has no Forge Today and keeps its backup in
         /// its own pane. The device choice is the phone's too (NOOP without a strap, 2026-12-09): an Apple Watch
-        /// skips Bluetooth, wearing and the scan, and gets its own step with Apple Health instead.
+        /// skips Bluetooth, wearing and the scan, and gets its own step with Apple Health instead. An Oura ring
+        /// (2026-12-10) gets its own step too, which opens the ring takeover the Devices screen already has.
         static func flow(_ device: OnboardingDevice) -> [Step] {
             #if os(iOS)
             switch device {
-            case .strap: return allCases.filter { $0 != .watch }
-            case .appleWatch: return allCases.filter { ![.bluetooth, .wear, .scan, .bonded].contains($0) }
+            case .strap: return allCases.filter { ![.watch, .ring].contains($0) }
+            case .appleWatch: return allCases.filter { ![.ring, .bluetooth, .wear, .scan, .bonded].contains($0) }
+            case .oura: return allCases.filter { ![.watch, .bluetooth, .wear, .scan, .bonded].contains($0) }
             }
             #else
-            return allCases.filter { ![.device, .watch, .priorities, .tiles, .backup].contains($0) }
+            return allCases.filter { ![.device, .watch, .ring, .priorities, .tiles, .backup].contains($0) }
             #endif
         }
     }
@@ -114,6 +116,7 @@ public struct OnboardingWizard: View {
                     case .expectations: ExpectationsStep()
                     case .device:     DeviceStep(device: $device)
                     case .watch:      WatchSetupStep()
+                    case .ring:       RingSetupStep()
                     case .bluetooth:  BluetoothStep()
                     case .wear:       WearStep()
                     case .scan:       ScanStep(advance: advance)
@@ -261,7 +264,7 @@ public struct OnboardingWizard: View {
         case .welcome:    return String(localized: "Get Started")
         case .what:       return String(localized: "Continue")
         case .expectations: return String(localized: "I understand")
-        case .device, .watch: return String(localized: "Continue")
+        case .device, .watch, .ring: return String(localized: "Continue")
         case .bluetooth:  return String(localized: "Continue")
         case .wear:       return String(localized: "I'm wearing it")
         case .scan:       return String(localized: "Continue")
@@ -1135,6 +1138,18 @@ private struct NotificationsStep: View {
                         Checkline(text: String(localized: "Everything stays on \(Platform.deviceNounPhrase): no account, no cloud."))
                     }
                     .frame(maxWidth: 460)
+                } else if device == .oura {
+                    InfoCard(
+                        icon: "iphone.radiowaves.left.and.right",
+                        role: "green",
+                        title: String(localized: "On your phone"),
+                        message: String(localized: "The ring cannot buzz, so NOOP's reminders arrive as notifications on \(Platform.deviceNounPhrase).")
+                    )
+                    VStack(spacing: 12) {
+                        Checkline(text: String(localized: "Strain nudges and reminders show the moment they fire."))
+                        Checkline(text: String(localized: "Everything stays on \(Platform.deviceNounPhrase): no account, no cloud."))
+                    }
+                    .frame(maxWidth: 460)
                 } else {
                 // iOS gives an app no way to observe *other* apps' notifications, and the per-app picker
                 // behind it is NSWorkspace-based (macOS-only). So drop the cross-app relay claim here and
@@ -1968,7 +1983,7 @@ private struct OnboardingDayPicture: View {
 
 /// The device the wearer sets up with. An Apple Watch replaces the strap: its readings come from Apple Health.
 enum OnboardingDevice: String, CaseIterable {
-    case strap, appleWatch
+    case strap, appleWatch, oura
 }
 
 /// Strap or Apple Watch. The watch is greyed out, with the reason, where this installation may not read
@@ -1978,7 +1993,7 @@ private struct DeviceStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "What do you wear?"),
-                  subtitle: String(localized: "NOOP works with a WHOOP strap or with an Apple Watch.")) {
+                  subtitle: String(localized: "NOOP works with a WHOOP strap, an Apple Watch or an Oura ring.")) {
             VStack(spacing: 12) {
                 choice(.strap, icon: "circle.circle", role: "orange", title: String(localized: "WHOOP strap"),
                        body: String(localized: "Connects over Bluetooth. Every score is measured by the strap."),
@@ -1988,6 +2003,9 @@ private struct DeviceStep: View {
                        body: String(localized: "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them with the same formulas. The scores come close to a strap's, they are not the same."),
                        unusable: AppleWatchAvailabilityReader.dataSourceStatus().reason
                         .map(AppleWatchAvailabilityReader.text))
+                choice(.oura, icon: "circle.circle", role: "indigo", title: String(localized: "Oura ring (Beta)"),
+                       body: String(localized: "NOOP takes the ring over and reads it directly over Bluetooth, without the Oura app. Tested on few rings so far."),
+                       unusable: nil)
                 #endif
             }
         }
@@ -2018,6 +2036,62 @@ private struct DeviceStep: View {
         .disabled(unusable != nil)
         .opacity(unusable != nil ? 0.5 : 1)
         .accessibilityAddTraits(device == value ? .isSelected : [])
+    }
+}
+
+/// The Oura ring's setup (2026-12-10): what taking the ring over means, then the takeover the Devices screen
+/// already runs (`AddDeviceWizard`, Oura gate with its consent tick). Nothing here talks to the ring itself.
+private struct RingSetupStep: View {
+    #if os(iOS)
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var live: LiveState
+    @State private var showTakeover = false
+    #endif
+
+    var body: some View {
+        StepShell(title: String(localized: "Your Oura ring"),
+                  subtitle: String(localized: "NOOP reads the ring itself. That needs one decision first.")) {
+            VStack(spacing: 12) {
+                row("arrow.triangle.2.circlepath", "orange", String(localized: "NOOP takes the ring over"),
+                    String(localized: "Reset the ring in the Oura app first. NOOP then installs its own key, and the Oura app no longer works with this ring. To go back, pair it again in the Oura app."))
+                row("lock.fill", "green", String(localized: "Nothing leaves your \(Platform.deviceNoun)"),
+                    String(localized: "NOOP talks to the ring directly over Bluetooth. No Oura account, no server."))
+                row("bed.double.fill", "indigo", String(localized: "Wear it at night"),
+                    String(localized: "Your scores and your sleep come from the nights the ring records."))
+                row("info.circle.fill", "blue", String(localized: "Rather keep the Oura app?"),
+                    String(localized: "Skip this and import Oura's export under Data Sources later."))
+                #if os(iOS)
+                StrandCard {
+                    ImportActionButton(
+                        title: model.ouraAdoptPhase == .streaming ? String(localized: "Ring connected")
+                                                                  : String(localized: "Take over my ring"),
+                        systemImage: model.ouraAdoptPhase == .streaming ? "checkmark.circle.fill" : "circle.circle",
+                        disabled: model.ouraAdoptPhase == .streaming) {
+                        showTakeover = true
+                    }
+                }
+                .frame(maxWidth: 520)
+                .sheet(isPresented: $showTakeover) {
+                    AddDeviceWizard(live: live, onClose: { showTakeover = false }, startAt: (.oura, .type))
+                }
+                #endif
+            }
+        }
+    }
+
+    private func row(_ icon: String, _ role: String, _ title: String, _ body: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            OnboardingIcon(symbol: icon, role: role, size: 32)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                Text(body).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: 520, alignment: .leading)
+        .background(NoopPanelSurface(cornerRadius: 14))
     }
 }
 

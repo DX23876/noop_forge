@@ -1401,3 +1401,47 @@ because it is the highest-rate tag.
 overflow. Ten occurrences in this capture (15:34:43, 15:36:25, 15:38:44, 15:57:14, and 05:48:17 — the
 final second of the drain), each logged twice. That is direct ring-side evidence of a drop, and a better
 signal for diagnosing a truncated bank or a mid-drain gap than inferring loss from missing rows.
+
+## 10. Cross-check against Gadgetbridge's Ring 4 draft (2026-12-10)
+
+Facts learned from Gadgetbridge PR #6086 ("WIP: Oura Ring 4: Initial implementation", AGPL-3.0, an open
+draft when read on 2026-12-10); no code copied. A separate reader wrote a fact-only description of that
+pull request; this section compares it with what NOOP already decodes. Nothing below is hardware-verified on
+a Ring 4 in this project, and nothing here changes a decoder. It lists what to check once a Ring 4 tester
+captures a night. Tag `[gb-6086]`.
+
+**Agrees with NOOP** (no action): the GATT service and its write and notify characteristics,
+`[op][len][payload]` framing with several frames per notification, the 0x2F secure sub-ops, the auth
+handshake (15-byte nonce plus `0x01`, AES-128-ECB with the 16-byte key, proof under sub-op 0x2D, status
+under 0x2E with 0x00 OK, 0x01 wrong key, 0x02 factory reset, 0x03 set up with another phone), 100 ms ring
+ticks, the 0x1C notify mask, the 0x28 flush, the 0x0C battery reply (percent, then millivolts), the 0x0B
+real-steps feature id, the 0x46 temperature samples as LE /100, 0x5D as six 5-minute HR plus RMSSD slots,
+the 0x50 MET two-slope encoding, and 0x76 as a start and end ring-time pair. NOOP's own corpus agrees with
+the 0x76 reading: `4c876b00 c0667000` spans 319,348 ticks, 8.9 hours, ending before the record's own time.
+
+**Where the draft says more or differs** (candidates for a Ring 4 capture, `[gb-6086]`, unverified):
+
+1. **0x50 byte 0.** The draft reads it as the step count of the record's window, spread evenly over its
+   minutes. NOOP reads it as a state byte and mints no steps from 0x50. Check against a known step count
+   before anything uses it.
+2. **0x53 wear states.** The draft maps byte 0 values 3 to 6 to worn, 1, 2 and 7 to 9 to not worn, 8 to
+   charging. NOOP has no wear decode for 0x53 and infers worn from live heart rate (`OuraWear`). A
+   matching capture would give a ring-side wear signal.
+3. **0x60 on a Ring 4.** The draft reads up to seven bytes, each an absolute interval times 8 ms (padding
+   0x00 and 0xAA), 300 to 2000 ms valid. NOOP's 0x60 decoder is the 14-byte bit-scattered layout validated
+   on Gen 3 (#511). Either the draft simplifies or a Ring 4 writes 0x60 differently. A Ring 4 night must
+   show which before NOOP trusts its own 0x60 beats from that generation.
+4. **0x72.** The draft reads six u16 values covering 30 seconds and uses them as rest movement. The
+   record spacing in NOOP's corpus (`0x6b9b49` to `0x6b9c72`, 297 ticks) fits 30 seconds; the ringverse
+   reading above splits each value into whole and fraction parts. Unresolved.
+5. **Unrequested nonce.** When a nonce reply arrives that NOOP did not ask for, another app is talking to
+   the ring; the draft does not answer it, and a following rejection is then blamed on the other app.
+6. **Clock re-anchor.** The draft keeps a stored boot time unless the new one drifts more than ten minutes
+   or the tick counter restarted (a cursor ahead of the ring's ticks).
+7. **Radio mode.** The draft sends 0x16 with `02` before a history fetch and `00` after it. NOOP sends
+   neither; whether a Ring 4 needs it is open.
+
+**Where NOOP goes further** than the draft: it installs its own key on a reset ring (the draft needs the
+key from an already set-up ring), it reads the ring's own sleep phases (0x4E, 0x5A, 0x4B) and window (0x49)
+where the draft estimates stages on the phone, and it decodes SpO₂, live heart rate and respiration tags
+the draft does not touch.

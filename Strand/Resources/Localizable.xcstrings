@@ -736330,70 +736330,6 @@
         }
       }
     },
-    "NOOP works with a WHOOP strap or with an Apple Watch." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP works with a WHOOP strap or with an Apple Watch."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP funktioniert mit einem WHOOP-Strap oder mit einer Apple Watch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP funciona con una correa WHOOP o con un Apple Watch."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP fonctionne avec un bracelet WHOOP ou une Apple Watch."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O NOOP funciona com uma pulseira WHOOP ou com um Apple Watch."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP działa z opaską WHOOP albo z Apple Watch."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP funziona con una fascia WHOOP o con un Apple Watch."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP работает с браслетом WHOOP или с Apple Watch."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 支持 WHOOP 手环或 Apple Watch。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 支援 WHOOP 手環或 Apple Watch。"
-          }
-        }
-      }
-    },
     "WHOOP strap" : {
       "localizations" : {
         "en" : {
@@ -769546,6 +769482,1030 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有手環時，NOOP 從 Apple 健康取得手錶的睡眠和測量資料。分數使用相同的公式，接近手環的結果，但並不相同。"
+          }
+        }
+      }
+    },
+    "NOOP works with a WHOOP strap, an Apple Watch or an Oura ring." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP works with a WHOOP strap, an Apple Watch or an Oura ring."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP funktioniert mit einem WHOOP-Strap, einer Apple Watch oder einem Oura-Ring."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP funciona con una correa WHOOP, un Apple Watch o un anillo Oura."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP fonctionne avec un bracelet WHOOP, une Apple Watch ou une bague Oura."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP funciona com uma pulseira WHOOP, um Apple Watch ou um anel Oura."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP działa z opaską WHOOP, Apple Watch lub pierścieniem Oura."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP funziona con una fascia WHOOP, un Apple Watch o un anello Oura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP работает с браслетом WHOOP, Apple Watch или кольцом Oura."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 支持 WHOOP 手环、Apple Watch 或 Oura 戒指。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 支援 WHOOP 手環、Apple Watch 或 Oura 戒指。"
+          }
+        }
+      }
+    },
+    "Oura ring (Beta)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oura ring (Beta)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oura-Ring (Beta)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anillo Oura (beta)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bague Oura (bêta)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anel Oura (beta)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierścień Oura (beta)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anello Oura (beta)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кольцо Oura (бета)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oura 戒指（测试版）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oura 戒指（測試版）"
+          }
+        }
+      }
+    },
+    "NOOP takes the ring over and reads it directly over Bluetooth, without the Oura app. Tested on few rings so far." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP takes the ring over and reads it directly over Bluetooth, without the Oura app. Tested on few rings so far."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP übernimmt den Ring und liest ihn direkt über Bluetooth, ohne die Oura-App. Bisher an wenigen Ringen getestet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP toma el control del anillo y lo lee directamente por Bluetooth, sin la app de Oura. Probado hasta ahora con pocos anillos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP prend la bague en charge et la lit directement en Bluetooth, sans l’app Oura. Testé sur peu de bagues pour l’instant."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP assume o anel e lê-o diretamente por Bluetooth, sem a app Oura. Testado em poucos anéis até agora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP przejmuje pierścień i odczytuje go bezpośrednio przez Bluetooth, bez aplikacji Oura. Na razie przetestowano go na niewielu pierścieniach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP prende il controllo dell’anello e lo legge direttamente via Bluetooth, senza l’app Oura. Finora testato su pochi anelli."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP берёт кольцо на себя и считывает его напрямую по Bluetooth, без приложения Oura. Пока проверено на немногих кольцах."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 接管戒指，直接通过蓝牙读取，无需 Oura App。目前仅在少数戒指上测试过。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 接管戒指，直接透過藍牙讀取，無需 Oura App。目前僅在少數戒指上測試過。"
+          }
+        }
+      }
+    },
+    "On your phone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your phone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf deinem Telefon"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur ton téléphone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No teu telemóvel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na telefonie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul telefono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На телефоне"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的手机上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的手機上"
+          }
+        }
+      }
+    },
+    "The ring cannot buzz, so NOOP's reminders arrive as notifications on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ring cannot buzz, so NOOP's reminders arrive as notifications on %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ring kann nicht vibrieren, deshalb kommen NOOPs Erinnerungen als Mitteilungen auf %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El anillo no puede vibrar, así que los recordatorios de NOOP llegan como notificaciones a %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bague ne peut pas vibrer : les rappels de NOOP arrivent donc en notifications sur %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O anel não consegue vibrar, por isso os lembretes do NOOP chegam como notificações a %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierścień nie wibruje, więc przypomnienia NOOP przychodzą jako powiadomienia na %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’anello non può vibrare, quindi i promemoria di NOOP arrivano come notifiche su %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кольцо не умеет вибрировать, поэтому напоминания NOOP приходят уведомлениями на %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戒指无法振动，因此 NOOP 的提醒会以通知形式出现在%@上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戒指無法振動，因此 NOOP 的提醒會以通知形式出現在%@上。"
+          }
+        }
+      }
+    },
+    "Strain nudges and reminders show the moment they fire." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain nudges and reminders show the moment they fire."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastungshinweise und Erinnerungen erscheinen, sobald sie ausgelöst werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los avisos de esfuerzo y los recordatorios aparecen en cuanto se activan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les alertes d’effort et les rappels s’affichent dès qu’ils se déclenchent."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os avisos de esforço e os lembretes aparecem assim que disparam."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wskazówki dotyczące obciążenia i przypomnienia pojawiają się od razu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli avvisi sullo sforzo e i promemoria compaiono appena scattano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсказки о нагрузке и напоминания появляются сразу, как срабатывают."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "负荷提示和提醒会在触发时立即显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "負荷提示和提醒會在觸發時立即顯示。"
+          }
+        }
+      }
+    },
+    "Your Oura ring" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Oura ring"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Oura-Ring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu anillo Oura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bague Oura"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu anel Oura"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pierścień Oura"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo anello Oura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоё кольцо Oura"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Oura 戒指"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Oura 戒指"
+          }
+        }
+      }
+    },
+    "NOOP reads the ring itself. That needs one decision first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP reads the ring itself. That needs one decision first."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP liest den Ring selbst. Dafür braucht es vorher eine Entscheidung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lee el anillo por sí mismo. Antes hace falta una decisión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lit la bague lui-même. Il faut d’abord prendre une décision."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP lê o anel por si próprio. Antes é preciso tomar uma decisão."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP sam odczytuje pierścień. Najpierw trzeba podjąć jedną decyzję."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP legge l’anello da solo. Prima serve una decisione."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP читает кольцо сам. Сначала нужно принять одно решение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 会自行读取戒指。在此之前需要先做一个决定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 會自行讀取戒指。在此之前需要先做一個決定。"
+          }
+        }
+      }
+    },
+    "NOOP takes the ring over" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP takes the ring over"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP übernimmt den Ring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP toma el control del anillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP prend la bague en charge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP assume o anel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP przejmuje pierścień"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP prende il controllo dell’anello"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP берёт кольцо на себя"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 接管戒指"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 接管戒指"
+          }
+        }
+      }
+    },
+    "Reset the ring in the Oura app first. NOOP then installs its own key, and the Oura app no longer works with this ring. To go back, pair it again in the Oura app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset the ring in the Oura app first. NOOP then installs its own key, and the Oura app no longer works with this ring. To go back, pair it again in the Oura app."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setze den Ring zuerst in der Oura-App zurück. NOOP installiert dann einen eigenen Schlüssel, und die Oura-App funktioniert mit diesem Ring nicht mehr. Zurück geht es, indem du ihn in der Oura-App neu koppelst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero restablece el anillo en la app de Oura. Luego NOOP instala su propia clave y la app de Oura deja de funcionar con este anillo. Para volver atrás, vuelve a emparejarlo en la app de Oura."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialise d’abord la bague dans l’app Oura. NOOP installe ensuite sa propre clé et l’app Oura ne fonctionne plus avec cette bague. Pour revenir en arrière, associe-la de nouveau dans l’app Oura."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro repõe o anel na app Oura. Depois o NOOP instala a sua própria chave e a app Oura deixa de funcionar com este anel. Para voltar atrás, emparelha-o de novo na app Oura."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw zresetuj pierścień w aplikacji Oura. NOOP zainstaluje wtedy własny klucz, a aplikacja Oura przestanie działać z tym pierścieniem. Aby wrócić, sparuj go ponownie w aplikacji Oura."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima reimposta l’anello nell’app Oura. Poi NOOP installa una propria chiave e l’app Oura non funziona più con questo anello. Per tornare indietro, associalo di nuovo nell’app Oura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала сбрось кольцо в приложении Oura. Затем NOOP установит собственный ключ, и приложение Oura перестанет работать с этим кольцом. Чтобы вернуть всё назад, снова привяжи кольцо в приложении Oura."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先在 Oura App 中重置戒指。之后 NOOP 会安装自己的密钥，Oura App 将无法再使用这枚戒指。如需恢复，请在 Oura App 中重新配对。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先在 Oura App 中重設戒指。之後 NOOP 會安裝自己的密鑰，Oura App 將無法再使用這枚戒指。如需恢復，請在 Oura App 中重新配對。"
+          }
+        }
+      }
+    },
+    "NOOP talks to the ring directly over Bluetooth. No Oura account, no server." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP talks to the ring directly over Bluetooth. No Oura account, no server."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP spricht direkt über Bluetooth mit dem Ring. Kein Oura-Konto, kein Server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP se comunica con el anillo directamente por Bluetooth. Sin cuenta de Oura ni servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP communique avec la bague directement en Bluetooth. Pas de compte Oura, pas de serveur."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP comunica com o anel diretamente por Bluetooth. Sem conta Oura, sem servidor."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP komunikuje się z pierścieniem bezpośrednio przez Bluetooth. Bez konta Oura, bez serwera."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP comunica con l’anello direttamente via Bluetooth. Nessun account Oura, nessun server."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP общается с кольцом напрямую по Bluetooth. Без аккаунта Oura и без сервера."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 直接通过蓝牙与戒指通信。无需 Oura 账户，没有服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 直接透過藍牙與戒指通訊。無需 Oura 帳戶，沒有伺服器。"
+          }
+        }
+      }
+    },
+    "Your scores and your sleep come from the nights the ring records." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your scores and your sleep come from the nights the ring records."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Scores und dein Schlaf kommen aus den Nächten, die der Ring aufzeichnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus puntuaciones y tu sueño salen de las noches que registra el anillo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes scores et ton sommeil viennent des nuits que la bague enregistre."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas pontuações e o teu sono vêm das noites que o anel regista."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje wyniki i sen pochodzą z nocy zarejestrowanych przez pierścień."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi punteggi e il tuo sonno vengono dalle notti registrate dall’anello."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои оценки и сон берутся из ночей, которые записывает кольцо."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的评分和睡眠来自戒指记录的夜晚。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的評分和睡眠來自戒指記錄的夜晚。"
+          }
+        }
+      }
+    },
+    "Rather keep the Oura app?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rather keep the Oura app?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieber die Oura-App behalten?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Prefieres conservar la app de Oura?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu préfères garder l’app Oura ?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferes manter a app Oura?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wolisz zostać przy aplikacji Oura?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferisci tenere l’app Oura?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хочешь оставить приложение Oura?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想继续使用 Oura App？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想繼續使用 Oura App？"
+          }
+        }
+      }
+    },
+    "Skip this and import Oura's export under Data Sources later." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip this and import Oura's export under Data Sources later."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringe das und importiere später Ouras Export unter Datenquellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omite este paso e importa después la exportación de Oura en Fuentes de datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passe cette étape et importe plus tard l’export d’Oura dans Sources de données."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta este passo e importa mais tarde a exportação da Oura em Fontes de dados."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń ten krok i później zaimportuj eksport Oura w Źródłach danych."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta questo passaggio e importa più tardi l’esportazione di Oura in Fonti dati."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропусти этот шаг и позже импортируй экспорт Oura в разделе «Источники данных»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过此步，稍后在“数据来源”中导入 Oura 的导出文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳過此步，稍後在「資料來源」中匯入 Oura 的匯出檔案。"
+          }
+        }
+      }
+    },
+    "Ring connected" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring connected"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring verbunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anillo conectado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bague connectée"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anel ligado"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierścień połączony"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anello collegato"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кольцо подключено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戒指已连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戒指已連接"
+          }
+        }
+      }
+    },
+    "Take over my ring" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take over my ring"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meinen Ring übernehmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomar el control de mi anillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendre ma bague en charge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assumir o meu anel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejmij mój pierścień"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendi il controllo del mio anello"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взять моё кольцо"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接管我的戒指"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接管我的戒指"
           }
         }
       }
