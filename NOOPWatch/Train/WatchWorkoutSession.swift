@@ -611,13 +611,14 @@ final class WatchWorkoutSession: NSObject {
     /// already running here is left alone: it streams to the phone while the phone keeps asking.
     func startFromPhone(_ configuration: HKWorkoutConfiguration) {
         WatchLink.shared.phoneAskedForHeartRate(workout: false)
-        guard !isBusy || phase == .saved else { return }
+        // A recap of the wearer's own workout stays on the wrist until they close it; the phone keeps asking
+        // (`LiveHeartRateWatchStatus.shouldAskAgain`) and gets its session once the recap is gone.
+        guard !isBusy else { return }
         let strength: Set<HKWorkoutActivityType> = [.traditionalStrengthTraining, .functionalStrengthTraining]
         if strength.contains(configuration.activityType), let state = WatchLink.shared.strengthWorkout {
             start(strengthSessionId: state.sessionId)
             return
         }
-        if phase == .saved { reset() }
         start(Self.phoneRequestedDescriptor(for: configuration, start: Date()))
     }
 

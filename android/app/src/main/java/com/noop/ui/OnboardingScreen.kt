@@ -8,6 +8,8 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
@@ -981,10 +983,9 @@ private fun ImportStep(viewModel: AppViewModel, watchMode: Boolean = false) {
             HealthConnectImporter.ImportCategory.STEPS, HealthConnectImporter.ImportCategory.TRAINING,
             HealthConnectImporter.ImportCategory.CALORIES,
         ).flatMap { it.types }
-        val initial = if (watchMode && stored == HealthConnectImporter.DEFAULT_TYPES) {
-            watchDefaults.also { HealthConnectImporter.setSelectedTypes(context, it) }
-        } else stored
-        mutableStateOf(initial)
+        // Only shown here; stored when the wearer asks for the import (`startHealthConnect`), so looking at
+        // the step and going back to the strap leaves the stored scope alone.
+        mutableStateOf(if (watchMode && stored == HealthConnectImporter.DEFAULT_TYPES) watchDefaults else stored)
     }
     val importingText = uiString(R.string.onboarding_importing)
     val importLabel = uiString(R.string.onboarding_import_label)
@@ -1066,6 +1067,12 @@ private fun ImportStep(viewModel: AppViewModel, watchMode: Boolean = false) {
             // what Android already grants BEFORE the switches are read back, or a first visit would
             // show Recovery-only and saving it would lock in the narrowing.
             HealthConnectImporter.migrateSelectionFromGrants(context, granted)
+            // A watch wearer's shown defaults (steps, workouts, calories with recovery) are stored now, as they ask
+            // for the import, and only over the untouched default scope.
+            if (watchMode && hcReadTypes != HealthConnectImporter.DEFAULT_TYPES &&
+                HealthConnectImporter.selectedTypes(context) == HealthConnectImporter.DEFAULT_TYPES) {
+                HealthConnectImporter.setSelectedTypes(context, hcReadTypes)
+            }
             hcReadTypes = HealthConnectImporter.selectedTypes(context)
             if (hcReadTypes.isEmpty()) return@launch
             // Only what was never asked, the same decision as DataSourcesScreen: a declined type is not asked
@@ -1500,7 +1507,7 @@ private fun DeviceStep(device: OnboardingDevice, onChange: (OnboardingDevice) ->
         subtitle = uiString(R.string.onboarding_device_subtitle),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            DeviceChoice(OnboardingDevice.Strap, device, Icons.Rounded.Sync, "orange",
+            DeviceChoice(OnboardingDevice.Strap, device, Icons.Rounded.Sensors, "orange",
                          uiString(R.string.onboarding_device_strap_title), uiString(R.string.onboarding_device_strap_body),
                          unusable = null, onChange = onChange)
             DeviceChoice(OnboardingDevice.Watch, device, Icons.Rounded.Watch, "teal",
@@ -1508,7 +1515,7 @@ private fun DeviceStep(device: OnboardingDevice, onChange: (OnboardingDevice) ->
                          unusable = if (healthConnectAvailable) null
                                     else uiString(R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d),
                          onChange = onChange)
-            DeviceChoice(OnboardingDevice.Oura, device, Icons.Rounded.Sync, "indigo",
+            DeviceChoice(OnboardingDevice.Oura, device, Icons.Rounded.RadioButtonChecked, "indigo",
                          uiString(R.string.onboarding_device_oura_title), uiString(R.string.onboarding_device_oura_body),
                          unusable = null, onChange = onChange)
         }
