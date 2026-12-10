@@ -165,6 +165,18 @@ public enum LiveHeartRateWatchStatus: String, Equatable, Sendable, CaseIterable 
         }
         return .noAnswer
     }
+
+    /// How long the phone waits after asking before it asks the watch again, while the request still holds and
+    /// the watch has not answered or its samples stopped (the session ended on the wrist, the app was closed).
+    public static let askAgainAfter: TimeInterval = 30
+
+    /// Whether to ask the watch to start again: the request holds, the watch is silent or could not start, and
+    /// the last ask is at least `askAgainAfter` old. Never while it streams, is still being asked, or the app
+    /// is not installed (asking again cannot help there).
+    public func shouldAskAgain(lastAskedAt: Date?, now: Date) -> Bool {
+        guard self == .noAnswer || self == .couldNotStart, let lastAskedAt else { return false }
+        return now.timeIntervalSince(lastAskedAt) >= Self.askAgainAfter
+    }
 }
 
 /// Keeps a recording to one source. The first live reading it admits fixes the source; readings from any

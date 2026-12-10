@@ -13,7 +13,8 @@ enum LiveHeartRateDemand: Hashable {
     /// A Live Session (the guardian) is running.
     case liveSession
 
-    /// A workout's heart rate is recorded on the phone, so the watch keeps its session in Health afterwards.
+    /// A workout's heart rate is recorded on the phone (the keep-alive says so; the watch still discards its
+    /// session at the end, since the phone's record is the one that counts).
     var recordsWorkout: Bool { self == .cardioWorkout }
 }
 
@@ -69,6 +70,8 @@ final class LiveHeartRateHub: ObservableObject {
     /// A phone workout held the current request at some point, so the watch saves the session when it ends.
     private var sessionHeldWorkout = false
     private var sessionRequested = false
+    /// The sport the current request named, so asking again starts the same kind of session.
+    private var requestedSport: String?
     private var keepAliveTimer: Timer?
     private var tickTimer: Timer?
     private var healthFetchedAt: Date?
@@ -165,13 +168,8 @@ final class LiveHeartRateHub: ObservableObject {
         #endif
         guard let driver, driver.watchAppInstalled != false else { return }
         sessionRequested = true
-        askedAt = Date()
-        startFailed = false
-        driver.startSession(sport: sport) { [weak self] accepted in
-            guard let self, self.sessionRequested else { return }
-            if !accepted { self.startFailed = true }
-            self.resolve()
-        }
+        requestedSport = sport
+        askWatchToStart(driver)
         sendKeepAlive()
         keepAliveTimer?.invalidate()
         let timer = Timer(timeInterval: WatchLiveHeartRateKeepAlive.interval, repeats: true) { [weak self] _ in
@@ -179,6 +177,27 @@ final class LiveHeartRateHub: ObservableObject {
         }
         RunLoop.main.add(timer, forMode: .common)
         keepAliveTimer = timer
+    }
+
+    private func askWatchToStart(_ driver: LiveHeartRateWatchDriver, now: Date = Date()) {
+        askedAt = now
+        startFailed = false
+        driver.startSession(sport: requestedSport) { [weak self] accepted in
+            guard let self, self.sessionRequested else { return }
+            if !accepted { self.startFailed = true }
+            self.resolve()
+        }
+    }
+
+    /// The request still holds but the watch went silent (its session ended on the wrist, the app closed, it was
+    /// out of range past its own timeout) or could not start: ask it again, at most every `askAgainAfter`.
+    private func askAgainIfSilent(now: Date) {
+        guard sessionRequested, let driver, driver.watchAppInstalled != false,
+              watchStatus.shouldAskAgain(lastAskedAt: askedAt, now: now) else { return }
+        #if DEBUG
+        if let mode = LiveHeartRateDemo.mode, mode != .strap { return }
+        #endif
+        askWatchToStart(driver, now: now)
     }
 
     private func sendKeepAlive() {
@@ -201,6 +220,7 @@ final class LiveHeartRateHub: ObservableObject {
             #endif
         }
         sessionRequested = false
+        requestedSport = nil
         sessionHeldWorkout = false
         askedAt = nil
         startFailed = false
@@ -265,6 +285,7 @@ final class LiveHeartRateHub: ObservableObject {
             wanted: wantsWatch, watchAppInstalled: watchAppInstalledFact, askedAt: askedAt,
             startFailed: startFailed, lastSampleAt: inputs.watchReceivedAt, now: now)
         if status != watchStatus { watchStatus = status }
+        askAgainIfSilent(now: now)
     }
 
     /// Something on screen wants the live heart rate, the wearer's device is the Apple Watch, and this phone can

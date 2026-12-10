@@ -120,6 +120,19 @@ final class LiveHeartRateResolverTests: XCTestCase {
 
     // MARK: Source lock
 
+    func testAsksTheWatchAgainOnlyWhenSilentLongEnough() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let old = now.addingTimeInterval(-LiveHeartRateWatchStatus.askAgainAfter)
+        let recent = now.addingTimeInterval(-5)
+        XCTAssertTrue(LiveHeartRateWatchStatus.noAnswer.shouldAskAgain(lastAskedAt: old, now: now))
+        XCTAssertTrue(LiveHeartRateWatchStatus.couldNotStart.shouldAskAgain(lastAskedAt: old, now: now))
+        XCTAssertFalse(LiveHeartRateWatchStatus.noAnswer.shouldAskAgain(lastAskedAt: recent, now: now))
+        XCTAssertFalse(LiveHeartRateWatchStatus.noAnswer.shouldAskAgain(lastAskedAt: nil, now: now))
+        for status in [LiveHeartRateWatchStatus.streaming, .asking, .notInstalled, .idle] {
+            XCTAssertFalse(status.shouldAskAgain(lastAskedAt: old, now: now), "\(status)")
+        }
+    }
+
     func testLockKeepsTheFirstLiveSource() {
         var lock = LiveHeartRateSourceLock()
         XCTAssertNil(lock.admit(LiveHeartRateReading(bpm: 70, source: .healthRecent, measuredAt: now)))
