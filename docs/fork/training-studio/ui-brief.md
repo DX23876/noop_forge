@@ -154,9 +154,8 @@ for a comparison the eye reads in one pass, a sawtooth form curve. Rules for thi
 - **Goal grid:** tiles become picture tiles (4:3, a soft wash in the kind colour with a large drawn symbol until the
   owner's photos from `photo-prompts.md` arrive, title on the picture). A chosen tile shows its rank (1, 2, 3)
   instead of a tick: the order is the weighting, so the tile says it.
-- **Strategy choice:** three cards side by side become one card per way, paged horizontally with the chosen one
-  centred: the weekly time as the hero figure, one row per goal with its bar and word, what it gives up as one line.
-  The table stays as the VoiceOver reading.
+- **Strategy choice:** the comparison grid stays (owner decision); the chosen way stands as a raised column, the
+  bars grow to 10 pt, the weekly time becomes a light large figure, labels never shrink to fit.
 - **Form forecast:** a line with named zones (fresh above, tired below, usual in between) labelled directly in the
   chart, the planned trend solid, the daily values faint, the event day with its word ("fresh") at the flag.
 - **Week board:** each session a card with a 4 pt kind-colour edge, its symbol, title, minutes as a figure and the

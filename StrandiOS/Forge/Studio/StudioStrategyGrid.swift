@@ -43,6 +43,22 @@ enum StudioGoalText {
         }
     }
 
+    /// The picture of a goal tile. The app's goal photos until the owner's Studio set (photo-prompts.md 5 to 13)
+    /// arrives.
+    static func photo(_ kind: StudioGoal.Kind) -> String {
+        switch kind {
+        case .strength: return "goalPhoto_strength"
+        case .muscle: return "dietGoal_recomp_m"
+        case .race: return "goalPhoto_run"
+        case .endurance: return "goalPhoto_ride"
+        case .weightLoss: return "goalPhoto_daily"
+        case .health: return "trainingPlanWalk"
+        case .mobility: return "goalPhoto_body"
+        case .sport: return "goalPhoto_fitness"
+        case .maintain: return "goalPhoto_habits"
+        }
+    }
+
     static func tint(_ goal: StudioGoal) -> Color {
         switch goal.kind {
         case .race, .endurance: return StudioKind.tint(goal.family ?? .running)
@@ -97,14 +113,29 @@ struct StudioStrategyGrid: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             ForEach(goals, id: \.id) { goal in
-                ForgeRowDivider(inset: 0)
                 goalRow(goal)
             }
-            ForgeRowDivider(inset: 0)
             footer
         }
+        // The chosen way stands as a raised column behind its cells, so the eye reads one column top to bottom.
+        .background(alignment: .topLeading) { columnHighlight }
         .forgeCard(radius: ForgeRadius.card, padding: 12)
         .sensoryFeedback(.selection, trigger: chosen)
+        .animation(reduceMotion ? nil : .spring(duration: 0.35), value: chosen)
+    }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var columnHighlight: some View {
+        HStack(spacing: 6) {
+            Color.clear.frame(width: goalColumn)
+            ForEach(candidates, id: \.strategy) { candidate in
+                RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous)
+                    .fill(candidate.strategy == chosen ? ForgeColor.tabTint(.training).opacity(ForgeOpacity.wash)
+                                                       : Color.clear)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
     }
 
     private var header: some View {
@@ -118,14 +149,13 @@ struct StudioStrategyGrid: View {
                             .foregroundStyle(chosen == candidate.strategy ? ForgeColor.tabTint(.training)
                                                                          : ForgeColor.tertiary)
                         Text(StudioStrategyText.name(candidate.strategy))
-                            .font(.system(.caption, weight: .semibold))
+                            .font(.system(.caption, design: .rounded, weight: .semibold))
                             .foregroundStyle(ForgeColor.text)
                             .multilineTextAlignment(.center)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .allowsTightening(true)
+                            .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    .padding(.top, 8)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -134,7 +164,7 @@ struct StudioStrategyGrid: View {
                 .accessibilityAddTraits(chosen == candidate.strategy ? .isSelected : [])
             }
         }
-        .padding(.bottom, 10)
+        .padding(.bottom, 8)
     }
 
     private func goalRow(_ goal: StudioGoal) -> some View {
@@ -159,7 +189,7 @@ struct StudioStrategyGrid: View {
                         candidate.outlooks.first { $0.goalId == goal.id }?.coverage ?? 0))
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
     }
 
     private func cell(coverage: Double, tint: Color, chosen: Bool) -> some View {
@@ -167,17 +197,17 @@ struct StudioStrategyGrid: View {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(ForgeColor.fill)
-                    Capsule().fill(tint.opacity(chosen ? 1 : 0.55))
-                        .frame(width: max(proxy.size.width * min(max(coverage, 0), 1), 4))
+                    Capsule().fill(tint.opacity(chosen ? 1 : 0.45))
+                        .frame(width: max(proxy.size.width * min(max(coverage, 0), 1), 6))
                 }
             }
-            .frame(height: 8)
+            .frame(height: 10)
             Text(StudioGoalText.coverageWord(coverage))
                 .font(.system(.caption2, weight: chosen ? .semibold : .regular))
                 .foregroundStyle(chosen ? ForgeColor.text : ForgeColor.secondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 8)
     }
 
     private var footer: some View {
@@ -189,8 +219,10 @@ struct StudioStrategyGrid: View {
             ForEach(candidates, id: \.strategy) { candidate in
                 VStack(spacing: 4) {
                     Text(hours(candidate.weeklyMinutes))
-                        .font(ForgeFont.figure(17))
+                        .font(.system(.title2, design: .rounded, weight: .light))
+                        .monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
+                        .contentTransition(.numericText())
                     Text(String(localized: "\(sessionCount(candidate)) sessions"))
                         .font(.system(.caption2))
                         .foregroundStyle(ForgeColor.secondary)
@@ -203,10 +235,13 @@ struct StudioStrategyGrid: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
+                .padding(.bottom, 8)
+                .contentShape(Rectangle())
+                .onTapGesture { chosen = candidate.strategy }
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.top, 10)
+        .padding(.top, 12)
     }
 
     private func hours(_ minutes: Int) -> String {

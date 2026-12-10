@@ -3090,6 +3090,20 @@ The owner wants the best training planner of all time as the app's showcase, in 
   any other goal tile removes it. The forecast draws the planned form as a seven-day centred mean with the daily
   values faint underneath, and its time axis starts at the first day it has. Engine names of strength days
   ("Full body A") are read through `StudioSessionTitle.strengthDay` and shown in the wearer's language.
+- **S22** The way into a new plan is one start sheet: four picture tiles (plan with the coach, build it yourself,
+  proven systems, import a plan) above the single-kind plans. Proven systems are a core catalog
+  (`StudioSystems`): a goal stack, a periodization model and a usual week per system, which the solver fits like
+  any request; the builder opens on the week card and saves the plan with origin `template`. A plan is imported
+  as text only: photos are read with Vision and PDFs with PDFKit on the device, and that text goes to the coach,
+  which builds a draft the engine checks. The device calendar gives the solver busy times only
+  (`StudioRequest.busy`), never titles, and a refused permission turns the switch back off. The morning offer
+  (`PlanAdaptation.morningOffer`) and last week's review (`PlanAdaptation.weekReview`, days with any recorded
+  session against the plan's days) show on the plan's card and change nothing until tapped; an answered offer
+  does not come back. A running system carries the running it presumes (`presumedLongestRunMinutes`,
+  `presumedWeeklyRunMinutes`), which the builder fills in as the stated start when nothing is recorded, and its
+  weeks are never shorter than the engine's own minimal build from that start (a test holds every race system to
+  it): the 10 km system presumes 45 easy minutes, the first 5 km takes 17 weeks. Found in the photo round: a cold
+  wearer taking the 10 km system got a plan that only held on, with a "date is close" warning.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

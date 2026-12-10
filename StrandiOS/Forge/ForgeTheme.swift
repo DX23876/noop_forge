@@ -419,6 +419,8 @@ enum ForgeOpacity {
     static let wash: Double = 0.16
     /// A band or range drawn behind marks (a target, a zone).
     static let band: Double = 0.24
+    /// A kind colour laid faintly over a whole surface (a session card), so a week reads by colour without shouting.
+    static let veil: Double = 0.08
 }
 
 extension View {

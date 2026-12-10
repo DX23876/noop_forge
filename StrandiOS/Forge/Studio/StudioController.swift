@@ -141,11 +141,94 @@ final class StudioController: ObservableObject {
         exercises.first { $0.id == id }?.title ?? id
     }
 
+    // MARK: The living plan's offers
+
+    /// Today's offer from the morning advice, through the one reader (`PlanAdaptation.morningOffer`), or nil when the
+    /// advice changes nothing, the night is not scored yet, or the wearer already answered this offer.
+    func morningOffer(for plan: StudioPlan, advice: MorningAdviceReading?, illness: Bool) -> StudioOffer? {
+        guard let advice, advice.state != .waitingForNight, let week = currentWeekIndex(of: plan),
+              let level = MorningAdviceLevel(rawValue: advice.stance.rawValue) else { return nil }
+        let lane = advice.limitedLane.flatMap { MorningAdviceLane(rawValue: $0.rawValue) }
+        let library = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        guard let offer = PlanAdaptation.morningOffer(today: today, plan: plan, weekIndex: week, advice: level,
+                                                      illness: illness, lane: lane, library: library),
+              !StudioOfferMemory.answered(offer.id) else { return nil }
+        return offer
+    }
+
+    /// Last week of the plan, read in the first three days of a new week until answered.
+    struct WeekBehind: Equatable {
+        let id: String
+        let review: WeekReview.Review
+        /// The smaller next week, offered only when the review says to fit the plan to the week.
+        let offer: StudioOffer?
+    }
+
+    @Published private(set) var weekBehind: WeekBehind?
+
+    /// Reads last week through the one core reader (`PlanAdaptation.weekReview`): days with any recorded session
+    /// against the days the plan had sessions on.
+    func loadWeekBehind(_ plan: StudioPlan, repo: Repository) async {
+        guard let current = currentWeekIndex(of: plan), current >= 1,
+              let into = StudioDay.days(from: plan.weekStart(current), to: today), into < 3 else {
+            weekBehind = nil
+            return
+        }
+        let id = "weekReview:\(plan.id):\(current - 1)"
+        guard !StudioOfferMemory.answered(id) else { weekBehind = nil; return }
+        let from = plan.weekStart(current - 1), to = StudioDay.add(from, 6)
+        let days = Set(await repo.workoutRows(days: 21).map {
+            Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs)))
+        }.filter { $0 >= from && $0 <= to })
+        guard let review = PlanAdaptation.weekReview(plan: plan, weekIndex: current - 1, doneDays: days.count,
+                                                     today: today) else { weekBehind = nil; return }
+        let offer = review.second == .fitToWeek
+            ? PlanAdaptation.weeklyOffer(plan: plan, weekIndex: current, review: review).first { $0.kind == .nextWeek }
+            : nil
+        weekBehind = WeekBehind(id: id, review: review, offer: offer)
+    }
+
+    /// Closes the review; with `take`, its smaller week replaces this one.
+    func answer(_ behind: WeekBehind, take: Bool, plan: StudioPlan, limits: PlanLimits, repo: Repository) async {
+        StudioOfferMemory.answer(behind.id)
+        weekBehind = nil
+        if take, let offer = behind.offer { await self.take(offer, plan: plan, limits: limits, repo: repo) }
+    }
+
+    /// Takes an offer: the plan with the offer applied, checked by the validator, stored.
+    func take(_ offer: StudioOffer, plan: StudioPlan, limits: PlanLimits, repo: Repository) async {
+        StudioOfferMemory.answer(offer.id)
+        let (checked, _) = validated(PlanAdaptation.apply(offer, to: plan), limits: limits)
+        await update(checked, repo: repo)
+    }
+
+    /// Keeps the plan as it is; the offer does not come back.
+    func keep(_ offer: StudioOffer) {
+        StudioOfferMemory.answer(offer.id)
+        objectWillChange.send()
+    }
+
     /// The plan's week that holds today, or nil before the start or after the end.
     func currentWeekIndex(of plan: StudioPlan) -> Int? {
         guard let days = StudioDay.days(from: plan.startDay, to: today), days >= 0 else { return nil }
         let index = days / 7
         return index < plan.totalWeeks ? index : nil
+    }
+}
+/// Offers the wearer answered, so a taken or declined offer does not come back. The ids carry their day, so the list
+/// only needs to remember the recent ones.
+enum StudioOfferMemory {
+    private static let key = "studio.answeredOffers"
+    private static let keep = 60
+
+    static func answered(_ id: String, defaults: UserDefaults = .standard) -> Bool {
+        (defaults.stringArray(forKey: key) ?? []).contains(id)
+    }
+
+    static func answer(_ id: String, defaults: UserDefaults = .standard) {
+        var ids = (defaults.stringArray(forKey: key) ?? []).filter { $0 != id }
+        ids.append(id)
+        defaults.set(Array(ids.suffix(keep)), forKey: key)
     }
 }
 #endif

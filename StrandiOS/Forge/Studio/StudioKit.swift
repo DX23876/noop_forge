@@ -190,28 +190,52 @@ struct StudioSessionCard: View {
             HStack(alignment: .top, spacing: 10) {
                 ForgeSymbolTile(symbol: StudioKind.symbol(session.family), tint: tint, size: compact ? 26 : 30)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(StudioSessionText.title(session))
-                        .font(.system(.subheadline, weight: .semibold))
+                    HStack(spacing: 4) {
+                        Text(StudioSessionText.title(session))
+                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                            .foregroundStyle(ForgeColor.text)
+                            .lineLimit(2)
+                        if session.isKey {
+                            Image(systemName: "key.fill")
+                                .font(.system(.caption2, weight: .bold))
+                                .foregroundStyle(tint)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    if let detail {
+                        Text(detail)
+                            .font(.system(.caption))
+                            .foregroundStyle(ForgeColor.secondary)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 4)
+                // The minutes as the card's one figure: light and large, the unit small under it.
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(session.minutes, format: .number)
+                        .font(.system(compact ? .body : .title3, design: .rounded, weight: .light))
+                        .monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
-                        .lineLimit(2)
-                    Text(subtitle)
-                        .font(.system(.caption))
+                    Text(String(localized: "min"))
+                        .font(.system(.caption2))
                         .foregroundStyle(ForgeColor.secondary)
-                        .lineLimit(1)
                 }
-                Spacer(minLength: 0)
-                if session.isKey {
-                    Image(systemName: "key.fill")
-                        .font(.system(.caption2, weight: .bold))
-                        .foregroundStyle(tint)
-                        .accessibilityHidden(true)
-                }
+                .accessibilityHidden(true)
             }
             if !compact { preview }
         }
         .padding(12)
+        .padding(.leading, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.raised))
+        // The kind shows as an edge and a faint wash, so a week reads by colour before a word is read.
+        .background {
+            let shape = RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous)
+            shape.fill(ForgeColor.raised)
+                .overlay(shape.fill(tint.opacity(ForgeOpacity.veil)))
+                .overlay(alignment: .leading) { Rectangle().fill(tint).frame(width: 4) }
+                .clipShape(shape)
+        }
         .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
@@ -223,6 +247,12 @@ struct StudioSessionCard: View {
         case .endurance: return "\(minutes) · \(StudioKind.effortWord(session.effort))"
         default: return minutes
         }
+    }
+
+    /// The line under the title: the effort of an endurance session (its minutes stand at the right).
+    private var detail: String? {
+        if case .endurance = session.content { return StudioKind.effortWord(session.effort) }
+        return nil
     }
 
     @ViewBuilder private var preview: some View {
@@ -277,6 +307,70 @@ struct StudioSessionCard: View {
         return parts.joined(separator: ", ")
     }
 }
+/// A week's minutes by kind as one capsule, in the kinds' colours, with the total at its end: what kind of week it
+/// is, at a glance. Rest-only weeks draw nothing.
+struct StudioWeekMix: View {
+    let sessions: [StudioSession]
+
+    private var parts: [(family: PlannedDay.Family, minutes: Int)] {
+        var order: [PlannedDay.Family] = []
+        var sums: [PlannedDay.Family: Int] = [:]
+        for s in sessions where s.minutes > 0 {
+            if sums[s.family] == nil { order.append(s.family) }
+            sums[s.family, default: 0] += s.minutes
+        }
+        return order.map { ($0, sums[$0] ?? 0) }
+    }
+
+    var body: some View {
+        let parts = parts
+        let total = parts.map(\.minutes).reduce(0, +)
+        if total > 0 {
+            HStack(spacing: 12) {
+                GeometryReader { proxy in
+                    HStack(spacing: 2) {
+                        ForEach(parts, id: \.family) { part in
+                            Capsule().fill(StudioKind.tint(part.family))
+                                .frame(width: max(proxy.size.width * CGFloat(part.minutes) / CGFloat(total) - 2, 4))
+                        }
+                    }
+                }
+                .frame(height: 8)
+                Text(Duration.seconds(total * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
+                    .font(.system(.footnote, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(ForgeColor.secondary)
+                    .fixedSize()
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(parts.map { "\(StudioKind.name($0.family)) \(String(localized: "\($0.minutes) min"))" }
+                .joined(separator: ", "))
+        }
+    }
+}
+
+/// Text on the Studio's prominent buttons: the colour made for the accent fill while the button works, the dimmed
+/// text colour while it is off (the off fill is pale, where the on-accent colour would vanish).
+struct StudioProminentText: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(isEnabled ? ForgeColor.onAccent : ForgeColor.secondary)
+    }
+}
+
+/// The press feedback of the Studio's tiles and cards: a slight give under the finger, none with Reduce Motion.
+struct StudioPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .opacity(configuration.isPressed && reduceMotion ? 0.8 : 1)
+            .animation(.spring(duration: 0.2), value: configuration.isPressed)
+    }
+}
+
 /// A session's title as the wearer reads it: the engine's names (`StudioSessionTitle`) in the wearer's language,
 /// any other title as written.
 enum StudioSessionText {

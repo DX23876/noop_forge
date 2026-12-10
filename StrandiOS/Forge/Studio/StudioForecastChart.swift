@@ -16,6 +16,8 @@ struct StudioForecastChart: View {
     let forecast: StudioForecast
     /// The leading goal's event day, if it has one.
     let eventDay: String?
+    /// The chart's height; the forecast page gives it more room than the builder's review card.
+    var height: CGFloat = 180
 
     private struct Point: Identifiable {
         let id: String
@@ -87,10 +89,14 @@ struct StudioForecastChart: View {
                 RuleMark(x: .value("Event", date))
                     .foregroundStyle(ForgeColor.text.opacity(0.5))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                    .annotation(position: .top, alignment: .center) {
-                        Image(systemName: "flag.fill")
-                            .font(.system(.caption2, weight: .bold))
-                            .foregroundStyle(ForgeColor.text)
+                    .annotation(position: .top, alignment: .trailing, spacing: 4) {
+                        HStack(spacing: 4) {
+                            if let word = eventWord {
+                                Text(word).font(.system(.caption2, design: .rounded, weight: .semibold))
+                            }
+                            Image(systemName: "flag.fill").font(.system(.caption2, weight: .bold))
+                        }
+                        .foregroundStyle(ForgeColor.text)
                     }
             }
             if let today = trend.first {
@@ -100,9 +106,18 @@ struct StudioForecastChart: View {
             }
         }
         .chartXScale(domain: domain)
+        // The zones are named on the axis beside the chart: the line is the usual, above it fresher, below more
+        // tired. A zone the plan never reaches gets no name, so no word stands where nothing is drawn.
         .chartYAxis {
-            AxisMarks(position: .leading, values: [0]) { _ in
-                AxisValueLabel { Text(String(localized: "Usual")) }
+            AxisMarks(position: .leading, values: zoneMarks) { value in
+                AxisValueLabel {
+                    if let y = value.as(Double.self) {
+                        Text(y > 0 ? String(localized: "\u{2191} Fresh") : y < 0 ? String(localized: "\u{2193} Tired")
+                                                                 : String(localized: "Normal"))
+                            .font(.system(.caption2, design: .rounded))
+                            .foregroundStyle(ForgeColor.secondary)
+                    }
+                }
             }
         }
         .chartXAxis {
@@ -111,18 +126,49 @@ struct StudioForecastChart: View {
                 AxisValueLabel(format: .dateTime.month(.abbreviated))
             }
         }
-        .frame(height: 180)
+        .frame(height: height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Form curve"))
         .accessibilityValue(summary)
     }
 
+    /// Where the zone names sit: the usual line, and a point well inside each zone the curve enters.
+    private var zoneMarks: [Double] {
+        let forms = points.map(\.form)
+        var marks = [0.0]
+        if let top = forms.max(), top > 8 { marks.append(top * 0.7) }
+        if let bottom = forms.min(), bottom < -8 { marks.append(bottom * 0.7) }
+        return marks
+    }
+
+    private enum Standing { case fresher, usual, tired }
+
+    /// The day the chart judges (the event, else the last planned day) and how it stands against the usual: the
+    /// one reading behind both the word at the flag and the VoiceOver sentence.
+    private var standing: Standing? {
+        let target = eventDay.flatMap { day in forecast.days.first { $0.day == day } } ?? forecast.days.last
+        guard let target else { return nil }
+        return target.form > 5 ? .fresher : target.form < -5 ? .tired : .usual
+    }
+
+    private var eventWord: String? {
+        guard eventDay != nil else { return nil }
+        switch standing {
+        case .fresher: return String(localized: "Fresh")
+        case .tired: return String(localized: "Tired")
+        case .usual, nil: return nil
+        }
+    }
+
     /// One sentence for VoiceOver: how form stands on the event day (or at the end) against the usual.
     private var summary: String {
-        let target = eventDay.flatMap { day in forecast.days.first { $0.day == day } } ?? forecast.days.last
-        guard let target else { return "" }
-        let word = target.form > 5 ? String(localized: "fresher than usual")
-            : target.form < -5 ? String(localized: "more tired than usual") : String(localized: "about as usual")
+        guard let standing else { return "" }
+        let word: String
+        switch standing {
+        case .fresher: word = String(localized: "fresher than usual")
+        case .tired: word = String(localized: "more tired than usual")
+        case .usual: word = String(localized: "about as usual")
+        }
         let valleys = forecast.valleys.count
         return String(localized: "On the last day: \(word). \(valleys) recovery valleys on the way.")
     }

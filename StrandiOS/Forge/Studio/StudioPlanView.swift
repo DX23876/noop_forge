@@ -75,6 +75,13 @@ struct StudioPlanView: View {
     }
 
     private var weekHeader: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            weekTitle
+            StudioWeekMix(sessions: plan.week(selected))
+        }
+    }
+
+    private var weekTitle: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "Week \(selected + 1) of \(plan.totalWeeks)"))
@@ -153,8 +160,7 @@ struct StudioForecastPage: View {
             VStack(alignment: .leading, spacing: 20) {
                 if let forecast = studio.forecast {
                     StudioForecastChart(forecast: forecast,
-                                        eventDay: plan.goals.anchorEvent(today: studio.today)?.dueDay)
-                        .frame(height: 240)
+                                        eventDay: plan.goals.anchorEvent(today: studio.today)?.dueDay, height: 240)
                         .forgeCard()
                     ForEach(forecast.outlooks, id: \.goalId) { outlook in
                         StudioOutlookRow(outlook: outlook, goals: plan.goals.goals)

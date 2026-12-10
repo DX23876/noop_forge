@@ -34,14 +34,15 @@ struct StudioOfferCard: View {
                 .foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let before, let after, before != after {
-                HStack(alignment: .center, spacing: 8) {
-                    StudioSessionCard(session: before, exerciseName: exerciseName)
+                // Before over after: two session cards side by side leave each too narrow for its minutes.
+                VStack(alignment: .center, spacing: 4) {
+                    StudioSessionCard(session: before, exerciseName: exerciseName, compact: true)
                         .opacity(0.6)
-                    Image(systemName: "arrow.right")
+                    Image(systemName: "arrow.down")
                         .font(.system(.footnote, weight: .semibold))
                         .foregroundStyle(ForgeColor.tertiary)
                         .accessibilityHidden(true)
-                    StudioSessionCard(session: after, exerciseName: exerciseName)
+                    StudioSessionCard(session: after, exerciseName: exerciseName, compact: true)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -53,6 +54,7 @@ struct StudioOfferCard: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ForgeColor.tabTint(.training))
+                .modifier(StudioProminentText())
                 Button(action: onKeep) {
                     Text(String(localized: "Keep my plan"))
                         .font(.system(.callout))

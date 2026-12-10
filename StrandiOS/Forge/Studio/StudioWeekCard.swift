@@ -148,5 +148,12 @@ enum StudioWeekdayText {
         let index = weekday == .sunday ? 0 : weekday.rawValue
         return symbols.indices.contains(index) ? symbols[index] : "\(weekday)"
     }
+
+    /// The short name ("Mo", "Mon") for narrow columns.
+    static func short(_ weekday: TrainingWeekday) -> String {
+        let symbols = Calendar.current.shortWeekdaySymbols
+        let index = weekday == .sunday ? 0 : weekday.rawValue
+        return symbols.indices.contains(index) ? symbols[index] : "\(weekday)"
+    }
 }
 #endif

@@ -25,12 +25,15 @@ struct ForgeTrainingFlagship: View {
     @State private var setup: LadderPlan.Kind?
     @State private var editingLadder: LadderPlan.Kind?
     @State private var choosingPlan = false
-    @State private var picked: ForgeNewPlanSheet.Choice?
+    @State private var picked: StudioStartChoice?
+    /// The proven system the Studio builder starts from, when one was picked.
     @State private var buildingStrength = false
     @State private var openProgram: OpenedProgram?
     /// The Training Studio: the one plan for every kind of training, shown first while one is followed.
     @StateObject private var studio = StudioController()
-    @State private var buildingStudio = false
+    /// The Studio builder to open, with the system it starts from. An item, not a flag: a flag's sheet can read the
+    /// system from before it was set.
+    @State private var buildingStudio: StudioBuildRequest?
     private var limits: PlanLimits { PlanSafety.limits(guidance?.safety ?? TrainingSafety.Constraints()) }
 
     private var stopped: Bool { guidance?.safety.stop ?? false }
@@ -81,7 +84,7 @@ struct ForgeTrainingFlagship: View {
             }
             if let plan = studio.active {
                 StudioActiveCard(studio: studio, plan: plan, limits: limits, todayRoutines: todayRoutines,
-                                 onStartRoutine: onStartRoutine)
+                                 onStartRoutine: onStartRoutine, advice: guidance?.advice)
             }
             ForEach(studio.drafts) { draft in
                 NavigationLink {
@@ -138,15 +141,23 @@ struct ForgeTrainingFlagship: View {
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $choosingPlan, onDismiss: openPicked) {
-            ForgeNewPlanSheet(offerStudio: !stopped, offerWalk: walk == nil && !stopped,
-                              offerRun: run == nil && !stopped) { choice in
-                picked = choice
-                choosingPlan = false
+            // The Studio's start (four ways in, then single-kind plans) unless the safety layer has stopped training,
+            // where only the strength plan stays on offer.
+            if stopped {
+                ForgeNewPlanSheet(offerStudio: false, offerWalk: false, offerRun: false) { choice in
+                    picked = choice == .strength ? .strength : nil
+                    choosingPlan = false
+                }
+                .presentationDetents([.medium])
+            } else {
+                StudioStartSheet(hasCoach: onAsk != nil, offerWalk: walk == nil, offerRun: run == nil) { choice in
+                    picked = choice
+                    choosingPlan = false
+                }
             }
-            .presentationDetents([.medium])
         }
-        .sheet(isPresented: $buildingStudio) {
-            StudioBuilderView(studio: studio, limits: limits) { reload() }
+        .sheet(item: $buildingStudio) { request in
+            StudioBuilderView(studio: studio, limits: limits, system: request.system) { reload() }
                 .environmentObject(repo)
         }
         .sheet(isPresented: $buildingStrength) {
@@ -174,7 +185,14 @@ struct ForgeTrainingFlagship: View {
         guard let choice = picked else { return }
         picked = nil
         switch choice {
-        case .studio: buildingStudio = true
+        case .compose:
+            buildingStudio = StudioBuildRequest(system: nil)
+        case .system(let system):
+            buildingStudio = StudioBuildRequest(system: system)
+        case .coach:
+            onAsk?(String(localized: "Let us build a new training plan in the Training Studio together. Look at my data first and only ask me what you cannot find there."))
+        case .importText(let text):
+            onAsk?(String(localized: "Import this training plan into the Training Studio as a draft:") + "\n\n" + text)
         case .strength: buildingStrength = true
         case .walk: setup = .walk
         case .run: setup = .run
@@ -1240,3 +1258,9 @@ struct ForgeSelfTestsSection: View {
 }
 
 extension SelfTests.Kind: Identifiable { public var id: String { rawValue } }
+
+/// One opening of the Studio builder, from scratch or from a proven system.
+struct StudioBuildRequest: Identifiable {
+    let id = UUID()
+    let system: StudioSystem?
+}

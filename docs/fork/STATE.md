@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-10 (Training Studio, engine committed, iOS pages in progress)
+Last updated: 2026-12-10 late (Training Studio, iOS design round and missing pages committed)
 
 ## Release
 
@@ -24,15 +24,20 @@ feasibility tooling. The next piece of work starts a fresh branch from `origin/m
 
 - Plan: `docs/fork/training-studio/` (science.md, ui-brief.md, photo-prompts.md), decisions S1 to S16 in
   `decisions.md`. Owner approved the plan 2026-12-10; ships in 13.1.
-- Core committed and tested (StrandTraining 483 tests): types and constants, session regulation and guided
+- Core committed and tested (StrandTraining 499 tests): types and constants, session regulation and guided
   scripts, GuidedPlayer, validator and audit, living plan and scheduler, solver and periodisation (agreement
   test: solver plans need no validator repair), simulation and block review (StrandCore), the daily athlete model
   (v117 `athleteProfile`, new AI-40 rebuild step `athleteModel`; Analysis migration required: yes, no bump),
   StudioPlanSync wired into both platforms' guidance refresh.
-- iOS pages written in `StrandiOS/Forge/Studio/` (entry card in "Your plans", builder path, plan page with
+- iOS pages in `StrandiOS/Forge/Studio/` (entry card in "Your plans", builder path, plan page with
   season band and board, session editors, strategies, forecast, audit, athlete profile, draft review, guided
-  session); first checkpoint build running. Not yet: watch guided view, coach tools (agent building them),
-  Android (`com.noop.ui.forge.studio`, mapped in screen-map.json), i18n, local-tests.
+  session), coach tools and the watch view committed earlier. Late round (S22): design pass with photo goal
+  tiles, the start sheet (coach, build, proven systems, import), the proven-systems catalog (`StudioSystems`,
+  12 systems, tested), import from photo or PDF as text to the coach, device calendar busy times, morning offer
+  and last week's review on the plan card, health and food section in the builder. Checked in the simulator in
+  light, dark and the largest text sizes; compiled under Xcode 27.2, not under the pinned Xcode.
+- Open: owner's word that iOS is final, then Android 1:1 in one pass (`com.noop.ui.forge.studio`); the calendar
+  and the import on a real iPhone; `Tools/local-tests.sh` before the push.
 - WhoopStore migrations held by this branch: v115 `training-plan`, v116, v117 `athlete-profile`. Any further
   Studio migration takes the next free number from v118 and is noted here; `feature/strapless-devices`
   renumbers its `v115-apple-watch-device-id` behind these when it merges main (agreed 2026-12-10).

@@ -119,6 +119,7 @@ struct StudioDraftReview: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(ForgeColor.tabTint(.training))
+            .modifier(StudioProminentText())
         }
         .disabled(working)
         .padding(.horizontal, 16).padding(.vertical, 10)

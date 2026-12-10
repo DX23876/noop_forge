@@ -7,6 +7,7 @@
     "core: a package file whose English text is not UI copy (prompt, developer, data, table)."
   ],
   "echo": [
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Endurance 80/20", "lang": ["fr"], "kind": "cognate", "reason": "endurance is the French word"},
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "%@ No", "lang": ["es"], "kind": "cognate", "reason": "same in es"},
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "%@ No", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "%lld reps", "lang": ["es"], "kind": "term", "reason": "reps/series used as in es"},

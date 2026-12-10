@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandDesign
 import StrandTraining
+import StrandAnalytics
 
 // The followed Studio plan at the top of "Your plans" (ui-brief.md §1): its name and week, the season as a compact
 // band with this week lit, and today's sessions with one Start each. Strength starts the routine the plan wrote for
@@ -17,7 +18,10 @@ struct StudioActiveCard: View {
     /// Today's open strength routines, read by the plans card from the one week the core wrote.
     let todayRoutines: [TrainingRoutine]
     var onStartRoutine: (TrainingRoutine) -> Void = { _ in }
+    /// Today's morning advice, for the living plan's offer.
+    var advice: MorningAdviceReading? = nil
     @EnvironmentObject private var appModel: AppModel
+    @EnvironmentObject private var repo: Repository
     @State private var selected = 0
     @State private var guided: StudioSession?
 
@@ -34,6 +38,15 @@ struct StudioActiveCard: View {
             StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: current,
                              eventWeek: plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)),
                              selected: $selected, compact: true)
+            if let behind = studio.weekBehind { weekBehindCard(behind) }
+            if let offer = studio.morningOffer(for: plan, advice: advice,
+                                               illness: TrainingGuidancePrefs.illnessRaised) {
+                StudioOfferCard(offer: offer, before: today.first { offer.changes[offer.day]?.contains($0) != true },
+                                exerciseName: studio.exerciseName,
+                                onTake: { Task { await studio.take(offer, plan: plan, limits: limits, repo: repo) } },
+                                onKeep: { studio.keep(offer) })
+                    .transition(.opacity)
+            }
             if today.isEmpty {
                 Text(nextLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             } else {
@@ -42,9 +55,41 @@ struct StudioActiveCard: View {
         }
         .forgeCard()
         .onAppear { selected = current ?? 0 }
+        .task(id: "\(plan.id)|\(plan.updatedAt)|\(studio.today)") { await studio.loadWeekBehind(plan, repo: repo) }
         .fullScreenCover(item: $guided) { session in
             StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm })
         }
+    }
+
+    /// Last week in two sentences (`WeekReview`), with the smaller week to take when the review offers it.
+    private func weekBehindCard(_ behind: StudioController.WeekBehind) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(WeekReviewText.title, systemImage: "calendar")
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(ForgeColor.secondary)
+            ForEach(WeekReviewText.lines(behind.review), id: \.self) { line in
+                Text(line).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 12) {
+                if behind.offer != nil {
+                    Button { Task { await studio.answer(behind, take: true, plan: plan, limits: limits, repo: repo) } } label: {
+                        Text(String(localized: "Take the smaller week"))
+                            .font(.system(.callout, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(ForgeColor.tabTint(.training))
+                    .modifier(StudioProminentText())
+                }
+                Button { Task { await studio.answer(behind, take: false, plan: plan, limits: limits, repo: repo) } } label: {
+                    Text(behind.offer == nil ? String(localized: "Got it") : String(localized: "Keep my plan"))
+                        .font(.system(.callout)).frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.raised))
     }
 
     private var header: some View {

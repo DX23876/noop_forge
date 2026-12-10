@@ -67,6 +67,8 @@
 	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>NOOP connects directly to your WHOOP strap over Bluetooth to read heart rate, R-R intervals, battery, and sensor data locally on your iPhone. Nothing leaves your device.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>NOOP reads only when you are busy, so the Training Studio places sessions in your free time. Titles and details of your appointments are never read, and nothing leaves your device.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>NOOP takes progress photos for your own body log. They stay in the app on this device — never written to your photo library, never included in a backup, and their camera metadata, including location, is removed when they are saved.</string>
 	<key>NSHealthShareUsageDescription</key>

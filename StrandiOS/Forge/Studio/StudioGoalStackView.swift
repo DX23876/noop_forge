@@ -16,7 +16,12 @@ struct StudioGoalStackView: View {
 
     @State private var why: StudioGoalConflict?
 
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Two picture tiles a row; one at the accessibility text sizes, where two would cut their titles off.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -36,8 +41,11 @@ struct StudioGoalStackView: View {
 
     private func tile(_ kind: StudioGoal.Kind) -> some View {
         let sample = StudioGoal(kind: kind)
+        let rank = stack.goals.firstIndex { $0.kind == kind }.map { $0 + 1 }
         let count = stack.goals.filter { $0.kind == kind }.count
         let full = stack.goals.count >= StudioGoalStack.maxGoals
+        let tint = StudioGoalText.tint(sample)
+        let shape = RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
         return Button {
             // A goal that cannot repeat toggles; one that can (a second race) is added and opened.
             if count > 0, !StudioGoal.repeats(kind), let existing = stack.goals.first(where: { $0.kind == kind }) {
@@ -48,36 +56,49 @@ struct StudioGoalStackView: View {
             stack.add(goal)
             if StudioGoalNeeds.details(kind) { onDetails(goal) }
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    // One box for every symbol, so the titles start on one line across the grid.
+            // A picture tile: the photo of the kind, a soft fall to dark at the foot so the title reads in both
+            // themes, and the goal's rank where a tick would be (the order is the weighting, so the tile says it).
+            ZStack(alignment: .bottomLeading) {
+                GoalHeroImage(name: StudioGoalText.photo(kind))
+                LinearGradient(colors: [.black.opacity(0), .black.opacity(0.62)], startPoint: .center, endPoint: .bottom)
+                VStack(alignment: .leading, spacing: 4) {
                     Image(systemName: StudioGoalText.symbol(sample))
-                        .font(.system(.title3, weight: .semibold))
-                        .foregroundStyle(StudioGoalText.tint(sample))
-                        .frame(width: 32, height: 28, alignment: .leading)
-                    Spacer()
-                    if count > 0 {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(StudioGoalText.tint(sample))
-                    }
+                        .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .accessibilityHidden(true)
+                    Text(StudioGoalText.title(sample))
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(StudioGoalText.title(sample))
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(ForgeColor.text)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                .padding(12)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
-                .fill(count > 0 ? StudioGoalText.tint(sample).opacity(ForgeOpacity.wash) : ForgeColor.card))
-            .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+            .aspectRatio(typeSize.isAccessibilitySize ? 16 / 9 : 4 / 3, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .clipShape(shape)
+            .overlay(alignment: .topTrailing) {
+                if let rank {
+                    Text(verbatim: String(rank) + (count > 1 ? "+" : ""))
+                        .font(ForgeFont.figure(15))
+                        .foregroundStyle(.white)
+                        .frame(minWidth: 28, minHeight: 28)
+                        .background(Circle().fill(tint))
+                        .padding(8)
+                        .transition(.scale.combined(with: .opacity))
+                        .accessibilityHidden(true)
+                }
+            }
+            .overlay { if rank != nil { shape.strokeBorder(tint, lineWidth: 3) } }
+            .contentShape(shape)
+            .animation(.spring(duration: 0.3), value: rank)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(StudioPressStyle())
         .disabled(full && count == 0)
         .opacity(full && count == 0 ? 0.45 : 1)
         .accessibilityLabel(StudioGoalText.title(sample))
+        .accessibilityValue(rank.map { String(localized: "Rank \($0)") } ?? "")
         .accessibilityAddTraits(count > 0 ? .isSelected : [])
         .accessibilityHint(count > 0 && !StudioGoal.repeats(kind)
             ? String(localized: "Removes this goal") : String(localized: "Adds this goal"))
@@ -194,6 +215,8 @@ enum StudioConflictText {
             return String(localized: "Building muscle while losing weight is slow; the plan keeps the muscle you have and adds where it can.")
         case .strengthPeakNearRace:
             return String(localized: "Peak strength and the race are close; heavy lifting eases off before the race.")
+        case .tooLittleTime where goals.count <= 1:
+            return String(localized: "The plan cannot give this goal everything it could use; it builds what fits safely.")
         case .tooLittleTime:
             return String(localized: "The week is short for all goals; the lower ones get what keeps them.")
         case .dateTooClose:

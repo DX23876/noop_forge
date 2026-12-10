@@ -13,6 +13,8 @@ import StrandTraining
 struct StudioBuilderView: View {
     @ObservedObject var studio: StudioController
     let limits: PlanLimits
+    /// A proven system to start from: its goals, week and model fill the cards, and the path opens on the week.
+    var system: StudioSystem? = nil
     var onFinished: () -> Void = {}
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
@@ -30,6 +32,10 @@ struct StudioBuilderView: View {
     @State private var chosen = StudioStrategy.Kind.balanced
     @State private var checked: (plan: StudioPlan, findings: [StudioFinding])?
     @State private var saving = false
+    @State private var periodization = StudioPeriodization.automatic
+    @State private var openEndedWeeks = 12
+    /// Busy times from the device calendar, read only while the week card's switch is on.
+    @State private var busy: [String: [ClosedRange<Int>]] = [:]
 
     var body: some View {
         NavigationStack {
@@ -66,7 +72,24 @@ struct StudioBuilderView: View {
             .sheet(item: $editing) { goal in
                 StudioGoalDetailSheet(goal: goal, exercises: studio.exercises) { goals.replace($0) }
             }
-            .onAppear { setup.experience = studio.profile.experience }
+            .onAppear {
+                setup.experience = studio.profile.experience
+                if let system, goals.goals.isEmpty {
+                    goals = system.goalStack(startDay: startDay)
+                    availability = system.availability
+                    periodization = system.periodization
+                    openEndedWeeks = system.openEndedWeeks
+                    // The running the system presumes, as a stated start the wearer sees and can change; recorded
+                    // runs still win in the engine.
+                    if setup.statedLongestRunMinutes == nil {
+                        setup.statedLongestRunMinutes = system.presumedLongestRunMinutes
+                    }
+                    if setup.statedWeeklyRunMinutes == nil {
+                        setup.statedWeeklyRunMinutes = system.presumedWeeklyRunMinutes
+                    }
+                    card = .week
+                }
+            }
             .onChange(of: chosen) { _, kind in
                 if let plan = studio.candidates.first(where: { $0.strategy == kind })?.plan { studio.simulate(plan) }
             }
@@ -167,6 +190,12 @@ struct StudioBuilderView: View {
                     Text(String(localized: "Many years")).tag(TrainingExperience.advanced)
                 }
                 .pickerStyle(.segmented)
+                if let system, Self.rank(setup.experience) < Self.rank(system.experience) {
+                    Text(String(localized: "This system is made for more experience. The plan starts where you are and grows from there."))
+                        .font(ForgeFont.caption)
+                        .foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             if needsRunningStart { runningStart }
             VStack(alignment: .leading, spacing: 0) {
@@ -177,6 +206,7 @@ struct StudioBuilderView: View {
                 }
             }
             .forgeCard()
+            healthAndFood
             Toggle(isOn: $setup.detailed) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Detailed sessions"))
@@ -186,6 +216,47 @@ struct StudioBuilderView: View {
             }
             .forgeCard()
         }
+    }
+
+    /// What the plan already respects from the rest of the app: the health limits of the safety layer and, with a
+    /// weight goal, what food does and training does not. Read only; the limits are changed where they are set.
+    private var healthAndFood: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(String(localized: "Health and food")).font(ForgeFont.section)
+            ForgeGroup {
+                healthLine(symbol: "heart.text.square.fill", tint: ForgeColor.charge, text: healthText)
+                if goals.goals.contains(where: { $0.kind == .weightLoss }) {
+                    ForgeRowDivider(inset: 56)
+                    healthLine(symbol: "fork.knife", tint: ForgeColor.food,
+                               text: String(localized: "Weight comes off mostly through food. The plan keeps strength work in, so what you lose is fat rather than muscle."))
+                }
+            }
+        }
+    }
+
+    private static func rank(_ experience: TrainingExperience) -> Int {
+        TrainingExperience.allCases.firstIndex(of: experience) ?? 0
+    }
+
+    private var healthText: String {
+        var parts: [String] = []
+        if limits.holdWeights { parts.append(String(localized: "Weights stay where they are for now.")) }
+        if limits.noMaxStrength { parts.append(String(localized: "No very heavy sets.")) }
+        if limits.clearance { parts.append(String(localized: "Ask your doctor before you start.")) }
+        return parts.isEmpty
+            ? String(localized: "Nothing in your health settings holds the plan back.")
+            : parts.joined(separator: " ")
+    }
+
+    private func healthLine(symbol: String, tint: Color, text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            ForgeSymbolTile(symbol: symbol, tint: tint, size: 28)
+            Text(text).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .accessibilityElement(children: .combine)
     }
 
     private func spare(_ part: BodyCare.Part) -> Binding<Bool> {
@@ -284,6 +355,7 @@ struct StudioBuilderView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ForgeColor.tabTint(.training))
+                .modifier(StudioProminentText())
                 .allowsHitTesting(!saving)
             } else {
                 Button { go(1) } label: {
@@ -291,6 +363,7 @@ struct StudioBuilderView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(ForgeColor.tabTint(.training))
+                .modifier(StudioProminentText())
                 .disabled(!canAdvance)
             }
         }
@@ -325,14 +398,28 @@ struct StudioBuilderView: View {
         let place: EquipmentProfiles.Place = s.place == .gym ? .gym : (s.place == .home ? .home : .away)
         let saved = EquipmentProfiles.decode(UserDefaults.standard.string(forKey: EquipmentProfiles.settingsKey))
         s.equipment = saved.equipment(place) ?? (s.place == .gym ? [] : ["bodyweight"])
+        return StudioRequest(goals: goals, availability: availability, setup: s, periodization: periodization,
+                             profile: studio.profile, limits: limits, startDay: startDay, today: studio.today,
+                             busy: availability.usesCalendar ? busy : [:], openEndedWeeks: openEndedWeeks)
+    }
+
+    /// The plan's first day: today when the week starts today, else the next week's first day.
+    private var startDay: String {
         let today = studio.today
         let thisWeek = PlannedWeek.weekStart(containing: today, weekStart: .stored())
-        let start = thisWeek == today ? today : StudioDay.add(thisWeek, 7)
-        return StudioRequest(goals: goals, availability: availability, setup: s, profile: studio.profile,
-                             limits: limits, startDay: start, today: today)
+        return thisWeek == today ? today : StudioDay.add(thisWeek, 7)
     }
 
     private func solve() async {
+        if availability.usesCalendar {
+            if let read = await StudioCalendar.busy(from: startDay, days: 28) {
+                busy = read
+            } else {
+                // Access refused: the switch goes back off, so the card never claims a calendar it cannot read.
+                availability.usesCalendar = false
+                busy = [:]
+            }
+        }
         await studio.solve(request)
         if !studio.candidates.contains(where: { $0.strategy == chosen }), let first = studio.candidates.first {
             chosen = first.strategy
@@ -346,7 +433,8 @@ struct StudioBuilderView: View {
     }
 
     private func finish(activate: Bool) async {
-        guard let plan = checked?.plan else { return }
+        guard var plan = checked?.plan else { return }
+        if system != nil { plan.origin = .template }
         saving = true
         defer { saving = false }
         if activate { await studio.activate(plan, repo: repo) } else { await studio.saveDraft(plan, repo: repo) }
