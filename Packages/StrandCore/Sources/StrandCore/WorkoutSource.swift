@@ -75,6 +75,22 @@ public enum WorkoutSource: Equatable, Sendable {
         return source.lowercased() == healthConnectSource ? healthConnectSource : nil
     }
 
+    /// The session's own recorded active energy when the active device is the watch that recorded it: an Apple
+    /// Health workout while the Apple Watch is active, a Health Connect workout while the Health Connect watch is.
+    /// Nil for every other pairing, and always nil while a strap is active, so a strap wearer's sessions keep
+    /// the energy model's price. Both platforms store a workout's ACTIVE energy (energy above resting).
+    public static func watchRecordedActiveKcal(_ row: WorkoutRow, activeDeviceId: String) -> Double? {
+        guard let kcal = row.energyKcal, kcal.isFinite, kcal > 0 else { return nil }
+        switch activeDeviceId {
+        case HealthPlatformDevice.appleWatch:
+            return isAppleHealth(row.source) ? kcal : nil
+        case HealthPlatformDevice.healthConnectWatch:
+            return row.source.lowercased() == healthConnectSource ? kcal : nil
+        default:
+            return nil
+        }
+    }
+
     /// True for an Apple Health workout row regardless of which spelling it was stored under —
     /// the canonical `apple-health` or the legacy `apple_health`. Case-insensitive. Counts that
     /// filter Apple-logged workouts (Today, the Apple Health page) MUST go through this so existing

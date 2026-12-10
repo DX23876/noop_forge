@@ -92,7 +92,7 @@ public enum EnergyModelRefresh {
     }
 
     typealias EnergyWorkoutInterval = (start: Int, end: Int, kind: EnergyWorkoutKind,
-                                       onFoot: Bool, tableMET: Double)
+                                       onFoot: Bool, tableMET: Double, recordedActiveKcal: Double?)
 
     /// The body fat in force on a day, for Katch–McArdle; a resolver that answers nil without reading
     /// anything for every other formula.
@@ -149,6 +149,21 @@ public enum EnergyModelRefresh {
         let offWristIntervals = await offWristIntervals(reader: reader, from: from, to: to)
         let workoutIntervals = await workoutIntervals(reader: reader, from: from, to: to,
                                                       dismissedDetectedSpans: given.dismissedDetectedSpans)
+        // A watch that is the wearer's device recorded its own workouts with their energy. Those sessions are
+        // priced with that figure over the buckets the watch measured, so the day's training share and the
+        // session's own figure agree. Only the watch's own heart rate counts as "measured": a strap's history
+        // read under the same union keeps the model's price.
+        var recordedShares: [Int: Double] = [:]
+        if HealthPlatformDevice.isHealthPlatform(deviceId),
+           workoutIntervals.contains(where: { $0.recordedActiveKcal != nil }) {
+            // From the workouts' own lead-in, so a session that began before the window spreads its figure over
+            // all of its buckets, not only the ones inside the window.
+            let measured = await reader.hrBuckets(deviceIds: [deviceId], from: from - 2 * 86_400, to: to,
+                                                  bucketSeconds: 300)
+                .filter { $0.bpm.isFinite && $0.conf >= 0.5 }.map(\.ts)
+            recordedShares = Self.recordedWorkoutShares(intervals: workoutIntervals,
+                                                        measuredBucketStarts: measured, windowEnd: to)
+        }
         let bodyFatOn = await bodyFatResolver(reader: reader, for: profile.basalFormula)
 
         // The wearer's own step length, from Apple's iPhone-measured walking-step-length reading.
@@ -253,6 +268,7 @@ public enum EnergyModelRefresh {
                     activityClass: move?.activityClass,
                     isWorkout: workout != nil, workoutKind: workout?.kind ?? .other,
                     workoutOnFoot: workout?.onFoot ?? false, workoutTableMET: workout?.tableMET,
+                    workoutRecordedActiveKcal: workout == nil ? nil : recordedShares[start],
                     isSleep: Self.contains(midpoint, in: sleepIntervals),
                     isOffWrist: Self.contains(midpoint, in: offWristIntervals),
                     hasMovementCoverage: move?.covered == true,
@@ -404,7 +420,10 @@ public enum EnergyModelRefresh {
         let points = candidates.compactMap { row -> EnergyCalibrationPoint? in
             guard row.sourceId == chosenSource, let whoopActive = whoopActiveByBucket[row.bucketStart],
                   let context = bucketResults[row.bucketStart]?.context,
-                  let input = bucketInputs[row.bucketStart] else { return nil }
+                  let input = bucketInputs[row.bucketStart],
+                  // A bucket priced from the watch's own recorded energy is Apple against Apple; it says
+                  // nothing about the model.
+                  input.workoutRecordedActiveKcal == nil else { return nil }
             let apple = (row.activeKcal ?? 0) / Double(row.coverageSeconds) * 300
             // `activeKcal` covers the WHOLE wall bucket. Dividing it by HR seconds (the former code)
             // inflated a sparse optical bucket before fitting. Only wall duration belongs here.
@@ -589,8 +608,38 @@ public enum EnergyModelRefresh {
         return rows.filter { $0.endTs > $0.startTs && $0.endTs > from && $0.startTs < to }.map {
             (start: $0.startTs, end: $0.endTs, kind: EnergyWorkoutKind.forSport($0.sport),
              onFoot: EnergyWorkoutKind.isOnFoot(sport: $0.sport),
-             tableMET: ActivityMETCatalog.met(forSport: $0.sport))
+             tableMET: ActivityMETCatalog.met(forSport: $0.sport),
+             recordedActiveKcal: WorkoutSource.watchRecordedActiveKcal($0, activeDeviceId: reader.activeDeviceId))
         }
+    }
+
+    /// Each measured bucket's share of the recorded active energy of the session it belongs to, by bucket start.
+    ///
+    /// A bucket belongs to the session its midpoint falls in, found the way the model marks a workout bucket
+    /// (`energyInterval`, first match), so a share only ever lands on a bucket the model prices as that
+    /// session. The session's figure is split over its measured buckets by their length, so the shares add up
+    /// to the figure exactly however many readings the watch left out. A session none of whose measured
+    /// buckets has its midpoint inside it gets no shares and keeps the model's price.
+    static func recordedWorkoutShares(intervals: [EnergyWorkoutInterval], measuredBucketStarts: [Int],
+                                      windowEnd: Int,
+                                      bucketSeconds: Int = WhoopEnergyModel.defaultBucketSeconds) -> [Int: Double] {
+        var bucketsBySession: [Int: [(start: Int, seconds: Int)]] = [:]
+        for start in Set(measuredBucketStarts) {
+            let seconds = min(bucketSeconds, windowEnd - start)
+            guard seconds > 0 else { continue }
+            let midpoint = start + seconds / 2
+            guard let index = intervals.firstIndex(where: { $0.start <= midpoint && midpoint < $0.end }),
+                  intervals[index].recordedActiveKcal != nil else { continue }
+            bucketsBySession[index, default: []].append((start, seconds))
+        }
+        var shares: [Int: Double] = [:]
+        for (index, buckets) in bucketsBySession {
+            guard let kcal = intervals[index].recordedActiveKcal else { continue }
+            let covered = Double(buckets.reduce(0) { $0 + $1.seconds })
+            guard covered > 0 else { continue }
+            for bucket in buckets { shares[bucket.start] = kcal * Double(bucket.seconds) / covered }
+        }
+        return shares
     }
 
     /// Wall-clock seconds of `[from, to)` that no bucket represents and that lie outside detected sleep and

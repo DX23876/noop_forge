@@ -392,6 +392,12 @@ public enum AnalysisRecipe {
     // instead of the first single elevated night after the period, and the cycle length comes only from logged
     // period starts. Nothing of it is stored: the cycle page, the phase, the fertile-days history, the training
     // pattern and the illness reading compute it on read from the stored nights, so no rebuild step is added.
+    // AI-40 also carries (2026-12-10, fork, NOOP without a strap): while a watch is the active device, a workout
+    // that watch recorded with its own active energy (an Apple Health workout for the Apple Watch, a Health
+    // Connect one for the Health Connect watch) prices the energy buckets the watch measured with that figure
+    // instead of heart rate, pace or the sport's table (`EnergyModelRefresh.recordedWorkoutShares`), so the
+    // day's training share equals the session's own figure. The existing `energyHistory` step rebuilds it; a
+    // strap wearer's buckets, and a strap's history read under the watch, are priced as before.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

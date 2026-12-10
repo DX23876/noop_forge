@@ -105,6 +105,12 @@ public struct WhoopEnergyBucket: Equatable, Sendable {
     /// The Compendium MET for the session's sport (`ActivityMETCatalog`), the price of a workout bucket
     /// when no aerobic ceiling is known yet.
     public let workoutTableMET: Double?
+    /// The share of a session's own recorded ACTIVE energy that falls into this bucket, when the device
+    /// that measured the bucket also recorded the session and its energy (an Apple Watch workout read
+    /// while the Apple Watch is the wearer's device). Set, it prices the bucket instead of heart rate,
+    /// pace or the sport's table, so the day's training share and the session's own figure are the same
+    /// number. Nil for every strap bucket: a strap's workouts are always priced by the model.
+    public let workoutRecordedActiveKcal: Double?
     public let isSleep: Bool
     public let isOffWrist: Bool
     /// The bucket lies in the wearer's usual sleep window (`UsualSleepWindow`). Still time there earns no
@@ -117,7 +123,8 @@ public struct WhoopEnergyBucket: Equatable, Sendable {
                 motionIntensity: Double? = nil, steps: Int? = nil, distanceM: Double? = nil,
                 strideM: Double? = nil, activityClass: Int? = nil, isWorkout: Bool = false,
                 workoutKind: EnergyWorkoutKind = .other, workoutOnFoot: Bool = false,
-                workoutTableMET: Double? = nil, isSleep: Bool = false,
+                workoutTableMET: Double? = nil, workoutRecordedActiveKcal: Double? = nil,
+                isSleep: Bool = false,
                 isOffWrist: Bool = false, hasMovementCoverage: Bool = false,
                 movementSeconds: Int? = nil, inUsualSleepWindow: Bool = false) {
         self.start = start
@@ -136,6 +143,7 @@ public struct WhoopEnergyBucket: Equatable, Sendable {
         self.workoutKind = workoutKind
         self.workoutOnFoot = workoutOnFoot
         self.workoutTableMET = workoutTableMET
+        self.workoutRecordedActiveKcal = workoutRecordedActiveKcal.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
         self.isSleep = isSleep
         self.isOffWrist = isOffWrist
         self.inUsualSleepWindow = inUsualSleepWindow
@@ -313,6 +321,25 @@ public enum WhoopEnergyModel {
                 result = bucketResult(bucket, basal: basal, active: 0, evidence: .modeled,
                                       context: .sleep, uncertainty: 0.20)
                 modeled += seconds
+            } else if bucket.isWorkout, let recorded = bucket.workoutRecordedActiveKcal {
+                // The measuring device's own figure for the session, spread over the buckets it measured
+                // (`EnergyModelRefresh.recordedWorkoutShares`). It outranks heart rate and pace: the device
+                // saw the whole session with its own sensors, and the session tile shows the same figure.
+                result = bucketResult(bucket, basal: basal, active: recorded, evidence: .observed,
+                                      context: .confirmedWorkout, uncertainty: 0.18)
+                observed += hrSeconds
+                inferred += seconds - hrSeconds
+                moving = seconds
+                // Moderate by heart-rate reserve where the bucket has heart rate, as for any workout; without
+                // it by the MET the recorded energy implies.
+                let impliedMET = 1 + recorded / max(1e-9, 3.5 * profile.weightKg / 200 * (Double(seconds) / 60))
+                if let hr {
+                    if reserveFraction(hr: hr, resting: resting, maximum: maximum) >= moderateReserve {
+                        moderate = seconds
+                    }
+                } else if impliedMET >= moderateMET {
+                    moderate = seconds
+                }
             } else if bucket.isWorkout, let hr, !movesOnFoot {
                 if let peakMET {
                     let met = exerciseMET(hr: hr, resting: resting, maximum: maximum,
