@@ -7,6 +7,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +18,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.noop.ble.WhoopModel
 import com.noop.ui.AppViewModel
 import com.noop.ui.DebugExportScheduler
@@ -96,9 +101,78 @@ internal fun TestCentreSettingsPage(viewModel: AppViewModel, title: String, onBa
                 }
             }
         }
+        // iOS "Maintenance": the actions sit in the group itself (recalibrate, skin-temp backfill, the environment dump,
+        // Polar debug when a Polar strap is paired). The Android-only logging switches stay one tap further.
+        val scope = rememberCoroutineScope()
+        var confirmRecalibrate by remember { mutableStateOf(false) }
+        var skinRunning by remember { mutableStateOf(false) }
+        var skinStatus by remember { mutableStateOf<String?>(null) }
+        var polarIdentity by remember { mutableStateOf<String?>(null) }
+        var polarDebug by remember { mutableStateOf(NoopPrefs.polarDebugLogging(context)) }
+        LaunchedEffect(Unit) {
+            val paired = runCatching { viewModel.pairedDevices() }.getOrDefault(emptyList())
+            polarIdentity = com.noop.polar.PolarModel.debugIdentification(
+                paired.firstOrNull { com.noop.polar.PolarModel.isPolar(it.model) }?.model)
+        }
         SettingsCard(title = stringResource(R.string.fsw3_group_maintenance), blurb = null) {
+            LinkRow(stringResource(R.string.l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26),
+                    stringResource(R.string.forge_tc_recal_hint)) { confirmRecalibrate = true }
+            if (com.noop.core.SwiftCore.available) {
+                RowDivider()
+                LinkRow(stringResource(R.string.forge_tc_skin_backfill), skinStatus ?: stringResource(R.string.forge_tc_skin_hint),
+                        busy = skinRunning) {
+                    if (!skinRunning) {
+                        skinRunning = true
+                        skinStatus = context.getString(R.string.forge_tc_skin_backfilling)
+                        scope.launch {
+                            val line = withContext(Dispatchers.IO) {
+                                com.noop.core.CoreRead.open(context)
+                                com.noop.core.SwiftCore.call("diagnostics.skinTempBackfill", "{}")
+                                    ?.let { runCatching { org.json.JSONObject(it).getString("line") }.getOrNull() }
+                            }
+                            if (line != null) viewModel.ble.externalLog(line)
+                            skinStatus = line
+                            skinRunning = false
+                        }
+                    }
+                }
+            }
+            RowDivider()
+            ActionRow(null, stringResource(R.string.forge_tc_copy_env)) {
+                val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clip.setPrimaryClip(android.content.ClipData.newPlainText("NOOP", viewModel.ble.exportLogText()))
+            }
+            polarIdentity?.let { identity ->
+                RowDivider()
+                ToggleRow(stringResource(R.string.cx_polar_debug_logging), identity, polarDebug) {
+                    polarDebug = it
+                    viewModel.setPolarDebugLogging(it)
+                }
+            }
+            RowDivider()
             LinkRow(stringResource(R.string.l10n_test_centre_screen_diagnostic_tools_04ba4d3f),
                     stringResource(R.string.fsw3_diag_detail)) { onOpen(ForgeSettingsSub.TestCentreDiagnostics) }
+        }
+        if (confirmRecalibrate) {
+            AlertDialog(
+                onDismissRequest = { confirmRecalibrate = false },
+                title = { Text(stringResource(R.string.l10n_test_centre_screen_recalibrate_your_charge_baseline_018e3846)) },
+                text = { Text(stringResource(R.string.l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val editor = NoopPrefs.of(context).edit()
+                        com.noop.analytics.Baselines.recalibrateRecoveryBaselines(editor, System.currentTimeMillis() / 1000L)
+                        editor.apply()
+                        confirmRecalibrate = false
+                        viewModel.syncNow()
+                    }) { Text(stringResource(R.string.l10n_test_centre_screen_recalibrate_aaa989ea)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmRecalibrate = false }) {
+                        Text(stringResource(R.string.l10n_test_centre_screen_cancel_77dfd213))
+                    }
+                },
+            )
         }
         SettingsCard(title = stringResource(R.string.forge_experimental_section),
                      blurb = stringResource(R.string.fsw3_experimental_footer)) {

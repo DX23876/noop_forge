@@ -79,7 +79,7 @@ class RegistryTests(unittest.TestCase):
     def test_launch_arguments(self):
         page = registry.by_id(self.reg)["forgecycle"]
         self.assertEqual(registry.ios_launch_args(page, self.reg),
-                         ["--demo-seed", "--demo-cycle", "--demo-route", "forgecycle"])
+                         ["--demo-data", "--demo-cycle", "--demo-route", "forgecycle"])
         self.assertEqual(registry.android_extras(page), ["--es", "demo_route", "forgecycle"])
         today = registry.by_id(self.reg)["tab:today"]
         self.assertEqual(registry.android_extras(today), ["--es", "demo_tab", "today"])

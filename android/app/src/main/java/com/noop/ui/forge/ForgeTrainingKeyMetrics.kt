@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -180,9 +181,13 @@ internal fun TrainingWeekHero(week: List<CoreTraining.PlannedDay>, viewModel: Ap
     val minutes = inWeek.sumOf { (it.durationS ?: (it.endTs - it.startTs).coerceAtLeast(0).toDouble()) / 60 }.roundToInt()
     val trained = stringResource(R.string.forge_tw_trained)
     val rest = stringResource(R.string.forge_tw_no_workout)
-    Column(Modifier.padding(horizontal = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.forge_tw_this_week), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
-             color = colors.textSecondary)
+    // As iOS's `weekHero`: no "This week" line (the section heading says it), the plan's open days as a dashed ring,
+    // how many planned sessions are left, all in the tab's own colour.
+    val tint = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val planned = remember(week) { week.filter { it.routineIds.isNotEmpty() }.map { LocalDate.parse(it.day) }.toSet() }
+    fun trainedOn(day: LocalDate) = inWeek.any { java.time.Instant.ofEpochSecond(it.startTs).atZone(zone).toLocalDate() == day }
+    val plannedLabel = stringResource(R.string.forge_roadmap_status_planned)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(if (inWeek.isEmpty()) stringResource(R.string.forge_tw_none)
                  else pluralStringResource(R.plurals.forge_tw_count, inWeek.size, inWeek.size),
@@ -195,7 +200,13 @@ internal fun TrainingWeekHero(week: List<CoreTraining.PlannedDay>, viewModel: Ap
                      modifier = Modifier.padding(bottom = 2.dp))
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        if (planned.isNotEmpty()) {
+            val open = planned.count { !trainedOn(it) }
+            Text(if (open == 0) stringResource(R.string.forge_tw_all_planned_done)
+                 else stringResource(R.string.forge_tw_planned_left, open, planned.size),
+                 style = Forge.type.caption, color = colors.textSecondary)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
             days.forEach { day ->
                 val first = inWeek.filter {
                     java.time.Instant.ofEpochSecond(it.startTs).atZone(zone).toLocalDate() == day
@@ -203,15 +214,22 @@ internal fun TrainingWeekHero(week: List<CoreTraining.PlannedDay>, viewModel: Ap
                 val isToday = day == com.noop.ui.logicalDayNow()
                 val name = day.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
                 Column(Modifier.weight(1f).clearAndSetSemantics {
-                           contentDescription = name; stateDescription = if (first != null) trained else rest
+                           contentDescription = name
+                       stateDescription = if (first != null) trained else if (day in planned) plannedLabel else rest
                        },
                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val plannedOpen = first == null && day in planned && !isToday
                     Box(Modifier.size(36.dp)
-                            .background(if (first != null) colors.accent.copy(alpha = 0.22f) else colors.surface.copy(alpha = 0.7f), CircleShape)
-                            .border(if (isToday) 1.5.dp else 1.dp, if (isToday) colors.accent else colors.divider, CircleShape),
+                            .background(if (first != null) tint.copy(alpha = 0.22f) else colors.inset, CircleShape)
+                            .border(if (isToday) 1.5.dp else 1.dp, if (isToday) tint else if (plannedOpen) Color.Transparent else colors.divider, CircleShape)
+                            .drawBehind {
+                                if (plannedOpen) drawCircle(tint.copy(alpha = 0.6f), radius = size.minDimension / 2 - 1.dp.toPx(),
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx(),
+                                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
+                            },
                         contentAlignment = Alignment.Center) {
                         if (first != null) Icon(com.noop.ui.sportIcon(first.sport), contentDescription = null,
-                                                tint = colors.accent, modifier = Modifier.size(16.dp))
+                                                tint = tint, modifier = Modifier.size(16.dp))
                     }
                     Text(day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()),
                          style = Forge.type.caption.copy(fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal),

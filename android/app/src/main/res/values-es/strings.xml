@@ -8910,4 +8910,26 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_tr_arrange_down">Bajar</string>
     <string name="forge_tr_arrange_reset">Restablecer</string>
     <string name="forge_tr_section_body">Tu cuerpo</string>
+    <string name="forge_tc_recal_hint">Pregunta antes. No se borra ningún día guardado.</string>
+    <string name="forge_tc_skin_hint">Solo rellena huecos, nunca sobrescribe una lectura.</string>
+    <string name="forge_tc_copy_env">Copiar volcado del entorno</string>
+    <string name="forge_tw_planned_left">Quedan %1$d de %2$d sesiones planificadas</string>
+    <string name="forge_tw_all_planned_done">Todas las sesiones planificadas hechas</string>
+    <string name="forge_tg_your_goal_short">Tu objetivo</string>
+    <string name="forge_tg_recommended_short">Recomendado</string>
+    <string name="forge_tr_card_today">Hoy</string>
+    <plurals name="forge_tr_training_days_week">
+        <item quantity="one">%1$d días de entrenamiento por semana</item>
+        <item quantity="many">%1$d días de entrenamiento por semana</item>
+        <item quantity="other">%1$d días de entrenamiento por semana</item>
+    </plurals>
+    <string name="forge_tg_weekly_goal">Objetivo semanal</string>
+    <string name="forge_tg_src_own">Es tu propio objetivo semanal.</string>
+    <string name="forge_tg_src_lose">Más alto que la recomendación de la OMS, porque tu enfoque es perder peso.</string>
+    <string name="forge_tg_src_strength">La recomendación de la OMS para adultos. Con enfoque en fuerza también cuenta un tercer día de fuerza.</string>
+    <string name="forge_tg_src_who">La recomendación de la OMS para adultos.</string>
+    <string name="forge_tg_own_toggle">Fijar mi propio objetivo</string>
+    <string name="forge_tg_own_caption">Tu propio objetivo sustituye la recomendación en esta tarjeta. Tu enfoque sigue guiando el consejo.</string>
+    <string name="forge_tg_own_minutes">Minutos activos por semana: %1$d</string>
+    <string name="forge_tg_own_days">Días de fuerza por semana: %1$d</string>
 </resources>

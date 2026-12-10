@@ -8718,4 +8718,24 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_tr_arrange_down">下移</string>
     <string name="forge_tr_arrange_reset">重置</string>
     <string name="forge_tr_section_body">你的身体</string>
+    <string name="forge_tc_recal_hint">会先询问。不会删除已存储的日期。</string>
+    <string name="forge_tc_skin_hint">只填补空缺，绝不覆盖读数。</string>
+    <string name="forge_tc_copy_env">复制环境转储</string>
+    <string name="forge_tw_planned_left">计划的 %2$d 次训练还剩 %1$d 次</string>
+    <string name="forge_tw_all_planned_done">计划的训练已全部完成</string>
+    <string name="forge_tg_your_goal_short">你的目标</string>
+    <string name="forge_tg_recommended_short">推荐</string>
+    <string name="forge_tr_card_today">今天</string>
+    <plurals name="forge_tr_training_days_week">
+        <item quantity="other">每周 %1$d 个训练日</item>
+    </plurals>
+    <string name="forge_tg_weekly_goal">每周目标</string>
+    <string name="forge_tg_src_own">这是你自己设定的每周目标。</string>
+    <string name="forge_tg_src_lose">高于世卫组织建议，因为你的重点是减重。</string>
+    <string name="forge_tg_src_strength">世卫组织对成年人的建议。以力量为重点时，第三个力量日也算。</string>
+    <string name="forge_tg_src_who">世卫组织对成年人的建议。</string>
+    <string name="forge_tg_own_toggle">设定我自己的目标</string>
+    <string name="forge_tg_own_caption">你的目标会替代此卡片中的建议。建议仍以你的重点为准。</string>
+    <string name="forge_tg_own_minutes">每周活动分钟数：%1$d</string>
+    <string name="forge_tg_own_days">每周力量日：%1$d</string>
 </resources>

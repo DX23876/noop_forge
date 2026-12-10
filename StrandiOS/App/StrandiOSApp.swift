@@ -815,11 +815,11 @@ private struct iOSRootView: View {
         .onChange(of: acceptedTerms) { _, _ in showWhatsNewIfDue() }
     }
 
-    /// DEBUG: launched with --demo-seed, skip the first-run gates (onboarding / terms / What's New) so the
+    /// DEBUG: launched with --demo-seed or --demo-data (the shared demo account Android seeds), skip the first-run gates (onboarding / terms / What's New) so the
     /// FULL shell with the tab bar renders populated for verification + screenshots. No-op in Release.
     private var demoBypass: Bool {
         #if DEBUG
-        return CommandLine.arguments.contains("--demo-seed")
+        return CommandLine.arguments.contains("--demo-seed") || CommandLine.arguments.contains("--demo-data")
         #else
         return false
         #endif

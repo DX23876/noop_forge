@@ -31,7 +31,7 @@ class Plan(unittest.TestCase):
         core = [p for p in self.reg["pages"] if p["tier"] == "core" and p["ios"]["status"] == "opens"]
         self.assertEqual([p["id"] for p in plan["pages"]], [p["id"] for p in core])
         for page in plan["pages"]:
-            self.assertEqual(page["args"][0], "--demo-seed", page["id"])
+            self.assertEqual(page["args"][0], "--demo-data", page["id"])
             self.assertIn(page["args"][-2], ("--demo-tab", "--demo-route", "--demo-screen"))
             self.assertNotIn("__", page["folder"])
 

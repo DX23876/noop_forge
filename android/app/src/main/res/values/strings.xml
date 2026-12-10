@@ -8893,4 +8893,25 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_tr_arrange_down">Move down</string>
     <string name="forge_tr_arrange_reset">Reset</string>
     <string name="forge_tr_section_body">Your body</string>
+    <string name="forge_tc_recal_hint">Asks first. No stored day is deleted.</string>
+    <string name="forge_tc_skin_hint">Fills gaps only, never overwrites a reading.</string>
+    <string name="forge_tc_copy_env">Copy environment dump</string>
+    <string name="forge_tw_planned_left">%1$d of %2$d planned sessions left</string>
+    <string name="forge_tw_all_planned_done">Every planned session done</string>
+    <string name="forge_tg_your_goal_short">Your goal</string>
+    <string name="forge_tg_recommended_short">Recommended</string>
+    <string name="forge_tr_card_today">Today</string>
+    <plurals name="forge_tr_training_days_week">
+        <item quantity="one">%1$d training day a week</item>
+        <item quantity="other">%1$d training days a week</item>
+    </plurals>
+    <string name="forge_tg_weekly_goal">Weekly goal</string>
+    <string name="forge_tg_src_own">This is your own weekly goal.</string>
+    <string name="forge_tg_src_lose">Higher than the WHO recommendation, because your focus is losing weight.</string>
+    <string name="forge_tg_src_strength">The WHO recommendation for adults. With a strength focus a third strength day counts as well.</string>
+    <string name="forge_tg_src_who">The WHO recommendation for adults.</string>
+    <string name="forge_tg_own_toggle">Set my own goal</string>
+    <string name="forge_tg_own_caption">Your own goal replaces the recommendation in this card. Your focus still guides the advice.</string>
+    <string name="forge_tg_own_minutes">Active minutes a week: %1$d</string>
+    <string name="forge_tg_own_days">Strength days a week: %1$d</string>
 </resources>

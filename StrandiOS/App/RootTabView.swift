@@ -197,7 +197,10 @@ struct RootTabView: View {
             case let key where key.hasPrefix("page-"):
                 // A Settings page by its name ("page-notifications"), opened over the settings hub.
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
-                if let page = SettingsPage.allCases.first(where: { "page-" + $0.rawValue.lowercased() == key }) {
+                if key == "page-strap" {
+                    // The hub's Strap row opens the redesign's page, not the shared Settings section.
+                    paths[4].append(ForgeSettingsRoute.strap)
+                } else if let page = SettingsPage.allCases.first(where: { "page-" + $0.rawValue.lowercased() == key }) {
                     paths[4].append(MoreDestination.settingsPage(page))
                 }
                 _tabPaths = State(initialValue: paths)
@@ -439,6 +442,12 @@ struct RootTabView: View {
         }
         .task(id: shellScenePhase) {
             guard shellScenePhase == .active, quickAction == nil, !showMorningJournal else { return }
+            #if DEBUG
+            // A capture start (`--demo-tab`, `--demo-route`, `--demo-screen`) opens one page; the morning sheet would
+            // cover it. Android's capture never shows it either. `journal-morning` opens it on purpose.
+            let args = CommandLine.arguments
+            if ["--demo-tab", "--demo-route", "--demo-screen"].contains(where: args.contains) { return }
+            #endif
             if await JournalMorning.due(repo: model.repo) { showMorningJournal = true }
         }
         // The redesign's "You" page (journal, goals, records, tools, then Settings), opened from the profile

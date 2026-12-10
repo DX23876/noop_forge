@@ -110,7 +110,7 @@ import java.time.format.TextStyle
  */
 @Composable
 internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onChanged: () -> Unit,
-                                  strengthToday: (@Composable () -> Unit)? = null, hasStrengthToday: Boolean = false,
+                                  strengthToday: (@Composable (com.noop.core.CorePlans.Plan?) -> Unit)? = null, hasStrengthToday: Boolean = false,
                                   onNewStrength: (() -> Unit)? = null, onOpenStrength: ((String) -> Unit)? = null,
                                   onWeek: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null,
                                   showPlans: Boolean = true, showBody: Boolean = true, showSafety: Boolean = showPlans) {
@@ -192,22 +192,11 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                     }
                 }
             }
-            if (hub) strengthToday?.invoke()
-            strength?.let { plan ->
-                ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpenStrength?.invoke(plan.id) }
-                            .padding(horizontal = ForgeMetrics.space4, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        PlanSymbolTile(Icons.Rounded.FitnessCenter, colors.effort, 40.dp)
-                        Spacer(Modifier.width(ForgeMetrics.space3))
-                        Column(Modifier.weight(1f)) {
-                            Text(plan.title.ifEmpty { stringResource(R.string.forge_plan_unnamed) },
-                                 style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-                            Text(stringResource(R.string.forge_tr_strength_plan), style = Forge.type.footnote, color = colors.textSecondary)
-                        }
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
-                    }
-                }
+            // One strength card, as iOS's `ForgeStrengthPlanCard`: today's routine inside the followed plan, or the plan
+            // alone when nothing is due today.
+            if (hub && strengthToday != null) strengthToday(strength)
+            else strength?.let { plan ->
+                TrainingPlannedToday(null, plan, onOpenPlan = { onOpenStrength?.invoke(plan.id) })
             }
             plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer) }
             if (hub) {

@@ -8979,4 +8979,27 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tr_arrange_down">Переместить вниз</string>
     <string name="forge_tr_arrange_reset">Сбросить</string>
     <string name="forge_tr_section_body">Твоё тело</string>
+    <string name="forge_tc_recal_hint">Сначала спросит. Сохранённые дни не удаляются.</string>
+    <string name="forge_tc_skin_hint">Только заполняет пробелы, не перезаписывая измерения.</string>
+    <string name="forge_tc_copy_env">Скопировать дамп окружения</string>
+    <string name="forge_tw_planned_left">Осталось %1$d из %2$d запланированных тренировок</string>
+    <string name="forge_tw_all_planned_done">Все запланированные тренировки выполнены</string>
+    <string name="forge_tg_your_goal_short">Ваша цель</string>
+    <string name="forge_tg_recommended_short">Рекомендуется</string>
+    <string name="forge_tr_card_today">Сегодня</string>
+    <plurals name="forge_tr_training_days_week">
+        <item quantity="one">%1$d тренировочных дней в неделю</item>
+        <item quantity="few">%1$d тренировочных дней в неделю</item>
+        <item quantity="many">%1$d тренировочных дней в неделю</item>
+        <item quantity="other">%1$d тренировочных дней в неделю</item>
+    </plurals>
+    <string name="forge_tg_weekly_goal">Цель на неделю</string>
+    <string name="forge_tg_src_own">Это ваша собственная недельная цель.</string>
+    <string name="forge_tg_src_lose">Выше рекомендации ВОЗ, потому что ваша цель — похудение.</string>
+    <string name="forge_tg_src_strength">Рекомендация ВОЗ для взрослых. При силовой цели засчитывается и третий силовой день.</string>
+    <string name="forge_tg_src_who">Рекомендация ВОЗ для взрослых.</string>
+    <string name="forge_tg_own_toggle">Задать свою цель</string>
+    <string name="forge_tg_own_caption">Ваша цель заменяет рекомендацию в этой карточке. Совет по-прежнему учитывает ваш фокус.</string>
+    <string name="forge_tg_own_minutes">Активных минут в неделю: %1$d</string>
+    <string name="forge_tg_own_days">Силовых дней в неделю: %1$d</string>
 </resources>

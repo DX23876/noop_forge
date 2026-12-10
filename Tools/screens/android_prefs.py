@@ -3,7 +3,7 @@
 The demo build keeps both in `noop_prefs` (SharedPreferences): `noop.appLanguage` (`AppLanguagePrefs`), and the
 accepted terms version, the onboarding flag and the last changelog seen (`NoopPrefs` in MainActivity.kt). A
 capture writes what accepting the terms, finishing onboarding and choosing a language in Settings would write,
-so every page opens straight from its start route; iOS does the same with `--demo-seed` in a debug build. The
+so every page opens straight from its start route; iOS does the same with `--demo-data` (the shared demo account) in a debug build. The
 current versions are read from the Kotlin sources, so a terms or changelog bump needs no edit here.
 """
 from __future__ import annotations

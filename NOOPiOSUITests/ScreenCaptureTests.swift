@@ -7,7 +7,7 @@ import XCTest
 /// The plan comes from Tools/screens/ios_plan.py (built from docs/fork/pages.json, which holds every page ID
 /// and its start route): run Tools/screens/run_ios.sh, which writes it and passes its path as
 /// TEST_RUNNER_NOOP_SCREENS_PLAN. Without a plan the test skips, so an ordinary test run never pays for it.
-/// Each page starts cold with `--demo-seed` (synthetic demo data, no personal data), its `--demo-tab`,
+/// Each page starts cold with `--demo-data` (the shared synthetic demo account Android seeds, no personal data), its `--demo-tab`,
 /// `--demo-route` or `--demo-screen`, and the run's `-AppleLanguages` / `-AppleLocale`.
 ///
 /// Output per page and language: <out>/<lang>/<page folder>/capture-<appearance>.json and <appearance>-NN.png,

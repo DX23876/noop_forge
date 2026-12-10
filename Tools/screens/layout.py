@@ -29,7 +29,7 @@ from . import registry  # noqa: E402
 
 SCHEMA = 1
 ARTIFACTS = registry.ROOT / "artifacts" / "screens"
-PRIVACY_NOTE = ("Captured from the demo seed (iOS --demo-seed, the Android demo flavour): synthetic data, "
+PRIVACY_NOTE = ("Captured from the demo seed (iOS --demo-data, the Android demo flavour): synthetic data, "
                 "no personal data.")
 
 

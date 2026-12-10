@@ -20,6 +20,21 @@ None open. On 2026-12-09 every open branch was merged through `feature/merge-202
 plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
 feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
 
+## Checkpoint 2026-12-10 morning (the "left as is" differences closed)
+
+- On `merge/prs-2026-12-09`, one commit on top of `9dd3c687f`; pushed after `Tools/local-tests.sh` passes.
+- Both platforms now capture from one demo account: iOS starts with `--demo-data` (the shared `DemoDataset`,
+  food demo added), which Android's demo seeds too; `--demo-seed` (the iOS-only Apple seeder) is no longer the
+  capture default. Capture starts skip the morning journal sheet; `page-strap` opens the redesign's Strap page.
+- Android now follows iOS on: the Strap page (battery and recording moved there from the hub; no blurb, no
+  device row; steps moved to Devices and data sources), the Test Centre's maintenance rows inline, the muscle
+  map's round flip button, and the Training tab (one "Your week" card with planned dashed rings, the embedded
+  "Enough this week?" opening a new Weekly goal sheet for the own goal, no yesterday card in the advice, one
+  strength plan card as iOS's `ForgeStrengthPlanCard`).
+- Left as is, by platform: keep-screen-on (iOS) and keep-connected (Android) on the Strap page; Android's extra
+  "Diagnostic tools" link in the Test Centre (Android-only logging).
+- Still not on main: `feature/sleep-trend-picker` (sleep fix, strap warning).
+
 ## Checkpoint 2026-12-09 evening (PRs and iOS/Android parity)
 
 - `origin/main` at `407d56d4c`, pushed from `merge/prs-2026-12-09` after `Tools/local-tests.sh` passed on the

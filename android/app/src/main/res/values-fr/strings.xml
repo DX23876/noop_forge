@@ -8909,4 +8909,26 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_tr_arrange_down">Descendre</string>
     <string name="forge_tr_arrange_reset">Réinitialiser</string>
     <string name="forge_tr_section_body">Ton corps</string>
+    <string name="forge_tc_recal_hint">Demande d\'abord. Aucun jour enregistré n\'est supprimé.</string>
+    <string name="forge_tc_skin_hint">Comble seulement les trous, n\'écrase jamais une mesure.</string>
+    <string name="forge_tc_copy_env">Copier le vidage de l\'environnement</string>
+    <string name="forge_tw_planned_left">Encore %1$d séance(s) prévue(s) sur %2$d</string>
+    <string name="forge_tw_all_planned_done">Toutes les séances prévues sont faites</string>
+    <string name="forge_tg_your_goal_short">Votre objectif</string>
+    <string name="forge_tg_recommended_short">Recommandé</string>
+    <string name="forge_tr_card_today">Aujourd\'hui</string>
+    <plurals name="forge_tr_training_days_week">
+        <item quantity="one">%1$d jours d\'entraînement par semaine</item>
+        <item quantity="many">%1$d jours d\'entraînement par semaine</item>
+        <item quantity="other">%1$d jours d\'entraînement par semaine</item>
+    </plurals>
+    <string name="forge_tg_weekly_goal">Objectif hebdomadaire</string>
+    <string name="forge_tg_src_own">C’est ton propre objectif hebdomadaire.</string>
+    <string name="forge_tg_src_lose">Plus élevé que la recommandation de l’OMS, car ton objectif est de perdre du poids.</string>
+    <string name="forge_tg_src_strength">La recommandation de l’OMS pour les adultes. Avec un objectif force, un troisième jour de force compte aussi.</string>
+    <string name="forge_tg_src_who">La recommandation de l’OMS pour les adultes.</string>
+    <string name="forge_tg_own_toggle">Définir mon propre objectif</string>
+    <string name="forge_tg_own_caption">Ton objectif remplace la recommandation dans cette carte. Ton objectif principal guide toujours le conseil.</string>
+    <string name="forge_tg_own_minutes">Minutes actives par semaine : %1$d</string>
+    <string name="forge_tg_own_days">Jours de force par semaine : %1$d</string>
 </resources>

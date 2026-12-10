@@ -1,5 +1,11 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.padding
@@ -91,12 +97,12 @@ private fun offerText(o: CoreTrainingGuidance.Offer): String = when (o.kind) {
 /** Today's advice: the stance, its reason, the offers and the session waiting for a rating. */
 @Composable
 internal fun ForgeAdviceCard(guidance: CoreTrainingGuidance.Snapshot, showOffers: Boolean = true,
-                             showPlanned: Boolean = true, showAdvice: Boolean = true) {
+                             showPlanned: Boolean = true, showAdvice: Boolean = true, showYesterday: Boolean = true) {
     val colors = Forge.colors
     val a = guidance.advice
     // As iOS's `TrainingAdviceCard(showAdvice: false)` on the Training tab, where the advice's words are said in
     // Momentum: only what can be acted on here stays, and without it there is no card.
-    val hasActions = guidance.movablePlan != null || (guidance.askYesterday && guidance.askRating != null)
+    val hasActions = guidance.movablePlan != null || (showYesterday && guidance.askYesterday && guidance.askRating != null)
     if (!showAdvice && !hasActions) return
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -125,30 +131,44 @@ internal fun ForgeAdviceCard(guidance: CoreTrainingGuidance.Snapshot, showOffers
             // "How was yesterday?" (Q72), as iOS's `YesterdayCheckCard`: effort and soreness in one card, off in
             // Simple. The effort is the session's own rating; the words and the ratings come from the core.
             val ask = guidance.askRating
-            if (ask != null && guidance.askYesterday) ForgeYesterdayCheckContent(ask, guidance.yesterdayEffortText)
+            if (showYesterday && ask != null && guidance.askYesterday) ForgeYesterdayCheckContent(ask, guidance.yesterdayEffortText)
         }
     }
 }
 
 /** "Enough this week?" against the focus target. */
 @Composable
-internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot) {
+internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot, embedded: Boolean = false, onChanged: () -> Unit = {}) {
     val week = guidance.thisWeek ?: return
     val colors = Forge.colors
     // The counting rule behind the info button, as iOS's `TrainingEnoughCard` (design critique 2026-11-28).
     var showsRule by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    ForgeCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Embedded, a tap opens the weekly goal, as iOS's `TrainingWeeklyGoalSheet`.
+    var editing by remember { mutableStateOf(false) }
+    if (editing) ForgeWeeklyGoalSheet(week, guidance.cardioFocus, onChanged) { editing = false }
+    // Embedded in the Training tab's week card, as iOS's `ForgeEnoughWeekCard(embedded:)`: no surface of its own, and
+    // where the target comes from said in a word beside the title.
+    val body: @Composable () -> Unit = {
+        Column(Modifier.then(if (embedded) Modifier.clickable(role = Role.Button) { editing = true } else Modifier),
+               verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.forge_tg_enough_title), style = Forge.type.subhead, color = colors.text,
+                Text(stringResource(R.string.forge_tg_enough_title),
+                     style = if (embedded) Forge.type.headline else Forge.type.subhead, color = colors.text,
                      modifier = Modifier.weight(1f))
-                androidx.compose.material3.IconButton(onClick = { showsRule = !showsRule },
+                if (embedded) Text(stringResource(if (week.fromOwnGoal) R.string.forge_tg_your_goal_short
+                                                  else R.string.forge_tg_recommended_short),
+                                   style = Forge.type.caption, color = colors.textSecondary)
+                if (embedded) Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary,
+                                   modifier = Modifier.padding(start = 4.dp).size(18.dp))
+                if (!embedded) androidx.compose.material3.IconButton(onClick = { showsRule = !showsRule },
                                                       modifier = Modifier.size(44.dp).offset(x = 12.dp)) {
                     Icon(if (showsRule) Icons.Filled.Info else Icons.Outlined.Info,
                          contentDescription = stringResource(R.string.forge_ex_what_this_means), tint = colors.textSecondary)
                 }
             }
             val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+            // The strength lane's own colour, as iOS's `TrainingLane.strength.color`.
+            val strengthTint = TrainingLane.Strength.color
             val minutesSpoken = stringResource(R.string.forge_tg_minutes, week.minutes, week.targetLow)
             val daysSpoken = stringResource(R.string.forge_tg_strength_days, week.strengthDays, week.strengthDaysLow)
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -160,13 +180,13 @@ internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot) {
                         if (f > 0f) Box(Modifier.fillMaxWidth(f).height(6.dp).clip(CircleShape).background(green))
                     }
                 }
-                EnoughMeasure(Icons.Rounded.FitnessCenter, colors.effort, stringResource(R.string.forge_tg_strength_days_label),
+                EnoughMeasure(Icons.Rounded.FitnessCenter, strengthTint, stringResource(R.string.forge_tg_strength_days_label),
                               week.strengthDays, stringResource(R.string.forge_tg_of_target, week.strengthDaysLow), daysSpoken,
                               Modifier.weight(1f)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         repeat(maxOf(1, week.strengthDaysLow)) { k ->
                             Box(Modifier.weight(1f).height(6.dp).clip(CircleShape)
-                                    .background(if (k < week.strengthDays) colors.effort else colors.inset))
+                                    .background(if (k < week.strengthDays) strengthTint else colors.inset))
                         }
                     }
                 }
@@ -178,6 +198,94 @@ internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot) {
             if (guidance.carried) Text(stringResource(R.string.forge_tg_carried), style = Forge.type.footnote, color = colors.textSecondary)
             if (week.balanceHint) Text(stringResource(R.string.forge_tg_balance), style = Forge.type.footnote, color = colors.textSecondary)
             if (showsRule) Text(stringResource(R.string.forge_tg_enough_caption), style = Forge.type.footnote, color = colors.textSecondary)
+        }
+    }
+    if (embedded) body() else ForgeCard(modifier = Modifier.fillMaxWidth()) { body() }
+}
+
+/** The weekly goal, as iOS's `TrainingWeeklyGoalSheet`: the target in force and where it comes from, the focus, and
+ * the wearer's own minutes and strength days under one key both platforms read (`OwnWeeklyGoal`). */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun ForgeWeeklyGoalSheet(week: CoreTrainingGuidance.Week, focus: String, onChanged: () -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { NoopPrefs.of(context) }
+    val colors = Forge.colors
+    val stored = remember {
+        runCatching { org.json.JSONObject(prefs.getString(TrainingGuidancePrefs.OWN_WEEKLY_GOAL, null) ?: "") }.getOrNull()
+    }
+    var own by remember { mutableStateOf(stored != null && (stored.has("minutes") || stored.has("strengthDays"))) }
+    var minutes by remember { mutableStateOf(stored?.optInt("minutes", week.targetLow)?.takeIf { stored.has("minutes") } ?: week.targetLow) }
+    var days by remember { mutableStateOf(stored?.optInt("strengthDays", week.strengthDaysLow)?.takeIf { stored.has("strengthDays") } ?: week.strengthDaysLow) }
+    var focusRaw by remember { mutableStateOf(prefs.getString(TrainingGuidancePrefs.FOCUS, "") ?: "") }
+    // Where the target comes from, as iOS's `TrainingGuidanceText.targetSource` (the core's resolved focus).
+    val sourceRes = when {
+        week.fromOwnGoal -> R.string.forge_tg_src_own
+        focus == TRAINING_FOCUS_OPTIONS[1].first -> R.string.forge_tg_src_lose
+        focus == TRAINING_FOCUS_OPTIONS[3].first -> R.string.forge_tg_src_strength
+        else -> R.string.forge_tg_src_who
+    }
+    fun save() {
+        // The same JSON the core's `OwnWeeklyGoal` decodes; no goal removes the key.
+        if (own) prefs.edit().putString(TrainingGuidancePrefs.OWN_WEEKLY_GOAL,
+                                         org.json.JSONObject().put("minutes", minutes).put("strengthDays", days).toString()).apply()
+        else prefs.edit().remove(TrainingGuidancePrefs.OWN_WEEKLY_GOAL).apply()
+        onChanged()
+    }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = colors.canvas) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
+                   .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
+               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_th_cancel)) }
+                Text(stringResource(R.string.forge_tg_weekly_goal), style = Forge.type.headline, color = colors.text,
+                     textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f))
+                TextButton(onClick = { save(); onDismiss() }) { Text(stringResource(R.string.forge_th_done)) }
+            }
+            ForgeCard(Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row { Text(stringResource(R.string.forge_tg_active_minutes), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+                          Text(stringResource(R.string.forge_tw_min, week.targetLow), style = Forge.type.body, color = colors.textSecondary) }
+                    Row { Text(stringResource(R.string.forge_tg_strength_days_label), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+                          Text(week.strengthDaysLow.toString(), style = Forge.type.body, color = colors.textSecondary) }
+                }
+            }
+            Text(stringResource(sourceRes), style = Forge.type.footnote, color = colors.textSecondary, modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            ForgeCard(Modifier.fillMaxWidth()) {
+                Column {
+                    TRAINING_FOCUS_OPTIONS.forEach { (raw, label) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.RadioButton(selected = focusRaw == raw, onClick = {
+                                focusRaw = raw; prefs.edit().putString(TrainingGuidancePrefs.FOCUS, raw).apply(); onChanged()
+                            })
+                            Text(stringResource(label), style = Forge.type.body, color = colors.text)
+                        }
+                    }
+                }
+            }
+            Text(stringResource(R.string.forge_tg_focus_caption), style = Forge.type.footnote, color = colors.textSecondary,
+                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            ForgeCard(Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.forge_tg_own_toggle), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+                        Switch(checked = own, onCheckedChange = { own = it })
+                    }
+                    if (own) {
+                        // The core's ranges (`OwnWeeklyGoal.minutesRange`, `minutesStep`, `strengthDaysRange`).
+                        StepperRow(stringResource(R.string.forge_tg_own_minutes, minutes), minutes > 30, minutes < 900,
+                                   { minutes = (minutes - 15).coerceAtLeast(30) }, { minutes = (minutes + 15).coerceAtMost(900) })
+                        StepperRow(stringResource(R.string.forge_tg_own_days, days), days > 0, days < 7,
+                                   { days -= 1 }, { days += 1 })
+                    }
+                }
+            }
+            Text(stringResource(R.string.forge_tg_own_caption), style = Forge.type.footnote, color = colors.textSecondary,
+                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+            Text(stringResource(R.string.forge_tg_enough_caption), style = Forge.type.footnote, color = colors.textSecondary,
+                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
         }
     }
 }

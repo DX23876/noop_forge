@@ -20,7 +20,7 @@
   "defaults": {
     "ios": {
       "args": [
-        "--demo-seed"
+        "--demo-data"
       ]
     },
     "android": {

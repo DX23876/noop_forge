@@ -42,7 +42,7 @@ class ParityShotsTests(unittest.TestCase):
         self.assertEqual(len(lines), len(script_list("DEFAULT_PAGES")))
         for folder, ios, android in lines:
             self.assertRegex(folder, r"^[a-z0-9_-]+$")
-            self.assertRegex(ios, r"^--demo-seed( --[a-z-]+)* --demo-(tab|route) [a-z0-9-]+$")
+            self.assertRegex(ios, r"^--demo-data( --[a-z-]+)* --demo-(tab|route) [a-z0-9-]+$")
             self.assertRegex(android, r"^--es demo_(tab|route) [a-z0-9-]+$")
 
     def test_script_is_valid_bash(self):

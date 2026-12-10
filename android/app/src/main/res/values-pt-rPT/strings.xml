@@ -8902,4 +8902,26 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_tr_arrange_down">Mover para baixo</string>
     <string name="forge_tr_arrange_reset">Repor</string>
     <string name="forge_tr_section_body">O teu corpo</string>
+    <string name="forge_tc_recal_hint">Pergunta antes. Nenhum dia guardado é apagado.</string>
+    <string name="forge_tc_skin_hint">Só preenche falhas, nunca substitui uma leitura.</string>
+    <string name="forge_tc_copy_env">Copiar dump do ambiente</string>
+    <string name="forge_tw_planned_left">Faltam %1$d de %2$d sessões planeadas</string>
+    <string name="forge_tw_all_planned_done">Todas as sessões planeadas feitas</string>
+    <string name="forge_tg_your_goal_short">Seu objetivo</string>
+    <string name="forge_tg_recommended_short">Recomendado</string>
+    <string name="forge_tr_card_today">Hoje</string>
+    <plurals name="forge_tr_training_days_week">
+        <item quantity="one">%1$d dias de treino por semana</item>
+        <item quantity="many">%1$d dias de treino por semana</item>
+        <item quantity="other">%1$d dias de treino por semana</item>
+    </plurals>
+    <string name="forge_tg_weekly_goal">Objetivo semanal</string>
+    <string name="forge_tg_src_own">É o teu próprio objetivo semanal.</string>
+    <string name="forge_tg_src_lose">Acima da recomendação da OMS, porque o teu foco é perder peso.</string>
+    <string name="forge_tg_src_strength">A recomendação da OMS para adultos. Com foco em força, um terceiro dia de força também conta.</string>
+    <string name="forge_tg_src_who">A recomendação da OMS para adultos.</string>
+    <string name="forge_tg_own_toggle">Definir o meu próprio objetivo</string>
+    <string name="forge_tg_own_caption">O teu objetivo substitui a recomendação neste cartão. O teu foco continua a orientar o conselho.</string>
+    <string name="forge_tg_own_minutes">Minutos ativos por semana: %1$d</string>
+    <string name="forge_tg_own_days">Dias de força por semana: %1$d</string>
 </resources>

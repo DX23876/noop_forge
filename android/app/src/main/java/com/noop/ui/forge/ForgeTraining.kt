@@ -325,8 +325,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         val hubbed = ForgeDesign.preview && !s.hasDraft && activeWorkout == null
         val flagship: @Composable (Boolean, Boolean, Boolean) -> Unit = { showPlans, showBody, showSafety -> ForgeTrainingFlagship(
             guidance, onChanged = { flagshipKey++ },
-            strengthToday = if (hubbed && plannedToday != null) { {
-                TrainingPlannedToday(plannedToday, onStart = { start(listOf(plannedToday.id)) }, onAsk = askCoach,
+            strengthToday = if (hubbed && plannedToday != null) { { plan ->
+                TrainingPlannedToday(plannedToday, plan, onOpenPlan = plan?.let { p -> { page = TrainingPage.PlanDetail(p.id) } },
+                                     onAsk = askCoach,
                                      onSkip = { reason ->
                                          scope.launch {
                                              core(context) {
@@ -368,7 +369,10 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             val plansHidden = com.noop.core.CoreTrainingLayout.PLANS !in layout.visible
             layout.visible.forEach { section ->
                 when (section) {
-                    com.noop.core.CoreTrainingLayout.ADVICE -> guidance?.let { ForgeAdviceCard(it, showPlanned = false, showAdvice = false) }
+                    // As iOS's `TrainingAdviceCard(showYesterday: false)`: yesterday's check is asked on Today, not here.
+                    com.noop.core.CoreTrainingLayout.ADVICE -> guidance?.let {
+                        ForgeAdviceCard(it, showPlanned = false, showAdvice = false, showYesterday = false)
+                    }
                     com.noop.core.CoreTrainingLayout.PLANS -> flagship(true, false, true)
                     // "Plan and library" as one row, as iOS: the routines, plans and library sit on that page.
                     com.noop.core.CoreTrainingLayout.LIBRARY -> if (s.routines.isNotEmpty()) {
@@ -389,10 +393,17 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         TrainingSectionHead(stringResource(R.string.forge_tr_your_week), stringResource(R.string.forge_tr_goals)) {
                             more.push(MoreRoute.Dest(MoreDest.Goals))
                         }
-                        TrainingWeekHero(s.week, viewModel)
-                        ForgeGoalsContextCard("training")
-                        // Under the goals, as the plan decided (Q33): an own weekly goal comes first.
-                        guidance?.let { ForgeEnoughCard(it) }
+                        // One card, as iOS's `yourWeek`: the days, a hairline, then "enough this week?". The week's
+                        // single goals live on the Goals page behind the heading's link.
+                        ForgeCard(Modifier.fillMaxWidth()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+                                TrainingWeekHero(s.week, viewModel)
+                                if (guidance?.thisWeek != null) {
+                                    Box(Modifier.fillMaxWidth().height(0.5.dp).background(Forge.colors.divider))
+                                    ForgeEnoughCard(guidance, embedded = true, onChanged = { flagshipKey++ })
+                                }
+                            }
+                        }
                     }
                 }
             }

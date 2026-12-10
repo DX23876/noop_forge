@@ -8878,4 +8878,26 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_tr_arrange_down">Sposta giù</string>
     <string name="forge_tr_arrange_reset">Reimposta</string>
     <string name="forge_tr_section_body">Il tuo corpo</string>
+    <string name="forge_tc_recal_hint">Chiede prima. Nessun giorno salvato viene eliminato.</string>
+    <string name="forge_tc_skin_hint">Riempie solo i vuoti, non sovrascrive mai una misura.</string>
+    <string name="forge_tc_copy_env">Copia il dump dell\'ambiente</string>
+    <string name="forge_tw_planned_left">Restano %1$d di %2$d sessioni previste</string>
+    <string name="forge_tw_all_planned_done">Tutte le sessioni previste completate</string>
+    <string name="forge_tg_your_goal_short">Il tuo obiettivo</string>
+    <string name="forge_tg_recommended_short">Consigliato</string>
+    <string name="forge_tr_card_today">Oggi</string>
+    <plurals name="forge_tr_training_days_week">
+        <item quantity="one">%1$d giorni di allenamento a settimana</item>
+        <item quantity="many">%1$d giorni di allenamento a settimana</item>
+        <item quantity="other">%1$d giorni di allenamento a settimana</item>
+    </plurals>
+    <string name="forge_tg_weekly_goal">Obiettivo settimanale</string>
+    <string name="forge_tg_src_own">È il tuo obiettivo settimanale personale.</string>
+    <string name="forge_tg_src_lose">Più alto della raccomandazione dell’OMS, perché il tuo obiettivo è dimagrire.</string>
+    <string name="forge_tg_src_strength">La raccomandazione dell’OMS per gli adulti. Con obiettivo forza conta anche un terzo giorno di forza.</string>
+    <string name="forge_tg_src_who">La raccomandazione dell’OMS per gli adulti.</string>
+    <string name="forge_tg_own_toggle">Imposta il mio obiettivo</string>
+    <string name="forge_tg_own_caption">Il tuo obiettivo sostituisce la raccomandazione in questa scheda. Il tuo focus guida ancora il consiglio.</string>
+    <string name="forge_tg_own_minutes">Minuti attivi a settimana: %1$d</string>
+    <string name="forge_tg_own_days">Giorni di forza a settimana: %1$d</string>
 </resources>

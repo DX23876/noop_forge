@@ -8978,4 +8978,27 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_tr_arrange_down">Przesuń w dół</string>
     <string name="forge_tr_arrange_reset">Resetuj</string>
     <string name="forge_tr_section_body">Twoje ciało</string>
+    <string name="forge_tc_recal_hint">Najpierw pyta. Żaden zapisany dzień nie zostanie usunięty.</string>
+    <string name="forge_tc_skin_hint">Tylko uzupełnia luki, nigdy nie nadpisuje odczytu.</string>
+    <string name="forge_tc_copy_env">Skopiuj zrzut środowiska</string>
+    <string name="forge_tw_planned_left">Zostało %1$d z %2$d zaplanowanych treningów</string>
+    <string name="forge_tw_all_planned_done">Wszystkie zaplanowane treningi zrobione</string>
+    <string name="forge_tg_your_goal_short">Twój cel</string>
+    <string name="forge_tg_recommended_short">Zalecane</string>
+    <string name="forge_tr_card_today">Dzisiaj</string>
+    <plurals name="forge_tr_training_days_week">
+        <item quantity="one">%1$d dni treningowych w tygodniu</item>
+        <item quantity="few">%1$d dni treningowych w tygodniu</item>
+        <item quantity="many">%1$d dni treningowych w tygodniu</item>
+        <item quantity="other">%1$d dni treningowych w tygodniu</item>
+    </plurals>
+    <string name="forge_tg_weekly_goal">Cel tygodniowy</string>
+    <string name="forge_tg_src_own">To twój własny cel tygodniowy.</string>
+    <string name="forge_tg_src_lose">Wyżej niż zalecenie WHO, bo twoim celem jest utrata wagi.</string>
+    <string name="forge_tg_src_strength">Zalecenie WHO dla dorosłych. Przy celu siłowym liczy się też trzeci dzień siłowy.</string>
+    <string name="forge_tg_src_who">Zalecenie WHO dla dorosłych.</string>
+    <string name="forge_tg_own_toggle">Ustaw własny cel</string>
+    <string name="forge_tg_own_caption">Twój cel zastępuje zalecenie na tej karcie. Twój priorytet nadal kieruje poradą.</string>
+    <string name="forge_tg_own_minutes">Aktywne minuty w tygodniu: %1$d</string>
+    <string name="forge_tg_own_days">Dni siłowe w tygodniu: %1$d</string>
 </resources>

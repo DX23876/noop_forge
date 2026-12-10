@@ -940,9 +940,9 @@ final class Repository: ObservableObject {
         // already holds days, and a release build has no such argument.
         if let opened, CommandLine.arguments.contains("--demo-data") {
             _ = try? await DemoDataset.seedIfEmpty(store: opened)
-            // A week of meals too, exactly as the core's `seedDemo` writes them for Android. Without it the
+            // Four weeks of meals too, exactly as the core's `seedDemo` writes them for Android. Without it the
             // demo account ate nothing on this phone and the Nutrition tile was offered on one phone only.
-            _ = await FoodDemoSeed.seedIfEmpty(store: opened)
+            _ = await FoodDemoSeed.seedIfEmpty(store: opened, days: 28)
             // And the same four months of journal answers, leaning on the mornings just written.
             _ = await JournalDemoSeed.seedIfEmpty(store: opened)
         }

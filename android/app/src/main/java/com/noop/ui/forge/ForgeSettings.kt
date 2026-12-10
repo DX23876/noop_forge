@@ -432,7 +432,8 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                 { HubRow(ForgeSettingsPage.Coach.icon, ForgeSettingsPage.Coach.tint(), stringResource(ForgeSettingsPage.Coach.titleRes),
                          stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off)) { onOpen(ForgeSettingsPage.Coach) } }))
             group(R.string.forge_set_strap_devices, listOf(
-                page(ForgeSettingsPage.BatteryRecording), page(ForgeSettingsPage.StrapActions),
+                // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
+                page(ForgeSettingsPage.StrapActions),
                 { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
                          "") { onSub(ForgeSettingsSub.DevicesSources) } }))
             group(R.string.forge_hub_look_language, listOf(page(ForgeSettingsPage.Appearance), page(ForgeSettingsPage.TodayTrends),

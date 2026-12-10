@@ -67,6 +67,8 @@ internal fun DevicesSourcesSettings(onOpen: (ForgeSettingsSub) -> Unit) {
                stringResource(R.string.fsp2_values_detail)) { onOpen(ForgeSettingsSub.FusedRecord) }
     }
     StepsFromCard()
+    // Step correction and the estimate under the source, as iOS's data sources page (`SettingsView(embedded: [.steps])`).
+    StepsCard(onOpen)
 }
 
 /**
