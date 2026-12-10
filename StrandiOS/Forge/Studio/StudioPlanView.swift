@@ -1,0 +1,234 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// The plan being followed (ui-brief.md §3): the season band on top, the selected week as a board of days below. Tap a
+// session to open it; hold and drag it to another day. Every change is written as that week's override and passes the
+// validator before it is stored, so a move the rules cannot hold comes back with its reason. The menu leads to the
+// plan check, the forecast and what the training shows about the wearer.
+//
+// Analysis migration required: no.
+
+struct StudioPlanView: View {
+    @ObservedObject var studio: StudioController
+    let plan: StudioPlan
+    let limits: PlanLimits
+    @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var appModel: AppModel
+
+    @State private var selected = 0
+    @State private var opened: Opened?
+    @State private var guided: StudioSession?
+    @State private var notice: String?
+    @State private var confirmRest = false
+
+    private struct Opened: Identifiable {
+        let session: StudioSession
+        let week: Int
+        var id: String { "\(week)-\(session.id)" }
+    }
+
+    private var weeks: [StudioSeasonWeek] { StudioSeasonWeek.weeks(of: plan) }
+    private var current: Int? { studio.currentWeekIndex(of: plan) }
+    private var eventWeek: Int? { plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                StudioSeasonBand(weeks: weeks, currentWeek: current, eventWeek: eventWeek, selected: $selected)
+                weekHeader
+                if let notice {
+                    Label(notice, systemImage: "info.circle")
+                        .font(ForgeFont.caption)
+                        .foregroundStyle(ForgeColor.secondary)
+                        .transition(.opacity)
+                }
+                StudioWeekBoard(days: days(selected),
+                                canMove: { _, day in day >= studio.today },
+                                onOpen: { opened = Opened(session: $0, week: selected) },
+                                onMove: { session, day in move(session, to: day) },
+                                exerciseName: studio.exerciseName,
+                                today: studio.today)
+            }
+            .padding(16)
+        }
+        .navigationTitle(StudioPlanText.title(plan))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
+        .onAppear { selected = current ?? 0 }
+        .sheet(item: $opened) { item in
+            StudioSessionSheet(session: item.session, detailed: plan.setup.detailed, exercises: studio.exercises,
+                               onSave: { edited in save(plan.replacing(edited, inWeek: item.week, now: now)) },
+                               onRemove: { save(plan.removing(sessionId: item.session.id, inWeek: item.week, now: now)) },
+                               onStart: { guided = $0 })
+        }
+        .fullScreenCover(item: $guided) { session in
+            StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm })
+        }
+        .confirmationDialog(String(localized: "Put this plan aside?"), isPresented: $confirmRest, titleVisibility: .visible) {
+            Button(String(localized: "Put aside"), role: .destructive) { Task { await studio.rest(plan, repo: repo) } }
+        } message: {
+            Text(String(localized: "Its coming days leave your week. Sessions you already did stay in your history."))
+        }
+    }
+
+    private var weekHeader: some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(String(localized: "Week \(selected + 1) of \(plan.totalWeeks)"))
+                    .font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                Text(StudioDateText.range(plan.weekStart(selected), StudioDay.add(plan.weekStart(selected), 6)))
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
+            Spacer()
+            if let phase = plan.phase(ofWeek: selected)?.phase.kind {
+                Text(StudioPhaseText.name(phase))
+                    .font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(ForgeColor.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var menu: some View {
+        Menu {
+            NavigationLink {
+                StudioAuditView(plan: plan, audit: studio.audit(plan, limits: limits), experience: studio.profile.experience)
+            } label: { Label(String(localized: "Check the plan"), systemImage: "checklist") }
+            NavigationLink {
+                StudioForecastPage(studio: studio, plan: plan)
+            } label: { Label(String(localized: "Forecast"), systemImage: "chart.line.uptrend.xyaxis") }
+            NavigationLink {
+                StudioAthleteProfileView(profile: studio.profile, detailed: plan.setup.detailed,
+                                         exerciseName: studio.exerciseName)
+            } label: { Label(String(localized: "What your training shows"), systemImage: "person.text.rectangle") }
+            Divider()
+            Button(role: .destructive) { confirmRest = true } label: {
+                Label(String(localized: "Put plan aside"), systemImage: "pause.circle")
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle").accessibilityLabel(Text(String(localized: "Plan options")))
+        }
+    }
+
+    // MARK: Changes
+
+    private var now: Int { Int(Date().timeIntervalSince1970) }
+
+    private func days(_ index: Int) -> [(day: String, sessions: [StudioSession])] {
+        let dated = plan.datedWeek(index)
+        let start = plan.weekStart(index)
+        return (0..<7).map { offset in
+            let day = StudioDay.add(start, offset)
+            return (day, dated.filter { $0.day == day }.map(\.session))
+        }
+    }
+
+    private func move(_ session: StudioSession, to day: String) {
+        guard let weekday = StudioDay.weekday(day) else { return }
+        save(plan.moving(sessionId: session.id, inWeek: selected, to: weekday, now: now))
+    }
+
+    /// Validates, then stores. What the validator changed on top of the wearer's edit is said in one line.
+    private func save(_ edited: StudioPlan) {
+        let (checked, findings) = studio.validated(edited, limits: limits)
+        let repaired = findings.filter { $0.severity == .repaired }
+        withAnimation(.easeOut(duration: 0.2)) {
+            notice = repaired.first.map { StudioFindingText.sentence($0, goals: plan.goals.goals) }
+        }
+        Task { await studio.update(checked, repo: repo) }
+    }
+}
+
+/// The forecast as its own page: the form curve to the event and the goal bands under it.
+struct StudioForecastPage: View {
+    @ObservedObject var studio: StudioController
+    let plan: StudioPlan
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if let forecast = studio.forecast {
+                    StudioForecastChart(forecast: forecast,
+                                        eventDay: plan.goals.anchorEvent(today: studio.today)?.dueDay)
+                        .frame(height: 240)
+                        .forgeCard()
+                    ForEach(forecast.outlooks, id: \.goalId) { outlook in
+                        StudioOutlookRow(outlook: outlook, goals: plan.goals.goals)
+                    }
+                    Text(String(localized: "The curve shows how fresh you are likely to be if you train as planned. It is a model of your load, not a promise; it moves as your real days come in."))
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                } else {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 240)
+                }
+            }
+            .padding(16)
+        }
+        .navigationTitle(String(localized: "Forecast"))
+        .task { studio.simulate(plan) }
+    }
+}
+
+/// One goal's outlook: what it is now, the band the plan points to, and how much of the goal's need the plan covers.
+struct StudioOutlookRow: View {
+    let outlook: StudioGoalOutlook
+    let goals: [StudioGoal]
+
+    private var goal: StudioGoal? { goals.first { $0.id == outlook.goalId } }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            if let goal {
+                Image(systemName: StudioGoalText.symbol(goal))
+                    .font(.system(.body, weight: .semibold))
+                    .foregroundStyle(StudioGoalText.tint(goal))
+                    .frame(width: 36, height: 36)
+                    .background(StudioGoalText.tint(goal).opacity(ForgeOpacity.wash), in: .rect(cornerRadius: ForgeRadius.inner))
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(goal.map(StudioGoalText.title) ?? "").font(.system(.callout, weight: .semibold))
+                Text(StudioOutlookText.line(outlook))
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Text(StudioGoalText.coverageWord(outlook.coverage))
+                .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+        }
+        .forgeCard()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+enum StudioOutlookText {
+    static func line(_ o: StudioGoalOutlook) -> String {
+        guard let expected = o.expected else {
+            return String(localized: "Too little of your own data for a forecast yet. The plan still trains this goal.")
+        }
+        let low = value(expected.low, o.measure), high = value(expected.high, o.measure)
+        if let now = o.now {
+            return String(localized: "Now \(value(now, o.measure)); after the plan likely \(low) to \(high).")
+        }
+        return String(localized: "After the plan likely \(low) to \(high).")
+    }
+
+    static func value(_ x: Double, _ m: StudioGoalOutlook.Measure) -> String {
+        switch m {
+        case .raceTimeS:
+            return Duration.seconds(x).formatted(.time(pattern: x >= 3600 ? .hourMinuteSecond : .minuteSecond))
+        case .oneRepMaxKg:
+            return Measurement(value: x, unit: UnitMass.kilograms)
+                .formatted(.measurement(width: .abbreviated, usage: .personWeight,
+                                        numberFormatStyle: .number.precision(.fractionLength(0))))
+        case .criticalSpeed:
+            return StudioStepText.pace(Int((1000 / max(x, 0.1)).rounded())) + " /km"
+        case .hardSetsPerWeek:
+            return String(localized: "\(x.formatted(.number.precision(.fractionLength(0...1)))) hard sets a week")
+        case .activeMinutesPerWeek:
+            return String(localized: "\(Int(x.rounded())) active minutes a week")
+        }
+    }
+}
+#endif

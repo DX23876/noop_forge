@@ -1,0 +1,152 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// The week card of the path (ui-brief.md §6): seven day rows, each with the minutes there are (presets and a fine
+// stepper), an optional preferred start, and whether two sessions fit that day. Fixed sessions (a football practice)
+// are added below; the calendar switch says that only free times are read, never what is in them.
+//
+// Analysis migration required: no.
+
+struct StudioWeekCard: View {
+    @Binding var availability: StudioAvailability
+    var weekStart: TrainingWeekStart = .stored()
+    var onAddFixed: () -> Void = {}
+
+    private static let presets = [0, 30, 45, 60, 90]
+
+    private var order: [TrainingWeekday] {
+        weekStart == .sunday ? [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
+                             : TrainingWeekday.allCases
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(String(localized: "Time you have"))
+                    .font(ForgeFont.section)
+                Spacer()
+                Text(total)
+                    .font(ForgeFont.figure(20))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+            }
+            .foregroundStyle(ForgeColor.text)
+
+            ForgeGroup {
+                ForEach(Array(order.enumerated()), id: \.element) { index, weekday in
+                    if index > 0 { ForgeRowDivider(inset: 16) }
+                    dayRow(weekday)
+                }
+            }
+
+            ForgeGroup {
+                Toggle(isOn: $availability.usesCalendar) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "Use my calendar"))
+                            .font(.system(.callout, weight: .semibold))
+                        Text(String(localized: "Only free times are read, never what is in your appointments."))
+                            .font(.system(.footnote))
+                            .foregroundStyle(ForgeColor.secondary)
+                    }
+                }
+                .padding(16)
+                ForgeRowDivider(inset: 16)
+                Button(action: onAddFixed) {
+                    ForgeRow(systemImage: "sportscourt.fill", tint: StudioKind.tint(.other),
+                             title: String(localized: "Fixed sessions"),
+                             subtitle: availability.fixed.isEmpty ? String(localized: "Team practice, a class, a match")
+                                                                  : availability.fixed.map(\.title).joined(separator: ", "))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .animation(.snappy, value: availability)
+    }
+
+    private var total: String {
+        let minutes = availability.weeklyMinutes
+        return Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
+
+    private func day(_ weekday: TrainingWeekday) -> StudioAvailability.Day {
+        availability.day(weekday) ?? StudioAvailability.Day(weekday: weekday, minutes: 0)
+    }
+
+    private func update(_ weekday: TrainingWeekday, _ change: (inout StudioAvailability.Day) -> Void) {
+        var entry = day(weekday)
+        change(&entry)
+        availability.days.removeAll { $0.weekday == weekday }
+        if entry.minutes > 0 { availability.days.append(entry) }
+        availability.days.sort { $0.weekday.rawValue < $1.weekday.rawValue }
+    }
+
+    private func dayRow(_ weekday: TrainingWeekday) -> some View {
+        let entry = day(weekday)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(StudioWeekdayText.name(weekday))
+                    .font(.system(.callout, weight: .semibold))
+                    .foregroundStyle(entry.minutes > 0 ? ForgeColor.text : ForgeColor.secondary)
+                Spacer()
+                // The chips below set the minutes; a value off the chips (from an older plan) still reads here.
+                Text(entry.minutes == 0 ? String(localized: "Rest day") : String(localized: "\(entry.minutes) min"))
+                    .font(.system(.callout))
+                    .monospacedDigit()
+                    .foregroundStyle(entry.minutes > 0 ? ForgeColor.secondary : ForgeColor.tertiary)
+            }
+            HStack(spacing: 6) {
+                ForEach(Self.presets, id: \.self) { minutes in
+                    Button { update(weekday) { $0.minutes = minutes } } label: {
+                        Text(minutes == 0 ? String(localized: "Rest day") : "\(minutes)")
+                            .font(.system(.footnote, weight: entry.minutes == minutes ? .semibold : .regular))
+                            .monospacedDigit()
+                            .frame(maxWidth: .infinity, minHeight: 32)
+                            .foregroundStyle(ForgeColor.text)
+                            .background(Capsule().fill(entry.minutes == minutes
+                                ? ForgeColor.tabTint(.training).opacity(ForgeOpacity.band) : ForgeColor.fill))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(minutes == 0 ? String(localized: "Rest day") : String(localized: "\(minutes) min"))
+                }
+            }
+            if entry.minutes > 0 {
+                HStack(spacing: 16) {
+                    DatePicker(String(localized: "Start"), selection: Binding(
+                        get: { Self.time(entry.preferredStart ?? 18 * 60) },
+                        set: { date in update(weekday) { $0.preferredStart = Self.minutes(date) } }),
+                               displayedComponents: .hourAndMinute)
+                        .font(.system(.footnote))
+                        .fixedSize()
+                    Spacer()
+                    Toggle(String(localized: "Two sessions"), isOn: Binding(
+                        get: { entry.allowsDouble }, set: { v in update(weekday) { $0.allowsDouble = v } }))
+                        .font(.system(.footnote))
+                        .fixedSize()
+                }
+                .foregroundStyle(ForgeColor.secondary)
+            }
+        }
+        .padding(16)
+    }
+
+    private static func time(_ minutes: Int) -> Date {
+        Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: Date()) ?? Date()
+    }
+
+    private static func minutes(_ date: Date) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+}
+
+enum StudioWeekdayText {
+    static func name(_ weekday: TrainingWeekday) -> String {
+        // Calendar weekday numbers start at Sunday = 1; TrainingWeekday at Monday = 1.
+        let symbols = Calendar.current.weekdaySymbols
+        let index = weekday == .sunday ? 0 : weekday.rawValue
+        return symbols.indices.contains(index) ? symbols[index] : "\(weekday)"
+    }
+}
+#endif

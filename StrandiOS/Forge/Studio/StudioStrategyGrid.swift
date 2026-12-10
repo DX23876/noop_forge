@@ -1,0 +1,266 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// The strategy choice (ui-brief.md, focal moment 2; owner 2026-12-10: a comparison grid). Goals are rows in their
+// rank order, the three ways to train are columns, each cell a coverage bar with a word. Under each column: hours a
+// week, sessions a week and what that way gives up. One column is chosen; Balanced starts chosen.
+//
+// Analysis migration required: no.
+
+/// A goal's name, symbol and colour, shared by the goal stack, the grid and the audit.
+enum StudioGoalText {
+    static func title(_ goal: StudioGoal) -> String {
+        switch goal.kind {
+        case .race:
+            if let d = goal.distanceM { return String(localized: "Race over \(distance(d))") }
+            return String(localized: "Race")
+        case .endurance:
+            return goal.family.map { String(localized: "More endurance: \(StudioKind.name($0))") }
+                ?? String(localized: "More endurance")
+        case .strength: return String(localized: "Get stronger")
+        case .muscle: return String(localized: "Build muscle")
+        case .weightLoss: return String(localized: "Lose weight")
+        case .health: return String(localized: "Stay healthy")
+        case .mobility: return String(localized: "Move better")
+        case .sport: return String(localized: "Fit for my sport")
+        case .maintain: return String(localized: "Keep what I have")
+        }
+    }
+
+    static func symbol(_ goal: StudioGoal) -> String {
+        switch goal.kind {
+        case .race: return "flag.checkered"
+        case .endurance: return goal.family.map(StudioKind.symbol) ?? "figure.run"
+        case .strength: return "dumbbell.fill"
+        case .muscle: return "figure.strengthtraining.traditional"
+        case .weightLoss: return "scalemass.fill"
+        case .health: return "heart.fill"
+        case .mobility: return "figure.flexibility"
+        case .sport: return "sportscourt.fill"
+        case .maintain: return "equal.circle.fill"
+        }
+    }
+
+    static func tint(_ goal: StudioGoal) -> Color {
+        switch goal.kind {
+        case .race, .endurance: return StudioKind.tint(goal.family ?? .running)
+        case .strength, .muscle, .maintain: return StudioKind.tint(.strength)
+        case .weightLoss: return ForgeColor.food
+        case .health: return ForgeColor.charge
+        case .mobility: return StudioKind.tint(.mobility)
+        case .sport: return StudioKind.tint(.other)
+        }
+    }
+
+    static func distance(_ meters: Double) -> String {
+        switch meters {
+        case 42_000...42_300: return String(localized: "marathon distance")
+        case 21_000...21_200: return String(localized: "half marathon distance")
+        default:
+            let km = Measurement(value: meters / 1000, unit: UnitLength.kilometers)
+            return km.formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                             numberFormatStyle: .number.precision(.fractionLength(0...1))))
+        }
+    }
+
+    /// Coverage in a word: what share of what the goal could use this way of training gives it.
+    static func coverageWord(_ coverage: Double) -> String {
+        switch coverage {
+        case 0.9...: return String(localized: "Full")
+        case 0.65..<0.9: return String(localized: "Most")
+        case 0.35..<0.65: return String(localized: "Some")
+        default: return String(localized: "Held")
+        }
+    }
+}
+
+enum StudioStrategyText {
+    static func name(_ kind: StudioStrategy.Kind) -> String {
+        switch kind {
+        case .primaryFirst: return String(localized: "Goal 1 first")
+        case .balanced: return String(localized: "Balanced")
+        case .minimal: return String(localized: "Little time")
+        }
+    }
+}
+
+struct StudioStrategyGrid: View {
+    let goals: [StudioGoal]
+    let candidates: [StudioCandidate]
+    @Binding var chosen: StudioStrategy.Kind
+
+    @ScaledMetric(relativeTo: .caption) private var goalColumn: CGFloat = 96
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            ForEach(goals, id: \.id) { goal in
+                ForgeRowDivider(inset: 0)
+                goalRow(goal)
+            }
+            ForgeRowDivider(inset: 0)
+            footer
+        }
+        .forgeCard(radius: ForgeRadius.card, padding: 12)
+        .sensoryFeedback(.selection, trigger: chosen)
+    }
+
+    private var header: some View {
+        HStack(alignment: .bottom, spacing: 6) {
+            Color.clear.frame(width: goalColumn, height: 1)
+            ForEach(candidates, id: \.strategy) { candidate in
+                Button { chosen = candidate.strategy } label: {
+                    VStack(spacing: 6) {
+                        Image(systemName: chosen == candidate.strategy ? "checkmark.circle.fill" : "circle")
+                            .font(.system(.body, weight: .semibold))
+                            .foregroundStyle(chosen == candidate.strategy ? ForgeColor.tabTint(.training)
+                                                                         : ForgeColor.tertiary)
+                        Text(StudioStrategyText.name(candidate.strategy))
+                            .font(.system(.caption, weight: .semibold))
+                            .foregroundStyle(ForgeColor.text)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .allowsTightening(true)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(StudioStrategyText.name(candidate.strategy))
+                .accessibilityAddTraits(chosen == candidate.strategy ? .isSelected : [])
+            }
+        }
+        .padding(.bottom, 10)
+    }
+
+    private func goalRow(_ goal: StudioGoal) -> some View {
+        HStack(alignment: .center, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: StudioGoalText.symbol(goal))
+                    .font(.system(.caption, weight: .semibold))
+                    .foregroundStyle(StudioGoalText.tint(goal))
+                    .frame(width: 16)
+                Text(StudioGoalText.title(goal))
+                    .font(.system(.caption))
+                    .foregroundStyle(ForgeColor.text)
+                    .lineLimit(3)
+            }
+            .frame(width: goalColumn, alignment: .leading)
+            ForEach(candidates, id: \.strategy) { candidate in
+                cell(coverage: candidate.outlooks.first { $0.goalId == goal.id }?.coverage ?? 0,
+                     tint: StudioGoalText.tint(goal), chosen: chosen == candidate.strategy)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(StudioStrategyText.name(candidate.strategy)), \(StudioGoalText.title(goal))")
+                    .accessibilityValue(StudioGoalText.coverageWord(
+                        candidate.outlooks.first { $0.goalId == goal.id }?.coverage ?? 0))
+            }
+        }
+        .padding(.vertical, 10)
+    }
+
+    private func cell(coverage: Double, tint: Color, chosen: Bool) -> some View {
+        VStack(spacing: 4) {
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(ForgeColor.fill)
+                    Capsule().fill(tint.opacity(chosen ? 1 : 0.55))
+                        .frame(width: max(proxy.size.width * min(max(coverage, 0), 1), 4))
+                }
+            }
+            .frame(height: 8)
+            Text(StudioGoalText.coverageWord(coverage))
+                .font(.system(.caption2, weight: chosen ? .semibold : .regular))
+                .foregroundStyle(chosen ? ForgeColor.text : ForgeColor.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
+    }
+
+    private var footer: some View {
+        HStack(alignment: .top, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(String(localized: "Per week")).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+            }
+            .frame(width: goalColumn, alignment: .leading)
+            ForEach(candidates, id: \.strategy) { candidate in
+                VStack(spacing: 4) {
+                    Text(hours(candidate.weeklyMinutes))
+                        .font(ForgeFont.figure(17))
+                        .foregroundStyle(ForgeColor.text)
+                    Text(String(localized: "\(sessionCount(candidate)) sessions"))
+                        .font(.system(.caption2))
+                        .foregroundStyle(ForgeColor.secondary)
+                    if let lessFor = givesUp(candidate) {
+                        Text(lessFor)
+                            .font(.system(.caption2))
+                            .foregroundStyle(ForgeColor.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.top, 10)
+    }
+
+    private func hours(_ minutes: Int) -> String {
+        let h = Double(minutes) / 60
+        return h.formatted(.number.precision(.fractionLength(0...1))) + " h"
+    }
+
+    /// Sessions in the plan's first full week.
+    private func sessionCount(_ candidate: StudioCandidate) -> Int { candidate.plan.week(0).count }
+
+    /// The goals this way gives clearly less than the best of the three does: what choosing it costs. A goal every
+    /// way holds back (a short week) is not a cost of one of them, and the conflict line under the grid says so.
+    private func givesUp(_ candidate: StudioCandidate) -> String? {
+        let names = candidate.sacrifices.compactMap { id -> String? in
+            let mine = coverage(candidate, id)
+            let best = candidates.map { coverage($0, id) }.max() ?? mine
+            guard best - mine >= 0.1 else { return nil }
+            return goals.first { $0.id == id }.map(StudioGoalText.title)
+        }
+        return names.isEmpty ? nil : String(localized: "Less for: \(names.joined(separator: ", "))")
+    }
+
+    private func coverage(_ candidate: StudioCandidate, _ goalId: String) -> Double {
+        candidate.outlooks.first { $0.goalId == goalId }?.coverage ?? 0
+    }
+}
+
+/// A plan's title as the wearer reads it. The engine names a plan after its first two goals in English
+/// (`PlanSolver.title`); while the title is still that name, it is read in the wearer's language from the same goals.
+/// A title the wearer or the coach gave stays as written.
+enum StudioPlanText {
+    static func title(_ plan: StudioPlan) -> String {
+        guard plan.title == PlanSolver.title(plan.goals) else { return plan.title }
+        let names = plan.goals.goals.prefix(2).map(name)
+        return names.isEmpty ? String(localized: "Training plan") : names.formatted(.list(type: .and))
+    }
+
+    /// A goal's short name in a plan title, the same words `PlanSolver.name` uses, in the wearer's language.
+    private static func name(_ goal: StudioGoal) -> String {
+        switch goal.kind {
+        case .race:
+            guard let d = goal.distanceM else { return String(localized: "studio.title.race", defaultValue: "Race") }
+            if PlanSolver.marathonDistance.contains(d) { return String(localized: "Marathon") }
+            if PlanSolver.halfMarathonDistance.contains(d) { return String(localized: "Half marathon") }
+            return String(localized: "\(Int((d / 1000).rounded())) km race")
+        case .strength: return String(localized: "studio.title.strength", defaultValue: "Strength")
+        case .muscle: return String(localized: "studio.title.muscle", defaultValue: "Muscle")
+        case .endurance: return String(localized: "studio.title.endurance", defaultValue: "Endurance")
+        case .weightLoss: return String(localized: "Weight loss")
+        case .health: return String(localized: "studio.title.health", defaultValue: "Health")
+        case .mobility: return String(localized: "studio.family.mobility", defaultValue: "Mobility")
+        case .sport: return String(localized: "studio.title.sport", defaultValue: "Sport")
+        case .maintain: return String(localized: "studio.title.maintain", defaultValue: "Maintain")
+        }
+    }
+}
+#endif

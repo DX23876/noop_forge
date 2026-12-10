@@ -1,0 +1,138 @@
+#if os(iOS)
+import SwiftUI
+import UniformTypeIdentifiers
+import StrandDesign
+import StrandTraining
+
+// The week board (ui-brief.md §6, owner 2026-12-10: days as rows). Seven rows from the week's first day, each with
+// its sessions as cards side by side (stacked at large text sizes). Tap opens a session; long-press lifts it and a
+// drop on another day moves it. Days the engine would refuse (too close to a hard day, no time) dim while a session
+// is lifted, and a drop there is refused, so the board never shows a week the validator would undo. VoiceOver moves a
+// session from its editor's day picker.
+//
+// Analysis migration required: no.
+
+struct StudioWeekBoard: View {
+    /// The week's sessions with their dates, from `StudioPlan.datedWeek(_:)`.
+    let days: [(day: String, sessions: [StudioSession])]
+    /// Whether a session may move to a day; the engine's spacing and time rules answer it.
+    var canMove: (StudioSession, String) -> Bool = { _, _ in true }
+    var onOpen: (StudioSession) -> Void = { _ in }
+    var onMove: (StudioSession, String) -> Void = { _, _ in }
+    var exerciseName: (String) -> String = { $0 }
+    var today: String? = nil
+
+    @State private var lifted: StudioSession?
+    @State private var target: String?
+    @State private var moves = 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(days.enumerated()), id: \.element.day) { index, entry in
+                if index > 0 { ForgeRowDivider(inset: 16) }
+                row(day: entry.day, sessions: entry.sessions)
+            }
+        }
+        .forgeCard(radius: ForgeRadius.card, padding: 0)
+        .sensoryFeedback(.selection, trigger: target)
+        .sensoryFeedback(.success, trigger: moves)
+    }
+
+    private func row(day: String, sessions: [StudioSession]) -> some View {
+        // Only while a lifted session is over the board: a drag cancelled elsewhere leaves no dimmed rows behind.
+        let refused = target != nil && (lifted.map { !canMove($0, day) && !sessions.contains($0) } ?? false)
+        return HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(StudioDateText.weekday(day))
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(day == today ? ForgeColor.text : ForgeColor.secondary)
+                Text(StudioDateText.numericDay(day))
+                    .font(.system(.caption))
+                    .lineLimit(1)
+                    .foregroundStyle(ForgeColor.tertiary)
+                    .monospacedDigit()
+            }
+            .frame(width: 44, alignment: .leading)
+            .accessibilityElement(children: .combine)
+
+            if sessions.isEmpty {
+                Text(String(localized: "Rest day"))
+                    .font(.system(.subheadline))
+                    .foregroundStyle(ForgeColor.tertiary)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 8) { cards(sessions) }
+                    VStack(spacing: 8) { cards(sessions) }
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(target == day && !refused ? ForgeColor.fill : .clear)
+        .opacity(refused ? 0.4 : 1)
+        .contentShape(Rectangle())
+        .dropDestination(for: String.self) { ids, _ in
+            defer { lifted = nil; target = nil }
+            guard let id = ids.first, let session = allSessions.first(where: { $0.id == id }),
+                  !sessions.contains(session), canMove(session, day) else { return false }
+            onMove(session, day)
+            moves += 1
+            return true
+        } isTargeted: { inside in
+            if inside { target = day } else if target == day { target = nil }
+        }
+    }
+
+    @ViewBuilder private func cards(_ sessions: [StudioSession]) -> some View {
+        ForEach(sessions) { session in
+            Button { onOpen(session) } label: {
+                StudioSessionCard(session: session, exerciseName: exerciseName)
+            }
+            .buttonStyle(.plain)
+            .draggable(session.id) {
+                StudioSessionCard(session: session, exerciseName: exerciseName, compact: true)
+                    .frame(width: 180)
+                    .onAppear { lifted = session }
+            }
+        }
+    }
+
+    private var allSessions: [StudioSession] { days.flatMap(\.sessions) }
+}
+
+/// Day strings of the Studio ("yyyy-MM-dd", UTC Gregorian like `StudioDay`) as the board shows them.
+enum StudioDateText {
+    private static func date(_ day: String) -> Date? {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.date(from: day)
+    }
+
+    private static func format(_ day: String, _ template: String) -> String {
+        guard let date = date(day) else { return day }
+        let f = DateFormatter()
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.setLocalizedDateFormatFromTemplate(template)
+        return f.string(from: date)
+    }
+
+    /// A day key as a local date (midnight where the wearer is), for date pickers.
+    static func localDate(_ day: String) -> Date? {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.date(from: day)
+    }
+
+    static func weekday(_ day: String) -> String { format(day, "EEE") }
+    static func dayOfMonth(_ day: String) -> String { format(day, "d MMM") }
+    /// Day and month in digits ("14.12." in German), for the board's narrow day column.
+    static func numericDay(_ day: String) -> String { format(day, "dM") }
+    static func range(_ first: String, _ last: String) -> String { "\(format(first, "d MMM")) – \(format(last, "d MMM"))" }
+}
+#endif

@@ -151,6 +151,28 @@ extension Repository {
         _ = try? await StudioPlanSync.refresh(store: store, today: snapshot.today)
     }
 
+    /// The cardio lane's daily load up to yesterday, in the unit the Training Load screen and the Studio's forecast
+    /// share (`TrainingLoadEngine.DailyLoad`): priced load per day, zero for a day without cardio, nil for a day whose
+    /// training could not be priced. Days before the wearer's first cardio workout are left out, so they never
+    /// read as rest.
+    func cardioLaneDailyLoads() async -> [TrainingLoadEngine.DailyLoad] {
+        let days = TrainingLoadLanes.lookbackDays
+        let sessions = await trainingSessions(days: days).sessions
+        let resolution = await cardioLoads(for: sessions)
+        let laneHistory = await trainingLaneHistory(days: days)
+        let series = TrainingLoadLanes.cardioSeries(sessions: sessions, resolution: resolution,
+                                                    tzOffsetSeconds: TimeZone.current.secondsFromGMT(),
+                                                    history: laneHistory)
+        let today = Repository.localDayKey(Date())
+        let first = laneHistory.start.cardio ?? series.byDay.keys.min() ?? today
+        return (1...days).reversed().compactMap { back -> TrainingLoadEngine.DailyLoad? in
+            let day = StudioDay.add(today, -back)
+            guard day >= first else { return nil }
+            return TrainingLoadEngine.DailyLoad(day: day,
+                                                load: series.unknownDays.contains(day) ? nil : series.byDay[day] ?? 0)
+        }
+    }
+
     /// The cardio lane's room today (`LaneOutlook.headroom`), read over exactly the history a reading
     /// depends on — what the Coach checks a planned session against.
     func cardioRoomToday() async -> LaneHeadroom? {

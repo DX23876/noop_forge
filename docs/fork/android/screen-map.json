@@ -4,7 +4,7 @@
   "groups": {
     "training-studio": {
       "ios": ["StrandiOS/Forge/Studio/*.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/studio/*.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeTraining*.kt"]
     },
     "today": {
       "ios": ["StrandiOS/Forge/ForgeToday*.swift", "StrandiOS/Forge/ForgeTileBoard.swift", "StrandiOS/Forge/ForgeDayHeartWidget.swift", "StrandiOS/Forge/ForgeNutritionWidget.swift", "StrandiOS/Forge/ForgeActivityStatus.swift", "Strand/Screens/TodayView.swift", "Strand/Screens/TodayCustomization*.swift", "Strand/Screens/TodayNextAlarmLine.swift"],

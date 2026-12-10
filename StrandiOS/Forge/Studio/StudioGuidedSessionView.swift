@@ -1,0 +1,284 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// The guided session (ui-brief.md §6): full screen and dark, the current step huge (time left or distance), the target
+// band as a gauge with the live strap pulse, the session profile underneath with the current step lit, and the next
+// step previewed. The core's `GuidedPlayer` decides every step change and cue; this view only feeds it a one-second
+// tick and the strap's heart rate, then shows, buzzes and (into headphones) speaks what it returns.
+//
+// Analysis migration required: no.
+
+@MainActor
+final class StudioGuidedModel: ObservableObject {
+    @Published private(set) var player: GuidedPlayer
+    @Published private(set) var lastCue: GuidedStep.Cue?
+    @Published var speaks = true
+    let session: StudioSession
+    let bars: [StudioProfileBar]
+    private let speaker = WorkoutSpeaker()
+    /// Bar index of each guided step (endurance only; strength steps draw no profile).
+    private let barOfStep: [Int: Int]
+
+    init(session: StudioSession, profile: AthleteProfile?) {
+        self.session = session
+        let steps = GuidedScript.make(session: session, profile: profile)
+        self.player = GuidedPlayer(steps: steps)
+        if case .endurance(let e) = session.content {
+            bars = StudioProfileBar.bars(e)
+            barOfStep = Dictionary(uniqueKeysWithValues: steps.indices.filter { $0 < e.flattened.count }.map { ($0, $0) })
+        } else {
+            bars = []
+            barOfStep = [:]
+        }
+        if let first = player.startEvent() { lastCue = first.cue }
+    }
+
+    var currentBar: Int? { barOfStep[player.current] }
+
+    func tick(heartRate: Int?) {
+        var copy = player
+        let events = copy.tick(seconds: 1, heartRate: heartRate)
+        player = copy
+        handle(events)
+    }
+
+    func next() {
+        var copy = player
+        let events = copy.skip()
+        player = copy
+        handle(events)
+    }
+
+    func togglePause() {
+        var copy = player
+        copy.setPaused(!copy.paused)
+        player = copy
+    }
+
+    private func handle(_ events: [GuidedPlayer.Event]) {
+        guard let last = events.last else { return }
+        lastCue = last.cue
+        if speaks { speaker.speak(StudioGuidedText.spoken(last.cue, step: player.step), locale: .current) }
+    }
+}
+
+struct StudioGuidedSessionView: View {
+    @StateObject private var model: StudioGuidedModel
+    /// The live strap pulse, read by the caller from the one live source.
+    let heartRate: () -> Int?
+    var onFinish: (Int) -> Void = { _ in }
+    @Environment(\.dismiss) private var dismiss
+
+    init(session: StudioSession, profile: AthleteProfile?, heartRate: @escaping () -> Int?,
+         onFinish: @escaping (Int) -> Void = { _ in }) {
+        _model = StateObject(wrappedValue: StudioGuidedModel(session: session, profile: profile))
+        self.heartRate = heartRate
+        self.onFinish = onFinish
+    }
+
+    private var tint: Color { StudioKind.tint(model.session.family) }
+
+    var body: some View {
+        let player = model.player
+        VStack(spacing: 24) {
+            header
+            Spacer(minLength: 0)
+            if player.isFinished { finished } else { current(player) }
+            Spacer(minLength: 0)
+            if !model.bars.isEmpty {
+                StudioStepProfile(bars: model.bars, tint: tint, highlight: model.currentBar)
+                    .frame(height: 56)
+            }
+            controls(player)
+        }
+        .padding(24)
+        .background(Color.black.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .sensoryFeedback(trigger: model.player.current) { _, _ in
+            switch model.player.step?.haptic {
+            case .long: return .impact(weight: .heavy)
+            case .double: return .impact(weight: .medium)
+            case .triple: return .success
+            case .tap: return .impact(weight: .light)
+            default: return nil
+            }
+        }
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+            model.tick(heartRate: heartRate())
+        }
+        .persistentSystemOverlays(.hidden)
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+    }
+
+    private var header: some View {
+        HStack {
+            Button { dismiss() } label: {
+                Image(systemName: "xmark").font(.system(.body, weight: .semibold))
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(String(localized: "End"))
+            Spacer()
+            Text(StudioSessionText.title(model.session))
+                .font(.system(.headline, design: .rounded))
+                .lineLimit(1)
+            Spacer()
+            Button { model.speaks.toggle() } label: {
+                Image(systemName: model.speaks ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(model.speaks ? String(localized: "Mute cues") : String(localized: "Speak cues"))
+        }
+        .foregroundStyle(.white)
+    }
+
+    @ViewBuilder private func current(_ player: GuidedPlayer) -> some View {
+        if let step = player.step {
+            VStack(spacing: 10) {
+                Text(StudioGuidedText.title(step))
+                    .font(.system(.title3, design: .rounded, weight: .semibold))
+                    .foregroundStyle(tint)
+                Text(StudioGuidedText.big(player))
+                    .font(.system(size: 88, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                    .foregroundStyle(.white)
+                    .contentTransition(.numericText(countsDown: true))
+                    .animation(.snappy, value: player.stepSeconds)
+                if let line = StudioGuidedText.aim(step) {
+                    Text(line).font(.system(.body)).foregroundStyle(.white.opacity(0.78))
+                }
+                pulse(step)
+                if let next = player.next, next.startCue != .done {
+                    Text(String(localized: "Next: \(StudioGuidedText.title(next))"))
+                        .font(.system(.footnote))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .padding(.top, 6)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// The live pulse against the step's band (or the recovery's target), as a short gauge.
+    @ViewBuilder private func pulse(_ step: GuidedStep) -> some View {
+        let bpm = heartRate()
+        let band: ClosedRange<Int>? = {
+            if case .untilHeartRateBelow(let target, _) = step.length { return 60...target }
+            return step.heartRateBand
+        }()
+        HStack(spacing: 10) {
+            Image(systemName: "heart.fill").foregroundStyle(ForgeColor.food)
+            Text(bpm.map { "\($0)" } ?? "–")
+                .font(.system(.title2, design: .rounded, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+            if let band {
+                Gauge(value: Double(min(max(bpm ?? band.lowerBound, band.lowerBound - 20), band.upperBound + 20)),
+                      in: Double(band.lowerBound - 20)...Double(band.upperBound + 20)) { EmptyView() }
+                    .gaugeStyle(.accessoryLinear)
+                    .tint(Gradient(colors: [.white.opacity(0.4), tint, .white.opacity(0.4)]))
+                    .frame(maxWidth: 160)
+            }
+        }
+        .padding(.top, 8)
+    }
+
+    private var finished: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 64))
+                .foregroundStyle(tint)
+            Text(String(localized: "Done"))
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .foregroundStyle(.white)
+            Text(Duration.seconds(model.player.totalSeconds).formatted(.time(pattern: .hourMinuteSecond)))
+                .font(.system(.title3)).monospacedDigit()
+                .foregroundStyle(.white.opacity(0.78))
+            Button {
+                onFinish(model.player.totalSeconds)
+                dismiss()
+            } label: {
+                Text(String(localized: "Save session"))
+                    .font(.system(.headline))
+                    .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(tint)
+            .padding(.top, 12)
+        }
+    }
+
+    private func controls(_ player: GuidedPlayer) -> some View {
+        HStack(spacing: 16) {
+            Button { model.togglePause() } label: {
+                Label(player.paused ? String(localized: "Resume") : String(localized: "Pause"),
+                      systemImage: player.paused ? "play.fill" : "pause.fill")
+                    .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.bordered)
+            Button { model.next() } label: {
+                Label(String(localized: "Skip"), systemImage: "forward.end.fill")
+                    .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(tint)
+        }
+        .font(.system(.headline))
+        .disabled(player.isFinished)
+        .opacity(player.isFinished ? 0 : 1)
+    }
+}
+
+/// Words of the guided session: what the step is, the big figure, the aim and the spoken cue.
+enum StudioGuidedText {
+    static func title(_ step: GuidedStep) -> String {
+        if let role = step.role, step.exerciseId == nil { return StudioStepText.role(role) }
+        if step.role == .recover { return String(localized: "Recover") }
+        if let set = step.setIndex { return String(localized: "Set \(set + 1)") }
+        return String(localized: "Next")
+    }
+
+    static func big(_ player: GuidedPlayer) -> String {
+        if let left = player.secondsLeft { return Duration.seconds(left).formatted(.time(pattern: .minuteSecond)) }
+        if let meters = player.metersLeft {
+            return Measurement(value: meters, unit: UnitLength.meters)
+                .formatted(.measurement(width: .abbreviated, usage: .road))
+        }
+        if let reps = player.step?.reps {
+            return reps.lowerBound == reps.upperBound ? "\(reps.lowerBound)" : "\(reps.lowerBound)–\(reps.upperBound)"
+        }
+        return Duration.seconds(player.stepSeconds).formatted(.time(pattern: .minuteSecond))
+    }
+
+    static func aim(_ step: GuidedStep) -> String? {
+        if let band = step.paceBand {
+            return String(localized: "Pace \(StudioStepText.pace(band.lowerBound))–\(StudioStepText.pace(band.upperBound)) /km")
+        }
+        if let band = step.heartRateBand { return String(localized: "Pulse \(band.lowerBound)–\(band.upperBound)") }
+        if let kg = step.suggestedKg {
+            return Measurement(value: kg, unit: UnitMass.kilograms).formatted(.measurement(width: .abbreviated, usage: .asProvided))
+        }
+        return step.effort.map(StudioKind.effortWord)
+    }
+
+    static func spoken(_ cue: GuidedStep.Cue, step: GuidedStep?) -> String {
+        switch cue {
+        case .start, .next, .nextExercise, .setReady, .restOver:
+            guard let step else { return "" }
+            return [title(step), aim(step)].compactMap { $0 }.joined(separator: ". ")
+        case .halfway: return String(localized: "Halfway")
+        case .tenSecondsLeft: return String(localized: "Ten seconds")
+        case .lastOne: return String(localized: "Last one")
+        case .slowDown: return String(localized: "Ease off a little")
+        case .speedUp: return String(localized: "A little faster")
+        case .holdIt: return String(localized: "Good, hold this")
+        case .recoverUntilHeartRate: return String(localized: "Recover until your pulse comes down")
+        case .done: return String(localized: "Done. Well trained.")
+        }
+    }
+}
+#endif

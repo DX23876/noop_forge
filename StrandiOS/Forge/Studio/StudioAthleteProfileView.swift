@@ -1,0 +1,170 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// "What your training shows about you" (ui-brief.md §6): the athlete model in words. Strength, endurance, recovery and
+// habits, each value with its range and where it comes from (measured, yours, or typical values while there is too
+// little of your own), and how many sessions it rests on. Simple mode keeps the words and the ranges; Detailed adds
+// the basis line under every value.
+//
+// Analysis migration required: no.
+
+struct StudioAthleteProfileView: View {
+    let profile: AthleteProfile
+    let detailed: Bool
+    var exerciseName: (String) -> String = { $0 }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                if !profile.oneRepMax.isEmpty || profile.strengthGainPerWeek != nil { strength }
+                if profile.criticalSpeed != nil || profile.maxHeartRate != nil { endurance }
+                if !profile.recoveryHours.isEmpty { recovery }
+                if !profile.adherenceByWeekday.isEmpty || profile.durationKept != nil { habits }
+                Text(String(localized: "Values marked typical come from people like you until your own sessions show more. Each new session moves them toward yours."))
+                    .font(ForgeFont.caption)
+                    .foregroundStyle(ForgeColor.secondary)
+            }
+            .padding(16)
+        }
+        .navigationTitle(String(localized: "What your training shows"))
+    }
+
+    // MARK: Sections
+
+    private var strength: some View {
+        section(String(localized: "Strength"), symbol: "dumbbell.fill", tint: StudioKind.tint(.strength)) {
+            ForEach(profile.oneRepMax.sorted { $0.value.value > $1.value.value }, id: \.key) { id, estimate in
+                valueRow(exerciseName(id), StudioProfileText.kg(estimate), estimate)
+            }
+            if let gain = profile.strengthGainPerWeek {
+                valueRow(String(localized: "Gain per week"), StudioProfileText.percent(gain), gain)
+            }
+        }
+    }
+
+    private var endurance: some View {
+        section(String(localized: "Endurance"), symbol: "figure.run", tint: StudioKind.tint(.running)) {
+            if let cs = profile.criticalSpeed {
+                valueRow(String(localized: "Easy pace"), StudioProfileText.pace(cs, share: StudioConstants.easyCeilingFractionOfCS),
+                         cs, note: String(localized: "slower than this stays easy"))
+                valueRow(String(localized: "Threshold pace"), StudioProfileText.pace(cs, share: 1.0), cs,
+                         note: String(localized: "about what you can hold for half an hour"))
+            }
+            if let max = profile.maxHeartRate {
+                valueRow(String(localized: "Highest pulse"), StudioProfileText.bpm(max), max)
+            }
+            if let resting = profile.restingHeartRate {
+                valueRow(String(localized: "Resting pulse"), StudioProfileText.bpm(resting), resting)
+            }
+        }
+    }
+
+    private var recovery: some View {
+        section(String(localized: "Recovery"), symbol: "leaf.fill", tint: ForgeColor.charge) {
+            ForEach(profile.recoveryHours.sorted { $0.key.rawValue < $1.key.rawValue }, id: \.key) { kind, estimate in
+                valueRow(StudioProfileText.recoveryKind(kind), StudioProfileText.hours(estimate), estimate,
+                         note: String(localized: "until your Charge is back to usual"))
+            }
+        }
+    }
+
+    private var habits: some View {
+        section(String(localized: "Habits"), symbol: "calendar", tint: ForgeColor.rest) {
+            let best = profile.adherenceByWeekday.sorted { $0.value.value > $1.value.value }.prefix(3)
+            if !best.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(localized: "Days you train most reliably"))
+                        .font(.system(.callout, weight: .semibold))
+                    Text(best.map { StudioWeekdayText.name($0.key) }.joined(separator: ", "))
+                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                }
+                .padding(.vertical, 6)
+            }
+            if let kept = profile.durationKept {
+                valueRow(String(localized: "Share of a session you usually do"), StudioProfileText.percent(kept), kept)
+            }
+        }
+    }
+
+    // MARK: Pieces
+
+    private func section<Content: View>(_ title: String, symbol: String, tint: Color,
+                                        @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label { Text(title) } icon: { Image(systemName: symbol).foregroundStyle(tint) }
+                .font(ForgeFont.section)
+                .foregroundStyle(ForgeColor.text)
+            VStack(alignment: .leading, spacing: 0) { content() }
+                .forgeCard()
+        }
+    }
+
+    private func valueRow(_ title: String, _ value: String, _ estimate: StudioEstimate, note: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Spacer(minLength: 8)
+                Text(value).font(ForgeFont.figure(17)).monospacedDigit().foregroundStyle(ForgeColor.text)
+            }
+            if let note { Text(note).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
+            if detailed || estimate.basis == .population {
+                Text(StudioProfileText.basis(estimate))
+                    .font(.system(.caption2))
+                    .foregroundStyle(estimate.basis == .population ? ForgeColor.tertiary : ForgeColor.secondary)
+            }
+        }
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Words and numbers of the athlete profile, shared with the coach's explanations.
+enum StudioProfileText {
+    static func basis(_ e: StudioEstimate) -> String {
+        switch e.basis {
+        case .measured: return String(localized: "Measured")
+        case .personal: return String(localized: "Yours, from \(e.observations) sessions")
+        case .population: return String(localized: "Typical value, not yet yours")
+        }
+    }
+
+    static func kg(_ e: StudioEstimate) -> String {
+        let f: (Double) -> String = {
+            Measurement(value: $0, unit: UnitMass.kilograms)
+                .formatted(.measurement(width: .abbreviated, usage: .personWeight,
+                                        numberFormatStyle: .number.precision(.fractionLength(0))))
+        }
+        return e.high - e.low < 1 ? f(e.value) : "\(f(e.low)) – \(f(e.high))"
+    }
+
+    static func percent(_ e: StudioEstimate) -> String {
+        e.value.formatted(.percent.precision(.fractionLength(0...1)))
+    }
+
+    static func bpm(_ e: StudioEstimate) -> String { String(localized: "\(Int(e.value.rounded())) bpm") }
+
+    static func hours(_ e: StudioEstimate) -> String {
+        let low = Int(e.low.rounded()), high = Int(e.high.rounded())
+        return low == high ? String(localized: "\(low) h") : String(localized: "\(low) to \(high) h")
+    }
+
+    /// A pace at a share of critical speed (m/s), as min:ss per km.
+    static func pace(_ cs: StudioEstimate, share: Double) -> String {
+        guard cs.value > 0 else { return "–" }
+        let seconds = Int((1000 / (cs.value * share)).rounded())
+        return StudioStepText.pace(seconds) + " /km"
+    }
+
+    static func recoveryKind(_ kind: StudioRecoveryKind) -> String {
+        switch kind {
+        case .heavyLowerBody: return String(localized: "After heavy leg days")
+        case .heavyUpperBody: return String(localized: "After heavy upper-body days")
+        case .intervals: return String(localized: "After intervals")
+        case .longEndurance: return String(localized: "After long sessions")
+        case .easyEndurance: return String(localized: "After easy sessions")
+        }
+    }
+}
+#endif

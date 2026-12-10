@@ -28,11 +28,19 @@ struct ForgeTrainingFlagship: View {
     @State private var picked: ForgeNewPlanSheet.Choice?
     @State private var buildingStrength = false
     @State private var openProgram: OpenedProgram?
+    /// The Training Studio: the one plan for every kind of training, shown first while one is followed.
+    @StateObject private var studio = StudioController()
+    @State private var buildingStudio = false
+    private var limits: PlanLimits { PlanSafety.limits(guidance?.safety ?? TrainingSafety.Constraints()) }
 
     private var stopped: Bool { guidance?.safety.stop ?? false }
     private var todayRoutines: [TrainingRoutine] { hub.loaded ? hub.openRoutines(on: Date()) : [] }
-    private var strengthProgram: TrainingProgram? { hub.activeStrengthProgram }
-    private var hasStrength: Bool { strengthProgram != nil || !todayRoutines.isEmpty }
+    /// The followed strength programme, unless it is the holder of a Studio plan's routines: the Studio card shows
+    /// those sessions, so they never appear twice.
+    private var strengthProgram: TrainingProgram? {
+        hub.activeStrengthProgram.flatMap { StudioPlanSync.isCarrier($0) ? nil : $0 }
+    }
+    private var hasStrength: Bool { strengthProgram != nil || (!todayRoutines.isEmpty && studio.active == nil) }
 
     /// The next strength session after today's open ones: the first day of the coming week with a routine, today
     /// counted only while something is still open, so a routine already done today is never shown as "next".
@@ -71,6 +79,31 @@ struct ForgeTrainingFlagship: View {
                 }
                 .padding(.horizontal, 4).padding(.top, 12)
             }
+            if let plan = studio.active {
+                StudioActiveCard(studio: studio, plan: plan, limits: limits, todayRoutines: todayRoutines,
+                                 onStartRoutine: onStartRoutine)
+            }
+            ForEach(studio.drafts) { draft in
+                NavigationLink {
+                    StudioDraftReview(studio: studio, plan: draft, limits: limits, onAsk: onAsk)
+                } label: {
+                    HStack(spacing: 12) {
+                        ForgeSymbolTile(symbol: draft.origin == .coach || draft.origin == .imported ? "sparkles" : "doc.text",
+                                        tint: ForgeColor.tabTint(.training), size: 32)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(StudioPlanText.title(draft)).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                            Text(StudioOriginText.line(draft.origin)).font(ForgeFont.caption)
+                                .foregroundStyle(ForgeColor.secondary)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                            .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 56)
+                    .background(ForgeCardSurface(radius: ForgeRadius.card))
+                }
+                .buttonStyle(.plain)
+            }
             if hasStrength {
                 ForgeStrengthPlanCard(program: strengthProgram, todayRoutines: todayRoutines, next: nextStrength,
                                       muscles: (todayRoutines.first ?? nextStrength?.routine).map {
@@ -97,23 +130,30 @@ struct ForgeTrainingFlagship: View {
         }
         .task(id: "\(repo.refreshSeq)|\(guidance?.today ?? "")|\(guidance?.safety.noProgression ?? false)") { await load() }
         .sheet(item: $setup) { kind in
-            TrainingLadderSetupSheet(kind: kind) { reload() }
+            // A new walking or running plan takes over from a followed Studio plan, which rests (its done days stay).
+            TrainingLadderSetupSheet(kind: kind) { restStudioThenReload() }
         }
         .sheet(item: $editingLadder) { kind in
             TrainingLadderSetupSheet(kind: kind, existing: kind == .walk ? walk?.plan : run?.plan) { reload() }
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $choosingPlan, onDismiss: openPicked) {
-            ForgeNewPlanSheet(offerWalk: walk == nil && !stopped, offerRun: run == nil && !stopped) { choice in
+            ForgeNewPlanSheet(offerStudio: !stopped, offerWalk: walk == nil && !stopped,
+                              offerRun: run == nil && !stopped) { choice in
                 picked = choice
                 choosingPlan = false
             }
             .presentationDetents([.medium])
         }
+        .sheet(isPresented: $buildingStudio) {
+            StudioBuilderView(studio: studio, limits: limits) { reload() }
+                .environmentObject(repo)
+        }
         .sheet(isPresented: $buildingStrength) {
             NavigationStack {
                 TrainingPlanBuilderView(model: hub) { saved in
                     buildingStrength = false
+                    restStudioThenReload()
                     openProgram = OpenedProgram(id: saved.id)
                 }
                 .environmentObject(repo)
@@ -134,6 +174,7 @@ struct ForgeTrainingFlagship: View {
         guard let choice = picked else { return }
         picked = nil
         switch choice {
+        case .studio: buildingStudio = true
         case .strength: buildingStrength = true
         case .walk: setup = .walk
         case .run: setup = .run
@@ -164,10 +205,18 @@ struct ForgeTrainingFlagship: View {
 
     private func reload() { Task { await load() } }
 
+    private func restStudioThenReload() {
+        Task {
+            if let plan = studio.active { await studio.rest(plan, repo: repo) }
+            await load()
+        }
+    }
+
     private func load() async {
         let hold = guidance?.safety.noProgression ?? false
         walk = await TrainingLadderState.read(repo: repo, kind: .walk, hold: hold)
         run = await TrainingLadderState.read(repo: repo, kind: .run, hold: hold)
+        await studio.load(repo: repo)
     }
 
     private func sectionTitle(_ title: String) -> some View {
@@ -661,8 +710,9 @@ struct ForgeStrengthPlanCard: View {
 /// "Which plan?" (design round 2026-12-02): strength, walking or running, each with one line on what it is. A
 /// plan already running stays out, so the sheet never offers a second walking plan.
 struct ForgeNewPlanSheet: View {
-    enum Choice { case strength, walk, run }
+    enum Choice { case studio, strength, walk, run }
 
+    var offerStudio = false
     let offerWalk: Bool
     let offerRun: Bool
     let pick: (Choice) -> Void
@@ -674,6 +724,12 @@ struct ForgeNewPlanSheet: View {
                 .padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
             ForgeGroup {
+                if offerStudio {
+                    row(.studio, symbol: "square.stack.3d.up.fill", tint: ForgeColor.tabTint(.training),
+                        title: String(localized: "One plan for everything"),
+                        subtitle: String(localized: "Strength, endurance and more in one plan, built around your goals and your week."))
+                    ForgeRowDivider(inset: 72)
+                }
                 row(.strength, symbol: "dumbbell.fill", tint: ForgeColor.effort, title: TrainingFlagshipText.strengthPlan,
                     subtitle: TrainingFlagshipText.strengthPlanPitch)
                 if offerWalk {

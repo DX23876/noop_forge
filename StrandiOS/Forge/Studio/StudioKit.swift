@@ -1,0 +1,300 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// The Training Studio's visual grammar, shared by every Studio page (docs/fork/training-studio/ui-brief.md §3): a
+// session's kind colour and symbol, its effort drawn as height, and the session card that carries both. Colours come
+// from the one sport-colour source (`AppleInspiredColors.role(forSport:)`), so a run is the same green here as on
+// the Cardio page and in the load calendar.
+//
+// Analysis migration required: no.
+
+/// A session kind's colour, symbol and name.
+enum StudioKind {
+    static func tint(_ family: PlannedDay.Family) -> Color {
+        AppleInspiredColors.role(forSport: sportKey(family)).color
+    }
+
+    /// The word the sport-colour source understands for a family.
+    private static func sportKey(_ family: PlannedDay.Family) -> String {
+        switch family {
+        case .running: return "running"
+        case .cycling: return "cycling"
+        case .walking: return "walking"
+        case .hiking: return "hiking"
+        case .strength: return "strength"
+        case .mobility: return "mobility"
+        case .swimming: return "swimming"
+        case .rowing: return "rowing"
+        case .hiit: return "interval"
+        case .other: return "ball"
+        }
+    }
+
+    /// Rowing and swimming share the water colour; their symbols tell them apart.
+    static func symbol(_ family: PlannedDay.Family) -> String {
+        switch family {
+        case .running: return "figure.run"
+        case .walking: return "figure.walk"
+        case .hiking: return "figure.hiking"
+        case .cycling: return "figure.outdoor.cycle"
+        case .strength: return "dumbbell.fill"
+        case .swimming: return "figure.pool.swim"
+        case .rowing: return "figure.rower"
+        case .mobility: return "figure.flexibility"
+        case .hiit: return "bolt.heart.fill"
+        case .other: return "sportscourt.fill"
+        }
+    }
+
+    static func name(_ family: PlannedDay.Family) -> String {
+        switch family {
+        case .running: return String(localized: "studio.family.running", defaultValue: "Running")
+        case .walking: return String(localized: "Walking")
+        case .hiking: return String(localized: "Hiking")
+        case .cycling: return String(localized: "Cycling")
+        case .strength: return String(localized: "Strength")
+        case .swimming: return String(localized: "Swimming")
+        case .rowing: return String(localized: "Rowing")
+        case .mobility: return String(localized: "Mobility")
+        case .hiit: return String(localized: "Intervals")
+        case .other: return String(localized: "Sport")
+        }
+    }
+
+    /// An effort in plain words (Simple mode), the way the session cards and the step sheet say it.
+    static func effortWord(_ effort: StudioEffort) -> String {
+        switch effort {
+        case .recovery: return String(localized: "Very easy")
+        case .easy: return String(localized: "Easy, you can talk")
+        case .steady: return String(localized: "studio.effort.steady", defaultValue: "Steady")
+        case .tempo: return String(localized: "Comfortably hard")
+        case .threshold: return String(localized: "Hard, short sentences")
+        case .hard: return String(localized: "Very hard")
+        case .sprint: return String(localized: "All out")
+        }
+    }
+}
+
+// MARK: - Effort as height
+
+/// One drawn step of an endurance profile: its share of the session's width and its height by effort.
+struct StudioProfileBar: Equatable, Identifiable {
+    let id: Int
+    let start: Double
+    let width: Double
+    let height: Double
+    let role: StudioStep.Role
+
+    /// Effort to height: seven levels from a low floor to full height, so a recovery jog stays visible.
+    static func height(_ effort: StudioEffort) -> Double {
+        let order: [StudioEffort] = [.recovery, .easy, .steady, .tempo, .threshold, .hard, .sprint]
+        let index = Double(order.firstIndex(of: effort) ?? 1)
+        return 0.22 + 0.78 * index / Double(order.count - 1)
+    }
+
+    /// Seconds a step is drawn with. Distance steps use a pace for their effort (`metersPerSecond`), open steps and
+    /// heart-rate recoveries their cap or a short default, so every step has a width.
+    static func seconds(_ step: StudioStep, metersPerSecond: (StudioEffort) -> Double) -> Double {
+        switch step.length {
+        case .seconds(let s): return Double(max(s, 1))
+        case .meters(let m): return m / max(metersPerSecond(step.target?.effort ?? .easy), 0.5)
+        case .untilHeartRateBelow(_, let cap): return Double(max(cap, 30))
+        case .open: return 300
+        }
+    }
+
+    /// The bars of an endurance session, left to right, widths summing to 1.
+    static func bars(_ endurance: StudioEndurance,
+                     metersPerSecond: (StudioEffort) -> Double = StudioProfileBar.typicalPace) -> [StudioProfileBar] {
+        let steps = endurance.flattened
+        let durations = steps.map { seconds($0, metersPerSecond: metersPerSecond) }
+        let total = max(durations.reduce(0, +), 1)
+        var start = 0.0
+        return steps.enumerated().map { index, step in
+            let width = durations[index] / total
+            defer { start += width }
+            let effort = step.target?.effort ?? (step.role == .recover ? .recovery : .easy)
+            return StudioProfileBar(id: index, start: start, width: width, height: height(effort), role: step.role)
+        }
+    }
+
+    /// A drawing pace when the profile has no critical speed: a recreational runner's speeds by effort. Only the
+    /// widths of distance steps depend on it; no number on screen comes from it.
+    static func typicalPace(_ effort: StudioEffort) -> Double {
+        switch effort {
+        case .recovery: return 2.4
+        case .easy: return 2.8
+        case .steady: return 3.1
+        case .tempo: return 3.4
+        case .threshold: return 3.6
+        case .hard: return 4.0
+        case .sprint: return 5.0
+        }
+    }
+}
+
+/// An endurance session drawn as its steps: width by time, height by effort, in the session's kind colour. Recovery
+/// and warm-up steps are lighter, so the work stands out. `highlight` lights one step (the guided session).
+struct StudioStepProfile: View {
+    let bars: [StudioProfileBar]
+    let tint: Color
+    var highlight: Int? = nil
+    var gap: CGFloat = 1.5
+    /// Points per unit of effort height. Nil fills the frame (the hardest possible step reaches the top); a value
+    /// keeps one scale across sessions while the frame is only as tall as the session's hardest step.
+    var unitHeight: CGFloat? = nil
+
+    var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width, h = unitHeight ?? proxy.size.height
+            ZStack(alignment: .bottomLeading) {
+                ForEach(bars) { bar in
+                    let lit = highlight == nil || highlight == bar.id
+                    RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                        .fill(tint.opacity(opacity(bar, lit: lit)))
+                        .frame(width: max(CGFloat(bar.width) * w - gap, 1.5), height: CGFloat(bar.height) * h)
+                        .offset(x: CGFloat(bar.start) * w)
+                }
+            }
+            .frame(width: w, height: proxy.size.height, alignment: .bottomLeading)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func opacity(_ bar: StudioProfileBar, lit: Bool) -> Double {
+        guard lit else { return 0.18 }
+        switch bar.role {
+        case .work, .strides: return 1
+        case .steady: return 0.8
+        case .recover, .warmup, .cooldown: return 0.42
+        }
+    }
+}
+
+// MARK: - The session card
+
+/// One session as the board, the season band's week and the Today offer show it: the kind tile, title, minutes and
+/// either the step profile or the first exercises. Key sessions carry a small mark.
+struct StudioSessionCard: View {
+    let session: StudioSession
+    /// Exercise names by catalogue id, for the strength preview.
+    var exerciseName: (String) -> String = { $0 }
+    var compact = false
+
+    private var tint: Color { StudioKind.tint(session.family) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                ForgeSymbolTile(symbol: StudioKind.symbol(session.family), tint: tint, size: compact ? 26 : 30)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(StudioSessionText.title(session))
+                        .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(ForgeColor.text)
+                        .lineLimit(2)
+                    Text(subtitle)
+                        .font(.system(.caption))
+                        .foregroundStyle(ForgeColor.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                if session.isKey {
+                    Image(systemName: "key.fill")
+                        .font(.system(.caption2, weight: .bold))
+                        .foregroundStyle(tint)
+                        .accessibilityHidden(true)
+                }
+            }
+            if !compact { preview }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.raised))
+        .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var subtitle: String {
+        let minutes = String(localized: "\(session.minutes) min")
+        switch session.content {
+        case .endurance: return "\(minutes) · \(StudioKind.effortWord(session.effort))"
+        default: return minutes
+        }
+    }
+
+    @ViewBuilder private var preview: some View {
+        switch session.content {
+        case .endurance(let endurance):
+            // The box is as tall as the hardest step, so an all-easy session is a low strip under the title
+            // instead of a short bar at the bottom of an empty box.
+            let bars = StudioProfileBar.bars(endurance)
+            StudioStepProfile(bars: bars, tint: tint, unitHeight: 26)
+                .frame(height: 26 * CGFloat(bars.map(\.height).max() ?? 0.3))
+        case .strength(let strength):
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(strength.exercises.prefix(3)) { exercise in
+                    HStack(spacing: 6) {
+                        Text(exerciseName(exercise.exerciseId)).lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text(setsLine(exercise)).monospacedDigit()
+                    }
+                }
+                if strength.exercises.count > 3 {
+                    Text(String(localized: "+\(strength.exercises.count - 3) more"))
+                        .foregroundStyle(ForgeColor.tertiary)
+                }
+            }
+            .font(.system(.caption))
+            .foregroundStyle(ForgeColor.secondary)
+        case .mobility(let drills):
+            Text(String(localized: "\(drills.count) drills"))
+                .font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+        case .fixed, .rest:
+            EmptyView()
+        }
+    }
+
+    /// "3 × 6–8" for the working sets of an exercise.
+    private func setsLine(_ exercise: StudioExercise) -> String {
+        let working = exercise.sets.filter { $0.kind != .warmup }
+        guard let first = working.first else { return "" }
+        let reps: String
+        switch (first.repsMin, first.repsMax) {
+        case let (lo?, hi?) where lo != hi: reps = "\(lo)–\(hi)"
+        case let (lo?, _): reps = "\(lo)"
+        case let (nil, hi?): reps = "\(hi)"
+        default: reps = first.durationS.map { "\($0) s" } ?? ""
+        }
+        return "\(working.count) × \(reps)"
+    }
+
+    private var accessibilityText: String {
+        var parts = [StudioKind.name(session.family), StudioSessionText.title(session), subtitle]
+        if session.isKey { parts.append(String(localized: "Key session")) }
+        return parts.joined(separator: ", ")
+    }
+}
+/// A session's title as the wearer reads it: the engine's names (`StudioSessionTitle`) in the wearer's language,
+/// any other title as written.
+enum StudioSessionText {
+    static func title(_ session: StudioSession) -> String {
+        guard let name = StudioSessionTitle.match(session) else { return session.title }
+        let f = session.family
+        switch name {
+        case .long: return f == .running ? String(localized: "Long run") : String(localized: "Long \(StudioKind.name(f))")
+        case .easy: return f == .running ? String(localized: "Easy run") : String(localized: "Easy \(StudioKind.name(f))")
+        case .brisk: return String(localized: "Brisk \(StudioKind.name(f))")
+        case .easyWithStrides: return String(localized: "Easy run with strides")
+        case .threshold: return String(localized: "Threshold \(StudioKind.name(f))")
+        case .intervals: return String(localized: "studio.session.intervals", defaultValue: "Intervals")
+        case .mobility: return String(localized: "studio.family.mobility", defaultValue: "Mobility")
+        case .race: return String(localized: "studio.session.race", defaultValue: "Race")
+        case .fieldTest: return String(localized: "Field test")
+        }
+    }
+}
+
+#endif

@@ -1,0 +1,248 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// The goals card of the path (ui-brief.md §6): large tiles by kind to pick from, the picked goals as a stack below
+// that is dragged to rank them, the first marked as the one that leads. A conflict between goals shows as one sentence
+// under the stack, with the reason a tap away. Up to six goals (`StudioGoalStack.maxGoals`).
+//
+// Analysis migration required: no.
+
+struct StudioGoalStackView: View {
+    @Binding var stack: StudioGoalStack
+    /// Opens the details of a goal (date, distance, lifts) when its kind needs them.
+    var onDetails: (StudioGoal) -> Void = { _ in }
+
+    @State private var why: StudioGoalConflict?
+
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(StudioGoal.Kind.allCases, id: \.self) { kind in tile(kind) }
+            }
+            if !stack.isEmpty { picked }
+        }
+        .sensoryFeedback(.selection, trigger: stack.goals.map(\.id))
+        .sheet(item: $why) { conflict in
+            StudioConflictSheet(conflict: conflict, goals: stack.goals)
+                .presentationDetents([.medium])
+        }
+    }
+
+    // MARK: Tiles
+
+    private func tile(_ kind: StudioGoal.Kind) -> some View {
+        let sample = StudioGoal(kind: kind)
+        let count = stack.goals.filter { $0.kind == kind }.count
+        let full = stack.goals.count >= StudioGoalStack.maxGoals
+        return Button {
+            let goal = StudioGoal(kind: kind)
+            stack.add(goal)
+            if StudioGoalNeeds.details(kind) { onDetails(goal) }
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Image(systemName: StudioGoalText.symbol(sample))
+                        .font(.system(.title3, weight: .semibold))
+                        .foregroundStyle(StudioGoalText.tint(sample))
+                    Spacer()
+                    if count > 0 {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(StudioGoalText.tint(sample))
+                    }
+                }
+                Text(StudioGoalText.title(sample))
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(ForgeColor.text)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
+                .fill(count > 0 ? StudioGoalText.tint(sample).opacity(ForgeOpacity.wash) : ForgeColor.card))
+            .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(full && count == 0)
+        .opacity(full && count == 0 ? 0.45 : 1)
+        .accessibilityLabel(StudioGoalText.title(sample))
+        .accessibilityAddTraits(count > 0 ? .isSelected : [])
+        .accessibilityHint(String(localized: "Adds this goal"))
+    }
+
+    // MARK: The stack
+
+    private var picked: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(String(localized: "Your goals, most important first"))
+                .font(ForgeFont.section)
+                .foregroundStyle(ForgeColor.text)
+            Text(String(localized: "Drag to change the order. The first goal decides the phases; the others get at least what keeps them."))
+                .font(ForgeFont.caption)
+                .foregroundStyle(ForgeColor.secondary)
+            List {
+                ForEach(Array(stack.goals.enumerated()), id: \.element.id) { index, goal in
+                    stackRow(goal, rank: index + 1)
+                        .listRowBackground(ForgeColor.card)
+                }
+                .onMove { from, to in
+                    guard let source = from.first else { return }
+                    stack.move(from: source, to: to > source ? to - 1 : to)
+                }
+                .onDelete { offsets in
+                    for index in offsets.sorted(by: >) { stack.remove(id: stack.goals[index].id) }
+                }
+            }
+            .listStyle(.plain)
+            .environment(\.editMode, .constant(.active))
+            .scrollDisabled(true)
+            .frame(height: CGFloat(stack.goals.count) * 60)
+            .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+            if let conflict = stack.intrinsicConflicts().first {
+                Button { why = conflict } label: {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "exclamationmark.circle")
+                            .foregroundStyle(ForgeColor.effort)
+                        Text(StudioConflictText.sentence(conflict, goals: stack.goals))
+                            .font(ForgeFont.caption)
+                            .foregroundStyle(ForgeColor.text)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        Text(String(localized: "Why"))
+                            .font(.system(.caption, weight: .semibold))
+                            .foregroundStyle(ForgeColor.tabTint(.training))
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func stackRow(_ goal: StudioGoal, rank: Int) -> some View {
+        HStack(spacing: 12) {
+            Text("\(rank)")
+                .font(ForgeFont.figure(17))
+                .foregroundStyle(rank == 1 ? ForgeColor.text : ForgeColor.secondary)
+                .frame(width: 20)
+            Image(systemName: StudioGoalText.symbol(goal))
+                .foregroundStyle(StudioGoalText.tint(goal))
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(StudioGoalText.title(goal))
+                    .font(.system(.callout, weight: .semibold))
+                    .foregroundStyle(ForgeColor.text)
+                if let detail = StudioGoalNeeds.detailLine(goal) {
+                    Text(detail).font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                }
+            }
+            Spacer(minLength: 4)
+            if rank == 1 {
+                Text(String(localized: "Leads"))
+                    .font(.system(.caption2, weight: .semibold))
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Capsule().fill(StudioGoalText.tint(goal).opacity(ForgeOpacity.band)))
+            }
+            if StudioGoalNeeds.details(goal.kind) {
+                Button { onDetails(goal) } label: {
+                    Image(systemName: "slider.horizontal.3").foregroundStyle(ForgeColor.secondary)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(String(localized: "Details"))
+            }
+        }
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Which goals need details before the engine can plan for them, and the short line that shows them.
+enum StudioGoalNeeds {
+    static func details(_ kind: StudioGoal.Kind) -> Bool {
+        switch kind {
+        case .race, .endurance, .strength, .weightLoss, .sport: return true
+        default: return false
+        }
+    }
+
+    static func detailLine(_ goal: StudioGoal) -> String? {
+        var parts: [String] = []
+        if let due = goal.dueDay { parts.append(StudioDateText.dayOfMonth(due)) }
+        if let tier = goal.tier, goal.kind == .race { parts.append(StudioConflictText.tier(tier)) }
+        if let target = goal.targetTimeS { parts.append(Duration.seconds(target).formatted(.time(pattern: .hourMinuteSecond))) }
+        if !goal.lifts.isEmpty { parts.append(String(localized: "\(goal.lifts.count) lifts")) }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+}
+
+enum StudioConflictText {
+    static func sentence(_ conflict: StudioGoalConflict, goals: [StudioGoal]) -> String {
+        switch conflict.code {
+        case .muscleWhileLosing:
+            return String(localized: "Building muscle while losing weight is slow; the plan keeps the muscle you have and adds where it can.")
+        case .strengthPeakNearRace:
+            return String(localized: "Peak strength and the race are close; heavy lifting eases off before the race.")
+        case .tooLittleTime:
+            return String(localized: "The week is short for all goals; the lower ones get what keeps them.")
+        case .dateTooClose:
+            return String(localized: "The date is close; the plan builds what fits in the time left.")
+        case .twoPeaksTooClose:
+            return String(localized: "Two main events are close together; the second gets a shorter build.")
+        case .twoEnduranceSports:
+            return String(localized: "Two endurance sports share the easy work; the race sport gets the key sessions.")
+        }
+    }
+
+    static func why(_ code: StudioGoalConflict.Code) -> String {
+        switch code {
+        case .muscleWhileLosing:
+            return String(localized: "Muscle grows best with a small energy surplus. While eating less, beginners still gain some; trained people mostly keep what they have. Strength training stays in the plan so the weight lost is fat, not muscle.")
+        case .strengthPeakNearRace:
+            return String(localized: "A taper cuts volume to arrive fresh. Heavy, hard leg sessions in those weeks would leave tired legs on race day, so strength work drops to a short maintenance dose.")
+        case .tooLittleTime:
+            return String(localized: "Each goal needs a minimum amount of training to move. When the week has less, the first goal gets what it needs and the others get the smallest dose that holds them.")
+        case .dateTooClose:
+            return String(localized: "Fitness grows over weeks. With little time to the date, the plan builds carefully instead of fast, and keeps the last days light.")
+        case .twoPeaksTooClose:
+            return String(localized: "A full build and taper take several weeks. Two main events less than six weeks apart leave room for only one full peak.")
+        case .twoEnduranceSports:
+            return String(localized: "Both sports train the same heart and lungs. The plan shares the easy minutes and keeps the hard, specific sessions for the race sport.")
+        }
+    }
+
+    static func tier(_ tier: StudioGoal.EventTier) -> String {
+        switch tier {
+        case .a: return String(localized: "Main event")
+        case .b: return String(localized: "Important")
+        case .c: return String(localized: "Training race")
+        }
+    }
+}
+
+/// The reason behind a conflict, in a few sentences.
+struct StudioConflictSheet: View {
+    let conflict: StudioGoalConflict
+    let goals: [StudioGoal]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(StudioConflictText.sentence(conflict, goals: goals))
+                .font(ForgeFont.headerTitle)
+                .foregroundStyle(ForgeColor.text)
+            Text(StudioConflictText.why(conflict.code))
+                .font(.system(.body))
+                .foregroundStyle(ForgeColor.secondary)
+            Spacer(minLength: 0)
+        }
+        .padding(24)
+    }
+}
+
+extension StudioGoalConflict: @retroactive Identifiable {
+    public var id: String { code.rawValue + goalIds.joined(separator: ",") }
+}
+#endif

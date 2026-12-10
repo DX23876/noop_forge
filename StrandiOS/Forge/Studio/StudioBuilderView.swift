@@ -1,0 +1,307 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// "Build it yourself" (ui-brief.md §2): five cards, one question each, a progress line on top. Goals in order, the
+// week, place and body, then the three strategies side by side with the forecast of the chosen one, and last the
+// first week as it will stand with what the engine adjusted. Start takes the plan up; Save keeps it as a draft.
+// Nothing is solved before the strategy card, so the earlier cards stay instant.
+//
+// Analysis migration required: no.
+
+struct StudioBuilderView: View {
+    @ObservedObject var studio: StudioController
+    let limits: PlanLimits
+    var onFinished: () -> Void = {}
+    @EnvironmentObject private var repo: Repository
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum Card: Int, CaseIterable { case goals, week, body, strategy, review }
+
+    @State private var card = Card.goals
+    @State private var goals = StudioGoalStack([])
+    @State private var availability = StudioAvailability(days: [
+        .init(weekday: .monday, minutes: 45), .init(weekday: .wednesday, minutes: 45), .init(weekday: .saturday, minutes: 60),
+    ])
+    @State private var setup = StudioSetup()
+    @State private var editing: StudioGoal?
+    @State private var chosen = StudioStrategy.Kind.balanced
+    @State private var checked: (plan: StudioPlan, findings: [StudioFinding])?
+    @State private var saving = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                ProgressView(value: Double(card.rawValue + 1), total: Double(Card.allCases.count))
+                    .tint(ForgeColor.tabTint(.training))
+                    .padding(.horizontal, 16).padding(.top, 4)
+                    .accessibilityLabel(Text(String(localized: "Step \(card.rawValue + 1) of \(Card.allCases.count)")))
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text(title).font(ForgeFont.headerTitle).foregroundStyle(ForgeColor.text)
+                            .accessibilityAddTraits(.isHeader)
+                        content
+                    }
+                    .padding(16)
+                    .id(card)
+                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                                                      removal: .opacity))
+                }
+                footer
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Cancel")) { dismiss() } }
+            }
+            .sheet(item: $editing) { goal in
+                StudioGoalDetailSheet(goal: goal, exercises: studio.exercises) { goals.replace($0) }
+            }
+            .onAppear { setup.experience = studio.profile.experience }
+            .onChange(of: chosen) { _, kind in
+                if let plan = studio.candidates.first(where: { $0.strategy == kind })?.plan { studio.simulate(plan) }
+            }
+        }
+    }
+
+    private var title: String {
+        switch card {
+        case .goals: return String(localized: "What do you train for?")
+        case .week: return String(localized: "Your week")
+        case .body: return String(localized: "Where and how")
+        case .strategy: return String(localized: "Three ways to get there")
+        case .review: return String(localized: "Your first week")
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch card {
+        case .goals:
+            Text(String(localized: "Pick what matters, then drag to put the most important first. The first goal leads; the others are kept going."))
+                .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+            StudioGoalStackView(stack: $goals, onDetails: { editing = $0 })
+        case .week:
+            StudioWeekCard(availability: $availability)
+        case .body:
+            bodyCard
+        case .strategy:
+            strategyCard
+        case .review:
+            reviewCard
+        }
+    }
+
+    // MARK: Place and body
+
+    private var bodyCard: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(String(localized: "Where you train")).font(ForgeFont.section)
+                Picker(String(localized: "Where you train"), selection: $setup.place) {
+                    Text(String(localized: "Gym")).tag(PlanIntent.Place.gym)
+                    Text(String(localized: "Home")).tag(PlanIntent.Place.home)
+                    Text(String(localized: "Outside")).tag(PlanIntent.Place.outside)
+                }
+                .pickerStyle(.segmented)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(String(localized: "Experience")).font(ForgeFont.section)
+                Picker(String(localized: "Experience"), selection: $setup.experience) {
+                    Text(String(localized: "New")).tag(TrainingExperience.beginner)
+                    Text(String(localized: "Some years")).tag(TrainingExperience.intermediate)
+                    Text(String(localized: "Many years")).tag(TrainingExperience.advanced)
+                }
+                .pickerStyle(.segmented)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(String(localized: "Spare these")).font(ForgeFont.section).padding(.bottom, 8)
+                ForEach(BodyCare.Part.allCases, id: \.self) { part in
+                    Toggle(TrainingFlagshipText.part(part), isOn: spare(part))
+                        .padding(.vertical, 6)
+                }
+            }
+            .forgeCard()
+            Toggle(isOn: $setup.detailed) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "Detailed sessions"))
+                    Text(String(localized: "Paces, zones and reps in reserve instead of plain words."))
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
+            }
+            .forgeCard()
+        }
+    }
+
+    private func spare(_ part: BodyCare.Part) -> Binding<Bool> {
+        Binding { setup.spare.contains(part) } set: { on in
+            if on { setup.spare.insert(part) } else { setup.spare.remove(part) }
+        }
+    }
+
+    // MARK: Strategies
+
+    @ViewBuilder private var strategyCard: some View {
+        if studio.solving {
+            VStack(spacing: 12) {
+                ProgressView()
+                Text(String(localized: "Weighing your goals against your week…"))
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
+            .frame(maxWidth: .infinity, minHeight: 240)
+        } else if studio.candidates.isEmpty {
+            Text(limits.stop
+                 ? String(localized: "Your health settings ask to hold off training for now, so no plan is built.")
+                 : String(localized: "No plan fits yet. Add a goal or a day."))
+                .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+        } else {
+            StudioStrategyGrid(goals: goals.goals, candidates: studio.candidates, chosen: $chosen)
+            if let candidate = studio.candidates.first(where: { $0.strategy == chosen }) {
+                ForEach(candidate.conflicts, id: \.self) { conflict in
+                    Label(StudioConflictText.sentence(conflict, goals: goals.goals), systemImage: "arrow.left.arrow.right")
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
+                if let forecast = studio.forecast {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(String(localized: "How fresh you are likely to be")).font(ForgeFont.section)
+                        StudioForecastChart(forecast: forecast, eventDay: goals.anchorEvent(today: studio.today)?.dueDay)
+                            .frame(height: 200)
+                    }
+                    .forgeCard()
+                }
+            }
+        }
+    }
+
+    // MARK: Review
+
+    @ViewBuilder private var reviewCard: some View {
+        if let checked {
+            let plan = checked.plan
+            let start = plan.weekStart(0)
+            StudioWeekBoard(days: (0..<7).map { offset in
+                                let day = StudioDay.add(start, offset)
+                                return (day, plan.datedWeek(0).filter { $0.day == day }.map(\.session))
+                            },
+                            canMove: { _, _ in false },
+                            exerciseName: studio.exerciseName,
+                            today: studio.today)
+            let repaired = checked.findings.filter { $0.severity == .repaired || $0.severity == .notice }
+            if !repaired.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(String(localized: "Adjusted for you")).font(ForgeFont.section)
+                    ForEach(Array(repaired.prefix(5).enumerated()), id: \.offset) { _, f in
+                        Text(StudioFindingText.sentence(f, goals: goals.goals))
+                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .forgeCard()
+            }
+            NavigationLink {
+                StudioAuditView(plan: plan, audit: studio.audit(plan, limits: limits), experience: studio.profile.experience)
+            } label: {
+                Label(String(localized: "Check the whole plan"), systemImage: "checklist")
+                    .font(.system(.callout, weight: .semibold))
+            }
+        }
+    }
+
+    // MARK: Footer
+
+    private var footer: some View {
+        HStack(spacing: 12) {
+            if card != .goals {
+                Button { go(-1) } label: {
+                    Text(String(localized: "Back")).frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .buttonStyle(.bordered)
+            }
+            if card == .review {
+                Button { Task { await finish(activate: false) } } label: {
+                    Text(String(localized: "Save draft")).frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .buttonStyle(.bordered)
+                .allowsHitTesting(!saving)
+                // While saving the buttons keep their colour and only stop taking taps: a faded bar reads as
+                // broken, a spinner on the chosen button says the plan is being written.
+                Button { Task { await finish(activate: true) } } label: {
+                    ZStack {
+                        Text(String(localized: "Start plan")).opacity(saving ? 0 : 1)
+                        if saving { ProgressView().tint(ForgeColor.onTrainingAccent) }
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(ForgeColor.tabTint(.training))
+                .allowsHitTesting(!saving)
+            } else {
+                Button { go(1) } label: {
+                    Text(String(localized: "Next")).frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(ForgeColor.tabTint(.training))
+                .disabled(!canAdvance)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .background(.bar)
+        .sensoryFeedback(.impact(weight: .light), trigger: card)
+    }
+
+    private var canAdvance: Bool {
+        switch card {
+        case .goals: return !goals.isEmpty
+        case .week: return availability.days.contains { $0.minutes > 0 }
+        case .strategy: return studio.candidates.contains { $0.strategy == chosen }
+        default: return true
+        }
+    }
+
+    private func go(_ step: Int) {
+        guard let next = Card(rawValue: card.rawValue + step) else { return }
+        withAnimation(reduceMotion ? nil : .snappy) { card = next }
+        switch next {
+        case .strategy: Task { await solve() }
+        case .review: review()
+        default: break
+        }
+    }
+
+    // MARK: Engine
+
+    private var request: StudioRequest {
+        var s = setup
+        let place: EquipmentProfiles.Place = s.place == .gym ? .gym : (s.place == .home ? .home : .away)
+        let saved = EquipmentProfiles.decode(UserDefaults.standard.string(forKey: EquipmentProfiles.settingsKey))
+        s.equipment = saved.equipment(place) ?? (s.place == .gym ? [] : ["bodyweight"])
+        let today = studio.today
+        let thisWeek = PlannedWeek.weekStart(containing: today, weekStart: .stored())
+        let start = thisWeek == today ? today : StudioDay.add(thisWeek, 7)
+        return StudioRequest(goals: goals, availability: availability, setup: s, profile: studio.profile,
+                             limits: limits, startDay: start, today: today)
+    }
+
+    private func solve() async {
+        await studio.solve(request)
+        if !studio.candidates.contains(where: { $0.strategy == chosen }), let first = studio.candidates.first {
+            chosen = first.strategy
+        }
+        if let plan = studio.candidates.first(where: { $0.strategy == chosen })?.plan { studio.simulate(plan) }
+    }
+
+    private func review() {
+        guard let plan = studio.candidates.first(where: { $0.strategy == chosen })?.plan else { return }
+        checked = studio.validated(plan, limits: limits)
+    }
+
+    private func finish(activate: Bool) async {
+        guard let plan = checked?.plan else { return }
+        saving = true
+        defer { saving = false }
+        if activate { await studio.activate(plan, repo: repo) } else { await studio.saveDraft(plan, repo: repo) }
+        onFinished()
+        dismiss()
+    }
+}
+#endif
