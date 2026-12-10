@@ -995,6 +995,9 @@ struct TodayView: View {
         if rawSource == spo2CandidateAttributionSource {
             return PuffinExperiment.spo2CandidateCaption
         }
+        // A watch's own rows and the scores NOOP computed from them name the watch (NOOP without a strap):
+        // "On-device" would hide that the inputs came from a watch, not a strap.
+        if let watch = ScoreProvenance.healthPlatformName(sourceId: rawSource) { return watch }
         if rawSource.hasSuffix("-noop") { return String(localized: "On-device") }
         if rawSource == deviceId || rawSource == Repository.whoopSource { return Self.whoopBrandName }
         if rawSource == Repository.appleHealthSource { return "Apple Health" }

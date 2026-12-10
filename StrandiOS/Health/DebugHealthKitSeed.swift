@@ -205,12 +205,17 @@ enum DebugHealthKitSeed {
             let planStart = plan.map { at(ago, $0.startMin) }
             let planEnd = plan.map { at(ago, $0.startMin + $0.durMin) }
 
-            // Daytime heart rate every 4 to 7 minutes, skipping the workout.
+            // Daytime heart rate every 4 to 7 minutes, skipping the workout. A brisk walk around midday
+            // lifts it above half the heart-rate reserve for a while, as an ordinary day does: without it
+            // every day without a workout scores an Effort of exactly 0, which no real day does.
+            let walkStart = at(ago, 12 * 60 + rng.range(0, 90))
+            let walkEnd = walkStart.addingTimeInterval(rng.range(25, 45) * 60)
             var t = wake.addingTimeInterval(rng.range(0, 240))
             while t < dayEnd {
                 let hour = t.timeIntervalSince(dayStart(ago)) / 3600
                 let rhythm = 7 * sin((hour - 9) / 24 * 2 * .pi)
-                let v = min(95, max(60, 72 + rhythm + rng.range(-7, 9)))
+                let walking = t >= walkStart && t <= walkEnd
+                let v = walking ? rng.range(112, 134) : min(95, max(60, 72 + rhythm + rng.range(-7, 9)))
                 let inWorkout = planStart.map { s in planEnd.map { e in t >= s.addingTimeInterval(-300) && t <= e.addingTimeInterval(300) } ?? false } ?? false
                 if !inWorkout, let s = quantity(.heartRate, bpm, v.rounded(), t, t) { pending.append(s) }
                 t = t.addingTimeInterval(rng.range(4, 7) * 60)

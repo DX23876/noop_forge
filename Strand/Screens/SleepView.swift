@@ -411,7 +411,7 @@ struct SleepView: View {
                     .padding(.vertical, NoopMetrics.space5)
                     .accessibilityElement(children: .combine)
                 }
-                SourceBadge(score != nil ? heroSource(for: night) : (repo.activeDeviceIsOura ? "Oura" : "On-device"), tint: StrandPalette.restColor)
+                SourceBadge(score != nil ? heroSource(for: night) : deviceSourceKey, tint: StrandPalette.restColor)
             }
             if heroUsesLiquidStyle {
                 // A subtle night atmosphere sits behind the liquid hero ONLY (faint indigo wash + crescent
@@ -490,7 +490,15 @@ struct SleepView: View {
     private func heroSource(for night: Night) -> LocalizedStringKey {
         let wakeDay = Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs)))
         if repo.importedSleep[wakeDay]?.performancePct != nil { return "Whoop" }
-        return repo.activeDeviceIsOura ? "Oura" : "On-device"
+        return deviceSourceKey
+    }
+
+    /// The source a night carries when no WHOOP import covers it: the ring or the watch that provided it, or
+    /// NOOP's own staging.
+    private var deviceSourceKey: LocalizedStringKey {
+        if repo.activeDeviceIsOura { return "Oura" }
+        if repo.activeDeviceIsAppleWatch { return "Apple Watch" }
+        return "On-device"
     }
 
     // MARK: - Provenance for the displayed night (COMPONENT 4, spec 2026-06-20)
@@ -510,6 +518,8 @@ struct SleepView: View {
         // NOOP computation. WHOOP import still wins above; only a night surfaced under a live Oura strap
         // reaches here as "Oura".
         if repo.activeDeviceIsOura { return String(localized: "Oura") }
+        // A watch night is Apple's own (bed, wake and stages), so it is named, as the ring's is.
+        if repo.activeDeviceIsAppleWatch { return "Apple Watch" }
         return String(localized: "On-device")
     }
 
@@ -696,6 +706,7 @@ struct SleepView: View {
         // "stages approximate (on-device)" one that describes NOOP's own sparse-motion staging.
         let stageCaption = repo.activeDeviceIsOura
             ? String(localized: "raw on-device stages")
+            : repo.activeDeviceIsAppleWatch ? String(localized: "stages from your Apple Watch")
             : String(localized: "stages approximate (on-device)")
         let subtitle = isPersisted
             ? String(localized: "\(durationText(night.timeInBed)) in bed · \(efficiencyText(night)) efficiency · \(stageCaption)")

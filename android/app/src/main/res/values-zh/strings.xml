@@ -681,7 +681,7 @@
     <string name="l10n_notifications_settings_screen_voip_calls_96c5a102">网络语音通话 (VoIP)</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">手腕震动提醒</string>
     <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">手环震动提醒需要系统“通知读取权限”，以便 NOOP 知道是哪个 App 在发通知 you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
-    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">腕带负责测量，NOOP Forge 告诉你怎么用。所有数据都留在这部手机。</string>
+    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">腕带或手表负责测量，NOOP Forge 告诉你怎么用。所有数据都留在这部手机。</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">连接之前</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">安静持续地关注你的状态</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">关于您</string>
@@ -1642,13 +1642,15 @@
     <string name="onboarding_cta_enter">进入 NOOP</string>
     <string name="onboarding_three_promises">先说三件事。</string>
     <string name="onboarding_recovery_body">Recovery、Strain 和 Sleep 告诉你状态如何、做了多少、睡得怎样。</string>
-    <string name="onboarding_live_hr_body">连接 WHOOP、胸带或健身器材，实时看到每一次心跳。来自 WHOOP、Apple Health、Oura、Fitbit 或 Garmin 的历史数据一并带上。</string>
+    <string name="onboarding_live_hr_body">连接 WHOOP、胸带或健身器材，实时看到每一次心跳。没有手环？手表也可以。来自 WHOOP、Apple Health、Oura、Fitbit 或 Garmin 的历史数据一并带上。</string>
     <string name="onboarding_local_data_body">所有数据都保存在这部手机。无需账号，没有云端，也没人偷看。</string>
     <string name="onboarding_expectations_subtitle">免得之后有意外。</string>
-    <string name="onboarding_expectation_independent_body">NOOP 是一个个人开放项目：它不是 WHOOP 应用，也与 WHOOP 无关。它只在你自己的设备上读取你拥有的手环。请将它视为一个功能强大但仍在开发中的项目，而不是成品。</string>
+    <string name="onboarding_expectation_independent_body">NOOP 是一个个人开放项目：它不是 WHOOP 应用，也与 WHOOP 无关。它只在你自己的设备上读取你拥有的手环或手表。请将它视为一个功能强大但仍在开发中的项目，而不是成品。</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 已经过测试，端到端可用。WHOOP 5.0/MG 较新：实时心率现已可用，但 5/MG 的深层指标（恢复、强度和睡眠）仍在研究中。NOOP 始终会告诉你哪些功能已可用、哪些仍在开发。</string>
     <string name="onboarding_expectation_scores_body">实时心率可立即查看。随着 NOOP 在最初几晚的佩戴中了解你的基线，恢复、强度和睡眠数据会越来越准确。想立即查看历史数据？请在“数据来源”中导入 WHOOP 导出文件，大约一分钟即可回填。</string>
-    <string name="onboarding_expectation_local_body">无需账号、无需云端、无需同步。NOOP 只与你的手环通信，一切都保留在本地。你的数据只属于你。</string>
+    <string name="onboarding_expectation_watch_title">手表也可以</string>
+    <string name="onboarding_expectation_watch_body">没有手环时，NOOP 从 Health Connect 获取手表的睡眠和测量数据。分数使用相同的公式，接近手环的结果，但并不相同。</string>
+    <string name="onboarding_expectation_local_body">无需账号、无需云端、无需同步。NOOP 只读取你的手环或手表，一切都保留在本地。你的数据只属于你。</string>
     <string name="onboarding_bluetooth_subtitle">NOOP 使用 Bluetooth 查找你的手环。继续时，请授予权限以便进行扫描。</string>
     <string name="onboarding_bluetooth_local_body">NOOP 通过蓝牙直接连接你的腕带。中间没有服务器：每个读数都留在这台设备上。</string>
     <string name="onboarding_bluetooth_permission">当 Android 提示时，请允许使用 Bluetooth，以便 NOOP 扫描并连接你的手环。</string>

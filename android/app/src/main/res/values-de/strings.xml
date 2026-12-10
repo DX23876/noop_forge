@@ -739,7 +739,7 @@
     <string name="l10n_notifications_settings_screen_voip_calls_96c5a102">VoIP-Anrufe</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Handgelenk-Hinweise</string>
     <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">Für die Zustellung ans Handgelenk braucht NOOP Zugriff auf Benachrichtigungen, um zu lesen, welche Apps dich benachrichtigen. Nichts verlässt dieses Gerät. Deine Auswahl wird jetzt gespeichert und gilt von selbst, sobald der Zugriff erteilt ist.</string>
-    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Dein Strap misst, NOOP Forge zeigt dir, was du daraus machst. Alles bleibt auf diesem Handy.</string>
+    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Dein Strap oder deine Uhr misst, NOOP Forge zeigt dir, was du daraus machst. Alles bleibt auf diesem Handy.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Bevor wir verbinden</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Unauffälliger Verbindungsstatus</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">Über dich</string>
@@ -1748,13 +1748,15 @@
     <string name="onboarding_cta_enter">NOOP starten</string>
     <string name="onboarding_three_promises">Drei Dinge vorweg.</string>
     <string name="onboarding_recovery_body">Recovery, Strain und Sleep zeigen, wie bereit du bist, wie viel du getan hast und wie gut du geschlafen hast.</string>
-    <string name="onboarding_live_hr_body">Verbinde einen WHOOP, einen Brustgurt oder ein Fitnessgerät und sieh jeden Schlag sofort. Deinen Verlauf aus WHOOP, Apple Health, Oura, Fitbit oder Garmin nimmst du mit.</string>
+    <string name="onboarding_live_hr_body">Verbinde einen WHOOP, einen Brustgurt oder ein Fitnessgerät und sieh jeden Schlag sofort. Kein Strap? Eine Uhr geht auch. Deinen Verlauf aus WHOOP, Apple Health, Oura, Fitbit oder Garmin nimmst du mit.</string>
     <string name="onboarding_local_data_body">Alles liegt auf diesem Handy. Kein Konto, keine Cloud, niemand liest mit.</string>
     <string name="onboarding_expectations_subtitle">Damit dich später nichts überrascht.</string>
-    <string name="onboarding_expectation_independent_body">NOOP ist ein privates, offenes Projekt. Es ist nicht die WHOOP-App und gehört nicht zu WHOOP. Es liest einen Strap, der dir gehört, auf deinem eigenen Gerät. Rechne damit, dass noch nicht alles fertig ist.</string>
+    <string name="onboarding_expectation_independent_body">NOOP ist ein privates, offenes Projekt. Es ist nicht die WHOOP-App und gehört nicht zu WHOOP. Es liest einen Strap oder eine Uhr, die dir gehört, auf deinem eigenen Gerät. Rechne damit, dass noch nicht alles fertig ist.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 ist durchgetestet und läuft komplett. Beim neueren WHOOP 5.0/MG klappt der Live-Puls schon, Erholung, Belastung und Schlaf sind noch in Arbeit. NOOP sagt dir immer, was schon geht.</string>
     <string name="onboarding_expectation_scores_body">Der Live-Puls ist sofort da. Erholung, Belastung und Schlaf werden in den ersten Nächten genauer, während NOOP lernt, was bei dir normal ist. Deinen früheren Verlauf holst du über einen WHOOP-Export unter „Datenquellen“, das dauert etwa eine Minute.</string>
-    <string name="onboarding_expectation_local_body">Kein Konto, keine Cloud. NOOP spricht nur mit deinem Strap und speichert alles bei dir.</string>
+    <string name="onboarding_expectation_watch_title">Eine Uhr geht auch</string>
+    <string name="onboarding_expectation_watch_body">Ohne Strap übernimmt NOOP Schlaf und Messwerte deiner Uhr aus Health Connect. Die Werte nutzen dieselben Formeln und kommen nah an die eines Straps heran, sie sind nicht gleich.</string>
+    <string name="onboarding_expectation_local_body">Kein Konto, keine Cloud. NOOP liest nur deinen Strap oder deine Uhr und speichert alles bei dir.</string>
     <string name="onboarding_bluetooth_subtitle">NOOP verwendet Bluetooth, um deinen Strap zu finden. Erlaube beim Fortfahren den Bluetooth-Zugriff, damit NOOP danach suchen kann.</string>
     <string name="onboarding_bluetooth_local_body">NOOP spricht direkt per Bluetooth mit deinem Strap. Kein Server dazwischen: Jeder Messwert bleibt auf diesem Gerät.</string>
     <string name="onboarding_bluetooth_permission">Erlaube NOOP den Bluetooth-Zugriff, wenn Android danach fragt, damit die App nach deinem Strap suchen und sich damit verbinden kann.</string>

@@ -21213,64 +21213,6 @@
         }
       }
     },
-    "Connect a WHOOP, a chest strap or a gym machine and see every beat as it happens. Your history from WHOOP, Apple Health, Oura, Fitbit or Garmin comes along." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbinde einen WHOOP, einen Brustgurt oder ein Fitnessgerät und sieh jeden Schlag sofort. Deinen Verlauf aus WHOOP, Apple Health, Oura, Fitbit oder Garmin nimmst du mit."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conecta un WHOOP, una banda de pecho o una máquina del gimnasio y ve cada latido al momento. Tu historial de WHOOP, Apple Health, Oura, Fitbit o Garmin viene contigo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connecte un WHOOP, une ceinture cardio ou une machine de salle et vois chaque battement en direct. Ton historique WHOOP, Apple Health, Oura, Fitbit ou Garmin te suit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collega un WHOOP, una fascia cardio o una macchina della palestra e vedi ogni battito all'istante. Il tuo storico da WHOOP, Apple Health, Oura, Fitbit o Garmin viene con te."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Połącz WHOOP, pas na klatkę lub sprzęt na siłowni i zobacz każde uderzenie na bieżąco. Twoja historia z WHOOP, Apple Health, Oura, Fitbit lub Garmin idzie z tobą."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liga um WHOOP, uma banda de peito ou uma máquina do ginásio e vê cada batimento no momento. O teu histórico do WHOOP, Apple Health, Oura, Fitbit ou Garmin vem contigo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подключи WHOOP, нагрудный датчик или тренажёр и смотри каждый удар сразу. История из WHOOP, Apple Health, Oura, Fitbit или Garmin переедет с тобой."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接 WHOOP、胸带或健身器材，实时看到每一次心跳。来自 WHOOP、Apple Health、Oura、Fitbit 或 Garmin 的历史数据一并带上。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "連接 WHOOP、胸帶或健身器材，即時看到每一次心跳。來自 WHOOP、Apple Health、Oura、Fitbit 或 Garmin 的歷史資料一併帶上。"
-          }
-        }
-      }
-    },
     "Connected. Let's go." : {
       "localizations" : {
         "de" : {
@@ -34317,64 +34259,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的階段不變，只調整接下來的日子。"
-          }
-        }
-      }
-    },
-    "Your strap measures, NOOP Forge shows what to do with it. Everything stays on %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Strap misst, NOOP Forge zeigt dir, was du daraus machst. Alles bleibt auf %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu correa mide, NOOP Forge te muestra qué hacer con ello. Todo se queda en %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton bracelet mesure, NOOP Forge te montre quoi en faire. Tout reste sur %@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il bracciale misura, NOOP Forge ti mostra cosa farne. Tutto resta su %@."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opaska mierzy, NOOP Forge pokazuje, co z tym zrobić. Wszystko zostaje na %@."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A pulseira mede, o NOOP Forge mostra o que fazer com isso. Tudo fica em %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Браслет измеряет, NOOP Forge показывает, что с этим делать. Всё остаётся на %@."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "腕带负责测量，NOOP Forge 告诉你怎么用。所有数据都留在%@。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "腕帶負責測量，NOOP Forge 告訴你怎麼用。所有資料都留在%@。"
           }
         }
       }
@@ -370534,64 +370418,6 @@
         }
       }
     },
-    "No account, no cloud, no sync. NOOP talks only to your strap and keeps everything local. Your data is yours alone." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Konto, keine Cloud. NOOP spricht nur mit deinem Strap und speichert alles bei dir."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin cuenta, sin nube, sin sincronización. NOOP solo se comunica con tu pulsera y mantiene todo en local. Tus datos son solo tuyos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas de compte, pas de cloud, pas de synchronisation. NOOP ne communique qu'avec votre bracelet et garde tout en local. Vos données n'appartiennent qu'à vous."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessun account, nessun cloud, nessuna sincronizzazione. NOOP parla solo con la tua fascia e tiene tutto in locale. I tuoi dati sono solo tuoi."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bez konta, bez chmury, bez synchronizacji. NOOP komunikuje się tylko z Twoim paskiem i utrzymuje wszystko lokalnie. Twoje dane są wyłącznie Twoje."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem conta, sem cloud, sem sincronização. O NOOP fala apenas com a tua bracelete e mantém tudo local. Os teus dados são somente seus."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ни аккаунта, ни облака, ни синхронизации. NOOP общается только с вашим браслетом и хранит всё локально. Ваши данные принадлежат только вам."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有账号，没有云端，没有同步。NOOP 只与你的手环通信，一切都留在本地。你的数据只属于你。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "沒有帳號、沒有雲端、沒有同步。NOOP 只與你的手環通信，一切都留在本機。你的資料只屬於你。"
-          }
-        }
-      }
-    },
     "No active stream" : {
       "localizations" : {
         "de" : {
@@ -384698,64 +384524,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOOP 在過去 3 小時內沒有同步你的手環。打開 NOOP 即可恢復同步。"
-          }
-        }
-      }
-    },
-    "NOOP is a personal, open project: not the WHOOP app, and not affiliated with WHOOP. It reads a strap you own, on your own device. Treat it as a capable work-in-progress rather than a finished product." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP ist ein privates, offenes Projekt. Es ist nicht die WHOOP-App und gehört nicht zu WHOOP. Es liest einen Strap, der dir gehört, auf deinem eigenen Gerät. Rechne damit, dass noch nicht alles fertig ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP es un proyecto personal y abierto: no es la app de WHOOP ni está afiliado a WHOOP. Lee una pulsera que es tuya, en tu propio dispositivo. Trátalo como un trabajo en progreso capaz, más que como un producto terminado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP est un projet personnel et ouvert : ce n'est pas l'app WHOOP, et il n'est pas affilié à WHOOP. Il lit un bracelet qui vous appartient, sur votre propre appareil. Considérez-le comme un travail en cours capable plutôt que comme un produit fini."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP è un progetto personale e aperto: non è l'app WHOOP e non è affiliato a WHOOP. Legge una fascia di tua proprietà, sul tuo dispositivo. Consideralo un lavoro in corso capace, più che un prodotto finito."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP to osobisty, otwarty projekt: nie aplikacja WHOOP i niezwiązany z WHOOP. Odczytuje posiadany pasek na Twoim urządzeniu. Traktuj to jako wydajną pracę w toku, a nie gotowy produkt."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O NOOP é um projeto pessoal e aberto: não é a aplicação WHOOP e não está afiliado ao WHOOP. Lê uma bracelete que possui, no teu dispositivo. Trate-o como um trabalho em progresso, em vez de um produto acabado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP — личный, открытый проект: это не приложение WHOOP, и он никак не связан с WHOOP. Он считывает данные с браслета, которым владеете вы, на вашем собственном устройстве. Относитесь к нему как к развивающемуся, но уже работоспособному проекту, а не готовому продукту."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 是一个个人开源项目：不是 WHOOP 应用，也与 WHOOP 无关。它在你自己的设备上读取你拥有的手环。请把它当作一个能干的进行中项目，而非成品。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOOP 是一個個人開放專案：它不是 WHOOP App，也與 WHOOP 沒有任何關聯。它在你自己的裝置上讀取你擁有的手環。請把它當作一個有實力但仍在進行中的作品，而非成品。"
           }
         }
       }
@@ -722330,64 +722098,6 @@
         }
       }
     },
-    "Set up your strap, your plan, how NOOP looks and what happens to your data." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richte deinen Strap, deinen Plan, das Aussehen von NOOP und den Umgang mit deinen Daten ein."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configura tu pulsera, tu plan, el aspecto de NOOP y qué pasa con tus datos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Règle ton bracelet, ton plan, l'apparence de NOOP et ce qui arrive à tes données."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imposta il tuo bracciale, il tuo piano, l'aspetto di NOOP e cosa succede ai tuoi dati."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skonfiguruj opaskę, swój plan, wygląd NOOP i to, co dzieje się z Twoimi danymi."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configura a tua pulseira, o teu plano, o aspeto do NOOP e o que acontece aos teus dados."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Настройте браслет, свой план, внешний вид NOOP и то, что происходит с вашими данными."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置你的手环、你的计划、NOOP 的外观，以及数据的去向。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定你的手環、你的計畫、NOOP 的外觀，以及資料的去向。"
-          }
-        }
-      }
-    },
     "Devices, imports and where steps come from" : {
       "localizations" : {
         "de" : {
@@ -736808,70 +736518,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "透過藍牙連線。每項評分都由手環測量。"
-          }
-        }
-      }
-    },
-    "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them the same way." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them the same way."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Strap nötig. NOOP liest Puls, Schlaf und Aktivität deiner Uhr aus Apple Health und wertet sie genauso aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No necesitas correa. NOOP lee el pulso, el sueño y la actividad de tu reloj desde Apple Salud y los evalúa igual."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas besoin de bracelet. NOOP lit la fréquence cardiaque, le sommeil et l'activité de votre montre dans Apple Santé et les évalue de la même façon."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não precisa de pulseira. O NOOP lê a frequência cardíaca, o sono e a atividade do relógio no Apple Saúde e avalia-os da mesma forma."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opaska nie jest potrzebna. NOOP odczytuje tętno, sen i aktywność z zegarka w Apple Zdrowie i ocenia je tak samo."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna fascia necessaria. NOOP legge battito, sonno e attività dell'orologio da Apple Salute e li valuta allo stesso modo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Браслет не нужен. NOOP берёт пульс, сон и активность часов из Apple Здоровья и оценивает их так же."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无需手环。NOOP 从 Apple 健康读取手表的心率、睡眠和活动，并以相同方式评分。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無需手環。NOOP 從 Apple 健康讀取手錶的心率、睡眠和活動，並以相同方式評分。"
           }
         }
       }
@@ -769004,6 +768650,902 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這不對"
+          }
+        }
+      }
+    },
+    "Your strap or watch measures, NOOP Forge shows what to do with it. Everything stays on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strap or watch measures, NOOP Forge shows what to do with it. Everything stays on %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap oder deine Uhr misst, NOOP Forge zeigt, was du damit machst. Alles bleibt auf %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correa o tu reloj mide, NOOP Forge te muestra qué hacer con ello. Todo se queda en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bracelet ou votre montre mesure, NOOP Forge montre quoi en faire. Tout reste sur %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua pulseira ou o seu relógio mede, o NOOP Forge mostra o que fazer com isso. Tudo fica em %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska lub zegarek mierzy, NOOP Forge pokazuje, co z tym zrobić. Wszystko zostaje na %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia o il tuo orologio misura, NOOP Forge ti mostra cosa farne. Tutto resta su %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет или часы измеряют, NOOP Forge показывает, что с этим делать. Всё остаётся на %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环或手表负责测量，NOOP Forge 告诉你该怎么做。所有数据都留在%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環或手錶負責測量，NOOP Forge 告訴你該怎麼做。所有資料都留在%@。"
+          }
+        }
+      }
+    },
+    "Connect a WHOOP, a chest strap or a gym machine and see every beat as it happens. No strap? A watch works too. Your history from WHOOP, Apple Health, Oura, Fitbit or Garmin comes along." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect a WHOOP, a chest strap or a gym machine and see every beat as it happens. No strap? A watch works too. Your history from WHOOP, Apple Health, Oura, Fitbit or Garmin comes along."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde einen WHOOP, einen Brustgurt oder ein Fitnessgerät und sieh jeden Schlag, während er passiert. Kein Strap? Eine Uhr geht auch. Deine Daten aus WHOOP, Apple Health, Oura, Fitbit oder Garmin kommen mit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta un WHOOP, una banda de pecho o una máquina de gimnasio y ve cada latido en el momento. ¿Sin correa? Un reloj también sirve. Tu historial de WHOOP, Apple Health, Oura, Fitbit o Garmin viene contigo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez un WHOOP, une ceinture thoracique ou une machine de salle et voyez chaque battement en direct. Pas de bracelet ? Une montre fonctionne aussi. Votre historique WHOOP, Apple Santé, Oura, Fitbit ou Garmin vous suit."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligue um WHOOP, uma cinta de peito ou uma máquina de ginásio e veja cada batimento em tempo real. Sem pulseira? Um relógio também serve. O seu histórico do WHOOP, Apple Saúde, Oura, Fitbit ou Garmin vem consigo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz WHOOP, pas piersiowy lub urządzenie na siłowni i zobacz każde uderzenie na bieżąco. Nie masz opaski? Zegarek też działa. Twoja historia z WHOOP, Apple Zdrowie, Oura, Fitbit lub Garmin przechodzi z tobą."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega un WHOOP, una fascia cardio o un attrezzo da palestra e vedi ogni battito in tempo reale. Niente fascia? Va bene anche un orologio. La tua cronologia da WHOOP, Apple Salute, Oura, Fitbit o Garmin viene con te."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключите WHOOP, нагрудный датчик или тренажёр и видьте каждый удар в реальном времени. Нет браслета? Подойдут и часы. История из WHOOP, Apple Здоровья, Oura, Fitbit или Garmin перейдёт с вами."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接 WHOOP、胸带或健身器材，实时看到每一次心跳。没有手环？手表也可以。你在 WHOOP、Apple 健康、Oura、Fitbit 或 Garmin 的历史数据也会一并带来。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接 WHOOP、胸帶或健身器材，即時看到每一次心跳。沒有手環？手錶也可以。你在 WHOOP、Apple 健康、Oura、Fitbit 或 Garmin 的歷史資料也會一併帶來。"
+          }
+        }
+      }
+    },
+    "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them with the same formulas. The scores come close to a strap's, they are not the same." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them with the same formulas. The scores come close to a strap's, they are not the same."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Strap nötig. NOOP liest Puls, Schlaf und Aktivität deiner Uhr aus Apple Health und wertet sie mit denselben Formeln aus. Die Werte kommen nah an die eines Straps heran, sie sind nicht gleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hace falta correa. NOOP lee el pulso, el sueño y la actividad de tu reloj desde Apple Health y los evalúa con las mismas fórmulas. Las puntuaciones se acercan a las de una correa, no son iguales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas besoin de bracelet. NOOP lit le pouls, le sommeil et l'activité de votre montre dans Apple Santé et les évalue avec les mêmes formules. Les scores se rapprochent de ceux d'un bracelet, ils ne sont pas identiques."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não precisa de pulseira. O NOOP lê o pulso, o sono e a atividade do seu relógio no Apple Saúde e avalia-os com as mesmas fórmulas. As pontuações aproximam-se das de uma pulseira, não são iguais."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska nie jest potrzebna. NOOP odczytuje tętno, sen i aktywność z zegarka w Apple Zdrowie i ocenia je tymi samymi wzorami. Wyniki są zbliżone do wyników opaski, ale nie takie same."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna fascia necessaria. NOOP legge battito, sonno e attività del tuo orologio da Apple Salute e li valuta con le stesse formule. I punteggi si avvicinano a quelli di una fascia, non sono uguali."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет не нужен. NOOP читает пульс, сон и активность часов из Apple Здоровья и оценивает их по тем же формулам. Оценки близки к оценкам браслета, но не совпадают."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无需手环。NOOP 从 Apple 健康读取手表的心率、睡眠和活动，并用相同的公式计算。分数接近手环的结果，但并不相同。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無需手環。NOOP 從 Apple 健康讀取手錶的心率、睡眠和活動，並用相同的公式計算。分數接近手環的結果，但並不相同。"
+          }
+        }
+      }
+    },
+    "On your wrist" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your wrist"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An deinem Handgelenk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu muñeca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À votre poignet"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No seu pulso"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na twoim nadgarstku"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al tuo polso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На запястье"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的手腕上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你的手腕上"
+          }
+        }
+      }
+    },
+    "NOOP's reminders reach your Apple Watch like any notification from %@. No need to reach for it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP's reminders reach your Apple Watch like any notification from %@. No need to reach for it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erinnerungen von NOOP kommen auf deiner Apple Watch an wie jede Mitteilung von %@. Du musst nicht danach greifen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recordatorios de NOOP llegan a tu Apple Watch como cualquier notificación de %@. No hace falta sacarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rappels de NOOP arrivent sur votre Apple Watch comme toute notification de %@. Inutile de le sortir."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os lembretes do NOOP chegam ao seu Apple Watch como qualquer notificação de %@. Não precisa de o pegar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia NOOP trafiają na Apple Watch jak każde powiadomienie z %@. Nie musisz po nie sięgać."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I promemoria di NOOP arrivano sul tuo Apple Watch come qualsiasi notifica da %@. Non serve prenderlo in mano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания NOOP приходят на Apple Watch, как любое уведомление с %@. Не нужно тянуться к нему."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 的提醒会像%@上的任何通知一样送达你的 Apple Watch，无需拿起它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 的提醒會像%@上的任何通知一樣送達你的 Apple Watch，無需拿起它。"
+          }
+        }
+      }
+    },
+    "Strain nudges and reminders show on your watch the moment they fire." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain nudges and reminders show on your watch the moment they fire."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastungshinweise und Erinnerungen erscheinen auf deiner Uhr, sobald sie ausgelöst werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los avisos de esfuerzo y los recordatorios aparecen en tu reloj en cuanto se activan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les alertes d'effort et les rappels s'affichent sur votre montre dès qu'ils se déclenchent."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os avisos de esforço e os lembretes aparecem no seu relógio assim que disparam."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podpowiedzi o wysiłku i przypomnienia pojawiają się na zegarku, gdy tylko się uruchomią."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli avvisi di sforzo e i promemoria compaiono sull'orologio non appena scattano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсказки о нагрузке и напоминания появляются на часах сразу, как срабатывают."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "负荷提示和提醒一触发就会显示在你的手表上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "負荷提示和提醒一觸發就會顯示在你的手錶上。"
+          }
+        }
+      }
+    },
+    "Everything stays on %@: no account, no cloud." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything stays on %@: no account, no cloud."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles bleibt auf %@: kein Konto, keine Cloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo se queda en %@: sin cuenta, sin nube."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout reste sur %@ : pas de compte, pas de cloud."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo fica em %@: sem conta, sem nuvem."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystko zostaje na %@: bez konta, bez chmury."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto resta su %@: niente account, niente cloud."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё остаётся на %@: без аккаунта, без облака."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有数据都留在%@：无需账户，没有云端。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有資料都留在%@：無需帳戶，沒有雲端。"
+          }
+        }
+      }
+    },
+    "Set up your device, your plan, how NOOP looks and what happens to your data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up your device, your plan, how NOOP looks and what happens to your data."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte dein Gerät, deinen Plan, das Aussehen von NOOP und den Umgang mit deinen Daten ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura tu dispositivo, tu plan, el aspecto de NOOP y qué pasa con tus datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez votre appareil, votre plan, l'apparence de NOOP et ce qu'il advient de vos données."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure o seu dispositivo, o seu plano, o aspeto do NOOP e o que acontece aos seus dados."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skonfiguruj urządzenie, plan, wygląd NOOP i to, co dzieje się z twoimi danymi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura il tuo dispositivo, il tuo piano, l'aspetto di NOOP e cosa succede ai tuoi dati."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройте устройство, план, внешний вид NOOP и то, что происходит с вашими данными."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置你的设备、计划、NOOP 的外观以及数据的处理方式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定你的裝置、計畫、NOOP 的外觀以及資料的處理方式。"
+          }
+        }
+      }
+    },
+    "NOOP on Apple Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP on Apple Watch"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP auf der Apple Watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP en el Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP sur l'Apple Watch"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no Apple Watch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP na Apple Watch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP su Apple Watch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP на Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch 上的 NOOP"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch 上的 NOOP"
+          }
+        }
+      }
+    },
+    "stages from your Apple Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "stages from your Apple Watch"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phasen von deiner Apple Watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fases de tu Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "phases de votre Apple Watch"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fases do seu Apple Watch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fazy z Apple Watch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fasi dal tuo Apple Watch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "фазы с Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Apple Watch 的睡眠阶段"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自 Apple Watch 的睡眠階段"
+          }
+        }
+      }
+    },
+    "NOOP is a personal, open project: not the WHOOP app, and not affiliated with WHOOP. It reads a strap or watch you own, on your own device. Treat it as a capable work-in-progress rather than a finished product." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP is a personal, open project: not the WHOOP app, and not affiliated with WHOOP. It reads a strap or watch you own, on your own device. Treat it as a capable work-in-progress rather than a finished product."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ist ein persönliches, offenes Projekt: nicht die WHOOP-App und nicht mit WHOOP verbunden. Es liest einen Strap oder eine Uhr, die dir gehört, auf deinem eigenen Gerät. Sieh es als leistungsfähiges Projekt in Arbeit, nicht als fertiges Produkt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP es un proyecto personal y abierto: no es la app de WHOOP ni está afiliado a WHOOP. Lee una correa o un reloj tuyo, en tu propio dispositivo. Tómalo como un trabajo en curso capaz, no como un producto terminado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP est un projet personnel et ouvert : ce n'est pas l'app WHOOP et il n'est pas affilié à WHOOP. Il lit un bracelet ou une montre qui vous appartient, sur votre propre appareil. Voyez-le comme un travail en cours capable plutôt qu'un produit fini."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP é um projeto pessoal e aberto: não é a app WHOOP nem está afiliado à WHOOP. Lê uma pulseira ou um relógio seu, no seu próprio dispositivo. Encare-o como um trabalho em curso capaz, não como um produto acabado."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP to osobisty, otwarty projekt: to nie aplikacja WHOOP i nie jest powiązany z WHOOP. Odczytuje twoją opaskę lub zegarek na twoim własnym urządzeniu. Traktuj go jako solidny projekt w toku, a nie gotowy produkt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP è un progetto personale e aperto: non è l'app WHOOP e non è affiliato a WHOOP. Legge una fascia o un orologio tuo, sul tuo dispositivo. Consideralo un lavoro in corso capace, non un prodotto finito."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP — личный открытый проект: это не приложение WHOOP, и оно не связано с WHOOP. Оно читает ваш браслет или часы на вашем собственном устройстве. Считайте его толковой незавершённой работой, а не готовым продуктом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 是一个个人的开放项目：不是 WHOOP 应用，也与 WHOOP 无关。它在你自己的设备上读取你拥有的手环或手表。请把它看作一个能力不错的进行中项目，而不是成品。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 是一個個人的開放專案：不是 WHOOP App，也與 WHOOP 無關。它在你自己的裝置上讀取你擁有的手環或手錶。請把它看作一個能力不錯的進行中專案，而不是成品。"
+          }
+        }
+      }
+    },
+    "No account, no cloud, no sync. NOOP reads only your strap or watch and keeps everything local. Your data is yours alone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account, no cloud, no sync. NOOP reads only your strap or watch and keeps everything local. Your data is yours alone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Konto, keine Cloud, kein Sync. NOOP liest nur deinen Strap oder deine Uhr und behält alles lokal. Deine Daten gehören nur dir."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin cuenta, sin nube, sin sincronización. NOOP solo lee tu correa o tu reloj y lo guarda todo en local. Tus datos son solo tuyos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de compte, pas de cloud, pas de synchro. NOOP lit uniquement votre bracelet ou votre montre et garde tout en local. Vos données n'appartiennent qu'à vous."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem conta, sem nuvem, sem sincronização. O NOOP lê apenas a sua pulseira ou o seu relógio e guarda tudo localmente. Os seus dados são só seus."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez konta, bez chmury, bez synchronizacji. NOOP odczytuje tylko twoją opaskę lub zegarek i trzyma wszystko lokalnie. Twoje dane należą tylko do ciebie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente account, niente cloud, niente sincronizzazione. NOOP legge solo la tua fascia o il tuo orologio e tiene tutto in locale. I tuoi dati sono solo tuoi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без аккаунта, без облака, без синхронизации. NOOP читает только ваш браслет или часы и хранит всё локально. Ваши данные принадлежат только вам."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无需账户，没有云端，不做同步。NOOP 只读取你的手环或手表，所有数据都留在本地。你的数据只属于你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無需帳戶，沒有雲端，不做同步。NOOP 只讀取你的手環或手錶，所有資料都留在本機。你的資料只屬於你。"
+          }
+        }
+      }
+    },
+    "A watch works too" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A watch works too"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Uhr geht auch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un reloj también sirve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une montre fonctionne aussi"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um relógio também serve"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegarek też działa"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va bene anche un orologio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы тоже подойдут"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手表也可以"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手錶也可以"
+          }
+        }
+      }
+    },
+    "Without a strap, NOOP takes your watch's sleep and readings from Apple Health. The scores use the same formulas and come close to a strap's, they are not the same." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a strap, NOOP takes your watch's sleep and readings from Apple Health. The scores use the same formulas and come close to a strap's, they are not the same."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Strap übernimmt NOOP Schlaf und Messwerte deiner Uhr aus Apple Health. Die Werte nutzen dieselben Formeln und kommen nah an die eines Straps heran, sie sind nicht gleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin correa, NOOP toma el sueño y las mediciones de tu reloj desde Apple Health. Las puntuaciones usan las mismas fórmulas y se acercan a las de una correa, no son iguales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans bracelet, NOOP reprend le sommeil et les mesures de votre montre depuis Apple Santé. Les scores utilisent les mêmes formules et se rapprochent de ceux d'un bracelet, ils ne sont pas identiques."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem pulseira, o NOOP usa o sono e as medições do seu relógio a partir do Apple Saúde. As pontuações usam as mesmas fórmulas e aproximam-se das de uma pulseira, não são iguais."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez opaski NOOP pobiera sen i pomiary z zegarka z Apple Zdrowie. Wyniki korzystają z tych samych wzorów i są zbliżone do wyników opaski, ale nie takie same."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza fascia, NOOP prende sonno e misurazioni del tuo orologio da Apple Salute. I punteggi usano le stesse formule e si avvicinano a quelli di una fascia, non sono uguali."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без браслета NOOP берёт сон и измерения часов из Apple Здоровья. Оценки считаются по тем же формулам и близки к оценкам браслета, но не совпадают."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有手环时，NOOP 从 Apple 健康获取手表的睡眠和测量数据。分数使用相同的公式，接近手环的结果，但并不相同。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有手環時，NOOP 從 Apple 健康取得手錶的睡眠和測量資料。分數使用相同的公式，接近手環的結果，但並不相同。"
           }
         }
       }

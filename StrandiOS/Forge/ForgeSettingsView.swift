@@ -37,7 +37,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 // What this page is, in one line, so the index reads as a map rather than a list of names.
-                Text("Set up your strap, your plan, how NOOP looks and what happens to your data.")
+                Text("Set up your device, your plan, how NOOP looks and what happens to your data.")
                     .font(.system(.subheadline))
                     .foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -84,20 +84,21 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                                          subtitle: Text("Devices, imports and where steps come from"))
                     }
                     .buttonStyle(.plain)
-                    // The watch row is always listed; when this installation cannot use the watch app it
+                    // The watch row is the NOOP app on the watch, named so, because the watch can be the data
+                    // source (through Apple Health) while that app is not installed. It is always listed; when this installation cannot use the watch app it
                     // is greyed out with the one reason `AppleWatchAvailability` gives (signature, bundle,
                     // pairing), so a sideloaded install says why instead of hiding the option.
                     if case .unusable(let reason) = AppleWatchAvailability.watchApp(
                         AppleWatchAvailabilityReader.facts(watch: watch)) {
                         ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .gray),
-                                         title: Text("Apple Watch"),
+                                         title: Text("NOOP on Apple Watch"),
                                          subtitle: Text(verbatim: AppleWatchAvailabilityReader.text(reason)))
                             .opacity(0.5)
                             .accessibilityElement(children: .combine)
                     } else {
                         NavigationLink(value: ForgeSettingsRoute.appleWatch) {
                             ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .orange),
-                                             title: Text("Apple Watch"),
+                                             title: Text("NOOP on Apple Watch"),
                                              subtitle: Text("Start page, zones, splits, animations"))
                         }
                         .buttonStyle(.plain)

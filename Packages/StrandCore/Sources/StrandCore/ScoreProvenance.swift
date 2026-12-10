@@ -43,6 +43,18 @@ public enum ScoreProvenance {
         return Provider(sourceId: sourceId, brand: brand)
     }
 
+    /// The name of a watch read through a health platform, for its own streams and for the scores NOOP
+    /// computed from them (`apple-watch`, `apple-watch-noop`, and the Health Connect pair); nil for any
+    /// other source. A row list names these by the watch instead of a generic "On-device".
+    public static func healthPlatformName(sourceId: String) -> String? {
+        switch sourceId {
+        case HealthPlatformDevice.appleWatch, WatchParallelScoring.computedId: return "Apple Watch"
+        case HealthPlatformDevice.healthConnectWatch, HealthPlatformDevice.healthConnectWatch + "-noop":
+            return "Health Connect"
+        default: return nil
+        }
+    }
+
     /// The hero names the provider that supplied the score inputs, not where NOOP ran the math. Registered
     /// device brands cover every live source; stable import ids cover providers without a paired registry row.
     /// Unknown ids remain visible rather than being falsely labelled as WHOOP.
@@ -51,9 +63,9 @@ public enum ScoreProvenance {
         switch source {
         case MetricResolver.appleHealthSource: return .name("Apple Watch")
         // The watch as a device (NOOP without a strap): its own streams and its parallel scores.
-        case HealthPlatformDevice.appleWatch, WatchParallelScoring.computedId: return .name("Apple Watch")
-        case HealthPlatformDevice.healthConnectWatch, HealthPlatformDevice.healthConnectWatch + "-noop":
-            return .name("Health Connect")
+        case HealthPlatformDevice.appleWatch, WatchParallelScoring.computedId,
+             HealthPlatformDevice.healthConnectWatch, HealthPlatformDevice.healthConnectWatch + "-noop":
+            return .name(healthPlatformName(sourceId: source) ?? sourceId)
         case MetricResolver.healthConnectSource: return .name("Health Connect")
         case "oura-import", "oura-api": return .name("Oura")
         case "fitbit-import": return .name("Fitbit")

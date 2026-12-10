@@ -123,7 +123,7 @@ public struct OnboardingWizard: View {
                     case .tiles:      TilesStep(tiles: OnboardingPackage.tiles(for: picked), dropped: $droppedTiles)
                     case .importData: ImportStep()
                     case .backup:     BackupStep()
-                    case .notifications: NotificationsStep()
+                    case .notifications: NotificationsStep(device: device)
                     case .appearance: AppearanceStep()
                     case .done:       DoneStep()
                     }
@@ -415,7 +415,7 @@ private struct WelcomeStep: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                     .multilineTextAlignment(.center)
                     .opacity(appear ? 1 : 0)
-                Text("Your strap measures, NOOP Forge shows what to do with it. Everything stays on \(Platform.deviceNounPhrase).")
+                Text("Your strap or watch measures, NOOP Forge shows what to do with it. Everything stays on \(Platform.deviceNounPhrase).")
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center)
@@ -451,7 +451,7 @@ private struct WhatItDoesStep: View {
         .init(icon: "waveform.path.ecg",
               role: "red",
               title: String(localized: "Your pulse, live"),
-              body: String(localized: "Connect a WHOOP, a chest strap or a gym machine and see every beat as it happens. Your history from WHOOP, Apple Health, Oura, Fitbit or Garmin comes along.")),
+              body: String(localized: "Connect a WHOOP, a chest strap or a gym machine and see every beat as it happens. No strap? A watch works too. Your history from WHOOP, Apple Health, Oura, Fitbit or Garmin comes along.")),
         .init(icon: "lock.shield",
               role: "blue",
               title: String(localized: "Your data stays with you"),
@@ -1094,6 +1094,9 @@ private struct ImportStep: View {
 // MARK: - Step 9 · Notifications (wrist alerts priming)
 
 private struct NotificationsStep: View {
+    /// The device chosen earlier. An Apple Watch has no strap to tap: NOOP's alerts reach it as any iPhone
+    /// notification does, so the step says that instead of promising a strap buzz.
+    var device: OnboardingDevice = .strap
     @State private var pulse = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Low Power Mode / "Reduce motion in NOOP" pose these looping glows still too. Onboarding is
@@ -1120,6 +1123,19 @@ private struct NotificationsStep: View {
                 .frame(height: 130)
 
                 #if os(iOS)
+                if device == .appleWatch {
+                    InfoCard(
+                        icon: "applewatch.radiowaves.left.and.right",
+                        role: "green",
+                        title: String(localized: "On your wrist"),
+                        message: String(localized: "NOOP's reminders reach your Apple Watch like any notification from \(Platform.deviceNounPhrase). No need to reach for it.")
+                    )
+                    VStack(spacing: 12) {
+                        Checkline(text: String(localized: "Strain nudges and reminders show on your watch the moment they fire."))
+                        Checkline(text: String(localized: "Everything stays on \(Platform.deviceNounPhrase): no account, no cloud."))
+                    }
+                    .frame(maxWidth: 460)
+                } else {
                 // iOS gives an app no way to observe *other* apps' notifications, and the per-app picker
                 // behind it is NSWorkspace-based (macOS-only). So drop the cross-app relay claim here and
                 // keep only what iOS genuinely does: NOOP's own strain nudges + smart alarm buzz the strap
@@ -1136,6 +1152,7 @@ private struct NotificationsStep: View {
                     Checkline(text: String(localized: "It all stays on your strap and \(Platform.deviceNounPhrase): no account, no cloud."))
                 }
                 .frame(maxWidth: 460)
+                }
                 #else
                 InfoCard(
                     icon: "applewatch.radiowaves.left.and.right",
@@ -1968,7 +1985,7 @@ private struct DeviceStep: View {
                        unusable: nil)
                 #if os(iOS)
                 choice(.appleWatch, icon: "applewatch", role: "teal", title: String(localized: "Apple Watch"),
-                       body: String(localized: "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them the same way."),
+                       body: String(localized: "No strap needed. NOOP reads your watch's heart rate, sleep and activity from Apple Health and scores them with the same formulas. The scores come close to a strap's, they are not the same."),
                        unusable: AppleWatchAvailabilityReader.dataSourceStatus().reason
                         .map(AppleWatchAvailabilityReader.text))
                 #endif

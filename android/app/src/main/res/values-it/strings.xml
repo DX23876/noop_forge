@@ -802,7 +802,7 @@
     <string name="l10n_notifications_settings_screen_voip_calls_96c5a102">Chiamate VoIP</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Avvisi al polso</string>
     <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">L\'invio al polso richiede l\'Accesso alle notifiche, così NOOP può sapere quali app inviano notifiche you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
-    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Il bracciale misura, NOOP Forge ti mostra cosa farne. Tutto resta su questo telefono.</string>
+    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">La tua fascia o il tuo orologio misura, NOOP Forge ti mostra cosa farne. Tutto resta su questo telefono.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Prima di collegare</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Uno stato discreto e continuo</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">Su di te</string>
@@ -1806,13 +1806,15 @@
     <string name="onboarding_cta_enter">Entra in NOOP</string>
     <string name="onboarding_three_promises">Tre cose prima di iniziare.</string>
     <string name="onboarding_recovery_body">Recovery, Strain e Sleep mostrano quanto sei pronto, quanto hai fatto e come hai dormito.</string>
-    <string name="onboarding_live_hr_body">Collega un WHOOP, una fascia cardio o una macchina della palestra e vedi ogni battito all\'istante. Il tuo storico da WHOOP, Apple Health, Oura, Fitbit o Garmin viene con te.</string>
+    <string name="onboarding_live_hr_body">Collega un WHOOP, una fascia cardio o un attrezzo da palestra e vedi ogni battito in tempo reale. Niente fascia? Va bene anche un orologio. La tua cronologia da WHOOP, Apple Health, Oura, Fitbit o Garmin viene con te.</string>
     <string name="onboarding_local_data_body">Tutto è salvato su questo telefono. Nessun account, nessun cloud, nessuno legge con te.</string>
     <string name="onboarding_expectations_subtitle">Così dopo niente ti sorprende.</string>
-    <string name="onboarding_expectation_independent_body">NOOP è un progetto personale e aperto - non è l\'app WHOOP e non è affiliato a WHOOP. Legge una fascia di tua proprietà, sul tuo dispositivo. Consideralo un lavoro in corso già capace, piuttosto che un prodotto finito.</string>
+    <string name="onboarding_expectation_independent_body">NOOP è un progetto personale e aperto: non è l\'app WHOOP e non è affiliato a WHOOP. Legge una fascia o un orologio tuo, sul tuo dispositivo. Consideralo un lavoro in corso capace, non un prodotto finito.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 è testato e funziona da cima a fondo. WHOOP 5.0/MG è più recente: la frequenza cardiaca dal vivo funziona già, ma le metriche più profonde (recupero, carico, sonno) per 5/MG sono ancora in fase di studio. NOOP ti dice sempre cosa è attivo e cosa è ancora in costruzione.</string>
     <string name="onboarding_expectation_scores_body">La frequenza cardiaca in diretta è immediata. Recupero, carico e sonno si affinano man mano che NOOP impara la tua linea di base nelle prime notti in cui la indossi. Vuoi subito la tua cronologia? Importa la tua esportazione WHOOP in Sorgenti dati e viene recuperata in circa un minuto.</string>
-    <string name="onboarding_expectation_local_body">Nessun account, nessun cloud, nessuna sincronizzazione. NOOP parla solo con la tua fascia e tiene tutto in locale. I tuoi dati sono solo tuoi.</string>
+    <string name="onboarding_expectation_watch_title">Va bene anche un orologio</string>
+    <string name="onboarding_expectation_watch_body">Senza fascia, NOOP prende sonno e misurazioni del tuo orologio da Health Connect. I punteggi usano le stesse formule e si avvicinano a quelli di una fascia, non sono uguali.</string>
+    <string name="onboarding_expectation_local_body">Niente account, niente cloud, niente sincronizzazione. NOOP legge solo la tua fascia o il tuo orologio e tiene tutto in locale. I tuoi dati sono solo tuoi.</string>
     <string name="onboarding_bluetooth_subtitle">NOOP usa il Bluetooth per trovare la tua fascia. Quando continui, concedi l\'autorizzazione così può eseguire la scansione.</string>
     <string name="onboarding_bluetooth_local_body">NOOP parla con il bracciale direttamente via Bluetooth. Nessun server in mezzo: ogni misura resta su questo dispositivo.</string>
     <string name="onboarding_bluetooth_permission">Quando Android lo chiede, consenti il Bluetooth così NOOP può eseguire la scansione e collegarsi.</string>

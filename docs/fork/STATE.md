@@ -42,20 +42,21 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   steps, Health connects, the watch becomes the active device (Settings hub shows no strap row and no Strap
   Actions). Today shows Recovery 70 and Sleep 78 from the watch's nights; Recovery's breakdown uses the watch's
   HRV, resting HR and breathing with 14 days of history; Sleep shows the watch's night with heart rate and
-  stages. Differences still open, for one pass:
-  1. Setup welcome says "your strap measures" before the device is chosen.
-  2. "What NOOP does" and "What to expect" talk about the strap only.
-  3. The watch choice says NOOP "scores it the same way"; too strong until the comparison passed.
-  4. Step 11 (notifications) promises the strap buzzes; with the watch it should not.
-  5. Settings hub intro still says "Set up your strap".
-  6. The Apple Watch settings row reads "no Apple Watch paired" in the simulator while the watch is the
-     data source; the row is about the watch app, its wording should say so.
-  7. Recovery and Sleep show no "Apple Watch" source line on the active device's own scores (only the
-     fallback rows carry it).
-  8. Effort reads 0 on the seed (no workout and daytime heart rate in the seed), not checked further.
+  stages. The eight differences of that round were fixed in one pass on 2026-12-10: setup texts name
+  strap or watch (welcome, "What NOOP does", a fifth expectation "A watch works too", watch choice says the
+  scores come close, not the same), the notifications step promises a watch notification instead of a
+  strap buzz, Settings opens with "Set up your device", the watch-app row reads "NOOP on Apple Watch",
+  row lists and the sleep pages name "Apple Watch" (core `ScoreProvenance.healthPlatformName`, Kotlin
+  names Health Connect), and the seed gets a midday walk. Effort 0 was the seed, not the scoring: its
+  daytime pulse never left 60 to 95, below half the heart-rate reserve where Edwards zones start, so a
+  strap with the same pulse scores 0 as well; workout days scored 21 to 55. The Explorer's readings table
+  names a computed day by its stored input provenance (`WhoopStore.scoreInputSources`, one read per series),
+  since the analysis pass writes the watch's scores under `my-whoop-noop` too; a strap day keeps
+  "On-device". Checked in the simulator on 2026-12-10: all eight on screen, rest days now 8 to 14 Effort.
+  Android's readings table does not read provenance yet.
 - Not built: a device choice in Android's onboarding, the stress tile's "not with the watch" note, watch
   workout kcal from Apple.
-- Open: the differences above, an Android emulator round, Oura with a real ring, the watch alarm on a real
+- Open: an Android emulator round, Oura with a real ring, the watch alarm on a real
   watch, the first comparison on the owner's data (needs a debug build on the iPhone and a database pull),
   `Tools/local-tests.sh`. Push and merge need the owner's yes.
 

@@ -328,7 +328,8 @@ struct ForgeSleepView: View {
         // old screen says so in its own words; a night without the stager's segments gets neither line.
         let caption = (night.realSegments?.count ?? 0) >= 2
             ? (repo.activeDeviceIsOura ? String(localized: "raw on-device stages")
-                                       : String(localized: "stages approximate (on-device)"))
+               : repo.activeDeviceIsAppleWatch ? String(localized: "stages from your Apple Watch")
+               : String(localized: "stages approximate (on-device)"))
             : nil
         VStack(alignment: .leading, spacing: 10) {
             Text(caption.map {

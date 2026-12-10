@@ -695,7 +695,7 @@
     <string name="l10n_notifications_settings_screen_voip_calls_96c5a102">Połączenia VoIP</string>
     <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Alerty na nadgarstku</string>
     <string name="l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784">Dostawa na nadgarstek wymaga dostępu do powiadomień, aby NOOP mógł odczytać, które aplikacje powiadamiają you. Nothing leaves this device. Your choices are saved now and apply automatically once access is granted.</string>
-    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Opaska mierzy, NOOP Forge pokazuje, co z tym zrobić. Wszystko zostaje na tym telefonie.</string>
+    <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Twoja opaska lub zegarek mierzy, NOOP Forge pokazuje, co z tym zrobić. Wszystko zostaje na tym telefonie.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Zanim się połączymy</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">Spokojny, ciągły stan</string>
     <string name="l10n_onboarding_screen_about_you_5c4698b6">O tobie</string>
@@ -1702,13 +1702,15 @@
     <string name="onboarding_cta_enter">Wpisz NOOP</string>
     <string name="onboarding_three_promises">Trzy rzeczy na start.</string>
     <string name="onboarding_recovery_body">Recovery, Strain i Sleep pokazują, jak bardzo jesteś gotowy, ile zrobiłeś i jak spałeś.</string>
-    <string name="onboarding_live_hr_body">Połącz WHOOP, pas na klatkę lub sprzęt na siłowni i zobacz każde uderzenie na bieżąco. Twoja historia z WHOOP, Apple Health, Oura, Fitbit lub Garmin idzie z tobą.</string>
+    <string name="onboarding_live_hr_body">Połącz WHOOP, pas piersiowy lub urządzenie na siłowni i zobacz każde uderzenie na bieżąco. Nie masz opaski? Zegarek też działa. Twoja historia z WHOOP, Apple Health, Oura, Fitbit lub Garmin przechodzi z tobą.</string>
     <string name="onboarding_local_data_body">Wszystko jest zapisane na tym telefonie. Bez konta, bez chmury, nikt nie podgląda.</string>
     <string name="onboarding_expectations_subtitle">Żeby później nic cię nie zaskoczyło.</string>
-    <string name="onboarding_expectation_independent_body">NOOP to osobisty, otwarty projekt - nie aplikacja WHOOP i niezwiązany z WHOOP. Odczytuje posiadany pasek na Twoim urządzeniu. Traktuj to jako wydajną pracę w toku, a nie gotowy produkt.</string>
+    <string name="onboarding_expectation_independent_body">NOOP to osobisty, otwarty projekt: to nie aplikacja WHOOP i nie jest powiązany z WHOOP. Odczytuje twoją opaskę lub zegarek na twoim własnym urządzeniu. Traktuj go jako solidny projekt w toku, a nie gotowy produkt.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 został przetestowany i działa kompleksowo. WHOOP 5.0/MG jest nowszy: tętno na żywo działa już dzisiaj, ale głębsze wskaźniki (regeneracja, wysiłek, sen) dla 5/MG wciąż są opracowywane. NOOP zawsze informuje Cię, co jest na żywo, a co jeszcze w budowie.</string>
     <string name="onboarding_expectation_scores_body">Tętno na żywo jest natychmiastowe. Regeneracja, wytężaj siły i wyostrzaj sen, gdy NOOP uczy się Twojego poziomu bazowego podczas pierwszych nocy noszenia. Chcesz teraz swoją historię? Zaimportuj eksport WHOOP do źródeł danych, a jego uzupełnienie zajmie około minuty.</string>
-    <string name="onboarding_expectation_local_body">Bez konta, bez chmury, bez synchronizacji. NOOP komunikuje się tylko z Twoim paskiem i utrzymuje wszystko lokalnie. Twoje dane są wyłącznie Twoje.</string>
+    <string name="onboarding_expectation_watch_title">Zegarek też działa</string>
+    <string name="onboarding_expectation_watch_body">Bez opaski NOOP pobiera sen i pomiary z zegarka z Health Connect. Wyniki korzystają z tych samych wzorów i są zbliżone do wyników opaski, ale nie takie same.</string>
+    <string name="onboarding_expectation_local_body">Bez konta, bez chmury, bez synchronizacji. NOOP odczytuje tylko twoją opaskę lub zegarek i trzyma wszystko lokalnie. Twoje dane należą tylko do ciebie.</string>
     <string name="onboarding_bluetooth_subtitle">NOOP używa Bluetooth do znalezienia paska. Kontynuując, zezwól na pozwolenie, aby mógł skanować.</string>
     <string name="onboarding_bluetooth_local_body">NOOP rozmawia z opaską bezpośrednio przez Bluetooth. Bez serwera pośrodku: każdy pomiar zostaje na tym urządzeniu.</string>
     <string name="onboarding_bluetooth_permission">Gdy Android zapyta, zezwól na Bluetooth, aby NOOP mógł skanować i łączyć się.</string>

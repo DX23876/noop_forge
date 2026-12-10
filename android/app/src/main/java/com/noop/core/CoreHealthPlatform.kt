@@ -39,5 +39,7 @@ class CoreHealthPlatform {
     companion object {
         /** `HealthPlatformDevice.healthConnectWatch` in the core. */
         const val DEVICE_ID = "health-connect-watch"
+        /** The rows NOOP computes from that watch's readings. */
+        const val COMPUTED_ID = "$DEVICE_ID-noop"
     }
 }
