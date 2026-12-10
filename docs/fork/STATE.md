@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-09 (after the PR and parity push)
+Last updated: 2026-12-10 (torn backups)
 
 ## Release
 
@@ -19,6 +19,15 @@ None open. On 2026-12-09 every open branch was merged through `feature/merge-202
 `journal-entries` and `opt-dbsize2`), `feature/strength-planner`, `claude/practical-allen-32lq19` (Stress v2
 plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
 feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
+
+## Checkpoint 2026-12-10 afternoon (torn backups)
+
+- On `fix/backup-interrupted` (from `origin/main` `ea355aefd`), committed locally, not pushed: a folder backup is
+  written as `<name>.noopbak.partial`, read back, then renamed; leftovers are removed on the next run (core, iOS,
+  Android). iOS runs the daily catch-up only in the foreground. Package tests and `compileFullDebugKotlin` pass;
+  the app targets are not compiled yet and `Tools/local-tests.sh` has not run.
+- Cause found for the owner's missing nights (12-07 to 12-10): another NOOP-family app on the same iPhone took
+  the strap's banked records first. No code change for that.
 
 ## Checkpoint 2026-12-10 morning (the "left as is" differences closed)
 
