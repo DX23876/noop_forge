@@ -125,11 +125,17 @@ final class CoachMyLogsAndZonesTests: XCTestCase {
         // answered from the coach's impression of the chat; the tool reads every area under its own grant and
         // returns coverage and counts only. Its per-round cost is paid only on an inventory question: the
         // per-turn policy offers it on the same turns as `get_data_catalog`.
-        XCTAssertEqual(engine.coachTools.count, 41,
+        //
+        // 41 → 48: the seven Training Studio tools (get_plan_context, find_exercises, solve_plan, audit_plan,
+        // propose_training_plan, revise_training_plan, import_training_plan; 2026-12-10). Reviewed and intended. The
+        // coach writes, checks and imports whole Studio plans through the core's one validator; without
+        // find_exercises it would invent exercise ids, and without the solver and the audit it would plan blind to
+        // the wearer's profile and safety limits. Every write is a draft the wearer starts in Training Studio.
+        XCTAssertEqual(engine.coachTools.count, 48,
                        "tool count changed — confirm the added per-round cost is intended")
 
         engine.toolConsent.enabled.insert(.patterns)
-        XCTAssertEqual(engine.coachTools.count, 43,
+        XCTAssertEqual(engine.coachTools.count, 50,
                        "the second opt-in adds personal patterns and training preferences")
     }
 

@@ -110,6 +110,21 @@ enum CoachTool: String, CaseIterable {
     case proposeDietChange = "propose_diet_change"
     /// The wearer's wishes for a strength plan in the planner's own answers, waiting in the planner (K1 to K7).
     case proposeStrengthPlan = "propose_strength_plan"
+    /// Training Studio (`CoachStudioTools.swift`): what planning starts from (athlete profile, safety limits,
+    /// equipment, the followed plan and the drafts). Read only.
+    case planContext = "get_plan_context"
+    /// The NOOP exercise library by words, pattern, muscle or equipment: the only source of exercise ids for a plan.
+    case findExercises = "find_exercises"
+    /// The engine's three strategies for goals and a week. Stores nothing.
+    case solvePlan = "solve_plan"
+    /// The validator's findings and the audit of a plan. Changes nothing.
+    case auditPlan = "audit_plan"
+    /// A whole plan, or a solved strategy with changes, stored as a draft for the wearer to start.
+    case proposeTrainingPlan = "propose_training_plan"
+    /// Targeted changes to a stored plan; the followed plan stays and the revision becomes a draft.
+    case reviseTrainingPlan = "revise_training_plan"
+    /// Another plan translated into the Studio's format, stored as a draft with its source text.
+    case importTrainingPlan = "import_training_plan"
     /// The food log with its notes, goals, nutrient gaps and badges (owner, 2026-11-21).
     case foodLog = "get_food_log"
 
@@ -304,6 +319,9 @@ enum CoachTool: String, CaseIterable {
                 + "habit missing from the journal suggest the entry in the rationale). operation=update only with "
                 + "exact ids from the goal context. Set use_current_baseline=true instead of inventing a starting "
                 + "value. Never propose nutrition, medication, dosage or treatment routines."
+        case .planContext, .findExercises, .solvePlan, .auditPlan, .proposeTrainingPlan, .reviseTrainingPlan,
+             .importTrainingPlan:
+            return studioDescription
         case .findHevyExercises:
             return "Search the user's synced Hevy exercise catalogue by name, muscle group and/or equipment. "
                 + "Returns each movement's exercise_template_id, which propose_hevy_routine requires. ALWAYS "
@@ -704,6 +722,9 @@ enum CoachTool: String, CaseIterable {
                 ],
                 "required": ["sport", "sport_family", "intent"]
             ]
+        case .planContext, .findExercises, .solvePlan, .auditPlan, .proposeTrainingPlan, .reviseTrainingPlan,
+             .importTrainingPlan:
+            return studioInputSchema
         case .findHevyExercises:
             return [
                 "type": "object",
@@ -1502,6 +1523,9 @@ extension AICoachEngine {
             return proposeDietChangeTool(input: input)
         case .proposeStrengthPlan:
             return proposeStrengthPlanTool(input: input)
+        case .planContext, .findExercises, .solvePlan, .auditPlan, .proposeTrainingPlan, .reviseTrainingPlan,
+             .importTrainingPlan:
+            return await studioCoachTool(tool, input: input)
         case .foodLog:
             return await foodLogTool(from: input["from"] as? String, to: input["to"] as? String,
                                      entries: input["entries"] as? Bool ?? false)
