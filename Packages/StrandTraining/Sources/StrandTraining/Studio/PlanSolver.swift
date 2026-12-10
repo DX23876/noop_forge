@@ -158,7 +158,13 @@ public enum PlanSolver {
             guard let id = d.goalId, let goal = request.goals.goals.first(where: { $0.id == id }) else { return nil }
             let coverage = audited[id] ?? stats.coverage(d.full, family: d.family)
             let profile = request.profile
+            // Critical speed is a running measure (the athlete model reads it from runs only): a ride, swim or row
+            // goal shows no running number, only its coverage, until that sport has a model of its own.
+            let runs = (goal.family ?? .running) == .running
             switch goal.kind {
+            case .race where !runs, .endurance where !runs:
+                return StudioGoalOutlook(goalId: id, measure: .activeMinutesPerWeek, now: nil, expected: nil,
+                                         coverage: coverage)
             case .race:
                 if let cs = profile.criticalSpeed, let distance = goal.distanceM, marathonDistance.contains(distance),
                    cs.value > 0 {

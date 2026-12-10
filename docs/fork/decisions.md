@@ -3118,6 +3118,16 @@ The owner wants the best training planner of all time as the app's showcase, in 
   draws the faint daily values only in the three weeks before an event; elsewhere a ninety-minute sport swung
   them so far that they drowned the weekly curve. `NoopCoreJNI` now links `CoachStudioTools.swift`, whose missing
   link had broken the core build since the coach tools landed.
+- **S24** An outside review of the Studio (2026-12-10, strength athlete, endurance and team sport, app developer
+  views; relayed from the Apple Watch session with the owner's yes) found two errors, fixed now: a ride, swim or
+  row goal showed the wearer's critical running speed as its outlook (the athlete model reads runs only; such a
+  goal now shows its coverage alone), and a sport's played days did not count as key days, so full-body strength
+  could land the day before a match (`StudioAvailability.isSportDay` now joins `fixedKeyDays`, so the 48-hour
+  heavy-legs rule and the spacing of hard days read them). Its other points are scheduled, not built, in
+  `STATE.md` (next Studio round). One point was withdrawn by the reviewer: two sessions a day already exist
+  (`Day.allowsDouble`, the soft `doubleDay` rule). Kept as strengths by name: offers instead of orders, no
+  streaks, the comeback after illness, matching Health workouts, backup, VoiceOver, the deterministic solver,
+  one constants table with sources.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

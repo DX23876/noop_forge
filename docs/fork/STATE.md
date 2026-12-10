@@ -41,6 +41,21 @@ feasibility tooling. The next piece of work starts a fresh branch from `origin/m
   sessions), a fixed-sessions editor on the week card, the forecast's daily line only before an event, the
   missing `CoachStudioTools.swift` link in `NoopCoreJNI` restored. Checked in the simulator (run, ride and
   football on two days, strategies, fixed sessions); compiled under Xcode 27.2, not under the pinned Xcode.
+- Next Studio round, from the outside review (S24), in this order:
+  1. Trust: a version of the solver rules in the plan document so a rebuild after an update never changes a
+     running plan silently; a frozen persona bank (beginner, hybrid, cyclist, footballer, over 60, little time)
+     of hand-checked plans as a regression test; solver run time measured for older iPhones.
+  2. Strength: exercise swap and browsing in the Studio with a reason per exercise (`ExerciseSwap` exists);
+     supersets for short sessions (`supersetGroup` is never set); a weight step per equipment; push and pull
+     balance; a training style (machines, free weights, bodyweight, mixed); accessory rotation between blocks;
+     more than one strength goal or a focus region without a muscle goal.
+  3. Team sport: match-day logic (the day before easy, the day after recovery), pre-season, season and break
+     phases, athletics (jumps, sprints, changes of direction); specific support for climbing, combat sports,
+     golf and hiking; balance and fall prevention for older wearers.
+  4. Endurance: a power measure for cycling (CP or FTP), swim threshold pace and technique sessions,
+     triathlon and duathlon with brick sessions instead of the two-sports conflict.
+  5. Use: a first plan after three or four questions, refined later; reminders of planned sessions;
+     explanations without a coach key; exercise names and beginner instructions checked in nine languages.
 - Open: owner's word that iOS is final, then Android 1:1 in one pass (`com.noop.ui.forge.studio`); the calendar
   and the import on a real iPhone; `Tools/local-tests.sh` before the push.
 - WhoopStore migrations held by this branch: v115 `training-plan`, v116, v117 `athlete-profile`. Any further

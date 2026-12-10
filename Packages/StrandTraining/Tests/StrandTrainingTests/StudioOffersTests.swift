@@ -101,4 +101,33 @@ final class StudioOffersTests: XCTestCase {
         XCTAssertLessThanOrEqual(try coverage(week), 0.5)
         XCTAssertGreaterThan(try coverage(played), 0.9)
     }
+
+    // MARK: Found in the outside review of 2026-12-10
+
+    func testARideGoalShowsNoRunningSpeed() throws {
+        var profile = AthleteProfile(experience: .intermediate, computedFor: PlanSolverTests.start)
+        profile.criticalSpeed = StudioEstimate(value: 3.6, low: 3.4, high: 3.8, basis: .personal, observations: 6)
+        let request = StudioRequest(goals: StudioGoalStack([StudioGoal(id: "r", kind: .endurance, family: .cycling),
+                                                            StudioGoal(id: "l", kind: .endurance, family: .running)]),
+                                    availability: week, setup: StudioSetup(experience: .intermediate),
+                                    periodization: .automatic, profile: profile, startDay: PlanSolverTests.start,
+                                    today: PlanSolverTests.start, openEndedWeeks: 8)
+        let outlooks = try XCTUnwrap(PlanSolver.solve(request, catalog: PlanSolverTests.library).first).outlooks
+        let ride = try XCTUnwrap(outlooks.first { $0.goalId == "r" })
+        XCTAssertNotEqual(ride.measure, .criticalSpeed)
+        XCTAssertNil(ride.now)
+        XCTAssertEqual(outlooks.first { $0.goalId == "l" }?.measure, .criticalSpeed)
+    }
+
+    func testNoHeavyLegsTheDayBeforeAMatch() throws {
+        var availability = week
+        availability.setSportDays([.saturday], minutes: 90, title: "Football", goalId: "f")
+        let plan = try balanced(StudioGoalStack([StudioGoal(id: "f", kind: .sport, sport: .football)]),
+                                StudioSetup(experience: .intermediate, addsStrength: true), availability: availability)
+        let legs = plan.week(0).filter { PlanSolverTests.isStrength($0) && PlanSolverTests.loadsLegs($0) }
+        // Full-body days load the legs, so none lands in the 48 hours before the match (Thursday, Friday).
+        XCTAssertFalse(legs.contains { [.thursday, .friday, .saturday].contains($0.weekday) },
+                       "heavy legs before a match: \(legs.map(\.weekday))")
+        XCTAssertEqual(plan.week(0).filter(PlanSolverTests.isStrength).count, StudioConstants.whoStrengthDays)
+    }
 }

@@ -57,6 +57,8 @@ public struct StudioAvailability: Codable, Equatable, Sendable {
 
     /// Minutes a played sport session lasts when the wearer has not said.
     public static let defaultSportMinutes = 90
+    /// Whether a fixed session is a sport goal's played day (set by `setSportDays`).
+    public static func isSportDay(_ s: StudioSession) -> Bool { s.id.hasPrefix("sport-") && !s.serves.isEmpty }
 
     public func sportSessions(_ goalId: String) -> [StudioSession] {
         fixed.filter { $0.id.hasPrefix("sport-\(goalId)-") }
