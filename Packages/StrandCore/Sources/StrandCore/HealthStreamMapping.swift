@@ -47,6 +47,58 @@ public enum HealthStreamMapping {
         public init(start: Int, end: Int, value: Double) { self.start = start; self.end = end; self.value = value }
     }
 
+    /// One skin-temperature record as Health Connect stores it (`SkinTemperatureRecord`): a span, an optional
+    /// baseline and the changes from that baseline at points inside the span, all in °C. The record does not
+    /// always carry an absolute temperature; `skinTemperatureSpans` decides what it means.
+    public struct SkinTemperatureDeltas: Equatable, Sendable {
+        public let start: Int
+        public let end: Int
+        /// The absolute temperature the deltas are measured from, or nil when the writer did not give one.
+        public let baselineC: Double?
+        /// Where it was measured: Health Connect's constants, 0 unknown, 1 finger, 2 toe, 3 wrist.
+        public let location: Int
+        public let deltas: [Reading]
+        public init(start: Int, end: Int, baselineC: Double?, location: Int, deltas: [Reading]) {
+            self.start = start; self.end = end; self.baselineC = baselineC; self.location = location
+            self.deltas = deltas
+        }
+
+        public static let locationUnknown = 0
+        public static let locationWrist = 3
+    }
+
+    /// Skin-temperature records with a baseline and deltas, as absolute spans for `streams`.
+    ///
+    /// - With a baseline, each delta becomes `baseline + delta` and holds from its own time to the next
+    ///   delta's (the last one to the record's end), so the night's mean in the nightly funnel is the
+    ///   time-weighted mean of what the watch reported.
+    /// - Without a baseline nothing is stored. A delta alone is a change from a level only its writer knows;
+    ///   stored against a made-up level it would read as a real temperature on screen and could never be
+    ///   joined to a later record that does carry a baseline. The night reads as "not measured", never as
+    ///   zero or as the made-up level.
+    /// - Only the wrist (or an unstated location, which the Android reader passes only for records from a
+    ///   watch) counts: a finger or toe sits at a different level, and the deviation logic compares every
+    ///   night with the device's own nights.
+    /// - A delta outside the record's span, or one that is not finite, is dropped; the 25 to 43 °C plausibility
+    ///   bound is applied by `streams` as for every source.
+    public static func skinTemperatureSpans(_ records: [SkinTemperatureDeltas]) -> [SpanReading] {
+        var out: [SpanReading] = []
+        for record in records where record.end > record.start
+            && (record.location == SkinTemperatureDeltas.locationWrist
+                || record.location == SkinTemperatureDeltas.locationUnknown) {
+            guard let baseline = record.baselineC, baseline.isFinite else { continue }
+            let points = record.deltas
+                .filter { $0.value.isFinite && $0.ts >= record.start && $0.ts < record.end }
+                .sorted { $0.ts < $1.ts }
+            for (i, point) in points.enumerated() {
+                let until = i + 1 < points.count ? points[i + 1].ts : record.end
+                guard until > point.ts else { continue }
+                out.append(SpanReading(start: point.ts, end: until, value: baseline + point.value))
+            }
+        }
+        return out
+    }
+
     public enum HRVKind: String, Sendable { case sdnn, rmssd }
 
     public struct HRVReading: Equatable, Sendable {

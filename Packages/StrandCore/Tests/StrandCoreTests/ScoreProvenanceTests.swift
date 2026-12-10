@@ -1,4 +1,5 @@
 @testable import StrandCore
+import WhoopStore
 import XCTest
 
 /// How the Today hero names the provider of a score, on both platforms (`ScoreProvenance.label`).
@@ -34,5 +35,33 @@ final class ScoreProvenanceTests: XCTestCase {
         for id in ["my-whoop", "my-whoop-noop", "apple-health", "oura-import"] {
             XCTAssertNil(ScoreProvenance.healthPlatformName(sourceId: id))
         }
+    }
+
+    /// The readings table (Explorer on iOS, the vital detail on Android) names a computed day by the watch its
+    /// inputs came from, and keeps every other day's own source.
+    func testTheReadingsTableNamesAComputedWatchDayByTheWatch() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.persistMetricSeriesWithProvenance(
+            points: [MetricPoint(day: "2026-12-01", key: "recovery", value: 70),
+                     MetricPoint(day: "2026-12-02", key: "recovery", value: 64)],
+            provenance: [ScoreInputProvenanceRow(day: "2026-12-01", key: "recovery", sourceId: "my-whoop"),
+                         ScoreInputProvenanceRow(day: "2026-12-02", key: "recovery",
+                                                 sourceId: HealthPlatformDevice.healthConnectWatch),
+                         ScoreInputProvenanceRow(day: "2026-12-03", key: "strain",
+                                                 sourceId: HealthPlatformDevice.healthConnectWatch)],
+            deviceId: "my-whoop-noop")
+        let points: [(day: String, source: String)] = [
+            ("2026-11-30", "my-whoop"),          // imported strap day
+            ("2026-12-01", "my-whoop-noop"),     // computed from the strap
+            ("2026-12-02", "my-whoop-noop"),     // computed from the watch
+            ("2026-12-02", "apple-health"),      // a second point for the same day: the first one counts
+            ("2026-12-03", "my-whoop-noop"),     // provenance stored for another key only
+            ("2026-12-04", "my-whoop-noop"),     // no provenance at all (older than its storage)
+        ]
+        let shown = await ScoreProvenance.readingsSources(points: points, metricKey: "recovery", store: store)
+        XCTAssertEqual(shown, ["2026-11-30": "my-whoop", "2026-12-01": "my-whoop-noop",
+                               "2026-12-02": HealthPlatformDevice.healthConnectWatch,
+                               "2026-12-03": "my-whoop-noop", "2026-12-04": "my-whoop-noop"])
+        XCTAssertEqual(ScoreProvenance.healthPlatformName(sourceId: shown["2026-12-02"] ?? ""), "Health Connect")
     }
 }

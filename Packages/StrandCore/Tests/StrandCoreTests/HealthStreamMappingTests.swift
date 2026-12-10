@@ -25,6 +25,80 @@ final class HealthStreamMappingTests: XCTestCase {
         XCTAssertEqual(s.skinTemp.first?.unit, "centi_c")
     }
 
+    // MARK: - Health Connect skin temperature (baseline and deltas)
+
+    func testABaselineAndDeltasBecomeAbsoluteSpans() {
+        let record = M.SkinTemperatureDeltas(
+            start: 0, end: 600, baselineC: 34.0, location: M.SkinTemperatureDeltas.locationWrist,
+            deltas: [.init(ts: 300, value: -0.25), .init(ts: 0, value: 0.5)])
+        let spans = M.skinTemperatureSpans([record])
+        XCTAssertEqual(spans, [.init(start: 0, end: 300, value: 34.5), .init(start: 300, end: 600, value: 33.75)],
+                       "each delta holds until the next, the last one until the record's end")
+        let s = M.streams(heartRate: [], respiratoryRate: [], wristTemperatureC: spans)
+        XCTAssertEqual(s.skinTemp.map(\.raw), [3450, 3450, 3450, 3450, 3450, 3375, 3375, 3375, 3375, 3375])
+        let mean = Double(s.skinTemp.map(\.raw).reduce(0, +)) / Double(s.skinTemp.count) / 100
+        XCTAssertEqual(mean, 34.125, accuracy: 1e-9, "the night's mean is the time-weighted mean of the record")
+    }
+
+    func testWithoutABaselineTheNightIsNotMeasured() {
+        let record = M.SkinTemperatureDeltas(start: 0, end: 600, baselineC: nil,
+                                             location: M.SkinTemperatureDeltas.locationWrist,
+                                             deltas: [.init(ts: 0, value: 0.4)])
+        XCTAssertTrue(M.skinTemperatureSpans([record]).isEmpty, "a delta alone is never a temperature, nor zero")
+        let nan = M.SkinTemperatureDeltas(start: 0, end: 600, baselineC: .nan,
+                                          location: M.SkinTemperatureDeltas.locationWrist,
+                                          deltas: [.init(ts: 0, value: 0.4)])
+        XCTAssertTrue(M.skinTemperatureSpans([nan]).isEmpty)
+    }
+
+    func testOnlyTheWristOrAnUnstatedPlaceCounts() {
+        func record(_ location: Int) -> M.SkinTemperatureDeltas {
+            .init(start: 0, end: 600, baselineC: 34, location: location, deltas: [.init(ts: 0, value: 0)])
+        }
+        XCTAssertEqual(M.skinTemperatureSpans([record(3)]).count, 1, "wrist")
+        XCTAssertEqual(M.skinTemperatureSpans([record(0)]).count, 1, "not stated")
+        XCTAssertTrue(M.skinTemperatureSpans([record(1)]).isEmpty, "finger")
+        XCTAssertTrue(M.skinTemperatureSpans([record(2)]).isEmpty, "toe")
+    }
+
+    func testDeltasOutsideTheRecordOrNotFiniteAreDropped() {
+        let record = M.SkinTemperatureDeltas(
+            start: 100, end: 400, baselineC: 34, location: 3,
+            deltas: [.init(ts: 50, value: 1), .init(ts: 100, value: 0.2), .init(ts: 200, value: .infinity),
+                     .init(ts: 400, value: 1)])
+        XCTAssertEqual(M.skinTemperatureSpans([record]), [.init(start: 100, end: 400, value: 34.2)])
+        let empty = M.SkinTemperatureDeltas(start: 400, end: 100, baselineC: 34, location: 3,
+                                            deltas: [.init(ts: 200, value: 0)])
+        XCTAssertTrue(M.skinTemperatureSpans([empty]).isEmpty, "a record that ends before it starts holds nothing")
+    }
+
+    func testAnImplausibleAbsoluteValueIsDroppedByTheStreams() {
+        let spans = M.skinTemperatureSpans([.init(start: 0, end: 120, baselineC: 20, location: 3,
+                                                  deltas: [.init(ts: 0, value: 0.5)])])
+        XCTAssertEqual(spans.count, 1)
+        XCTAssertTrue(M.streams(heartRate: [], respiratoryRate: [], wristTemperatureC: spans).skinTemp.isEmpty)
+    }
+
+    func testHealthConnectSkinTemperatureReachesTheStore() async throws {
+        let store = try await WhoopStore.inMemory()
+        let bed = 1_765_000_000
+        let json = """
+        {"hr": [[\(bed), 55]],
+         "skinTempDeltas": [{"start": \(bed), "end": \(bed + 240), "baseline": 33.9, "location": 3,
+                             "deltas": [[\(bed), 0.3], [\(bed + 120), -0.1]]},
+                            {"start": \(bed + 3_600), "end": \(bed + 3_900), "location": 3,
+                             "deltas": [[\(bed + 3_600), 0.3]]}],
+         "windowStart": \(bed - 86_400), "windowEnd": \(bed + 86_400)}
+        """
+        let input = try JSONDecoder().decode(HealthPlatformIngest.Input.self, from: Data(json.utf8))
+        _ = try await HealthPlatformIngest.ingest(input, deviceId: HealthPlatformDevice.healthConnectWatch, store: store)
+        let rows = try await store.skinTempSamples(deviceId: HealthPlatformDevice.healthConnectWatch,
+                                                   from: bed - 60, to: bed + 7_200, limit: 100)
+        XCTAssertEqual(rows.map(\.ts), [bed, bed + 60, bed + 120, bed + 180],
+                       "the record without a baseline stores nothing")
+        XCTAssertEqual(rows.map(\.raw), [3420, 3420, 3380, 3380], "centi-degrees, as every reader expects")
+    }
+
     func testRespiratoryRateOfTheWatchReachesTheNightNotTheStager() {
         let rows = [RespSample(ts: 1, raw: 14_000, unit: OuraRespScale.unitTag)]
         XCTAssertEqual(OuraRespScale.forVendorRate(rows, deviceId: M.watchDeviceId).count, 1)

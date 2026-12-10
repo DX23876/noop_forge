@@ -9,16 +9,30 @@ import StrandImport
 /// NoopCoreJNI); no mapping lives in Kotlin.
 public enum HealthPlatformIngest {
     /// One reading per array: heart rate `[ts, bpm]`, respiratory rate `[ts, breaths]`, skin temperature
-    /// `[start, end, °C]`, HRV `[ts, ms, kind]` (kind 0 SDNN, 1 RMSSD). Sleep stages carry their writer, and
+    /// `[start, end, °C]` (absolute) or as baseline-and-delta records (`skinTempDeltas`), HRV `[ts, ms, kind]`
+    /// (kind 0 SDNN, 1 RMSSD). Sleep stages carry their writer, and
     /// the window says which nights this read covers, so nights the platform no longer reports are replaced.
     public struct Input: Decodable, Sendable {
         public var hr: [[Double]] = []
         public var resp: [[Double]]? = nil
         public var skinTemp: [[Double]]? = nil
+        /// Skin-temperature records as Health Connect stores them: a span, an optional baseline and deltas
+        /// (`HealthStreamMapping.skinTemperatureSpans` turns them into absolute spans, or drops them).
+        public var skinTempDeltas: [SkinTempRecord]? = nil
         public var hrv: [[Double]]? = nil
         public var sleep: [SleepStage]? = nil
         public var windowStart: Int
         public var windowEnd: Int
+    }
+
+    /// One `SkinTemperatureRecord`: `deltas` are `[ts, °C change]`, `baseline` is absent when the writer gave
+    /// none, `location` is Health Connect's measurement location (0 when not stated).
+    public struct SkinTempRecord: Decodable, Sendable {
+        public var start: Double
+        public var end: Double
+        public var baseline: Double? = nil
+        public var location: Int? = nil
+        public var deltas: [[Double]] = []
     }
 
     public struct SleepStage: Decodable, Sendable {
@@ -39,7 +53,11 @@ public enum HealthPlatformIngest {
         let resp = (input.resp ?? []).compactMap { $0.count >= 2 ? HealthStreamMapping.Reading(ts: Int($0[0]), value: $0[1]) : nil }
         let temp = (input.skinTemp ?? []).compactMap {
             $0.count >= 3 ? HealthStreamMapping.SpanReading(start: Int($0[0]), end: Int($0[1]), value: $0[2]) : nil
-        }
+        } + HealthStreamMapping.skinTemperatureSpans((input.skinTempDeltas ?? []).map { r in
+            .init(start: Int(r.start), end: Int(r.end), baselineC: r.baseline,
+                  location: r.location ?? HealthStreamMapping.SkinTemperatureDeltas.locationUnknown,
+                  deltas: r.deltas.compactMap { $0.count >= 2 ? .init(ts: Int($0[0]), value: $0[1]) : nil })
+        })
         let hrv = (input.hrv ?? []).compactMap { r -> HealthStreamMapping.HRVReading? in
             guard r.count >= 3 else { return nil }
             return .init(ts: Int(r[0]), ms: r[1], kind: r[2] >= 1 ? .rmssd : .sdnn)

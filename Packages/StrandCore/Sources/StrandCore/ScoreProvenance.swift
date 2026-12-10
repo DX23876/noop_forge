@@ -55,6 +55,27 @@ public enum ScoreProvenance {
         }
     }
 
+    /// The source each day of one resolved series is shown under in a readings table, keyed by day.
+    ///
+    /// A day keeps the source that supplied it (the first point per day), except a day NOOP computed (`-noop`)
+    /// whose stored input provenance names a watch read through a health platform: that day names the watch.
+    /// The analysis pass writes a watch's scores under the strap's computed id too, so the id alone cannot tell
+    /// a watch day from a strap day; the active device cannot either, since it would relabel old strap days after
+    /// a switch. A day without stored provenance keeps its own source ("On-device"), never a guess. One read per
+    /// computed series (`WhoopStore.scoreInputSources`), not one per day.
+    public static func readingsSources(points: [(day: String, source: String)], metricKey: String,
+                                       store: WhoopStore) async -> [String: String] {
+        var bySource: [String: String] = [:]
+        for point in points where bySource[point.day] == nil { bySource[point.day] = point.source }
+        for computed in Set(bySource.values).sorted() where computed.hasSuffix("-noop") {
+            let tags = (try? await store.scoreInputSources(deviceId: computed, key: metricKey)) ?? [:]
+            for (day, source) in bySource where source == computed {
+                if let tag = tags[day], healthPlatformName(sourceId: tag) != nil { bySource[day] = tag }
+            }
+        }
+        return bySource
+    }
+
     /// The hero names the provider that supplied the score inputs, not where NOOP ran the math. Registered
     /// device brands cover every live source; stable import ids cover providers without a paired registry row.
     /// Unknown ids remain visible rather than being falsely labelled as WHOOP.
