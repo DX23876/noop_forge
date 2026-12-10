@@ -131,7 +131,7 @@ public enum GuidedScript {
                 let r = StudioTargetResolver.resolve(target, profile: profile, family: session.family,
                                                      populationMaxHeartRate: populationMax)
                 g.paceBand = r.paceBand; g.heartRateBand = r.heartRateBand; g.powerBand = r.powerBand
-                g.effort = r.effort
+                g.effort = r.effort; g.basis = r.basis
             } else {
                 g.effort = defaultEffort(s.role, session: session)
             }
@@ -181,8 +181,11 @@ public enum GuidedScript {
                 for ex in round {
                     let cue: GuidedStep.Cue = lastEntry != ex.id ? .nextExercise : afterRest ? .restOver : .setReady
                     let length: StudioStepLength = ex.sets[k].durationS.map { .seconds($0) } ?? .open
+                    let set = ex.sets[k]
+                    let reps = set.repsMin.map { lo in lo...max(lo, set.repsMax ?? lo) } ?? set.repsMax.map { $0...$0 }
                     out.append(GuidedStep(index: 0, role: .work, length: length, exerciseId: ex.exerciseId,
-                                          setIndex: k, startCue: cue, haptic: .long))
+                                          setIndex: k, entryId: ex.id, setKind: set.kind, reps: reps,
+                                          suggestedKg: set.weightKg, startCue: cue, haptic: .long))
                     lastEntry = ex.id; afterRest = false
                 }
                 if let rest = round.last?.restSeconds, rest > 0 {
@@ -210,6 +213,7 @@ public enum GuidedScript {
                     let first = r == 0 && side == 0
                     out.append(GuidedStep(index: 0, length: .seconds(drill.seconds),
                                           exerciseId: drill.exerciseId ?? drill.key, setIndex: r * sides + side,
+                                          round: r, side: drill.perSide ? side : nil,
                                           startCue: first ? .nextExercise : .next, haptic: .tap))
                 }
             }
