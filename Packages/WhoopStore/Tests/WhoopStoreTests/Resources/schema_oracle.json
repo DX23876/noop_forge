@@ -115,7 +115,9 @@
   "v111-compact-skinTempSample",
   "v112-compact-gravitySample",
   "v113-compact-rrInterval",
-  "v114-whoop4-aux-sample"
+  "v114-whoop4-aux-sample",
+  "v115-training-plan",
+  "v116-routine-set-tempo-rir"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -3653,6 +3655,18 @@
      "affinity": "TEXT",
      "notNull": false,
      "default": null
+    },
+    {
+     "name": "tempo",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "targetRIR",
+     "affinity": "REAL",
+     "notNull": false,
+     "default": null
     }
    ],
    "primaryKey": [
@@ -6852,6 +6866,46 @@
    "primaryKey": [
     "deviceId",
     "ts"
+   ],
+   "indices": []
+  },
+  "trainingPlan": {
+   "platform": "ios_only",
+   "reason": "Fork Training Studio (GRDB v115): one row per Studio plan, the plan as JSON with its status. Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "json",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "createdAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "updatedAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
    ],
    "indices": []
   }

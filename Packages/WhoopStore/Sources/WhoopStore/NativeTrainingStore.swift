@@ -106,12 +106,12 @@ extension WhoopStore {
                 try db.execute(sql: """
                     INSERT INTO trainingRoutineSetPlan
                       (id, routineExerciseId, idx, phase, intensifier, targetWeightKg,
-                       repsMin, repsMax, targetDurationS, targetDistanceM, intensifierConfigJSON)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       repsMin, repsMax, targetDurationS, targetDistanceM, intensifierConfigJSON, tempo, targetRIR)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, arguments: [set.id.uuidString, exercise.id.uuidString, setIndex,
                                       set.phase.rawValue, set.intensifier.rawValue, set.targetWeightKg,
                                       set.repsMin, set.repsMax, set.targetDurationS, set.targetDistanceM,
-                                      try set.intensifierConfiguration.map(Self.json)])
+                                      try set.intensifierConfiguration.map(Self.json), set.tempo, set.targetRIR])
             }
         }
     }
@@ -163,7 +163,7 @@ extension WhoopStore {
                     targetDistanceM: row["targetDistanceM"],
                     intensifierConfiguration: try intensifierConfigRaw.map {
                         try Self.decode(SetIntensifierConfiguration.self, $0)
-                    }))
+                    }, tempo: row["tempo"], targetRIR: row["targetRIR"]))
             }
             var exercises: [String: [RoutineExercise]] = [:]
             for row in exerciseRows {

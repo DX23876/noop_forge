@@ -2485,6 +2485,32 @@ extension WhoopStore {
             // and autoindex double it, with its insert counter. The new table is empty, so this copies nothing.
             try CompactSampleLayout.migrate(db, table: "whoop4AuxSample", freeBytes: nil)
         }
+
+        // Training Studio (fork, 2026-12-10): one row per Studio plan, the whole `StudioPlan` as versioned JSON, with
+        // its status (draft, active, resting, archived) beside it so the active plan is found without decoding every
+        // plan. Its dated sessions reach the one plan as `plannedDay` rows of source `studio`. Wearer input, one new
+        // table, nothing existing touched; Android runs it through the shared core. Analysis migration required: no.
+        migrator.registerMigration("v115-training-plan") { db in
+            try db.execute(sql: """
+                CREATE TABLE trainingPlan (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  json TEXT NOT NULL,
+                  status TEXT NOT NULL,
+                  createdAt INTEGER NOT NULL,
+                  updatedAt INTEGER NOT NULL
+                )
+                """)
+        }
+
+        // Training Studio (fork, 2026-12-10): a Studio session prescribes tempo and repetitions in reserve per set; the
+        // routines it materialises for the logger keep both. Two nullable columns, nothing existing changes meaning.
+        // Analysis migration required: no.
+        migrator.registerMigration("v116-routine-set-tempo-rir") { db in
+            try db.alter(table: "trainingRoutineSetPlan") { t in
+                t.add(column: "tempo", .text)
+                t.add(column: "targetRIR", .double)
+            }
+        }
         return migrator
     }
 }

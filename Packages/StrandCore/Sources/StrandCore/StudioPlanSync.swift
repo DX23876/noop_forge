@@ -1,0 +1,134 @@
+import Foundation
+import StrandTraining
+import WhoopStore
+
+// MARK: - Training Studio: the active plan in the one plan
+//
+// Keeps the active Studio plan's coming weeks in `plannedDay` (source `.studio`) and its strength sessions as
+// routines the logger runs, on both platforms, the way `LadderPlanSync` keeps the walking and running plans. The
+// rows and routines come from `StudioMaterialize`, so a refresh with nothing new writes nothing, and a row the wearer
+// answered is never written over.
+//
+// The routines belong to one resting `TrainingProgram` per plan (`StudioMaterialize.programId`), because every
+// routine belongs to a program; it is resting so `TrainingPlan` never places them by weekday. Screens listing
+// programs leave it out (`isCarrier`).
+//
+// Analysis migration required: no. Plans are input.
+
+public enum StudioPlanSync {
+    /// How many weeks ahead, the current one included, are kept materialised.
+    public static let weeksAhead = 3
+
+    public struct Result: Equatable, Sendable, Encodable {
+        public let planId: String
+        /// Rows written or replaced, and open rows removed because the plan no longer holds them.
+        public let written: Int
+        public let removed: Int
+        /// Routines written, and routines of the plan no row points at any more, removed.
+        public let routinesWritten: Int
+        public let routinesRemoved: Int
+    }
+
+    public struct Activation: Equatable, Sendable, Encodable {
+        public let planId: String
+        /// Studio plans that were active and now rest.
+        public let rested: [String]
+        /// Strength programs (`TrainingProgram` ids) stood down.
+        public let stoodDownPrograms: [String]
+        /// Settings keys of the walking and running plans whose coming days were removed. The plans themselves are
+        /// app preferences (`LadderPlan.Kind.settingsKey`): the caller removes these keys, or the next ladder sync
+        /// writes the days again.
+        public let ladderSettingKeysToClear: [String]
+        public let refresh: Result?
+    }
+
+    /// Whether a program is the resting holder of a Studio plan's routines, which program lists leave out.
+    public static func isCarrier(_ program: TrainingProgram) -> Bool {
+        program.origin.name?.hasPrefix(carrierPrefix) ?? false
+    }
+
+    private static let carrierPrefix = "studio:"
+
+    /// Takes a stored plan up: it becomes active, the plan active before rests and loses its open days, every NOOP
+    /// programme being followed (strength, conditioning, mobility) stands down, the walking and running plans lose their open days, and the coming weeks
+    /// are written. `stored` reads one setting (UserDefaults on the iPhone, the arguments Android passed). Nil when no
+    /// plan with that id decodes.
+    public static func activate(store: WhoopStore, planId: String, today: String,
+                                now: Int = Int(Date().timeIntervalSince1970),
+                                stored: (String) -> String?) async throws -> Activation? {
+        guard let row = try await store.studioPlan(id: planId), row.plan != nil else { return nil }
+        let rested = try await store.studioPlans(status: .active).map(\.id).filter { $0 != planId }
+        for id in rested { try await removeOpenDays(store: store, planId: id, today: today) }
+        try await store.setStudioPlanStatus(id: planId, .active, now: now)
+
+        var stoodDown: [String] = []
+        for program in try await store.trainingPrograms()
+        where program.isActive && !isCarrier(program) {
+            if try await store.deactivateTrainingProgram(id: program.id, day: today, now: now) {
+                stoodDown.append(program.id.uuidString)
+            }
+        }
+        var keys: [String] = []
+        for kind in LadderPlan.Kind.allCases {
+            guard let ladder = LadderPlan.decode(stored(kind.settingsKey)), ladder.kind == kind else { continue }
+            await LadderPlanSync.end(store: store, kind: kind, today: today)
+            keys.append(kind.settingsKey)
+        }
+        return Activation(planId: planId, rested: rested, stoodDownPrograms: stoodDown, ladderSettingKeysToClear: keys,
+                          refresh: try await refresh(store: store, today: today, now: now))
+    }
+
+    /// Puts a plan aside (`resting`, or `archived` when it is done with): its open days from today on go; done and
+    /// skipped days, and the routines they ran, stay.
+    public static func standDown(store: WhoopStore, planId: String, to status: StudioPlanStatus = .resting,
+                                 today: String, now: Int = Int(Date().timeIntervalSince1970)) async throws {
+        try await removeOpenDays(store: store, planId: planId, today: today)
+        try await store.setStudioPlanStatus(id: planId, status, now: now)
+    }
+
+    /// Keeps the active plan's current week and the next ones (`weeksAhead`) materialised. Nil when no plan is active.
+    @discardableResult
+    public static func refresh(store: WhoopStore, today: String,
+                               now: Int = Int(Date().timeIntervalSince1970)) async throws -> Result? {
+        guard let plan = try await store.activeStudioPlan()?.plan,
+              let sinceStart = StudioDay.days(from: plan.startDay, to: today) else { return nil }
+        let mine = try await store.plannedDays(source: .studio).filter { StudioMaterialize.belongs($0, to: plan.id) }
+        let (upsert, deleteIds) = StudioMaterialize.plannedDays(plan: plan, fromWeek: max(0, sinceStart) / 7,
+                                                                weeks: weeksAhead, existing: mine, today: today, now: now)
+
+        // The rows as they will stand, and the routines they point at.
+        var final = Dictionary(mine.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        for row in upsert { final[row.id] = row }
+        for id in deleteIds { final[id] = nil }
+        let programId = StudioMaterialize.programId(planId: plan.id)
+        let storedRoutines = Set(try await store.trainingRoutines(programId: programId).map(\.id))
+        let written = Set(upsert.map(\.id))
+        // Changed rows rewrite their routine; an unchanged open row gets its routine back if it went missing.
+        let needRoutine = upsert + final.values.filter {
+            !written.contains($0.id) && $0.status.isOpen && $0.day >= today
+                && $0.routineId.map { !storedRoutines.contains($0) } ?? false
+        }
+        let routines = StudioMaterialize.routines(for: needRoutine.sorted { $0.id < $1.id }, planId: plan.id, now: now)
+        if !routines.isEmpty, !(try await store.trainingPrograms()).contains(where: { $0.id == programId }) {
+            try await store.upsertTrainingProgram(TrainingProgram(
+                id: programId, title: plan.title, kind: .strength, isActive: false,
+                origin: TrainingProgramOrigin(kind: .builder, name: carrierPrefix + plan.id), createdAt: now, updatedAt: now))
+        }
+        for routine in routines { try await store.upsertTrainingRoutine(routine) }
+        try await store.upsertPlannedDays(upsert)
+        try await store.deletePlannedDays(ids: deleteIds)
+
+        let referenced = Set(final.values.compactMap(\.routineId))
+        let orphans = storedRoutines.subtracting(referenced)
+        for id in orphans.sorted(by: { $0.uuidString < $1.uuidString }) { try await store.deleteTrainingRoutine(id: id) }
+        return Result(planId: plan.id, written: upsert.count, removed: deleteIds.count,
+                      routinesWritten: routines.count, routinesRemoved: orphans.count)
+    }
+
+    /// Removes a plan's open days from today on (as `LadderPlanSync.end` does for a ladder plan).
+    static func removeOpenDays(store: WhoopStore, planId: String, today: String) async throws {
+        let open = try await store.plannedDays(from: today, to: "9999-12-31", source: .studio)
+            .filter { StudioMaterialize.belongs($0, to: planId) && $0.status.isOpen }
+        try await store.deletePlannedDays(ids: open.map(\.id))
+    }
+}
