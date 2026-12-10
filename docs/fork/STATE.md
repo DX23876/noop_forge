@@ -75,9 +75,24 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   Android, cycle length only from logged starts, rides on AI-40 (computed on read, no rebuild step). Package
   tests green (StrandAnalytics 3825, NoopCoreJNI 653); app targets not built under Xcode yet. Open: without a
   logged period the engine's phase word still comes from single-night edges. Harness outside the repo.
-- Not built: a device choice in Android's onboarding, the stress tile's "not with the watch" note, watch
-  workout kcal from Apple.
-- Open: an Android emulator round, Oura with a real ring, the watch alarm on a real
+- Watch parity round one (2026-12-10, plan "Strapless, letzte Etappe", three agents, no builds): for a watch
+  wearer the strap-only rows are hidden and strap copy names the watch (`33b201f1a`: alerts, alarm as a plain
+  watch alarm, breathing, Test Centre, stress hour view and advanced card, settings search, steps source,
+  sleep settings for a strap, coach, goals, diet and scale copy, the Apple Watch page, the Today strap tile).
+  Live heart rate from the watch on demand (`7c498184b`): one resolver in the core
+  (`LiveHeartRateResolver`), `LiveHeartRateHub` on the phone, the watch streams about once a second while
+  Live, a cardio workout or a Live Session asks, else the latest Health reading with its age; DEBUG
+  `--demo-watch-hr strap|session|recent`. Watch workout energy is the recorded figure (`d295d5fc1`, AI-40,
+  existing energyHistory step). Core for Android: Health Connect skin temperature (baseline plus deltas,
+  `f77e70ff7`; the read waits for connect-client 1.1.0, pinned alpha07 lacks the record) and
+  `ScoreProvenance.readingsSources` for the readings table. Package tests green (StrandAnalytics 3829,
+  StrandCore 1057), NoopCoreJNI builds, Tools tests green except the i18n gate (new strings untranslated).
+- Not built: a device choice in Android's onboarding, Android's watch gating and copy, the readings table
+  calling `readingsSources`, the Health Connect skin-temperature read (library bump), translations of the new
+  strings. Readers still strap-only: classic `TodayView` badge, `HealthView`, macOS menu bar, onboarding,
+  workout logger, breathing and biofeedback live HR. A watch-only day still takes the model's whole-day
+  energy, not Apple's active plus basal.
+- Open: an Android emulator round, live heart rate on a real watch, Oura with a real ring, the watch alarm on a real
   watch, the first comparison on the owner's data (needs a debug build on the iPhone and a database pull),
   `Tools/local-tests.sh`. Push and merge need the owner's yes.
 
