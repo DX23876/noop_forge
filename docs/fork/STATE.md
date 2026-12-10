@@ -64,6 +64,10 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   and Kotlin, tests green. Not built from it yet: Ring 5 extended history, `16 01 02` fast interval, 0x1F
   pushes, the official app's per-category subscribes. ringverse, relue and a search for new repos were not
   read (that reader was stopped).
+- Oura algorithms beside NOOP's (2026-12-10): open_oura's ported R-R cleaner, nightly skin temperature
+  and baseline run on 58 of the owner's nights, `docs/fork/research/oura-algorithms-comparison.md`. HRV
+  agrees within about 1 ms, no change. Skin-temperature deviation does not agree (rank correlation 0.08),
+  which is right is open until a reference night exists. Harness and per-night values outside the repo.
 - Not built: a device choice in Android's onboarding, the stress tile's "not with the watch" note, watch
   workout kcal from Apple.
 - Open: an Android emulator round, Oura with a real ring, the watch alarm on a real
