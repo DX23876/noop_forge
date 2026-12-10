@@ -3151,6 +3151,12 @@ The owner wants the best training planner of all time as the app's showcase, in 
   engine version is bumped and the goldens are rewritten, so a plan change is always deliberate and visible in
   review. Its first run found the solver planning more hard sets for a region than the validator allows (now
   trimmed in the solver by the validator's own limit) and four weaker plans listed in the round 2 plan.
+- **S28** A strength day that can only sit right before a key day (a match, a hard club training, a key run)
+  keeps its template without the leg lifts, as an upper-body and trunk session titled "Upper", instead of falling
+  out of the week. The search pays a cost for it (0.5 against a strength placement of 2), so a week with a safe
+  day for the legs still wins. Found by the persona bank: a footballer playing Tuesday and Saturday with a hard
+  club training on Thursday had said yes to strength and got none, with "too little time" as the reason. The
+  engine version stays 2, since no released build stored a version-2 plan.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

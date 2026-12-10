@@ -56,16 +56,18 @@ text) caught these on its first run. Fixed tonight:
 
 Open, with the recommended fix (next round, each with an engine version bump and new goldens):
 
-1. **A footballer who said yes to strength gets none.** Played days Tuesday and Saturday plus a hard club
+1. **(Fixed the same night, S28.) A footballer who said yes to strength got none.** Played days Tuesday and Saturday plus a hard club
    training on Thursday leave Monday, Wednesday and Friday, each the day before a key day. Two strength sessions
    are full-body templates that lean on the legs, so the 48-hour rule forbids every free day. Fix: when every
    free day is too close to a key day, plan an upper-body and trunk session there (no main squat, hinge or lunge);
-   `legsTemplates` and `makeStrengthSession` take a per-slot "no heavy legs" choice. Until then the plan shows
-   the conflict "too little time", which is the wrong reason.
+   `legsTemplates` and `makeStrengthSession` take a per-slot "no heavy legs" choice. Built: such a day keeps its
+   template without the leg lifts (title "Upper"), at a search cost that still prefers a safe day for the legs.
+   The balanced plan now holds one upper-body day and no false "too little time"; a second strength day is still
+   open.
 2. **The hybrid runner and lifter gets one strength day in five.** Its strength goal reads 0.50 in every
-   strategy, even with a free 90-minute Saturday. Likely the same cause (full-body templates near the long run
-   and the threshold run); the same fix applies, plus a check that the balanced strategy places the second
-   strength day before it lengthens easy runs.
+   strategy, even with a free 90-minute Saturday. Not the cause of item 1 (the S28 change left this golden
+   unchanged): the search places easy runs before a second strength day. Check the demand order and the placement
+   weights for a strength goal ranked second.
 3. **The experienced lifter's balance.** The balanced plan holds 4 hard chest sets a week against 15 to 17 for the
    back and 22 for the arms. That is the P4 balance item (push and pull, section D.5); it should be the first P4
    piece built.
@@ -1370,3 +1372,415 @@ Then run the cheap checks (`swift test` in StrandTraining and StrandCore, Tools 
 - Grip and neck, progression policies, pain holds, more proven strength systems.
 - Android: all of it, through the core later.
 - Decision entries for the overrides (the next free S numbers after S25): prefs nil means unchanged, and strength goals now repeat.
+
+## E. P7 sports breadth, balance and age (agent spec)
+
+# P7 spec: watts, swimming, multisport, team seasons, sport support, balance and age
+
+Read on `feature/training-studio` (HEAD bb8a5d5d3 plus the uncommitted engine version and persona bank). I changed no files. "Verified" means I read the code at the line given.
+
+### 0. Facts that shape every slice (verified)
+
+- **Power is never stored.**
+  - A CPS power meter is decoded (`WhoopProtocol/FitnessSensorDecode.swift:217`, Android `ble/FitnessSensor.kt:155`) and shown live only (`LiveState.sensorPowerWatts`, `Strand/BLE/LiveState.swift:469`).
+  - `WorkoutRecordingTimeline` (StrandAnalytics) holds heart rate, distance and elevation, no power.
+  - The Health import reads no `cyclingPower`. Android reads no `PowerRecord`. The strap has no power.
+- **Swims carry totals only.** `CardioSessionMetrics` (StrandAnalytics `CardioSession.swift:105`) has duration and distance. There are no lap splits, so a habitual CSS is impossible.
+- **The athlete model reads runs only.**
+  - Critical speed comes from GPS splits (`StrandCore/AthleteModel.swift:519`).
+  - `StudioTargetResolver` builds pace bands for running only (`SessionRegulation.swift:173`) and gives `.power` no effort (`:102-105`).
+  - Rides and swims get running-ladder content with effort targets (`PlanSolverContent.swift:87-150`, where `cs` is nil unless running).
+  - The power editor defaults to a fixed 180–210 W (`StrandiOS/Forge/Studio/StudioStepSheet.swift:131`).
+- **`StudioGoal.sport` is read by nothing in the engine.** It is only rendered for the coach (`StudioCoachBridge+Render.swift:373`).
+  - Every sport gets the same demand: 2 strength, 1 mobility, 1 easy endurance (`PlanSolverWeek.swift:176-182`).
+  - Every sport gets the same six mobility drills (`PlanSolverContent.swift:209`).
+- **Played days.**
+  - `setSportDays` writes fixed sessions with family `.other` and effort `.steady` (`StudioPlan.swift:68-74`).
+  - All of them anchor key days (`StudioSession.anchorsKeyDay`, `StudioSession.swift:273`).
+  - Nothing tells a match from a training.
+- **No age reaches the solver.**
+  - `StudioRequest` has no age (`StudioEngineTypes.swift:131-153`).
+  - The solver calls `maintenanceDose(age: nil)` in `PlanSolverWeek.swift:93` and `PlanSolverSeason.swift:148`.
+  - `PlanSolver.swift:85` and the iOS `StudioController.swift:60` build `ValidationContext` without age.
+  - The coach path does pass the profile age (`Strand/AI/CoachStudioTools.swift:29-38`, `repo.coachProfile().age`, where 0 means unknown).
+  - The audit already reads `context.age` (`PlanAudit.swift:153`). `StudioConstants.maintainStrength(age:)` switches at 60 (`StudioConstants.swift:83`).
+- **Other gaps.**
+  - There is no balance rule anywhere.
+  - `twoEnduranceSports` is raised whenever two endurance families meet a race (`StudioGoal.swift:235-238`), so a triathlon is a conflict today.
+- **Catalogue (1324 entries) has usable support moves.** Farmers Walk `exdb:2133`, Wrist Roller `exdb:0859`, Band Wrist Curl `exdb:1016`, Pull Up (Neutral Grip) `exdb:0651`, Chin-Up `exdb:1326`, Band Horizontal Pallof Press `exdb:0979`, Cable Twist `exdb:0243`, Dumbbell Step-Up `exdb:0431`, Barbell Lateral Lunge `exdb:1410`, Band Reverse Fly `exdb:0993`, Medicine Ball Chest Pass `exdb:1302`, Barbell Jump Squat `exdb:0053`, Balance Board `exdb:0020`, Dead Bug `exdb:0276`.
+- **Catalogue gaps.** There is no dead hang, Nordic curl, tandem stance or sit-to-stand. These become `StudioDrill` keys.
+- **Android has no Studio UI yet.** `screen-map.json` maps `training-studio` to `ForgeTraining*.kt`. Every iOS Studio commit carries `Android-follow-up:`. Core work reaches Android through `NoopCoreJNI`.
+
+### Rules for all slices
+
+- **Decoding.**
+  - Every new stored field is Optional, because synthesized Codable needs that for older JSON (the pattern `WorkoutRecordingTimeline` already follows).
+  - New enum cases (`StudioReason`, `StudioTarget`, `StudioGoal.Kind`/`Sport`, `StudioStep.Role`, `StudioGoalOutlook.Measure`, `StudioFinding.Code`, `StudioPhase.Kind`) decode old JSON unchanged.
+  - An older app cannot read a newer plan. This is accepted, as with any feature.
+  - Each slice adds a test that decodes a pinned pre-slice plan JSON.
+- **Engine version.**
+  - A slice that changes any persona golden bumps `StudioEngine.version` (2 in the working tree) and rewrites with `NOOP_WRITE_PERSONAS=1`.
+  - Additive slices must leave all eight goldens byte-identical. The test is the bank itself.
+  - Slice 6 changes `over60` on purpose.
+- **Offers and wording.**
+  - Everything new is an offer or a soft rule unless it is listed as hard. There are no streaks and no cycle input.
+  - Never say "optimal", and never promise fewer falls or injuries (science.md topic 11e, §9.2 rule 7).
+  - Simple mode shows effort words. Watts, pace per 100 m and CP appear only in detailed mode and on the athlete profile.
+- **Analysis migration required.**
+  - **Yes** for slices 1 and 2: `criticalPower` and `criticalSwimSpeed` are new stored derived values in `athleteProfile`. They ride on the unreleased AI-40 inside the existing `RebuildStep.athleteModel`, with no second bump.
+  - If 13.1 ships before them, they ride on the next recipe as its one bump.
+  - Power readings, CSS test times and plans are inputs.
+  - **No** for slices 3 to 6 (planning only).
+
+---
+
+### Slice 1. Cycling with critical power (L overall)
+
+**1a Stored inputs (M).**
+- `WorkoutRecordingTimeline.power: [PowerReading]?` with `PowerReading { seconds: Double, watts: Int }`, at most 1 Hz, 0...2500 W. Add a `recordPower(_:at:)` beside `recordHeartRate` and an `isValid` clause.
+- iOS writes it where heart rate is written (`Strand/App/AppModel.swift:1775`) from `live.sensorPowerWatts`. Android writes it from `FitnessSensor`.
+- Health import: read `HKQuantityTypeIdentifier.cyclingPower` samples of imported rides (iOS 17+, a new read permission listed in the Health settings screen) and Health Connect `PowerRecord`. Store them as the same per-workout power series.
+- Also stated: `StudioSetup.statedCriticalPowerW: Int?`, entered only through `effectiveProfile` and never over a measured value (the S20 pattern).
+
+**1b Model (M).**
+- `AthleteProfile.criticalPower: StudioEstimate?`, in watts.
+- `AthleteModel.criticalPower(rides:maxHeartRate:today:)` mirrors `criticalSpeed`:
+  - Best mean power per 2–15 min bucket in the last `csWindowWeeks`.
+  - Near-maximal gate: end heart rate ≥ `csNearMaxHRFraction`·HRmax, and quarters ≥ `csEvenPaceShare`·mean.
+  - Linear work-time fit W = CP·t + W′ with the same gates (`csMinEfforts`, duration ratio, R², SE).
+  - Plausible ranges: CP 50–600 W, W′ 3–40 kJ (NOOP).
+- New constant `cpUseWPrimeFromHabitualData = false` (hard). W′ is never stored for planning.
+- A stated value enters as `.personal`, band −8 %/+5 % (NOOP). A measured fit wins.
+- Sources:
+  - Monod & Scherrer 1965 (Ergonomics 8:329-38)
+  - Hill 1993 (Sports Med 16:237-54)
+  - Jones et al. 2019, "The maximal metabolic steady state: redefining the gold standard" (Physiol Rep 7:e14098)
+  - Karsten 2015, 2017; Muniz-Pumares 2019 (all science.md §7)
+
+**1c Targets and solver (M).**
+- `StudioTarget.criticalPowerShare(low:high:)`.
+- Resolver table `criticalPowerShare`: Coggan's levels (Allen & Coggan, *Training and Racing with a Power Meter*) mapped onto CP as NOOP, treating CP ≈ FTP:
+
+| Effort | Share of CP |
+|---|---|
+| recovery | 0.40–0.55 |
+| easy | 0.56–0.75 |
+| steady | 0.76–0.87 |
+| tempo | 0.88–0.94 |
+| threshold | 0.95–1.00 |
+| hard | 1.06–1.20 |
+| sprint | 1.21–1.50 |
+
+- `effort(ofCriticalPowerShare:)` cut points: 0.56, 0.76, 0.88, 0.95, 1.03, 1.21.
+- `easyCeilingFractionOfCP = 0.75`, NOOP, labelled so.
+- `.power(low,high)` reads its effort against CP when it is known; that fixes easy-share counting of coach-written watt plans.
+- `SolverContent.target` uses CP shares for cycling when CP exists.
+- Fallback order: CP → heart-rate reserve band → effort words. This is the existing path, unchanged.
+- The step sheet's default band comes from CP and the step's effort.
+- New outlook `Measure.criticalPower`: `now` = CP, `expected` nil.
+- CP field-test offer in test weeks for ride goals with recorded power: "3, 7 and 12 minutes hard, 30 minutes easy between" (Karsten 2017).
+
+**Strings.**
+- "Cycling power"
+- "The power you can hold for a long time, from your hardest rides."
+- "From what you told us"
+- "Hold %lld to %lld watts"
+- "Power test: three hard efforts"
+- "Ride hard for 3, 7 and 12 minutes, with 30 easy minutes between."
+- Simple mode keeps "Easy: you can talk".
+
+**Tests.**
+- Synthetic rides with three injected CP values, each recovered within 2 %.
+- Refusals: too few efforts, uneven efforts, low heart rate.
+- A stated value never beats a measured one.
+- Each band's middle reads back as its own effort.
+- An old timeline without power decodes.
+- New persona `riderPower`: cycling endurance, measured CP 250 W, four days.
+- `cyclist` unchanged.
+
+**Dependencies.** 1a before 1b. 1c can ship first on the stated value.
+
+### Slice 2. Swimming (M to L)
+
+**Model.**
+- `AthleteProfile.criticalSwimSpeed: StudioEstimate?`, in m/s.
+- Source: a 400/200 test stored in the existing field-test store that `AthleteModelPass` reads (`FitnessFieldTests.stored()`, `AthleteModelPass.swift:156`).
+- CSS = 200 / (t400 − t200). Valid only if t400 > 2·t200 and 0.5 ≤ CSS ≤ 2.0. `.measured`, trusted 8 weeks, then the band widens.
+- `StudioSetup.poolLengthM: Int?` (25 default, or 50).
+- `StudioEndurance.water: StudioSwimWater?` (pool, openWater). This lives in StrandTraining because StrandCore's `SwimWater` cannot be imported there.
+- `StudioStep.Role.drill`.
+- Sources:
+  - Wakayoshi 1992 (Eur J Appl Physiol 64:153-7)
+  - Wakayoshi 1993 (Int J Sports Med 14:368-72)
+  - Dekerle 2002 (Int J Sports Med 23:93-8)
+  - Dekerle 2005 (IJSM 26:524-30): CSS sits slightly above MLSS for many swimmers, hence the threshold band below.
+
+**Targets.** Share of CSS (NOOP):
+
+| Effort | Share of CSS |
+|---|---|
+| easy | 0.80–0.88 |
+| steady | 0.88–0.93 |
+| tempo | 0.93–0.97 |
+| threshold | 0.97–1.01 |
+| hard | 1.02–1.08 |
+
+- Pace is shown per 100 m. A new `StudioTarget.cssShare(low:high:)`, resolved for swimming only.
+- `StudioDuration` reads CSS pace for `.meters` swim steps instead of the 2:00/100 m default (`PlanAudit.swift:391`), so the validator and the audit agree (S15).
+
+**Builder `SolverContent.swim`.**
+- Pool sessions:
+  - Warm-up 200–400 m easy.
+  - Technique 4–8 × 25/50 m drills (catch-up, single arm, fingertip drag, kick with board, side kick, sculling), 15–20 s rest.
+  - Main set by phase:
+    - base: steady 100–400 m repeats
+    - build: 8–15 × 100 m at threshold, 10–20 s rest
+    - peak: 3–4 × 400 m at threshold
+  - Cool-down 100–200 m.
+- Lengths are rounded to pool multiples.
+- Beginners: drills are at least one third of swim time (NOOP).
+- Open water: time-based steps, effort words only, cue "sight every 6 to 9 strokes" (NOOP).
+- A swim test is offered in test weeks for swim goals.
+- New title `StudioSessionTitle.technique` ("Technique swim").
+
+**Strings.**
+- "Swim pace"
+- "%@ per 100 m"
+- "Swim test: 400 m, then 200 m"
+- "Swim each as fast as you can hold evenly. Rest 5 to 10 minutes between."
+- "Your 400 m time"
+- "Your 200 m time"
+- "Pool"
+- "Open water"
+- "Pool length"
+- "Technique swim"
+- Drill names, for example "Catch-up drill".
+
+**Tests.**
+- CSS formula and its refusals.
+- Pool sets land on whole lengths.
+- Duration agreement between solver and validator.
+- New persona `swimmer`: swim endurance, CSS 1.1 m/s, 25 m pool, three days.
+
+**Dependencies.** None. It shares the resolver pattern with slice 1.
+
+### Slice 3. Triathlon and duathlon (L)
+
+**Model.**
+- `StudioGoal.multisport: Multisport?` with these formats:
+
+| Format | Legs |
+|---|---|
+| triSprint | 750 m / 20 km / 5 km |
+| triOlympic | 1.5 / 40 / 10 km |
+| triHalf | 1.9 / 90 / 21.1 km |
+| triFull | 3.8 / 180 / 42.2 km |
+| duSprint | 5 / 20 / 2.5 km |
+| duStandard | 10 / 40 / 5 km |
+
+- The goal is kind `.race` with family nil.
+- `StudioSession.brickAfter: String?` holds the id of the ride a run directly follows. `countsTowardDayLimit` is false for it (extends the S13 reader). There is no new `PlannedDay.Family`, because that type is shared and stored.
+- The validator keeps a brick run on its ride's weekday, otherwise it clears the link (`.repaired`).
+
+**Solver.**
+- A multisport race expands into one demand per leg family. Shares of the weekly endurance minutes (NOOP, from race-time shares and coaching practice):
+  - sprint and Olympic: swim 0.20, bike 0.45, run 0.35
+  - half and full: 0.15, 0.55, 0.30
+  - duathlon: bike 0.50, run 0.50
+- Peak weeks (NOOP): sprint 300, Olympic 420, half 600, full 780 minutes. These are still capped by availability and growth.
+- Long sessions (NOOP):
+  - ride: 60 / 120 / 180 / 300 min
+  - run: 45 / 75 / 105 / 150 min
+  - swim: 1000 / 2000 / 2500 / 3800 m
+- Bricks (NOOP): one a week in build and peak, every second week in base.
+  - Run part 10–20 min for sprint and Olympic, 20–40 min for half and full.
+  - In peak, the last 5 to 10 minutes are at race effort.
+  - A brick is the key long session; the heavy-legs rules apply.
+  - Sources: Millet & Vleck 2000 (Br J Sports Med 34:384-90); Hue 1998 (Eur J Appl Physiol 77:98-105). The evidence is thin, so a brick is a soft rule.
+- `taperDays(multisport:)`: 7–10 days for sprint and Olympic, 10–14 for half, 14–21 for full (Bosquet 2007).
+- `maxHardEnduranceSessions` counts across all three sports, unchanged.
+- `twoEnduranceSports` is not raised for a race's own legs.
+- Outlook: coverage per leg, with no predicted time.
+
+**UI.**
+- The race detail gets "Race type": Run, Ride, Swim, Triathlon, Duathlon, then the format.
+- New tile `Tile(kind: .race, multisport: true)` after the race tile.
+- The board joins a brick as "Ride, then run".
+
+**Strings.**
+- "Triathlon"
+- "Duathlon"
+- "Sprint"
+- "Olympic"
+- "Half distance"
+- "Full distance"
+- "Ride, then run"
+- "Run straight off the bike, easy at first."
+- "Swim %lld %%, ride %lld %%, run %lld %% of your time"
+
+**Tests.**
+- Leg shares within ±5 % over build weeks.
+- A brick never splits across days.
+- No `twoEnduranceSports` for a triathlon.
+- Taper length by format.
+- S15: no validator repair.
+- New personas `triOlympic` (16 weeks out, six days, CSS and CP stated) and `duathlon`.
+
+**Dependencies.** Slices 1 and 2 for the targets. It also works with effort words.
+
+### Slice 4. Team sports and athletics (M)
+
+**4a Match days (S to M).**
+- New `StudioReason.matchDay` on fixed sport sessions.
+- `setSportDays(..., matchDays:)`, with the question "Which of these are matches?". Old plans have no match days, so `footballer` stays unchanged.
+- Rules:
+
+| Rule | Kind | Detail |
+|---|---|---|
+| MD−1 | soft | at most easy, at most 30 min, no strength except mobility |
+| MD+1 | soft | recovery only: mobility or easy for at most 30 min, no strength, nothing hard |
+| Heavy legs before a match | soft 72 h, hard 48 h | the hard part already holds through `anchorsKeyDay` |
+| Two matches in a week | soft | one maintenance strength session, on MD+2 |
+
+- The MD−1 and MD+1 rules are solver weights of 0.1 each.
+- New audit notices `.matchEveTooHard` and `.matchRecoveryShort`.
+- Sources:
+  - Malone et al. 2015 (IJSPP 10:489-97): load lowest on MD−1.
+  - Nédélec et al. 2012 (Sports Med 42:997-1015): about 72 h to recover after a match.
+
+**4b Season (M).**
+- `StudioGoal.seasonStart: String?` and `seasonEnd: String?`.
+- New `StudioPhase.Kind` cases `.offSeason`, `.preSeason`, `.inSeason`, used when the primary goal is a sport with dates:
+  - off-season: 2 weeks of easy, active rest, then general base
+  - pre-season: 6 weeks before `seasonStart`, strength intensification and 1–2 conditioning interval sessions a week
+  - in-season: strength maintenance of 1 session a week (Rønnestad, Nymark, Raastad 2011, JSCR 25:2653-60), extra conditioning only with fewer than two played days
+- Mid-season breaks are left to the wearer's dates.
+
+**4c Athletics.**
+- `Sport` gains `athleticsSprintJump`, `athleticsThrows`, `rugby`, `handball`, `volleyball`, `hockey`. Distance events stay running races.
+- Sprint and jump support: power strength with jump squat `exdb:0053`, plus a plyometric block of 40–100 ground contacts by experience. The contact count is NOOP, UNVERIFIED against NSCA.
+- Throws: medicine ball throws `exdb:1302`/`exdb:1353` and rotation.
+
+**Strings.**
+- "Match"
+- "Which of these days are matches?"
+- "Season starts"
+- "Season ends"
+- "Pre-season"
+- "Season"
+- "Off-season"
+- "Light day before the match"
+- "Recovery day after the match"
+
+**Tests.**
+- No hard session on MD−1 or MD+1 in any strategy when time allows.
+- Season phases line up with the dates.
+- `footballer` is unchanged.
+- New persona `footballSeason`: matches Saturday, training Tuesday and Thursday, season dates.
+
+### Slice 5. Climbing, combat sports, golf, hiking and more (M)
+
+- **New core table `StudioSports.swift`.** `StudioSportProfile` per `Sport` holds:
+  - strength focus patterns
+  - preferred catalogue ids
+  - mobility drill keys
+  - conditioning kind (none, intervals, long easy)
+  - support endurance family
+- **Profiles:**
+  - Climbing: vertical pull `exdb:0651`/`exdb:1326`, grip `exdb:2133`/`exdb:0859`/`exdb:1016`, push as the antagonist, core `exdb:0276`. Shoulders and hips get mobility. There is no finger-board loading (NOOP: the wall trains the fingers).
+  - Combat (`martialArts`): full-body power, grip, rounds conditioning `.hiit` 3–5 × 3 min hard with 1 min easy (NOOP), medicine ball.
+  - Golf: anti-rotation and rotation `exdb:0979`/`exdb:0243`, single leg `exdb:0431`, thoracic and hip drills. Walking is the support endurance.
+  - Hiking: step-ups, lateral lunge `exdb:1410`, calf raises, Farmers Walk, a long weekend hike growing by `singleSessionCap`.
+  - Skiing: eccentric and lateral legs, core.
+  - Tennis and padel: lateral work, rotation, shoulder `exdb:0993`, short intervals.
+- **Mechanism.**
+  - Sessions serving a sport goal get the profile's ids as wanted exercises for that session only; `setup.wanted` is unchanged.
+  - Mobility uses the profile's drill keys instead of the fixed six.
+  - Pre-season adds the conditioning kind.
+  - New reason `.sportSupport`.
+  - Audit: at least one third of the sport's support hard sets fall in its focus patterns (NOOP), otherwise a notice.
+- **Strings:**
+  - "Pulling strength and grip for climbing"
+  - "Rotation and a steady stance for golf"
+  - "Legs and carrying for long hikes"
+  - "Power and rounds for your fights"
+  - "Footwork and rotation for your racket sport"
+- **Never** "prevents injuries".
+- **Tests.**
+  - Every profile id exists in the catalogue (a test against `BundledExerciseCatalog`).
+  - A climbing plan holds a pull and a grip move each strength week.
+  - New personas `climber` (Tuesday and Friday at the wall, three free days) and `hiker`.
+- **Dependencies.** 4a for the played days. Before translations, P8's names check must cover the new ids.
+
+### Slice 6. Age, balance and fall prevention (M; build first)
+
+**Age.**
+- `StudioRequest.age: Int?`. The request is not Codable and the default is nil.
+- The iOS builder and `StudioController` read `coachProfile().age` the way `CoachStudioTools.swift:29-30` does.
+- `PlanSolverWeek.swift:93`, `PlanSolverSeason.swift:148`, the `ValidationContext` at `PlanSolver.swift:85` and `StudioController.swift:60` get the age.
+- `PlanSafety.limits(…, age:)` is used as on the coach path.
+- Age is not stored in the plan. The audit reads it at read time.
+- Effect: from 60 the strength maintenance dose is two sessions of two sets (already in the constants), so `over60`'s golden changes. Engine bump.
+
+**Balance.**
+- New `StudioGoal.Kind.balance`: tile "Steady on my feet", shown to everyone.
+- From 65, when no balance goal is in the stack, the goal card offers it once: `StudioSetup.addsBalance: Bool?` (nil means not asked), following S23.
+- A yes or a balance goal plans balance blocks on 3 days a week, 15–20 min each, beside the two strength days (WHO 2020).
+- Representation: family `.mobility`, so the block does not count toward the day limit (S13), plus new reason `.balance` and Otago drill keys:
+  - `knee-bend`, `backward-walk`, `walk-and-turn`, `sideways-walk`, `tandem-stand`, `tandem-walk`, `one-leg-stand`, `heel-walk`, `toe-walk`, `heel-toe-walk-back`, `sit-to-stand`, `stair-walk`
+  - strength moves `heel-raise` and `toe-raise`
+- Four levels: supported, then less support, then longer holds, then eyes elsewhere. The plan offers to step up every 4 weeks, as an offer only. Feedback-led steps wait for P1.
+- The cue "Stand next to a counter or a sturdy chair" is on every block.
+- Coverage: balance days out of 3, and strength days out of 2.
+- New notice `.balanceDaysShort` when a wearer aged 65 or over with a health or balance goal has fewer than 3 days.
+
+**Sources.**
+- Campbell AJ et al. 1997 (BMJ 315:1065-9)
+- Robertson MC et al. 2002 (JAGS 50:905-11)
+- Sherrington C et al. 2019, Cochrane CD012424: balance and functional exercise reduce the rate of falls, rate ratio about 0.76, and multiple types about 0.66. Verify the numbers before quoting them; they are never shown to the wearer.
+- Sherrington 2017 (BJSM 51:1750-58)
+- Bull 2020 (WHO)
+
+**Must not claim.** "Fewer falls" or any percentage for the wearer. The allowed wording is "Recommended by the WHO for people over 65".
+
+**Strings.**
+- "Steady on my feet"
+- "Add balance work?"
+- "Three short sessions a week, 15 to 20 minutes, at home."
+- "Balance"
+- "Stand next to a counter or a sturdy chair."
+- "Recommended by the WHO for people over 65."
+- "Ready for the next level?"
+
+**Tests.**
+- Age 67 gives a maintenance dose of 2×2.
+- Without age, plans are unchanged.
+- The balance offer appears only from 65 and only once.
+- Three balance days fit without breaking the day limit.
+- No validator repair.
+- `over60` rewritten (persona age 67 reaches the solver).
+- New persona `golfer68`: golf on Wednesday and Saturday, balance yes.
+
+### Order over the next rounds
+
+1. **Round 3 (small, safe).** Slice 6 (age wiring, balance; engine bump) and 4a (match days, additive).
+2. **Round 4.** Slice 5 (sport profiles; needs a P8 check of the new ids), 4b (season phases) and 4c.
+3. **Round 5.** Slice 1c (CP targets on a stated value), 1a (recording and Health power), 1b (the fit; analysis migration yes, on AI-40 if unreleased).
+4. **Round 6.** Slice 2 (CSS, swim builder; migration yes, same rider).
+5. **Round 7.** Slice 3 (multisport and bricks), last, because it composes slices 1 and 2.
+
+Each round:
+- one persona rewrite with an engine bump where goldens move;
+- `swift test` in StrandTraining and StrandCore, plus `swift build` in NoopCoreJNI;
+- `Android-follow-up:` lines for the Studio screens;
+- new strings through the Xcode catalogue build.
+
+Effort: slice 1 L, slice 2 M to L, slice 3 L, slice 4 M, slice 5 M, slice 6 M.
+
+### Open points for the owner
+
+- CP ≈ FTP for a stated value, the Coggan-on-CP mapping, the CSS bands, the triathlon shares and the plyometric counts are NOOP choices, labelled so. They are worth a science.md entry before slices 1 to 3 are built.
+- The Health `cyclingPower` read permission adds a prompt.
+- Whether balance becomes a ninth goal kind, as proposed here, or only the 65+ offer.
+
+Files to touch: `Packages/StrandTraining/Sources/StrandTraining/Studio/{StudioGoal,StudioEngineTypes,StudioSession,StudioPlan,StudioConstants,SessionRegulation,PlanSolverWeek,PlanSolverSeason,PlanSolverContent,PlanSolver,PlanAudit,PlanValidator,Periodization,StudioSessionTitle}.swift`, new `StudioSports.swift`; `Packages/StrandCore/Sources/StrandCore/{AthleteModel,AthleteModelPass}.swift`; `Packages/StrandAnalytics/Sources/StrandAnalytics/WorkoutRecordingTimeline.swift`; `Strand/App/AppModel.swift`; `StrandiOS/Health/HealthKitBridge.swift`; `StrandiOS/Forge/Studio/{StudioGoalDetailSheet,StudioStepSheet,StudioAthleteProfileView,StudioController,StudioBuilderView,StudioWeekBoard}.swift`; `Packages/StrandTraining/Tests/StrandTrainingTests/Personas/`.

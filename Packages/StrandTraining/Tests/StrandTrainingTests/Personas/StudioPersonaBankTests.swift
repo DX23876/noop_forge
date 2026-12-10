@@ -214,6 +214,16 @@ final class StudioPersonaBankTests: XCTestCase {
         }
     }
 
+    func testTheFootballerWhoSaidYesGetsStrengthWithoutHeavyLegs() throws {
+        let persona = Self.personas.first { $0.id == "footballer" }!
+        let balanced = try XCTUnwrap(PlanSolver.solve(persona.request, catalog: PlanSolverTests.library)
+            .first { $0.strategy == .balanced })
+        let strength = balanced.plan.week(0).filter(PlanSolverTests.isStrength)
+        XCTAssertFalse(strength.isEmpty, "every free day comes before a key day; an upper-body day still fits (S28)")
+        XCTAssertFalse(strength.contains(where: PlanSolverTests.loadsLegs))
+        XCTAssertFalse(balanced.conflicts.contains { $0.code == .tooLittleTime })
+    }
+
     func testTheCyclistWhoDeclinedStrengthGetsNone() {
         let persona = Self.personas.first { $0.id == "cyclist" }!
         for c in PlanSolver.solve(persona.request, catalog: PlanSolverTests.library) {

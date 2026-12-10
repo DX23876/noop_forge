@@ -2,213 +2,246 @@
 engine 2
 Plays Tuesday and Saturday, a hard club training on Thursday.
 
-## primaryFirst: 29 min a week, 12 weeks
+## primaryFirst: 39 min a week, 12 weeks
 phases base×6 build×6
-coverage football 0.83
-conflicts tooLittleTime football
-week 1: 29 min
-  1 walking easy 20' Easy walk | steady s(1200)
+coverage football 0.92
+week 1: 39 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 20' Easy walk | steady s(1200)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 2: 31 min
-  1 walking easy 22' Easy walk | steady s(1296)
+week 2: 41 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 22' Easy walk | steady s(1296)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 3: 32 min
-  1 walking easy 23' Easy walk | steady s(1400)
+week 3: 42 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 23' Easy walk | steady s(1400)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 4: 25 min
-  1 walking easy 16' Easy walk | steady s(960)
+week 4: 33 min
+  1 strength hard 8' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 16' Easy walk | steady s(960)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 5: 34 min
-  1 walking easy 25' Easy walk | steady s(1512)
+week 5: 44 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 25' Easy walk | steady s(1512)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 6: 36 min
-  1 walking easy 27' Easy walk | steady s(1633)
+week 6: 46 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 27' Easy walk | steady s(1633)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 7: 37 min
-  1 walking easy 28' Easy walk | steady s(1680)
+week 7: 48 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 29' Easy walk | steady s(1740)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 8: 37 min
-  1 walking easy 28' Easy walk | steady s(1694)
+week 8: 50 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 31' Easy walk | steady s(1879)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 9: 37 min
-  1 walking easy 28' Easy walk | steady s(1709)
+week 9: 53 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 34' Easy walk | steady s(2030)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 10: 31 min
-  1 walking easy 22' Easy walk | steady s(1344)
+week 10: 40 min
+  1 strength hard 8' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 23' Easy walk | steady s(1392)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 11: 38 min
-  1 walking easy 29' Easy walk | steady s(1723)
+week 11: 56 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 37' Easy walk | steady s(2192)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 12: 38 min
-  1 walking easy 29' Easy walk | steady s(1738)
+week 12: 58 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
+  3 walking easy 39' Easy walk | steady s(2367)
   4 other hard 75' Club training
   6 other steady 90' Football
-content 5e244f8c6d97ff96
+content 5bd4086a89fd909e
 
-## balanced: 46 min a week, 12 weeks
+## balanced: 67 min a week, 12 weeks
 phases base×6 build×6
-coverage football 0.83
-conflicts tooLittleTime football
-week 1: 46 min
-  1 walking easy 37' Easy walk | steady s(2220)
+coverage football 0.92
+week 1: 67 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 37' Easy walk | steady s(2220)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 2: 48 min
-  1 walking easy 39' Easy walk | steady s(2331)
+week 2: 69 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 39' Easy walk | steady s(2331)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 3: 50 min
-  1 walking easy 41' Easy walk | steady s(2448)
+week 3: 71 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 41' Easy walk | steady s(2448)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 4: 39 min
-  1 walking easy 30' Easy walk | steady s(1776)
+week 4: 56 min
+  1 strength hard 17' Upper | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 30' Easy walk | steady s(1776)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 5: 52 min
-  1 walking easy 43' Easy walk | steady s(2571)
+week 5: 73 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 43' Easy walk | steady s(2571)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 6: 54 min
-  1 walking easy 45' Easy walk | steady s(2700)
+week 6: 75 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 45' Easy walk | steady s(2700)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 7: 54 min
-  1 walking easy 45' Easy walk | steady s(2700)
+week 7: 75 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 45' Easy walk | steady s(2700)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 8: 54 min
-  1 walking easy 45' Easy walk | steady s(2700)
+week 8: 75 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 45' Easy walk | steady s(2700)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 9: 54 min
-  1 walking easy 45' Easy walk | steady s(2700)
+week 9: 75 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 45' Easy walk | steady s(2700)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 10: 45 min
-  1 walking easy 36' Easy walk | steady s(2160)
+week 10: 62 min
+  1 strength hard 17' Upper | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 36' Easy walk | steady s(2160)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 11: 54 min
-  1 walking easy 45' Easy walk | steady s(2700)
+week 11: 75 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 45' Easy walk | steady s(2700)
   4 other hard 75' Club training
   6 other steady 90' Football
-week 12: 54 min
-  1 walking easy 45' Easy walk | steady s(2700)
+week 12: 75 min
+  1 strength hard 21' Upper | noop:barbell-bench-press 3×5-8@3, exdb:0027 3×5-8@3
+  1 mobility recovery 9' Mobility | 6 drills
   2 other steady 90' Football
-  3 mobility recovery 9' Mobility | 6 drills
+  3 walking easy 45' Easy walk | steady s(2700)
   4 other hard 75' Club training
   6 other steady 90' Football
-content cc0131ecefe1f3a7
+content 496b76127503d71d
 
-## minimal: 0 min a week, 12 weeks
+## minimal: 10 min a week, 12 weeks
 phases base×6 build×6
-coverage football 0.50
+coverage football 0.58
 gives up football
-conflicts tooLittleTime football
-week 1: 0 min
+week 1: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 2: 0 min
+week 2: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 3: 0 min
+week 3: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 4: 0 min
+week 4: 8 min
+  1 strength hard 8' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 5: 0 min
+week 5: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 6: 0 min
+week 6: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 7: 0 min
+week 7: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 8: 0 min
+week 8: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 9: 0 min
+week 9: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 10: 0 min
+week 10: 8 min
+  1 strength hard 8' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 11: 0 min
+week 11: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-week 12: 0 min
+week 12: 10 min
+  1 strength hard 10' Upper | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-content 318b13426b860059
+content 390adcc8d1934a2d

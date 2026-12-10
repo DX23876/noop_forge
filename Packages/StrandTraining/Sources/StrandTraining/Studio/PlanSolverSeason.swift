@@ -106,7 +106,7 @@ struct SolverSeason {
 
     // MARK: Fixed facts of the week
 
-    private var assignment: [(weekday: TrainingWeekday, template: Int, legs: Bool)] {
+    private var assignment: [(weekday: TrainingWeekday, template: Int, legs: Bool, upperOnly: Bool)] {
         SolverRules.strengthAssignment(layout.placed, ctx: ctx) ?? []
     }
 
@@ -361,7 +361,7 @@ struct SolverSeason {
                 let weeksToRace = shape.kind == .taper || shape.kind == .race ? shape.weeksToEvent : nil
                 if let s = strengthSession(id: id, weekday: p.weekday, minutes: p.minutes, template: slot.template,
                                            count: strengthDays.count, dayIndex: dayIndex, phase: shape.kind,
-                                           weeksToRace: weeksToRace, serves: serving) {
+                                           weeksToRace: weeksToRace, serves: serving, upperOnly: slot.upperOnly) {
                     out.append(s)
                 }
             case .mobility:
@@ -414,7 +414,8 @@ struct SolverSeason {
                       !(slot.legs && SolverRules.legsTooClose(p.weekday, keys: [raceDay])),
                       let s = strengthSession(id: id, weekday: p.weekday, minutes: p.minutes, template: slot.template,
                                               count: assignment.count, dayIndex: dayIndex, phase: .race,
-                                              weeksToRace: 0, serves: serves(p.item)) else { continue }
+                                              weeksToRace: 0, serves: serves(p.item),
+                                              upperOnly: slot.upperOnly) else { continue }
                 out.append(s)
             case .mobility:
                 out.append(SolverContent.fitted(SolverContent.mobility(id: id, weekday: p.weekday, minutes: p.minutes,
@@ -432,18 +433,20 @@ struct SolverSeason {
 
     private func strengthSession(id: String, weekday: TrainingWeekday, minutes: Int, template: Int, count: Int,
                                  dayIndex: Int, phase: StudioPhase.Kind, weeksToRace: Int?,
-                                 serves: [String]) -> StudioSession? {
+                                 serves: [String], upperOnly: Bool = false) -> StudioSession? {
         let key = "\(id)|\(weekday.rawValue)|\(minutes)|\(template)|\(count)|\(dayIndex)|\(phase.rawValue)|\(weeksToRace ?? -1)"
+            + (upperOnly ? "|upper" : "")
         if let hit = cache.strength[key] { return hit }
         let made = makeStrengthSession(id: id, weekday: weekday, minutes: minutes, template: template, count: count,
-                                       dayIndex: dayIndex, phase: phase, weeksToRace: weeksToRace, serves: serves)
+                                       dayIndex: dayIndex, phase: phase, weeksToRace: weeksToRace, serves: serves,
+                                       upperOnly: upperOnly)
         cache.strength[key] = made
         return made
     }
 
     private func makeStrengthSession(id: String, weekday: TrainingWeekday, minutes: Int, template: Int, count: Int,
                                      dayIndex: Int, phase: StudioPhase.Kind, weeksToRace: Int?,
-                                     serves: [String]) -> StudioSession? {
+                                     serves: [String], upperOnly: Bool) -> StudioSession? {
         let model = Periodization.strengthModel(request)
         let dose = SolverStrength.dose(goals: goals, model: model, phase: phase, dayIndex: dayIndex)
         let days = max(2, count)
@@ -467,6 +470,8 @@ struct SolverSeason {
         guard let routine = draft.routines.first(where: { $0.title == templates[template].title }) else { return nil }
         var exercises: [StudioExercise] = []
         for (i, ex) in routine.exercises.enumerated() {
+            // The day before a match or a key session: the leg lifts stay out (S28).
+            if upperOnly, let p = draft.slots[ex.id]?.pattern, SolverStrength.legPatterns.contains(p) { continue }
             let main = draft.slots[ex.id].map { SolverStrength.mainPatterns.contains($0.pattern) } ?? false
             let working = ex.sets.filter { $0.phase != .warmup }
             var keep = working.count
@@ -498,7 +503,8 @@ struct SolverSeason {
         reasons.append(strengthAtMaintenance ? .maintenanceDose : .heavyDay)
         if !request.setup.spare.isEmpty { reasons.append(.sparesBodyPart) }
         if phase == .taper || phase == .race { reasons.append(.taper) }
-        let session = StudioSession(id: id, family: .strength, effort: .hard, title: routine.title, weekday: weekday,
+        let title = upperOnly ? "Upper" : routine.title
+        let session = StudioSession(id: id, family: .strength, effort: .hard, title: title, weekday: weekday,
                                     minutes: minutes, isKey: false, serves: serves,
                                     content: .strength(StudioStrength(exercises: exercises)), reasons: reasons)
         return SolverContent.fitted(session, to: minutes, profile: request.profile)

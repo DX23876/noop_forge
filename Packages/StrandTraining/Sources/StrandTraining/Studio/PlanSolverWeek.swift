@@ -325,6 +325,10 @@ enum SolverWeights {
     static let consecutiveDays = 0.01
     /// Two heavy leg sessions on consecutive days (`PlanReview`'s rule, soft here).
     static let legsBackToBack = 0.05
+    /// A strength day kept without its leg lifts because it comes right before a key session (S28): well under a
+    /// strength placement (2), so the session still comes, and well above the other soft rules, so a week with a
+    /// safe day for the legs wins.
+    static let legsDropped = 0.5
     /// Cost of a goal the week gives nothing (any strategy).
     static let goalAbsent = 1.0
     /// Balanced strategy: weight of each goal's floor, equal for every goal.
@@ -600,10 +604,6 @@ struct SolverSearch {
         }
         var fill = 0.0
         var hardPlaced = ctx.fixed.filter { SolverDemands.isEndurance($0.family) && $0.effort.isHard }.count
-        // With every template of this many strength sessions leaning on the legs (three or fewer: full-body days),
-        // each strength day must already keep clear of the key sessions, which are placed before it.
-        let strengthCount = sorted.filter { $0.kind == .strength }.count
-        let allLegs = strengthCount > 0 && ctx.legsTemplates(strengthCount).allSatisfy { $0 }
 
         func dfs(_ i: Int) {
             nodes += 1
@@ -630,9 +630,6 @@ struct SolverSearch {
                     guard !mobility[d] else { continue }
                 }
                 if item.kind == .strength && strengthDay[d] { continue }
-                if item.kind == .strength && allLegs && SolverRules.legsTooClose(day.weekday, keys: keyDays) {
-                    continue
-                }
                 if item.isHard && hardPlaced >= StudioConstants.maxHardEnduranceSessions(trainingDays: 7) { continue }
                 if item.isKey {
                     let tooClose = keyDays.contains { SolverRules.distance($0, day.weekday) * 24
@@ -698,6 +695,7 @@ struct SolverSearch {
         for f in ctx.fixed where f.countsTowardDayLimit { perDay[f.weekday, default: 0] += 1 }
         p += Double(perDay.values.filter { $0 > 1 }.count) * SolverWeights.doubleDay
         if let assignment = SolverRules.strengthAssignment(placed, ctx: ctx) {
+            p += Double(assignment.filter(\.upperOnly).count) * SolverWeights.legsDropped
             let legsDays = assignment.filter(\.legs).map(\.weekday)
             let keys = SolverRules.keyDays(placed, ctx: ctx)
             let hardDays = placed.filter(\.item.isHard).map(\.weekday) + ctx.fixedKeyDays

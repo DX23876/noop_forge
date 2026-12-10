@@ -27,23 +27,34 @@ enum SolverRules {
     }
 
     /// Which split template each strength day gets, so no heavy-legs template sits too close before a key session.
-    /// Templates keep their order where they can (the first valid permutation in lexicographic order); nil when no
-    /// order works.
+    /// Templates keep their order where they can (the first valid permutation in lexicographic order). When no order
+    /// works, a heavy-legs template on a day too close to a key session is kept without its leg lifts
+    /// (`upperOnly`, an upper-body and trunk session), so a week whose every free day comes before a match still
+    /// gets its strength (S28); the search prefers weeks that need none of that (`SolverWeights.legsDropped`).
     static func strengthAssignment(_ placed: [SolverPlaced], ctx: SolverContext)
-        -> [(weekday: TrainingWeekday, template: Int, legs: Bool)]? {
+        -> [(weekday: TrainingWeekday, template: Int, legs: Bool, upperOnly: Bool)]? {
         let days = placed.filter { $0.item.kind == .strength }.map(\.weekday).sorted { $0.rawValue < $1.rawValue }
         guard !days.isEmpty else { return [] }
         let legs = ctx.legsTemplates(days.count)
         let keys = keyDays(placed, ctx: ctx)
         let safe = days.map { !legsTooClose($0, keys: keys) }
-        guard legs.filter({ $0 }).count <= safe.filter({ $0 }).count else { return nil }
-        var order = Array(0..<days.count)
-        repeat {
-            if zip(order, safe).allSatisfy({ !legs[$0.0] || $0.1 }) {
-                return zip(days, order).map { ($0.0, $0.1, legs[$0.1]) }
-            }
-        } while nextPermutation(&order)
-        return nil
+        if legs.filter({ $0 }).count <= safe.filter({ $0 }).count {
+            var order = Array(0..<days.count)
+            repeat {
+                if zip(order, safe).allSatisfy({ !legs[$0.0] || $0.1 }) {
+                    return zip(days, order).map { ($0.0, $0.1, legs[$0.1], false) }
+                }
+            } while nextPermutation(&order)
+        }
+        // Legs where they are safe, in template order; the other leg templates lose their leg lifts.
+        var legsLeft = legs.indices.filter { legs[$0] }
+        var plain = legs.indices.filter { !legs[$0] }
+        return days.indices.map { i -> (weekday: TrainingWeekday, template: Int, legs: Bool, upperOnly: Bool) in
+            if safe[i], !legsLeft.isEmpty { return (days[i], legsLeft.removeFirst(), true, false) }
+            if !plain.isEmpty { return (days[i], plain.removeFirst(), false, false) }
+            let t = legsLeft.removeFirst()
+            return (days[i], t, false, safe[i] ? false : true)
+        }
     }
 
     static func nextPermutation(_ a: inout [Int]) -> Bool {
