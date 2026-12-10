@@ -35,11 +35,29 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   that watch and makes it active on a strapless install (same rule as the Apple Watch); the source coordinator
   opens no Bluetooth link for it. Without a strap the Settings hub hides the strap row and Strap Actions on both
   platforms.
+- HRV from heartbeat series: where the watch stores beat-to-beat series, the night's HRV is RMSSD computed from
+  them (`HealthStreamMapping.rmssd`, the strap's cleaning, at least 30 contiguous differences); SDNN only as the
+  fallback, never mixed within a night.
+- Simulator round 2026-12-10 (fresh install, `--health-seed`, signed build): setup with "Apple Watch" runs 13
+  steps, Health connects, the watch becomes the active device (Settings hub shows no strap row and no Strap
+  Actions). Today shows Recovery 70 and Sleep 78 from the watch's nights; Recovery's breakdown uses the watch's
+  HRV, resting HR and breathing with 14 days of history; Sleep shows the watch's night with heart rate and
+  stages. Differences still open, for one pass:
+  1. Setup welcome says "your strap measures" before the device is chosen.
+  2. "What NOOP does" and "What to expect" talk about the strap only.
+  3. The watch choice says NOOP "scores it the same way"; too strong until the comparison passed.
+  4. Step 11 (notifications) promises the strap buzzes; with the watch it should not.
+  5. Settings hub intro still says "Set up your strap".
+  6. The Apple Watch settings row reads "no Apple Watch paired" in the simulator while the watch is the
+     data source; the row is about the watch app, its wording should say so.
+  7. Recovery and Sleep show no "Apple Watch" source line on the active device's own scores (only the
+     fallback rows carry it).
+  8. Effort reads 0 on the seed (no workout and daytime heart rate in the seed), not checked further.
 - Not built: a device choice in Android's onboarding, the stress tile's "not with the watch" note, watch
   workout kcal from Apple.
-- Open: the rest of stages 5 to 9 (screens and onboarding, device-change fallback in the charts, Oura, Android over Health
-  Connect, the watch alarm), the simulator round, the first comparison on the owner's data (needs a debug build
-  on the iPhone and a database pull), `Tools/local-tests.sh`. Push and merge need the owner's yes.
+- Open: the differences above, an Android emulator round, Oura with a real ring, the watch alarm on a real
+  watch, the first comparison on the owner's data (needs a debug build on the iPhone and a database pull),
+  `Tools/local-tests.sh`. Push and merge need the owner's yes.
 
 Before this branch: none open. On 2026-12-09 every open branch was merged through `feature/merge-2026-12-09` and pushed to
 `origin/main` (`e71862871`): `feature/ui-night-polish`, `feature/message-inbox` (with `coach-chat`,
