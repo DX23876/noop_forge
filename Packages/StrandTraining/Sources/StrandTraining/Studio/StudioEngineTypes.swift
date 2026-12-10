@@ -244,8 +244,8 @@ public struct StudioFinding: Codable, Equatable, Hashable, Sendable {
 public struct StudioAudit: Codable, Equatable, Sendable {
     /// Per week: minutes by effort (recovery … sprint) across endurance work.
     public var effortMinutes: [[StudioEffort: Int]]
-    /// Per week: hard sets per region.
-    public var hardSets: [[TrainingBodyRegion: Int]]
+    /// Per week: hard sets per region, an indirect set counting half (so 1.5 stays 1.5).
+    public var hardSets: [[TrainingBodyRegion: Double]]
     /// Per week: planned load in the training-load model's units (for the ramp chart).
     public var weeklyLoad: [Double]
     /// Per week: hours between consecutive hard sessions (the spacing map).
@@ -254,7 +254,7 @@ public struct StudioAudit: Codable, Equatable, Sendable {
     public var goalCoverage: [String: Double]
     public var findings: [StudioFinding]
 
-    public init(effortMinutes: [[StudioEffort: Int]], hardSets: [[TrainingBodyRegion: Int]], weeklyLoad: [Double],
+    public init(effortMinutes: [[StudioEffort: Int]], hardSets: [[TrainingBodyRegion: Double]], weeklyLoad: [Double],
                 hardSpacingHours: [[Int]], goalCoverage: [String: Double], findings: [StudioFinding]) {
         self.effortMinutes = effortMinutes; self.hardSets = hardSets; self.weeklyLoad = weeklyLoad
         self.hardSpacingHours = hardSpacingHours; self.goalCoverage = goalCoverage; self.findings = findings
@@ -270,6 +270,10 @@ public struct StudioForecast: Codable, Equatable, Sendable {
         public var fatigue: Double
         /// Fitness minus fatigue, the model's "form".
         public var form: Double
+
+        public init(day: String, load: Double, fitness: Double, fatigue: Double, form: Double) {
+            self.day = day; self.load = load; self.fitness = fitness; self.fatigue = fatigue; self.form = form
+        }
     }
     public var days: [Day]
     public var outlooks: [StudioGoalOutlook]
@@ -311,10 +315,13 @@ public struct StudioOffer: Codable, Equatable, Hashable, Sendable, Identifiable 
     public var because: [String]
     /// The plan's sessions as they would be, for the days the offer touches (the preview).
     public var changes: [String: [StudioSession]]
+    /// The numbers the sentence needs ("weeks", "minutes", ...), as strings so both platforms format them.
+    public var values: [String: String]
 
     public init(id: String = UUID().uuidString, kind: Kind, day: String, because: [String],
-                changes: [String: [StudioSession]]) {
+                changes: [String: [StudioSession]], values: [String: String] = [:]) {
         self.id = id; self.kind = kind; self.day = day; self.because = because; self.changes = changes
+        self.values = values
     }
 }
 
@@ -337,15 +344,30 @@ public struct GuidedStep: Codable, Equatable, Hashable, Sendable {
     /// For strength: the exercise and set this step stands for.
     public var exerciseId: String?
     public var setIndex: Int?
+    /// The session entry (`StudioExercise.id`), so one exercise listed twice is never ambiguous.
+    public var entryId: String?
+    /// For strength: the set's kind, planned repetitions and the load suggested before it starts.
+    public var setKind: StudioSet.Kind?
+    public var reps: ClosedRange<Int>?
+    public var suggestedKg: Double?
+    /// For mobility: the round (from 0) and the side (0 left, 1 right; nil for a drill done once).
+    public var round: Int?
+    public var side: Int?
+    /// The weakest provenance behind the bands, so a screen can say "from typical values".
+    public var basis: StudioEstimate.Basis?
     public var startCue: Cue
     public var haptic: Haptic
 
     public init(index: Int, role: StudioStep.Role? = nil, length: StudioStepLength, paceBand: ClosedRange<Int>? = nil,
                 heartRateBand: ClosedRange<Int>? = nil, powerBand: ClosedRange<Int>? = nil,
                 effort: StudioEffort? = nil, exerciseId: String? = nil, setIndex: Int? = nil,
-                startCue: Cue = .next, haptic: Haptic = .tap) {
+                entryId: String? = nil, setKind: StudioSet.Kind? = nil, reps: ClosedRange<Int>? = nil,
+                suggestedKg: Double? = nil, round: Int? = nil, side: Int? = nil,
+                basis: StudioEstimate.Basis? = nil, startCue: Cue = .next, haptic: Haptic = .tap) {
         self.index = index; self.role = role; self.length = length; self.paceBand = paceBand
         self.heartRateBand = heartRateBand; self.powerBand = powerBand; self.effort = effort
-        self.exerciseId = exerciseId; self.setIndex = setIndex; self.startCue = startCue; self.haptic = haptic
+        self.exerciseId = exerciseId; self.setIndex = setIndex; self.entryId = entryId; self.setKind = setKind
+        self.reps = reps; self.suggestedKg = suggestedKg; self.round = round; self.side = side; self.basis = basis
+        self.startCue = startCue; self.haptic = haptic
     }
 }

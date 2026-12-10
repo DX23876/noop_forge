@@ -166,7 +166,7 @@ public struct StudioSet: Codable, Equatable, Hashable, Sendable {
 
     /// Whether the set counts as a hard set for weekly volume (a working set taken within about four repetitions of
     /// failure, the convention the volume research counts in).
-    public var isHard: Bool { kind != .warmup && (rir ?? 2) <= 4 }
+    public var isHard: Bool { kind != .warmup && (rir ?? 2) <= StudioConstants.hardSetRIRMax }
 }
 
 /// One exercise of a strength session.
