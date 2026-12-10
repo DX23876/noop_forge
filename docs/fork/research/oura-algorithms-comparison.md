@@ -46,3 +46,31 @@ outside the repository; per-night values stay with the data copy, only differenc
 - **Not compared:** SpO₂ (needs per-ring calibration from an Oura ring), sleep stages and readiness (need
   Oura's models, which NOOP does not take), sleep debt (NOOP stores no per-night need to feed it), and the
   basal rate and VO₂max formulas (published formulas, NOOP chose Mifflin-St Jeor on purpose).
+
+## Follow-up: which temperature method is more reliable (2026-12-10)
+
+The store holds no illness, alcohol or cycle marks for these months, so there is no outside reference.
+Both methods were instead measured against themselves and against the heart, on all 122 nights with skin
+temperature (2026-07-14 to 2026-11-28; R-R is not needed here). Each deviation is the night minus the
+median of the previous 14 nights, the same baseline for both methods, so only the nightly measure differs.
+
+| Check | NOOP mean | Oura window maximum |
+|---|---|---|
+| First half of the night against the second (deviation) | +0.21 | +0.23 |
+| Against the resting-HR deviation (should be positive) | +0.24 | +0.16 |
+| Against the HRV deviation (should be negative) | −0.21 | −0.18 |
+| Night-to-night persistence | +0.22 | +0.21 |
+| Spread of the deviation (SD) | 0.46 °C | 0.85 °C |
+
+Rank correlations, 115 to 117 nights; the 95 % intervals are about ±0.18 wide. With the same baseline the
+two methods agree moderately (rank correlation 0.49); the 0.08 above came from the shorter sample and
+from comparing NOOP's own baseline against the ported EMA. NOOP's stored deviation (its worn gate, its
+baseline) gives +0.17, −0.19 and +0.20 on the last three checks. The range-gated mean used for the halves
+tracks NOOP's stored nightly value at a rank correlation of 0.77, not 1, because it lacks NOOP's
+worn-by-heart-rate gate.
+
+**Reading.** Neither method is more reliable than the other: both reach about 0.2 between the two halves
+of one night and about 0.2 with the heart, and Oura's maximum swings almost twice as wide for no better fit.
+NOOP keeps its mean. The larger finding is that a single wrist night is a weak temperature signal with either
+method, so the deviation should count only when it persists over more than one night or agrees with the
+heart. Whether Charge, the illness card and the cycle phase already treat it that way is a separate check.
