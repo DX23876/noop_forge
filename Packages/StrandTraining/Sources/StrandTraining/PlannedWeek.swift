@@ -20,6 +20,8 @@ public struct PlannedDay: Codable, Equatable, Sendable, Identifiable {
         case coach
         case runPlan
         case walkPlan
+        /// A dated session of the Training Studio plan (`StudioPlan`), the session itself in `detail`.
+        case studio
     }
 
     /// How hard the day is meant to be. The coach's coarse vocabulary, which every planner can name.
@@ -131,10 +133,11 @@ public struct PlannedWeek: Equatable, Sendable {
     /// Seven days from `start`.
     public let days: [Day]
 
-    /// The order entries of one day are read in: a committed coach session first (it was agreed for that day),
+    /// The order entries of one day are read in: a committed coach session first (it was agreed for that day), then a
+    /// Studio session (the plan that replaces the others while active),
     /// then the plan's routine, then the run and the walk plan. This is the rule Today followed informally
     /// ("a committed coach session, else a routine planned for today"), now in one place.
-    public static let precedence: [PlannedDay.Source] = [.coach, .routine, .runPlan, .walkPlan]
+    public static let precedence: [PlannedDay.Source] = [.coach, .studio, .routine, .runPlan, .walkPlan]
 
     /// The week containing `day`.
     ///

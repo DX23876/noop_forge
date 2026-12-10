@@ -1,0 +1,341 @@
+import Foundation
+
+// MARK: - Training Studio: the plan document
+//
+// One plan for every kind of training. It is a season of phases; each phase has a week template and a rule for how
+// the weeks inside it grow; any single week can be replaced by an explicit override (a race week, a week the wearer
+// or the coach rewrote). `StudioPlan.week(_:)` is the one reader of "what does week n hold", so the board, Today,
+// the guided session, the simulation and the audit can never disagree about a week.
+//
+// The plan is stored as one versioned JSON document (`trainingPlan` table, WhoopStore); its dated sessions reach
+// `PlannedWeek` as `plannedDay` rows of source `.studio` carrying the session in `detail`.
+//
+// Analysis migration required: no. The plan is the wearer's input.
+
+/// When and how long the wearer can train.
+public struct StudioAvailability: Codable, Equatable, Sendable {
+    /// One day of the week the wearer can train on.
+    public struct Day: Codable, Equatable, Hashable, Sendable {
+        public var weekday: TrainingWeekday
+        /// Minutes available that day.
+        public var minutes: Int
+        /// Preferred start, minutes after midnight; nil when any time is fine.
+        public var preferredStart: Int?
+        /// Two sessions on this day are acceptable (morning and evening).
+        public var allowsDouble: Bool
+
+        public init(weekday: TrainingWeekday, minutes: Int, preferredStart: Int? = nil, allowsDouble: Bool = false) {
+            self.weekday = weekday; self.minutes = min(max(0, minutes), 6 * 60)
+            self.preferredStart = preferredStart; self.allowsDouble = allowsDouble
+        }
+    }
+
+    public var days: [Day]
+    /// Sessions the plan must work around, at fixed weekdays (football practice, a club run).
+    public var fixed: [StudioSession]
+    /// Read free windows from the device calendar when scheduling.
+    public var usesCalendar: Bool
+    /// Write the sessions into an own calendar ("NOOP Training").
+    public var writesCalendar: Bool
+
+    public init(days: [Day], fixed: [StudioSession] = [], usesCalendar: Bool = false, writesCalendar: Bool = false) {
+        var seen = Set<TrainingWeekday>()
+        self.days = days.filter { seen.insert($0.weekday).inserted }.sorted { $0.weekday.rawValue < $1.weekday.rawValue }
+        self.fixed = fixed; self.usesCalendar = usesCalendar; self.writesCalendar = writesCalendar
+    }
+
+    public var weeklyMinutes: Int { days.reduce(0) { $0 + $1.minutes } }
+    public func day(_ weekday: TrainingWeekday) -> Day? { days.first { $0.weekday == weekday } }
+}
+
+/// Where, with what and with which body the wearer trains.
+public struct StudioSetup: Codable, Equatable, Sendable {
+    public var place: PlanIntent.Place
+    /// Canonical equipment ids; empty means a full gym.
+    public var equipment: Set<String>
+    public var experience: TrainingExperience
+    /// Body parts to spare (`BodyCare`, the one source the advice reads as well).
+    public var spare: Set<BodyCare.Part>
+    /// Exercises the wearer wants (`ExerciseIdentity` keys) and does not want.
+    public var wanted: [String]
+    public var avoided: Set<String>
+    public var weightStepKg: Double
+    /// Detailed mode shows every lever and number; simple mode words.
+    public var detailed: Bool
+
+    public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
+                spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
+                weightStepKg: Double = 2.5, detailed: Bool = false) {
+        self.place = place; self.equipment = equipment; self.experience = experience; self.spare = spare
+        self.wanted = wanted; self.avoided = avoided; self.weightStepKg = max(0.5, weightStepKg); self.detailed = detailed
+    }
+}
+
+/// How the plan is periodised.
+public enum StudioPeriodization: String, Codable, CaseIterable, Sendable {
+    /// Volume first, intensity rising week by week.
+    case linear
+    /// Concentrated blocks (accumulation, transmutation, realisation), each with one main focus.
+    case block
+    /// Heavy, medium and light days alternate within the week (daily undulating).
+    case undulating
+    /// Endurance: about four fifths easy, the rest hard, little in between.
+    case polarized
+    /// Endurance: most easy, less moderate, least hard.
+    case pyramidal
+    /// The engine picks from goal, sport and experience (`Periodization.choose`).
+    case automatic
+}
+
+/// One phase of the season.
+public struct StudioPhase: Codable, Equatable, Hashable, Sendable, Identifiable {
+    public enum Kind: String, Codable, CaseIterable, Sendable {
+        /// Base: volume and technique, mostly easy.
+        case base
+        /// Build: more specific, harder sessions.
+        case build
+        /// Peak: race-specific, the highest quality.
+        case peak
+        /// Taper: volume down, intensity kept, to arrive fresh.
+        case taper
+        /// The event week.
+        case race
+        /// A lighter phase after a peak or between blocks.
+        case recovery
+        /// Holding what is there (busy weeks, the off-season).
+        case maintenance
+        /// Strength blocks: hypertrophy, strength, peaking.
+        case accumulation, intensification, realization
+    }
+
+    public let id: String
+    public var kind: Kind
+    public var weeks: Int
+    /// The week the phase repeats, before its growth rule.
+    public var template: [StudioSession]
+    /// How the weeks grow inside the phase.
+    public var growth: StudioGrowth
+
+    public init(id: String = UUID().uuidString, kind: Kind, weeks: Int, template: [StudioSession],
+                growth: StudioGrowth = .init()) {
+        self.id = id; self.kind = kind; self.weeks = max(1, weeks); self.template = template; self.growth = growth
+    }
+}
+
+/// How the weeks of a phase change from the template. Strength loads progress in the logger by each exercise's own
+/// rule (`ProgressionEngine`); this governs session length and set counts.
+public struct StudioGrowth: Codable, Equatable, Hashable, Sendable {
+    /// Endurance minutes grow by this share per week (0.08 = 8 %), capped by the validator's limit.
+    public var enduranceStep: Double
+    /// Working sets per exercise grow by one every this many weeks (0 = never).
+    public var addSetEveryWeeks: Int
+    /// Every this many weeks is a lighter week at `lighterShare` of the volume (0 = no fixed rhythm; the lighter week
+    /// then comes only on signal, Q75).
+    public var lighterEvery: Int
+    public var lighterShare: Double
+
+    public init(enduranceStep: Double = 0, addSetEveryWeeks: Int = 0, lighterEvery: Int = 0, lighterShare: Double = 0.6) {
+        self.enduranceStep = min(max(0, enduranceStep), 0.3); self.addSetEveryWeeks = max(0, addSetEveryWeeks)
+        self.lighterEvery = max(0, lighterEvery); self.lighterShare = min(max(0.3, lighterShare), 1)
+    }
+}
+
+/// Where a plan came from.
+public enum StudioOrigin: String, Codable, CaseIterable, Sendable {
+    /// The engine built it from the wearer's answers.
+    case engine
+    /// The coach wrote it.
+    case coach
+    /// The coach translated a plan the wearer brought (photo, PDF, text).
+    case imported
+    /// A published system (5/3/1, a half-marathon plan) brought into the Studio.
+    case template
+    /// The wearer built or rewrote it by hand.
+    case hand
+}
+
+/// The coach's view on one wish (as `PlanCoachBrief.Critique`): the wearer's wish stays unless they pick the
+/// recommendation.
+public struct StudioCritique: Codable, Equatable, Hashable, Sendable {
+    public var wish: String
+    public var recommendation: String
+    public var why: String
+    /// Whether the wearer took the recommendation.
+    public var accepted: Bool
+
+    public init(wish: String, recommendation: String, why: String, accepted: Bool = false) {
+        self.wish = wish; self.recommendation = recommendation; self.why = why; self.accepted = accepted
+    }
+}
+
+/// The Studio plan.
+public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
+    public static let schemaVersion = 1
+
+    public var schema: Int
+    public let id: String
+    public var title: String
+    public var goals: StudioGoalStack
+    public var availability: StudioAvailability
+    public var setup: StudioSetup
+    public var periodization: StudioPeriodization
+    /// The first day of week 1 (yyyy-MM-dd), a week start by the wearer's setting.
+    public var startDay: String
+    public var phases: [StudioPhase]
+    /// Explicit weeks by index (0-based) that replace what the phase would make.
+    public var overrides: [Int: [StudioSession]]
+    public var origin: StudioOrigin
+    /// The strategy the plan was chosen as (`StudioStrategy.Kind`), when the engine offered several.
+    public var strategy: StudioStrategy.Kind?
+    /// The coach's notes on the plan's idea, in its words.
+    public var coachNotes: String?
+    public var critiques: [StudioCritique]
+    /// The wearer's own message the plan was built from (kept on the device with the plan).
+    public var wearerMessage: String?
+    public var createdAt: Int
+    public var updatedAt: Int
+
+    public init(id: String = UUID().uuidString, title: String, goals: StudioGoalStack, availability: StudioAvailability,
+                setup: StudioSetup, periodization: StudioPeriodization = .automatic, startDay: String,
+                phases: [StudioPhase], overrides: [Int: [StudioSession]] = [:], origin: StudioOrigin = .engine,
+                strategy: StudioStrategy.Kind? = nil, coachNotes: String? = nil, critiques: [StudioCritique] = [],
+                wearerMessage: String? = nil, createdAt: Int, updatedAt: Int? = nil) {
+        self.schema = Self.schemaVersion
+        self.id = id; self.title = title; self.goals = goals; self.availability = availability; self.setup = setup
+        self.periodization = periodization; self.startDay = startDay; self.phases = phases; self.overrides = overrides
+        self.origin = origin; self.strategy = strategy; self.coachNotes = coachNotes; self.critiques = critiques
+        self.wearerMessage = wearerMessage; self.createdAt = createdAt; self.updatedAt = updatedAt ?? createdAt
+    }
+
+    // MARK: Reading the season
+
+    public var totalWeeks: Int { phases.reduce(0) { $0 + $1.weeks } }
+
+    /// The phase week `index` falls in and the index inside that phase.
+    public func phase(ofWeek index: Int) -> (phase: StudioPhase, weekInPhase: Int)? {
+        guard index >= 0 else { return nil }
+        var start = 0
+        for p in phases {
+            if index < start + p.weeks { return (p, index - start) }
+            start += p.weeks
+        }
+        return nil
+    }
+
+    /// The week index a day falls in, nil before the start or after the end.
+    public func weekIndex(of day: String) -> Int? {
+        guard let d = StudioDay.days(from: startDay, to: day), d >= 0 else { return nil }
+        let i = d / 7
+        return i < totalWeeks ? i : nil
+    }
+
+    /// The first day of week `index`.
+    public func weekStart(_ index: Int) -> String { StudioDay.add(startDay, index * 7) }
+
+    /// What week `index` holds: the override when there is one, else the phase template grown by its rule. The one
+    /// reader of a week.
+    public func week(_ index: Int) -> [StudioSession] {
+        if let explicit = overrides[index] { return explicit }
+        guard let (phase, n) = phase(ofWeek: index) else { return [] }
+        return StudioGrowthRule.apply(phase.growth, to: phase.template, weekInPhase: n)
+    }
+
+    /// The sessions of week `index` with their dates.
+    public func datedWeek(_ index: Int) -> [(day: String, session: StudioSession)] {
+        let start = weekStart(index)
+        guard let startWeekday = StudioDay.weekday(start) else { return [] }
+        return week(index).map { s in
+            let offset = (s.weekday.rawValue - startWeekday.rawValue + 7) % 7
+            return (StudioDay.add(start, offset), s)
+        }.sorted { ($0.day, $0.session.startMinute ?? 0) < ($1.day, $1.session.startMinute ?? 0) }
+    }
+
+    /// Whether week `index` is a lighter week by the phase's fixed rhythm.
+    public func isLighterWeek(_ index: Int) -> Bool {
+        guard overrides[index] == nil, let (phase, n) = phase(ofWeek: index), phase.growth.lighterEvery > 0 else {
+            return false
+        }
+        return (n + 1) % phase.growth.lighterEvery == 0
+    }
+
+    // MARK: Storage
+
+    public func encoded() -> String? {
+        let e = JSONEncoder()
+        e.outputFormatting = [.sortedKeys]
+        return (try? e.encode(self)).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    public static func decode(_ raw: String?) -> StudioPlan? {
+        guard let data = raw?.data(using: .utf8) else { return nil }
+        return try? JSONDecoder().decode(StudioPlan.self, from: data)
+    }
+}
+
+/// The growth rule, kept apart so the simulation and the audit apply exactly what the board shows.
+public enum StudioGrowthRule {
+    public static func apply(_ growth: StudioGrowth, to template: [StudioSession], weekInPhase n: Int) -> [StudioSession] {
+        let lighter = growth.lighterEvery > 0 && (n + 1) % growth.lighterEvery == 0
+        // Weeks of growth before this one, not counting earlier lighter weeks.
+        let lighterBefore = growth.lighterEvery > 0 ? n / growth.lighterEvery : 0
+        let grown = n - lighterBefore
+        return template.map { s in
+            var s = s
+            switch s.content {
+            case .endurance(var e):
+                let factor = lighter ? growth.lighterShare : pow(1 + growth.enduranceStep, Double(grown))
+                if factor != 1 {
+                    e = StudioEndurance(steps: e.steps.map { scale($0, factor) })
+                    s.content = .endurance(e)
+                    s.minutes = Int((Double(s.minutes) * factor).rounded())
+                }
+            case .strength(var st):
+                if lighter {
+                    st.exercises = st.exercises.map { ex in
+                        var ex = ex
+                        let working = ex.sets.filter { $0.kind != .warmup }
+                        let keep = max(1, Int((Double(working.count) * growth.lighterShare).rounded()))
+                        var kept = 0
+                        ex.sets = ex.sets.filter { set in
+                            guard set.kind != .warmup else { return true }
+                            kept += 1
+                            return kept <= keep
+                        }
+                        return ex
+                    }
+                    s.minutes = Int((Double(s.minutes) * growth.lighterShare).rounded())
+                } else if growth.addSetEveryWeeks > 0 {
+                    let extra = grown / growth.addSetEveryWeeks
+                    if extra > 0 {
+                        st.exercises = st.exercises.map { ex in
+                            var ex = ex
+                            if let last = ex.sets.last(where: { $0.kind == .working }) {
+                                ex.sets.append(contentsOf: Array(repeating: last, count: extra))
+                            }
+                            return ex
+                        }
+                    }
+                }
+                s.content = .strength(st)
+            default: break
+            }
+            return s
+        }
+    }
+
+    /// Scales the main (work and steady) steps' time or distance; warm-up and cool-down stay as written.
+    private static func scale(_ step: StudioStep, _ f: Double) -> StudioStep {
+        var step = step
+        if step.isGroup {
+            step.children = step.children.map { scale($0, f) }
+            return step
+        }
+        guard step.role == .work || step.role == .steady else { return step }
+        switch step.length {
+        case .seconds(let s): step.length = .seconds(Int((Double(s) * f).rounded()))
+        case .meters(let m): step.length = .meters((m * f).rounded())
+        default: break
+        }
+        return step
+    }
+}

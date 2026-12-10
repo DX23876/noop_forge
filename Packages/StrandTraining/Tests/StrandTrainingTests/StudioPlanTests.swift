@@ -1,0 +1,163 @@
+import XCTest
+@testable import StrandTraining
+
+final class StudioPlanTests: XCTestCase {
+
+    private func run(_ minutes: Int, effort: StudioEffort = .easy, on day: TrainingWeekday = .tuesday,
+                     key: Bool = false) -> StudioSession {
+        StudioSession(id: "run-\(day.rawValue)-\(minutes)", family: .running, effort: effort, title: "Run",
+                      weekday: day, minutes: minutes, isKey: key,
+                      content: .endurance(StudioEndurance(steps: [
+                        StudioStep(id: "w", role: .warmup, length: .seconds(600), target: .effort(.recovery)),
+                        StudioStep(id: "m", role: .steady, length: .seconds((minutes - 15) * 60), target: .effort(effort)),
+                        StudioStep(id: "c", role: .cooldown, length: .seconds(300), target: .effort(.recovery)),
+                      ])))
+    }
+
+    private func lift(on day: TrainingWeekday = .monday) -> StudioSession {
+        StudioSession(id: "lift-\(day.rawValue)", family: .strength, effort: .hard, title: "Lower", weekday: day,
+                      minutes: 60, content: .strength(StudioStrength(exercises: [
+                        StudioExercise(id: "sq", exerciseId: "noop:barbell-back-squat", sets: [
+                            StudioSet(kind: .warmup, repsMin: 5),
+                            StudioSet(repsMin: 5, rir: 2), StudioSet(repsMin: 5, rir: 2), StudioSet(repsMin: 5, rir: 2),
+                        ]),
+                      ])))
+    }
+
+    private func plan(phases: [StudioPhase], overrides: [Int: [StudioSession]] = [:]) -> StudioPlan {
+        StudioPlan(title: "T", goals: StudioGoalStack([StudioGoal(id: "g1", kind: .endurance)]),
+                   availability: StudioAvailability(days: [.init(weekday: .monday, minutes: 60)]),
+                   setup: StudioSetup(), startDay: "2026-12-14", phases: phases, overrides: overrides, createdAt: 0)
+    }
+
+    // MARK: Goals
+
+    func testGoalStackKeepsOrderDropsDuplicatesAndCapsAtSix() {
+        let goals = (0..<8).map { StudioGoal(id: "g\($0)", kind: .health) } + [StudioGoal(id: "g0", kind: .race)]
+        let stack = StudioGoalStack(goals)
+        XCTAssertEqual(stack.goals.map(\.id), ["g0", "g1", "g2", "g3", "g4", "g5"])
+        XCTAssertEqual(stack.goals.first?.kind, .health)
+    }
+
+    func testWeightHalvesWithEachRankAndMoveReorders() {
+        var stack = StudioGoalStack([StudioGoal(id: "a", kind: .race), StudioGoal(id: "b", kind: .strength),
+                                     StudioGoal(id: "c", kind: .mobility)])
+        XCTAssertEqual(stack.weight(of: "a"), 1)
+        XCTAssertEqual(stack.weight(of: "c"), 0.25)
+        stack.move(from: 2, to: 0)
+        XCTAssertEqual(stack.primary?.id, "c")
+        XCTAssertEqual(stack.rank(of: "a"), 2)
+    }
+
+    func testIntrinsicConflicts() {
+        let stack = StudioGoalStack([
+            StudioGoal(id: "m", kind: .muscle), StudioGoal(id: "w", kind: .weightLoss),
+            StudioGoal(id: "s", kind: .strength),
+            StudioGoal(id: "r1", kind: .race, dueDay: "2027-04-01", family: .running, distanceM: 42_195),
+            StudioGoal(id: "r2", kind: .race, dueDay: "2027-04-20", family: .cycling, distanceM: 100_000),
+        ])
+        let codes = Set(stack.intrinsicConflicts().map(\.code))
+        XCTAssertEqual(codes, [.muscleWhileLosing, .strengthPeakNearRace, .twoPeaksTooClose, .twoEnduranceSports])
+    }
+
+    func testAnchorEventIsTheEarliestFutureARace() {
+        let stack = StudioGoalStack([
+            StudioGoal(id: "h", kind: .health),
+            StudioGoal(id: "b", kind: .race, dueDay: "2027-03-01", tier: .b),
+            StudioGoal(id: "a", kind: .race, dueDay: "2027-05-01"),
+            StudioGoal(id: "old", kind: .race, dueDay: "2026-01-01"),
+        ])
+        XCTAssertEqual(stack.anchorEvent(today: "2026-12-10")?.id, "a")
+    }
+
+    func testDayArithmetic() {
+        XCTAssertEqual(StudioDay.days(from: "2026-12-10", to: "2027-01-10"), 31)
+        XCTAssertEqual(StudioDay.weekday("2026-12-14"), .monday)
+        XCTAssertEqual(StudioDay.weekday("2026-12-13"), .sunday)
+    }
+
+    // MARK: Weeks
+
+    func testWeekReaderWalksPhasesAndOverridesWin() {
+        let base = StudioPhase(id: "p1", kind: .base, weeks: 3, template: [run(40)])
+        let build = StudioPhase(id: "p2", kind: .build, weeks: 2, template: [run(50, effort: .threshold)])
+        let p = plan(phases: [base, build], overrides: [4: [run(20)]])
+        XCTAssertEqual(p.totalWeeks, 5)
+        XCTAssertEqual(p.phase(ofWeek: 3)?.phase.id, "p2")
+        XCTAssertEqual(p.phase(ofWeek: 3)?.weekInPhase, 0)
+        XCTAssertEqual(p.week(4).first?.minutes, 20)
+        XCTAssertNil(p.phase(ofWeek: 5))
+        XCTAssertEqual(p.weekIndex(of: "2026-12-21"), 1)
+        XCTAssertNil(p.weekIndex(of: "2026-12-13"))
+    }
+
+    func testDatedWeekPlacesSessionsOnTheirWeekday() {
+        let p = plan(phases: [StudioPhase(kind: .base, weeks: 1, template: [run(40, on: .sunday), lift(on: .monday)])])
+        let dated = p.datedWeek(0)
+        XCTAssertEqual(dated.map(\.day), ["2026-12-14", "2026-12-20"])
+    }
+
+    func testEnduranceGrowsByStepAndLighterWeekShrinks() {
+        let growth = StudioGrowth(enduranceStep: 0.1, lighterEvery: 4, lighterShare: 0.6)
+        let p = plan(phases: [StudioPhase(kind: .base, weeks: 5, template: [run(45)], growth: growth)])
+        // Weeks 0,1,2 grow, week 3 is lighter, week 4 continues from three weeks of growth.
+        XCTAssertEqual(p.week(0).first?.minutes, 45)
+        XCTAssertEqual(p.week(1).first?.minutes, 50)
+        XCTAssertEqual(p.week(3).first?.minutes, 27)
+        XCTAssertTrue(p.isLighterWeek(3))
+        XCTAssertEqual(p.week(4).first?.minutes, 60)
+        // Warm-up and cool-down keep their length; only the main step grows.
+        guard case .endurance(let e) = p.week(1).first!.content else { return XCTFail() }
+        XCTAssertEqual(e.steps[0].length, .seconds(600))
+        XCTAssertEqual(e.steps[1].length, .seconds(1980))
+    }
+
+    func testStrengthAddsSetsAndLighterWeekKeepsWarmups() {
+        let growth = StudioGrowth(addSetEveryWeeks: 2, lighterEvery: 4, lighterShare: 0.5)
+        let p = plan(phases: [StudioPhase(kind: .accumulation, weeks: 4, template: [lift()], growth: growth)])
+        func sets(_ w: Int) -> [StudioSet] {
+            guard case .strength(let s) = p.week(w).first!.content else { return [] }
+            return s.exercises[0].sets
+        }
+        XCTAssertEqual(sets(0).count, 4)
+        XCTAssertEqual(sets(2).count, 5)
+        XCTAssertEqual(sets(3).filter { $0.kind == .warmup }.count, 1)
+        XCTAssertEqual(sets(3).filter { $0.kind != .warmup }.count, 2)
+    }
+
+    func testPlanRoundTripsThroughJSON() {
+        let p = plan(phases: [StudioPhase(kind: .base, weeks: 2, template: [run(40), lift()])], overrides: [1: [run(30)]])
+        let raw = p.encoded()
+        XCTAssertNotNil(raw)
+        XCTAssertEqual(StudioPlan.decode(raw), p)
+    }
+
+    // MARK: Sessions
+
+    func testIntentAndTargetsMapToEffort() {
+        XCTAssertEqual(run(40, effort: .threshold).intent, .hard)
+        XCTAssertEqual(run(40, effort: .steady).intent, .moderate)
+        XCTAssertEqual(run(40).intent, .easy)
+        XCTAssertEqual(StudioTarget.zone(2).effort, .easy)
+        XCTAssertEqual(StudioTarget.criticalSpeedShare(low: 1.02, high: 1.08).effort, .hard)
+        XCTAssertTrue(StudioEffort.threshold.isHard)
+        XCTAssertFalse(StudioEffort.tempo.isHard)
+    }
+
+    func testRepeatGroupsFlattenInOrder() {
+        let group = StudioStep(role: .work, length: .seconds(0), children: [
+            StudioStep(id: "on", role: .work, length: .seconds(180), target: .effort(.hard)),
+            StudioStep(id: "off", role: .recover, length: .untilHeartRateBelow(bpm: 120, maxSeconds: 180)),
+        ], repeats: 3)
+        XCTAssertEqual(group.flattened.map(\.id), ["on", "off", "on", "off", "on", "off"])
+    }
+
+    func testShrinkageTowardsPrior() {
+        let none = StudioEstimate.shrunk(personal: 4.0, observations: 0, prior: 3.0, priorStrength: 5, spread: 1)
+        XCTAssertEqual(none.value, 3.0, accuracy: 1e-9)
+        XCTAssertEqual(none.basis, .population)
+        let many = StudioEstimate.shrunk(personal: 4.0, observations: 45, prior: 3.0, priorStrength: 5, spread: 1)
+        XCTAssertEqual(many.value, 3.9, accuracy: 1e-9)
+        XCTAssertEqual(many.basis, .personal)
+    }
+}

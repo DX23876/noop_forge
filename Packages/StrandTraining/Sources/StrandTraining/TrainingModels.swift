@@ -276,6 +276,10 @@ public struct RoutineSetPlan: Identifiable, Codable, Equatable, Sendable {
     public var targetDurationS: Int?
     public var targetDistanceM: Double?
     public var intensifierConfiguration: SetIntensifierConfiguration?
+    /// Tempo as eccentric-pause-concentric-pause seconds ("3-1-1-0"), from a Studio plan. Nil reads as free tempo.
+    public var tempo: String?
+    /// Repetitions in reserve the set aims to finish with, from a Studio plan.
+    public var targetRIR: Double?
 
     /// Fresh prescriptions carry repetitions only for movements measured in repetitions.
     public static func defaults(for mode: TrainingMeasurementMode, count: Int = 3) -> [RoutineSetPlan] {
@@ -286,7 +290,10 @@ public struct RoutineSetPlan: Identifiable, Codable, Equatable, Sendable {
                 intensifier: TrainingSetIntensifier = .none, targetWeightKg: Double? = nil,
                 repsMin: Int? = nil, repsMax: Int? = nil, targetDurationS: Int? = nil,
                 targetDistanceM: Double? = nil,
-                intensifierConfiguration: SetIntensifierConfiguration? = nil) {
+                intensifierConfiguration: SetIntensifierConfiguration? = nil, tempo: String? = nil,
+                targetRIR: Double? = nil) {
+        self.tempo = tempo
+        self.targetRIR = targetRIR
         self.id = id
         self.phase = phase
         self.intensifier = intensifier
