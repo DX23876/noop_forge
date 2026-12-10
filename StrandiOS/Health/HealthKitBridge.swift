@@ -216,6 +216,8 @@ final class HealthKitBridge: ObservableObject {
         // empty and the imported workout shows distance but no map — same as today, so the addition
         // is strictly additive.
         s.insert(HKSeriesType.workoutRoute())
+        // NOOP without a strap: the watch's beat-to-beat series, from which its night HRV is the strap's RMSSD.
+        s.insert(HKSeriesType.heartbeat())
         return s
     }
 

@@ -160,6 +160,35 @@ public enum HealthStreamMapping {
     /// The night's HRV: the mean of the readings inside the night. When a night holds both kinds (a
     /// watch that exports beat-to-beat RMSSD next to its own SDNN), RMSSD wins, because it is the kind
     /// the scoring was built on; the two are never averaged together.
+    /// The fewest successive beat differences one heartbeat series needs before it states an RMSSD. Apple's
+    /// series last about a minute, so this keeps a series cut short by movement out.
+    public static let minSeriesBeatDiffs = 30
+
+    /// RMSSD (ms) of one heartbeat series as the watch recorded it: each beat's time in seconds from the series
+    /// start and whether a gap came before it. The intervals are cleaned exactly as the strap's are
+    /// (`HRVAnalyzer.cleanRRGapAware`: range, then ectopic rejection) and a difference is counted only between
+    /// adjacent beats, never across a gap or a dropped beat (`rmssdGapAware`). So the watch's night HRV is the
+    /// strap's measure on fewer beats, not Apple's SDNN.
+    public static func rmssd(beatTimes: [Double], precededByGap: [Bool]) -> Double? {
+        guard beatTimes.count >= 2, beatTimes.count == precededByGap.count else { return nil }
+        var segments: [[Double]] = [[]]
+        for i in 1..<beatTimes.count {
+            if precededByGap[i] { segments.append([]); continue }
+            segments[segments.count - 1].append((beatTimes[i] - beatTimes[i - 1]) * 1_000)
+        }
+        var sumSq = 0.0, count = 0
+        for rr in segments where rr.count >= 2 {
+            let clean = HRVAnalyzer.cleanRRGapAware(rr)
+            for i in clean.nn.indices.dropFirst() where clean.contiguous[i] {
+                let d = clean.nn[i] - clean.nn[i - 1]
+                sumSq += d * d
+                count += 1
+            }
+        }
+        guard count >= minSeriesBeatDiffs else { return nil }
+        return (sumSq / Double(count)).squareRoot()
+    }
+
     public static func nightHRV(start: Int, end: Int, hrv: [HRVReading]) -> Double? {
         let inNight = hrv.filter { $0.ts >= start && $0.ts <= end && $0.ms > 0 && $0.ms < 400 }
         let rmssd = inNight.filter { $0.kind == .rmssd }

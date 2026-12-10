@@ -181,6 +181,24 @@ final class HealthStreamMappingTests: XCTestCase {
         XCTAssertNotNil(try reg2.all().first { $0.id == id }, "the watch is still listed, only not active")
     }
 
+    func testBeatSeriesGivesTheStrapsRMSSD() {
+        // Alternating 1000 and 1040 ms: every successive difference is 40 ms, so RMSSD is 40.
+        var t = 0.0, times: [Double] = [0]
+        for i in 0..<60 { t += i % 2 == 0 ? 1.0 : 1.04; times.append(t) }
+        let gaps = Array(repeating: false, count: times.count)
+        XCTAssertEqual(HealthStreamMapping.rmssd(beatTimes: times, precededByGap: gaps) ?? 0, 40, accuracy: 0.001)
+
+        // A gap splits the series: the long interval across it never becomes a difference.
+        var gapped = times.map { $0 }
+        for i in 31..<gapped.count { gapped[i] += 20 }
+        var flags = gaps; flags[31] = true
+        XCTAssertEqual(HealthStreamMapping.rmssd(beatTimes: gapped, precededByGap: flags) ?? 0, 40, accuracy: 0.001)
+
+        // Too short a series states nothing.
+        XCTAssertNil(HealthStreamMapping.rmssd(beatTimes: Array(times.prefix(10)),
+                                               precededByGap: Array(gaps.prefix(10))))
+    }
+
     // MARK: - Fixture
 
     /// An 8-hour watch night from `start`: core, deep early, REM late, two short awakenings.

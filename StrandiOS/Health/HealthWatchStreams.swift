@@ -48,7 +48,10 @@ enum HealthWatchStreams {
             HealthStreamMapping.SpanReading(start: Int($0.startDate.timeIntervalSince1970),
                                             end: Int($0.endDate.timeIntervalSince1970), value: $0.value)
         }
-        let hrv = sdnn.map {
+        // The watch's beat-to-beat series give the strap's own measure (RMSSD); a night that has them uses only
+        // them (`nightHRV`), and Apple's SDNN stands in only where there are none.
+        let beats = await beatSeriesRMSSD(store: store, start: readStart, end: end)
+        let hrv = beats + sdnn.map {
             HealthStreamMapping.HRVReading(ts: Int($0.startDate.timeIntervalSince1970), ms: $0.value, kind: .sdnn)
         }
         let nights = HealthSleepResolver.resolve(sleep).filter { $0.end >= start && $0.end < end }
@@ -76,15 +79,16 @@ enum HealthWatchStreams {
         let dayHr = inWindow.count - nightHr
         let perHour = { (n: Int, sec: Int) in sec > 0 ? Double(n) * 3_600 / Double(sec) : 0 }
         let n = max(1, nights.count)
-        let hrvNight = Double(hrv.filter { inNight($0.ts) }.count) / Double(n)
+        let hrvNight = Double(hrv.filter { inNight($0.ts) && $0.kind == .sdnn }.count) / Double(n)
+        let beatNight = Double(hrv.filter { inNight($0.ts) && $0.kind == .rmssd }.count) / Double(n)
         let tempNights = nights.filter { night in
             temp.contains { $0.start < Int(night.end.timeIntervalSince1970) && $0.end > Int(night.start.timeIntervalSince1970) }
         }.count
         let respNight = Double(resp.filter { inNight($0.ts) }.count) / Double(n)
-        return String(format: "health probe nights=%d hr/h day=%.1f night=%.1f hrv/night=%.1f resp/night=%.1f "
-                      + "wristTempNights=%d sleepWriters=%d",
+        return String(format: "health probe nights=%d hr/h day=%.1f night=%.1f sdnn/night=%.1f beatSeries/night=%.1f "
+                      + "resp/night=%.1f wristTempNights=%d sleepWriters=%d",
                       nights.count, perHour(dayHr, windowSec - nightSec), perHour(nightHr, nightSec),
-                      hrvNight, respNight, tempNights, writers.count)
+                      hrvNight, beatNight, respNight, tempNights, writers.count)
     }
 
     // MARK: - Reads
@@ -132,6 +136,70 @@ enum HealthWatchStreams {
                 || (error as? HKError)?.code == .errorAuthorizationDenied { return [] }
             return nil
         }
+    }
+
+    /// RMSSD of every heartbeat series the watch wrote in the window (`HealthStreamMapping.rmssd`). A series never
+    /// changes once written, so each is read once per launch; a failed read only leaves the night on SDNN.
+    private static func beatSeriesRMSSD(store: HKHealthStore, start: Date, end: Date) async
+        -> [HealthStreamMapping.HRVReading] {
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForSamples(withStart: start, end: end, options: []), predicateNotNoop])
+        guard let samples = try? await HealthSampleWriter.query(type: HKSeriesType.heartbeat(), predicate: predicate,
+                                                                 store: store) else { return [] }
+        var out: [HealthStreamMapping.HRVReading] = []
+        for case let series as HKHeartbeatSeriesSample in samples where isWatch(series) {
+            let value: Double?
+            if let known = await BeatSeriesCache.shared.value(series.uuid) {
+                value = known
+            } else {
+                value = await rmssd(of: series, store: store)
+                await BeatSeriesCache.shared.set(series.uuid, value)
+            }
+            if let value {
+                out.append(.init(ts: Int(series.startDate.timeIntervalSince1970), ms: value, kind: .rmssd))
+            }
+        }
+        return out
+    }
+
+    private static func rmssd(of series: HKHeartbeatSeriesSample, store: HKHealthStore) async -> Double? {
+        await withCheckedContinuation { (cont: CheckedContinuation<Double?, Never>) in
+            let beats = BeatCollector()
+            let query = HKHeartbeatSeriesQuery(heartbeatSeries: series) { _, sinceStart, precededByGap, done, error in
+                if let result = beats.add(sinceStart, gap: precededByGap, done: done, failed: error != nil) {
+                    cont.resume(returning: result)
+                }
+            }
+            store.execute(query)
+        }
+    }
+
+    /// The beats of one series as HealthKit hands them over, one callback per beat on its own queue.
+    private final class BeatCollector: @unchecked Sendable {
+        private let lock = NSLock()
+        private var times: [Double] = []
+        private var gaps: [Bool] = []
+        private var finished = false
+
+        /// Non-nil exactly once: when the series is complete or the read failed.
+        func add(_ time: Double, gap: Bool, done: Bool, failed: Bool) -> Double?? {
+            lock.lock(); defer { lock.unlock() }
+            guard !finished else { return nil }
+            if failed { finished = true; return .some(nil) }
+            times.append(time)
+            gaps.append(gap)
+            guard done else { return nil }
+            finished = true
+            return .some(HealthStreamMapping.rmssd(beatTimes: times, precededByGap: gaps))
+        }
+    }
+
+    /// RMSSD by series, kept for the launch: `nil` inside means "read, too short to state one".
+    private actor BeatSeriesCache {
+        static let shared = BeatSeriesCache()
+        private var values: [UUID: Double?] = [:]
+        func value(_ id: UUID) -> Double?? { values[id] }
+        func set(_ id: UUID, _ value: Double?) { values[id] = value }
     }
 
     private static func sleepSamples(store: HKHealthStore, start: Date, end: Date) async -> [HealthSleepResolver.Sample]? {

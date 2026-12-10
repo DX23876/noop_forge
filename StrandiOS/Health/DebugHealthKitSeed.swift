@@ -65,6 +65,7 @@ enum DebugHealthKitSeed {
         for id in ids { if let t = HKQuantityType.quantityType(forIdentifier: id) { set.insert(t) } }
         if let sleep = HKCategoryType.categoryType(forIdentifier: .sleepAnalysis) { set.insert(sleep) }
         set.insert(HKObjectType.workoutType())
+        set.insert(HKSeriesType.heartbeat())
         return set
     }
 
@@ -112,6 +113,23 @@ enum DebugHealthKitSeed {
     }
 
     // MARK: Seed
+
+    /// One minute of beats whose successive differences alternate by `rmssdMs`, so its RMSSD is that value.
+    private static func writeBeatSeries(store: HKHealthStore, device: HKDevice, meta: [String: Any],
+                                        start: Date, rmssdMs: Double) async throws {
+        let builder = HKHeartbeatSeriesBuilder(healthStore: store, device: device, start: start)
+        var t = 0.0
+        for i in 0..<70 {
+            try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+                builder.addHeartbeatWithTimeInterval(sinceSeriesStartDate: t, precededByGap: false) { _, error in
+                    if let error { cont.resume(throwing: error) } else { cont.resume() }
+                }
+            }
+            t += (1_050 + (i % 2 == 0 ? rmssdMs / 2 : -rmssdMs / 2)) / 1_000
+        }
+        try await builder.addMetadata(meta)
+        _ = try await builder.finishSeries()
+    }
 
     private static func seed(store: HKHealthStore) async throws {
         var rng = SplitMix64(state: 0x4E4F_4F50_4845_414C)
@@ -175,6 +193,8 @@ enum DebugHealthKitSeed {
         let ms = HKUnit.secondUnit(with: .milli)
         let kcal = HKUnit.kilocalorie()
 
+        // Beat-to-beat series the watch writes beside its HRV readings: (start, RMSSD to aim at).
+        var beatJobs: [(Date, Double)] = []
         for ago in stride(from: days - 1, through: 0, by: -1) {
             guard let night = nights[ago] else { continue }
             let wake = at(ago, night.wakeMin)
@@ -258,6 +278,7 @@ enum DebugHealthKitSeed {
                     let v = night.bad ? rng.range(32, 44) : rng.range(45, 75)
                     let when = nightTime()
                     if let s = quantity(.heartRateVariabilitySDNN, ms, v, when, when) { pending.append(s) }
+                    beatJobs.append((when, v * 0.9))
                 }
                 for _ in 0..<rng.int(4, 8) {
                     let when = nightTime()
@@ -297,6 +318,10 @@ enum DebugHealthKitSeed {
                 if let s = quantity(.vo2Max, HKUnit(from: "ml/kg*min"), rng.range(41, 43), when, when) { pending.append(s) }
             }
             try await flush()
+            for (start, target) in beatJobs {
+                try await writeBeatSeries(store: store, device: device, meta: meta, start: start, rmssdMs: target)
+            }
+            beatJobs.removeAll()
 
             // Workout: built with a builder so its heart rate and energy belong to it.
             if let p = plan, let ps = planStart, let pe = planEnd, pe <= now {
