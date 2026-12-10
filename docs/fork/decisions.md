@@ -3071,6 +3071,15 @@ The owner wants the best training planner of all time as the app's showcase, in 
   solver plan to needing no validator repair.
 - **S16** Starting a walking, running or strength plan while a Studio plan is followed rests the Studio plan
   (done days stay), as activating a Studio plan stands the others down. One followed plan writes the week.
+- **S17** Goal coverage has one reader, the audit (`PlanAudit.goalCoverage`): the strategy grid's words and the
+  plan check's words come from the same number, so they cannot word one goal differently. The grid's "Less for"
+  names only a goal this strategy gives clearly less (0.1 or more) than the best of the three does.
+- **S18** The forecast reads form the morning of each day (the balance after the day before), so a race day
+  shows how fresh the wearer starts it, and it carries the wearer's last six weeks of real form from the same
+  model (`StudioForecast.past`) so the curve runs from the past into the plan without a seam.
+- **S19** A session already at its day cap holds its length through a phase (`StudioGrowth.holding`) while
+  lighter weeks still lighten it; a long run no longer than the week's easy runs is not planned as a long run;
+  the season builder refuses a week whose load rises past the audit's weekly ceiling.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.
