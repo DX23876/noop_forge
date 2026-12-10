@@ -13,6 +13,8 @@ import androidx.lifecycle.viewModelScope
 import com.noop.NoopApplication
 import com.noop.alarm.SmartAlarmScheduler
 import com.noop.alarm.SmartAlarmStore
+import com.noop.alarm.SystemAlarmFollower
+import com.noop.core.CoreAlarm
 import com.noop.alarm.WindDownScheduler
 import com.noop.alarm.WindDownStore
 import com.noop.analytics.AnalyticsEngine
@@ -78,6 +80,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
@@ -761,6 +764,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // the default time. Declared above init for the same #84 reason. Empty = no overrides (pre-#554).
     private val _smartAlarmDayOverrides = MutableStateFlow(NoopPrefs.smartAlarmDayOverrides(appContext))
     val smartAlarmDayOverrides: StateFlow<Map<Int, Int>> = _smartAlarmDayOverrides.asStateFlow()
+    // "Use the phone's alarm" (`PhoneAlarmFollow`): the strap alarm follows the phone's own next alarm instead of the
+    // schedule above. Declared above init for the same #84 reason: the bond collector reconciles on its first emission.
+    private val _smartAlarmFollowsPhone = MutableStateFlow(NoopPrefs.smartAlarmFollowsPhone(appContext))
+    val smartAlarmFollowsPhone: StateFlow<Boolean> = _smartAlarmFollowsPhone.asStateFlow()
+    /** The phone alarm the strap follows (epoch seconds), as `SystemAlarmFollower` last kept it; null when none. */
+    private val _followedPhoneAlarmEpochSec = MutableStateFlow(NoopPrefs.followedPhoneAlarmEpochSec(appContext))
+    val followedPhoneAlarmEpochSec: StateFlow<Long?> = _followedPhoneAlarmEpochSec.asStateFlow()
 
     // HR-zone haptic coaching (persisted; zone-based, mirrors macOS AppModel.coachZone). Buzzes when you
     // climb into the top zone (ease off) and — if the recovery buzz is on — when you drop back to Zone 1.
@@ -1106,6 +1116,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ble.onSmartAlarmFired = { com.noop.notif.SmartAlarmNotifier.onFired(appContext) }
         // A dropped alarm write (busy GATT stack) reconciles again, bounded per link in the client.
         ble.onAlarmWriteDropped = { reconcileStrapAlarm() }
+        // "Use the phone's alarm": a phone alarm set, moved or deleted (the system broadcast, read by
+        // SystemAlarmFollower) re-arms the strap while the app is open; otherwise the next bond does. Read once now too,
+        // since the phone alarm may have changed while NOOP was closed.
+        viewModelScope.launch {
+            SystemAlarmFollower.revision.drop(1).collect {
+                _followedPhoneAlarmEpochSec.value = NoopPrefs.followedPhoneAlarmEpochSec(appContext)
+                reconcileStrapAlarm()
+            }
+        }
+        if (_smartAlarmFollowsPhone.value) refreshFollowedPhoneAlarm()
         // Smooth HR from each LiveState emission, and re-arm the strap's firmware alarm whenever it
         // (re)bonds. A smart-alarm time changed while the strap was away never reached it — the send
         // is gated on bond — so the strap kept the OLD time and fired at it (#59). Gated on enabled so
@@ -3553,6 +3573,41 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         reconcileStrapAlarm()
     }
 
+    /** Turn "use the phone's alarm" on or off. On reads the phone's next alarm first; both re-arm the strap. */
+    fun setSmartAlarmFollowsPhone(on: Boolean) {
+        _smartAlarmFollowsPhone.value = on
+        NoopPrefs.setSmartAlarmFollowsPhone(appContext, on)
+        if (on) refreshFollowedPhoneAlarm() else reconcileStrapAlarm()
+    }
+
+    /** Read the phone's next alarm again (the Alarms screen on open, the setting switched on); re-arms when it changed. */
+    fun refreshFollowedPhoneAlarm() {
+        viewModelScope.launch {
+            val kept = withContext(Dispatchers.IO) { SystemAlarmFollower.refresh(appContext) }
+            _followedPhoneAlarmEpochSec.value = kept
+            reconcileStrapAlarm()
+        }
+    }
+
+    /**
+     * The strap alarm's next buzz and where its time came from: the ONE resolver the arming below and the Alarms screen
+     * read, so the screen cannot name another moment than the strap is given. The decision (which time wins, nothing
+     * when following and the phone has no alarm) is the core's `PhoneAlarmFollow.plan`.
+     */
+    fun strapAlarmPlan(nowMs: Long = System.currentTimeMillis()): CoreAlarm.Plan {
+        val enabled = _smartAlarmEnabled.value
+        val follows = _smartAlarmFollowsPhone.value
+        val schedule = if (enabled) {
+            nextSmartAlarmEpochSec(
+                _smartAlarmMinutes.value, _smartAlarmWeekdays.value, nowMs = nowMs,
+                dayOverrides = _smartAlarmDayOverrides.value,
+            )
+        } else null
+        return CoreAlarm.plan(enabled, follows, _followedPhoneAlarmEpochSec.value, schedule, nowMs / 1000)
+            // A build without the core (the JVM tests) arms the own schedule only, as before the setting existed.
+            ?: CoreAlarm.Plan(if (follows) null else schedule, follows)
+    }
+
     /** Set which weekdays the strap alarm fires on (Calendar.DAY_OF_WEEK 1=Sun…7=Sat; empty = every
      *  day). Re-arms so the change takes effect immediately. Mirrors macOS (#539). */
     fun setSmartAlarmWeekdays(days: Set<Int>) {
@@ -3947,13 +4002,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun reconcileStrapAlarm() {
         // Smart wake-alarm's requested time (honours weekdays + per-day overrides), or null when off /
         // no valid firing day.
-        val smartEpoch = if (_smartAlarmEnabled.value) {
-            nextSmartAlarmEpochSec(
-                _smartAlarmMinutes.value,
-                _smartAlarmWeekdays.value,
-                dayOverrides = _smartAlarmDayOverrides.value,
-            )
-        } else null
+        // With "use the phone's alarm" on, the phone alarm's time instead (`strapAlarmPlan`, the core's decision).
+        val smartEpoch = strapAlarmPlan().fireEpochSec
         // Buzz-WHOOP-4 companion's requested time: the phone alarm's EARLIEST wake time, next occurrence
         // ON A DAY THAT ALARM ACTUALLY FIRES. This routes through the same weekday-aware resolver the
         // smart alarm uses rather than an unconditionally daily schedule: leaving it daily

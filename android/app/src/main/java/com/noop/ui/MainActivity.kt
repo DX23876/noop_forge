@@ -995,6 +995,27 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_SMART_ALARM, enabled).apply()
     }
 
+    /** Strap alarm follows the phone's own alarm instead of NOOP's schedule (`PhoneAlarmFollow`). Default off. */
+    const val KEY_SMART_ALARM_FOLLOWS_PHONE = "noop.smartAlarmFollowsPhone"
+    /** The phone alarm the strap follows, epoch seconds, as `SystemAlarmFollower` last kept it; absent when none. */
+    private const val KEY_FOLLOWED_PHONE_ALARM = "noop.followedPhoneAlarmEpochSec"
+
+    fun smartAlarmFollowsPhone(context: Context): Boolean =
+        of(context).getBoolean(KEY_SMART_ALARM_FOLLOWS_PHONE, false)
+
+    fun setSmartAlarmFollowsPhone(context: Context, on: Boolean) {
+        of(context).edit().putBoolean(KEY_SMART_ALARM_FOLLOWS_PHONE, on).apply()
+    }
+
+    fun followedPhoneAlarmEpochSec(context: Context): Long? =
+        of(context).takeIf { it.contains(KEY_FOLLOWED_PHONE_ALARM) }?.getLong(KEY_FOLLOWED_PHONE_ALARM, 0L)
+
+    fun setFollowedPhoneAlarmEpochSec(context: Context, epochSec: Long?) {
+        val edit = of(context).edit()
+        if (epochSec == null) edit.remove(KEY_FOLLOWED_PHONE_ALARM) else edit.putLong(KEY_FOLLOWED_PHONE_ALARM, epochSec)
+        edit.apply()
+    }
+
     /** Wake time as minutes since midnight (default 420 = 07:00). */
     fun smartAlarmMinutes(context: Context): Int =
         of(context).getInt(KEY_SMART_ALARM_MINUTES, 7 * 60)

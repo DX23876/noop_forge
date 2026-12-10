@@ -644,6 +644,16 @@
             </intent-filter>
         </receiver>
 
+        <!-- "Use the phone's alarm": the system announces every change of the phone's next alarm, so the
+             strap alarm can follow it. Not exported; only the system sends this broadcast. -->
+        <receiver
+            android:name="com.noop.alarm.SystemAlarmChangedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Wind-down nudge (non-critical): the daily evening reminder fires this receiver, which
              raises a low-key notification. Not exported. -->
         <receiver
