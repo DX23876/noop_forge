@@ -87,6 +87,11 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   `f77e70ff7`; the read waits for connect-client 1.1.0, pinned alpha07 lacks the record) and
   `ScoreProvenance.readingsSources` for the readings table. Package tests green (StrandAnalytics 3829,
   StrandCore 1057), NoopCoreJNI builds, Tools tests green except the i18n gate (new strings untranslated).
+- iOS checkpoint (2026-12-10): simulator build compiled under the local Xcode, photos of the Live page in the
+  watch-session and latest-Health states, Stress with the hour-view note, Settings without strap rows. The
+  photo round found a crash: `HKSource.default()` ends an app built without the HealthKit entitlement on the
+  first latest-Health query; the query now checks `HealthKitBridge.hasHealthKitEntitlement` (`8d06efbff`).
+  The Settings section reads "Devices" for a watch wearer.
 - Not built: a device choice in Android's onboarding, Android's watch gating and copy, the readings table
   calling `readingsSources`, the Health Connect skin-temperature read (library bump), translations of the new
   strings. Readers still strap-only: classic `TodayView` badge, `HealthView`, macOS menu bar, onboarding,
