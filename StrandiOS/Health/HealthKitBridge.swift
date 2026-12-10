@@ -1275,10 +1275,14 @@ final class HealthKitBridge: ObservableObject {
             }
             progress(1)
             if !repairingHistory {
-                scheduleWorkoutHistoryBackfill()
-                scheduleWorkoutElevationBackfill()
-                scheduleImportHistoryRepair()
-                schedulePendingWorkoutImports()
+                // These start tasks that inherit task-locals: keep the limit for them even after the
+                // full-history import, which runs this pass without one.
+                HealthQueryWait.$limit.withValue(HealthQueryWait.normalLimit) {
+                    scheduleWorkoutHistoryBackfill()
+                    scheduleWorkoutElevationBackfill()
+                    scheduleImportHistoryRepair()
+                    schedulePendingWorkoutImports()
+                }
             }
             return true
         } catch {
@@ -1451,7 +1455,10 @@ final class HealthKitBridge: ObservableObject {
         syncing = false
         guard writeBackPending else { return }
         writeBackPending = false
-        Task { await writeBackAfterNewData() }
+        // With the limit, also when the pass that just ended was the full-history import (see `sync`).
+        HealthQueryWait.$limit.withValue(HealthQueryWait.normalLimit) {
+            Task { await writeBackAfterNewData() }
+        }
     }
 
     // MARK: - Write back (NOOP → Health)
@@ -3283,7 +3290,7 @@ final class HealthKitBridge: ObservableObject {
     }
 
     private func collect(_ id: HKQuantityTypeIdentifier, unit: HKUnit, start: Date, end: Date,
-                         op: HKStatisticsOptions, sink: @escaping (String, Double) -> Void) async -> HealthRead {
+                         op: HKStatisticsOptions, sink: (String, Double) -> Void) async -> HealthRead {
         guard let type = HKQuantityType.quantityType(forIdentifier: id) else { return .unavailable }
         let cal = Calendar.current
         let anchor = cal.startOfDay(for: start)
@@ -3291,7 +3298,7 @@ final class HealthKitBridge: ObservableObject {
             HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
             Self.notNoopAuthored,
         ])
-        return await HealthQueryWait.run(store, ifTimedOut: .failed) { (cont: HealthQueryAnswer<HealthRead>) in
+        let days = await HealthQueryWait.run(store, ifTimedOut: nil) { (cont: HealthQueryAnswer<[(String, Double)]?>) in
             let q = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate,
                                                 options: op, anchorDate: anchor,
                                                 intervalComponents: DateComponents(day: 1))
@@ -3299,7 +3306,8 @@ final class HealthKitBridge: ObservableObject {
                 // A nil `results` with an error is a FAILED read, not an empty one: it says nothing
                 // about the metric, so a caller that writes must not write it. A query that RAN and
                 // found nothing resumes `.read`, because absence is then a real answer.
-                guard error == nil, let results else { cont.resume(returning: .failed); return }
+                guard error == nil, let results else { cont.resume(returning: nil); return }
+                var days: [(String, Double)] = []
                 results.enumerateStatistics(from: start, to: end) { stats, _ in
                     let q: HKQuantity?
                     switch op {
@@ -3309,12 +3317,16 @@ final class HealthKitBridge: ObservableObject {
                     case .mostRecent: q = stats.mostRecentQuantity()
                     default:                 q = stats.averageQuantity()
                     }
-                    if let q { sink(HealthKitBridge.dayString(stats.startDate), q.doubleValue(for: unit)) }
+                    if let q { days.append((HealthKitBridge.dayString(stats.startDate), q.doubleValue(for: unit))) }
                 }
-                cont.resume(returning: .read)
+                cont.resume(returning: days)
             }
             return q
         }
+        // `sink` runs here on the pass, never in the handler, which HealthKit may still call after a timeout.
+        guard let days else { return .failed }
+        for (day, value) in days { sink(day, value) }
+        return .read
     }
 
     /// Read all four nutrition quantities with HealthKit's source separation intact. Returning nil
@@ -3389,20 +3401,21 @@ final class HealthKitBridge: ObservableObject {
     @discardableResult
     private func collectPreferredCumulative(_ id: HKQuantityTypeIdentifier, unit: HKUnit,
                                             start: Date, end: Date,
-                                            sink: @escaping (String, Double) -> Void) async -> HealthRead {
+                                            sink: (String, Double) -> Void) async -> HealthRead {
         guard let type = HKQuantityType.quantityType(forIdentifier: id) else { return .unavailable }
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
             Self.notNoopAuthored,
         ])
-        return await HealthQueryWait.run(store, ifTimedOut: .failed) { (cont: HealthQueryAnswer<HealthRead>) in
+        let days = await HealthQueryWait.run(store, ifTimedOut: nil) { (cont: HealthQueryAnswer<[(String, Double)]?>) in
             let query = HKStatisticsCollectionQuery(
                 quantityType: type, quantitySamplePredicate: predicate,
                 options: [.cumulativeSum, .separateBySource],
                 anchorDate: Calendar.current.startOfDay(for: start),
                 intervalComponents: DateComponents(day: 1))
             query.initialResultsHandler = { _, results, error in
-                guard error == nil, let results else { cont.resume(returning: .failed); return }
+                guard error == nil, let results else { cont.resume(returning: nil); return }
+                var days: [(String, Double)] = []
                 results.enumerateStatistics(from: start, to: end) { stats, _ in
                     let values = stats.sources?.compactMap { source -> (HealthEnergySourceKind, Double)? in
                         guard let quantity = stats.sumQuantity(for: source) else { return nil }
@@ -3415,13 +3428,17 @@ final class HealthKitBridge: ObservableObject {
                     let preferred = values.filter { $0.0 == .appleWatch }.map(\.1).max()
                         ?? values.map(\.1).max()
                     if let preferred {
-                        sink(Self.dayString(stats.startDate), preferred)
+                        days.append((Self.dayString(stats.startDate), preferred))
                     }
                 }
-                cont.resume(returning: .read)
+                cont.resume(returning: days)
             }
             return query
         }
+        // As in `collect`: `sink` runs on the pass, not in the handler.
+        guard let days else { return .failed }
+        for (day, value) in days { sink(day, value) }
+        return .read
     }
 
     /// Pure source classifier used by both daily arbitration and bucket import.

@@ -10,9 +10,11 @@ import HealthKit
 /// killing the app ends it. Past the limit the query is stopped and the wait ends the way that query's own
 /// failure would, so the pass finishes and the next one reads again.
 enum HealthQueryWait {
-    /// A normal pass reads at most a month and runs in seconds, so two minutes per query is ample. The
-    /// full-history import, one read of up to ten years, sets `nil` (no limit) for its whole pass.
-    @TaskLocal static var limit: Duration? = .seconds(120)
+    /// A normal pass reads about a month (plus sparse body measurements over ten years) and runs in seconds,
+    /// so two minutes per query is ample. The full-history import, one read of up to ten years, sets `nil`
+    /// (no limit) for its whole pass.
+    @TaskLocal static var limit: Duration? = normalLimit
+    static let normalLimit: Duration = .seconds(120)
 
     struct TimedOut: LocalizedError {
         var errorDescription: String? { String(localized: "Apple Health did not answer in time.") }
@@ -53,43 +55,39 @@ enum HealthQueryWait {
 
 /// Hands a query handler's result to the waiting pass, once. Spelled like `CheckedContinuation`, so a handler
 /// written for one reads the same.
-struct HealthQueryAnswer<T>: @unchecked Sendable {
-    // @unchecked: every field of `Box` is read and written under its lock.
-    private final class Box: @unchecked Sendable {
-        let lock = NSLock()
-        var cont: CheckedContinuation<T, Error>?
-        var stop: (() -> Void)?
-        var timer: Task<Void, Never>?
-    }
+// @unchecked: every stored property is read and written under `lock`.
+final class HealthQueryAnswer<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cont: CheckedContinuation<T, Error>?
+    private var stop: (() -> Void)?
+    private var timer: Task<Void, Never>?
 
-    private let state = Box()
-
-    fileprivate init(_ cont: CheckedContinuation<T, Error>) { state.cont = cont }
+    fileprivate init(_ cont: CheckedContinuation<T, Error>) { self.cont = cont }
 
     func resume(returning value: sending T) { finish(.success(value)) }
     func resume(throwing error: Error) { finish(.failure(error)) }
 
     fileprivate func arm(stop: @escaping () -> Void, timer: Task<Void, Never>) {
-        state.lock.lock()
-        let answered = state.cont == nil
-        if !answered { (state.stop, state.timer) = (stop, timer) }
-        state.lock.unlock()
+        lock.lock()
+        let answered = cont == nil
+        if !answered { (self.stop, self.timer) = (stop, timer) }
+        lock.unlock()
         if answered { timer.cancel() }
     }
 
     fileprivate func timeOut() {
-        state.lock.lock()
-        let stop = state.cont == nil ? nil : state.stop
-        state.lock.unlock()
+        lock.lock()
+        let stop = cont == nil ? nil : self.stop
+        lock.unlock()
         stop?()
         finish(.failure(HealthQueryWait.TimedOut()))
     }
 
     private func finish(_ result: sending Result<T, Error>) {
-        state.lock.lock()
-        let cont = state.cont, timer = state.timer
-        (state.cont, state.stop, state.timer) = (nil, nil, nil)
-        state.lock.unlock()
+        lock.lock()
+        let cont = self.cont, timer = self.timer
+        (self.cont, self.stop, self.timer) = (nil, nil, nil)
+        lock.unlock()
         timer?.cancel()
         cont?.resume(with: result)
     }

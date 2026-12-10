@@ -58,6 +58,17 @@ final class HealthQueryWaitTests: XCTestCase {
         XCTAssertEqual(HealthQueryWait.limit, .seconds(120))
     }
 
+    /// The follow-up passes `sync` starts after the full-history import must not inherit its "no limit".
+    func testTaskStartedAfterTheImportGetsTheLimitBack() async {
+        let inherited = await HealthQueryWait.$limit.withValue(nil) { () async -> Duration? in
+            let task = HealthQueryWait.$limit.withValue(HealthQueryWait.normalLimit) {
+                Task { HealthQueryWait.limit }
+            }
+            return await task.value
+        }
+        XCTAssertEqual(inherited, .seconds(120))
+    }
+
     private func XCTAssertThrowsErrorAsync<T>(_ body: @autoclosure () async throws -> T,
                                               file: StaticString = #filePath, line: UInt = #line) async {
         do { _ = try await body(); XCTFail("expected an error", file: file, line: line) } catch {}
