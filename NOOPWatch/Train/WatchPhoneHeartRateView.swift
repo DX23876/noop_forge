@@ -33,7 +33,7 @@ struct WatchPhoneHeartRateView: View {
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.8)
             Button(role: .destructive) {
-                WatchLink.shared.phoneStoppedHeartRate(save: false)
+                WatchLink.shared.phoneStoppedHeartRate()
             } label: {
                 Label("Stop", systemImage: "stop.fill")
                     .font(ForgeWatchPalette.Font.label)
