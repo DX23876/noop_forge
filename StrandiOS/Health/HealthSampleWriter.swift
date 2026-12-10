@@ -8,14 +8,14 @@ import WhoopStore
 @MainActor
 enum HealthSampleWriter {
     static func query(type: HKSampleType, predicate: NSPredicate, store: HKHealthStore) async throws -> [HKSample] {
-        try await withCheckedThrowingContinuation { continuation in
+        try await HealthQueryWait.run(store) { continuation in
             let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit,
                                       sortDescriptors: nil) { _, samples, error in
                 if let error { continuation.resume(throwing: error) }
                 else if let samples { continuation.resume(returning: samples) }
                 else { continuation.resume(throwing: CocoaError(.fileReadUnknown)) }
             }
-            store.execute(query)
+            return query
         }
     }
 
