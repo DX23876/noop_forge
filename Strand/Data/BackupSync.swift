@@ -1,4 +1,5 @@
 import Foundation
+import os
 import StrandCore
 #if os(macOS)
 import AppKit
@@ -184,6 +185,26 @@ enum BackupSync {
     }
 }
 
+#if os(iOS)
+/// The extra run time iOS grants an app that leaves the foreground while a backup is being written.
+@MainActor
+private final class BackupBackgroundTime {
+    private var id: UIBackgroundTaskIdentifier = .invalid
+
+    static func begin() -> BackupBackgroundTime {
+        let time = BackupBackgroundTime()
+        time.id = UIApplication.shared.beginBackgroundTask(withName: "noop.backup") { [weak time] in time?.end() }
+        return time
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
+#endif
+
 /// The folder destination: a security-scoped bookmark of a user-chosen folder, plus write / list /
 /// restore / prune and an on-launch daily catch-up.
 ///
@@ -215,6 +236,8 @@ enum FolderBackup {
         set { UserDefaults.standard.set(min(max(newValue, 1), 100), forKey: keepKey) }
     }
     private static let dayMs = 24 * 60 * 60 * 1000
+    /// True while `backupNow` writes into the folder.
+    private static let running = OSAllocatedUnfairLock(initialState: false)
 
     // MARK: - Persisted state
 
@@ -358,12 +381,28 @@ enum FolderBackup {
     /// who pressed Back up now is told on the spot.
     @discardableResult
     static func backupNow(automatic: Bool = false, checkpoint: @escaping () async -> Bool) async -> Bool {
+        // One run at a time: the catch-up fires on every return to the foreground and Back up now can be pressed
+        // meanwhile, and a second run would remove the first one's partial file as a leftover.
+        guard running.withLock({ busy in
+            if busy { return false }
+            busy = true
+            return true
+        }) else { return false }
+        defer { running.withLock { $0 = false } }
         guard let folder = resolveFolder() else {
             noteRun(.folderUnavailable, automatic: automatic)
             return false
         }
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
+        // A run the system stopped mid-write left its archive under the partial name; it never became a backup.
+        BackupArchive.removeLeftoverPartials(in: folder)
+        #if os(iOS)
+        // Writing a large store takes minutes. Leaving the app in that time used to suspend it at once; this asks
+        // iOS for the extra time it grants, so a short switch away does not stop the backup.
+        let backgroundTime = await BackupBackgroundTime.begin()
+        defer { Task { @MainActor in backgroundTime.end() } }
+        #endif
 
         let nowMs = Int(Date().timeIntervalSince1970 * 1000.0)
         let dest = folder.appendingPathComponent(BackupSync.snapshotName(nowMs))
@@ -426,6 +465,13 @@ enum FolderBackup {
         // Runs whether or not auto-backup is on: backups in NOOP's own folder are at risk either way.
         remindIfDeviceOnly()
         guard autoEnabled, hasFolder else { return }
+        #if os(iOS)
+        // Only while the app is on screen. A launch in the background (the strap waking the app at night) gives a
+        // few seconds of run time and a CPU budget that compressing the whole store exceeds, so iOS stopped such
+        // backups halfway: two torn files reached a wearer's iCloud folder in November 2026. The shell calls this
+        // again on every return to the foreground, so a day without a backup is caught up the next time it opens.
+        guard await MainActor.run(body: { UIApplication.shared.applicationState == .active }) else { return }
+        #endif
         let nowMs = Int(Date().timeIntervalSince1970 * 1000.0)
         if nowMs - lastBackupMs >= dayMs {
             await backupNow(automatic: true, checkpoint: checkpoint)
