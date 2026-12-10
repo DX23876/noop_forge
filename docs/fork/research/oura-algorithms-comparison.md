@@ -114,3 +114,10 @@ one wearer's wrist and the luteal shifts are assumed, not measured; no real cycl
 available. Changing the rule changes what the cycle page, the luteal comparison and the coach read, so it
 is an analysis change; the rule also lives in the app target today (`CycleReading.swift`) and belongs in the
 core so Android reads the same day.
+
+**Built (2026-12-10, `CycleShiftRule`).** The core rule as committed matches the hand-written "three over six"
+above exactly on these nights. It adds one thing to the classic rule: a night without a reading inside the
+three rise nights is skipped (at most two within five nights). Checked by dropping 10 and 20 % of the nights at
+random: with the skip the rise is found within ±2 days in 44 to 56 % instead of 40 to 52 % of 28-day cycles
+(10 % missing) and 40 to 46 % instead of 34 to 40 % (20 % missing), never earlier and with no more false rises
+(17 of 69 either way). The skip stays.

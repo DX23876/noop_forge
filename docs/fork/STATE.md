@@ -70,8 +70,11 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   (about 0.2 between night halves and with the heart for both), Oura's swings twice as wide, NOOP keeps its
   mean. Charge, body signal and illness handle single nights fine; the cycle rise does not: on the owner's
   noise with a cycle added, today's first-single-night rule is more than two days early in 53 to 73 % of
-  cycles and finds a rise in 68 of 69 cycles without one. "Three over six" is early in 4 to 7 %. Not built;
-  owner to decide (analysis change, rule to move into the core). Harness outside the repo.
+  cycles and finds a rise in 68 of 69 cycles without one. "Three over six" is early in 4 to 7 %. Built on this
+  branch (`40f6aea05`, owner's yes): `CycleShiftRule` in StrandAnalytics is the one rise resolver for iOS and
+  Android, cycle length only from logged starts, rides on AI-40 (computed on read, no rebuild step). Package
+  tests green (StrandAnalytics 3825, NoopCoreJNI 653); app targets not built under Xcode yet. Open: without a
+  logged period the engine's phase word still comes from single-night edges. Harness outside the repo.
 - Not built: a device choice in Android's onboarding, the stress tile's "not with the watch" note, watch
   workout kcal from Apple.
 - Open: an Android emulator round, Oura with a real ring, the watch alarm on a real
