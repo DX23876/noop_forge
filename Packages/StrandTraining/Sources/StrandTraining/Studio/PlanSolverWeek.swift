@@ -258,8 +258,8 @@ struct SolverContext {
     let fixed: [StudioSession]
     let fixedMinutes: [TrainingWeekday: Int]
     let fixedCount: [TrainingWeekday: Int]
-    /// Weekdays of fixed sessions that are hard endurance, or a sport goal's played days (a match or a team
-    /// training is hard on the legs whatever its family): the spacing and heavy-legs rules read them.
+    /// Weekdays of fixed sessions that are hard or key in any family (a club training, a match), and a sport goal's
+    /// played days: the spacing and heavy-legs rules read them (S24, S25).
     let fixedKeyDays: [TrainingWeekday]
     let strengthEmphasis: TrainingEmphasis
 
@@ -275,9 +275,8 @@ struct SolverContext {
         }
         fixedMinutes = minutes
         fixedCount = count
-        fixedKeyDays = fixed.filter {
-            (SolverDemands.isEndurance($0.family) && ($0.effort.isHard || $0.isKey)) || StudioAvailability.isSportDay($0)
-        }.map(\.weekday)
+        fixedKeyDays = fixed.filter(\.anchorsKeyDay)
+            .map(\.weekday)
         strengthEmphasis = SolverStrength.emphasis(request.goals)
     }
 

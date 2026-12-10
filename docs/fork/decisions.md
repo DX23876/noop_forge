@@ -3128,6 +3128,22 @@ The owner wants the best training planner of all time as the app's showcase, in 
   (`Day.allowsDouble`, the soft `doubleDay` rule). Kept as strengths by name: offers instead of orders, no
   streaks, the comeback after illness, matching Health workouts, backup, VoiceOver, the deterministic solver,
   one constants table with sources.
+- **S25** (round 2, 2026-12-10 night) A fixed session that is hard or key, in any family (a club training, a
+  match), anchors a key day exactly like hard endurance: one reader, `StudioSession.anchorsKeyDay`, for the
+  solver's `fixedKeyDays`, the validator's heavy-legs and hard-days repairs and the audit's legs check. A fixed
+  session is never the one that moves; two fixed ones close together are the wearer's own choice. It does not count
+  as endurance intensity (the easy share and the hard-session cap stay endurance-only). Found in the same round: a
+  finished guided session saved nothing (the screen's "Save session" ran a closure no caller passed); it now
+  records a manual workout through the one manual-workout path (`StudioSessionRecord`, no strain invented, nothing
+  under a minute). The body parts the wearer marked to spare now reach the Studio's morning offer, not only the
+  old planner.
+- **S26** (round 2 order, owner through the Apple Watch session, 2026-12-10 evening) The outside review's packages
+  P0 to P8 are specified by agents and merged in `docs/fork/training-studio/round-2-plan.md`, ordered by priority,
+  with what is built tonight and what stays a spec. Decisions the agent took alone overnight are listed there as
+  "agent, owner checks": effort reuses the session-RPE store; AgeLess for new wearers asks two questions and does
+  not read imported Apple Health days; a weight-loss goal gets three strength sessions with ample time; a sport's
+  played days do not shift diet calories; warm words get new keys; reminders are off by default; exercise names
+  are translated only for the set the solver reaches.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

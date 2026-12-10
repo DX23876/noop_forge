@@ -352,7 +352,7 @@ private struct AuditFindings {
                 let limit = toFailure(me.session) ? soft : hard
                 guard let key = all.first(where: { e in
                     let h = StudioTimeline.hours(me, e)
-                    return e.session.isHardEndurance && h >= 0 && h < limit
+                    return e.session.anchorsKeyDay && h >= 0 && h < limit
                 }) else { continue }
                 add(.legsBeforeKeySession, .notice, week: i, session: me.session.id,
                     ["keySession": key.session.id, "hours": "\(Int(StudioTimeline.hours(me, key).rounded()))",

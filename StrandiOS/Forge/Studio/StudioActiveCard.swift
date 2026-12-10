@@ -57,7 +57,8 @@ struct StudioActiveCard: View {
         .onAppear { selected = current ?? 0 }
         .task(id: "\(plan.id)|\(plan.updatedAt)|\(studio.today)") { await studio.loadWeekBehind(plan, repo: repo) }
         .fullScreenCover(item: $guided) { session in
-            StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm })
+            StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm },
+                                    onFinish: { seconds in Task { await studio.recordGuided(session, seconds: seconds, repo: repo) } })
         }
     }
 

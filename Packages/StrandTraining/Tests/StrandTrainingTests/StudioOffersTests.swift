@@ -130,4 +130,15 @@ final class StudioOffersTests: XCTestCase {
                        "heavy legs before a match: \(legs.map(\.weekday))")
         XCTAssertEqual(plan.week(0).filter(PlanSolverTests.isStrength).count, StudioConstants.whoStrengthDays)
     }
+
+    func testAHardClubTrainingOfAnyFamilyIsAKeyDay() throws {
+        var availability = week
+        availability.fixed.append(StudioSession(id: "club", family: .other, effort: .hard, title: "Club training",
+                                                weekday: .saturday, minutes: 90, content: .fixed))
+        let plan = try balanced(StudioGoalStack([StudioGoal(id: "h", kind: .health)]),
+                                StudioSetup(experience: .intermediate, addsStrength: true), availability: availability)
+        let legs = plan.week(0).filter { PlanSolverTests.isStrength($0) && PlanSolverTests.loadsLegs($0) }
+        XCTAssertFalse(legs.contains { [.thursday, .friday, .saturday].contains($0.weekday) },
+                       "heavy legs before a hard club training: \(legs.map(\.weekday))")
+    }
 }

@@ -512,18 +512,22 @@ struct PlanRepair {
         }
     }
 
-    /// Two hard endurance sessions less than `hoursBetweenHardEndurance` apart: the later one (the other one when
+    /// Two key-day anchors (hard endurance, or a hard fixed session) less than `hoursBetweenHardEndurance` apart: the
+    /// one that is not fixed moves; of two movable ones the later one (the other one when
     /// only the later is a key session) moves to the next feasible day, else it becomes easy.
     private mutating func hardDays(_ i: Int) {
         let limit = Double(StudioConstants.hoursBetweenHardEndurance)
         for _ in 0..<20 {
-            let hard = events(around: i).filter { $0.session.isHardEndurance }
+            let hard = events(around: i).filter { $0.session.anchorsKeyDay }
             var pair: (StudioTimeline.Event, Double)?
             search: for (x, a) in hard.enumerated() {
                 for b in hard[(x + 1)...] {
                     let h = StudioTimeline.hours(a, b)
                     guard h < limit else { continue }
-                    let victim = b.session.isKey && !a.session.isKey ? a : b
+                    // A fixed session (a club training, a match) never moves; two fixed ones are the wearer's own.
+                    let aFixed = Self.isFixed(a.session), bFixed = Self.isFixed(b.session)
+                    if aFixed && bFixed { continue }
+                    let victim = bFixed ? a : aFixed ? b : (b.session.isKey && !a.session.isKey ? a : b)
                     if victim.week == i { pair = (victim, h); break search }
                 }
             }
@@ -549,7 +553,7 @@ struct PlanRepair {
             let all = events(around: i)
             guard let me = all.first(where: { $0.week == i && $0.session.id == inst.id }),
                   let key = all.first(where: { e in
-                      guard e.session.isHardEndurance else { return false }
+                      guard e.session.anchorsKeyDay else { return false }
                       let h = StudioTimeline.hours(me, e)
                       return h >= 0 && h < limit
                   }) else { continue }
@@ -684,13 +688,13 @@ struct PlanRepair {
         let legsGap = Double(StudioConstants.heavyLegsBeforeKeyRunHours)
         for e in all where e.session.id != moved.id || e.week != i {
             if moved.isHardEndurance {
-                if e.session.isHardEndurance, abs(StudioTimeline.hours(me, e)) < hardGap { return false }
+                if e.session.anchorsKeyDay, abs(StudioTimeline.hours(me, e)) < hardGap { return false }
                 if catalogue.heavyLegs(e.session) {
                     let h = StudioTimeline.hours(e, me)
                     if h >= 0 && h < legsGap { return false }
                 }
             }
-            if catalogue.heavyLegs(moved), e.session.isHardEndurance {
+            if catalogue.heavyLegs(moved), e.session.anchorsKeyDay {
                 let h = StudioTimeline.hours(me, e)
                 if h >= 0 && h < legsGap { return false }
             }

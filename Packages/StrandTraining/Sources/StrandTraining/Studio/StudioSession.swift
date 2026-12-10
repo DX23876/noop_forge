@@ -266,6 +266,15 @@ public struct StudioSession: Codable, Equatable, Hashable, Sendable, Identifiabl
         guard case .endurance = content else { return false }
         return effort.isHard || isKey
     }
+
+    /// Whether the session anchors a key day for the spacing and heavy-legs rules: hard endurance, or a fixed session
+    /// that is hard, key or a sport's played day, in any family (a club training, a match). One reader for the
+    /// solver, the validator and the audit (S25). It does not count as endurance intensity.
+    public var anchorsKeyDay: Bool {
+        if isHardEndurance { return true }
+        guard case .fixed = content else { return false }
+        return effort.isHard || isKey || StudioAvailability.isSportDay(self)
+    }
 }
 
 /// Why a session or a choice is in the plan. Codes, so both platforms word them and the coach can name them.

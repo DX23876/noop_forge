@@ -65,7 +65,8 @@ struct StudioPlanView: View {
                                onStart: { guided = $0 })
         }
         .fullScreenCover(item: $guided) { session in
-            StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm })
+            StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm },
+                                    onFinish: { seconds in Task { await studio.recordGuided(session, seconds: seconds, repo: repo) } })
         }
         .confirmationDialog(String(localized: "Put this plan aside?"), isPresented: $confirmRest, titleVisibility: .visible) {
             Button(String(localized: "Put aside"), role: .destructive) { Task { await studio.rest(plan, repo: repo) } }

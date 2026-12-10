@@ -210,6 +210,30 @@ final class PlanValidatorTests: XCTestCase {
         XCTAssertEqual(findings.first { $0.code == .legsBeforeKeySession }?.values["hours"], "24")
     }
 
+    func testHeavyLegsMoveAwayFromAHardClubTraining() {
+        let club = StudioSession(id: "club", family: .other, effort: .hard, title: "Club training", weekday: .thursday,
+                                 minutes: 90, content: .fixed)
+        let p = plan(weeks: 2, [lift("legs", on: .wednesday, [("noop:back-squat", 4), ("noop:leg-press", 3)]), club],
+                     days: [day(.monday), day(.wednesday), day(.thursday), day(.saturday)])
+        let (out, findings) = PlanValidator.validate(p, context: context())
+        XCTAssertNotEqual(out.week(0).first { $0.id == "legs" }?.weekday, .wednesday)
+        XCTAssertEqual(out.week(0).first { $0.id == "club" }?.weekday, .thursday, "a fixed session never moves")
+        XCTAssertTrue(codes(findings).contains(.legsBeforeKeySession))
+        let audit = PlanAudit.audit(p, context: context())
+        XCTAssertTrue(audit.findings.contains { $0.code == .legsBeforeKeySession }, "the audit names it too")
+    }
+
+    func testAHardRunNextToAMatchMovesAndTheMatchStays() {
+        let match = StudioSession(id: "sport-f-6", family: .other, effort: .steady, title: "Match", weekday: .saturday,
+                                  minutes: 90, serves: ["f"], content: .fixed)
+        let p = plan(weeks: 1, [run("int", 50, effort: .hard, on: .friday), match],
+                     days: [day(.monday), day(.tuesday), day(.friday), day(.saturday)])
+        let (out, _) = PlanValidator.validate(p, context: context())
+        XCTAssertEqual(out.week(0).first { $0.id == "sport-f-6" }?.weekday, .saturday)
+        let run = out.week(0).first { $0.id == "int" }
+        XCTAssertTrue(run?.weekday != .friday || run?.effort.isHard == false, "\(String(describing: run))")
+    }
+
     func testTooManyHardSetsForARegionTrimsAccessoriesFirst() {
         let p = plan([lift("l", on: .monday, [("noop:barbell-bench-press", 4), ("noop:push-up", 4),
                                               ("noop:incline-dumbbell-press", 4)])],

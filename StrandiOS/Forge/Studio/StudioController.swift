@@ -141,6 +141,16 @@ final class StudioController: ObservableObject {
         exercises.first { $0.id == id }?.title ?? id
     }
 
+    // MARK: A finished guided session
+
+    /// Records a finished guided session as a manual workout through the one manual-workout path (S25), so it counts in
+    /// the history, the load and the plan's done days like any logged session. Under a minute records nothing.
+    func recordGuided(_ session: StudioSession, seconds: Int, repo: Repository) async {
+        guard let row = StudioSessionRecord.workout(session, seconds: seconds, endTs: Int(Date().timeIntervalSince1970))
+        else { return }
+        await repo.saveManualWorkout(row)
+    }
+
     // MARK: The living plan's offers
 
     /// Today's offer from the morning advice, through the one reader (`PlanAdaptation.morningOffer`), or nil when the
@@ -150,8 +160,12 @@ final class StudioController: ObservableObject {
               let level = MorningAdviceLevel(rawValue: advice.stance.rawValue) else { return nil }
         let lane = advice.limitedLane.flatMap { MorningAdviceLane(rawValue: $0.rawValue) }
         let library = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        // The parts the wearer marked to spare reach the Studio's morning offer too, not only the old planner (S25).
+        let spared = Set(BodyCare.active(BodyCare.decode(UserDefaults.standard.string(forKey: BodyCare.settingsKey)),
+                                         today: today).map(\.part))
         guard let offer = PlanAdaptation.morningOffer(today: today, plan: plan, weekIndex: week, advice: level,
-                                                      illness: illness, lane: lane, library: library),
+                                                      bodyCareSpared: spared, illness: illness, lane: lane,
+                                                      library: library),
               !StudioOfferMemory.answered(offer.id) else { return nil }
         return offer
     }
