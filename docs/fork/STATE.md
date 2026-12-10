@@ -117,6 +117,12 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
 - Open: an Android emulator round, live heart rate on a real watch, Oura with a real ring, the watch alarm on a real
   watch, the first comparison on the owner's data (needs a debug build on the iPhone and a database pull),
   `Tools/local-tests.sh`. Push and merge need the owner's yes.
+- Before this branch lands (2026-12-10): `feature/training-studio` registers `v115-training-plan`, `v116` and `v117`;
+  this branch's `v115-apple-watch-device-id` moves behind them when `origin/main` is merged in (reported to that
+  session; it keeps its numbers). `origin/main` already carries this branch's cycle rule, Oura generation and
+  research notes (`bb431e1c9`, taken ahead), so their commits come back as duplicates in that merge.
+  Owner's plan for the push: merge main, mark the Apple Watch "Beta" in setup, a debug build on the iPhone for a
+  day or two on real data, then the push.
 
 Before this branch: none open. On 2026-12-09 every open branch was merged through `feature/merge-2026-12-09` and pushed to
 `origin/main` (`e71862871`): `feature/ui-night-polish`, `feature/message-inbox` (with `coach-chat`,
