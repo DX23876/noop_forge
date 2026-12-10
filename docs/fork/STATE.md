@@ -101,9 +101,17 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   (`c083eca7d`). Seen, not fixed: the strain-target help and the reports channel still say "after your strap
   syncs" on both platforms; the rhythm picture (beat to beat) is offered to a watch wearer; Today's first
   composition on the emulator took long enough for one ANR (main thread composing, recovered).
-- Not built: a device choice in Android's onboarding, Android's watch gating and copy, the readings table
-  calling `readingsSources`, the Health Connect skin-temperature read (library bump), translations of the new
-  strings. Readers still strap-only: classic `TodayView` badge, `HealthView`, macOS menu bar, onboarding,
+- Review of the whole branch (2026-12-10), all fixed: a gap in a watch workout's heart rate was priced a
+  second time (`4e193eef8`); the watch saved the session the phone asked for, a duplicate in Health
+  (`4a393e453`, now always discarded); the phone never asked the watch again once its session ended
+  (`73ce61091`, asks after 30 s of silence); the watch chosen in setup only became the device after the first
+  Health import (`be57b5f95`, `HealthPlatformIngest.chooseInSetup` on both platforms); the wrist's recap was
+  wiped by a phone request, Android's watch step stored its scope on view, strap and ring shared an icon
+  (`7e29a9729`); strap copy and the rhythm picture for a watch wearer (`70a1a154e`). Not reproduced: the
+  emulator ANR on Today's first composition (pre-existing, needs a trace). The first full run of
+  `Tools/local-tests.sh` passed the packages and macOS; the iOS leg stopped on "test runner hung before
+  establishing connection" with no test failing.
+- Not built: the Health Connect skin-temperature read (library bump). Readers still strap-only: classic `TodayView` badge, `HealthView`, macOS menu bar, onboarding,
   workout logger, breathing and biofeedback live HR. A watch-only day still takes the model's whole-day
   energy, not Apple's active plus basal.
 - Open: an Android emulator round, live heart rate on a real watch, Oura with a real ring, the watch alarm on a real
