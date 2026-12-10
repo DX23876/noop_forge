@@ -133,10 +133,27 @@ public struct StudioGrowth: Codable, Equatable, Hashable, Sendable {
     /// then comes only on signal, Q75).
     public var lighterEvery: Int
     public var lighterShare: Double
+    /// Sessions (by id) that keep their length through the phase: one that already fills its day holds rather than
+    /// shrinking the whole phase's start so it can grow. Lighter weeks still lighten them. Sorted, so the same plan
+    /// always encodes the same.
+    public var holding: [String]
 
-    public init(enduranceStep: Double = 0, addSetEveryWeeks: Int = 0, lighterEvery: Int = 0, lighterShare: Double = 0.6) {
+    public init(enduranceStep: Double = 0, addSetEveryWeeks: Int = 0, lighterEvery: Int = 0, lighterShare: Double = 0.6,
+                holding: [String] = []) {
         self.enduranceStep = min(max(0, enduranceStep), 0.3); self.addSetEveryWeeks = max(0, addSetEveryWeeks)
         self.lighterEvery = max(0, lighterEvery); self.lighterShare = min(max(0.3, lighterShare), 1)
+        self.holding = Array(Set(holding)).sorted()
+    }
+
+    private enum CodingKeys: String, CodingKey { case enduranceStep, addSetEveryWeeks, lighterEvery, lighterShare, holding }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(enduranceStep: try c.decode(Double.self, forKey: .enduranceStep),
+                  addSetEveryWeeks: try c.decode(Int.self, forKey: .addSetEveryWeeks),
+                  lighterEvery: try c.decode(Int.self, forKey: .lighterEvery),
+                  lighterShare: try c.decode(Double.self, forKey: .lighterShare),
+                  holding: try c.decodeIfPresent([String].self, forKey: .holding) ?? [])
     }
 }
 
@@ -317,7 +334,8 @@ public enum StudioGrowthRule {
             var s = s
             switch s.content {
             case .endurance(var e):
-                let factor = lighter ? growth.lighterShare : pow(1 + growth.enduranceStep, Double(grown))
+                let factor = lighter ? growth.lighterShare
+                    : growth.holding.contains(s.id) ? 1 : pow(1 + growth.enduranceStep, Double(grown))
                 if factor != 1 {
                     e = StudioEndurance(steps: e.steps.map { scale($0, factor) })
                     s.content = .endurance(e)

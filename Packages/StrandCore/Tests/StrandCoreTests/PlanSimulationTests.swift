@@ -55,6 +55,8 @@ final class PlanSimulationTests: XCTestCase {
         let a1 = 1 - exp(-1 / 42.0), a2 = 1 - exp(-1 / 7.0)
         var ctl = 0.0, atl = 0.0
         for (k, load) in loads.enumerated() {
+            // Form is read the morning of the day: the balance after the day before (zero before day one).
+            let morning = ctl - atl
             ctl += a1 * (load - ctl)
             atl += a2 * (load - atl)
             let d = forecast.days[k]
@@ -62,7 +64,7 @@ final class PlanSimulationTests: XCTestCase {
             XCTAssertEqual(d.load, load, accuracy: 1e-9)
             XCTAssertEqual(d.fitness, ctl, accuracy: 1e-9)
             XCTAssertEqual(d.fatigue, atl, accuracy: 1e-9)
-            XCTAssertEqual(d.form, ctl - atl, accuracy: 1e-9)
+            XCTAssertEqual(d.form, morning, accuracy: 1e-9)
         }
     }
 
@@ -122,8 +124,8 @@ final class PlanSimulationTests: XCTestCase {
             XCTAssertLessThan(forecast.days[i].form, forecast.days[i - 1].form)
             XCTAssertLessThanOrEqual(forecast.days[i].form, forecast.days[i + 1].form)
         }
-        // The deepest point is the last hard day, the valley the screen marks.
-        XCTAssertEqual(forecast.valleys, [StudioDay.add(start, 6)])
+        // The deepest point is the morning after the last hard day, the valley the screen marks.
+        XCTAssertEqual(forecast.valleys, [StudioDay.add(start, 7)])
         // No history, no usual range, no valleys.
         XCTAssertEqual(PlanSimulation.run(plan: p, profile: profile(), history: [], from: start).valleys, [])
     }

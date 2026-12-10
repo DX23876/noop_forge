@@ -116,7 +116,7 @@ public enum PlanSimulation {
             points = TrainingLoadEngine.evaluate(days: prime + future, through: end, configuration: configuration).points
         }
 
-        let days = forecastDays(points.filter { $0.day >= from })
+        let days = forecastDays(points, from: from)
         // The usual range of form comes from observed history days only, never from bridged or primed ones.
         let observed = Set(past.compactMap { $0.load == nil ? nil : $0.day })
         let usualLow = seededFromHistory ? usualFormLow(points.filter { $0.day < from && observed.contains($0.day) })
@@ -279,9 +279,16 @@ public enum PlanSimulation {
         return out
     }
 
-    static func forecastDays(_ points: [TrainingLoadEngine.Point]) -> [StudioForecast.Day] {
-        points.map { StudioForecast.Day(day: $0.day, load: $0.load, fitness: $0.chronicLoad, fatigue: $0.acuteLoad,
-                                        form: $0.balance) }
+    /// The forecast days from `from` on. Form is read the morning of each day: the balance after the day before,
+    /// so a race day shows how fresh the wearer starts it, not the dip its own load causes that evening.
+    static func forecastDays(_ points: [TrainingLoadEngine.Point], from: String) -> [StudioForecast.Day] {
+        points.indices.compactMap { i in
+            let point = points[i]
+            guard point.day >= from else { return nil }
+            let morning = i > 0 ? points[i - 1].balance : point.balance
+            return StudioForecast.Day(day: point.day, load: point.load, fitness: point.chronicLoad,
+                                      fatigue: point.acuteLoad, form: morning)
+        }
     }
 
     // MARK: Goal outlooks

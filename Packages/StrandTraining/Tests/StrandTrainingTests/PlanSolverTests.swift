@@ -359,4 +359,25 @@ final class PlanSolverTests: XCTestCase {
         }
         XCTAssertGreaterThan(checked, 60)
     }
+    // MARK: Long run
+
+    func testALongRunIsLongerThanTheEasyRunsOfItsWeek() {
+        // A new runner: no running history, so the single-session cap holds every run at the floor at first.
+        let fresh = AthleteProfile(experience: .beginner, computedFor: Self.start)
+        let request = Self.request([PeriodizationTests.race(10_000, weeks: 12)],
+                                   availability: Self.days([.monday, .wednesday, .saturday], minutes: 45),
+                                   experience: .beginner, profile: fresh)
+        for candidate in PlanSolver.solve(request, catalog: Self.library) {
+            for week in Self.allWeeks(candidate.plan) {
+                let runs = week.filter { $0.family == .running && !$0.isRace }
+                let minutes = { (s: StudioSession) in StudioDuration.minutes(s, profile: fresh) }
+                for long in runs where long.reasons.contains(.keyLongSession) {
+                    for other in runs where other.id != long.id && !other.reasons.contains(.keyLongSession) {
+                        XCTAssertGreaterThan(minutes(long), minutes(other), "\(candidate.strategy)")
+                    }
+                }
+            }
+        }
+    }
+
 }

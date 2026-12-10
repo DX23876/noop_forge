@@ -211,17 +211,24 @@ struct SolverSeason {
                     minutes[k] = phases.isEmpty ? level : min(Int(Double(level) * (1 + step)), caps[k] ?? level)
                 }
             }
-            if grown > 0, step > 0, !minutes.isEmpty {
-                let start = Double(minutes.values.reduce(0, +))
-                let room = Double(minutes.keys.reduce(0) { $0 + (caps[$1] ?? 0) })
+            // A session that already fills its day holds its length through the phase; the others grow. Shrinking it
+            // so the phase's last week fits would make the phase start shorter than the one before ended.
+            let held = shape.kind == .taper ? Set<Int>()
+                : Set(minutes.keys.filter { k in minutes[k]! >= (caps[k] ?? 0) && (levels[k] ?? 0) >= (caps[k] ?? 0) })
+            for k in held { minutes[k] = caps[k] ?? minutes[k]! }
+            let growing = minutes.keys.filter { !held.contains($0) }
+            if grown > 0, step > 0, !growing.isEmpty {
+                let start = Double(growing.reduce(0) { $0 + minutes[$1]! })
+                let room = Double(growing.reduce(0) { $0 + (caps[$1] ?? 0) })
                 var limit = pow(max(1, room / max(1, start)), 1 / Double(grown)) - 1
                 if let race = raceGoal {
                     let peak = Double(Periodization.peakWeekGoalMinutes(distanceM: race.distanceM))
-                    limit = min(limit, pow(max(1, peak / max(1, start)), 1 / Double(grown)) - 1)
+                    let heldMinutes = Double(held.reduce(0) { $0 + minutes[$1]! })
+                    limit = min(limit, pow(max(1, (peak - heldMinutes) / max(1, start)), 1 / Double(grown)) - 1)
                 }
                 step = max(0, min(step, limit))
             }
-            for k in minutes.keys {
+            for k in growing {
                 let room = Double(caps[k] ?? 0) / pow(1 + step, Double(grown))
                 minutes[k] = min(minutes[k]!, Int(room.rounded(.down)))
             }
@@ -233,7 +240,8 @@ struct SolverSeason {
             var tested: [Int: [StudioSession]] = [:]
             for _ in 0..<60 {
                 template = phaseTemplate(shape: shape, phaseIndex: pi, minutes: minutes, caps: caps)
-                growth = StudioGrowth(enduranceStep: step, lighterEvery: shape.lighterEvery, lighterShare: lighterShare)
+                growth = StudioGrowth(enduranceStep: step, lighterEvery: shape.lighterEvery, lighterShare: lighterShare,
+                                      holding: held.map { sessionId(pi, $0) })
                 weeks = (0..<shape.weeks).map { StudioGrowthRule.apply(growth, to: template, weekInPhase: $0) }
                 tested = [:]
                 for n in shape.testWeeks where n < shape.weeks {
@@ -299,9 +307,18 @@ struct SolverSeason {
                 if let cap = StudioGrowthCaps.limits(family: f, previous: previous, daysAhead: ahead,
                                                      profile: request.profile).week, total > cap { return false }
             }
+            // The planned load (minutes times effort) climbs no faster than the audit allows: a phase that turns easy
+            // minutes hard raises the load even when no session grows.
+            let reference = previous.map(weekLoad).max() ?? 0
+            if reference > 0, weekLoad(week) > reference * StudioConstants.weeklyCeiling + 1e-9 { return false }
             h.append(week)
         }
         return true
+    }
+
+    /// The audit's weekly load (`PlanAudit.sessionLoad`), the race itself left out as the audit leaves it out.
+    private func weekLoad(_ week: [StudioSession]) -> Double {
+        week.filter { !$0.isRace }.map { PlanAudit.sessionLoad($0, profile: request.profile) }.reduce(0, +)
     }
 
     private func index(of id: String) -> Int? {

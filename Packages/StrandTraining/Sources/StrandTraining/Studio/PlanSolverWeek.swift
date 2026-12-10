@@ -453,7 +453,10 @@ struct SolverSearch {
             let easySize = min(cap, max(20, Int(Double(m) * (1 - RunWeekPlanner.longShare - RunWeekPlanner.hardShare) / 2)))
             let sized: [(SolverItem.Kind, Int, Int, Int)] = [
                 (.long, longSize, 20, 1), (.quality, qualitySize, 30, 2), (.easy, easySize, 20, min(5, dayCount))]
-            for (kind, size, minimum, limit) in sized where size >= minimum {
+            // A long run no longer than the easy runs is not a long run: while the single-session cap holds both at
+            // the same length (a new runner's first weeks), the week has easy runs only and the long run comes once
+            // the cap lets it grow past them.
+            for (kind, size, minimum, limit) in sized where size >= minimum && (kind != .long || size > easySize) {
                 out.append((SolverItem(kind: kind, family: f, size: size, minimum: minimum), limit))
                 if strategy == .minimal, size > minimum {
                     out.append((SolverItem(kind: kind, family: f, size: minimum, minimum: minimum), limit))
