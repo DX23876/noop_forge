@@ -116,7 +116,8 @@ extension WidgetSnapshot {
         let storedStress: WidgetSnapshot? = stress == nil ? load() : nil
         let snap = WidgetSnapshot(
             recovery: recoveryRow?.recovery.map { Int($0.rounded()) },
-            bpm: model.bpm ?? model.live.heartRate,
+            // The one live resolver (`LiveHeartRateHub`): a strap or a streaming watch, never an old Health figure.
+            bpm: model.liveHeartRate.live?.bpm,
             batteryPct: activeBatteryPct(from: model),
             bonded: model.live.bonded,
             updated: Date(),
@@ -156,7 +157,7 @@ extension WidgetSnapshot {
         // rewrote it between here and the save); hand it to the dedup so the live path reads the App Group
         // ONCE per tick instead of loading it again inside saveAndReloadIfChanged.
         let previous = snap
-        snap.bpm = model.bpm ?? model.live.heartRate
+        snap.bpm = model.liveHeartRate.live?.bpm
         snap.batteryPct = Self.activeBatteryPct(from: model)
         snap.bonded = model.live.bonded
         snap.updated = now

@@ -30,7 +30,9 @@ struct WatchTrainingView: View {
         // Read here, inside body, so Observation re-renders the page when a session starts or ends.
         let isLive = launcher.hasSessionOnScreen
         Group {
-            if isCompanion {
+            if isPhoneRequested {
+                WatchPhoneHeartRateView()
+            } else if isCompanion {
                 WatchWorkoutView()
             } else {
                 list
@@ -44,6 +46,9 @@ struct WatchTrainingView: View {
     }
 
     private var isCompanion: Bool { link.strengthWorkout != nil || workout.descriptor?.purpose == .companion }
+
+    /// The phone started a session for its own heart-rate readout (`WatchPhoneHeartRateView`).
+    private var isPhoneRequested: Bool { workout.descriptor?.purpose == .phoneRequested && workout.isBusy }
 
     /// The session drives the cover. A running session cannot be swiped away; the system close button
     /// on a summary does what its Done button does, so the cover and the session never disagree (a

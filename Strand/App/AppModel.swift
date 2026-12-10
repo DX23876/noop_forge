@@ -93,6 +93,12 @@ final class AppModel: ObservableObject {
     let appleDeviceId = "apple-health"
     /// Observable snapshot driven by the BLE engine (connection, HR, battery, log).
     let live: LiveState
+    /// The one live heart rate every surface shows: the strap, else a running Apple Watch session, else the
+    /// newest Apple Health reading with its age (`LiveHeartRateResolver`). Also owns the on-demand watch session.
+    let liveHeartRate = LiveHeartRateHub()
+    /// The source the running cardio workout records from, fixed by its first sample, so its trace never
+    /// switches between the strap and the watch. In memory only: after a relaunch the next sample fixes it again.
+    private var workoutHeartRateLock = LiveHeartRateSourceLock()
     /// CoreBluetooth engine , scans, connects, bonds, streams.
     let ble: BLEManager
     /// Read model over the on-device store (dashboard + detail screens).
@@ -374,6 +380,8 @@ final class AppModel: ObservableObject {
     /// Keeps Repository's physical WHOOP source union in memory. This prevents visible presentation
     /// requests from synchronously waiting on the registry database while analysis uses its readers.
     private var readSourceListCancellable: AnyCancellable?
+    /// Keeps the live heart-rate hub's wearer (strap, Apple Watch or neither) on the registry's active device.
+    private var liveHeartRateWearerCancellable: AnyCancellable?
     /// Latched once the read-spine subscription has delivered its FIRST `activeDeviceId`. That first
     /// delivery is the publisher replaying the CURRENT value at subscribe time — a launch-time re-point,
     /// not a device change — and it must not force a full re-score. See `adoptActiveDeviceFromReadSpine`.
@@ -453,6 +461,20 @@ final class AppModel: ObservableObject {
                 self.ingestHR(heartRate: self.live.heartRate, rr: rr)
             }
             .store(in: &hrCancellables)
+        // The strap's facts for the one live heart-rate resolver: the link and the display figure (the smoothed
+        // median, else the raw reading), the same pair the widget and the banner have always shown. CombineLatest
+        // hands over the values being written, so a clear is seen as a clear. Synchronous on purpose: `ingestHR`
+        // publishes `bpm` and then records the workout sample from the hub, which must already hold that figure.
+        Publishers.CombineLatest3(live.$connected, $bpm, live.$heartRate)
+            .sink { [weak self] connected, smoothed, raw in
+                self?.liveHeartRate.updateStrap(connected: connected, bpm: smoothed ?? raw)
+            }
+            .store(in: &hrCancellables)
+        // A watch sample reaches a running cardio workout the same way a strap sample does.
+        liveHeartRate.onWatchSample = { [weak self] in self?.captureWorkoutSample() }
+        #if DEBUG
+        LiveHeartRateDemo.startStrapFeedIfRequested(live)
+        #endif
 
         // #2117: bank the device's R-R transport facts whenever a link comes up. Shell-independent on
         // purpose: the classic Today already reads these three for its own note, but the Liquid shell is
@@ -949,6 +971,12 @@ final class AppModel: ObservableObject {
                     $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
                 })
             }
+        liveHeartRateWearerCancellable = registry.$activeDeviceId
+            .combineLatest(registry.$devices)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] activeId, devices in
+                self?.liveHeartRate.updateWearer(LiveHeartRateHub.wearer(activeId: activeId, devices: devices))
+            }
     }
 
     /// The read-spine subscription's own entry point into `adoptActiveDevice`, which classifies the FIRST
@@ -1227,6 +1255,7 @@ final class AppModel: ObservableObject {
         let started = Date()
         let validatedTarget = targetZone.flatMap { (1...5).contains($0) ? $0 : nil }
         activeWorkout = ActiveWorkout(start: started, sport: resolved, targetZone: validatedTarget)
+        workoutHeartRateLock.reset()
         // Raw-motion donation, if the wearer ticked THIS sport. The expectation is only a hint for
         // spreading the windows; a session that ends early simply stops where it is.
         RawDonationRecorder.shared.begin(sport: resolved, expected: Self.donationExpectedSeconds)
@@ -1758,8 +1787,18 @@ final class AppModel: ObservableObject {
 
     func workoutHeartRate(at now: Date) -> Int? {
         guard let workout = activeWorkout else { return nil }
-        return WorkoutFreshReading.resolve(bpm.map(Double.init), observedAt: workout.samples.last.map { Double($0.ts) },
+        return WorkoutFreshReading.resolve(workoutLiveBpm.map(Double.init),
+            observedAt: workout.samples.last.map { Double($0.ts) },
             now: now.timeIntervalSince1970, paused: workout.isPaused).map { Int($0) }
+    }
+
+    /// The live heart rate a running workout shows and records: the resolver's live reading, from the source
+    /// the workout's first sample came from (`workoutHeartRateLock`). Nil for an Apple Health figure, which is
+    /// never live, and for the other source when both stream.
+    var workoutLiveBpm: Int? {
+        guard let reading = liveHeartRate.live else { return nil }
+        if let locked = workoutHeartRateLock.source, locked != reading.source { return nil }
+        return reading.bpm
     }
 
     /// The existing ceiling coach has priority over encouragement to increase intensity.
@@ -1769,7 +1808,8 @@ final class AppModel: ObservableObject {
     /// from `ingestHR` on every fresh sample; a no-op when no workout is running. Recomputing strain
     /// over the growing window each sample is cheap at the ~1 Hz live-HR cadence.
     private func captureWorkoutSample() {
-        guard var w = activeWorkout, !w.isPaused, let hr = bpm else { return }
+        guard var w = activeWorkout, !w.isPaused,
+              let hr = workoutHeartRateLock.admit(liveHeartRate.live) else { return }
         let capturedAt = Date.now
         let now = Int(capturedAt.timeIntervalSince1970)
         workoutRecording.recordHeartRate(hr, at: w.elapsed(at: capturedAt))

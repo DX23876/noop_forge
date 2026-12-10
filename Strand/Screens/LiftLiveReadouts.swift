@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandCore
 
 // The two numbers on the session's surfaces that change on their own — the running clock and the live heart
 // rate — each as its own small view, so a tick or a heartbeat redraws that one number and nothing around it.
@@ -42,9 +43,12 @@ struct LiftHeartRate: View {
     let style: Style
     @EnvironmentObject private var model: AppModel
 
+    /// The one live resolver's reading (`LiveHeartRateHub`): the strap, else the watch companion's session.
+    private var bpm: Int? { model.liveHeartRate.live?.bpm }
+
     var body: some View {
-        let tint = model.bpm == nil ? StrandPalette.textTertiary : StrandPalette.metricRose
-        let value = Text(model.bpm.map(String.init) ?? "—").monospacedDigit()
+        let tint = bpm == nil ? StrandPalette.textTertiary : StrandPalette.metricRose
+        let value = Text(bpm.map(String.init) ?? "—").monospacedDigit()
         switch style {
         case .compact:
             HStack(spacing: 3) {
@@ -53,7 +57,7 @@ struct LiftHeartRate: View {
                 value.font(StrandFont.captionNumber)
             }
             .foregroundStyle(tint)
-            .accessibilityLabel(model.bpm.map { String(localized: "Heart rate \($0)") }
+            .accessibilityLabel(bpm.map { String(localized: "Heart rate \($0)") }
                                 ?? String(localized: "Heart rate"))
         case .plain:
             value

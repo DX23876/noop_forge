@@ -134,6 +134,22 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             .store(in: &cancellables)
     }
 
+    // MARK: - Live heart rate (WatchLiveHeartRateLink)
+
+    /// Repeats the phone's request for the watch's heart rate. Dropped when the watch app is not reachable:
+    /// a request that arrives late asks for nothing, and the watch's own timeout covers a gap.
+    func sendLiveHeartRateKeepAlive(workout: Bool) {
+        guard let session, session.activationState == .activated, session.isPaired, session.isReachable else { return }
+        session.sendMessage([WatchLiveHeartRateLink.keepAliveKey: workout], replyHandler: nil, errorHandler: nil)
+    }
+
+    /// Nothing on the phone wants the heart rate any more. When the watch is out of reach the message is
+    /// lost and the watch ends the session after `WatchLiveHeartRateLink.keepAliveTimeout` on its own.
+    func sendLiveHeartRateStop(save: Bool) {
+        guard let session, session.activationState == .activated, session.isPaired, session.isReachable else { return }
+        session.sendMessage([WatchLiveHeartRateLink.stopKey: save], replyHandler: nil, errorHandler: nil)
+    }
+
     func sendStrengthWorkoutState(_ state: StrengthWorkoutCompanionState?) {
         strengthWorkoutState = state
         guard let session, session.activationState == .activated else { return }
@@ -340,7 +356,7 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             effortCalibrating: hasAnyDay && effort == nil,
             rest: rest,
             restCalibrating: hasAnyDay && rest == nil,
-            hr: model.bpm ?? model.live.heartRate,
+            hr: model.liveHeartRate.live?.bpm,
             sleepSummary: sleepSummary(for: day),
             asOf: now,
             // The day the scores are ABOUT, so the watch can label recency honestly ("Yesterday").
@@ -939,7 +955,16 @@ extension WatchSessionBridge: WCSessionDelegate {
            let telemetry = try? JSONDecoder().decode(StrengthWorkoutCompanionTelemetry.self, from: data) {
             Task { @MainActor in
                 AppModel.shared?.strengthWorkoutWatchTelemetryHandler?(telemetry)
+                AppModel.shared?.liveHeartRate.receiveWatchSample(bpm: telemetry.bpm)
                 replyHandler(["accepted": true])
+            }
+            return
+        }
+        if let data = message[WatchLiveHeartRateLink.sampleKey] as? Data,
+           let sample = try? JSONDecoder().decode(WatchLiveHeartRateSample.self, from: data) {
+            Task { @MainActor in
+                AppModel.shared?.liveHeartRate.receiveWatchSample(bpm: sample.bpm)
+                replyHandler([:])
             }
             return
         }
@@ -975,7 +1000,17 @@ extension WatchSessionBridge: WCSessionDelegate {
         }
         if let data = message[StrengthWorkoutCompanionTelemetry.messageKey] as? Data,
            let telemetry = try? JSONDecoder().decode(StrengthWorkoutCompanionTelemetry.self, from: data) {
-            Task { @MainActor in AppModel.shared?.strengthWorkoutWatchTelemetryHandler?(telemetry) }
+            Task { @MainActor in
+                AppModel.shared?.strengthWorkoutWatchTelemetryHandler?(telemetry)
+                // The companion's heart rate is the wrist's too: the same figure on every live surface.
+                AppModel.shared?.liveHeartRate.receiveWatchSample(bpm: telemetry.bpm)
+            }
+            return
+        }
+        // A live sample from any session running on the watch, while the phone asks for it.
+        if let data = message[WatchLiveHeartRateLink.sampleKey] as? Data,
+           let sample = try? JSONDecoder().decode(WatchLiveHeartRateSample.self, from: data) {
+            Task { @MainActor in AppModel.shared?.liveHeartRate.receiveWatchSample(bpm: sample.bpm) }
             return
         }
         if message[WatchLinkKey.requestLatest] != nil || message[WatchScoreSnapshot.requestLatestKey] != nil {
