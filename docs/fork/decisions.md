@@ -3029,3 +3029,9 @@ The owner took every decision in [`ONBOARDING_PLAN.md`](ONBOARDING_PLAN.md) sect
 - **D16** Cycle awareness is not asked in the onboarding; it stays in Settings, reached through its article.
 
 **Analysis migration required: no** — plan decisions; nothing built.
+
+## 2026-12-10 — Oura: code from reverse-engineering repos
+
+| Decision | Why |
+|---|---|
+| Code from reverse-engineering repos may be adopted where its license allows, decompile-derived included (owner, 2026-12-10). open_oura (MIT since 2026) is adapted with its notice in ATTRIBUTION.md, starting with the hardware-family prefix table for the Oura generation; GPL (open_ring) and unlicensed repos stay facts only; Oura's decrypted models and the classifier trained from Oura's stager are not taken | The owner lifted the "no decompiled code" line for this fork. A license only grants what its author owns: MIT on open_oura covers Thomas Marchand's code, not Oura's model weights, and publishing those in a public repository invites a takedown. A Ring 4 reports `ORE_06`, which the old "`_NN` is the generation" rule left unresolved |

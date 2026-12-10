@@ -20,6 +20,16 @@ None open. On 2026-12-09 every open branch was merged through `feature/merge-202
 plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
 feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
 
+Taken ahead of `feature/strapless-devices` (local; its Apple Watch work waits for a test on the owner's
+iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not depend on the watch.
+
+- Oura sources round two (2026-12-10): open_ring, oura-ring4-ble and open_oura read by fact-only readers;
+  findings in `docs/OURA_PROTOCOL.md` §11. The Ring 4 IBI layout NOOP uses is confirmed. open_oura is MIT
+  now: its hardware-family table replaced the "`_NN` is the generation" rule (`ORE_06` is a Ring 4), Swift
+  and Kotlin, tests green. Not built from it yet: Ring 5 extended history, `16 01 02` fast interval, 0x1F
+  pushes, the official app's per-category subscribes. ringverse, relue and a search for new repos were not
+  read (that reader was stopped).
+
 ## Checkpoint 2026-12-10 morning (the "left as is" differences closed)
 
 - On `merge/prs-2026-12-09`, one commit on top of `9dd3c687f`; pushed after `Tools/local-tests.sh` passes.
