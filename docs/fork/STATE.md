@@ -92,6 +92,15 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   photo round found a crash: `HKSource.default()` ends an app built without the HealthKit entitlement on the
   first latest-Health query; the query now checks `HealthKitBridge.hasHealthKitEntitlement` (`8d06efbff`).
   The Settings section reads "Devices" for a watch wearer.
+- Round two (2026-12-10): Android follows iOS for a Health Connect watch (`94f92201e`): onboarding device
+  step (strap, watch, Oura), gating and copy through one predicate (`watchActive()`), the readings table with
+  each day's source; goal reasons name the watch on both platforms. Translations of the new Apple strings in
+  nine languages (`f62fbf6d8`). Emulator round (Android 15, watch made active in the registry by hand, since
+  the watch only registers once Health Connect delivers data): device step, watch step and Settings checked;
+  fixed the launch Bluetooth prompt, the Battery & Recording row and the watch step's default categories
+  (`c083eca7d`). Seen, not fixed: the strain-target help and the reports channel still say "after your strap
+  syncs" on both platforms; the rhythm picture (beat to beat) is offered to a watch wearer; Today's first
+  composition on the emulator took long enough for one ANR (main thread composing, recovered).
 - Not built: a device choice in Android's onboarding, Android's watch gating and copy, the readings table
   calling `readingsSources`, the Health Connect skin-temperature read (library bump), translations of the new
   strings. Readers still strap-only: classic `TodayView` badge, `HealthView`, macOS menu bar, onboarding,
