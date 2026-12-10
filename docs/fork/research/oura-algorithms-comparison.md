@@ -74,3 +74,43 @@ of one night and about 0.2 with the heart, and Oura's maximum swings almost twic
 NOOP keeps its mean. The larger finding is that a single wrist night is a weak temperature signal with either
 method, so the deviation should count only when it persists over more than one night or agrees with the
 heart. Whether Charge, the illness card and the cycle phase already treat it that way is a separate check.
+
+## Follow-up: what reads a single temperature night (2026-12-10)
+
+**In the repositories.** open_oura has no ported temperature contributor, but its reconstruction of Oura's
+readiness inputs (`docs/algorithms/readiness-history-inputs.md`) shows the daily readiness call receiving the
+last **three** temperature deviations and the highest temperature of up to 90 nights, not one night. How the
+three are combined is not recovered. Its score-weight fit puts temperature at about 13 % of readiness.
+
+**In NOOP.**
+
+| Reader | Uses one night? | Verdict |
+|---|---|---|
+| Charge (`RecoveryScorer`) | yes, symmetric penalty `−|dev| / 1 °C` at weight 0.05 | small; a typical noise night (0.4 °C) costs about 2 % of the fused term |
+| Body signal (`BodySignalRule`) | no, the last two nights both at or above +0.6 °C | fine |
+| Illness reading (`IllnessSignalReading`) | no, smoothed over two nights and the newest must clear the bar | fine |
+| Cycle rise (`CyclePhaseEngine` + `Strand/Data/CycleReading.swift`) | **yes**: every single night above the line opens a "rise", and the cycle's shift day is the first one after the period | weak, see below |
+
+**Cycle test.** A known cycle was added to the owner's real nightly deviations (no cycle is logged in that
+data, so they serve as realistic wrist noise): luteal nights raised by 0.2 to 0.4 °C, with or without
+resting HR +2 to +3 bpm and HRV −3 to −5 ms, cycles of 26, 28 and 32 days, every start offset, z-scores
+built exactly as `CycleReading` builds them. 65 to 71 whole cycles per setting.
+
+| Rule for the shift day | Within ±2 days | More than 2 days early | No rise found | Rise found with **no** cycle added |
+|---|---|---|---|---|
+| Today: first single elevated night after the period | 15 to 35 % | 53 to 73 % | 0 % | 68 of 69 cycles |
+| Three elevated nights in a row | 30 to 42 % | 11 to 21 % | 6 to 22 % | 60 of 69 |
+| Three over six: three nights each above the highest of the six before | 19 to 56 % | 4 to 7 % | 21 to 59 % | 17 of 69 |
+| Best step over the finished cycle (hindsight) | 18 to 50 % | 11 to 33 % | 0 % | |
+
+The engine's own cycle length (median gap between onsets) was found in none of the runs: with a new onset on
+almost every noisy night the gaps never reach 21 days.
+
+**Reading.** The current rule reports a rise in nearly every cycle, also when there is none, and puts it
+several days early in most cycles. "Three over six", the classic thermal-shift rule from fertility awareness,
+is almost never early and finds a rise in a quarter of cycles without one, at the price of often saying "no
+rise yet". For a screen that promises nothing it should not, that is the better failure. Limits: the noise is
+one wearer's wrist and the luteal shifts are assumed, not measured; no real cycle with a known ovulation was
+available. Changing the rule changes what the cycle page, the luteal comparison and the coach read, so it
+is an analysis change; the rule also lives in the app target today (`CycleReading.swift`) and belongs in the
+core so Android reads the same day.
