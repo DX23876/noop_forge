@@ -1,0 +1,152 @@
+import Foundation
+
+// MARK: - Training Studio: the engine's constants
+//
+// The one table of numbers the Studio engine plans, checks and simulates with. Every value names its source; the
+// full reasoning, evidence grade and what the app must not claim are in docs/fork/training-studio/science.md
+// ("Engine constants"). "NOOP" marks a choice informed by, but not stated in, the evidence. Parts of the engine read
+// these values; none keeps a second copy.
+//
+// Analysis migration required: no. Planning defaults, not derived values.
+
+public enum StudioConstants {
+
+    // MARK: Strength and endurance in one week (science.md topic 1, 10)
+
+    /// Hours between a strength session and an endurance session on one day when strength ranks higher and the goal is
+    /// power or the lifter is advanced (hard). Schumann 2022; Petré 2021.
+    public static let concurrentMinGapHours = 3
+    /// Preferred hours between them otherwise (soft). Robineau 2016.
+    public static let concurrentPreferredGapHours = 6
+    /// Strength first on a shared day when a strength goal ranks above the endurance goal. Murlasits 2018; Eddens 2018.
+    public static let strengthFirstWhenStrengthRanksHigher = true
+    /// No heavy lower-body session in the hours before a key endurance session (hard; Q73, `HybridWeek`). Thomas 2018.
+    public static let heavyLegsBeforeKeyRunHours = 48
+    /// Heavy lower-body work taken to failure wants this long before the next hard leg or run session (soft).
+    /// Morán-Navarro 2017; Thomas 2018.
+    public static let heavyLegsToFailureClearHours = 72
+    /// A hard run before a heavy leg session (soft). NOOP, from topics 1 and 10.
+    public static let hardRunBeforeHeavyLegsHours = 24
+
+    // MARK: Endurance intensity and growth (topics 2, 3, 4)
+
+    /// Share of endurance minutes kept easy (soft; decided 0.80 in Q37). Seiler 2010; Rosenblat 2025.
+    public static let easyShareFloor = 0.80
+    /// The easy ceiling as a share of critical speed. Hunter 2024 (82.3 %, CI 81.1 to 83.6).
+    public static let easyCeilingFractionOfCS = 0.80
+    /// Hard endurance sessions a week: one with up to three training days, two with four or more (hard; Q37).
+    public static func maxHardEnduranceSessions(trainingDays: Int) -> Int { trainingDays >= 4 ? 2 : 1 }
+    /// No single session longer than this times the longest of the last 30 days (hard). Frandsen 2025.
+    public static let singleSessionCap = 1.10
+    /// Weekly endurance growth and ceiling (soft habits). Buist 2008 (null for 10 %); Nielsen 2014.
+    public static let weeklyGrowth = 1.10
+    public static let weeklyCeiling = 1.20
+    /// Hard sessions of endurance need this many hours between them (hard). Stanley 2013; Wiewelhove 2015.
+    public static let hoursBetweenHardEndurance = 48
+    /// A threshold session wants at least this long before the next hard one (soft). Stanley 2013.
+    public static let hoursAfterThreshold = 24
+    /// Easy days after a race (soft). Bernat-Adell 2021, rounded by NOOP.
+    public static let easyDaysAfterRace = 7
+
+    // MARK: Taper (topic 4)
+
+    /// Total volume reduction over a taper, low and high. Bosquet 2007; Wang 2023.
+    public static let taperVolumeCut: ClosedRange<Double> = 0.41...0.60
+    /// Intensity is kept through a taper (hard). Bosquet 2007.
+    public static let taperKeepsIntensity = true
+    /// Taper length in days by race distance. Bosquet 2007; Smyth 2021; Travis 2020 (strength about 7).
+    public static func taperDays(distanceM: Double?) -> ClosedRange<Int> {
+        guard let d = distanceM else { return 7...7 }
+        switch d {
+        case ..<15_000: return 7...10
+        case ..<30_000: return 10...14
+        default: return 14...21
+        }
+    }
+
+    // MARK: Maintenance doses (topic 5)
+
+    /// Keeping endurance: two sessions a week at the usual intensity. Hickson 1981, 1982, 1985; Spiering 2021.
+    public static let maintainEnduranceSessions = 2
+    /// Keeping strength under 60: one session a week, one set per exercise at the same load; from 60: two sessions of
+    /// two to three sets. Spiering 2021; Bickel 2011.
+    public static func maintainStrength(age: Int?) -> (sessions: Int, setsPerExercise: Int) {
+        (age ?? 0) >= 60 ? (2, 2) : (1, 1)
+    }
+
+    // MARK: Strength volume and intensity (topic 6)
+
+    /// A working set counts as hard up to this many repetitions in reserve. Robinson 2024.
+    public static let hardSetRIRMax = 4.0
+    /// Indirect sets count half. Pelland 2026.
+    public static let indirectSetWeight = 0.5
+    /// Weekly hard sets per muscle for a muscle goal by experience (soft; at least 10 from intermediate).
+    /// Schoenfeld 2017; Baz-Valle 2022; ACSM 2026.
+    public static func hypertrophySetsPerMuscle(_ e: TrainingExperience) -> ClosedRange<Int> {
+        switch e { case .beginner: return 6...10; case .intermediate: return 10...16; case .advanced: return 12...20 }
+    }
+    /// Weekly hard sets per movement pattern for a strength goal. Ralston 2017; Pelland 2026.
+    public static let strengthSetsPerPattern: ClosedRange<Int> = 4...10
+    /// Sessions a week per main lift for a strength goal. Grgic 2018; Currier 2023; Pelland 2026.
+    public static let strengthFrequencyPerPattern: ClosedRange<Int> = 2...3
+    /// Main strength work at or above this share of the estimated 1RM. Currier 2023; ACSM 2026.
+    public static let strengthLoadFloor = 0.80
+    /// Repetitions for muscle work (isolation up to 30). Lopez 2021; Schoenfeld 2021.
+    public static let hypertrophyReps: ClosedRange<Int> = 6...15
+    /// Target repetitions in reserve. Robinson 2024; Refalo 2023.
+    public static let targetRIRStrength: ClosedRange<Double> = 1...3
+    public static let targetRIRHypertrophy: ClosedRange<Double> = 0...3
+    /// How far reported RIR is usually off. Halperin 2022.
+    public static let rirReportError = 1.0
+    /// When the reported RIR is off by at least two, the next set's load is offered this much lighter or heavier.
+    /// NOOP.
+    public static let autoregLoadDown = 0.05
+    public static let autoregLoadUp: ClosedRange<Double> = 0.025...0.05
+    /// Share of sets kept in a lighter week taken on need (Q20). Bell 2023.
+    public static let deloadSetShare = 0.55
+    /// A fixed lighter week every so many weeks: beginners 3, others 4 (practice).
+    public static func lighterEveryWeeks(_ e: TrainingExperience) -> Int { e == .beginner ? 3 : 4 }
+
+    // MARK: Critical speed (topic 7)
+
+    /// At least this many best efforts are needed for a critical-speed value (hard). Smyth 2020; Muniz-Pumares 2019.
+    public static let csMinEfforts = 3
+    /// The efforts' durations. Jones & Vanhatalo 2017; Muniz-Pumares 2019.
+    public static let csEffortMinutes: ClosedRange<Double> = 2...15
+    /// The window the efforts come from. Hunter 2023.
+    public static let csWindowWeeks = 8
+    /// D′ from ordinary runs does not agree with tests: never used for planning (hard). Hunter 2023; Galbraith 2014.
+    public static let csUseDPrimeFromHabitualData = false
+
+    // MARK: Load model (topic 8)
+
+    /// The load model's time constants describe the curve; they are never fitted per person (hard). Hellard 2006.
+    public static let banisterTauFitnessDays = 42.0
+    public static let banisterTauFatigueDays = 7.0
+    public static let banisterFitPerPerson = false
+
+    // MARK: Health floor and busy weeks (topic 11)
+
+    /// WHO 2020: 150 to 300 moderate or 75 to 150 vigorous minutes a week and strength on at least two days.
+    public static let whoModerateMinutes: ClosedRange<Int> = 150...300
+    public static let whoVigorousMinutes: ClosedRange<Int> = 75...150
+    public static let whoStrengthDays = 2
+    /// Strength minutes a week for health. Momma 2022.
+    public static let strengthForHealthMinutes: ClosedRange<Int> = 30...60
+
+    // MARK: Adherence and choices (topic 12)
+
+    /// Offer two to four options, not more. Patall 2008.
+    public static let choiceOptions: ClosedRange<Int> = 2...4
+    /// Keep a plan's shape stable this many weeks so it can become a habit. Lally 2010.
+    public static let planStabilityWeeks = 8
+
+    // MARK: Cycle, tests, reporting (topics 13, 14)
+
+    /// No planning by cycle phase (hard). McNulty 2020; Colenso-Semple 2023; §9.5.
+    public static let cyclePhasePlanning = false
+    /// A field test is offered every this many weeks. Q34, Q78; Hunter 2023.
+    public static let testEveryWeeks: ClosedRange<Int> = 6...8
+    /// A change in estimated 1RM is reported only from this share. Grgic 2020; Hopkins 2000.
+    public static let reportableOneRMChange = 0.06
+}
