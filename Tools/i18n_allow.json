@@ -1746,7 +1746,20 @@
     {"catalog": "android/app/src/main/res", "key": "messages_section_title", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "android/app/src/main/res", "key": "jb_via", "lang": ["fr", "pt-PT"], "kind": "cognate", "reason": "\"via\" is the same preposition in these languages"},
     {"catalog": "android/app/src/main/res", "key": "coach_setup_provider", "lang": ["it"], "kind": "term", "reason": "the usual Italian word for an AI provider"},
-    {"catalog": "android/app/src/main/res", "key": "coach_setup_model", "lang": ["pl"], "kind": "cognate", "reason": "Model is the Polish word"}
+    {"catalog": "android/app/src/main/res", "key": "coach_setup_model", "lang": ["pl"], "kind": "cognate", "reason": "Model is the Polish word"},
+    {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "Sport", "lang": ["de", "fr", "it", "pl"], "kind": "cognate", "reason": "the same word in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld–%lld W", "lang": ["de", "es", "fr", "it", "pt-PT", "pl"], "kind": "unit", "reason": "a power range in watts, written the same"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Basketball", "lang": ["de", "fr"], "kind": "name", "reason": "the sport has this name in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Football", "lang": ["fr"], "kind": "name", "reason": "the usual French name of the sport"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Golf", "lang": ["de", "es", "fr", "it", "pl"], "kind": "name", "reason": "the sport has this name in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Importance", "lang": ["fr"], "kind": "cognate", "reason": "the same word in French"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Important", "lang": ["fr"], "kind": "cognate", "reason": "the same word in French"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Padel", "lang": ["de", "fr", "it", "pt-PT", "pl"], "kind": "name", "reason": "the sport has this name in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Tennis", "lang": ["de", "fr", "it"], "kind": "name", "reason": "the sport has this name in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "studio.phase.base", "lang": ["es", "fr", "it", "pt-PT"], "kind": "term", "reason": "Base is the usual name of the base phase of a training plan"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "studio.title.endurance", "lang": ["fr"], "kind": "cognate", "reason": "the same word in French"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "studio.title.muscle", "lang": ["fr"], "kind": "cognate", "reason": "the same word in French"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "studio.title.sport", "lang": ["de", "fr", "it", "pl"], "kind": "cognate", "reason": "the same word in these languages"}
   ],
   "stale": [
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "Presence", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},
