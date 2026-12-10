@@ -33,6 +33,8 @@ final class StudioController: ObservableObject {
         let measured: HealthspanEngine.Inputs?
     }
     @Published private(set) var ageLessStart: AgeLessStart?
+    /// Gains already priced, by plan and version: the plan page and the strategy grid read them on every render.
+    private var ageLessCache: [String: StudioAgeLess.Gain?] = [:]
 
     var today: String { Repository.localDayKey(Date()) }
 
@@ -56,13 +58,21 @@ final class StudioController: ObservableObject {
     func loadAgeLess(repo: Repository, age: Int, sexValue: String) async {
         guard age > 0, let sex = HealthspanEngine.Sex(profileValue: sexValue) else { ageLessStart = nil; return }
         let week = await HealthspanSnapshot.latestWeek(repo: repo, age: age, sex: sex)
-        ageLessStart = AgeLessStart(age: Double(age), sex: sex, measured: week?.inputs)
+        let start = AgeLessStart(age: Double(age), sex: sex, measured: week?.inputs)
+        if start != ageLessStart { ageLessCache = [:] }
+        ageLessStart = start
     }
 
-    /// What a plan's usual week would do to AgeLess, through the one core reader (`StudioAgeLess.gain`).
+    /// What a plan's usual week would do to AgeLess, through the one core reader (`StudioAgeLess.gain`), priced once
+    /// per plan version and start.
     func ageLess(_ plan: StudioPlan) -> StudioAgeLess.Gain? {
         guard let start = ageLessStart else { return nil }
-        return StudioAgeLess.gain(plan: plan, profile: profile, measured: start.measured, age: start.age, sex: start.sex)
+        let key = "\(plan.id)|\(plan.createdAt)|\(plan.updatedAt)|\(plan.engineVersion)|\(plan.strategy?.rawValue ?? "")"
+        if let hit = ageLessCache[key] { return hit }
+        let gain = StudioAgeLess.gain(plan: plan, profile: profile, measured: start.measured, age: start.age,
+                                      sex: start.sex)
+        ageLessCache[key] = gain
+        return gain
     }
 
     // MARK: Engine
@@ -165,8 +175,9 @@ final class StudioController: ObservableObject {
     // MARK: A finished guided session
 
     /// Records a finished guided session as a manual workout through the one manual-workout path (S25), so it counts in
-    /// the history, the load and the plan's done days like any logged session. Under a minute records nothing.
-    func recordGuided(_ session: StudioSession, plan: StudioPlan?, finish: StudioGuidedFinish,
+    /// the history, the load and the plan's done days like any logged session. Under a minute records nothing. `week`
+    /// is the plan week the session was opened from (the plan page opens any week's); nil reads today's.
+    func recordGuided(_ session: StudioSession, plan: StudioPlan?, week: Int? = nil, finish: StudioGuidedFinish,
                       repo: Repository) async {
         let now = Int(Date().timeIntervalSince1970)
         guard let row = StudioSessionRecord.workout(session, seconds: finish.seconds, endTs: now) else { return }
@@ -180,8 +191,8 @@ final class StudioController: ObservableObject {
             try? await store.upsertStudioFeedback(.feeling(planId: plan.id, day: today, session: session,
                                                            value: feeling, createdAt: now))
         }
-        // Today's planned row of this session is done, so the week and the next recap count it.
-        if let week = plan.weekIndex(of: today),
+        // The planned row of this session in its own week is done, so the week and the next recap count it.
+        if let week = week ?? plan.weekIndex(of: today),
            var entry = try? await store.plannedDay(id: StudioMaterialize.rowId(planId: plan.id, week: week,
                                                                              sessionId: session.id)),
            entry.status != .done {
@@ -193,12 +204,15 @@ final class StudioController: ObservableObject {
 
     /// What the screen after a guided session says: this week's done sessions and the plan's done count come from the
     /// plan's stored rows, the rest from the plan and the player (`StudioSessionRecap`).
-    func recap(_ session: StudioSession, plan: StudioPlan, player: GuidedPlayer, repo: Repository) async -> StudioSessionRecap {
+    func recap(_ session: StudioSession, plan: StudioPlan, week sessionWeek: Int? = nil, player: GuidedPlayer,
+               repo: Repository) async -> StudioSessionRecap {
         var doneThisWeek = Set<String>()
         var doneBefore = 0
-        let week = plan.weekIndex(of: today)
+        let week = sessionWeek ?? plan.weekIndex(of: today)
+        // Through the plan's end, so a later week's sessions done ahead count as well.
+        let end = StudioDay.add(plan.startDay, plan.totalWeeks * 7)
         if let store = await repo.storeHandle(),
-           let rows = try? await store.plannedDays(from: plan.startDay, to: today, source: .studio) {
+           let rows = try? await store.plannedDays(from: plan.startDay, to: max(today, end), source: .studio) {
             for row in rows where StudioMaterialize.belongs(row, to: plan.id) && row.status == .done {
                 doneBefore += 1
                 let rowWeek = StudioMaterialize.week(ofRow: row, planId: plan.id)
@@ -207,7 +221,7 @@ final class StudioController: ObservableObject {
                 }
             }
         }
-        return StudioSessionRecap.make(plan: plan, session: session, day: today, seconds: player.totalSeconds,
+        return StudioSessionRecap.make(plan: plan, session: session, day: today, week: week, seconds: player.totalSeconds,
                                        player: player, doneThisWeek: doneThisWeek, doneBefore: doneBefore)
     }
 

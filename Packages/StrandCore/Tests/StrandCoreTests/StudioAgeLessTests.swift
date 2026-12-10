@@ -31,16 +31,22 @@ final class StudioAgeLessTests: XCTestCase {
                    phases: [StudioPhase(kind: .base, weeks: weeks, template: template)], createdAt: 0)
     }
 
-    func testTheDoseReadsEasyHardAndStrengthMinutesAndLeavesOutSportAndRace() {
+    func testTheDoseReadsEasyHardStrengthAndTheWearersOwnSessionsAndLeavesOutTheRace() {
         // Zone 2's middle (65 % of 190) sits at 49 % of the reserve, zone 5's at 93 %.
         let sport = StudioSession(family: .other, effort: .hard, title: "Football", weekday: .saturday, minutes: 90,
                                   content: .fixed)
         let p = plan([run(.monday, 50, .easy), run(.wednesday, 20, .hard), lift(.thursday, 45), sport,
                       run(.sunday, 30, .easy, family: .cycling), run(.friday, 120, .hard, reasons: [.raceDay])])
         let dose = StudioAgeLess.dose(plan: p, profile: profile())
-        XCTAssertEqual(dose.zone13, 80, accuracy: 0.01, "an easy ride counts like an easy run")
-        XCTAssertEqual(dose.zone45, 20, accuracy: 0.01, "the race day is left out")
-        XCTAssertEqual(dose.strength, 45, accuracy: 0.01, "the wearer's own football is left out")
+        // Football (hard, 90 minutes): a quarter hard, the rest moderate, as the measured start would have counted it.
+        XCTAssertEqual(dose.zone13, 80 + 67.5, accuracy: 0.01, "an easy ride counts like an easy run")
+        XCTAssertEqual(dose.zone45, 20 + 22.5, accuracy: 0.01, "the race day is left out")
+        XCTAssertEqual(dose.strength, 45, accuracy: 0.01)
+        let club = StudioSession(family: .other, effort: .steady, title: "Club", weekday: .tuesday, minutes: 60,
+                                 content: .fixed)
+        let steady = StudioAgeLess.dose(plan: plan([club]), profile: profile())
+        XCTAssertEqual(steady.zone13, 60, accuracy: 0.01, "a steady session of the wearer's counts as moderate")
+        XCTAssertEqual(steady.zone45, 0, accuracy: 0.01)
     }
 
     func testTheGainIsTheSumOfTheThreeMeasures() throws {

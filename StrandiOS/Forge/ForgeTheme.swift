@@ -31,6 +31,8 @@ enum ForgeColor {
     static let onDarkPhoto = Color.white
     static let onDarkPhotoSecondary = Color.white.opacity(0.78)
     static let tertiary = dyn(0x3C3C43, 0xEBEBF5, light: 0.42, dark: 0.42)
+    /// The guided session's stage: black in both appearances, so the step and the pulse read from a distance.
+    static let guidedStage = Color.black
     static let fill = dyn(0x767680, 0x767680, light: 0.13, dark: 0.26)
     static let separator = dyn(0x3C3C43, 0x545458, light: 0.18, dark: 0.55)
     static let hairline = dyn(0xFFFFFF, 0xFFFFFF, light: 0.9, dark: 0.12)

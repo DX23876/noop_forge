@@ -105,7 +105,7 @@ struct StudioGuidedSessionView: View {
                                      dismiss()
                                  })
                 .padding(24)
-                .background(Color.black.ignoresSafeArea())
+                .background(ForgeColor.guidedStage.ignoresSafeArea())
                 .environment(\.colorScheme, .dark)
                 .task { finishedRecap = await recap(player) }
                 .onAppear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -127,7 +127,7 @@ struct StudioGuidedSessionView: View {
             controls(player)
         }
         .padding(24)
-        .background(Color.black.ignoresSafeArea())
+        .background(ForgeColor.guidedStage.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .sensoryFeedback(trigger: model.player.current) { _, _ in
             switch model.player.step?.haptic {

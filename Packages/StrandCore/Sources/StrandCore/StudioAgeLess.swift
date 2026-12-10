@@ -9,7 +9,11 @@ import StrandTraining
 // minutes a week. Sleep, steps, fitness and resting pulse stay as they are. The plan's usual week is the mean over all
 // its weeks, its steps priced by the same heart-rate mapping the forecast uses (`PlanSimulation.timedSteps`). The
 // start is the wearer's own newest AgeLess week when there is one, else the engine's own targets for the age: people
-// who already do the recommended amount, which is deliberately modest (round-2 plan C.P2.1).
+// who already do the recommended amount, which is deliberately modest (round-2 plan C.P2.1). The wearer's own fixed
+// sessions (a club training, a match) count on the plan's side too, since the measured start counts them: a steady one
+// as moderate minutes, a hard or key one with a quarter of its minutes hard (`fixedHardShare`; agent decision, owner
+// checks), so a footballer's plan is not read as less training than today only because the plan does not price
+// football.
 //
 // Analysis migration required: no. Computed when read, nothing stored.
 
@@ -37,8 +41,12 @@ public enum StudioAgeLess {
         public var isAboutTheSame: Bool { abs(years) < 0.1 }
     }
 
-    /// The plan's usual week. A race day and the wearer's own fixed sessions (their effort is not known) are left out;
-    /// mobility and rest count nothing.
+    /// Share of a hard or key fixed session's minutes counted as hard: team sports spend roughly a fifth to a third of
+    /// a match above 85 % of maximal heart rate (Stølen 2005), the rest moderate.
+    public static let fixedHardShare = 0.25
+
+    /// The plan's usual week. A race day is left out; the wearer's fixed sessions count by their effort
+    /// (`fixedHardShare`); mobility and rest count nothing.
     public static func dose(plan: StudioPlan, profile: AthleteProfile) -> Dose {
         guard plan.totalWeeks > 0 else { return Dose(zone13: 0, zone45: 0, strength: 0) }
         let hr = PlanSimulation.HeartRates(profile)
@@ -53,7 +61,11 @@ public enum StudioAgeLess {
                         if percent >= HealthspanEngine.zone4LowerPctHRR { total.zone45 += step.minutes }
                         else if percent >= HealthspanEngine.zone1LowerPctHRR { total.zone13 += step.minutes }
                     }
-                case .fixed, .mobility, .rest: break
+                case .fixed:
+                    let hard = session.effort.isHard || session.isKey ? fixedHardShare : 0
+                    total.zone45 += Double(session.minutes) * hard
+                    total.zone13 += Double(session.minutes) * (1 - hard)
+                case .mobility, .rest: break
                 }
             }
         }

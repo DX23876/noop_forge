@@ -3178,6 +3178,9 @@ The owner wants the best training planner of all time as the app's showcase, in 
   own targets for the age ("people your age who already do the recommended amount"), deliberately modest. Every
   figure says "by the numbers". Not built yet: the answers for new wearers, the countdown to an own AgeLess, the
   steps of a walking plan, "Into my plan" and the weekly pace line (round-2 plan C.P2.3 to C.P2.5).
+  The wearer's own fixed sessions count on the plan's side as well, because the measured start counts them: a steady
+  one as moderate minutes, a hard or key one with a quarter of its minutes hard (`StudioAgeLess.fixedHardShare`,
+  after Stølen 2005 for team sports). Agent decision from the code review, owner checks the quarter.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

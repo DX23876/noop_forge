@@ -37,12 +37,14 @@ public struct StudioSessionRecap: Equatable, Sendable {
     public static let maxGoalLines = 2
 
     /// - Parameters:
-    ///   - doneThisWeek: ids of this week's sessions already done before this one.
+    ///   - week: the plan week the session belongs to, when it was opened from another week than `day`'s.
+    ///   - doneThisWeek: ids of that week's sessions already done before this one.
     ///   - doneBefore: sessions of this plan done before this one, any week.
-    public static func make(plan: StudioPlan, session: StudioSession, day: String, seconds: Int,
-                            player: GuidedPlayer?, doneThisWeek: Set<String>, doneBefore: Int) -> StudioSessionRecap {
+    public static func make(plan: StudioPlan, session: StudioSession, day: String, week sessionWeek: Int? = nil,
+                            seconds: Int, player: GuidedPlayer?, doneThisWeek: Set<String>,
+                            doneBefore: Int) -> StudioSessionRecap {
         let done = doneThisWeek.union([session.id])
-        let week = plan.weekIndex(of: day).map { plan.week($0) } ?? []
+        let week = (sessionWeek ?? plan.weekIndex(of: day)).map { plan.week($0) } ?? []
         let goals = plan.goals.goals.filter { session.serves.contains($0.id) }.prefix(maxGoalLines).map { goal in
             let serving = week.filter { $0.serves.contains(goal.id) && $0.intent != .rest }
             return GoalLine(goal: goal, done: serving.filter { done.contains($0.id) }.count, planned: serving.count)
@@ -54,7 +56,7 @@ public struct StudioSessionRecap: Equatable, Sendable {
             stepsDone: stepsDone, stepsTotal: stepsTotal,
             inBandPercent: player?.inBandShare.map { Int(($0 * 100).rounded()) },
             goals: Array(goals),
-            next: plan.nextSession(after: day).map { Next(day: $0.day, session: $0.session) },
+            next: plan.nextSession(after: day, sessionId: session.id).map { Next(day: $0.day, session: $0.session) },
             isFirst: doneBefore == 0)
     }
 }

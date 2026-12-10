@@ -21,6 +21,8 @@ struct StudioPlanView: View {
     @State private var selected = 0
     @State private var opened: Opened?
     @State private var guided: StudioSession?
+    /// The plan week the guided session was opened from, so its own row is marked done.
+    @State private var guidedWeek: Int?
     @State private var notice: String?
     @State private var confirmRest = false
     @State private var showsAgeLessMinutes = false
@@ -65,13 +67,17 @@ struct StudioPlanView: View {
             StudioSessionSheet(session: item.session, detailed: plan.setup.detailed, exercises: studio.exercises,
                                onSave: { edited in save(plan.replacing(edited, inWeek: item.week, now: now)) },
                                onRemove: { save(plan.removing(sessionId: item.session.id, inWeek: item.week, now: now)) },
-                               onStart: { guided = $0 })
+                               onStart: { guidedWeek = item.week; guided = $0 })
         }
         .fullScreenCover(item: $guided) { session in
             StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm },
-                                    recap: { player in await studio.recap(session, plan: plan, player: player, repo: repo) },
+                                    recap: { player in
+                                        await studio.recap(session, plan: plan, week: guidedWeek, player: player, repo: repo)
+                                    },
                                     onFinish: { finish in
-                                        Task { await studio.recordGuided(session, plan: plan, finish: finish, repo: repo) }
+                                        let week = guidedWeek
+                                        Task { await studio.recordGuided(session, plan: plan, week: week, finish: finish,
+                                                                         repo: repo) }
                                     })
         }
         .confirmationDialog(String(localized: "Put this plan aside?"), isPresented: $confirmRest, titleVisibility: .visible) {
@@ -89,35 +95,42 @@ struct StudioPlanView: View {
     }
 
     /// What the plan's usual week would do to AgeLess (round-2 plan C.P2.2); in detailed mode a tap shows the minutes.
-    private func ageLessLine(_ gain: StudioAgeLess.Gain) -> some View {
-        Button {
-            withAnimation(.snappy) { showsAgeLessMinutes.toggle() }
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "hourglass")
-                    .font(.system(.body, weight: .semibold))
-                    .foregroundStyle(ForgeColor.charge)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(StudioAgeLessText.headline(gain))
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(StudioAgeLessText.basis(gain))
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    if showsAgeLessMinutes {
-                        Text(StudioAgeLessText.minutes(gain))
-                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .transition(.opacity)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            .contentShape(Rectangle())
+    @ViewBuilder private func ageLessLine(_ gain: StudioAgeLess.Gain) -> some View {
+        if plan.setup.detailed {
+            Button {
+                withAnimation(.snappy) { showsAgeLessMinutes.toggle() }
+            } label: { ageLessContent(gain) }
+            .buttonStyle(.plain)
+            .forgeCard()
+        } else {
+            ageLessContent(gain)
+                .accessibilityElement(children: .combine)
+                .forgeCard()
         }
-        .buttonStyle(.plain)
-        .allowsHitTesting(plan.setup.detailed)
-        .forgeCard()
+    }
+
+    private func ageLessContent(_ gain: StudioAgeLess.Gain) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "hourglass")
+                .font(.system(.body, weight: .semibold))
+                .foregroundStyle(ForgeColor.charge)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(StudioAgeLessText.headline(gain))
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(StudioAgeLessText.basis(gain))
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                if showsAgeLessMinutes {
+                    Text(StudioAgeLessText.minutes(gain))
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .contentShape(Rectangle())
     }
 
     private var weekTitle: some View {
