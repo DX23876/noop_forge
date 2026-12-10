@@ -3157,6 +3157,10 @@ The owner wants the best training planner of all time as the app's showcase, in 
   day for the legs still wins. Found by the persona bank: a footballer playing Tuesday and Saturday with a hard
   club training on Thursday had said yes to strength and got none, with "too little time" as the reason. The
   engine version stays 2, since no released build stored a version-2 plan.
+- **S29** Studio days reach the diet plan without gaps: the Studio writes four weeks of planned days from the
+  current week's start (was three), so the diet's 21 days ahead are covered on every weekday, and a past Studio
+  day counts as a training day for the diet only when it was done. A third strength session for weight loss with
+  ample time was tried and withdrawn: in the persona bank it displaced the brisk walk.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

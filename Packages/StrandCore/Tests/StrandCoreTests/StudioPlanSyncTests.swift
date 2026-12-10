@@ -45,8 +45,8 @@ final class StudioPlanSyncTests: XCTestCase {
         XCTAssertEqual(activation.rested, ["Q"])
         XCTAssertEqual(activation.stoodDownPrograms, [strength.id.uuidString])
         XCTAssertEqual(activation.ladderSettingKeysToClear, ["training.walkPlan"])
-        XCTAssertEqual(activation.refresh?.written, 6, "two sessions a week, three weeks")
-        XCTAssertEqual(activation.refresh?.routinesWritten, 3)
+        XCTAssertEqual(activation.refresh?.written, 8, "two sessions a week, four weeks")
+        XCTAssertEqual(activation.refresh?.routinesWritten, 4)
 
         let active = try await store.activeStudioPlan()
         XCTAssertEqual(active?.id, "P")
@@ -63,9 +63,11 @@ final class StudioPlanSyncTests: XCTestCase {
         XCTAssertTrue(walks.isEmpty, "the walking plan's open days are gone")
         let studio = try await store.plannedDays(from: "2026-12-01", to: "2026-12-31", source: .studio)
         XCTAssertEqual(studio.map(\.id), ["studio:P:0:r1", "studio:P:0:s1", "studio:P:1:r1", "studio:P:1:s1",
-                                          "studio:P:2:r1", "studio:P:2:s1"], "only the active plan's days")
+                                          "studio:P:2:r1", "studio:P:2:s1", "studio:P:3:r1"],
+                       "only the active plan's days (the fourth week's lift falls in January)")
         let routines = try await store.trainingRoutines(programId: carrier.id)
-        XCTAssertEqual(Set(routines.map(\.id)), Set(studio.compactMap(\.routineId)))
+        let allStudio = try await store.plannedDays(from: "2026-12-01", to: "2027-01-31", source: .studio)
+        XCTAssertEqual(Set(routines.map(\.id)), Set(allStudio.compactMap(\.routineId)))
         XCTAssertEqual(routines.first?.exercises.first?.sets.first?.targetWeightKg, 100)
 
         let week = try await store.trainingPlan(today: today)
@@ -76,7 +78,7 @@ final class StudioPlanSyncTests: XCTestCase {
         let store = try await WhoopStore.inMemory()
         try await store.saveStudioPlan(plan(), status: .active)
         let first = try await StudioPlanSync.refresh(store: store, today: today, now: 10)
-        XCTAssertEqual(first?.written, 6)
+        XCTAssertEqual(first?.written, 8)
         let again = try await StudioPlanSync.refresh(store: store, today: today, now: 11)
         XCTAssertEqual(again, StudioPlanSync.Result(planId: "P", written: 0, removed: 0, routinesWritten: 0,
                                                     routinesRemoved: 0))
@@ -97,18 +99,18 @@ final class StudioPlanSyncTests: XCTestCase {
         edited.updatedAt = 20
         try await store.saveStudioPlan(edited)
         let result = try await StudioPlanSync.refresh(store: store, today: today, now: 20)
-        XCTAssertEqual(result?.removed, 3, "the old lift's open days")
-        XCTAssertEqual(result?.routinesRemoved, 3, "and their routines")
-        XCTAssertEqual(result?.routinesWritten, 3)
+        XCTAssertEqual(result?.removed, 4, "the old lift's open days")
+        XCTAssertEqual(result?.routinesRemoved, 4, "and their routines")
+        XCTAssertEqual(result?.routinesWritten, 4)
 
         let stored = try await store.plannedDays(from: "2026-12-01", to: "2026-12-31", source: .studio)
         let doneRun = try XCTUnwrap(stored.first { $0.id == "studio:P:0:r1" })
         XCTAssertEqual(doneRun.title, "Easy run", "the done run keeps what it was")
         XCTAssertEqual(doneRun.status, .done)
-        XCTAssertEqual(stored.filter { $0.family == .running && $0.status == .planned }.map(\.title), ["Easy jog", "Easy jog"])
+        XCTAssertEqual(stored.filter { $0.family == .running && $0.status == .planned }.map(\.title), ["Easy jog", "Easy jog", "Easy jog"])
         XCTAssertEqual(stored.filter { $0.family == .strength }.map(\.id), ["studio:P:0:s2", "studio:P:1:s2", "studio:P:2:s2"])
         let routines = try await store.trainingRoutines(programId: StudioMaterialize.programId(planId: "P"))
-        XCTAssertEqual(routines.map(\.title), ["Full body", "Full body", "Full body"])
+        XCTAssertEqual(routines.map(\.title), ["Full body", "Full body", "Full body", "Full body"])
     }
 
     func testTheWindowMovesWithTheWeeks() async throws {

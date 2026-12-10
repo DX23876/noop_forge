@@ -15,12 +15,13 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 | P0 | Fixed hard sessions as key days in solver, validator and audit | built (S25) | A.2 |
 | P0 | Guided session saves a workout; BodyCare marks reach the morning offer | built (S25) | B.0 |
 | P0 | Engine version in the plan document, persona bank with golden plans | build | A.1, A.5 |
-| P0 | Diet gaps (window of 21 days, past Studio rows), lighter-week bridge | build if time | A.4 |
+| P0 | Diet gaps (window of 21 days, past Studio rows) | built (S29) | A.4 |
+| P0 | Lighter-week bridge for Studio plans | spec | A.4 |
 | P0 | Nutrition card in the builder | build if time | A.3, C.P3.4.1 |
 | P5 | Completion screen with effort and feeling, warm words | build | B.4.1, B.2.1, B.4.5 |
 | P1 | "Your week" with the weekly question, 80 % counts as a good week | build if time | B.4.2, B.2.3 |
 | P2 | AgeLess per strategy and on the plan page, countdown for new wearers | build | C.P2.1, C.P2.2, C.P2.4 |
-| P3 | Weight loss: three strength sessions with ample time | build | C.P3.2 |
+| P3 | Weight loss: three strength sessions with ample time | tried, withdrawn (see decisions) | C.P3.2 |
 | P1 | Choose today's session, spare a painful spot, like or dislike an exercise | spec | B.2.4 to B.2.7 |
 | P2 | Lever "Into my plan", weekly ageing pace, reasons with rotation | spec | C.P2.3, C.P2.5, C.P2.6 |
 | P3 | One target weight, weight picture, benefits, nutrition per goal | spec | C.P3.1 to C.P3.4 |
@@ -38,8 +39,11 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 2. AgeLess for new wearers asks two questions (weekly training, share out of breath), not three: sleep cannot
    move a plan's effect. Imported Apple Health days do not fill AgeLess (resting heart rate differs by definition);
    filling them would be an analysis change and needs the owner.
-3. A weight-loss goal plans three strength sessions when time is ample, two otherwise (Sardeli 2018).
-4. A sport's played days do not count as training days for the diet's calorie shift for now.
+3. A weight-loss goal keeps two strength sessions. Tried overnight: a third with ample time (Sardeli 2018)
+   displaced the brisk walk in the persona bank's weight-loss plan (111 to 90 minutes, coverage 0.77 to 0.64), so
+   it was withdrawn until the solver can add strength without taking walking minutes.
+4. A sport's played days do not count as training days for the diet's calorie shift for now. A past Studio day
+   counts for the diet only when it was done.
 5. Warm words get new keys, so no stale translation shows old meaning.
 6. Reminders, when built, are off by default and only an offer.
 7. Exercise names are translated only for the set the solver reaches, after the persona bank pins it.
@@ -76,7 +80,11 @@ Open, with the recommended fix (next round, each with an engine version bump and
    weight loss 111 to 141 of 180). Partly honest (the WHO 150 minutes do not fit three 45-minute days), partly the
    solver keeping beginners short. Check the wording ("gives up" for the only goal reads harsh) and whether the
    strategies should fill the offered minutes up to the safety caps.
-5. **Age is not read.** The over-60 wearer gets the same plan as a younger one (`StudioRequest` has no age). The
+5. **Short strength sessions with one set for beginners.** The weight-loss beginner's primary-first plan holds
+   two 15-minute strength sessions with one set per exercise while 45-minute days have room. One set works for a
+   beginner, but the session length is the leftover of the day, not a choice. Check `strengthSetCap` and the
+   strength item size for beginners.
+6. **Age is not read.** The over-60 wearer gets the same plan as a younger one (`StudioRequest` has no age). The
    P7 spec covers balance work and age.
 
 ## A. P0 safety net and P8 (agent spec)

@@ -17,7 +17,9 @@ import WhoopStore
 
 public enum StudioPlanSync {
     /// How many weeks ahead, the current one included, are kept materialised.
-    public static let weeksAhead = 3
+    /// Four weeks from the current week's start, so the diet's 21 days ahead (`DietTrainingPlan.daysAhead`) are
+    /// covered even on the last day of a week (S29).
+    public static let weeksAhead = 4
 
     public struct Result: Equatable, Sendable, Encodable {
         public let planId: String
