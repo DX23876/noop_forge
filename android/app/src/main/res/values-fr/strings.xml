@@ -7618,6 +7618,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp3_st_blurb">Un rappel une fois par jour lorsque votre effort atteint le bas de la plage optimale du jour, calculée à partir de votre récupération.</string>
     <string name="fsp3_st_toggle">Notifier lorsque l\'effort optimal est atteint</string>
     <string name="fsp3_st_toggle_help">Apparaît après la synchronisation de votre bracelet et le calcul du jour par NOOP — pas à la seconde exacte du franchissement. Au plus une fois par jour.</string>
+    <string name="fsp3_st_toggle_help_watch">Apparaît une fois les données de votre montre arrivées dans NOOP et le jour calculé par NOOP, pas à la seconde exacte du franchissement. Au plus une fois par jour.</string>
     <string name="fsp3_tl_title">Alerte de charge d’entraînement</string>
     <string name="fsp3_tl_blurb">Une notification quand votre charge de force ou de cardio des sept derniers jours passe nettement au-dessus de l’habitude — la même bande que Charge d’entraînement.</string>
     <string name="fsp3_tl_toggle">Avertir quand une charge est nettement au-dessus de l’habitude</string>
@@ -8016,7 +8017,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_illness_channel_desc">Une alerte quand la FC au repos, la VFC, la température cutanée ou la respiration s’écartent ensemble de votre référence.</string>
     <string name="notif_inactivity_channel_desc">Un rappel de bouger après une longue période assise.</string>
     <string name="notif_reports_channel_name">Rapports quotidiens</string>
-    <string name="notif_reports_channel_desc">Un récapitulatif le matin et un résumé après chaque entraînement, une fois votre bracelet synchronisé.</string>
+    <string name="notif_reports_channel_desc">Un récapitulatif le matin et un résumé après chaque entraînement, une fois vos données arrivées.</string>
     <string name="notif_morning_title">Bonjour : récapitulatif de la nuit</string>
     <string name="notif_morning_suffix">Récupération de votre bracelet, calculée après sa synchronisation ce matin.</string>
     <string name="notif_workout_title">Entraînement enregistré : %1$s</string>

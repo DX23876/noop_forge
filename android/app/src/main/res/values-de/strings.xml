@@ -7579,6 +7579,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp3_st_blurb">Einmal täglich ein Hinweis, wenn dein Strain das untere Ende des heutigen optimalen Bereichs erreicht, berechnet aus deiner Erholung.</string>
     <string name="fsp3_st_toggle">Benachrichtigen, wenn die optimale Belastung erreicht ist</string>
     <string name="fsp3_st_toggle_help">Erscheint, nachdem dein Strap synchronisiert hat und NOOP den Tag bewertet hat, nicht in der Sekunde des Überschreitens. Höchstens einmal pro Tag.</string>
+    <string name="fsp3_st_toggle_help_watch">Erscheint, sobald die Daten deiner Uhr bei NOOP angekommen sind und NOOP den Tag bewertet hat, nicht in der Sekunde des Überschreitens. Höchstens einmal pro Tag.</string>
     <string name="fsp3_tl_title">Trainingslast-Hinweis</string>
     <string name="fsp3_tl_blurb">Eine Mitteilung, wenn deine Kraft- oder Cardio-Last der letzten sieben Tage deutlich über dein Übliches steigt. Es ist derselbe Bereich, den Trainingslast zeigt.</string>
     <string name="fsp3_tl_toggle">Benachrichtigen, wenn ein Bereich deutlich über dem Üblichen liegt</string>
@@ -7973,7 +7974,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_illness_channel_desc">Ein Hinweis, wenn Ruhepuls, HRV, Hauttemperatur oder Atmung gemeinsam von deinem Normalwert abweichen.</string>
     <string name="notif_inactivity_channel_desc">Ein Anstoß, dich nach langem Sitzen zu bewegen.</string>
     <string name="notif_reports_channel_name">Tägliche Berichte</string>
-    <string name="notif_reports_channel_desc">Ein Rückblick am Morgen und eine Zusammenfassung nach dem Training, sobald dein Strap synchronisiert hat.</string>
+    <string name="notif_reports_channel_desc">Ein Rückblick am Morgen und eine Zusammenfassung nach dem Training, sobald deine Daten da sind.</string>
     <string name="notif_morning_title">Guten Morgen: deine letzte Nacht</string>
     <string name="notif_morning_suffix">Erholung von deinem Strap, berechnet, nachdem er heute Morgen synchronisiert hat.</string>
     <string name="notif_workout_title">Workout erfasst: %1$s</string>

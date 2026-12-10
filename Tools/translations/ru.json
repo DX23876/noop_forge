@@ -5779,5 +5779,6 @@
   "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on.": "Будильник на часах и напоминание о подготовке ко сну используют это время. Будит он только при включённом будильнике на часах.",
   "Your watch alarm is what wakes you, next on %@.": "Вас будит будильник на часах, ближайший: %@.",
   "Heart rate for iPhone": "Пульс для iPhone",
-  "Your iPhone shows it live. It stops when you close the page there.": "Ваш iPhone показывает его в реальном времени. Останавливается, когда вы закрываете там страницу."
+  "Your iPhone shows it live. It stops when you close the page there.": "Ваш iPhone показывает его в реальном времени. Останавливается, когда вы закрываете там страницу.",
+  "Posts once your watch's data reaches NOOP and NOOP scores the day, not the exact second you cross it. At most once per day.": "Приходит, когда данные часов попадают в NOOP и NOOP оценивает день, а не в ту секунду, когда вы его достигли. Не чаще одного раза в день."
 }

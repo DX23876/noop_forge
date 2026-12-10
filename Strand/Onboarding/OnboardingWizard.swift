@@ -2005,7 +2005,7 @@ private struct DeviceStep: View {
         StepShell(title: String(localized: "What do you wear?"),
                   subtitle: String(localized: "NOOP works with a WHOOP strap, an Apple Watch or an Oura ring.")) {
             VStack(spacing: 12) {
-                choice(.strap, icon: "circle.circle", role: "orange", title: String(localized: "WHOOP strap"),
+                choice(.strap, icon: "sensor.fill", role: "orange", title: String(localized: "WHOOP strap"),
                        body: String(localized: "Connects over Bluetooth. Every score is measured by the strap."),
                        unusable: nil)
                 #if os(iOS)

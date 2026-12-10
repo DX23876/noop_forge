@@ -5803,5 +5803,6 @@
   "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on.": "Dein Uhrenwecker und die Erinnerung zum Runterfahren nutzen beide diese Zeit. Sie weckt dich nur, wenn der Uhrenwecker an ist.",
   "Your watch alarm is what wakes you, next on %@.": "Dein Uhrenwecker weckt dich, das nächste Mal %@.",
   "Heart rate for iPhone": "Puls für das iPhone",
-  "Your iPhone shows it live. It stops when you close the page there.": "Dein iPhone zeigt ihn live an. Es endet, wenn du dort die Seite schließt."
+  "Your iPhone shows it live. It stops when you close the page there.": "Dein iPhone zeigt ihn live an. Es endet, wenn du dort die Seite schließt.",
+  "Posts once your watch's data reaches NOOP and NOOP scores the day, not the exact second you cross it. At most once per day.": "Erscheint, sobald die Daten deiner Uhr bei NOOP angekommen sind und NOOP den Tag bewertet hat, nicht in der Sekunde des Überschreitens. Höchstens einmal pro Tag."
 }

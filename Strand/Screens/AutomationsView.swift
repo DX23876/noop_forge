@@ -123,7 +123,7 @@ struct AutomationsView: View {
                 if scope == .all, !repo.activeDeviceIsAppleWatch { napReviewCard }
                 if !repo.activeDeviceIsAppleWatch { inactivityCard }
                 illnessCard
-                if scope == .all { healthInsightsCard } else { fertileReminderCard }
+                if scope != .all { fertileReminderCard } else if cycleOptInApplies || rhythmOffered { healthInsightsCard }
                 if !repo.activeDeviceIsAppleWatch { batteryCard }
                 #if os(iOS)
                 if !repo.activeDeviceIsAppleWatch { syncReminderCard }
@@ -639,13 +639,13 @@ struct AutomationsView: View {
             SettingsRowStack {
                 if cycleOptInApplies {
                     cycleRows
-                    rowDivider
                     if !cycleHidden && cycleAwareness {
-                        fertileRows
                         rowDivider
+                        fertileRows
                     }
+                    if rhythmOffered { rowDivider }
                 }
-                rhythmRows
+                if rhythmOffered { rhythmRows }
             }
         }
     }
@@ -668,6 +668,10 @@ struct AutomationsView: View {
             }
         }
     }
+
+    /// The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores; a watch wearer
+    /// is offered it only while it is still on, so it can be turned off.
+    private var rhythmOffered: Bool { !repo.activeDeviceIsAppleWatch || rhythmEnabled }
 
     private var rhythmCard: some View {
         Section2(icon: "waveform.path", title: String(localized: "Rhythm"), active: rhythmEnabled) {
@@ -787,7 +791,9 @@ struct AutomationsView: View {
                  blurb: String(localized: "A once-a-day nudge when your Effort reaches the low end of today's optimal strain range, worked out from your recovery."),
                  active: behavior.strainTargetNudge) {
             ToggleRow(symbol: "flag.checkered", label: String(localized: "Notify when optimal strain is reached"),
-                      help: String(localized: "Posts after your strap syncs and NOOP scores the day — not the exact second you cross it. At most once per day."),
+                      help: repo.activeDeviceIsAppleWatch
+                        ? String(localized: "Posts once your watch's data reaches NOOP and NOOP scores the day, not the exact second you cross it. At most once per day.")
+                        : String(localized: "Posts after your strap syncs and NOOP scores the day — not the exact second you cross it. At most once per day."),
                       isOn: $behavior.strainTargetNudge)
                 .onChangeCompat(of: behavior.strainTargetNudge) { on in
                     if on {

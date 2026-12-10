@@ -7619,6 +7619,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp3_st_blurb">Un aviso una vez al día cuando tu esfuerzo alcanza el extremo inferior del rango óptimo de hoy, calculado a partir de tu recuperación.</string>
     <string name="fsp3_st_toggle">Notificar cuando se alcance el esfuerzo óptimo</string>
     <string name="fsp3_st_toggle_help">Aparece después de que tu banda sincroniza y NOOP puntúa el día — no en el segundo exacto en que lo cruzas. Como máximo una vez al día.</string>
+    <string name="fsp3_st_toggle_help_watch">Aparece cuando los datos de tu reloj llegan a NOOP y NOOP puntúa el día, no en el segundo exacto en que lo cruzas. Como máximo una vez al día.</string>
     <string name="fsp3_tl_title">Aviso de carga de entrenamiento</string>
     <string name="fsp3_tl_blurb">Un aviso cuando tu carga de fuerza o cardio de los últimos siete días pase a estar muy por encima de lo habitual: la misma banda que muestra Carga de entrenamiento.</string>
     <string name="fsp3_tl_toggle">Avisar cuando una carga esté muy por encima de lo habitual</string>
@@ -8017,7 +8018,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_illness_channel_desc">Un aviso cuando la FC en reposo, la VFC, la temperatura de la piel o la respiración se desvían juntas de tu valor habitual.</string>
     <string name="notif_inactivity_channel_desc">Un aviso para moverte tras mucho tiempo sentado.</string>
     <string name="notif_reports_channel_name">Informes diarios</string>
-    <string name="notif_reports_channel_desc">Un resumen por la mañana y otro después de cada entrenamiento, cuando tu pulsera se sincroniza.</string>
+    <string name="notif_reports_channel_desc">Un resumen por la mañana y otro después de cada entrenamiento, cuando tus datos han llegado.</string>
     <string name="notif_morning_title">Buenos días: resumen de anoche</string>
     <string name="notif_morning_suffix">Recuperación de tu pulsera, calculada después de sincronizarse esta mañana.</string>
     <string name="notif_workout_title">Entrenamiento registrado: %1$s</string>

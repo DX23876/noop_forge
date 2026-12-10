@@ -7645,6 +7645,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp3_st_blurb">A once-a-day nudge when your Strain reaches the low end of today\'s optimal strain range, worked out from your recovery.</string>
     <string name="fsp3_st_toggle">Notify when optimal strain is reached</string>
     <string name="fsp3_st_toggle_help">Posts after your strap syncs and NOOP scores the day — not the exact second you cross it. At most once per day.</string>
+    <string name="fsp3_st_toggle_help_watch">Posts once your watch\'s data reaches NOOP and NOOP scores the day, not the exact second you cross it. At most once per day.</string>
     <string name="fsp3_tl_title">Training load alert</string>
     <string name="fsp3_tl_blurb">One notification when your strength or cardio load of the last seven days moves well above your usual — the same band Training Load shows.</string>
     <string name="fsp3_tl_toggle">Notify when a lane is well above usual</string>
@@ -8039,7 +8040,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="notif_illness_channel_desc">A heads-up when resting HR, HRV, skin temp or respiration drift together vs your baseline.</string>
     <string name="notif_inactivity_channel_desc">A nudge to move after a long sedentary stretch.</string>
     <string name="notif_reports_channel_name">Daily reports</string>
-    <string name="notif_reports_channel_desc">A morning recap and post-workout summary, after your strap syncs.</string>
+    <string name="notif_reports_channel_desc">A morning recap and post-workout summary, once your data is in.</string>
     <string name="notif_morning_title">Good morning: last night\'s recap</string>
     <string name="notif_morning_suffix">Recovery from your strap, scored after it synced this morning.</string>
     <string name="notif_workout_title">Workout logged: %1$s</string>

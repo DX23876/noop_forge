@@ -7497,6 +7497,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp3_st_blurb">当你的努力值处于今天最佳负荷范围的低端时，一天一次的提醒正在帮助你恢复。</string>
     <string name="fsp3_st_toggle">当最佳负荷达到时通知。</string>
     <string name="fsp3_st_toggle_help">在手环同步后，在 NOOP 分数计算当天（非精确秒数）。每天最多一次。</string>
+    <string name="fsp3_st_toggle_help_watch">手表数据到达 NOOP 且 NOOP 完成当天评分后发送，而不是在你达到的那一秒。每天最多一次。</string>
     <string name="fsp3_tl_title">训练负荷提醒</string>
     <string name="fsp3_tl_blurb">当你过去七天的力量或有氧负荷明显高于平常时发送一次通知——与训练负荷显示的区间相同。</string>
     <string name="fsp3_tl_toggle">当某类负荷明显高于平常时通知</string>
@@ -7887,7 +7888,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="notif_illness_channel_desc">当静息心率、HRV、皮肤温度或呼吸一起偏离你的基线时提醒你。</string>
     <string name="notif_inactivity_channel_desc">久坐之后提醒你活动一下。</string>
     <string name="notif_reports_channel_name">每日报告</string>
-    <string name="notif_reports_channel_desc">手环同步后，提供早间回顾和运动后总结。</string>
+    <string name="notif_reports_channel_desc">数据到达后，提供早间回顾和运动后总结。</string>
     <string name="notif_morning_title">早上好：昨晚回顾</string>
     <string name="notif_morning_suffix">恢复情况来自你的手环，今早同步后计算。</string>
     <string name="notif_workout_title">已记录锻炼：%1$s</string>

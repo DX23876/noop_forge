@@ -7611,6 +7611,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fsp3_st_blurb">Um pequeno empurrão diário quando o teu Strain atinge o limite inferior da gama de tensão ideal atual, calculado a partir da tua recuperação.</string>
     <string name="fsp3_st_toggle">Notificar quando a tensão ideal for atingida</string>
     <string name="fsp3_st_toggle_help">Publicações após a sincronização da tua faixa e pontuação NOOP no dia - não no segundo exato em que a cruza. No máximo uma vez por dia.</string>
+    <string name="fsp3_st_toggle_help_watch">Aparece quando os dados do teu relógio chegam ao NOOP e o NOOP pontua o dia, não no segundo exato em que o ultrapassas. No máximo uma vez por dia.</string>
     <string name="fsp3_tl_title">Alerta de carga de treino</string>
     <string name="fsp3_tl_blurb">Uma notificação quando a sua carga de força ou cardio dos últimos sete dias passar a muito acima do habitual — a mesma faixa que a Carga de treino mostra.</string>
     <string name="fsp3_tl_toggle">Avisar quando uma carga estiver muito acima do habitual</string>
@@ -8009,7 +8010,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="notif_illness_channel_desc">Um aviso quando a FC em repouso, a VFC, a temperatura da pele ou a respiração se afastam em conjunto do seu valor habitual.</string>
     <string name="notif_inactivity_channel_desc">Um lembrete para se mexer depois de muito tempo sentado.</string>
     <string name="notif_reports_channel_name">Relatórios diários</string>
-    <string name="notif_reports_channel_desc">Um resumo de manhã e outro depois de cada treino, quando a alça sincroniza.</string>
+    <string name="notif_reports_channel_desc">Um resumo de manhã e outro depois de cada treino, quando os teus dados chegam.</string>
     <string name="notif_morning_title">Bom dia: resumo da noite passada</string>
     <string name="notif_morning_suffix">Recuperação da sua alça, calculada depois de sincronizar esta manhã.</string>
     <string name="notif_workout_title">Treino registado: %1$s</string>

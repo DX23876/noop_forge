@@ -7650,6 +7650,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp3_st_blurb">Szturchnięcie raz dziennie, gdy Twój Strain osiągnie dolną granicę dzisiejszego optymalnego zakresu obciążenia, obliczonego na podstawie Twojego powrotu do zdrowia.</string>
     <string name="fsp3_st_toggle">Powiadamiaj, kiedy zostanie osiągnięte optymalne napięcie</string>
     <string name="fsp3_st_toggle_help">Posty po zsynchronizowaniu paska i zdobyciu punktów NOOP w danym dniu — a nie dokładnie w chwili, gdy go przekroczysz. Najwyżej raz dziennie.</string>
+    <string name="fsp3_st_toggle_help_watch">Pojawia się, gdy dane z zegarka dotrą do NOOP i NOOP oceni dzień, a nie dokładnie w chwili, gdy go przekroczysz. Najwyżej raz dziennie.</string>
     <string name="fsp3_tl_title">Alert obciążenia treningowego</string>
     <string name="fsp3_tl_blurb">Jedno powiadomienie, gdy obciążenie siłowe lub cardio z ostatnich siedmiu dni wzrośnie znacznie powyżej normy — to samo pasmo, które pokazuje Obciążenie treningowe.</string>
     <string name="fsp3_tl_toggle">Powiadom, gdy obciążenie jest znacznie powyżej normy</string>
@@ -8052,7 +8053,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_illness_channel_desc">Ostrzeżenie, gdy tętno spoczynkowe, HRV, temperatura skóry lub oddech razem odbiegają od twojej normy.</string>
     <string name="notif_inactivity_channel_desc">Zachęta do ruchu po długim siedzeniu.</string>
     <string name="notif_reports_channel_name">Codzienne raporty</string>
-    <string name="notif_reports_channel_desc">Poranne podsumowanie i podsumowanie po treningu, gdy pasek się zsynchronizuje.</string>
+    <string name="notif_reports_channel_desc">Poranne podsumowanie i podsumowanie po treningu, gdy dane już dotrą.</string>
     <string name="notif_morning_title">Dzień dobry: podsumowanie nocy</string>
     <string name="notif_morning_suffix">Regeneracja z twojego paska, policzona po porannej synchronizacji.</string>
     <string name="notif_workout_title">Trening zapisany: %1$s</string>

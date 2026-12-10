@@ -5903,5 +5903,6 @@
   "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on.": "手表闹钟和睡前放松提醒都使用这个时间。只有在手表闹钟开启时，它才会叫醒你。",
   "Your watch alarm is what wakes you, next on %@.": "叫醒你的是手表闹钟，下一次是 %@。",
   "Heart rate for iPhone": "为 iPhone 提供心率",
-  "Your iPhone shows it live. It stops when you close the page there.": "你的 iPhone 会实时显示。在 iPhone 上关闭该页面后就会停止。"
+  "Your iPhone shows it live. It stops when you close the page there.": "你的 iPhone 会实时显示。在 iPhone 上关闭该页面后就会停止。",
+  "Posts once your watch's data reaches NOOP and NOOP scores the day, not the exact second you cross it. At most once per day.": "手表数据到达 NOOP 且 NOOP 完成当天评分后发送，而不是在你达到的那一秒。每天最多一次。"
 }

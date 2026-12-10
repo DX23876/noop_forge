@@ -7587,6 +7587,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp3_st_blurb">Un avviso una volta al giorno quando il tuo Strain raggiunge il limite inferiore dell\'intervallo di carico ottimale di oggi, calcolato in base al tuo recupero.</string>
     <string name="fsp3_st_toggle">Notifica quando viene raggiunto il carico ottimale</string>
     <string name="fsp3_st_toggle_help">Arriva dopo che la fascia si sincronizza e NOOP calcola il punteggio della giornata — non nell\'esatto secondo in cui lo superi. Al massimo una volta al giorno.</string>
+    <string name="fsp3_st_toggle_help_watch">Arriva quando i dati del tuo orologio raggiungono NOOP e NOOP calcola il punteggio della giornata, non nell\'esatto secondo in cui lo superi. Al massimo una volta al giorno.</string>
     <string name="fsp3_tl_title">Avviso carico di allenamento</string>
     <string name="fsp3_tl_blurb">Una notifica quando il tuo carico di forza o cardio degli ultimi sette giorni sale molto sopra il solito: la stessa fascia di Carico di allenamento.</string>
     <string name="fsp3_tl_toggle">Avvisa quando un carico è molto sopra il solito</string>
@@ -7985,7 +7986,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_illness_channel_desc">Un avviso quando FC a riposo, HRV, temperatura cutanea o respirazione si discostano insieme dal tuo valore abituale.</string>
     <string name="notif_inactivity_channel_desc">Un invito a muoverti dopo tanto tempo seduto.</string>
     <string name="notif_reports_channel_name">Report giornalieri</string>
-    <string name="notif_reports_channel_desc">Un riepilogo al mattino e uno dopo ogni allenamento, quando la fascia si sincronizza.</string>
+    <string name="notif_reports_channel_desc">Un riepilogo al mattino e uno dopo ogni allenamento, quando i tuoi dati sono arrivati.</string>
     <string name="notif_morning_title">Buongiorno: riepilogo della notte</string>
     <string name="notif_morning_suffix">Recupero dalla tua fascia, calcolato dopo la sincronizzazione di stamattina.</string>
     <string name="notif_workout_title">Allenamento registrato: %1$s</string>

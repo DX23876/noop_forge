@@ -214,6 +214,9 @@ internal fun MoreDest.shown(context: android.content.Context): Boolean =
         // "Enable AI Coach" off hides the coach, as on iOS; Settings → AI Coach keeps the switch to bring it back.
         MoreDest.Coach -> com.noop.ui.BottomBarStyleStore.coachEnabled
         MoreDest.Hydration -> com.noop.ui.NoopPrefs.hydrationTracking(context)
+        // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores (as on iOS).
+        MoreDest.BeatRhythm -> !com.noop.core.CoreHealthPlatform.isActive(
+            (context.applicationContext as? com.noop.NoopApplication)?.activeDeviceId)
         else -> true
     }
 

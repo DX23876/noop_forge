@@ -422404,6 +422404,64 @@
         }
       }
     },
+    "Posts once your watch's data reaches NOOP and NOOP scores the day, not the exact second you cross it. At most once per day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erscheint, sobald die Daten deiner Uhr bei NOOP angekommen sind und NOOP den Tag bewertet hat, nicht in der Sekunde des Überschreitens. Höchstens einmal pro Tag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparece cuando los datos de tu reloj llegan a NOOP y NOOP puntúa el día, no en el segundo exacto en que lo cruzas. Como máximo una vez al día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparaît une fois les données de votre montre arrivées dans NOOP et le jour calculé par NOOP, pas à la seconde exacte du franchissement. Au plus une fois par jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arriva quando i dati del tuo orologio raggiungono NOOP e NOOP calcola il punteggio della giornata, non nell'esatto secondo in cui lo superi. Al massimo una volta al giorno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojawia się, gdy dane z zegarka dotrą do NOOP i NOOP oceni dzień, a nie dokładnie w chwili, gdy go przekroczysz. Najwyżej raz dziennie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparece quando os dados do teu relógio chegam ao NOOP e o NOOP pontua o dia, não no segundo exato em que o ultrapassas. No máximo uma vez por dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приходит, когда данные часов попадают в NOOP и NOOP оценивает день, а не в ту секунду, когда вы его достигли. Не чаще одного раза в день."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手表数据到达 NOOP 且 NOOP 完成当天评分后发送，而不是在你达到的那一秒。每天最多一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手錶資料到達 NOOP 且 NOOP 完成當天評分後發送，而不是在你達到的那一秒。每天最多一次。"
+          }
+        }
+      }
+    },
     "Pounds (lb)" : {
       "extractionState" : "manual",
       "localizations" : {

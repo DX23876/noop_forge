@@ -48,6 +48,7 @@ import com.noop.analytics.ClockFormat
 import com.noop.notif.CyclePagePrefs
 import com.noop.notif.TrainingLoadNotifier
 import com.noop.ui.AppViewModel
+import com.noop.ui.rememberWatchActive
 import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.ClockPrefs
 import com.noop.ui.DoubleTapAction
@@ -447,7 +448,9 @@ private fun HealthInsightsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSu
                 }
             }
         }
-        ToggleRow(stringResource(R.string.fsp3_hi_rhythm), stringResource(R.string.fsp3_hi_rhythm_help), rhythm) {
+        // The beat-to-beat picture reads a strap's R-R intervals and motion, which a watch never stores; a watch
+        // wearer is offered it only while it is still on, so it can be turned off (as on iOS).
+        if (!rememberWatchActive() || rhythm) ToggleRow(stringResource(R.string.fsp3_hi_rhythm), stringResource(R.string.fsp3_hi_rhythm_help), rhythm) {
             // Enabling only un-gates the experimental item; the screen still shows its consent note on first open.
             rhythm = it
             NoopPrefs.of(context).edit().putBoolean(RhythmConsent.KEY_ENABLED, it).apply()
@@ -484,7 +487,8 @@ private fun StrainTargetCard() {
     // The same preference as the classic wrist-alerts screen's "Optimal strain reached" (daily reports).
     var on by remember { mutableStateOf(NoopPrefs.strainTargetEnabled(context)) }
     SettingsCard(stringResource(R.string.fsp3_st_title), stringResource(R.string.fsp3_st_blurb), active = on) {
-        ToggleRow(stringResource(R.string.fsp3_st_toggle), stringResource(R.string.fsp3_st_toggle_help), on) {
+        val stHelp = if (rememberWatchActive()) R.string.fsp3_st_toggle_help_watch else R.string.fsp3_st_toggle_help
+        ToggleRow(stringResource(R.string.fsp3_st_toggle), stringResource(stHelp), on) {
             on = it; NoopPrefs.setStrainTargetEnabled(context, it)
         }
     }
