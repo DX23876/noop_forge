@@ -147,6 +147,8 @@ extension Repository {
                                      holdProgression: snapshot.safety.noProgression,
                                      lightWeek: snapshot.comeback.lightWeek,
                                      noCelebrations: snapshot.safety.noCelebrations) { UserDefaults.standard.string(forKey: $0) }
+        // The Training Studio's active plan: its current week and the next ones in the one plan (`StudioPlanSync`).
+        _ = try? await StudioPlanSync.refresh(store: store, today: snapshot.today)
     }
 
     /// The cardio lane's room today (`LaneOutlook.headroom`), read over exactly the history a reading
