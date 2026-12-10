@@ -52,6 +52,8 @@ public enum CyclePhaseResolver {
         case loggedPeriod
         /// This cycle's temperature rise, counted from a logged start.
         case measuredShift
+        /// A logged start past its period with no rise in this cycle yet (`CycleShiftRule`): the days before a rise.
+        case noRiseYet
         /// The engine's reading of the nights alone.
         case engine
     }
@@ -70,13 +72,15 @@ public enum CyclePhaseResolver {
     }
 
     /// The phase of today: the logged period first, then this cycle's rise, then the engine. Nil when none of them
-    /// says anything (the engine still learning or unsure, no log).
+    /// says anything (the engine still learning or unsure, no log). With a logged start past its period and no rise
+    /// yet, today is before the rise (follicular), never the engine's reading of one warm night: the cycle page draws
+    /// those days follicular and says "no rise in temperature yet", and no reader may name a rise it does not show.
     ///
     /// - Parameters:
     ///   - cycleDay: today's day of the cycle counted from the newest logged start, when it is recent enough to be
     ///     this cycle.
     ///   - periodLength: the days of this cycle's period (its flow days, else five).
-    ///   - shiftDay: this cycle's first measured rise as a cycle day, when there is one.
+    ///   - shiftDay: this cycle's rise as a cycle day (`CycleShiftRule`), when there is one.
     ///   - engine: the engine's reading of the nights.
     public static func resolve(cycleDay: Int?, periodLength: Int, shiftDay: Int?,
                                engine: CyclePhaseEngine.Result?) -> Resolved? {
@@ -86,6 +90,9 @@ public enum CyclePhaseResolver {
         if let cycleDay, let shiftDay {
             let phase: Phase = cycleDay < shiftDay - 1 ? .follicular : (cycleDay <= shiftDay + 1 ? .shift : .luteal)
             return Resolved(phase: phase, source: .measuredShift, cycleDay: cycleDay)
+        }
+        if let cycleDay {
+            return Resolved(phase: .follicular, source: .noRiseYet, cycleDay: cycleDay)
         }
         guard let engine else { return nil }
         let phase: Phase

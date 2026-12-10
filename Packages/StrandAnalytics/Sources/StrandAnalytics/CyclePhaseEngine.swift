@@ -73,14 +73,23 @@ public enum CyclePhaseEngine {
 
     public enum Confidence: String, Equatable, Sendable, Codable {
         case learning       // < minNightsToClassify, or baseline not usable
-        case building       // classifies, but the cadence is still coarse (one elevation seen)
-        case solid          // a stable repeating shift detected
+        case building       // classifies, but no cycle length from logged starts yet
+        case solid          // a cycle length from the logged period starts
     }
 
-    /// A detected follicular→luteal temperature shift onset (for the curve markers).
+    /// A night whose fused index crossed the elevation gate after one that did not (for the curve markers only).
+    /// A single warm night makes one, so it is NOT the cycle's shift: every reader of the shift takes it from
+    /// `CycleShiftRule` ("three over six") over `Result.nights`.
     public struct ShiftMarker: Equatable, Sendable {
         public let day: String
         public init(day: String) { self.day = day }
+    }
+
+    /// One calendar night's fused luteal index (`fusedIndex`), nil where the night held no signal.
+    public struct FusedNight: Equatable, Sendable {
+        public let day: String
+        public let value: Double?
+        public init(day: String, value: Double?) { self.day = day; self.value = value }
     }
 
     /// A probabilistic next-period WINDOW. Always a range of days, never a single confident date.
@@ -98,22 +107,27 @@ public enum CyclePhaseEngine {
         /// Inclusive cycle-day estimate as a RANGE, not a point (nil when unknown/learning).
         public let cycleDayLow: Int?
         public let cycleDayHigh: Int?
-        /// Estimated personal cycle length in days (nil until a repeat is seen).
+        /// The personal cycle length in days from the logged period starts (`loggedCycleLength`); nil until two
+        /// logged starts lie a plausible cycle apart. Never from the temperature edges, which wrist noise sets off
+        /// almost every night, so their gaps never reach a cycle.
         public let cycleLengthDays: Int?
         /// Probabilistic next-period window (nil unless a usable cadence + recent elevation exist).
         public let nextPeriodWindow: NextPeriodWindow?
-        /// Temperature-shift onsets across the window (oldest→newest) for the detail curve.
+        /// Elevation-gate crossings across the window (oldest→newest), for drawing only; not the shift.
         public let shiftMarkers: [ShiftMarker]
         /// A short, non-clinical status line.
         public let note: String
+        /// The fused index of every classified night, oldest first: what `CycleShiftRule` reads the shift from.
+        /// Empty while learning.
+        public let nights: [FusedNight]
 
         public init(phase: Phase, confidence: Confidence, cycleDayLow: Int?, cycleDayHigh: Int?,
                     cycleLengthDays: Int?, nextPeriodWindow: NextPeriodWindow?,
-                    shiftMarkers: [ShiftMarker], note: String) {
+                    shiftMarkers: [ShiftMarker], note: String, nights: [FusedNight] = []) {
             self.phase = phase; self.confidence = confidence
             self.cycleDayLow = cycleDayLow; self.cycleDayHigh = cycleDayHigh
             self.cycleLengthDays = cycleLengthDays; self.nextPeriodWindow = nextPeriodWindow
-            self.shiftMarkers = shiftMarkers; self.note = note
+            self.shiftMarkers = shiftMarkers; self.note = note; self.nights = nights
         }
     }
 
@@ -168,27 +182,20 @@ public enum CyclePhaseEngine {
             if elevated[i] && (i == 0 || !elevated[i - 1]) { onsets.append(i) }
         }
         let shiftMarkers = onsets.map { ShiftMarker(day: fused[$0].day) }
+        let fusedNights = fused.map { FusedNight(day: $0.day, value: $0.value) }
 
         // No detectable shift at all → honest "no clear pattern," never a fabricated phase.
         guard let lastOnsetIdx = onsets.last else {
             return Result(phase: .unknown, confidence: .building, cycleDayLow: nil, cycleDayHigh: nil,
                           cycleLengthDays: nil, nextPeriodWindow: nil, shiftMarkers: shiftMarkers,
                           note: "No clear temperature pattern yet - this can happen with irregular cycles, "
-                              + "hormonal birth control, or shift work.")
+                              + "hormonal birth control, or shift work.",
+                          nights: fusedNights)
         }
 
-        // Personal cycle length from the median gap between successive onsets (in calendar days).
-        var onsetGaps: [Int] = []
-        if onsets.count >= 2 {
-            for k in 1..<onsets.count {
-                if let d = daysBetween(fused[onsets[k - 1]].day, fused[onsets[k]].day) { onsetGaps.append(d) }
-            }
-        }
-        let medianGap = onsetGaps.isEmpty ? nil : Int(median(onsetGaps.map(Double.init)).rounded())
-        let cycleLength: Int? = {
-            guard let g = medianGap, g >= minCycleDays, g <= maxCycleDays else { return nil }
-            return g
-        }()
+        // Personal cycle length from the logged period starts only (decision 2026-12-10). The median gap between
+        // the elevation edges never found one on a real wrist: noise opens an edge on almost every night.
+        let cycleLength = loggedCycleLength(loggedPeriodStarts)
         let confidence: Confidence = cycleLength != nil ? .solid : .building
 
         // Optional logged-period cross-validation (better mode). The most recent logged start that falls
@@ -211,22 +218,14 @@ public enum CyclePhaseEngine {
             }
         }
 
-        // Cycle-day estimate as a RANGE. If anchored by a log we count from day 1 at the log; in
-        // temperature-only mode we count from the shift onset, which in a typical cycle is the start of
-        // the luteal phase (~day 14–16), so we offset by a coarse follicular-length prior.
+        // Cycle-day estimate as a RANGE, counted from day 1 at the log. Without a logged start there is no cycle
+        // day: the cycle length now comes only from logged starts, and a day counted from a single elevated night
+        // would be a guess (phase 3, Q60: never from an assumed 28-day cycle either).
         let daysSinceAnchor = daysBetween(anchorDay, lastNightDay) ?? 0
         let (cycleDayLow, cycleDayHigh): (Int?, Int?) = {
-            if anchoredByLog {
-                let d = max(1, daysSinceAnchor + 1)
-                return (max(1, d - 1), d + 1)             // ±1 day band
-            } else {
-                // Shift onset ≈ luteal start; place it near the wearer's own follicular length, widen the band.
-                // Never from an assumed 28-day cycle (phase 3, Q60): without a measured length there is no day.
-                guard let cycleLength else { return (nil, nil) }
-                let lutealStartDay = cycleLength / 2
-                let d = lutealStartDay + daysSinceAnchor
-                return (max(1, d - 2), d + 2)             // ±2 day band (coarser without a log)
-            }
+            guard anchoredByLog else { return (nil, nil) }
+            let d = max(1, daysSinceAnchor + 1)
+            return (max(1, d - 1), d + 1)                 // ±1 day band
         }()
 
         // Phase of the MOST RECENT night relative to the latest onset.
@@ -240,21 +239,15 @@ public enum CyclePhaseEngine {
             phase = daysSinceOnset <= periOvulatoryHalfWidth ? .periOvulatory : .follicular
         }
 
-        // Probabilistic next-period WINDOW: the luteal→follicular temperature drop precedes menses, so a
-        // period is likely roughly one cycle on from a logged start. Always a RANGE, never a date.
+        // Probabilistic next-period WINDOW: one logged cycle length on from the logged start (cycle day len + 1),
+        // ±2 days, surfaced only while it still lies ahead. Always a RANGE, never a date. Without a logged start
+        // there is no window: the anchor would be an elevation edge, which wrist noise moves almost nightly.
         var window: NextPeriodWindow? = nil
-        if let len = cycleLength {
-            // Next expected onset of menses = cycle day len + 1. A logged anchor is cycle day 1, so that is
-            // len days on. The temperature-only anchor is the shift onset, which the cycle-day band above
-            // places on day len / 2: the period then follows one luteal phase later, not a whole cycle
-            // (adding len there put the window about two weeks late). Window = ±2 days around it, only
-            // surfaced once we're within range and on/after the anchor.
-            let daysToNext = anchoredByLog ? len : len + 1 - len / 2
-            if let earliest = shiftDay(anchorDay, by: daysToNext - 2),
-               let latest = shiftDay(anchorDay, by: daysToNext + 2),
-               latest >= lastNightDay {
-                window = NextPeriodWindow(earliestDay: max(lastNightDay, earliest), latestDay: latest)
-            }
+        if anchoredByLog, let len = cycleLength,
+           let earliest = shiftDay(anchorDay, by: len - 2),
+           let latest = shiftDay(anchorDay, by: len + 2),
+           latest >= lastNightDay {
+            window = NextPeriodWindow(earliestDay: max(lastNightDay, earliest), latestDay: latest)
         }
 
         if note.isEmpty {
@@ -264,7 +257,19 @@ public enum CyclePhaseEngine {
         return Result(phase: phase, confidence: confidence,
                       cycleDayLow: cycleDayLow, cycleDayHigh: cycleDayHigh,
                       cycleLengthDays: cycleLength, nextPeriodWindow: window,
-                      shiftMarkers: shiftMarkers, note: note)
+                      shiftMarkers: shiftMarkers, note: note, nights: fusedNights)
+    }
+
+    // MARK: - Cycle length
+
+    /// The wearer's cycle length: the median gap between successive logged period starts that lies inside the
+    /// plausible range (`minCycleDays`...`maxCycleDays`); nil until there is one. The one length every reader uses
+    /// (the engine's window, the cycle page and the illness reading).
+    public static func loggedCycleLength(_ starts: [String]) -> Int? {
+        let sorted = Array(Set(starts)).sorted()
+        let gaps = zip(sorted, sorted.dropFirst()).compactMap { daysBetween($0, $1) }
+            .filter { (minCycleDays...maxCycleDays).contains($0) }.sorted()
+        return gaps.isEmpty ? nil : gaps[gaps.count / 2]
     }
 
     // MARK: - Fusion

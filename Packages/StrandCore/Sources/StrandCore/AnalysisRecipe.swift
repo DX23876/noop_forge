@@ -381,6 +381,10 @@ public enum AnalysisRecipe {
     // R-R beats around them (`HRBeatSupport`) are left out of Effort and workout detection, and a long run of them
     // closes a detected workout instead of being bridged. The rebuild scores every 4.0 day again; days without
     // stored beats, and every 5/MG, ring or imported day, stay identical. Daytime stress reads today live.
+    // AI-40 also carries (2026-12-10, fork): a cycle's temperature rise is "three over six" (`CycleShiftRule`)
+    // instead of the first single elevated night after the period, and the cycle length comes only from logged
+    // period starts. Nothing of it is stored: the cycle page, the phase, the fertile-days history, the training
+    // pattern and the illness reading compute it on read from the stored nights, so no rebuild step is added.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

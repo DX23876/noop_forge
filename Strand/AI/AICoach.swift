@@ -4678,6 +4678,7 @@ final class AICoachEngine: ObservableObject {
         switch r.source {
         case .loggedPeriod: source = "logged period"
         case .measuredShift: source = "logged start and the measured temperature rise"
+        case .noRiseYet: source = "logged start; no temperature rise measured in this cycle yet"
         case .engine: source = "nightly temperature, resting heart rate and HRV only"
         }
         let day = r.cycleDay.map { ", cycle day \($0)" } ?? ""
