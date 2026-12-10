@@ -10,6 +10,14 @@ import Foundation
 /// - `spo2_candidate_86`: does the byte appear only in short windows about every 19 min, at 70-100?
 /// - `step_counter_92`: does the counter only ever rise, and by how much over the batch?
 ///
+/// Two more facts ride the same line because a missing night cannot be judged without them:
+/// - coverage: how many seconds of the batch's span hold a record, and how many gaps there are. A worn
+///   4.0 banks a record about every second; a 4.0 that does not sense a wrist banks one every 20 to 40 s,
+///   so a sparse batch reads as low coverage here instead of as a sleep detector that found nothing.
+/// - the raw `@84` flag byte: bits 4-5 are the band state; the other bits are not interpreted on a 4.0
+///   (the 5/MG `@81` on-wrist bits are not assumed to sit at the same place). The byte's most common values
+///   are printed verbatim so a capture with a known off-wrist stretch can tell which bit, if any, marks it.
+///
 /// Accumulated record by record in `HistoricalStreams` (Kotlin twin: `Whoop4TailProbe.kt`), in the order
 /// the strap sent the records. The line format is a contract between the two platforms' logs.
 public struct Whoop4TailProbe: Equatable, Codable, Sendable {
@@ -19,6 +27,10 @@ public struct Whoop4TailProbe: Equatable, Codable, Sendable {
     public static let lowConfidence = 150
     /// A gap longer than this between two in-band SpO2 candidate seconds starts a new window.
     public static let windowGapSeconds = 120
+    /// Consecutive records further apart than this count as a gap in the coverage figure.
+    public static let coverageGapSeconds = 5
+    /// How many of the most common `@84` byte values the line prints.
+    public static let flagValuesShown = 3
 
     public private(set) var records = 0
     public private(set) var confidenceLow = 0
@@ -45,15 +57,26 @@ public struct Whoop4TailProbe: Equatable, Codable, Sendable {
     private var firstSpo2Ts: Int?
     private var lastSpo2Ts: Int?
 
+    /// Gaps longer than `coverageGapSeconds` between consecutive records, their summed length and the
+    /// longest one, in seconds.
+    public private(set) var gaps = 0
+    public private(set) var gapSeconds = 0
+    public private(set) var longestGap = 0
+    /// How often each raw `@84` byte value occurred.
+    public private(set) var flagBytes: [Int: Int] = [:]
+
     public init() {}
 
     public var isEmpty: Bool { records == 0 }
 
     /// Fold in one decoded v24 record.
-    public mutating func add(ts: Int, confidence: Int?, rr: [Int], spo2Candidate: Int?, counter: Int?) {
+    public mutating func add(ts: Int, confidence: Int?, rr: [Int], spo2Candidate: Int?, counter: Int?,
+                             flagByte: Int? = nil) {
         records += 1
         if firstTs == nil { firstTs = ts }
+        if let prev = lastTs { noteGap(from: prev, to: ts) }
         lastTs = ts
+        if let b = flagByte { flagBytes[b, default: 0] += 1 }
         let top: Bool
         if let c = confidence {
             if c >= Self.topConfidence { confidenceTop += 1 } else if c < Self.lowConfidence { confidenceLow += 1 } else { confidenceMid += 1 }
@@ -94,6 +117,9 @@ public struct Whoop4TailProbe: Equatable, Codable, Sendable {
         ssdTop += other.ssdTop; pairsTop += other.pairsTop
         lastRR = other.lastRR; lastRRTop = other.lastRRTop
         if firstTs == nil { firstTs = other.firstTs }
+        if let mine = lastTs, let theirs = other.firstTs { noteGap(from: mine, to: theirs) }
+        gaps += other.gaps; gapSeconds += other.gapSeconds; longestGap = max(longestGap, other.longestGap)
+        flagBytes.merge(other.flagBytes, uniquingKeysWith: +)
         lastTs = other.lastTs ?? lastTs
         if let b = other.counterFirst {
             if let last = counterLast, b < last { counterDrops += 1 }
@@ -113,6 +139,27 @@ public struct Whoop4TailProbe: Equatable, Codable, Sendable {
             if firstSpo2Ts == nil { firstSpo2Ts = other.firstSpo2Ts }
             lastSpo2Ts = other.lastSpo2Ts
         }
+    }
+
+    /// A step back in time (a record the strap sent out of order) is not a gap.
+    private mutating func noteGap(from prev: Int, to ts: Int) {
+        let d = ts - prev
+        guard d > Self.coverageGapSeconds else { return }
+        gaps += 1; gapSeconds += d; longestGap = max(longestGap, d)
+    }
+
+    /// Share of the span from the first to the last record that holds a record, in percent; nil for a single
+    /// record or a span that runs backwards.
+    public var coveragePercent: Double? {
+        guard let a = firstTs, let b = lastTs, b > a else { return nil }
+        return min(100, Double(records) * 100 / Double(b - a + 1))
+    }
+
+    /// The most common `@84` values, most frequent first, ties by the lower byte.
+    public var topFlagBytes: [(byte: Int, count: Int)] {
+        flagBytes.map { (byte: $0.key, count: $0.value) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.byte < $1.byte }
+            .prefix(Self.flagValuesShown).map { $0 }
     }
 
     public var rmssdAll: Double? { pairsAll > 0 ? (ssdAll / Double(pairsAll)).squareRoot() : nil }
@@ -137,6 +184,19 @@ public struct Whoop4TailProbe: Equatable, Codable, Sendable {
             parts.append("spo2 candidate windows=\(spo2Windows) values=\(spo2Values) mean=\(mean) range=\(lo)-\(hi)")
         } else {
             parts.append("spo2 candidate none")
+        }
+        if let cov = coveragePercent, let a = firstTs, let b = lastTs {
+            parts.append("coverage=\(String(format: "%.1f", cov))% over \(String(format: "%.1f", Double(b - a) / 3600)) h"
+                         + " (gaps>\(Self.coverageGapSeconds)s=\(gaps) total=\(gapSeconds / 60) min longest=\(longestGap) s)")
+        } else {
+            parts.append("coverage -")
+        }
+        let flagTotal = flagBytes.values.reduce(0, +)
+        if flagTotal > 0 {
+            let top = topFlagBytes.map { String(format: "0x%02x=%.1f%%", $0.byte, Double($0.count) * 100 / Double(flagTotal)) }
+            parts.append("flag@84 \(flagBytes.count) values: " + top.joined(separator: " "))
+        } else {
+            parts.append("flag@84 -")
         }
         return parts.joined(separator: " · ")
     }

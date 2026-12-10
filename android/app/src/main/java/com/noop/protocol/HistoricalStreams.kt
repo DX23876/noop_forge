@@ -1198,6 +1198,7 @@ fun extractHistoricalStreams(
                         ts = ts, confidence = p.intOrNull("beat_confidence"),
                         rr = (p["rr_intervals"] as? List<Int>) ?: emptyList(),
                         spo2Candidate = cand, counter = p.longOrNull("step_counter_92"),
+                        flagByte = p.intOrNull("sleep_state_byte"),
                     )
                 }
                 // `dynAccel` is the strap's OWN gravity-removed motion magnitude

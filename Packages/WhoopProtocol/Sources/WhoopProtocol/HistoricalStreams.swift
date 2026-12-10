@@ -406,7 +406,8 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
                 if !aux.isEmpty { out.whoop4Aux.append(aux) }
                 out.whoop4Tail.add(ts: ts, confidence: p["beat_confidence"]?.intValue,
                                    rr: p["rr_intervals"]?.intArrayValue ?? [],
-                                   spo2Candidate: cand, counter: p["step_counter_92"]?.intValue)
+                                   spo2Candidate: cand, counter: p["step_counter_92"]?.intValue,
+                                   flagByte: p["sleep_state_byte"]?.intValue)
             }
             // `dynAccel` is the strap's OWN gravity-removed motion magnitude (`dynamic_acceleration@41`)
             // for this same second, riding the gravity row it belongs beside. It was decoded and dropped
