@@ -767471,6 +767471,1222 @@
           }
         }
       }
+    },
+    "%@, from your phone alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, from your phone alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, vom Wecker deines Handys"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, por la alarma de tu teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, d'après le réveil de votre téléphone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pelo alarme do teu telemóvel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, według budzika w telefonie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, dalla sveglia del tuo telefono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, по будильнику телефона"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，来自手机闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，來自手機鬧鐘"
+          }
+        }
+      }
+    },
+    "1. In the Shortcuts app, open Automation and add an automation that runs every evening, for example at 21:00. Let it run without asking." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. In the Shortcuts app, open Automation and add an automation that runs every evening, for example at 21:00. Let it run without asking."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Öffne in der App Kurzbefehle den Bereich Automation und lege eine Automation an, die jeden Abend läuft, zum Beispiel um 21:00. Lass sie ohne Nachfrage laufen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. En la app Atajos, abre Automatización y añade una automatización que se ejecute cada noche, por ejemplo a las 21:00. Deja que se ejecute sin preguntar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Dans l'app Raccourcis, ouvrez Automatisation et ajoutez une automatisation qui s'exécute chaque soir, par exemple à 21:00. Laissez-la s'exécuter sans demander."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Na app Atalhos, abre Automatização e adiciona uma automatização que corre todas as noites, por exemplo às 21:00. Deixa-a correr sem perguntar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. W aplikacji Skróty otwórz Automatyzację i dodaj automatyzację uruchamianą co wieczór, na przykład o 21:00. Pozwól jej działać bez pytania."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Nell'app Comandi Rapidi apri Automazione e aggiungi un'automazione che si avvia ogni sera, per esempio alle 21:00. Falla avviare senza chiedere."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. В приложении «Команды» откройте «Автоматизацию» и добавьте автоматизацию, которая запускается каждый вечер, например в 21:00. Разрешите ей запускаться без вопроса."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 在“快捷指令”App 中打开“自动化”，添加一个每晚运行的自动化，例如 21:00。让它无需询问直接运行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 在「捷徑」App 中打開「自動化」，新增一個每晚執行的自動化，例如 21:00。讓它不經詢問直接執行。"
+          }
+        }
+      }
+    },
+    "2. Add the Clock action \"Get All Alarms\" and pick the alarm you wake up to." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Add the Clock action \"Get All Alarms\" and pick the alarm you wake up to."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Füge die Uhr-Aktion hinzu, die alle Wecker abruft, und wähle den Wecker, mit dem du aufwachst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Añade la acción de Reloj que obtiene todas las alarmas y elige la alarma con la que te despiertas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Ajoutez l'action Horloge qui récupère tous les réveils et choisissez celui qui vous réveille."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Adiciona a ação do Relógio que obtém todos os alarmes e escolhe o alarme com que acordas."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Dodaj czynność Zegara, która pobiera wszystkie budziki, i wybierz budzik, z którym się budzisz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Aggiungi l'azione di Orologio che ottiene tutte le sveglie e scegli la sveglia con cui ti svegli."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Добавьте действие «Часов», которое получает все будильники, и выберите будильник, с которым вы просыпаетесь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 添加获取所有闹钟的“时钟”操作，并选出叫醒你的那个闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 加入取得所有鬧鐘的「時鐘」動作，並選出叫醒你的那個鬧鐘。"
+          }
+        }
+      }
+    },
+    "3. Add NOOP's \"Set Strap Alarm\" action with that alarm's time. On nights without an alarm, use \"Clear Strap Alarm\" instead." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Add NOOP's \"Set Strap Alarm\" action with that alarm's time. On nights without an alarm, use \"Clear Strap Alarm\" instead."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Füge die NOOP-Aktion „Strap-Wecker stellen“ mit der Uhrzeit dieses Weckers hinzu. In Nächten ohne Wecker nimm stattdessen „Strap-Wecker löschen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Añade la acción de NOOP «Poner alarma de la pulsera» con la hora de esa alarma. Las noches sin alarma, usa «Quitar alarma de la pulsera»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Ajoutez l'action NOOP « Régler l'alarme du bracelet » avec l'heure de ce réveil. Les nuits sans réveil, utilisez plutôt « Effacer l'alarme du bracelet »."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Adiciona a ação do NOOP «Definir alarme da pulseira» com a hora desse alarme. Nas noites sem alarme, usa antes «Limpar alarme da pulseira»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Dodaj czynność NOOP „Ustaw budzik opaski” z godziną tego budzika. W noce bez budzika użyj zamiast tego „Usuń budzik opaski”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Aggiungi l'azione NOOP «Imposta sveglia della fascia» con l'orario di quella sveglia. Nelle notti senza sveglia usa invece «Cancella sveglia della fascia»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Добавьте действие NOOP «Установить будильник ремешка» со временем этого будильника. В ночи без будильника используйте «Сбросить будильник ремешка»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 添加 NOOP 的“设置手环闹钟”操作，填入该闹钟的时间。没有闹钟的夜晚改用“清除手环闹钟”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 加入 NOOP 的「設定手環鬧鐘」動作，填入該鬧鐘的時間。沒有鬧鐘的夜晚改用「清除手環鬧鐘」。"
+          }
+        }
+      }
+    },
+    "Alarm time" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarm time"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de la alarma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure du réveil"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora do alarme"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godzina budzika"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orario della sveglia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время будильника"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "闹钟时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬧鐘時間"
+          }
+        }
+      }
+    },
+    "Clear Strap Alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Strap Alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap-Wecker löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar alarma de la pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer l'alarme du bracelet"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar alarme da pulseira"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń budzik opaski"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancella sveglia della fascia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить будильник ремешка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除手环闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除手環鬧鐘"
+          }
+        }
+      }
+    },
+    "How to set it up" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to set it up"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So richtest du es ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo configurarlo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment le configurer"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como configurar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak to ustawić"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come configurarlo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как настроить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何設定"
+          }
+        }
+      }
+    },
+    "NOOP couldn't read that alarm time." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP couldn't read that alarm time."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP konnte die Weckzeit nicht lesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no ha podido leer la hora de esa alarma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n'a pas pu lire l'heure de ce réveil."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não conseguiu ler a hora desse alarme."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie mógł odczytać godziny tego budzika."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è riuscito a leggere l'orario di quella sveglia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не удалось прочитать время этого будильника."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 无法读取该闹钟时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 無法讀取該鬧鐘時間。"
+          }
+        }
+      }
+    },
+    "NOOP has no phone alarm right now, so the strap stays quiet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP has no phone alarm right now, so the strap stays quiet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP kennt gerade keinen Wecker deines Handys, also bleibt der Strap still."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no conoce ahora ninguna alarma del teléfono, así que la pulsera no vibrará."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ne connaît aucun réveil du téléphone pour l'instant, le bracelet reste donc silencieux."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não conhece agora nenhum alarme do telemóvel, por isso a pulseira fica parada."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie zna teraz żadnego budzika z telefonu, więc opaska nie zawibruje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento NOOP non conosce nessuna sveglia del telefono, quindi la fascia resta ferma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас NOOP не знает ни одного будильника телефона, поэтому ремешок не завибрирует."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 目前不知道手机上有闹钟，因此手环不会振动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 目前不知道手機上有鬧鐘，因此手環不會振動。"
+          }
+        }
+      }
+    },
+    "Saved. Turn on \"Use the phone's alarm\" in NOOP's Alarms so the strap follows it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved. Turn on \"Use the phone's alarm\" in NOOP's Alarms so the strap follows it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeichert. Schalte unter Wecker in NOOP „Wecker des Handys nutzen“ ein, damit der Strap ihm folgt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Activa «Usar la alarma del teléfono» en Alarmas de NOOP para que la pulsera la siga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré. Activez « Utiliser le réveil du téléphone » dans les Alarmes de NOOP pour que le bracelet le suive."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Ativa «Usar o alarme do telemóvel» nos Alarmes do NOOP para que a pulseira o siga."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano. Włącz „Używaj budzika z telefonu” w Alarmach NOOP, aby opaska za nim podążała."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato. Attiva «Usa la sveglia del telefono» nelle Sveglie di NOOP perché la fascia la segua."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранено. Включите «Использовать будильник телефона» в разделе «Будильники» NOOP, чтобы ремешок следовал за ним."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存。在 NOOP 的“闹钟”中打开“使用手机闹钟”，手环就会跟随它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存。在 NOOP 的「鬧鐘」中開啟「使用手機鬧鐘」，手環就會跟隨它。"
+          }
+        }
+      }
+    },
+    "Set Strap Alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Strap Alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap-Wecker stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner alarma de la pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler l'alarme du bracelet"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir alarme da pulseira"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw budzik opaski"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta sveglia della fascia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установить будильник ремешка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置手环闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定手環鬧鐘"
+          }
+        }
+      }
+    },
+    "Set the time your strap buzzes, from your phone's alarm. Works with \"Use the phone's alarm\" in NOOP's Alarms." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the time your strap buzzes, from your phone's alarm. Works with \"Use the phone's alarm\" in NOOP's Alarms."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt die Uhrzeit, zu der dein Strap vibriert, nach dem Wecker deines Handys. Funktioniert mit „Wecker des Handys nutzen“ unter Wecker in NOOP."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pone la hora a la que vibra tu pulsera según la alarma de tu teléfono. Funciona con «Usar la alarma del teléfono» en Alarmas de NOOP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle l'heure à laquelle votre bracelet vibre, d'après le réveil de votre téléphone. Fonctionne avec « Utiliser le réveil du téléphone » dans les Alarmes de NOOP."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define a hora a que a pulseira vibra, a partir do alarme do telemóvel. Funciona com «Usar o alarme do telemóvel» nos Alarmes do NOOP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawia godzinę wibracji opaski według budzika w telefonie. Działa z opcją „Używaj budzika z telefonu” w Alarmach NOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta l'orario in cui vibra la fascia, dalla sveglia del telefono. Funziona con «Usa la sveglia del telefono» nelle Sveglie di NOOP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задаёт время вибрации ремешка по будильнику телефона. Работает с настройкой «Использовать будильник телефона» в разделе «Будильники» NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按手机闹钟设置手环振动的时间。配合 NOOP“闹钟”中的“使用手机闹钟”使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依手機鬧鐘設定手環振動的時間。搭配 NOOP「鬧鐘」中的「使用手機鬧鐘」使用。"
+          }
+        }
+      }
+    },
+    "Strap alarm cleared." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap alarm cleared."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap-Wecker gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma de la pulsera quitada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du bracelet effacée."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme da pulseira limpo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik opaski usunięty."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia della fascia cancellata."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник ремешка сброшен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环闹钟已清除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環鬧鐘已清除。"
+          }
+        }
+      }
+    },
+    "Strap alarm set." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap alarm set."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap-Wecker gestellt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma de la pulsera puesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du bracelet réglée."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme da pulseira definido."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik opaski ustawiony."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia della fascia impostata."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник ремешка установлен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环闹钟已设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環鬧鐘已設定。"
+          }
+        }
+      }
+    },
+    "Tell NOOP there is no phone alarm, so the strap stays quiet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell NOOP there is no phone alarm, so the strap stays quiet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt NOOP, dass auf dem Handy kein Wecker gestellt ist, damit der Strap still bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica a NOOP que no hay ninguna alarma en el teléfono, así la pulsera no vibra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique à NOOP qu'aucun réveil n'est réglé sur le téléphone, le bracelet reste donc silencieux."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diz ao NOOP que não há nenhum alarme no telemóvel, por isso a pulseira fica parada."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informuje NOOP, że w telefonie nie ma budzika, więc opaska nie wibruje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dice a NOOP che sul telefono non c'è nessuna sveglia, così la fascia resta ferma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщает NOOP, что на телефоне нет будильника, поэтому ремешок молчит."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告诉 NOOP 手机上没有闹钟，手环因此不会振动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告訴 NOOP 手機上沒有鬧鐘，手環因此不會振動。"
+          }
+        }
+      }
+    },
+    "The strap buzzes when your phone's next alarm goes off, so you only set one alarm. If no alarm is set on your phone, the strap stays quiet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The strap buzzes when your phone's next alarm goes off, so you only set one alarm. If no alarm is set on your phone, the strap stays quiet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap vibriert, wenn der nächste Wecker deines Handys klingelt. So stellst du nur einen Wecker. Ist auf dem Handy kein Wecker gestellt, bleibt der Strap still."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera vibra cuando suena la próxima alarma de tu teléfono, así solo pones una alarma. Si no hay ninguna alarma en el teléfono, la pulsera no vibra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet vibre quand le prochain réveil de votre téléphone sonne : vous ne réglez qu'un seul réveil. Sans réveil sur le téléphone, le bracelet reste silencieux."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira vibra quando toca o próximo alarme do teu telemóvel, por isso só defines um alarme. Se não houver nenhum alarme no telemóvel, a pulseira fica parada."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska wibruje, gdy dzwoni następny budzik w telefonie, więc ustawiasz tylko jeden budzik. Jeśli w telefonie nie ma budzika, opaska nie wibruje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra quando suona la prossima sveglia del tuo telefono, così imposti una sola sveglia. Se sul telefono non c'è nessuna sveglia, la fascia resta ferma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ремешок вибрирует, когда звонит следующий будильник телефона, так что будильник ставится один раз. Если на телефоне нет будильника, ремешок молчит."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机的下一个闹钟响起时，手环会振动，因此只需设置一个闹钟。如果手机上没有闹钟，手环不会振动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機的下一個鬧鐘響起時，手環會振動，因此只需設定一個鬧鐘。如果手機上沒有鬧鐘，手環不會振動。"
+          }
+        }
+      }
+    },
+    "The wind-down reminder uses this time. Your strap alarm follows your phone's alarm instead." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The wind-down reminder uses this time. Your strap alarm follows your phone's alarm instead."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erinnerung zum Runterfahren nutzt diese Uhrzeit. Dein Strap-Wecker folgt stattdessen dem Wecker deines Handys."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El aviso para desconectar usa esta hora. La alarma de tu pulsera sigue la alarma de tu teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rappel du soir utilise cette heure. L'alarme du bracelet suit plutôt le réveil de votre téléphone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O lembrete para abrandar usa esta hora. O alarme da pulseira segue antes o alarme do teu telemóvel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienie o wyciszeniu używa tej godziny. Budzik opaski podąża za budzikiem w telefonie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il promemoria serale usa questo orario. La sveglia della fascia segue invece la sveglia del telefono."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вечернее напоминание использует это время. Будильник ремешка вместо этого следует за будильником телефона."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡前提醒使用这个时间。手环闹钟则跟随手机闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡前提醒使用這個時間。手環鬧鐘則跟隨手機鬧鐘。"
+          }
+        }
+      }
+    },
+    "Use the phone's alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the phone's alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wecker des Handys nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la alarma del teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le réveil du téléphone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar o alarme do telemóvel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj budzika z telefonu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa la sveglia del telefono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать будильник телефона"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用手机闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用手機鬧鐘"
+          }
+        }
+      }
+    },
+    "Your iPhone does not let apps read its alarms, so a Shortcuts automation hands the time to NOOP each evening." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone does not let apps read its alarms, so a Shortcuts automation hands the time to NOOP each evening."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein iPhone lässt Apps seine Wecker nicht lesen. Deshalb gibt eine Kurzbefehle-Automation NOOP jeden Abend die Uhrzeit weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone no deja que las apps lean sus alarmas, así que una automatización de Atajos le pasa la hora a NOOP cada noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre iPhone ne laisse pas les apps lire ses réveils : une automatisation Raccourcis transmet l'heure à NOOP chaque soir."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu iPhone não deixa as apps lerem os alarmes, por isso uma automatização dos Atalhos passa a hora ao NOOP todas as noites."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone nie pozwala aplikacjom czytać swoich budzików, więc automatyzacja w Skrótach co wieczór przekazuje godzinę do NOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo iPhone non permette alle app di leggere le sue sveglie, quindi un'automazione di Comandi Rapidi passa l'orario a NOOP ogni sera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone не позволяет приложениям читать свои будильники, поэтому автоматизация в «Командах» каждый вечер передаёт время в NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 不允许 App 读取它的闹钟，所以由一个快捷指令自动化每晚把时间交给 NOOP。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 不允許 App 讀取它的鬧鐘，所以由一個捷徑自動化每晚把時間交給 NOOP。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

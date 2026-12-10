@@ -23,6 +23,8 @@ struct TodayNextAlarmLine: View {
                                               minutes: behavior.smartAlarmMinutes,
                                               weekdays: behavior.smartAlarmWeekdays,
                                               overrides: WindDownNudge.perDayWakeOverrides,
+                                              followsPhone: behavior.smartAlarmFollowsPhone,
+                                              phoneAlarmEpoch: behavior.phoneAlarmEpoch,
                                               from: tick.date) {
                 let phrase = NextStrapAlarm.shortLabel(for: fire, now: tick.date)
                 ViewThatFits(in: .horizontal) {
