@@ -381,6 +381,11 @@ public enum AnalysisRecipe {
     // R-R beats around them (`HRBeatSupport`) are left out of Effort and workout detection, and a long run of them
     // closes a detected workout instead of being bridged. The rebuild scores every 4.0 day again; days without
     // stored beats, and every 5/MG, ring or imported day, stay identical. Daytime stress reads today live.
+    // AI-40 also carries (2026-12-10, fork, Training Studio plan point 1): a new derived table, `athleteProfile`
+    // (GRDB v117), holds the personal athlete model the Studio plans with (`AthleteModel`: estimated 1RM, strength
+    // trend, volume tolerance, critical speed from GPS efforts, recovery hours, adherence), one row per day. The
+    // rebuild's `.athleteModel` step computes it after the series it reads were rebuilt; the daily pass keeps it
+    // current. No stored input is rewritten.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
@@ -416,6 +421,9 @@ public enum AnalysisRecipe {
         /// What each journal behaviour does to the mornings after it, over the whole journal
         /// (`JournalEffectsPass`), after the daily step stored every day's scores it compares.
         case journalEffects
+        /// The Training Studio's personal athlete model (`AthleteModelPass`), computed again from the stored
+        /// history after every series it reads (Charge, resting heart rate, sessions) was rebuilt.
+        case athleteModel
         /// The screens' snapshot, refreshed before the recipe cursor moves.
         case publish
     }

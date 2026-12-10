@@ -244,6 +244,13 @@ public struct StudioSession: Codable, Equatable, Hashable, Sendable, Identifiabl
         self.reasons = reasons
     }
 
+    /// The race of a dated goal (`StudioReason.raceDay`).
+    public var isRace: Bool { reasons.contains(.raceDay) }
+
+    /// Whether the session counts toward a day's one session (two with `allowsDouble`). A short mobility block
+    /// beside a run or a lift does not: the solver, the validator and the board read this one rule.
+    public var countsTowardDayLimit: Bool { family != .mobility }
+
     /// The coarse intent every other planner reads (`PlannedWeek`, diet plan, Today).
     public var intent: PlannedDay.Intent {
         if case .rest = content { return .rest }
@@ -266,4 +273,6 @@ public enum StudioReason: String, Codable, CaseIterable, Sendable {
     case servesPrimaryGoal, maintenanceDose, keyLongSession, keyIntervals, heavyDay, easyVolume, recoveryDay
     case sparesBodyPart, wantedRegion, wantedByWearer, coachRecommendation, fieldTest, taper, deload
     case placedAfterKeyRun, placedInFreeWindow, movedForCalendar, shortenedForTime, keptFromImport
+    /// The race itself: its length is the race's, so day budgets and growth caps do not apply to it.
+    case raceDay
 }

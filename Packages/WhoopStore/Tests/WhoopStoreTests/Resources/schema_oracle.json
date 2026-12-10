@@ -117,7 +117,8 @@
   "v113-compact-rrInterval",
   "v114-whoop4-aux-sample",
   "v115-training-plan",
-  "v116-routine-set-tempo-rir"
+  "v116-routine-set-tempo-rir",
+  "v117-athlete-profile"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -6906,6 +6907,34 @@
    ],
    "primaryKey": [
     "id"
+   ],
+   "indices": []
+  },
+  "athleteProfile": {
+   "platform": "ios_only",
+   "reason": "Fork Training Studio (GRDB v117): the personal athlete model, one row per day the daily analysis computed it, the profile as JSON. Derived; Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "json",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "computedAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "day"
    ],
    "indices": []
   }

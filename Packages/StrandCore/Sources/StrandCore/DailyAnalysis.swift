@@ -991,9 +991,33 @@ public final class DailyAnalysis {
                                      })
             await JournalSources.run(reader: reader, days: days, now: now)
             await JournalEffectsPass.run(reader: reader, now: now, force: true)
+        case .athleteModel:
+            try await runAthleteModelPass(store: store, now: now, force: true)
         case .publish:
             await repo.refresh(days: 120)
         }
+    }
+
+    /// The athlete model's step (`AthleteModelPass`): reads the fused sessions only when today's profile is still
+    /// owed (or `force`, the rebuild), so a second pass on the same day costs one indexed read. A forced run that
+    /// stores nothing leaves the rebuild step owed.
+    func runAthleteModelPass(store: WhoopStore, now: Date, force: Bool) async throws {
+        let today = StoreReader.localDayKey(now)
+        if !force {
+            guard await AthleteModelPass.needsRun(store: store, today: today) else { return }
+        }
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        let reader = StoreReader(store: store, activeDeviceId: (try? registry.activeDeviceId()) ?? deviceId,
+                                 registeredWhoopIds: ((try? registry.all()) ?? []).compactMap {
+                                     $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
+                                 })
+        let nowTs = Int(now.timeIntervalSince1970)
+        let sessions = await repo.trainingSessions(from: nowTs - AthleteModelPass.historyDays * 86_400,
+                                                   to: nowTs + 86_400)
+        let written = await AthleteModelPass.run(reader: reader, sessions: sessions, maxHeartRate: maxHeartRateToday,
+                                                 enteredVO2max: profile.enteredVO2max(), sex: profile.sex, now: now,
+                                                 force: force)
+        if force, written == nil { throw RebuildUnfinished() }
     }
 
     /// The rebuild's daily step: every day scored again, and done only once the queue has drained.
@@ -4495,6 +4519,10 @@ public final class DailyAnalysis {
             await JournalEffectsPass.run(reader: reader)
         }
         markPostLoopPhase("journal-effects")
+
+        // Training Studio: the personal athlete model, once a day after this pass stored the scores it reads.
+        try? await runAthleteModelPass(store: store, now: Date(), force: false)
+        markPostLoopPhase("athlete-model")
 
         results = out
         note = out.isEmpty

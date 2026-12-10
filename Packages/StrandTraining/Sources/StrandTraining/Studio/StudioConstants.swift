@@ -95,6 +95,23 @@ public enum StudioConstants {
     public static func hypertrophySetsPerMuscle(_ e: TrainingExperience) -> ClosedRange<Int> {
         switch e { case .beginner: return 6...10; case .intermediate: return 10...16; case .advanced: return 12...20 }
     }
+    /// Major muscle groups a body region bundles, so a region's weekly hard sets are judged against the per-muscle
+    /// range times this count (legs hold quadriceps, hamstrings and glutes; back lats and upper back; arms biceps and
+    /// triceps). NOOP's mapping of `TrainingBodyRegion` onto the per-muscle evidence.
+    public static func majorMuscleGroups(_ region: TrainingBodyRegion) -> Int {
+        switch region {
+        case .legs: return 3
+        case .back, .arms: return 2
+        case .chest, .shoulders, .core, .other: return 1
+        }
+    }
+
+    /// Weekly hard sets for a whole region at an experience level: the per-muscle range times its muscle groups.
+    /// The one range the solver, the validator, the audit and the athlete model's population prior read.
+    public static func regionHardSets(_ region: TrainingBodyRegion, _ e: TrainingExperience) -> ClosedRange<Int> {
+        let r = hypertrophySetsPerMuscle(e), n = majorMuscleGroups(region)
+        return (r.lowerBound * n)...(r.upperBound * n)
+    }
     /// Weekly hard sets per movement pattern for a strength goal. Ralston 2017; Pelland 2026.
     public static let strengthSetsPerPattern: ClosedRange<Int> = 4...10
     /// Sessions a week per main lift for a strength goal. Grgic 2018; Currier 2023; Pelland 2026.

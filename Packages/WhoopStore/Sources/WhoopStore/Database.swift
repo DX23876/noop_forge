@@ -2511,6 +2511,20 @@ extension WhoopStore {
                 t.add(column: "targetRIR", .double)
             }
         }
+
+        // Training Studio (fork, 2026-12-10): the personal athlete model, one row per day the daily analysis pass
+        // computed it, the whole `AthleteProfile` as JSON (`AthleteModelPass`). Derived, one new table, nothing
+        // existing touched; Android runs it through the shared core. Analysis migration required: yes, rides on
+        // AI-40 (`AnalysisRecipe.RebuildStep.athleteModel`).
+        migrator.registerMigration("v117-athlete-profile") { db in
+            try db.execute(sql: """
+                CREATE TABLE athleteProfile (
+                  day TEXT NOT NULL PRIMARY KEY,
+                  json TEXT NOT NULL,
+                  computedAt INTEGER NOT NULL
+                )
+                """)
+        }
         return migrator
     }
 }
