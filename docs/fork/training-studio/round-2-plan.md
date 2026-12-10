@@ -14,12 +14,12 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 |---|---|---|---|
 | P0 | Fixed hard sessions as key days in solver, validator and audit | built (S25) | A.2 |
 | P0 | Guided session saves a workout; BodyCare marks reach the morning offer | built (S25) | B.0 |
-| P0 | Engine version in the plan document, persona bank with golden plans | build | A.1, A.5 |
+| P0 | Engine version in the plan document, persona bank with golden plans | built (S27) | A.1, A.5 |
 | P0 | Diet gaps (window of 21 days, past Studio rows) | built (S29) | A.4 |
 | P0 | Lighter-week bridge for Studio plans | spec | A.4 |
-| P0 | Nutrition card in the builder | build if time | A.3, C.P3.4.1 |
+| P0 | Nutrition card in the builder | not reached, spec | A.3, C.P3.4.1 |
 | P5 | Completion screen with effort and feeling, warm words | built (S30); "Tell me more", the strength logger's path and the rest-day line stay spec | B.4.1, B.2.1, B.4.5 |
-| P1 | "Your week" with the weekly question, 80 % counts as a good week | build if time | B.4.2, B.2.3 |
+| P1 | "Your week" with the weekly question, 80 % counts as a good week | not reached, spec | B.4.2, B.2.3 |
 | P2 | AgeLess per strategy and on the plan page | built (S31); answers and countdown for new wearers stay spec | C.P2.1, C.P2.2, C.P2.4 |
 | P3 | Weight loss: three strength sessions with ample time | tried, withdrawn (see decisions) | C.P3.2 |
 | P1 | Choose today's session, spare a painful spot, like or dislike an exercise | spec | B.2.4 to B.2.7 |
@@ -47,6 +47,11 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 5. Warm words get new keys, so no stale translation shows old meaning.
 6. Reminders, when built, are off by default and only an offer.
 7. Exercise names are translated only for the set the solver reaches, after the persona bank pins it.
+8. AgeLess prices the wearer's own fixed sessions on the plan's side as well: a steady one as moderate minutes, a hard
+   or key one with a quarter of its minutes hard (`StudioAgeLess.fixedHardShare`, Stølen 2005). Without it a
+   footballer's plan read as less training than today. Found by the code review.
+9. A plan day kept without its leg lifts before a match is titled "Upper body" (S28); a second such day in the same
+   week carries the same name, without a letter.
 
 
 ## What the persona bank found on its first run (2026-12-10 night)

@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-10 night (Training Studio, owner wishes S23 committed)
+Last updated: 2026-12-11 morning (Training Studio round 2 overnight, S25 to S31, code review fixed)
 
 ## Release
 
@@ -19,6 +19,31 @@ None open. On 2026-12-09 every open branch was merged through `feature/merge-202
 `journal-entries` and `opt-dbsize2`), `feature/strength-planner`, `claude/practical-allen-32lq19` (Stress v2
 plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
 feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
+
+## Checkpoint 2026-12-11 morning (Training Studio round 2, branch `feature/training-studio`, local only)
+
+- Plan of the round: `docs/fork/training-studio/round-2-plan.md` (sections A to E from five spec agents, the order
+  table says what is built and what stays spec, the agent's own decisions are listed there for the owner to check).
+- Committed overnight on top of `09b3ba258` (ten commits, nothing pushed, nothing merged): fixed hard sessions and
+  played sport days anchor key days in solver, validator and audit (S24, S25); a guided session saves a manual
+  workout, its effort, its feeling and marks its planned row done (S25, S30); BodyCare marks reach the morning offer;
+  the engine version in every plan and a persona bank of eight wearers with golden plans (S27); the solver trims
+  region sets by the validator's own limit (S27); an upper-body day before a match instead of no strength (S28);
+  Studio days reach the diet plan without gaps (S29, `weeksAhead` 4); the screen after a guided session with goal
+  lines, what comes next, effort and feeling, and warmer words for phases and pages (S30); what a plan does to
+  AgeLess in the strategy grid and on the plan page (S31).
+- WhoopStore migration added: **v118** `studio-feedback` (table `studioFeedback`, iOS only in the schema oracle).
+  The next Studio migration takes v119.
+- Code review (high) over `09b3ba258..HEAD`: seven findings, six fixed in `dcdf9f359`, one needed no change.
+- Checked: StrandTraining 520, StrandCore 1073, WhoopStore 1078 tests; `swift build` in NoopCoreJNI; Tools Python
+  tests; `i18n_audit.py --ci` PASS; `doc_comment_lint` clean; the NOOPiOS build for the simulator; the plan page with
+  the AgeLess line and the warm phase names seen in the simulator on demo data. Compiled under Xcode 27.2, not under
+  the pinned Xcode. Not checked: `Tools/local-tests.sh`, Android (every Studio commit carries an Android-follow-up),
+  the guided session with a real strap pulse.
+- Not reached tonight, still spec: nutrition card in the builder, "Your week" with the weekly question, the
+  lighter-week bridge, and everything marked spec in the order table.
+- Persona findings still open: the hybrid plan gets one strength day; beginner strength sessions are short with one
+  set; low coverage reads harsh; the solver does not read age yet (P7).
 
 ## Checkpoint 2026-12-10 evening (Training Studio, branch `feature/training-studio`)
 
