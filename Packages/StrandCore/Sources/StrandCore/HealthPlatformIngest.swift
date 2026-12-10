@@ -62,6 +62,49 @@ public enum HealthPlatformIngest {
         return Result(heartRate: streams.hr.count, nights: sessions.count)
     }
 
+    /// Registers the watch once it has delivered something, and makes it the active device only where no real
+    /// source is in use (`autoActivates`). A strap, a ring or any device the wearer chose stays active.
+    public static func register(_ result: Result, deviceId: String, hasHrv: Bool, store: WhoopStore,
+                                now: Date = Date()) async throws {
+        guard result.heartRate > 0 || result.nights > 0 else { return }
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        let devices = try registry.all()
+        let existing = devices.first { $0.id == deviceId }
+        var caps: Set<Metric> = existing?.capabilities ?? []
+        if result.heartRate > 0 { caps.insert(.hr) }
+        if result.nights > 0 { caps.insert(.sleep) }
+        if hasHrv { caps.insert(.hrv) }
+        let ts = Int(now.timeIntervalSince1970)
+        try registry.add(PairedDevice(id: deviceId, brand: "Health Connect", model: "Watch",
+                                      nickname: existing?.nickname, peripheralId: nil,
+                                      sourceKind: .healthConnectWatch, capabilities: caps,
+                                      status: existing?.status ?? .paired,
+                                      addedAt: existing?.addedAt ?? ts, lastSeenAt: ts))
+        guard existing?.status != .active else { return }
+        let activeId = try registry.activeDeviceId()
+        let current = devices.first { $0.id == activeId }
+        var recent = false
+        if let current {
+            let since = ts - 14 * 86_400
+            recent = !((try? await store.hrSamples(deviceId: current.id, from: since, to: ts, limit: 1)) ?? []).isEmpty
+        }
+        if autoActivates(current: current, currentHasRecentData: recent) { try registry.setActive(deviceId) }
+    }
+
+    /// A watch takes over only from the empty WHOOP row the first launch seeds: active, no strap ever bound
+    /// to it, no recent data. Never from a real strap, a ring or another source the wearer chose. The Apple
+    /// Watch follows the same rule (`AppleWatchDevice.shouldAutoActivate`).
+    public static func autoActivates(current: PairedDevice?, currentHasRecentData: Bool) -> Bool {
+        guard let current else { return true }
+        return current.id == MetricResolver.whoopSource
+            && current.status == .active
+            && current.sourceKind == .liveBLE
+            && current.brand.caseInsensitiveCompare("WHOOP") == .orderedSame
+            && current.model.caseInsensitiveCompare("WHOOP") == .orderedSame
+            && current.peripheralId == nil
+            && !currentHasRecentData
+    }
+
     static func stage(_ name: String) -> HealthSleepResolver.Stage? {
         switch name {
         case "light", "core": return .core

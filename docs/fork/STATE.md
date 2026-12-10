@@ -31,10 +31,12 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   the next wake time while the watch is the active device, the watch app schedules a smart-alarm session
   (`NOOPWatch/WatchSmartAlarm.swift`, background mode `alarm`). Compiled only; needs a real watch.
 - Android (stage 8): the Health Connect import hands a watch's own readings to the core
-  (`CoreHealthPlatform`, core op `healthPlatform.ingest`), stored under `health-connect-watch`. Not yet: a way on
-  Android to make that watch the active device (setup and the Devices page), so its days are stored but not yet
-  scored there. The Kotlin is not compiled yet: Gradle was skipped because the disk had 13 GB free, under the
-  15 GB build floor. `swift build` of NoopCoreJNI passed.
+  (`CoreHealthPlatform`, core op `healthPlatform.ingest`), stored under `health-connect-watch`. The core registers
+  that watch and makes it active on a strapless install (same rule as the Apple Watch); the source coordinator
+  opens no Bluetooth link for it. Without a strap the Settings hub hides the strap row and Strap Actions on both
+  platforms.
+- Not built: a device choice in Android's onboarding, the stress tile's "not with the watch" note, watch
+  workout kcal from Apple.
 - Open: the rest of stages 5 to 9 (screens and onboarding, device-change fallback in the charts, Oura, Android over Health
   Connect, the watch alarm), the simulator round, the first comparison on the owner's data (needs a debug build
   on the iPhone and a database pull), `Tools/local-tests.sh`. Push and merge need the owner's yes.

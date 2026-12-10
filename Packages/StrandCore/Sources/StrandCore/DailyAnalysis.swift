@@ -4604,7 +4604,9 @@ public final class DailyAnalysis {
             // wears a watch, a strap-less day would otherwise be scored from the watch into the strap's
             // computed rows, and the watch's SDNN would enter the baseline of the strap's RMSSD. Those
             // days are scored by `WatchParallelScoring` into the watch's own rows instead.
-            if d.sourceKind == .liveAppleWatch && d.id != activeId { continue }
+            if (d.sourceKind == .liveAppleWatch || HealthPlatformDevice.isHealthPlatform(d.id)) && d.id != activeId {
+                continue
+            }
             let isImport = d.sourceKind == .cloudImport || d.sourceKind == .fileImport
             // #137: an activity-file ride ranks BELOW whole-day imports (priority 3 vs 2), so a full-day
             // WHOOP CSV/cloud import keeps ownership of a day it has HR for; the ride only wins a day that

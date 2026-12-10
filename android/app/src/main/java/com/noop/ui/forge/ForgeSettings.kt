@@ -392,6 +392,10 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
     val colors = Forge.colors
     LaunchedEffect(Unit) { ForgeBackground.load(context) }
     val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
+    // With a Health Connect watch as the active device there is no strap: its row and actions stay out, as iOS
+    // `StrapOnly` keeps them out for the Apple Watch.
+    val activeId by viewModel.activeStrapIdFlow.collectAsStateWithLifecycle()
+    val strapless = activeId == com.noop.core.CoreHealthPlatform.DEVICE_ID
     // As iOS `ForgeSettingsView`: plain groups with a heading each, the strap's row with its state at the head, and the
     // one search floating over the foot.
     @Composable
@@ -424,15 +428,15 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                     Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
                 }
             }
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+            if (!strapless) ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                 StrapHubRow(viewModel) { onOpen(ForgeSettingsPage.Strap) }
             }
             group(R.string.forge_hub_plan_coach, listOf(
                 page(ForgeSettingsPage.Training),
                 { HubRow(ForgeSettingsPage.Coach.icon, ForgeSettingsPage.Coach.tint(), stringResource(ForgeSettingsPage.Coach.titleRes),
                          stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off)) { onOpen(ForgeSettingsPage.Coach) } }))
-            group(R.string.forge_set_strap_devices, listOf(
-                page(ForgeSettingsPage.BatteryRecording), page(ForgeSettingsPage.StrapActions),
+            group(R.string.forge_set_strap_devices, listOfNotNull(
+                page(ForgeSettingsPage.BatteryRecording), if (strapless) null else page(ForgeSettingsPage.StrapActions),
                 { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
                          "") { onSub(ForgeSettingsSub.DevicesSources) } }))
             group(R.string.forge_hub_look_language, listOf(page(ForgeSettingsPage.Appearance), page(ForgeSettingsPage.TodayTrends),

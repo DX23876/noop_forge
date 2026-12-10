@@ -160,6 +160,27 @@ final class HealthStreamMappingTests: XCTestCase {
         XCTAssertTrue(after.isEmpty)
     }
 
+    func testHealthConnectWatchBecomesActiveOnlyWithoutARealStrap() async throws {
+        let store = try await WhoopStore.inMemory()
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        let seed = PairedDevice(id: MetricResolver.whoopSource, brand: "WHOOP", model: "WHOOP",
+                                sourceKind: .liveBLE, capabilities: [.hr], status: .active, addedAt: 0, lastSeenAt: 0)
+        try registry.add(seed)
+        let id = HealthPlatformDevice.healthConnectWatch
+        try await HealthPlatformIngest.register(.init(heartRate: 10, nights: 1), deviceId: id, hasHrv: true, store: store)
+        XCTAssertEqual(try registry.activeDeviceId(), id, "the empty seeded WHOOP row gives way to the watch")
+        XCTAssertEqual(try registry.all().first { $0.id == id }?.sourceKind, .healthConnectWatch)
+
+        // A bound strap keeps its place.
+        let other = try await WhoopStore.inMemory()
+        let reg2 = DeviceRegistryStore(dbQueue: other.registryWriter)
+        var strap = seed; strap.peripheralId = "AA:BB"
+        try reg2.add(strap)
+        try await HealthPlatformIngest.register(.init(heartRate: 10, nights: 1), deviceId: id, hasHrv: false, store: other)
+        XCTAssertEqual(try reg2.activeDeviceId(), MetricResolver.whoopSource)
+        XCTAssertNotNil(try reg2.all().first { $0.id == id }, "the watch is still listed, only not active")
+    }
+
     // MARK: - Fixture
 
     /// An 8-hour watch night from `start`: core, deep early, REM late, two short awakenings.

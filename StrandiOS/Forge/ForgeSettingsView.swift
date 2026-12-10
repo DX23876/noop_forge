@@ -63,11 +63,13 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     }
                     .buttonStyle(.plain)
                 }
-                SettingsList {
-                    NavigationLink(value: ForgeSettingsRoute.strap) {
-                        ForgeStrapRow()
+                StrapOnly {
+                    SettingsList {
+                        NavigationLink(value: ForgeSettingsRoute.strap) {
+                            ForgeStrapRow()
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
                 // Goals live on the "You" page since 2026-12-05; one home, not two.
                 group("Plan and coach") {
@@ -75,7 +77,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     pageRow(.coach, value: coachEnabled ? String(localized: "On") : String(localized: "Off"))
                 }
                 group("Strap and devices") {
-                    pageRow(.strapActions)
+                    StrapOnly { pageRow(.strapActions) }
                     NavigationLink(value: ForgeSettingsRoute.devicesSources) {
                         ForgeHubRowLabel(icon: SettingsIcon("arrow.triangle.branch", tint: .teal),
                                          title: Text("Devices and data sources"),

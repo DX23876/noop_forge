@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import WhoopStore
 
 // MARK: - Apple Watch as a first-class device
@@ -95,14 +96,7 @@ enum AppleWatchDevice {
     /// explicit Health authorization fixes a strap-less install, but never displaces a
     /// real strap, an Oura, or any other source the user has chosen.
     static func shouldAutoActivate(current: PairedDevice?, currentHasRecentData: Bool) -> Bool {
-        guard let current else { return true }
-        return current.id == Repository.whoopSource
-            && current.status == .active
-            && current.sourceKind == .liveBLE
-            && current.brand.caseInsensitiveCompare("WHOOP") == .orderedSame
-            && current.model.caseInsensitiveCompare("WHOOP") == .orderedSame
-            && current.peripheralId == nil
-            && !currentHasRecentData
+        HealthPlatformIngest.autoActivates(current: current, currentHasRecentData: currentHasRecentData)
     }
 
     /// Shared calendar window used by the registry and the active-source recency check.

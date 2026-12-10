@@ -200,6 +200,8 @@ public enum CoreCall {
             guard HealthPlatformDevice.isHealthPlatform(id) else { return #"{"error":"invalid"}"# }
             do {
                 let r = try await HealthPlatformIngest.ingest(input, deviceId: id, store: store)
+                try await HealthPlatformIngest.register(r, deviceId: id, hasHrv: !(input.hrv ?? []).isEmpty,
+                                                        store: store)
                 return CoreRead.json(["heartRate": r.heartRate, "nights": r.nights])
             } catch { return #"{"error":"writeFailed"}"# }
         case "device.deleteData":
