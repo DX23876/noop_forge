@@ -35,7 +35,7 @@ feasibility tooling. The next piece of work starts a fresh branch from `origin/m
 - WhoopStore migration added: **v118** `studio-feedback` (table `studioFeedback`, iOS only in the schema oracle).
   The next Studio migration takes v119.
 - Code review (high) over `09b3ba258..HEAD`: seven findings, six fixed in `dcdf9f359`, one needed no change.
-- Checked: StrandTraining 520, StrandCore 1073, WhoopStore 1078 tests; `swift build` in NoopCoreJNI; Tools Python
+- Checked: StrandTraining 520, StrandCore 1073, WhoopStore 1078, StrandAnalytics 3809 tests; `swift build` in NoopCoreJNI; Tools Python
   tests; `i18n_audit.py --ci` PASS; `doc_comment_lint` clean; the NOOPiOS build for the simulator; the plan page with
   the AgeLess line and the warm phase names seen in the simulator on demo data. Compiled under Xcode 27.2, not under
   the pinned Xcode. Not checked: `Tools/local-tests.sh`, Android (every Studio commit carries an Android-follow-up),
