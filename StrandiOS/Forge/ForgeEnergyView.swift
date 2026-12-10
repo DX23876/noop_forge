@@ -758,9 +758,9 @@ struct ForgeScaleCard: View {
             }
         }
         switch direction {
-        case "more": String(localized: "First look: your scale reads about \(percent) % more than the strap. Sure only after six weeks.")
-        case "less": String(localized: "First look: your scale reads about \(percent) % less than the strap. Sure only after six weeks.")
-        default: String(localized: "First look: your scale and the strap agree so far. Sure only after six weeks.")
+        case "more": return String(localized: "First look: your scale reads about \(percent) % more than the strap. Sure only after six weeks.")
+        case "less": return String(localized: "First look: your scale reads about \(percent) % less than the strap. Sure only after six weeks.")
+        default: return String(localized: "First look: your scale and the strap agree so far. Sure only after six weeks.")
         }
     }
 
