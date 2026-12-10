@@ -162,6 +162,12 @@ struct WatchTrainingView: View {
                                    color: ForgeWatchPalette.secondaryText, kind: .unavailable))
             }
         }
+        for session in WatchTrainingLauncher.guidedToday(pack: link.trainingPack) {
+            items.append(.init(id: "guided-" + session.id, title: String(localized: "Guided: \(WatchGuidedText.title(session))"),
+                               subtitle: String(localized: "\(session.minutes) min · \(WatchGuidedText.effortWord(session.effort))"),
+                               symbol: WatchGuidedSessionModel.symbol(session.family),
+                               color: ForgeWatchPalette.training, kind: .guided(session)))
+        }
         for sport in WatchSportListStore.shared.sports(link) {
             items.append(.init(id: sport.id, title: sport.name,
                                subtitle: sport.isOutdoor ? String(localized: "Outdoor") : String(localized: "Indoor"),
@@ -188,6 +194,7 @@ struct WatchTrainingView: View {
         switch item.kind {
         case .cardio(let sport): launcher.startCardio(sport, outdoor: sport.isOutdoor)
         case .routine(let routine): launcher.startRoutines([routine])
+        case .guided(let session): launcher.startGuided(session)
         case .free: launcher.startFree()
         case .add: addingWorkout = true
         case .unavailable: break
@@ -213,6 +220,12 @@ struct WatchTrainingView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Exercises"))
+        case .guided(let session):
+            NavigationLink { WatchGuidedStepsView(session: session) } label: {
+                WatchPickerSideButton(symbol: "list.bullet")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Steps"))
         case .free:
             NavigationLink { WatchStrengthProgressView() } label: {
                 WatchPickerSideButton(symbol: "chart.line.uptrend.xyaxis")
@@ -320,6 +333,8 @@ struct WatchLiveSessionHost: View {
             WatchStrengthSessionView(model: strength)
         } else if let result = workout.result, result.descriptor.purpose == .cardio {
             WatchCardioSummaryView(result: result)
+        } else if WatchGuidedSessionModel.shared.isFollowing(workout) {
+            WatchGuidedLiveView()
         } else {
             WatchCardioLiveView()
         }
@@ -329,6 +344,7 @@ struct WatchLiveSessionHost: View {
         if strength.finished != nil { return "strength-summary" }
         if strength.draft != nil { return "strength" }
         if workout.result?.descriptor.purpose == .cardio { return "cardio-summary" }
+        if WatchGuidedSessionModel.shared.isFollowing(workout) { return "guided" }
         return "cardio"
     }
 }

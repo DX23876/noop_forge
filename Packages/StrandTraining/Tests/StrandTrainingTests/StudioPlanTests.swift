@@ -97,6 +97,20 @@ final class StudioPlanTests: XCTestCase {
         XCTAssertEqual(dated.map(\.day), ["2026-12-14", "2026-12-20"])
     }
 
+    func testSessionsOnADayLeaveRestOutAndGuidedKeepsEnduranceOnly() {
+        let rest = StudioSession(id: "rest", family: .other, effort: .recovery, title: "Rest", weekday: .tuesday,
+                                 minutes: 0, content: .rest)
+        let p = plan(phases: [StudioPhase(kind: .base, weeks: 2,
+                                          template: [run(40), lift(on: .tuesday), rest, run(30, on: .friday)])])
+        // 2026-12-15 is the first Tuesday, 2026-12-22 the second; the plan ends after 2026-12-27.
+        XCTAssertEqual(Set(p.sessions(on: "2026-12-15").map(\.id)), ["run-2-40", "lift-2"])
+        XCTAssertEqual(p.guidedEnduranceSessions(on: "2026-12-15").map(\.title), ["Run"])
+        XCTAssertEqual(p.guidedEnduranceSessions(on: "2026-12-22").count, 1)
+        XCTAssertTrue(p.sessions(on: "2026-12-16").isEmpty)
+        XCTAssertTrue(p.sessions(on: "2026-12-13").isEmpty)
+        XCTAssertTrue(p.sessions(on: "2026-12-29").isEmpty)
+    }
+
     func testEnduranceGrowsByStepAndLighterWeekShrinks() {
         let growth = StudioGrowth(enduranceStep: 0.1, lighterEvery: 4, lighterShare: 0.6)
         let p = plan(phases: [StudioPhase(kind: .base, weeks: 5, template: [run(45)], growth: growth)])

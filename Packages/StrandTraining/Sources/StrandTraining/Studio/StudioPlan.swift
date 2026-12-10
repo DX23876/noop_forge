@@ -267,6 +267,24 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
         }.sorted { ($0.day, $0.session.startMinute ?? 0) < ($1.day, $1.session.startMinute ?? 0) }
     }
 
+    /// The sessions planned for `day` (yyyy-MM-dd) in their order, rest days left out; empty outside the season. The
+    /// one reader of "today's Studio sessions" for the phone's plan card, the watch pack and Android.
+    public func sessions(on day: String) -> [StudioSession] {
+        guard let index = weekIndex(of: day) else { return [] }
+        return datedWeek(index).filter { $0.day == day }.map(\.session).filter {
+            if case .rest = $0.content { return false }
+            return true
+        }
+    }
+
+    /// The endurance sessions of `day` with at least one step: the ones a guided session plays (`GuidedScript`).
+    public func guidedEnduranceSessions(on day: String) -> [StudioSession] {
+        sessions(on: day).filter {
+            if case .endurance(let e) = $0.content { return !e.steps.isEmpty }
+            return false
+        }
+    }
+
     /// Whether week `index` is a lighter week by the phase's fixed rhythm.
     public func isLighterWeek(_ index: Int) -> Bool {
         guard overrides[index] == nil, let (phase, n) = phase(ofWeek: index), phase.growth.lighterEvery > 0 else {
