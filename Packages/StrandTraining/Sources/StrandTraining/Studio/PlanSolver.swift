@@ -52,7 +52,9 @@ public enum PlanSolver {
     /// speed. The only documented link from critical speed to a race time the engine uses; proposed for
     /// StudioConstants.
     static let marathonShareOfCS = (mean: 0.848, sd: 0.136)
-    static let marathonDistance: ClosedRange<Double> = 42_000...42_400
+    public static let marathonDistance: ClosedRange<Double> = 42_000...42_400
+    /// The distances a plan title names a half marathon.
+    public static let halfMarathonDistance: ClosedRange<Double> = 21_000...21_200
 
     /// The three plans, primaryFirst, balanced and minimal in that order; empty when the safety layer stops planning
     /// or there is no goal.
@@ -75,7 +77,13 @@ public enum PlanSolver {
                                   origin: .engine, strategy: strategy, createdAt: now)
             var stats = SolverStats(layout.placed, fixed: ctx.fixed)
             stats.hardSets = hardSets(plan.week(0))
-            let outlooks = self.outlooks(request, demands: demands, stats: stats, weeks: plan.totalWeeks)
+            // Goal coverage is the audit's, the one reader the plan check shows too, so the strategy grid and the
+            // check never word one goal differently.
+            let context = ValidationContext(catalogue: catalog, limits: request.limits, spared: request.setup.spare,
+                                            profile: request.profile, today: request.today)
+            let audited = PlanAudit.audit(plan, context: context).goalCoverage
+            let outlooks = self.outlooks(request, demands: demands, stats: stats, weeks: plan.totalWeeks,
+                                         audited: audited)
             out.append(StudioCandidate(strategy: strategy, plan: plan, outlooks: outlooks,
                                        weeklyMinutes: weeklyMinutes(plan),
                                        sacrifices: outlooks.filter { $0.coverage < sacrificeBelow }.map(\.goalId),
@@ -119,7 +127,7 @@ public enum PlanSolver {
         case .race:
             guard let d = goal.distanceM else { return "Race" }
             if marathonDistance.contains(d) { return "Marathon" }
-            if (21_000...21_200).contains(d) { return "Half marathon" }
+            if halfMarathonDistance.contains(d) { return "Half marathon" }
             return "\(Int((d / 1000).rounded())) km race"
         case .strength: return "Strength"
         case .muscle: return "Muscle"
@@ -143,10 +151,10 @@ public enum PlanSolver {
     // MARK: Outlooks
 
     static func outlooks(_ request: StudioRequest, demands: [SolverDemand], stats: SolverStats,
-                         weeks: Int) -> [StudioGoalOutlook] {
+                         weeks: Int, audited: [String: Double] = [:]) -> [StudioGoalOutlook] {
         demands.compactMap { d -> StudioGoalOutlook? in
             guard let id = d.goalId, let goal = request.goals.goals.first(where: { $0.id == id }) else { return nil }
-            let coverage = stats.coverage(d.full, family: d.family)
+            let coverage = audited[id] ?? stats.coverage(d.full, family: d.family)
             let profile = request.profile
             switch goal.kind {
             case .race:

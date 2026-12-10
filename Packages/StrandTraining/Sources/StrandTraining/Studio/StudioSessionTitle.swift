@@ -1,0 +1,45 @@
+import Foundation
+
+// i18n: data: stored names matched back to the app's catalogue (`StudioSessionText`), never shown as is.
+
+/// The names the engine gives the sessions it writes. The plan stores them in English, so a coach, an import and
+/// the wearer read one plan the same way; a screen reads the name back through `match` and shows it in the
+/// wearer's language. A title the wearer or the coach wrote matches none and is shown as written.
+///
+/// Analysis migration required: no. Plan text only.
+public enum StudioSessionTitle: String, CaseIterable, Sendable {
+    case long, easy, brisk, easyWithStrides, threshold, intervals, mobility, race, fieldTest
+
+    /// The stored English title for a session of `family`.
+    public func english(_ family: PlannedDay.Family) -> String {
+        let noun = Self.noun(family)
+        switch self {
+        case .long: return "Long \(noun)"
+        case .easy: return "Easy \(noun)"
+        case .brisk: return "Brisk \(noun)"
+        case .easyWithStrides: return "Easy \(noun) with strides"
+        case .threshold: return "Threshold \(noun)"
+        case .intervals: return "Intervals"
+        case .mobility: return "Mobility"
+        case .race: return "Race"
+        case .fieldTest: return "Field test"
+        }
+    }
+
+    /// The engine's name a session still carries, if it carries one.
+    public static func match(_ session: StudioSession) -> StudioSessionTitle? {
+        allCases.first { $0.english(session.family) == session.title }
+    }
+
+    static func noun(_ f: PlannedDay.Family) -> String {
+        switch f {
+        case .running: return "run"
+        case .cycling: return "ride"
+        case .swimming: return "swim"
+        case .rowing: return "row"
+        case .walking: return "walk"
+        case .hiking: return "hike"
+        default: return "session"
+        }
+    }
+}

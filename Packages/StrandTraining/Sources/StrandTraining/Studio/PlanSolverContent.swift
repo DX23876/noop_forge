@@ -79,17 +79,6 @@ enum SolverContent {
     static let recoverReserve = 0.60
     static let recoverMaxS = 120
 
-    static func noun(_ f: PlannedDay.Family) -> String {
-        switch f {
-        case .running: return "run"
-        case .cycling: return "ride"
-        case .swimming: return "swim"
-        case .rowing: return "row"
-        case .walking: return "walk"
-        case .hiking: return "hike"
-        default: return "session"
-        }
-    }
 
     static func reasons(_ base: [StudioReason], serves: [String], primaryId: String?) -> [StudioReason] {
         (primaryId.map { serves.contains($0) } ?? false ? [.servesPrimaryGoal] : []) + base
@@ -110,10 +99,10 @@ enum SolverContent {
         switch kind {
         case .long:
             step = LadderStep(id: "long", intent: .easy, blocks: [LadderBlock(walking ? .walk : .easyRun, Double(m))])
-            isKey = true; title = "Long \(noun(family))"; base = [.keyLongSession]
+            isKey = true; title = StudioSessionTitle.long.english(family); base = [.keyLongSession]
         case .easy:
             step = LadderStep(id: "easy", intent: .easy, blocks: [LadderBlock(walking ? .walk : .easyRun, Double(m))])
-            title = "Easy \(noun(family))"; base = [.easyVolume]
+            title = StudioSessionTitle.easy.english(family); base = [.easyVolume]
             withStrides = !walking && nth == 0 && [.build, .peak, .race].contains(phase) && m >= 25
             if phase == .taper || phase == .race { base.append(.taper) }
         case .quality, .strength, .mobility:
@@ -123,16 +112,16 @@ enum SolverContent {
                 let fits = range.filter { $0 < ladder.count && ladder[$0].minutes <= m }
                 step = fits.last.map { ladder[$0] }
                     ?? LadderStep(id: "brisk", intent: .moderate, blocks: [LadderBlock(.briskWalk, Double(m))])
-                effort = .steady; isKey = true; title = "Brisk \(noun(family))"; base = [.keyIntervals]
+                effort = .steady; isKey = true; title = StudioSessionTitle.brisk.english(family); base = [.keyIntervals]
             } else if phase == .base {
                 step = LadderStep(id: "easy", intent: .easy, blocks: [LadderBlock(.easyRun, Double(m))])
                 withStrides = m >= 25
-                title = "Easy \(noun(family)) with strides"; base = [.easyVolume]
+                title = StudioSessionTitle.easyWithStrides.english(family); base = [.easyVolume]
             } else {
                 let threshold = model == .pyramidal && nth == 0 && (phase == .build || phase == .intensification)
                 step = LadderProgress.step(threshold ? .threshold : .intervals, minutes: m)
                 effort = threshold ? .threshold : .hard
-                isKey = true; title = threshold ? "Threshold \(noun(family))" : "Intervals"
+                isKey = true; title = (threshold ? StudioSessionTitle.threshold : .intervals).english(family)
                 base = [.keyIntervals]
                 if phase == .taper { base.append(.taper) }
             }
@@ -222,7 +211,7 @@ enum SolverContent {
         let perRound = keys.count * 90
         let rounds = max(1, (minutes * 60) / perRound)
         let drills = keys.map { StudioDrill(key: $0, seconds: 45, perSide: true, rounds: rounds) }
-        return StudioSession(id: id, family: .mobility, effort: .recovery, title: "Mobility", weekday: weekday,
+        return StudioSession(id: id, family: .mobility, effort: .recovery, title: StudioSessionTitle.mobility.english(.mobility), weekday: weekday,
                              minutes: min(minutes, max(10, rounds * perRound / 60)), serves: serves,
                              content: .mobility(drills), reasons: reasons([], serves: serves, primaryId: primaryId))
     }
@@ -320,7 +309,7 @@ enum SolverContent {
         let steps = [StudioStep(id: "\(id)-warm", role: .warmup, length: .seconds(600), target: .effort(.easy)), work,
                      StudioStep(id: "\(id)-cool", role: .cooldown, length: .open, target: .effort(.recovery))]
         let minutes = 10 + raceMinutes(goal: goal, profile: profile)
-        return StudioSession(id: id, family: goal.family ?? .running, effort: effort, title: "Race", weekday: weekday,
+        return StudioSession(id: id, family: goal.family ?? .running, effort: effort, title: StudioSessionTitle.race.english(goal.family ?? .running), weekday: weekday,
                              minutes: minutes, isKey: true, serves: [goal.id],
                              content: .endurance(StudioEndurance(steps: steps)),
                              reasons: [.raceDay] + (isPrimary ? [.servesPrimaryGoal] : []))
@@ -338,7 +327,7 @@ enum SolverContent {
                      StudioStep(id: "\(s.id)-t-cool", role: .cooldown, length: .seconds(10 * 60),
                                 target: .effort(.easy))]
         var t = s
-        t.title = "Field test"
+        t.title = StudioSessionTitle.fieldTest.english(s.family)
         t.effort = .hard
         t.minutes = warm + (running ? 12 : 15) + 10
         t.content = .endurance(StudioEndurance(steps: steps))

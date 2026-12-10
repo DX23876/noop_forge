@@ -279,9 +279,22 @@ public struct StudioForecast: Codable, Equatable, Sendable {
     public var outlooks: [StudioGoalOutlook]
     /// Days the model expects form to dip lowest (for the "recovery valleys" marks).
     public var valleys: [String]
+    /// The wearer's real recent days before the forecast, read the same way (morning form), so the curve runs from
+    /// the past into the plan without a seam. Empty without usable history.
+    public var past: [Day]
 
-    public init(days: [Day], outlooks: [StudioGoalOutlook], valleys: [String]) {
-        self.days = days; self.outlooks = outlooks; self.valleys = valleys
+    public init(days: [Day], outlooks: [StudioGoalOutlook], valleys: [String], past: [Day] = []) {
+        self.days = days; self.outlooks = outlooks; self.valleys = valleys; self.past = past
+    }
+
+    private enum CodingKeys: String, CodingKey { case days, outlooks, valleys, past }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        days = try c.decode([Day].self, forKey: .days)
+        outlooks = try c.decode([StudioGoalOutlook].self, forKey: .outlooks)
+        valleys = try c.decode([String].self, forKey: .valleys)
+        past = try c.decodeIfPresent([Day].self, forKey: .past) ?? []
     }
 }
 

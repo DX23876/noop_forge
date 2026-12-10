@@ -121,8 +121,19 @@ public enum PlanSimulation {
         let observed = Set(past.compactMap { $0.load == nil ? nil : $0.day })
         let usualLow = seededFromHistory ? usualFormLow(points.filter { $0.day < from && observed.contains($0.day) })
                                          : nil
-        return StudioForecast(days: days, outlooks: goalOutlooks, valleys: valleys(days, below: usualLow))
+        // The real past shown before the plan: observed history only, from the first observed day of the window on.
+        var shownPast: [StudioForecast.Day] = []
+        if seededFromHistory {
+            let start = StudioDay.add(from, -pastShownDays)
+            let firstObserved = observed.filter { $0 >= start }.min()
+            if let firstObserved { shownPast = forecastDays(points, from: firstObserved).filter { $0.day < from } }
+        }
+        return StudioForecast(days: days, outlooks: goalOutlooks, valleys: valleys(days, below: usualLow),
+                              past: shownPast)
     }
+
+    /// Days of the wearer's real past the forecast shows before the plan.
+    static let pastShownDays = 42
 
     /// Planned load per day (yyyy-MM-dd) of one lane, every week of the plan read through `StudioPlan.datedWeek`.
     public static func plannedLoad(plan: StudioPlan, profile: AthleteProfile, lane: TrainingLaneKind,

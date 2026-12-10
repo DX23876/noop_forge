@@ -81,6 +81,19 @@ final class PlanSimulationTests: XCTestCase {
         // Without the history the same plan starts from zero, so the seed really came from the history.
         let cold = PlanSimulation.run(plan: p, profile: profile(), history: [], from: start)
         XCTAssertLessThan(cold.days[0].fitness, forecast.days[0].fitness)
+        XCTAssertTrue(cold.past.isEmpty)
+    }
+
+    func testThePastShowsTheLastSixWeeksAndMeetsTheForecastWithoutASeam() {
+        let history = (1...60).map { PlanSimulation.DailyLoad(day: StudioDay.add(start, -$0), load: $0 % 3 == 0 ? 90 : 30) }
+        let p = plan([StudioPhase(kind: .base, weeks: 1, template: [run(.monday, 60, .easy)])])
+        let forecast = PlanSimulation.run(plan: p, profile: profile(), history: history, from: start)
+        XCTAssertEqual(forecast.past.first?.day, StudioDay.add(start, -PlanSimulation.pastShownDays))
+        XCTAssertEqual(forecast.past.last?.day, StudioDay.add(start, -1))
+        XCTAssertEqual(forecast.past.count, PlanSimulation.pastShownDays)
+        // Morning form: the first forecast day starts where the last past day's fitness and fatigue ended.
+        let last = forecast.past.last!
+        XCTAssertEqual(forecast.days[0].form, last.fitness - last.fatigue, accuracy: 1e-9)
     }
 
     func testAShortGapIsBridgedAtTheUsualLoad() {
