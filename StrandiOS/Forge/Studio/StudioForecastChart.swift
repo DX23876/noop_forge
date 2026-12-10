@@ -35,7 +35,7 @@ struct StudioForecastChart: View {
     }
 
     /// The planned curve as a seven-day centred mean: one hard day is a spike of a day, the week is what the wearer
-    /// reads. The daily values stay underneath as a faint line, so the race-day rise is still there to see.
+    /// reads. Before an event the daily values stay underneath as a faint line, so the race-day rise is still there.
     private var trend: [Point] {
         let planned = points.filter(\.planned)
         return planned.indices.map { i in
@@ -43,6 +43,15 @@ struct StudioForecastChart: View {
             return Point(id: "t" + planned[i].id, date: planned[i].date,
                          form: window.map(\.form).reduce(0, +) / Double(window.count), planned: true)
         }
+    }
+
+    /// The lines drawn under the trend: the past, and the daily values only in the three weeks before an event, where
+    /// the taper's rise is the point. Elsewhere a weekly sport of ninety minutes swings the daily value so far that the
+    /// faint line drowned the trend and stretched the scale (S23).
+    private var drawn: [Point] {
+        guard let eventDay, let event = Self.date(eventDay) else { return points.filter { !$0.planned } }
+        let from = event.addingTimeInterval(-21 * 86_400)
+        return points.filter { !$0.planned || $0.date >= from }
     }
 
     private var domain: ClosedRange<Date> {
@@ -72,7 +81,7 @@ struct StudioForecastChart: View {
                     .foregroundStyle(ForgeColor.tabTint(.training).opacity(ForgeOpacity.wash))
                     .interpolationMethod(.monotone)
             }
-            ForEach(points) { point in
+            ForEach(drawn) { point in
                 LineMark(x: .value("Day", point.date), y: .value("Form", point.form),
                          series: .value("Part", point.planned ? "daily" : "past"))
                     .foregroundStyle(point.planned ? ForgeColor.tabTint(.training).opacity(0.3) : ForgeColor.secondary)
@@ -134,7 +143,7 @@ struct StudioForecastChart: View {
 
     /// Where the zone names sit: the usual line, and a point well inside each zone the curve enters.
     private var zoneMarks: [Double] {
-        let forms = points.map(\.form)
+        let forms = (drawn + trend).map(\.form)
         var marks = [0.0]
         if let top = forms.max(), top > 8 { marks.append(top * 0.7) }
         if let bottom = forms.min(), bottom < -8 { marks.append(bottom * 0.7) }

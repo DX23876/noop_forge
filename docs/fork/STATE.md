@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-10 late (Training Studio, iOS design round and missing pages committed)
+Last updated: 2026-12-10 night (Training Studio, owner wishes S23 committed)
 
 ## Release
 
@@ -36,6 +36,11 @@ feasibility tooling. The next piece of work starts a fresh branch from `origin/m
   12 systems, tested), import from photo or PDF as text to the coach, device calendar busy times, morning offer
   and last week's review on the plan card, health and food section in the builder. Checked in the simulator in
   light, dark and the largest text sizes; compiled under Xcode 27.2, not under the pinned Xcode.
+- Night round (S23, owner wishes relayed from the Apple Watch session): strength as a one-time offer
+  (`addsStrength`), running and cycling as equal tiles that may mix, sport goals ask their played days (fixed
+  sessions), a fixed-sessions editor on the week card, the forecast's daily line only before an event, the
+  missing `CoachStudioTools.swift` link in `NoopCoreJNI` restored. Checked in the simulator (run, ride and
+  football on two days, strategies, fixed sessions); compiled under Xcode 27.2, not under the pinned Xcode.
 - Open: owner's word that iOS is final, then Android 1:1 in one pass (`com.noop.ui.forge.studio`); the calendar
   and the import on a real iPhone; `Tools/local-tests.sh` before the push.
 - WhoopStore migrations held by this branch: v115 `training-plan`, v116, v117 `athlete-profile`. Any further

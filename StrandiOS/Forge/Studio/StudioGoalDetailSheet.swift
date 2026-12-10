@@ -13,7 +13,10 @@ import StrandTraining
 struct StudioGoalDetailSheet: View {
     @State var goal: StudioGoal
     let exercises: [TrainingExercise]
-    var onSave: (StudioGoal) -> Void
+    /// The days a sport goal is played and how long, kept as fixed sessions of the week (S23).
+    @State var played: Set<TrainingWeekday> = []
+    @State var playedMinutes = StudioAvailability.defaultSportMinutes
+    var onSave: (StudioGoal, Set<TrainingWeekday>, Int) -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
 
@@ -38,7 +41,7 @@ struct StudioGoalDetailSheet: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Cancel")) { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(String(localized: "Done")) { onSave(finished()); dismiss() }.fontWeight(.semibold)
+                        Button(String(localized: "Done")) { onSave(finished(), played, playedMinutes); dismiss() }.fontWeight(.semibold)
                     }
                 }
                 .onAppear(perform: read)
@@ -107,7 +110,24 @@ struct StudioGoalDetailSheet: View {
                 Picker(String(localized: "Sport"), selection: sport) {
                     ForEach(StudioGoal.Sport.allCases, id: \.self) { Text(StudioSportText.name($0)).tag(Optional($0)) }
                 }
-                .pickerStyle(.inline).labelsHidden()
+                // A menu, so the days below are in view without scrolling past every sport.
+                .pickerStyle(.menu)
+            }
+            Section {
+                // A grid rather than a row, so seven days wrap instead of squeezing at the large text sizes.
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 40), spacing: 6)], spacing: 6) {
+                    ForEach(TrainingWeekday.allCases, id: \.self) { day in dayChip(day) }
+                }
+                .padding(.vertical, 4)
+                Stepper(value: $playedMinutes, in: 30...240, step: 15) {
+                    Text(String(localized: "\(playedMinutes) min each time")).monospacedDigit()
+                }
+            } header: {
+                Text(String(localized: "When do you play?"))
+            } footer: {
+                Text(played.isEmpty
+                     ? String(localized: "Without days your sport does not show in the plan. The plan builds around the days you pick.")
+                     : String(localized: "The plan builds around these days and keeps hard sessions away from them."))
             }
         case .health, .mobility, .maintain:
             Section {
@@ -115,6 +135,22 @@ struct StudioGoalDetailSheet: View {
                     .foregroundStyle(ForgeColor.secondary)
             }
         }
+    }
+
+    private func dayChip(_ day: TrainingWeekday) -> some View {
+        let on = played.contains(day)
+        return Button {
+            if on { played.remove(day) } else { played.insert(day) }
+        } label: {
+            Text(StudioWeekdayText.short(day))
+                .font(.system(.footnote, weight: on ? .semibold : .regular))
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .foregroundStyle(on ? ForgeColor.onAccent : ForgeColor.text)
+                .background(Capsule().fill(on ? ForgeColor.tabTint(.training) : ForgeColor.fill))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(StudioWeekdayText.name(day))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     // MARK: Bindings

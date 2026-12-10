@@ -37,6 +37,31 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// is raced seriously without a full taper, a C event is a training day with a number on it.
     public enum EventTier: String, Codable, CaseIterable, Sendable { case a, b, c }
 
+    /// A tile of the goal picker: a kind, and for endurance the sport it stands for.
+    public struct Tile: Hashable, Sendable {
+        public let kind: Kind
+        public let family: PlannedDay.Family?
+
+        /// Whether a goal is the one this tile stands for (an endurance tile matches its sport only).
+        public func matches(_ goal: StudioGoal) -> Bool {
+            guard goal.kind == kind else { return false }
+            guard let family else { return true }
+            return (goal.family ?? .running) == family
+        }
+
+        /// Whether tapping a picked tile removes its goal, rather than adding another (a second race).
+        public var toggles: Bool { family != nil || !StudioGoal.repeats(kind) }
+    }
+
+    /// The picker's tiles in order (S23): running and cycling up front as equal tiles, then the rest by kind. Other
+    /// endurance sports are chosen in a goal's details.
+    public static let tiles: [Tile] = [
+        Tile(kind: .race, family: nil), Tile(kind: .endurance, family: .running), Tile(kind: .endurance, family: .cycling),
+        Tile(kind: .strength, family: nil), Tile(kind: .muscle, family: nil), Tile(kind: .health, family: nil),
+        Tile(kind: .weightLoss, family: nil), Tile(kind: .mobility, family: nil), Tile(kind: .sport, family: nil),
+        Tile(kind: .maintain, family: nil),
+    ]
+
     /// Whether a stack may hold more than one goal of this kind: several races, endurance families or sports are
     /// real plans; a second "move better" or "lose weight" says nothing the first did not.
     public static func repeats(_ kind: Kind) -> Bool { kind == .race || kind == .endurance || kind == .sport }
@@ -206,8 +231,9 @@ extension StudioGoalStack {
                 out.append(.init(code: .twoPeaksTooClose, goalIds: [x.id, y.id]))
             }
         }
+        // Running and riding without a race mix freely (S23); with a race in one sport, the other takes from it.
         let families = Set(goals.filter(\.isEndurance).compactMap(\.family))
-        if families.count > 1 {
+        if families.count > 1, goals.contains(where: { $0.kind == .race }) {
             out.append(.init(code: .twoEnduranceSports, goalIds: goals.filter(\.isEndurance).map(\.id)))
         }
         return out

@@ -26,7 +26,7 @@ struct StudioGoalStackView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(StudioGoal.Kind.allCases, id: \.self) { kind in tile(kind) }
+                ForEach(StudioGoal.tiles, id: \.self) { t in tile(t) }
             }
             if !stack.isEmpty { picked }
         }
@@ -39,34 +39,37 @@ struct StudioGoalStackView: View {
 
     // MARK: Tiles
 
-    private func tile(_ kind: StudioGoal.Kind) -> some View {
-        let sample = StudioGoal(kind: kind)
-        let rank = stack.goals.firstIndex { $0.kind == kind }.map { $0 + 1 }
-        let count = stack.goals.filter { $0.kind == kind }.count
+    private func tile(_ t: StudioGoal.Tile) -> some View {
+        let kind = t.kind
+        let sample = StudioGoal(kind: kind, family: t.family)
+        let rank = stack.goals.firstIndex(where: t.matches).map { $0 + 1 }
+        let count = stack.goals.filter(t.matches).count
         let full = stack.goals.count >= StudioGoalStack.maxGoals
         let tint = StudioGoalText.tint(sample)
         let shape = RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
+        let title = StudioGoalText.tileTitle(t)
         return Button {
             // A goal that cannot repeat toggles; one that can (a second race) is added and opened.
-            if count > 0, !StudioGoal.repeats(kind), let existing = stack.goals.first(where: { $0.kind == kind }) {
+            if count > 0, t.toggles, let existing = stack.goals.first(where: t.matches) {
                 stack.remove(id: existing.id)
                 return
             }
-            let goal = StudioGoal(kind: kind)
+            let goal = StudioGoal(kind: kind, family: t.family)
             stack.add(goal)
-            if StudioGoalNeeds.details(kind) { onDetails(goal) }
+            // A sport tile already says the sport; its details stay a tap away in the stack.
+            if StudioGoalNeeds.details(kind), t.family == nil { onDetails(goal) }
         } label: {
             // A picture tile: the photo of the kind, a soft fall to dark at the foot so the title reads in both
             // themes, and the goal's rank where a tick would be (the order is the weighting, so the tile says it).
             ZStack(alignment: .bottomLeading) {
-                GoalHeroImage(name: StudioGoalText.photo(kind))
+                GoalHeroImage(name: StudioGoalText.photo(t))
                 LinearGradient(colors: [.black.opacity(0), .black.opacity(0.62)], startPoint: .center, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 4) {
                     Image(systemName: StudioGoalText.symbol(sample))
                         .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(.white)
                         .accessibilityHidden(true)
-                    Text(StudioGoalText.title(sample))
+                    Text(title)
                         .font(.system(.subheadline, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.leading)
@@ -97,10 +100,10 @@ struct StudioGoalStackView: View {
         .buttonStyle(StudioPressStyle())
         .disabled(full && count == 0)
         .opacity(full && count == 0 ? 0.45 : 1)
-        .accessibilityLabel(StudioGoalText.title(sample))
+        .accessibilityLabel(title)
         .accessibilityValue(rank.map { String(localized: "Rank \($0)") } ?? "")
         .accessibilityAddTraits(count > 0 ? .isSelected : [])
-        .accessibilityHint(count > 0 && !StudioGoal.repeats(kind)
+        .accessibilityHint(count > 0 && t.toggles
             ? String(localized: "Removes this goal") : String(localized: "Adds this goal"))
     }
 
@@ -130,7 +133,8 @@ struct StudioGoalStackView: View {
             .listStyle(.plain)
             .environment(\.editMode, .constant(.active))
             .scrollDisabled(true)
-            .frame(height: CGFloat(stack.goals.count) * 60)
+            // A plain list sizes itself only by scrolling; the rows are counted at a height that holds two lines.
+            .frame(height: CGFloat(stack.goals.count) * (typeSize.isAccessibilitySize ? 120 : 68))
             .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
             if let conflict = stack.intrinsicConflicts().first {
                 Button { why = conflict } label: {

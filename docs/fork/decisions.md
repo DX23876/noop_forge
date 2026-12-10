@@ -3104,6 +3104,20 @@ The owner wants the best training planner of all time as the app's showcase, in 
   weeks are never shorter than the engine's own minimal build from that start (a test holds every race system to
   it): the 10 km system presumes 45 easy minutes, the first 5 km takes 17 weeks. Found in the photo round: a cold
   wearer taking the 10 km system got a plan that only held on, with a "date is close" warning.
+- **S23** (owner, 2026-12-10) Strength is offered, not forced. When no goal in the stack plans strength itself (no
+  strength or muscle goal, no "keep what I have"), the goal card asks once whether to add two short strength
+  sessions; the answer is `StudioSetup.addsStrength` (optional, so older setups read as yes) and Next waits for
+  it. On a no, health, weight-loss and sport goals and the balanced strategy's WHO floor drop their strength
+  days, and the audit measures those goals without them. Running and cycling are two equal tiles up front
+  (`StudioGoal.tiles`); a stack may mix them (rides in the week, a long run at the weekend), and two endurance
+  sports are a conflict only beside a race. A sport goal asks on which days it is played and for how long; those
+  days become fixed sessions with ids `sport-<goalId>-<weekday>` (`StudioAvailability.setSportDays`), removed
+  with the goal, so the plan builds around them. The audit counts a sport goal as half its played days in the
+  week and half the support around them (mobility, one easy endurance session, the strength days unless refused):
+  without days a sport is at most half met. The week card's fixed sessions open their own editor. The forecast
+  draws the faint daily values only in the three weeks before an event; elsewhere a ninety-minute sport swung
+  them so far that they drowned the weekly curve. `NoopCoreJNI` now links `CoachStudioTools.swift`, whose missing
+  link had broken the core build since the coach tools landed.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

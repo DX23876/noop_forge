@@ -46,6 +46,30 @@ public struct StudioAvailability: Codable, Equatable, Sendable {
 
     public var weeklyMinutes: Int { days.reduce(0) { $0 + $1.minutes } }
     public func day(_ weekday: TrainingWeekday) -> Day? { days.first { $0.weekday == weekday } }
+
+    // MARK: Days of a sport goal
+
+    /// The days a sport goal is played are fixed sessions like any other: the plan builds around them and the board
+    /// shows them. Their ids carry the goal, so the goal's sheet finds and replaces them (S23).
+    static func sportSessionId(_ goalId: String, _ weekday: TrainingWeekday) -> String {
+        "sport-\(goalId)-\(weekday.rawValue)"
+    }
+
+    /// Minutes a played sport session lasts when the wearer has not said.
+    public static let defaultSportMinutes = 90
+
+    public func sportSessions(_ goalId: String) -> [StudioSession] {
+        fixed.filter { $0.id.hasPrefix("sport-\(goalId)-") }
+    }
+
+    /// Replaces the played days of a sport goal; no days removes them.
+    public mutating func setSportDays(_ weekdays: Set<TrainingWeekday>, minutes: Int, title: String, goalId: String) {
+        fixed.removeAll { $0.id.hasPrefix("sport-\(goalId)-") }
+        for w in weekdays.sorted(by: { $0.rawValue < $1.rawValue }) {
+            fixed.append(StudioSession(id: Self.sportSessionId(goalId, w), family: .other, effort: .steady, title: title,
+                                       weekday: w, minutes: max(15, minutes), serves: [goalId], content: .fixed))
+        }
+    }
 }
 
 /// Where, with what and with which body the wearer trains.
@@ -66,14 +90,29 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     /// minutes of a usual week. Recorded runs always win (`effectiveProfile`).
     public var statedLongestRunMinutes: Int?
     public var statedWeeklyRunMinutes: Int?
+    /// The wearer's answer to the one offer of strength work when no goal asks for it (decided 2026-12-10, S23):
+    /// nil not asked (the engine keeps the WHO strength days), false a plan without strength sessions, true two short
+    /// ones. A strength, muscle or keep-what-I-have goal plans its own strength whatever this says.
+    public var addsStrength: Bool?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
                 weightStepKg: Double = 2.5, detailed: Bool = false, statedLongestRunMinutes: Int? = nil,
-                statedWeeklyRunMinutes: Int? = nil) {
+                statedWeeklyRunMinutes: Int? = nil, addsStrength: Bool? = nil) {
         self.place = place; self.equipment = equipment; self.experience = experience; self.spare = spare
         self.wanted = wanted; self.avoided = avoided; self.weightStepKg = max(0.5, weightStepKg); self.detailed = detailed
         self.statedLongestRunMinutes = statedLongestRunMinutes; self.statedWeeklyRunMinutes = statedWeeklyRunMinutes
+        self.addsStrength = addsStrength
+    }
+
+    /// Whether the builder offers strength work: only when no goal in the stack plans strength itself.
+    public static func offersStrength(_ stack: StudioGoalStack) -> Bool {
+        !stack.isEmpty && !stack.goals.contains { $0.isStrength || $0.kind == .maintain }
+    }
+
+    /// Whether goals that only want strength as a health dose (health, weight loss, sport, the WHO floor) get it.
+    public func strengthDose(_ stack: StudioGoalStack) -> Bool {
+        addsStrength != false || !Self.offersStrength(stack)
     }
 
     /// The profile the engine plans and checks with: the measured one, with only its missing running values taken from

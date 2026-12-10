@@ -91,6 +91,7 @@ enum SolverDemands {
         let stack = request.goals
         let e = request.setup.experience
         let dose = Periodization.maintenanceDose(age: nil)
+        let strengthDose = request.setup.strengthDose(stack)
         var out: [SolverDemand] = []
         for goal in stack.goals {
             let primary = goal.id == stack.primary?.id
@@ -180,6 +181,10 @@ enum SolverDemands {
                 full.enduranceSessions = 1
                 floor.strengthSessions = dose.strengthSessions
             }
+            if !strengthDose, [.health, .weightLoss, .sport].contains(goal.kind) {
+                // The wearer said no to strength (S23): the goal keeps its minutes, not the WHO strength days.
+                full.strengthSessions = 0; floor.strengthSessions = 0; ample?.strengthSessions = 0
+            }
             out.append(SolverDemand(goalId: goal.id, kind: goal.kind, isPrimary: primary,
                                     rankWeight: stack.weight(of: goal.id), family: family, full: full,
                                     ample: ample ?? full, floor: floor))
@@ -187,7 +192,7 @@ enum SolverDemands {
         if strategy == .balanced, !stack.goals.contains(where: { $0.kind == .health }) {
             var who = SolverNeed()
             who.activeMinutes = StudioConstants.whoModerateMinutes.lowerBound
-            who.strengthSessions = StudioConstants.whoStrengthDays
+            who.strengthSessions = strengthDose ? StudioConstants.whoStrengthDays : 0
             let family = stack.goals.first(where: \.isEndurance).map { $0.family ?? .running } ?? .walking
             out.append(SolverDemand(goalId: nil, kind: .health, isPrimary: false,
                                     rankWeight: pow(0.5, Double(stack.goals.count)), family: family,

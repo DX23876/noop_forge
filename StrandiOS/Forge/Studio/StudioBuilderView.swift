@@ -29,6 +29,7 @@ struct StudioBuilderView: View {
     ])
     @State private var setup = StudioSetup()
     @State private var editing: StudioGoal?
+    @State private var editingFixed = false
     @State private var chosen = StudioStrategy.Kind.balanced
     @State private var checked: (plan: StudioPlan, findings: [StudioFinding])?
     @State private var saving = false
@@ -70,7 +71,27 @@ struct StudioBuilderView: View {
                 }
             }
             .sheet(item: $editing) { goal in
-                StudioGoalDetailSheet(goal: goal, exercises: studio.exercises) { goals.replace($0) }
+                StudioGoalDetailSheet(goal: goal, exercises: studio.exercises,
+                                      played: Set(availability.sportSessions(goal.id).map(\.weekday)),
+                                      playedMinutes: availability.sportSessions(goal.id).first?.minutes
+                                          ?? StudioAvailability.defaultSportMinutes) { saved, days, minutes in
+                    goals.replace(saved)
+                    if saved.kind == .sport {
+                        availability.setSportDays(days, minutes: minutes,
+                                                  title: StudioSportText.name(saved.sport ?? .other), goalId: saved.id)
+                    }
+                }
+            }
+            .sheet(isPresented: $editingFixed) {
+                StudioFixedSessionsSheet(availability: $availability)
+            }
+            // A sport goal taken off the stack takes its played days with it.
+            .onChange(of: goals.goals.map(\.id)) { _, ids in
+                for session in availability.fixed where session.id.hasPrefix("sport-") {
+                    if !ids.contains(where: { session.id.hasPrefix("sport-\($0)-") }) {
+                        availability.fixed.removeAll { $0.id == session.id }
+                    }
+                }
             }
             .onAppear {
                 setup.experience = studio.profile.experience
@@ -112,8 +133,9 @@ struct StudioBuilderView: View {
             Text(String(localized: "Pick what matters, then drag to put the most important first. The first goal leads; the others are kept going."))
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             StudioGoalStackView(stack: $goals, onDetails: { editing = $0 })
+            strengthOffer
         case .week:
-            StudioWeekCard(availability: $availability)
+            StudioWeekCard(availability: $availability, onAddFixed: { editingFixed = true })
         case .body:
             bodyCard
         case .strategy:
@@ -228,10 +250,58 @@ struct StudioBuilderView: View {
                 if goals.goals.contains(where: { $0.kind == .weightLoss }) {
                     ForgeRowDivider(inset: 56)
                     healthLine(symbol: "fork.knife", tint: ForgeColor.food,
-                               text: String(localized: "Weight comes off mostly through food. The plan keeps strength work in, so what you lose is fat rather than muscle."))
+                               text: setup.strengthDose(goals)
+                                   ? String(localized: "Weight comes off mostly through food. The plan keeps strength work in, so what you lose is fat rather than muscle.")
+                                   : String(localized: "Weight comes off mostly through food. Strength work would help keep muscle while you lose; you can add it any time."))
                 }
             }
         }
+    }
+
+    /// The one offer of strength work when no goal asks for it (S23): a plain question, two answers, no default, so
+    /// strength is neither planned nor left out without the wearer's word.
+    @ViewBuilder private var strengthOffer: some View {
+        if StudioSetup.offersStrength(goals) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForgeSymbolTile(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength), size: 28)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(String(localized: "Two short strength sessions as well?"))
+                            .font(.system(.callout, weight: .semibold))
+                            .foregroundStyle(ForgeColor.text)
+                        Text(String(localized: "Twice a week keeps muscles and bones strong and helps your endurance too. Without it, the plan stays endurance only."))
+                            .font(ForgeFont.caption)
+                            .foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { offerAnswers }
+                    VStack(spacing: 8) { offerAnswers }
+                }
+            }
+            .forgeCard()
+            .transition(.opacity)
+        }
+    }
+
+    @ViewBuilder private var offerAnswers: some View {
+        offerAnswer(String(localized: "Yes, add them"), value: true)
+        offerAnswer(String(localized: "No, endurance only"), value: false)
+    }
+
+    private func offerAnswer(_ title: String, value: Bool) -> some View {
+        let picked = setup.addsStrength == value
+        return Button { setup.addsStrength = value } label: {
+            Text(title)
+                .font(.system(.callout, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(picked ? ForgeColor.onAccent : ForgeColor.text)
+                .background(Capsule().fill(picked ? ForgeColor.tabTint(.training) : ForgeColor.fill))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(picked ? .isSelected : [])
+        .sensoryFeedback(.selection, trigger: picked)
     }
 
     private static func rank(_ experience: TrainingExperience) -> Int {
@@ -374,7 +444,8 @@ struct StudioBuilderView: View {
 
     private var canAdvance: Bool {
         switch card {
-        case .goals: return !goals.isEmpty
+        // The strength offer is answered once, yes or no, before the plan is built (S23).
+        case .goals: return !goals.isEmpty && (!StudioSetup.offersStrength(goals) || setup.addsStrength != nil)
         case .week: return availability.days.contains { $0.minutes > 0 }
         case .strategy: return studio.candidates.contains { $0.strategy == chosen }
         default: return true

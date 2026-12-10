@@ -17,14 +17,14 @@ enum StudioGoalText {
             if let d = goal.distanceM { return String(localized: "Race over \(distance(d))") }
             return String(localized: "Race")
         case .endurance:
-            return goal.family.map { String(localized: "More endurance: \(StudioKind.name($0))") }
-                ?? String(localized: "More endurance")
+            // The sport alone, as on its tile ("Cycling"): short enough for one line in the stack.
+            return goal.family.map(StudioKind.name) ?? String(localized: "More endurance")
         case .strength: return String(localized: "Get stronger")
         case .muscle: return String(localized: "Build muscle")
         case .weightLoss: return String(localized: "Lose weight")
         case .health: return String(localized: "Stay healthy")
         case .mobility: return String(localized: "Move better")
-        case .sport: return String(localized: "Fit for my sport")
+        case .sport: return goal.sport.map(StudioSportText.name) ?? String(localized: "Fit for my sport")
         case .maintain: return String(localized: "Keep what I have")
         }
     }
@@ -45,6 +45,21 @@ enum StudioGoalText {
 
     /// The picture of a goal tile. The app's goal photos until the owner's Studio set (photo-prompts.md 5 to 13)
     /// arrives.
+    /// The title of a picker tile: an endurance tile names its sport ("Cycling"), the others their goal.
+    static func tileTitle(_ tile: StudioGoal.Tile) -> String {
+        if let family = tile.family { return StudioKind.name(family) }
+        return title(StudioGoal(kind: tile.kind))
+    }
+
+    /// The photo of a picker tile: running and cycling each their own.
+    static func photo(_ tile: StudioGoal.Tile) -> String {
+        switch tile.family {
+        case .running?: return "trainingPlanRunFemale"
+        case .cycling?: return "goalPhoto_ride"
+        default: return photo(tile.kind)
+        }
+    }
+
     static func photo(_ kind: StudioGoal.Kind) -> String {
         switch kind {
         case .strength: return "goalPhoto_strength"

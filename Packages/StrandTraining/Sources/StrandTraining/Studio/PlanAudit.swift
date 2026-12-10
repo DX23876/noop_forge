@@ -113,7 +113,8 @@ public enum PlanAudit {
     /// - strength: sessions a week holding each goal lift against `strengthFrequencyPerPattern` (topic 6); without
     ///   named lifts, strength sessions against the same.
     /// - muscle: hard sets per region against the low end of the hypertrophy range (topic 6).
-    /// - health, weight loss, sport: WHO minutes (easy and above count once, hard twice) and strength days (topic 11).
+    /// - health, weight loss: WHO minutes (easy and above count once, hard twice) and strength days (topic 11).
+    /// - sport: the played days in the week, and the support sessions around them (S23).
     /// - mobility: mobility sessions against `mobilitySessionsPerWeek`.
     /// - maintain: endurance and strength sessions against the maintenance doses (topic 5).
     static func coverage(_ goal: StudioGoal, week: [StudioSession], plan: StudioPlan, catalogue: StudioCatalogue,
@@ -152,11 +153,24 @@ public enum PlanAudit {
             let dose = StudioConstants.maintainStrength(age: context.age).sessions
             return (share(Double(endurance.count), Double(StudioConstants.maintainEnduranceSessions))
                     + share(Double(strength.count), Double(dose))) / 2
-        case .health, .weightLoss, .sport:
+        case .sport:
+            // The sport itself is the wearer's own sessions on the days they play (S23): half the goal is that those
+            // days are in the week, the other half the support around them (one mobility, one easy endurance
+            // session and, unless the wearer said no, the strength days).
+            let played: Double = serving.contains { if case .fixed = $0.content { return true }; return false } ? 1 : 0
+            var support = [share(Double(serving.filter { $0.family == .mobility }.count), 1),
+                           share(Double(endurance.count), 1)]
+            if plan.setup.strengthDose(plan.goals) {
+                support.append(share(Double(Set(strength.map(\.weekday)).count), Double(StudioConstants.whoStrengthDays)))
+            }
+            return (played + support.reduce(0, +) / Double(support.count)) / 2
+        case .health, .weightLoss:
             let days = Set(strength.map(\.weekday)).count
-            return (share(whoMinutes(endurance, profile: context.profile),
-                          Double(StudioConstants.whoModerateMinutes.lowerBound))
-                    + share(Double(days), Double(StudioConstants.whoStrengthDays))) / 2
+            let minutes = share(whoMinutes(endurance, profile: context.profile),
+                                Double(StudioConstants.whoModerateMinutes.lowerBound))
+            // Without strength by the wearer's word (S23) the goal is measured on its minutes alone.
+            guard plan.setup.strengthDose(plan.goals) else { return minutes }
+            return (minutes + share(Double(days), Double(StudioConstants.whoStrengthDays))) / 2
         }
     }
 
