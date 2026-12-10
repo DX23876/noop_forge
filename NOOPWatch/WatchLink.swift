@@ -206,8 +206,6 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     /// Until when the phone wants the wrist's heart rate (its last keep-alive plus the timeout). Main queue.
     @ObservationIgnored private var phoneWantsHeartRateUntil: Date?
-    /// A workout on the phone held the current request, so the session it started is saved when it ends.
-    @ObservationIgnored private var phoneRequestHeldWorkout = false
     @ObservationIgnored private var phoneRequestWatchdog: Timer?
 
     /// Whether the phone asked for the heart rate within the last `keepAliveTimeout`.
@@ -218,7 +216,6 @@ final class WatchLink: NSObject, WCSessionDelegate {
     /// The phone asked (a keep-alive, or `startWatchApp` itself). Main queue.
     func phoneAskedForHeartRate(workout: Bool) {
         phoneWantsHeartRateUntil = Date().addingTimeInterval(WatchLiveHeartRateLink.keepAliveTimeout)
-        if workout { phoneRequestHeldWorkout = true }
         guard phoneRequestWatchdog == nil else { return }
         // Checked every few seconds; a running workout session keeps the app (and this timer) alive with the
         // wrist down.
@@ -227,25 +224,23 @@ final class WatchLink: NSObject, WCSessionDelegate {
         }
     }
 
-    /// The phone no longer wants the heart rate: stop streaming, and end the session it started. Main queue.
-    func phoneStoppedHeartRate(save: Bool) {
-        let keep = save || phoneRequestHeldWorkout
+    /// The phone no longer wants the heart rate: stop streaming, and end the session it started (never saved,
+    /// `WatchWorkoutSession.endPhoneRequested`; the message's save flag is ignored). Main queue.
+    func phoneStoppedHeartRate() {
         clearPhoneRequest()
-        WatchWorkoutSession.shared.endPhoneRequested(save: keep)
+        WatchWorkoutSession.shared.endPhoneRequested()
     }
 
     /// The phone stopped asking without saying so (closed, out of range): after the timeout, the session it
     /// started ends as `phoneStoppedHeartRate` would have ended it.
     private func checkPhoneHeartRateRequest() {
         guard !phoneWantsHeartRate() else { return }
-        let keep = phoneRequestHeldWorkout
         clearPhoneRequest()
-        WatchWorkoutSession.shared.endPhoneRequested(save: keep)
+        WatchWorkoutSession.shared.endPhoneRequested()
     }
 
     private func clearPhoneRequest() {
         phoneWantsHeartRateUntil = nil
-        phoneRequestHeldWorkout = false
         phoneRequestWatchdog?.invalidate()
         phoneRequestWatchdog = nil
     }
@@ -406,7 +401,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
         if keepAlive != nil || stop != nil {
             DispatchQueue.main.async {
                 if let keepAlive { self.phoneAskedForHeartRate(workout: keepAlive) }
-                if let stop { self.phoneStoppedHeartRate(save: stop) }
+                if stop != nil { self.phoneStoppedHeartRate() }
             }
             return
         }

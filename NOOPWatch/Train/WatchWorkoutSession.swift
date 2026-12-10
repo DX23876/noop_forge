@@ -34,7 +34,7 @@ import CoreMotion
 struct WatchSessionDescriptor: Codable, Equatable {
     /// `phoneRequested`: the phone started the session (`HKHealthStore.startWatchApp`) because a phone screen or
     /// a phone workout wants the wrist's heart rate. It streams to the phone and is never handed to the phone as
-    /// a workout of its own; when it ends it is saved to Health only if a phone workout recorded it.
+    /// a workout of its own; when it ends it is discarded (the phone keeps its own record).
     enum Purpose: String, Codable { case companion, cardio, strength, phoneRequested }
 
     /// The session id: HKMetadataKeyExternalUUID on the saved workout and the id the phone stores it by.
@@ -422,24 +422,16 @@ final class WatchWorkoutSession: NSObject {
         end()
     }
 
-    /// Ends the session the phone asked for, and only that one. `save`: a workout on the phone recorded its heart
-    /// rate, so Health keeps it like any workout; otherwise it only fed the phone's Live page and leaves nothing
-    /// behind. Either way no recap stays on the wrist, and nothing is handed to the phone (it has its own record).
-    func endPhoneRequested(save: Bool) {
+    /// Ends the session the phone asked for, and only that one, without saving it to Health. The phone keeps its
+    /// own record of anything it measured (a cardio workout stores the heart rate the watch streamed), so a saved
+    /// copy here would come back through the Health import as a second workout over the same minutes. No recap
+    /// stays on the wrist, and nothing is handed to the phone.
+    func endPhoneRequested() {
         guard descriptor?.purpose == .phoneRequested else { return }
         switch phase {
-        case .active, .paused:
-            if save {
-                end { [weak self] _ in
-                    guard self?.result?.descriptor.purpose == .phoneRequested else { return }
-                    self?.reset()
-                }
-            } else {
-                discard()
-            }
         case .ending:
             break
-        case .requesting, .saved, .idle, .denied, .unavailable:
+        case .active, .paused, .requesting, .saved, .idle, .denied, .unavailable:
             discard()
         }
     }
