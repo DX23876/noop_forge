@@ -97,13 +97,13 @@ supports it, else "not enough of your own data yet, typical range: …". Buttons
 **Season band** (top of the active plan page). See focal moment 1. Below it the week board for the selected week.
 
 **Week board.** Seven day rows (Mon to Sun), each with the date and up to three session cards side by side; empty
-days show "rest". A card: kind colour bar on the leading edge, symbol, title, minutes, the step profile or the
+days show "rest". A card: a kind-coloured symbol tile, title, minutes, the step profile or the
 first exercises; key sessions carry a small "key" mark. Tap opens the editor; long-press lifts and drag moves to
 another day (invalid days dim: too close to a hard day, no time). Week header: phase name, week of total, lighter
 week badge, a "Plan B" switch showing the smallest effective week.
 
 **Strength editor.** Exercise rows with picture; tap expands sets as a compact table (kind, reps range, RIR, kg or
-%1RM, tempo, rest); swipe to delete, drag to reorder, link two rows as a superset (bracket on the leading edge).
+%1RM, tempo, rest); swipe to delete, drag to reorder, link two rows as a superset (a link glyph joins them).
 Add exercise opens catalogue search filtered by equipment and spared parts. Simple mode shows sets × reps and
 "leave 2 in the tank"; Detailed shows RIR, tempo, %1RM.
 
