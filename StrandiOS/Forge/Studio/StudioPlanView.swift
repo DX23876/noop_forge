@@ -66,7 +66,10 @@ struct StudioPlanView: View {
         }
         .fullScreenCover(item: $guided) { session in
             StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm },
-                                    onFinish: { seconds in Task { await studio.recordGuided(session, seconds: seconds, repo: repo) } })
+                                    recap: { player in await studio.recap(session, plan: plan, player: player, repo: repo) },
+                                    onFinish: { finish in
+                                        Task { await studio.recordGuided(session, plan: plan, finish: finish, repo: repo) }
+                                    })
         }
         .confirmationDialog(String(localized: "Put this plan aside?"), isPresented: $confirmRest, titleVisibility: .visible) {
             Button(String(localized: "Put aside"), role: .destructive) { Task { await studio.rest(plan, repo: repo) } }
@@ -105,10 +108,10 @@ struct StudioPlanView: View {
         Menu {
             NavigationLink {
                 StudioAuditView(plan: plan, audit: studio.audit(plan, limits: limits), experience: studio.profile.experience)
-            } label: { Label(String(localized: "Check the plan"), systemImage: "checklist") }
+            } label: { Label(StudioWarmText.auditTitle, systemImage: "checklist") }
             NavigationLink {
                 StudioForecastPage(studio: studio, plan: plan)
-            } label: { Label(String(localized: "Forecast"), systemImage: "chart.line.uptrend.xyaxis") }
+            } label: { Label(StudioWarmText.forecastTitle, systemImage: "chart.line.uptrend.xyaxis") }
             NavigationLink {
                 StudioAthleteProfileView(profile: studio.profile, detailed: plan.setup.detailed,
                                          exerciseName: studio.exerciseName)
@@ -175,7 +178,7 @@ struct StudioForecastPage: View {
             .padding(16)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(String(localized: "Forecast"))
+        .navigationTitle(StudioWarmText.forecastTitle)
         .task { studio.simulate(plan) }
     }
 }

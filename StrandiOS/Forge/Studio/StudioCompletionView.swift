@@ -1,0 +1,231 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// The screen after a guided Studio session (round-2 plan B.4.1): the minutes large, what the session did for this
+// week's goals, what comes next, and two optional taps, how hard it was (the one session-RPE scale, 1 to 10) and how
+// it felt. Saving stores the workout, then the answers; "Not now" stores the workout alone. Nothing is asked twice
+// and nothing is required.
+//
+// Analysis migration required: no.
+
+struct StudioCompletionView: View {
+    let session: StudioSession
+    let seconds: Int
+    /// Nil while the recap loads, or without a plan; the screen then shows the minutes alone.
+    let recap: StudioSessionRecap?
+    let tint: Color
+    var onSave: (_ effort: Int?, _ feeling: Int?) -> Void
+    var onNotNow: () -> Void
+
+    @State private var effort: Int?
+    @State private var feeling: Int?
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var minutes: Int { recap?.minutes ?? Int((Double(seconds) / 60).rounded()) }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    hero
+                    if let recap, !recap.goals.isEmpty { goalLines(recap.goals) }
+                    if let next = recap?.next { nextLine(next) }
+                    StudioEffortPicker(value: $effort, tint: tint)
+                    feelingPicker
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+            }
+            .scrollIndicators(.hidden)
+            buttons
+        }
+        .sensoryFeedback(.success, trigger: shown)
+        .onAppear {
+            if reduceMotion { shown = true } else { withAnimation(.easeOut(duration: 0.6).delay(0.15)) { shown = true } }
+        }
+    }
+
+    // MARK: Parts
+
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(StudioSessionText.title(session), systemImage: StudioKind.symbol(session.family))
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(tint)
+            Text(String(localized: "Well done."))
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .foregroundStyle(ForgeColor.text)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("\(minutes)")
+                    .font(ForgeFont.figure(64))
+                    .foregroundStyle(ForgeColor.text)
+                Text(String(localized: "min"))
+                    .font(.system(.title3, design: .rounded))
+                    .foregroundStyle(ForgeColor.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            if let facts = factsLine {
+                Text(facts).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+            }
+            if recap?.isFirst == true {
+                Text(String(localized: "Your first session in this plan."))
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+            }
+        }
+    }
+
+    /// "6 of 6 steps · 82 % in your pulse range", each half only when it is known.
+    private var factsLine: String? {
+        guard let recap else { return nil }
+        var parts: [String] = []
+        if let done = recap.stepsDone, let total = recap.stepsTotal {
+            parts.append(String(localized: "\(done) of \(total) steps"))
+        }
+        if let percent = recap.inBandPercent {
+            parts.append(String(localized: "\(percent) % in your pulse range"))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private func goalLines(_ lines: [StudioSessionRecap.GoalLine]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(lines, id: \.goal.id) { line in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(String(localized: "\(line.done) of \(line.planned) sessions for \(StudioGoalText.title(line.goal)) this week"))
+                        .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    progress(Double(line.done) / Double(max(1, line.planned)))
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    /// The week's share for one goal, grown once when the screen appears (faded in under Reduce Motion).
+    private func progress(_ fraction: Double) -> some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(ForgeColor.separator)
+                Capsule().fill(tint)
+                    .frame(width: proxy.size.width * min(1, max(0, fraction)) * (shown || reduceMotion ? 1 : 0))
+            }
+        }
+        .frame(height: 8)
+        .opacity(reduceMotion && !shown ? 0 : 1)
+        .accessibilityHidden(true)
+    }
+
+    private func nextLine(_ next: StudioSessionRecap.Next) -> some View {
+        Label(String(localized: "Next: \(StudioDateText.weekday(next.day)), \(StudioSessionText.title(next.session))"),
+              systemImage: "arrow.forward.circle")
+            .font(ForgeFont.body)
+            .foregroundStyle(ForgeColor.secondary)
+    }
+
+    private static let feelings: [(value: Int, word: String)] = [
+        (-2, String(localized: "studio.feeling.rough", defaultValue: "Rough")),
+        (-1, String(localized: "studio.feeling.meh", defaultValue: "Meh")),
+        (0, String(localized: "studio.feeling.okay", defaultValue: "Okay")),
+        (1, String(localized: "studio.feeling.good", defaultValue: "Good")),
+        (2, String(localized: "studio.feeling.great", defaultValue: "Great")),
+    ]
+
+    private var feelingPicker: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(String(localized: "How did it feel?"))
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(ForgeColor.text)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) {
+                ForEach(Self.feelings, id: \.value) { option in
+                    let selected = feeling == option.value
+                    Button {
+                        feeling = selected ? nil : option.value
+                    } label: {
+                        Text(option.word)
+                            .font(.system(.callout, weight: selected ? .semibold : .regular))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .foregroundStyle(selected ? ForgeColor.onAccent : ForgeColor.text)
+                            .background(Capsule().fill(selected ? tint : ForgeColor.raised))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            .sensoryFeedback(.selection, trigger: feeling)
+        }
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 8) {
+            Button {
+                onSave(effort, feeling)
+            } label: {
+                Text(String(localized: "Save session"))
+                    .font(.system(.headline))
+                    .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(tint)
+            .modifier(StudioProminentText())
+            Button(action: onNotNow) {
+                Text(String(localized: "Not now"))
+                    .font(.system(.callout))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(ForgeColor.secondary)
+        }
+    }
+}
+
+/// How hard a whole session was, on the session-RPE scale (1 to 10, Foster 2001): two rows of five circles, the ends
+/// named. Tapping the chosen value again clears it.
+struct StudioEffortPicker: View {
+    @Binding var value: Int?
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(String(localized: "How hard was it?"))
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(ForgeColor.text)
+            Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                ForEach([1, 6], id: \.self) { start in
+                    GridRow {
+                        ForEach(start..<(start + 5), id: \.self) { n in circle(n) }
+                    }
+                }
+            }
+            HStack {
+                Text(String(localized: "Easy"))
+                Spacer()
+                Text(String(localized: "All out"))
+            }
+            .font(ForgeFont.caption)
+            .foregroundStyle(ForgeColor.secondary)
+            .accessibilityHidden(true)
+        }
+        .sensoryFeedback(.selection, trigger: value)
+    }
+
+    private func circle(_ n: Int) -> some View {
+        let selected = value == n
+        return Button {
+            value = selected ? nil : n
+        } label: {
+            Text("\(n)")
+                .font(.system(.body, design: .rounded, weight: selected ? .bold : .medium))
+                .monospacedDigit()
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(selected ? ForgeColor.onAccent : ForgeColor.text)
+                .background(Circle().fill(selected ? tint : ForgeColor.raised).frame(width: 44, height: 44))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "Effort \(n) of 10"))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+#endif

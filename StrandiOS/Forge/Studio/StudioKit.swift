@@ -303,7 +303,7 @@ struct StudioSessionCard: View {
 
     private var accessibilityText: String {
         var parts = [StudioKind.name(session.family), StudioSessionText.title(session), subtitle]
-        if session.isKey { parts.append(String(localized: "Key session")) }
+        if session.isKey { parts.append(String(localized: "studio.session.key", defaultValue: "Matters most this week")) }
         return parts.joined(separator: ", ")
     }
 }

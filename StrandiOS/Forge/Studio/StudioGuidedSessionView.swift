@@ -64,17 +64,29 @@ final class StudioGuidedModel: ObservableObject {
     }
 }
 
+/// How a guided session ended: its seconds and the two optional answers from the screen after it.
+struct StudioGuidedFinish: Equatable {
+    var seconds: Int
+    var effort: Int?
+    var feeling: Int?
+}
+
 struct StudioGuidedSessionView: View {
     @StateObject private var model: StudioGuidedModel
     /// The live strap pulse, read by the caller from the one live source.
     let heartRate: () -> Int?
-    var onFinish: (Int) -> Void = { _ in }
+    /// What the screen after the session says, read once the session is over (nil without a plan).
+    var recap: (GuidedPlayer) async -> StudioSessionRecap? = { _ in nil }
+    var onFinish: (StudioGuidedFinish) -> Void = { _ in }
+    @State private var finishedRecap: StudioSessionRecap?
     @Environment(\.dismiss) private var dismiss
 
     init(session: StudioSession, profile: AthleteProfile?, heartRate: @escaping () -> Int?,
-         onFinish: @escaping (Int) -> Void = { _ in }) {
+         recap: @escaping (GuidedPlayer) async -> StudioSessionRecap? = { _ in nil },
+         onFinish: @escaping (StudioGuidedFinish) -> Void = { _ in }) {
         _model = StateObject(wrappedValue: StudioGuidedModel(session: session, profile: profile))
         self.heartRate = heartRate
+        self.recap = recap
         self.onFinish = onFinish
     }
 
@@ -82,10 +94,31 @@ struct StudioGuidedSessionView: View {
 
     var body: some View {
         let player = model.player
+        if player.isFinished {
+            StudioCompletionView(session: model.session, seconds: player.totalSeconds, recap: finishedRecap, tint: tint,
+                                 onSave: { effort, feeling in
+                                     onFinish(StudioGuidedFinish(seconds: player.totalSeconds, effort: effort, feeling: feeling))
+                                     dismiss()
+                                 },
+                                 onNotNow: {
+                                     onFinish(StudioGuidedFinish(seconds: player.totalSeconds, effort: nil, feeling: nil))
+                                     dismiss()
+                                 })
+                .padding(24)
+                .background(Color.black.ignoresSafeArea())
+                .environment(\.colorScheme, .dark)
+                .task { finishedRecap = await recap(player) }
+                .onAppear { UIApplication.shared.isIdleTimerDisabled = false }
+        } else {
+            running(player)
+        }
+    }
+
+    private func running(_ player: GuidedPlayer) -> some View {
         VStack(spacing: 24) {
             header
             Spacer(minLength: 0)
-            if player.isFinished { finished } else { current(player) }
+            current(player)
             Spacer(minLength: 0)
             if !model.bars.isEmpty {
                 StudioStepProfile(bars: model.bars, tint: tint, highlight: model.currentBar)
@@ -185,31 +218,6 @@ struct StudioGuidedSessionView: View {
             }
         }
         .padding(.top, 8)
-    }
-
-    private var finished: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(tint)
-            Text(String(localized: "Done"))
-                .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                .foregroundStyle(.white)
-            Text(Duration.seconds(model.player.totalSeconds).formatted(.time(pattern: .hourMinuteSecond)))
-                .font(.system(.title3)).monospacedDigit()
-                .foregroundStyle(.white.opacity(0.78))
-            Button {
-                onFinish(model.player.totalSeconds)
-                dismiss()
-            } label: {
-                Text(String(localized: "Save session"))
-                    .font(.system(.headline))
-                    .frame(maxWidth: .infinity, minHeight: 50)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(tint)
-            .padding(.top, 12)
-        }
     }
 
     private func controls(_ player: GuidedPlayer) -> some View {

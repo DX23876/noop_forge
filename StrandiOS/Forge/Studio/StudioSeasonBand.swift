@@ -39,19 +39,27 @@ struct StudioSeasonWeek: Identifiable, Equatable {
     }
 }
 
+/// The Studio's page names in warm words, each with its own key (round-2 plan B.4.5).
+enum StudioWarmText {
+    static var auditTitle: String { String(localized: "studio.audit.title", defaultValue: "Why this plan works") }
+    static var forecastTitle: String { String(localized: "studio.forecast.title", defaultValue: "Where this takes you") }
+    static var systemsTitle: String { String(localized: "studio.systems.title", defaultValue: "Tried and tested plans") }
+}
+
 enum StudioPhaseText {
     static func name(_ kind: StudioPhase.Kind) -> String {
         switch kind {
-        case .base: return String(localized: "studio.phase.base", defaultValue: "Base")
-        case .build: return String(localized: "studio.phase.build", defaultValue: "Build")
-        case .peak: return String(localized: "studio.phase.peak", defaultValue: "Peak")
-        case .taper: return String(localized: "Taper")
+        // Warm words with their own keys (round-2 plan B.4.5), so no old translation keeps an old meaning.
+        case .base: return String(localized: "studio.phase.warm.base", defaultValue: "Groundwork")
+        case .build: return String(localized: "studio.phase.warm.build", defaultValue: "Build-up")
+        case .peak: return String(localized: "studio.phase.warm.peak", defaultValue: "Sharpening")
+        case .taper: return String(localized: "studio.phase.warm.taper", defaultValue: "Freshening up")
         case .race: return String(localized: "Race week")
-        case .recovery: return String(localized: "Recovery")
-        case .maintenance: return String(localized: "Maintain")
-        case .accumulation: return String(localized: "Volume")
-        case .intensification: return String(localized: "Strength")
-        case .realization: return String(localized: "Peak strength")
+        case .recovery: return String(localized: "studio.phase.warm.recovery", defaultValue: "Easy weeks")
+        case .maintenance: return String(localized: "studio.phase.warm.maintenance", defaultValue: "Keeping it")
+        case .accumulation: return String(localized: "studio.phase.warm.accumulation", defaultValue: "More reps")
+        case .intensification: return String(localized: "studio.phase.warm.intensification", defaultValue: "Heavier")
+        case .realization: return String(localized: "studio.phase.warm.realization", defaultValue: "Heaviest")
         }
     }
 }

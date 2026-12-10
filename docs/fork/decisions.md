@@ -3161,6 +3161,15 @@ The owner wants the best training planner of all time as the app's showcase, in 
   current week's start (was three), so the diet's 21 days ahead are covered on every weekday, and a past Studio
   day counts as a training day for the diet only when it was done. A third strength session for weight loss with
   ample time was tried and withdrawn: in the persona bank it displaced the brisk walk.
+- **S30** The screen after a guided Studio session shows the minutes large, the steps done, the share of time in
+  the pulse range, this week's sessions for each goal the session served (at most two), the next session and, for
+  the plan's first session, one line saying so. Two optional taps follow: effort on the session-RPE scale 1 to 10
+  (stored in the one session-RPE store, keyed by the workout's start) and feeling on five words (the Feeling Scale
+  folded to five points, new table studioFeedback, GRDB v118). "Save session" stores the workout, then the answers,
+  and marks the plan's row for today done; "Not now" stores the workout alone. The Studio's page and phase names
+  use warm words with their own keys: "Why this plan works", "Where this takes you", "Tried and tested plans",
+  "Matters most this week", "Short on time", and Groundwork, Build-up, Sharpening, Freshening up, Easy weeks,
+  Keeping it, More reps, Heavier, Heaviest. Agent decision, owner checks the words.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

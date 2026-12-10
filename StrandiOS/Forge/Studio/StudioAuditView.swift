@@ -44,7 +44,7 @@ struct StudioAuditView: View {
             .padding(16)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(String(localized: "Plan check"))
+        .navigationTitle(StudioWarmText.auditTitle)
     }
 
     // MARK: Week

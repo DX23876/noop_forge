@@ -112,7 +112,7 @@ enum StudioStrategyText {
         switch kind {
         case .primaryFirst: return String(localized: "Goal 1 first")
         case .balanced: return String(localized: "Balanced")
-        case .minimal: return String(localized: "Little time")
+        case .minimal: return String(localized: "studio.strategy.minimal", defaultValue: "Short on time")
         }
     }
 }

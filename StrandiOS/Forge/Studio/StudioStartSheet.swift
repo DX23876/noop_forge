@@ -231,7 +231,7 @@ struct StudioStartSheet: View {
                         NavigationLink {
                             StudioSystemsList(pick: pick)
                         } label: {
-                            StudioPictureTile(photo: "goalPhoto_strength", title: String(localized: "Proven systems"),
+                            StudioPictureTile(photo: "goalPhoto_strength", title: StudioWarmText.systemsTitle,
                                               symbol: "checkmark.seal.fill")
                         }
                         .buttonStyle(StudioPressStyle())
@@ -325,7 +325,7 @@ struct StudioSystemsList: View {
             .padding(16)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(String(localized: "Proven systems"))
+        .navigationTitle(StudioWarmText.systemsTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 

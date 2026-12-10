@@ -145,10 +145,49 @@ final class StudioController: ObservableObject {
 
     /// Records a finished guided session as a manual workout through the one manual-workout path (S25), so it counts in
     /// the history, the load and the plan's done days like any logged session. Under a minute records nothing.
-    func recordGuided(_ session: StudioSession, seconds: Int, repo: Repository) async {
-        guard let row = StudioSessionRecord.workout(session, seconds: seconds, endTs: Int(Date().timeIntervalSince1970))
-        else { return }
+    func recordGuided(_ session: StudioSession, plan: StudioPlan?, finish: StudioGuidedFinish,
+                      repo: Repository) async {
+        let now = Int(Date().timeIntervalSince1970)
+        guard let row = StudioSessionRecord.workout(session, seconds: finish.seconds, endTs: now) else { return }
         await repo.saveManualWorkout(row)
+        // Effort goes to the one session-RPE store, keyed by the workout's start like any rating of a manual workout.
+        if let effort = finish.effort {
+            await repo.recordSessionRPE(Double(effort), startTs: row.startTs, sport: row.sport, ratedAtTs: now)
+        }
+        guard let plan, let store = await repo.storeHandle() else { return }
+        if let feeling = finish.feeling {
+            try? await store.upsertStudioFeedback(.feeling(planId: plan.id, day: today, session: session,
+                                                           value: feeling, createdAt: now))
+        }
+        // Today's planned row of this session is done, so the week and the next recap count it.
+        if let week = plan.weekIndex(of: today),
+           var entry = try? await store.plannedDay(id: StudioMaterialize.rowId(planId: plan.id, week: week,
+                                                                             sessionId: session.id)),
+           entry.status != .done {
+            entry.status = .done
+            entry.completionEvidence = "wearer"
+            try? await store.upsertPlannedDays([entry])
+        }
+    }
+
+    /// What the screen after a guided session says: this week's done sessions and the plan's done count come from the
+    /// plan's stored rows, the rest from the plan and the player (`StudioSessionRecap`).
+    func recap(_ session: StudioSession, plan: StudioPlan, player: GuidedPlayer, repo: Repository) async -> StudioSessionRecap {
+        var doneThisWeek = Set<String>()
+        var doneBefore = 0
+        let week = plan.weekIndex(of: today)
+        if let store = await repo.storeHandle(),
+           let rows = try? await store.plannedDays(from: plan.startDay, to: today, source: .studio) {
+            for row in rows where StudioMaterialize.belongs(row, to: plan.id) && row.status == .done {
+                doneBefore += 1
+                let rowWeek = StudioMaterialize.week(ofRow: row, planId: plan.id)
+                if let rowWeek, rowWeek == week {
+                    doneThisWeek.insert(String(row.id.dropFirst("studio:\(plan.id):\(rowWeek):".count)))
+                }
+            }
+        }
+        return StudioSessionRecap.make(plan: plan, session: session, day: today, seconds: player.totalSeconds,
+                                       player: player, doneThisWeek: doneThisWeek, doneBefore: doneBefore)
     }
 
     // MARK: The living plan's offers
