@@ -70,9 +70,9 @@ public enum StudioTarget: Codable, Equatable, Hashable, Sendable {
         case .zone(let z):
             switch z { case ...1: return .recovery; case 2: return .easy; case 3: return .steady; case 4: return .threshold
             default: return .hard }
-        case .criticalSpeedShare(let low, _):
-            switch low { case ..<0.75: return .easy; case ..<0.85: return .steady; case ..<0.93: return .tempo
-            case ..<1.0: return .threshold; case ..<1.15: return .hard; default: return .sprint }
+        case .criticalSpeedShare(let low, let high):
+            // The one table: the band reads as the effort of its middle (`StudioTargetResolver`).
+            return StudioTargetResolver.effort(ofCriticalSpeedShare: (low + high) / 2)
         case .pace, .heartRate, .power:
             // Absolute numbers carry no effort without the athlete; `StudioTargetResolver` reads them with the profile.
             return .steady
