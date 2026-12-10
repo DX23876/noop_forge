@@ -189,6 +189,14 @@ public enum CoreCall {
         func int(_ k: String, _ fallback: Int) -> Int { (args[k] as? NSNumber)?.intValue ?? fallback }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
         switch op {
+        case "healthPlatform.chooseInSetup":
+            // Setup ended with the watch chosen: it is the device now where it may, not after the first import.
+            guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            let id = string("deviceId").isEmpty ? HealthPlatformDevice.healthConnectWatch : string("deviceId")
+            guard let active = try? await HealthPlatformIngest.chooseInSetup(
+                deviceId: id, brand: "Health Connect", model: "Watch", sourceKind: .healthConnectWatch, store: store)
+            else { return #"{"error":"failed"}"# }
+            return active ? #"{"ok":true,"active":true}"# : #"{"ok":true,"active":false}"#
         case "healthPlatform.ingest":
             // A watch read through Health Connect (NOOP without a strap): its single readings and nights,
             // stored under the health-platform device by the core's mapping, as on Apple.

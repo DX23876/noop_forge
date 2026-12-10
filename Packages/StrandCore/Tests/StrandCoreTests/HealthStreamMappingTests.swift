@@ -255,6 +255,35 @@ final class HealthStreamMappingTests: XCTestCase {
         XCTAssertNotNil(try reg2.all().first { $0.id == id }, "the watch is still listed, only not active")
     }
 
+    func testAWatchChosenInSetupIsTheDeviceBeforeAnyReading() async throws {
+        let store = try await WhoopStore.inMemory()
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        let seed = PairedDevice(id: MetricResolver.whoopSource, brand: "WHOOP", model: "WHOOP",
+                                sourceKind: .liveBLE, capabilities: [.hr], status: .active, addedAt: 0, lastSeenAt: 0)
+        try registry.add(seed)
+        let id = HealthPlatformDevice.appleWatch
+        let active = try await HealthPlatformIngest.chooseInSetup(deviceId: id, brand: "Apple", model: "Apple Watch",
+                                                                  sourceKind: .liveAppleWatch, store: store)
+        XCTAssertTrue(active)
+        XCTAssertEqual(try registry.activeDeviceId(), id, "the setup choice holds without an import")
+        XCTAssertEqual(try registry.all().first { $0.id == id }?.capabilities, [.hr])
+        // Choosing again changes nothing.
+        let again = try await HealthPlatformIngest.chooseInSetup(deviceId: id, brand: "Apple", model: "Apple Watch",
+                                                                 sourceKind: .liveAppleWatch, store: store)
+        XCTAssertTrue(again)
+
+        // A bound strap keeps its place; the watch is listed, not active.
+        let other = try await WhoopStore.inMemory()
+        let reg2 = DeviceRegistryStore(dbQueue: other.registryWriter)
+        var strap = seed; strap.peripheralId = "AA:BB"
+        try reg2.add(strap)
+        let kept = try await HealthPlatformIngest.chooseInSetup(deviceId: id, brand: "Apple", model: "Apple Watch",
+                                                                sourceKind: .liveAppleWatch, store: other)
+        XCTAssertFalse(kept)
+        XCTAssertEqual(try reg2.activeDeviceId(), MetricResolver.whoopSource)
+        XCTAssertNotNil(try reg2.all().first { $0.id == id })
+    }
+
     func testBeatSeriesGivesTheStrapsRMSSD() {
         // Alternating 1000 and 1040 ms: every successive difference is 40 ms, so RMSSD is 40.
         var t = 0.0, times: [Double] = [0]

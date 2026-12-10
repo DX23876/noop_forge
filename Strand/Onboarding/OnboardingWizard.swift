@@ -290,6 +290,7 @@ public struct OnboardingWizard: View {
 
     private func primaryAction() {
         if step.isLast {
+            rememberDeviceChoice()
             ambience.finish()
             #if os(iOS)
             // The tour on Today starts as the onboarding ends (round 7): four things to do once, by hand.
@@ -332,10 +333,15 @@ public struct OnboardingWizard: View {
         advanceStep()
     }
 
+    /// The presenter stores the choice as the device (`AppModel.applySetupDeviceChoice`) once setup is closed.
+    private func rememberDeviceChoice() {
+        UserDefaults.standard.set(device.rawValue, forKey: OnboardingDevice.storageKey)
+    }
+
     private func advanceStep() {
         if step == .tiles { applyTiles() }
         let flow = self.flow
-        guard stepIndex + 1 < flow.count else { ambience.finish(); onFinished(); return }
+        guard stepIndex + 1 < flow.count else { rememberDeviceChoice(); ambience.finish(); onFinished(); return }
         withAnimation(StrandMotion.gentle) { step = flow[stepIndex + 1] }
     }
 
@@ -1984,6 +1990,10 @@ private struct OnboardingDayPicture: View {
 /// The device the wearer sets up with. An Apple Watch replaces the strap: its readings come from Apple Health.
 enum OnboardingDevice: String, CaseIterable {
     case strap, appleWatch, oura
+
+    /// The choice setup ended with, for `AppModel.applySetupDeviceChoice`, which stores it as the device and
+    /// removes the key.
+    static let storageKey = "onboarding.chosenDevice"
 }
 
 /// Strap or Apple Watch. The watch is greyed out, with the reason, where this installation may not read

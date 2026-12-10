@@ -99,6 +99,33 @@ public enum HealthPlatformIngest {
                                       status: existing?.status ?? .paired,
                                       addedAt: existing?.addedAt ?? ts, lastSeenAt: ts))
         guard existing?.status != .active else { return }
+        _ = try await activateIfAllowed(deviceId: deviceId, devices: devices, registry: registry, store: store, now: ts)
+    }
+
+    /// The wearer chose this watch in setup. Registers its row before any reading arrived, with heart rate as
+    /// its one capability (every watch measures it; the first import adds or trims the rest), and makes it the
+    /// active device where `autoActivates` allows. So a watch wearer who skips the import, or whose import
+    /// brings nothing yet, is not left on the seeded strap row with strap pages and strap wording. Returns
+    /// whether the watch is the active device afterwards.
+    @discardableResult
+    public static func chooseInSetup(deviceId: String, brand: String, model: String, sourceKind: SourceKind,
+                                     store: WhoopStore, now: Date = Date()) async throws -> Bool {
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        let devices = try registry.all()
+        let existing = devices.first { $0.id == deviceId }
+        let ts = Int(now.timeIntervalSince1970)
+        if existing == nil {
+            try registry.add(PairedDevice(id: deviceId, brand: brand, model: model, nickname: nil, peripheralId: nil,
+                                          sourceKind: sourceKind, capabilities: [.hr], status: .paired,
+                                          addedAt: ts, lastSeenAt: ts))
+        }
+        if existing?.status == .active { return true }
+        return try await activateIfAllowed(deviceId: deviceId, devices: devices, registry: registry, store: store,
+                                           now: ts)
+    }
+
+    private static func activateIfAllowed(deviceId: String, devices: [PairedDevice], registry: DeviceRegistryStore,
+                                          store: WhoopStore, now ts: Int) async throws -> Bool {
         let activeId = try registry.activeDeviceId()
         let current = devices.first { $0.id == activeId }
         var recent = false
@@ -106,7 +133,9 @@ public enum HealthPlatformIngest {
             let since = ts - 14 * 86_400
             recent = !((try? await store.hrSamples(deviceId: current.id, from: since, to: ts, limit: 1)) ?? []).isEmpty
         }
-        if autoActivates(current: current, currentHasRecentData: recent) { try registry.setActive(deviceId) }
+        guard autoActivates(current: current, currentHasRecentData: recent) else { return false }
+        try registry.setActive(deviceId)
+        return true
     }
 
     /// A watch takes over only from the empty WHOOP row the first launch seeds: active, no strap ever bound

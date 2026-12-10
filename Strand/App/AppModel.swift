@@ -2273,6 +2273,23 @@ final class AppModel: ObservableObject {
     }
 
     #if os(iOS)
+    /// Setup ended with the Apple Watch chosen (`OnboardingDevice.storageKey`): the watch becomes the device now,
+    /// where it may (`HealthPlatformIngest.chooseInSetup`), instead of after the first Health import. A strap or
+    /// ring choice leaves the registry alone. The key is removed either way, so this runs once.
+    func applySetupDeviceChoice() async {
+        let defaults = UserDefaults.standard
+        guard let raw = defaults.string(forKey: OnboardingDevice.storageKey) else { return }
+        defaults.removeObject(forKey: OnboardingDevice.storageKey)
+        guard OnboardingDevice(rawValue: raw) == .appleWatch else { return }
+        await wireSourceCoordinator()
+        guard let registry = deviceRegistry, let store = await repo.storeHandle() else { return }
+        let active = (try? await HealthPlatformIngest.chooseInSetup(
+            deviceId: AppleWatchDevice.deviceId, brand: "Apple", model: "Apple Watch",
+            sourceKind: .liveAppleWatch, store: store)) ?? false
+        registry.reload()
+        if active { await adoptActiveDevice(AppleWatchDevice.deviceId) }
+    }
+
     /// Materialize Apple Health as a device and update the source that feeds Today.
     /// Only replaces the seeded WHOOP row while it is still a placeholder with no strap and no data;
     /// a physical or user-selected source always keeps priority.

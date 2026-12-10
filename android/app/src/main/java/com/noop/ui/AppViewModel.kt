@@ -193,6 +193,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Setup ended with the watch chosen: register it and switch to it where the core allows. */
+    fun chooseWatchFromSetup() {
+        viewModelScope.launch {
+            val active = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.noop.core.CoreHealthPlatform.chooseInSetup()
+            }
+            if (active) setActiveDevice(com.noop.core.CoreHealthPlatform.DEVICE_ID)
+        }
+    }
+
     /** Pairing outlives the page that started it: the page closes as soon as the strap is picked. */
     fun registerDeviceInBackground(device: com.noop.data.PairedDeviceRow, makeActive: Boolean) {
         viewModelScope.launch { registerDevice(device, makeActive) }

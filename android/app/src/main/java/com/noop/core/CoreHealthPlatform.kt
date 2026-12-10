@@ -56,6 +56,17 @@ class CoreHealthPlatform {
     companion object {
         /** `HealthPlatformDevice.healthConnectWatch` in the core. */
         const val DEVICE_ID = "health-connect-watch"
+        /**
+         * Setup ended with the watch chosen (`HealthPlatformIngest.chooseInSetup`): the watch is registered and made
+         * the device where it may, before any import. True when it is the active device afterwards. Blocking.
+         */
+        fun chooseInSetup(): Boolean {
+            if (!SwiftCore.available) return false
+            val answer = SwiftCore.call("healthPlatform.chooseInSetup", JSONObject().put("deviceId", DEVICE_ID).toString())
+                ?: return false
+            return runCatching { JSONObject(answer).optBoolean("active") }.getOrDefault(false)
+        }
+
         /** Whether [activeId], the registry's active device, is the Health Connect watch. */
         fun isActive(activeId: String?): Boolean = activeId == DEVICE_ID
         /** The rows NOOP computes from that watch's readings. */

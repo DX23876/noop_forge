@@ -771,6 +771,8 @@ private struct iOSRootView: View {
             if !onboarded && !demoBypass {
                 OnboardingWizard(onFinished: {
                     onboarded = true
+                    // The watch chosen in setup is the device from now on, not only after the first Health import.
+                    Task { await model.applySetupDeviceChoice() }
                     // A brand-new user just saw the expectations in onboarding — don't also pop the
                     // changelog at them; mark them current.
                     lastSeenChangelog = AppChangelog.currentVersion

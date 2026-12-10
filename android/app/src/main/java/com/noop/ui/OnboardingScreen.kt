@@ -181,6 +181,9 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
 
     fun complete() {
         OnboardingAmbience.finish()
+        // The watch chosen in setup is the device from now on, not only after the first Health Connect import
+        // (as on iOS). The view model outlives this screen, so the switch finishes after it closes.
+        if (device == OnboardingDevice.Watch) viewModel.chooseWatchFromSetup()
         // Onboarding deferred the foreground promotion; do it now if a strap is live.
         viewModel.promoteBackgroundConnectionIfActive()
         // The tour on Today starts as the onboarding ends (round 7), as on iOS.
