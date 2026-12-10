@@ -277,6 +277,12 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     public var wearerMessage: String?
     public var createdAt: Int
     public var updatedAt: Int
+    /// The planning engine's version that made the plan (`StudioEngine.version`), nil for plans from before it was
+    /// recorded, which read as 1. A newer engine never rewrites a running plan by itself (S27).
+    public var engine: Int?
+
+    /// The engine version the plan was made under.
+    public var engineVersion: Int { engine ?? 1 }
 
     public init(id: String = UUID().uuidString, title: String, goals: StudioGoalStack, availability: StudioAvailability,
                 setup: StudioSetup, periodization: StudioPeriodization = .automatic, startDay: String,

@@ -3144,6 +3144,13 @@ The owner wants the best training planner of all time as the app's showcase, in 
   not read imported Apple Health days; a weight-loss goal gets three strength sessions with ample time; a sport's
   played days do not shift diet calories; warm words get new keys; reminders are off by default; exercise names
   are translated only for the set the solver reaches.
+- **S27** Every plan the solver makes records the engine version (`StudioPlan.engine`, `StudioEngine.version`,
+  now 2; a plan without it reads as 1). A newer engine never rewrites a running plan by itself; a rebuild will
+  only ever be offered (specified in the round 2 plan, not built). A persona bank of eight typical wearers holds
+  the three strategies of each as readable golden plans; any change to the solver's output fails it until the
+  engine version is bumped and the goldens are rewritten, so a plan change is always deliberate and visible in
+  review. Its first run found the solver planning more hard sets for a region than the validator allows (now
+  trimmed in the solver by the validator's own limit) and four weaker plans listed in the round 2 plan.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

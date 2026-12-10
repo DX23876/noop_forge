@@ -177,3 +177,10 @@ public enum StudioConstants {
     /// A change in estimated 1RM is reported only from this share. Grgic 2020; Hopkins 2000.
     public static let reportableOneRMChange = 0.06
 }
+
+/// The planning engine's version, stored in every plan the solver makes (`StudioPlan.engine`). Bump it with any
+/// change that alters a persona bank golden (`StudioPersonaBankTests`) or how a stored plan's weeks expand, so a
+/// running plan is never silently changed: a newer engine may only offer a rebuild (S27).
+public enum StudioEngine {
+    public static let version = 2
+}

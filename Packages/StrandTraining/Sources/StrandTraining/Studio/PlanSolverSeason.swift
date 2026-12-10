@@ -240,6 +240,11 @@ struct SolverSeason {
             var tested: [Int: [StudioSession]] = [:]
             for _ in 0..<60 {
                 template = phaseTemplate(shape: shape, phaseIndex: pi, minutes: minutes, caps: caps)
+                // No region above its weekly hard-set ceiling, by the validator's own limit and trimming (S27).
+                let experience = request.profile.experience
+                template = StudioCatalogue(catalog).cappingRegionSets(template) {
+                    StudioCatalogue.regionLimit($0, profile: request.profile, experience: experience)
+                }
                 growth = StudioGrowth(enduranceStep: step, lighterEvery: shape.lighterEvery, lighterShare: lighterShare,
                                       holding: held.map { sessionId(pi, $0) })
                 weeks = (0..<shape.weeks).map { StudioGrowthRule.apply(growth, to: template, weekInPhase: $0) }

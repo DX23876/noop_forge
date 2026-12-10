@@ -45,6 +45,38 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 7. Exercise names are translated only for the set the solver reaches, after the persona bank pins it.
 
 
+## What the persona bank found on its first run (2026-12-10 night)
+
+The bank (`Packages/StrandTraining/Tests/StrandTrainingTests/Personas`, eight wearers, golden plans as readable
+text) caught these on its first run. Fixed tonight:
+
+- **Too many hard sets for a region (fixed).** The experienced lifter's second block held 22 hard shoulder sets
+  against a ceiling of 20, which the validator then had to trim (breaks S15). The solver now trims each phase
+  template by the validator's own limit and order (`StudioCatalogue.regionLimit`, `cappingRegionSets`).
+
+Open, with the recommended fix (next round, each with an engine version bump and new goldens):
+
+1. **A footballer who said yes to strength gets none.** Played days Tuesday and Saturday plus a hard club
+   training on Thursday leave Monday, Wednesday and Friday, each the day before a key day. Two strength sessions
+   are full-body templates that lean on the legs, so the 48-hour rule forbids every free day. Fix: when every
+   free day is too close to a key day, plan an upper-body and trunk session there (no main squat, hinge or lunge);
+   `legsTemplates` and `makeStrengthSession` take a per-slot "no heavy legs" choice. Until then the plan shows
+   the conflict "too little time", which is the wrong reason.
+2. **The hybrid runner and lifter gets one strength day in five.** Its strength goal reads 0.50 in every
+   strategy, even with a free 90-minute Saturday. Likely the same cause (full-body templates near the long run
+   and the threshold run); the same fix applies, plus a check that the balanced strategy places the second
+   strength day before it lengthens easy runs.
+3. **The experienced lifter's balance.** The balanced plan holds 4 hard chest sets a week against 15 to 17 for the
+   back and 22 for the arms. That is the P4 balance item (push and pull, section D.5); it should be the first P4
+   piece built.
+4. **Little coverage for the beginner, the weight-loss wearer and the over-60 wearer.** Each plan says "gives
+   up" its own only goal with "too little time" while minutes stay free (beginner 75 to 112 of 135 minutes,
+   weight loss 111 to 141 of 180). Partly honest (the WHO 150 minutes do not fit three 45-minute days), partly the
+   solver keeping beginners short. Check the wording ("gives up" for the only goal reads harsh) and whether the
+   strategies should fill the offered minutes up to the safety caps.
+5. **Age is not read.** The over-60 wearer gets the same plan as a younger one (`StudioRequest` has no age). The
+   P7 spec covers balance work and age.
+
 ## A. P0 safety net and P8 (agent spec)
 
 ## Training Studio spec: P0 safety net and P8
@@ -1091,3 +1123,250 @@ Stays spec:
 - all P6 items except the coach context.
 
 Every commit carries `Android-follow-up: <screen>`, since the logic is in the core and the screens follow later. App-target Swift gets reported as compiled under the local Xcode, not the pinned one.
+
+## D. P4 strength for experienced lifters (agent spec)
+
+# P4 spec: strength for experienced lifters (Training Studio)
+
+Read on `feature/training-studio` at b6ad53708. Nothing was edited. Someone else currently has uncommitted edits in `PlanSolverWeek.swift` (`fixedKeyDays` → `anchorsKeyDay`, S25) and `StudioOffersTests.swift`. Leave those two files alone tonight, or rebase onto them.
+
+### Verified state (what exists)
+
+- **`StudioSetup`** (`Studio/StudioPlan.swift:78-108`) is synthesized Codable. Its fields are place, equipment, experience, spare, wanted, avoided, `weightStepKg` (:88), detailed, the two stated running values and `addsStrength`. There is no style, length, superset, rotation or focus field.
+- **Strength content** is built in `PlanSolverSeason.makeStrengthSession` (:439-500), which calls `PlanBuilder.draft(plan, …, now: 0)`.
+  - The draft is cached by `draftKey = days|emphasis|minutes|weekdays` (:459-461). The phase is not in the key, so the same exercises run in every block and only an emphasis change differs.
+  - The conversion at :463-492 throws away `draft.reasons` (focus, spares, chosen; `PlanShaping.swift:72-90`), `draft.slots` and every `supersetId`.
+- **Focus** comes only from strength or muscle goal regions (:450-452). The goal's `lifts` are never pinned: `pins()` (:503) reads only `setup.wanted`, and neither the iOS goal sheet nor `StudioCoachBridge` copies lifts into it. `PlanAudit.swift:134-144` still judges a strength goal by those lifts. **This is a bug:** a bench goal can be planned without a bench press.
+- **Style (item 1, confirmed missing):** equipment is a hard filter only. `PlanBuilder.rank` (:319-331) puts main lifts in the order barbell, then dumbbell or kettlebell, then machine or cable, then body weight. Accessories are ordered by title alone.
+- **Supersets (item 3, confirmed never set):** `StudioExercise.supersetGroup` exists (`StudioSession.swift:180`) and the solver never sets it. Everything downstream already handles it: `GuidedScript.strength` (:160-197, rounds with one rest per round), `StudioMaterialize.routine` (→ `RoutineExercise.supersetId`), `SessionEstimate.seconds` (a pair costs the longer of the two) and the editor's manual join toggle.
+- **Weight step (item 4, confirmed):** in the Studio, `weightStepKg` only reaches `PlanRequest.progression`, which the conversion discards. `SessionRegulation.nextSetLoad` (:265) has no caller outside tests. The logger's −/+ uses `TrainingPreferences.weightStep(for:)` (`Strand/Data/TrainingPreferences.swift:197`) through `WeightIncrement.step`: the barbell gets two of the smallest plates, everything else gets one configured step.
+- **Session length:** a strength item is 60 minutes when a strength or muscle goal exists, else 30 (`PlanSolverWeek.swift:483`). There is no wearer preference.
+- **Balance (item 5):** there is no push/pull, single-leg, grip or neck rule in the solver, the validator or the audit (finding codes are at `StudioEngineTypes.swift:217-224`). The split templates are balanced by construction (`PlanBuilder.swift:153-214`), but a chest focus adds pushing only.
+- **Goals:** `StudioGoal.repeats` (`StudioGoal.swift:67`) lets only races, endurance goals and sports repeat (S21). One strength goal and one muscle goal can sit together, and a strength goal holds up to three lifts.
+- **Editor (iOS):** `StudioStrengthEditor` has no swap and no reason per exercise. Its "Add exercise" button does nothing: `StudioSessionSheet.swift:44` never passes `onAddExercise`. The reusable `TrainingExerciseLibraryView` (`Strand/Screens/TrainingExerciseLibraryView.swift:28`, modes `.replace` and `.addToRoutine`, `onPick`) is already there.
+- **Catalogue:** it has no paused, deficit or tempo exercises. `TrainingExercise.isUnilateral` exists. The only "neck" entries are stretches and behind-the-neck presses. Grip work is "Farmers Walk" (pattern `.carry`) and the wrist curls.
+
+### Data model (one optional block, old JSON decodes)
+
+```swift
+public enum StudioStrengthStyle: String, Codable, CaseIterable, Sendable { case mixed, freeWeights, machines, bodyweight }
+public enum StudioSupersetUse: String, Codable, CaseIterable, Sendable { case never, whenShort, often }
+public enum StudioRotation: String, Codable, CaseIterable, Sendable { case keep, accessories, accessoriesAndVariants }
+public enum StudioSessionLength: String, Codable, CaseIterable, Sendable { case short, standard, long }
+public struct StudioStrengthPrefs: Codable, Equatable, Sendable {
+    public var style: StudioStrengthStyle?; public var supersets: StudioSupersetUse?
+    public var rotation: StudioRotation?; public var length: StudioSessionLength?
+    public var focus: [TrainingBodyRegion]?   // without a muscle goal (weak back)
+    public var pins: [PlanPin]?               // swaps on the board, keyed like the old planner
+}
+StudioSetup.strength: StudioStrengthPrefs?    // nil or every field nil = the engine exactly as today
+StudioExercise.why: [StudioExerciseReason]?; StudioExercise.slot: PlanPinSlot?; StudioExercise.variant: StudioLiftVariant?
+public enum StudioExerciseReason: Codable, Hashable, Sendable {
+    case mainLift(TrainingMovementPattern), goalLift(String), focus(TrainingBodyRegion), spares(BodyCare.Part),
+         chosen, style(StudioStrengthStyle), rotated, pairedForTime }
+public enum StudioLiftVariant: String, Codable, CaseIterable, Sendable { case paused, slowLowering, deficit }
+```
+
+- Optional properties are encoded with `encodeIfPresent`, so today's plans and today's `PlannedDay.detail` strings stay byte-identical. No row churn.
+- The builder fills each preference from one core function, `StudioStrengthPrefs.recommended(goals:experience:place:week:)`, which is the coach's recommendation. The wearer can override every field.
+- `StudioCoachBridge` (StrandCore, ~:440) parses `style`, `supersets`, `rotation`, `session_length` and `focus_regions`. Add them to the `CoachStudioTools` schema as well.
+
+**Analysis migration required: no.** Plans and preferences are inputs, and the reasons describe the input.
+- Variants are lighter than the plain lift, so the athlete model's best e1RM over 84 days cannot rise from them (`AthleteModel.swift:322`).
+- The per-session trend in `sessionBests` will show dips on variant days. That is accepted; say it in the notes.
+
+### Per item
+
+#### 1. Training style (M)
+- **Core:**
+  - `PlanRequest.style: StudioStrengthStyle?` (default nil, so the old planner is untouched). `rank` gets one table per style, still behind the reviewed-first rule.
+  - **Free weights:** barbell 0, dumbbell or kettlebell 2, cable 4, machine 5, body weight 6, for every slot.
+  - **Machines:** machine 0, cable 1, smith 2, dumbbell 3, barbell 4, body weight 6.
+  - **Body weight:** body weight or pull-up bar 0, band 1, dumbbell 3, others 9.
+  - **Mixed:** main lifts as free weights, accessories as machines.
+  - nil keeps today's order. Equipment stays the hard filter, and spared parts still use `gentleRank` first.
+- **Recommended:** home or outside gives body weight, a beginner in a gym gets mixed, anyone else in a gym gets free weights.
+- **iOS:** see the builder section below.
+- **Tests:** a machines setup takes the machine variant for every pattern the catalogue covers; with nil the plan equals the golden fixture.
+
+#### 2. Rotation between blocks (M)
+- **Core:**
+  - `PlanRequest.rotation: (index: Int, variants: Bool)?`. When set, each non-pinned accessory slot and each second or later weekly occurrence of a main pattern takes candidate number `index % min(3, count)` instead of the first one.
+  - These stay fixed: the first occurrence of every main pattern, goal lifts and pins.
+  - In `makeStrengthSession`, `index` = the phase index (or `weekIndex / planStabilityWeeks` (8) in a single-phase plan). `draftKey` gets `|r\(index)` only when rotation is on, so old plans keep their key.
+  - Variants (`accessoriesAndVariants`) go on the second weekly occurrence of squat, hinge or push in non-peak phases. Never in realization, peak, taper or race (specificity).
+    - Paused: tempo "2-2-1-0".
+    - Slow lowering: tempo "4-0-1-0".
+    - Deficit: hinge only, carried as a note.
+  - `StudioMaterialize` writes the set's tempo and a note key.
+- **Sources:**
+  - Fonseca 2014 (JSCR 28:3085): varied exercises gave more complete quadriceps growth.
+  - Kassiano 2022 (JSCR 36:1753): some variation helps, excessive variation does not.
+  - Baz-Valle 2019 (PLoS One 14:e0226989): random variation compromised outcomes and raised motivation.
+  - Schoenfeld 2015 (Sports Med 45:577): repetition durations of 0.5 to 8 s grow muscle alike.
+  - Wilk 2021 (Sports Med 51:1629): tempo review.
+  - Verify the DOIs into science.md §6 before quoting.
+- **iOS:** a "New this block" chip, plus the variant line on the row.
+- **Tests:**
+  - Main lifts are identical across phases while accessories differ between phase 0 and 1.
+  - With rotation `keep` or nil, the plan equals the golden fixture.
+  - Every variant session passes `testValidatorRepairsNothingTheSolverWrote`.
+
+#### 3. Supersets (M)
+- **Where:** pair inside `PlanBuilder.draft` **before** `trim` (:509). Otherwise trim has already cut the accessories that pairing would have saved. `PlanRequest.supersets: StudioSupersetUse?` (nil = never).
+- **Which pairs (deterministic, scanned from the last accessory upward):**
+  - Antagonists: horizontal push with horizontal pull, vertical push with vertical pull, elbow flexion with extension, knee extension with flexion.
+  - Non-competing: an upper accessory with calf raise or trunk work, shoulder isolation with trunk.
+- **Never paired:**
+  - Two leg-dominant compounds.
+  - A hinge or carry with any pull (both tax the grip).
+  - A main lift in a strength dose (reps ≤ 6 or RIR at or below the strength midpoint). It keeps its full rest: Schoenfeld 2016, JSCR 30:1805, 3 min beat 1 min in trained men.
+  - Anything on a spared part.
+- **When:**
+  - `whenShort`: pair only while `SessionEstimate.seconds` is over the budget, and stop once it fits.
+  - `often`: every eligible pair, from the start.
+- **Rest:** both exercises carry `max(restA, restB)`, at least 90 s. `GuidedScript` already rests once per round. Reason `.pairedForTime`.
+- **Conversion:** `supersetId` becomes a group number.
+- **Time saved:** `SessionEstimate` already prices it, and typical accessory pairs save about 35 to 50 %.
+- **Sources:**
+  - Robbins 2010 (JSCR 24:2632; review JSCR 24:2873): paired sets kept volume load in about half the time.
+  - Weakley 2017 (Eur J Appl Physiol 117:1877): supersets are more time-efficient and feel harder.
+  - Zhang 2025 (Sports Med, meta-analysis): chronic outcomes similar. Mark the figures UNVERIFIED until read.
+  - Iversen 2021 (Sports Med 51:2079): already the source for the 30-minute item.
+- **Recommended:** `whenShort` for every new plan.
+- **Tests:**
+  - At 30 minutes with `whenShort`, the session keeps more accessories than today and fits the budget.
+  - A strength-dose main lift is never grouped.
+  - A hinge is never paired with a row.
+  - The guided script alternates the pair.
+  - nil equals the golden fixture.
+
+#### 4. Weight steps per equipment (M, core S)
+- **Core:**
+  - `WeightSteps: Codable, Equatable { barbellKg?, dumbbellKg?, machineKg?, kettlebellKg?, cableKg? }`.
+  - Extend the **one** resolver, `WeightIncrement.step(equipmentIds:platePairsKg:steps:fallbackKg:)`. The barbell class keeps two of the smallest plates; every other class uses its own step, else the fallback.
+  - Defaults: dumbbell 2 kg / 5 lb, machine 5 kg / 10 lb, kettlebell 4 kg / 9 lb, cable 2.5 kg / 5 lb.
+- **Where it lives:** in Training settings beside the plates (keys `training.weightSteps` and `.imperial`). Steps belong to the equipment, not to a plan.
+  - `TrainingPreferences.weightStep(for:)` passes it on, and any future `nextSetLoad` caller and `TestWeekCheck` read the same function. That keeps it one readout of one fact.
+  - `StudioSetup.weightStepKg` stays, for decoding only.
+- **iOS:** a "Weight steps" group in Settings › Training. Values in the wearer's unit, never kg only.
+- **Tests:** a resolver table per class in kg and lb; the barbell result is unchanged (existing `WorkoutEntryTests:47`).
+
+#### 5. Balance (S/M)
+- **Core:** one reader, `PlanAudit.strengthBalance(week:) -> (push, pull, singleLegSets)`, counted in weekly hard sets by primary pattern; single-leg = lunge pattern or `isUnilateral` lower-body work. Two new audit codes, severity `.info` (so no plan is repaired and `testAuditRaisesNoNoticeTheSolverForbids` holds):
+  - `pushPullUneven` when pull < 0.8 × push.
+  - `noSingleLegWork` when a week has two or more leg sessions and zero single-leg sets.
+- **Solver:** only with prefs set (focus or supersets), a chest focus also adds a horizontal pull. It becomes that focus's antagonist pair.
+- **Sources:**
+  - Kolber 2009 (JSCR 23:148) and Kolber 2010 (JSCR 24:1696): recreational lifters lean toward the front of the shoulder. Observational, so the 0.8 is a NOOP default; say so.
+  - Speirs 2016 (JSCR 30:386): unilateral and bilateral squats give similar strength gains, which is why single-leg work is an info, never an order.
+- **Grip and neck stay spec:** the catalogue has no neck strengthening work, and grip belongs with climbing in S24 point 3.
+- **iOS:** one line in `StudioAuditView` and two texts in `StudioFindingText`.
+- **Tests:** codes fire on a hand-built push-heavy week; every persona plan is silent.
+
+#### 6. More strength goals, focus without a muscle goal (S)
+- **Core:**
+  - `pins()` pins the lifts of every strength goal in rank order, then `prefs.pins`, then `wanted`. Fixes the bug above.
+  - `StudioGoal.repeats` adds `.strength`: a dated lift goal beside an open one. This changes S21 and needs a decision entry. Emphasis still follows the first strength goal.
+  - `plan.focus` = goal regions ∪ `prefs.focus`.
+  - The audit holds a focus region to at least `regionHardSets(r).lowerBound` and words it through the existing `regionUnderTarget`.
+- **iOS:** the second strength tile repeats; the builder gets an "Extra work for" chip row.
+- **Tests:**
+  - A goal lift appears in at least two sessions a week, so `goalCoverage` reaches 1 at two or more sessions.
+  - Back focus with a health goal adds a vertical pull on upper days.
+  - Old stacks decode.
+
+#### 7. Session length (S)
+- **Core:** `StudioConstants.strengthSessionMinutes` = short 40, standard 60, long 80 (NOOP; volume per week matters, per-session length does not: Schoenfeld 2019, J Sports Sci 37:1286). At :483, `size = prefs.length.map(minutes) ?? (heavy ? 60 : 30)`. Day caps still bind.
+- **Recommended:** short when the usual day has 45 minutes or fewer.
+- **Tests:** short gives 40-minute items; nil equals the golden fixture.
+
+#### 8. Swap, library, "why" (M/L)
+- **Core:**
+  - The conversion keeps `draft.reasons` and `slots` as `why` and `slot`, adding `.mainLift` and `.goalLift`. Accessories with no reason read "Supports the main lifts".
+  - `StudioSwap.options(for:session:setup:catalogue:held:)` wraps `ExerciseSwap.suggestions` (`ExerciseSwap.swift:57`) with equipment, style order, avoided, spared and exercises already in the session.
+  - `StudioPlan.swapping(entryId:sessionId:week:to:scope:)` takes `.thisWeek` or `.wholePlan`. The whole-plan scope rewrites the same slot in every template and override, and writes the `PlanPin` so a rebuild keeps it.
+  - `StudioExerciseWhy.lines(…)` is the one reader for chips and the sheet.
+- **iOS:**
+  - Leading swipe "Swap" opens `StudioSwapSheet`: same movement first, "Browse all exercises" opens `TrainingExerciseLibraryView(mode: .replace)`.
+  - Wire "Add exercise" to `.addToRoutine`.
+  - A reason chip under each name; tapping it opens the "Why this exercise" sheet.
+- **Tests:**
+  - A swap with whole-plan scope survives a rebuild.
+  - Options never offer an avoided exercise or one outside the equipment.
+  - An old plan (`why` nil) still yields a reason line.
+
+### Builder: "Your strength sessions" (iOS, M)
+
+This goes on the body card. It appears only when the plan holds strength. All controls are Forge segmented pickers and chips, using ForgeFont and ForgeColor tokens. No nested type named like a property wrapper.
+- Simple mode shows style, length and focus.
+- Detailed mode also shows supersets and rotation.
+
+### Strings (English)
+
+- **Builder**
+  - "Your strength sessions", "The coach suggests these. Change anything you like.", "Recommended for you"
+  - "How you like to train": "Mixed", "Free weights", "Machines", "Body weight"
+  - Style captions:
+    - "Main lifts with a barbell or dumbbells, the extras on machines and cables."
+    - "Barbell and dumbbells first; machines only where nothing else fits."
+    - "Machines and cables first: guided, quick to set up, easy to load in small steps."
+    - "Your own body first; harder variations and more repetitions instead of more weight."
+  - "Session length": "Short", "Standard", "Long", "About \(n) minutes"
+  - "Supersets": "Never", "When time is short", "Often", "Two exercises that do not compete, done back to back. It saves time; the hard sets stay the same."
+  - "Exercises between blocks": "Keep them", "Change the extras", "Change extras and variations", "Main lifts stay, so you can see them grow."
+  - "Extra work for", "Adds one exercise for each region on the days that train it."
+- **Reasons and the "why" sheet:** "Why this exercise", "Main lift", "Your goal lift", "Extra work for \(region)", "Gentler on your \(part)", "Your choice", "Fits how you like to train", "New this block", "Paired to fit your time", "Supports the main lifts"
+- **Variants:** "Paused: hold 2 seconds at the bottom", "Slow lowering: 4 seconds down", "Deficit: stand on a low plate"
+- **Swap:** "Swap", "Swap exercise", "Same movement", "Browse all exercises", "Only what I have", "Change it where?", "Only this week", "Every week of the plan", "Never plan this exercise again"
+- **Audit:**
+  - "Pulling \(pull) and pushing \(push) hard sets a week."
+  - "More pushing than pulling this week. A row or a pull-down would even it out."
+  - "No single-leg work this week. A lunge or split squat now and then helps both legs keep up."
+- **Settings:** "Weight steps", "Barbell", "Dumbbells", "Machines", "Kettlebells", "Cables", "The smallest jump each kind of equipment allows. The barbell uses two of your smallest plates."
+
+### Golden and safety tests
+
+1. **`StudioStrengthGoldenTests`** is committed first, from HEAD.
+   - Personas: strength 3-day gym; muscle 4-day; health 2-day home; hybrid; body weight outside; 30-minute busy week.
+   - Each is solved with `strength = nil` and encoded with sorted keys into fixtures.
+   - Asserts: P4 leaves every fixture byte-identical; `StudioStrengthPrefs()` with every field nil gives the same; materialized row `detail` strings are unchanged.
+   - This seeds the persona bank STATE.md lists as next-round item 1.
+2. A literal JSON of today's `StudioPlan` decodes, and re-encodes without new keys.
+3. Every persona, with every option on, passes `testValidatorRepairsNothingTheSolverWrote` (S15).
+
+### Old planner: strength features the Studio would lose
+
+From inventory.md:
+- **Covered by this package:**
+  - Swap sheet and pins (3.22, 2.23) → item 8.
+  - Reason pills (3.4, 3.30) → item 8.
+  - Upper or lower lean (3.12) → item 6 focus.
+  - Weight step lever (3.14) → item 4.
+- **Not covered, needs an owner decision:**
+  - Per-routine progression policies (Off, Linear, Double, Greyskull, Time), "Deload after n misses" and "Exclude from automatic progression" (9.40). Studio routines carry no `ProgressionConfiguration`; the logger only prefills last time's weights.
+  - Joint-pain swap holds (`ExerciseSwap.held`, 14 days): the Studio never reads them. Pass them as `held` in `StudioSwap` and to the solver's `avoided`. Small.
+  - The published programmes (StrongLifts 5×5, Greyskull, …) with A/B rotation (`TrainingRotation`): `StudioSystems` has only three strength systems.
+  - The RIR load offer (`nextSetLoad`) is unwired.
+
+### Overnight build order
+
+**Realistic tonight**, each step its own commit. Every commit carries "Analysis migration required: no". iOS commits carry `Android-follow-up: Studio strength prefs, swap and why sheet`.
+1. Golden fixtures (S).
+2. Data model, decode test and coach bridge (S; also `swift build` in NoopCoreJNI).
+3. Goal-lift pins, focus and repeating strength goals (S).
+4. Session length (S).
+5. Supersets (M).
+6. Style (M).
+7. Reasons, swap and library, plus the dead "Add exercise" button (M/L).
+8. Builder strength section (M).
+9. Balance audit (S/M).
+
+Then run the cheap checks (`swift test` in StrandTraining and StrandCore, Tools Python, i18n audit) and one simulator build at the end.
+
+**Stays spec:**
+- Rotation and variants (M): needs the season cache change and photo review.
+- Weight-step settings UI and the logger wiring (core resolver only if time is left).
+- Grip and neck, progression policies, pain holds, more proven strength systems.
+- Android: all of it, through the core later.
+- Decision entries for the overrides (the next free S numbers after S25): prefs nil means unchanged, and strength goals now repeat.

@@ -1,0 +1,168 @@
+# Persona beginner
+engine 2
+New to training, three short days, a health goal, strength offered and taken.
+
+## primaryFirst: 75 min a week, 12 weeks
+phases base×6 build×6
+coverage health 0.64
+gives up health
+conflicts tooLittleTime health
+week 1: 75 min
+  1 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 15' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 2: 75 min
+  1 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 15' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 3: 60 min
+  1 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 12' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 36' Easy walk | steady s(2160)
+week 4: 75 min
+  1 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 15' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 5: 75 min
+  1 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 15' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 6: 60 min
+  1 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 12' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 36' Easy walk | steady s(2160)
+week 7: 75 min
+  1 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 15' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 8: 75 min
+  1 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 15' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 9: 60 min
+  1 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 12' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 36' Easy walk | steady s(2160)
+week 10: 75 min
+  1 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 15' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 11: 75 min
+  1 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 15' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 12: 60 min
+  1 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  3 strength hard 12' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
+  6 walking easy 36' Easy walk | steady s(2160)
+content 5bf09211ed335051
+
+## balanced: 112 min a week, 12 weeks
+phases base×6 build×6
+coverage health 0.52
+gives up health
+conflicts tooLittleTime health
+week 1: 112 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 37' Easy walk | steady s(2220)
+week 2: 114 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 39' Easy walk | steady s(2370)
+week 3: 90 min
+  1 walking easy 36' key Long walk | steady s(2160)
+  3 strength hard 24' Full body A | noop:back-squat 2×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 30' Easy walk | steady s(1776)
+week 4: 117 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 42' Easy walk | steady s(2529)
+week 5: 120 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 6: 90 min
+  1 walking easy 36' key Long walk | steady s(2160)
+  3 strength hard 24' Full body A | noop:back-squat 2×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 30' Easy walk | steady s(1776)
+week 7: 120 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 8: 120 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 9: 96 min
+  1 walking easy 36' key Long walk | steady s(2160)
+  3 strength hard 24' Full body A | noop:back-squat 2×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 36' Easy walk | steady s(2160)
+week 10: 120 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 11: 120 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 12: 96 min
+  1 walking easy 36' key Long walk | steady s(2160)
+  3 strength hard 24' Full body A | noop:back-squat 2×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  6 walking easy 36' Easy walk | steady s(2160)
+content 3bf1298294de69bd
+
+## minimal: 97 min a week, 12 weeks
+phases base×6 build×6
+coverage health 0.52
+gives up health
+conflicts tooLittleTime health
+week 1: 97 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 37' Easy walk | steady s(2220)
+week 2: 99 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 39' Easy walk | steady s(2370)
+week 3: 78 min
+  1 walking easy 36' key Long walk | steady s(2160)
+  3 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 30' Easy walk | steady s(1776)
+week 4: 102 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 42' Easy walk | steady s(2529)
+week 5: 105 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 6: 78 min
+  1 walking easy 36' key Long walk | steady s(2160)
+  3 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 30' Easy walk | steady s(1776)
+week 7: 105 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 8: 105 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 9: 84 min
+  1 walking easy 36' key Long walk | steady s(2160)
+  3 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 36' Easy walk | steady s(2160)
+week 10: 105 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 11: 105 min
+  1 walking easy 45' key Long walk | steady s(2700)
+  3 strength hard 15' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 45' Easy walk | steady s(2700)
+week 12: 84 min
+  1 walking easy 36' key Long walk | steady s(2160)
+  3 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
+  6 walking easy 36' Easy walk | steady s(2160)
+content b3ffc79adaae8bbf

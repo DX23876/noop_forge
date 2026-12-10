@@ -1,0 +1,214 @@
+# Persona footballer
+engine 2
+Plays Tuesday and Saturday, a hard club training on Thursday.
+
+## primaryFirst: 29 min a week, 12 weeks
+phases base×6 build×6
+coverage football 0.83
+conflicts tooLittleTime football
+week 1: 29 min
+  1 walking easy 20' Easy walk | steady s(1200)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 2: 31 min
+  1 walking easy 22' Easy walk | steady s(1296)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 3: 32 min
+  1 walking easy 23' Easy walk | steady s(1400)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 4: 25 min
+  1 walking easy 16' Easy walk | steady s(960)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 5: 34 min
+  1 walking easy 25' Easy walk | steady s(1512)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 6: 36 min
+  1 walking easy 27' Easy walk | steady s(1633)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 7: 37 min
+  1 walking easy 28' Easy walk | steady s(1680)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 8: 37 min
+  1 walking easy 28' Easy walk | steady s(1694)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 9: 37 min
+  1 walking easy 28' Easy walk | steady s(1709)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 10: 31 min
+  1 walking easy 22' Easy walk | steady s(1344)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 11: 38 min
+  1 walking easy 29' Easy walk | steady s(1723)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 12: 38 min
+  1 walking easy 29' Easy walk | steady s(1738)
+  1 mobility recovery 9' Mobility | 6 drills
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+content 5e244f8c6d97ff96
+
+## balanced: 46 min a week, 12 weeks
+phases base×6 build×6
+coverage football 0.83
+conflicts tooLittleTime football
+week 1: 46 min
+  1 walking easy 37' Easy walk | steady s(2220)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 2: 48 min
+  1 walking easy 39' Easy walk | steady s(2331)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 3: 50 min
+  1 walking easy 41' Easy walk | steady s(2448)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 4: 39 min
+  1 walking easy 30' Easy walk | steady s(1776)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 5: 52 min
+  1 walking easy 43' Easy walk | steady s(2571)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 6: 54 min
+  1 walking easy 45' Easy walk | steady s(2700)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 7: 54 min
+  1 walking easy 45' Easy walk | steady s(2700)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 8: 54 min
+  1 walking easy 45' Easy walk | steady s(2700)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 9: 54 min
+  1 walking easy 45' Easy walk | steady s(2700)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 10: 45 min
+  1 walking easy 36' Easy walk | steady s(2160)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 11: 54 min
+  1 walking easy 45' Easy walk | steady s(2700)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 12: 54 min
+  1 walking easy 45' Easy walk | steady s(2700)
+  2 other steady 90' Football
+  3 mobility recovery 9' Mobility | 6 drills
+  4 other hard 75' Club training
+  6 other steady 90' Football
+content cc0131ecefe1f3a7
+
+## minimal: 0 min a week, 12 weeks
+phases base×6 build×6
+coverage football 0.50
+gives up football
+conflicts tooLittleTime football
+week 1: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 2: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 3: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 4: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 5: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 6: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 7: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 8: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 9: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 10: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 11: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+week 12: 0 min
+  2 other steady 90' Football
+  4 other hard 75' Club training
+  6 other steady 90' Football
+content 318b13426b860059

@@ -124,6 +124,41 @@ struct StudioCatalogue {
     /// Weekly hard sets per region, the app's counting rule (VolumeTargets, Q8): a hard set (`StudioSet.isHard`)
     /// counts once for each region the exercise trains directly and `StudioConstants.indirectSetWeight` for each
     /// region it trains only indirectly. An exercise counts once per region, however many muscles of it work.
+    /// The weekly hard-set ceiling of a region: the wearer's volume tolerance (upper end) or, without one, the top of
+    /// the hypertrophy range for the experience. One reader for the solver and the validator (S27).
+    static func regionLimit(_ r: TrainingBodyRegion, profile: AthleteProfile?, experience: TrainingExperience) -> Double {
+        profile?.volumeTolerance[r]?.high ?? Double(StudioConstants.regionHardSets(r, experience).upperBound)
+    }
+
+    /// `sessions` with accessory sets trimmed, last session and last exercise first, never below one working set and
+    /// never on a session's first (main) exercise, until no region exceeds `limit`: the validator's own trimming
+    /// order, applied by the solver to each phase template so its plans need no repair (S15, S27).
+    func cappingRegionSets(_ sessions: [StudioSession], limit: (TrainingBodyRegion) -> Double) -> [StudioSession] {
+        var out = sessions
+        for r in TrainingBodyRegion.allCases where r != .other {
+            var guardCount = 0
+            trimming: while (hardSets(out)[r] ?? 0) > limit(r) + 1e-9, guardCount < 500 {
+                guardCount += 1
+                for directly in [true, false] {
+                    for si in out.indices.reversed() {
+                        guard case .strength(var st) = out[si].content else { continue }
+                        for k in st.exercises.indices.reversed() where k > 0 {
+                            let (primary, secondary) = regions(st.exercises[k].exerciseId)
+                            guard (directly ? primary : secondary).contains(r),
+                                  st.exercises[k].sets.filter({ $0.kind != .warmup }).count > 1,
+                                  let last = st.exercises[k].sets.lastIndex(where: \.isHard) else { continue }
+                            st.exercises[k].sets.remove(at: last)
+                            out[si].content = .strength(st)
+                            continue trimming
+                        }
+                    }
+                }
+                break
+            }
+        }
+        return out
+    }
+
     func hardSets(_ sessions: [StudioSession]) -> [TrainingBodyRegion: Double] {
         var out: [TrainingBodyRegion: Double] = [:]
         for s in sessions {
@@ -572,8 +607,7 @@ struct PlanRepair {
     /// below one working set and never on a session's first (main) exercise.
     private mutating func regionSets(_ i: Int) {
         for r in TrainingBodyRegion.allCases where r != .other {
-            let limit = context.profile?.volumeTolerance[r]?.high
-                ?? Double(StudioConstants.regionHardSets(r, experience).upperBound)
+            let limit = StudioCatalogue.regionLimit(r, profile: context.profile, experience: experience)
             let before = catalogue.hardSets(plan.week(i))[r] ?? 0
             guard before > limit + 1e-9 else { continue }
             var changed = false

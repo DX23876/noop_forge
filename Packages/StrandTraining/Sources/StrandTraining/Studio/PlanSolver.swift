@@ -73,10 +73,11 @@ public enum PlanSolver {
             let layout = SolverSearch(ctx: ctx, demands: demands, strategy: strategy).run()
             let season = SolverSeason(ctx: ctx, layout: layout, strategy: strategy, demands: demands, shapes: shapes,
                                       catalog: usable, cache: cache).build()
-            let plan = StudioPlan(id: planId(request, strategy), title: title(request.goals), goals: request.goals,
+            var plan = StudioPlan(id: planId(request, strategy), title: title(request.goals), goals: request.goals,
                                   availability: request.availability, setup: request.setup, periodization: model,
                                   startDay: request.startDay, phases: season.phases, overrides: season.overrides,
                                   origin: .engine, strategy: strategy, createdAt: now)
+            plan.engine = StudioEngine.version
             var stats = SolverStats(layout.placed, fixed: ctx.fixed)
             stats.hardSets = hardSets(plan.week(0))
             // Goal coverage is the audit's, the one reader the plan check shows too, so the strategy grid and the

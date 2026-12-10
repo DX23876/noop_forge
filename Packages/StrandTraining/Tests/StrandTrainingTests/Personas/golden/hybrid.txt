@@ -1,0 +1,226 @@
+# Persona hybrid
+engine 2
+Runs and lifts: endurance running first, then strength, five days.
+
+## primaryFirst: 200 min a week, 12 weeks
+phases base×6 build×6
+coverage run 0.87, strength 0.50
+gives up strength
+week 1: 200 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 40' Easy run | steady s(2400)
+  4 running easy 40' Easy run | steady s(2400)
+  6 running easy 36' Easy run with strides | steady s(1800), 4×(strides s(20), recover s(70))
+week 2: 212 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 44' Easy run | steady s(2640)
+  4 running easy 44' Easy run | steady s(2640)
+  6 running easy 40' Easy run with strides | steady s(1980), 4×(strides s(20), recover s(70))
+week 3: 224 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 48' Easy run | steady s(2904)
+  4 running easy 48' Easy run | steady s(2904)
+  6 running easy 44' Easy run with strides | steady s(2178), 4×(strides s(20), recover s(70))
+week 4: 160 min
+  1 running easy 48' key Long run | steady s(2880)
+  2 strength hard 19' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 32' Easy run | steady s(1920)
+  4 running easy 32' Easy run | steady s(1920)
+  6 running easy 29' Easy run with strides | steady s(1440), 4×(strides s(20), recover s(70))
+week 5: 238 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 53' Easy run | steady s(3194)
+  4 running easy 53' Easy run | steady s(3194)
+  6 running easy 48' Easy run with strides | steady s(2396), 4×(strides s(20), recover s(70))
+week 6: 255 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 59' Easy run | steady s(3514)
+  4 running easy 59' Easy run | steady s(3514)
+  6 running easy 53' Easy run with strides | steady s(2635), 4×(strides s(20), recover s(70))
+week 7: 242 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 50' Easy run | steady s(2640), 4×(strides s(20), recover s(70))
+  4 running easy 50' Easy run | steady s(3000)
+  6 running threshold 58' key Threshold run | warmup s(600), work s(2280), cooldown s(600)
+week 8: 225 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 52' Easy run | steady s(2751), 4×(strides s(20), recover s(70))
+  4 running easy 52' Easy run | steady s(3127)
+  6 running hard 37' key Field test | warmup s(900), work s(720), cooldown s(600)
+week 9: 255 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 54' Easy run | steady s(2868), 4×(strides s(20), recover s(70))
+  4 running easy 54' Easy run | steady s(3259)
+  6 running threshold 63' key Threshold run | warmup s(600), work s(2476), cooldown s(600)
+week 10: 193 min
+  1 running easy 48' key Long run | steady s(2880)
+  2 strength hard 19' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 40' Easy run | steady s(2112), 4×(strides s(20), recover s(70))
+  4 running easy 40' Easy run | steady s(2400)
+  6 running threshold 46' key Threshold run | warmup s(600), work s(1824), cooldown s(600)
+week 11: 264 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 57' Easy run | steady s(2989), 4×(strides s(20), recover s(70))
+  4 running easy 57' Easy run | steady s(3396)
+  6 running threshold 66' key Threshold run | warmup s(600), work s(2581), cooldown s(600)
+week 12: 270 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 24' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2, noop:plank 1×45s@2
+  3 running easy 59' Easy run | steady s(3115), 4×(strides s(20), recover s(70))
+  4 running easy 59' Easy run | steady s(3539)
+  6 running threshold 68' key Threshold run | warmup s(600), work s(2690), cooldown s(600)
+content ada16a3908d1b951
+
+## balanced: 231 min a week, 12 weeks
+phases base×6 build×6
+coverage run 0.87, strength 0.50
+gives up strength
+week 1: 231 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 40' Easy run | steady s(2400)
+  4 running easy 40' Easy run | steady s(2400)
+  6 running easy 33' Easy run with strides | steady s(1620), 4×(strides s(20), recover s(70))
+week 2: 242 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 44' Easy run | steady s(2640)
+  4 running easy 44' Easy run | steady s(2640)
+  6 running easy 36' Easy run with strides | steady s(1782), 4×(strides s(20), recover s(70))
+week 3: 254 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 48' Easy run | steady s(2904)
+  4 running easy 48' Easy run | steady s(2904)
+  6 running easy 40' Easy run with strides | steady s(1960), 4×(strides s(20), recover s(70))
+week 4: 184 min
+  1 running easy 48' key Long run | steady s(2880)
+  2 strength hard 46' Full body A | noop:back-squat 3×3-5@2, noop:barbell-bench-press 3×3-5@2, exdb:0027 2×3-5@2, noop:plank 2×45s@2
+  3 running easy 32' Easy run | steady s(1920)
+  4 running easy 32' Easy run | steady s(1920)
+  6 running easy 26' Easy run with strides | steady s(1296), 4×(strides s(20), recover s(70))
+week 5: 268 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 53' Easy run | steady s(3194)
+  4 running easy 53' Easy run | steady s(3194)
+  6 running easy 44' Easy run with strides | steady s(2156), 4×(strides s(20), recover s(70))
+week 6: 284 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 59' Easy run | steady s(3514)
+  4 running easy 59' Easy run | steady s(3514)
+  6 running easy 48' Easy run with strides | steady s(2372), 4×(strides s(20), recover s(70))
+week 7: 268 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 49' Easy run | steady s(2580), 4×(strides s(20), recover s(70))
+  4 running easy 49' Easy run | steady s(2940)
+  6 running threshold 52' key Threshold run | warmup s(600), work s(1920), cooldown s(600)
+week 8: 259 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 52' Easy run | steady s(2712), 4×(strides s(20), recover s(70))
+  4 running easy 52' Easy run | steady s(3090)
+  6 running hard 37' key Field test | warmup s(900), work s(720), cooldown s(600)
+week 9: 283 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 54' Easy run | steady s(2851), 4×(strides s(20), recover s(70))
+  4 running easy 54' Easy run | steady s(3249)
+  6 running threshold 57' key Threshold run | warmup s(600), work s(2122), cooldown s(600)
+week 10: 214 min
+  1 running easy 48' key Long run | steady s(2880)
+  2 strength hard 46' Full body A | noop:back-squat 3×3-5@2, noop:barbell-bench-press 3×3-5@2, exdb:0027 2×3-5@2, noop:plank 2×45s@2
+  3 running easy 39' Easy run | steady s(2064), 4×(strides s(20), recover s(70))
+  4 running easy 39' Easy run | steady s(2352)
+  6 running threshold 42' key Threshold run | warmup s(600), work s(1536), cooldown s(600)
+week 11: 292 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 57' Easy run | steady s(2997), 4×(strides s(20), recover s(70))
+  4 running easy 57' Easy run | steady s(3415)
+  6 running threshold 60' key Threshold run | warmup s(600), work s(2230), cooldown s(600)
+week 12: 301 min
+  1 running easy 60' key Long run | steady s(3600)
+  2 strength hard 58' Full body A | noop:back-squat 4×3-5@2, noop:barbell-bench-press 4×3-5@2, exdb:0027 3×3-5@2, noop:plank 3×45s@2
+  3 running easy 60' Easy run | steady s(3150), 4×(strides s(20), recover s(70))
+  4 running easy 60' Easy run | steady s(3590)
+  6 running threshold 63' key Threshold run | warmup s(600), work s(2344), cooldown s(600)
+content 1faecd03c7f3bbe5
+
+## minimal: 90 min a week, 12 weeks
+phases base×6 build×6
+coverage run 0.66, strength 0.50
+gives up run, strength
+conflicts tooLittleTime strength
+week 1: 90 min
+  1 running easy 20' key Long run | steady s(1200)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 20' Easy run | steady s(1200)
+  6 running easy 30' Easy run with strides | steady s(1440), 4×(strides s(20), recover s(70))
+week 2: 97 min
+  1 running easy 22' key Long run | steady s(1320)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 22' Easy run | steady s(1320)
+  6 running easy 33' Easy run with strides | steady s(1584), 4×(strides s(20), recover s(70))
+week 3: 104 min
+  1 running easy 24' key Long run | steady s(1452)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 24' Easy run | steady s(1452)
+  6 running easy 36' Easy run with strides | steady s(1742), 4×(strides s(20), recover s(70))
+week 4: 72 min
+  1 running easy 16' key Long run | steady s(960)
+  2 strength hard 16' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 16' Easy run | steady s(960)
+  6 running easy 24' Easy run with strides | steady s(1152), 4×(strides s(20), recover s(70))
+week 5: 114 min
+  1 running easy 27' key Long run | steady s(1597)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 27' Easy run | steady s(1597)
+  6 running easy 40' Easy run with strides | steady s(1917), 4×(strides s(20), recover s(70))
+week 6: 122 min
+  1 running easy 29' key Long run | steady s(1757)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 29' Easy run | steady s(1757)
+  6 running easy 44' Easy run with strides | steady s(2108), 4×(strides s(20), recover s(70))
+week 7: 117 min
+  1 running easy 27' key Long run | steady s(1620)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  6 running threshold 43' key Threshold run | warmup s(600), work s(1380), cooldown s(600)
+week 8: 111 min
+  1 running easy 27' key Long run | steady s(1620)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  6 running hard 37' key Field test | warmup s(900), work s(720), cooldown s(600)
+week 9: 117 min
+  1 running easy 27' key Long run | steady s(1620)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  6 running threshold 43' key Threshold run | warmup s(600), work s(1380), cooldown s(600)
+week 10: 94 min
+  1 running easy 22' key Long run | steady s(1296)
+  2 strength hard 16' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 22' Easy run | steady s(1008), 4×(strides s(20), recover s(70))
+  6 running threshold 34' key Threshold run | warmup s(600), work s(1104), cooldown s(600)
+week 11: 117 min
+  1 running easy 27' key Long run | steady s(1620)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  6 running threshold 43' key Threshold run | warmup s(600), work s(1380), cooldown s(600)
+week 12: 117 min
+  1 running easy 27' key Long run | steady s(1620)
+  2 strength hard 20' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
+  4 running easy 27' Easy run | steady s(1260), 4×(strides s(20), recover s(70))
+  6 running threshold 43' key Threshold run | warmup s(600), work s(1380), cooldown s(600)
+content b145d3828ed56eb2
