@@ -402,4 +402,61 @@ final class PlanSolverTests: XCTestCase {
         }
     }
 
+
+    // MARK: A start without recorded runs
+
+    static func coldTenK() -> StudioRequest {
+        let goals = [PeriodizationTests.race(10_000, weeks: 12), StudioGoal(id: "strength", kind: .strength)]
+        let week = StudioAvailability(days: [.init(weekday: .monday, minutes: 45), .init(weekday: .wednesday, minutes: 45),
+                                             .init(weekday: .saturday, minutes: 60)])
+        return request(goals, availability: week, profile: AthleteProfile(experience: .intermediate, computedFor: start))
+    }
+
+    static func longMinutes(_ plan: StudioPlan, profile: AthleteProfile) -> [Int] {
+        (0..<plan.totalWeeks).map { w in
+            Int(plan.week(w).filter { StudioSessionTitle.match($0) == .long }
+                .map { StudioDuration.minutes($0, profile: profile) }.max() ?? 0)
+        }
+    }
+
+    func testRecordedRunsWinOverWhatTheWearerStates() {
+        let setup = StudioSetup(experience: .intermediate, statedLongestRunMinutes: 45, statedWeeklyRunMinutes: 120)
+        let cold = AthleteProfile(experience: .intermediate, computedFor: Self.start)
+        XCTAssertEqual(setup.effectiveProfile(cold).longestRecentMinutes[.running], 45)
+        XCTAssertEqual(setup.effectiveProfile(cold).recentRunMinutesPerWeek, 120)
+        XCTAssertTrue(StudioSetup.needsStatedRunning(cold))
+        let measured = Self.runner()
+        XCTAssertEqual(setup.effectiveProfile(measured), measured)
+        XCTAssertFalse(StudioSetup.needsStatedRunning(measured))
+    }
+
+    func testAStatedStartGivesARaceItsLongRunWhereNoRunsAreRecorded() {
+        let cold = Self.coldTenK()
+        var stated = cold
+        stated.setup.statedLongestRunMinutes = 45
+        stated.setup.statedWeeklyRunMinutes = 120
+        let before = PlanSolver.solve(cold, catalog: Self.library).first { $0.strategy == .balanced }!
+        let after = PlanSolver.solve(stated, catalog: Self.library).first { $0.strategy == .balanced }!
+        let race = { (c: StudioCandidate) in c.outlooks.first { $0.goalId == "race" }!.coverage }
+        XCTAssertGreaterThan(race(after), race(before) + 0.3)
+        XCTAssertFalse(after.conflicts.contains { $0.code == .dateTooClose })
+        XCTAssertGreaterThanOrEqual(Self.longMinutes(after.plan, profile: cold.profile).first ?? 0, 45)
+        // The audit reads the same stated start the plan was built from.
+        let context = ValidationContext(catalogue: Self.library, limits: stated.limits, spared: [], profile: cold.profile,
+                                        today: Self.start)
+        XCTAssertEqual(PlanAudit.audit(after.plan, context: context).goalCoverage["race"] ?? -1, race(after), accuracy: 1e-9)
+    }
+
+    func testTheLongRunTakesTheDayItCanGrowOn() {
+        var r = Self.coldTenK()
+        r.setup.statedLongestRunMinutes = 45
+        r.setup.statedWeeklyRunMinutes = 120
+        let plan = PlanSolver.solve(r, catalog: Self.library).first { $0.strategy == .balanced }!.plan
+        let longDays = Set((0..<4).flatMap { plan.week($0) }.filter { StudioSessionTitle.match($0) == .long }.map(\.weekday))
+        XCTAssertEqual(longDays, [.saturday])
+        let long = Self.longMinutes(plan, profile: r.profile)
+        XCTAssertGreaterThan(long[3], long[0], "the long run grows through the build")
+        XCTAssertLessThanOrEqual(long.max() ?? 0, 60, "never past the day")
+    }
+
 }

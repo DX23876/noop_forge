@@ -37,6 +37,10 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// is raced seriously without a full taper, a C event is a training day with a number on it.
     public enum EventTier: String, Codable, CaseIterable, Sendable { case a, b, c }
 
+    /// Whether a stack may hold more than one goal of this kind: several races, endurance families or sports are
+    /// real plans; a second "move better" or "lose weight" says nothing the first did not.
+    public static func repeats(_ kind: Kind) -> Bool { kind == .race || kind == .endurance || kind == .sport }
+
     /// Sports a `sport` goal can name. Fixed so the core can map each to its demands.
     public enum Sport: String, Codable, CaseIterable, Sendable {
         case football, basketball, tennis, padel, climbing, skiing, martialArts, hiking, golf, other
@@ -106,8 +110,10 @@ public struct StudioGoalStack: Codable, Equatable, Sendable {
 
     public init(_ goals: [StudioGoal]) {
         // One goal of each id, in the order given. At most six: more would be a wish list, not a plan.
-        var seen = Set<String>()
-        self.goals = Array(goals.filter { seen.insert($0.id).inserted }.prefix(Self.maxGoals))
+        var seen = Set<String>(), kinds = Set<StudioGoal.Kind>()
+        self.goals = Array(goals.filter {
+            seen.insert($0.id).inserted && (StudioGoal.repeats($0.kind) || kinds.insert($0.kind).inserted)
+        }.prefix(Self.maxGoals))
     }
 
     public static let maxGoals = 6
@@ -125,7 +131,8 @@ public struct StudioGoalStack: Codable, Equatable, Sendable {
     }
 
     public mutating func add(_ goal: StudioGoal) {
-        guard goals.count < Self.maxGoals, !goals.contains(where: { $0.id == goal.id }) else { return }
+        guard goals.count < Self.maxGoals, !goals.contains(where: { $0.id == goal.id }),
+              StudioGoal.repeats(goal.kind) || !goals.contains(where: { $0.kind == goal.kind }) else { return }
         goals.append(goal)
     }
 

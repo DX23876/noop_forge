@@ -33,10 +33,40 @@ final class StudioPlanTests: XCTestCase {
     // MARK: Goals
 
     func testGoalStackKeepsOrderDropsDuplicatesAndCapsAtSix() {
-        let goals = (0..<8).map { StudioGoal(id: "g\($0)", kind: .health) } + [StudioGoal(id: "g0", kind: .race)]
+        let goals = (0..<8).map { StudioGoal(id: "g\($0)", kind: .race) } + [StudioGoal(id: "g0", kind: .health)]
         let stack = StudioGoalStack(goals)
         XCTAssertEqual(stack.goals.map(\.id), ["g0", "g1", "g2", "g3", "g4", "g5"])
-        XCTAssertEqual(stack.goals.first?.kind, .health)
+        XCTAssertEqual(stack.goals.first?.kind, .race)
+    }
+
+    func testStrengthDayNamesAreReadFromTheEngineTitlesOnly() {
+        func lift(_ title: String, _ family: PlannedDay.Family = .strength) -> StudioSession {
+            StudioSession(id: title, family: family, effort: .hard, title: title, weekday: .monday, minutes: 45,
+                          content: .rest)
+        }
+        XCTAssertEqual(StudioSessionTitle.strengthDay(lift("Full body A"))?.day, .fullBody)
+        XCTAssertEqual(StudioSessionTitle.strengthDay(lift("Full body A"))?.letter, "A")
+        XCTAssertEqual(StudioSessionTitle.strengthDay(lift("Legs"))?.day, .legs)
+        XCTAssertNil(StudioSessionTitle.strengthDay(lift("Legs"))?.letter)
+        XCTAssertNil(StudioSessionTitle.strengthDay(lift("My leg day")))
+        XCTAssertNil(StudioSessionTitle.strengthDay(lift("Push", .running)))
+        // Every day the builder names is one the reader knows.
+        for days in 2...6 {
+            for template in PlanBuilder.split(days: days, emphasis: .balanced) {
+                XCTAssertNotNil(StudioSessionTitle.strengthDay(lift(template.title)), template.title)
+            }
+        }
+    }
+
+    func testOnlyRacesEnduranceAndSportsRepeat() {
+        var stack = StudioGoalStack([StudioGoal(id: "m1", kind: .mobility), StudioGoal(id: "m2", kind: .mobility)])
+        XCTAssertEqual(stack.goals.map(\.id), ["m1"])
+        stack.add(StudioGoal(id: "m3", kind: .mobility))
+        stack.add(StudioGoal(id: "r1", kind: .race))
+        stack.add(StudioGoal(id: "r2", kind: .race))
+        stack.add(StudioGoal(id: "s1", kind: .strength))
+        stack.add(StudioGoal(id: "s2", kind: .strength))
+        XCTAssertEqual(stack.goals.map(\.id), ["m1", "r1", "r2", "s1"])
     }
 
     func testWeightHalvesWithEachRankAndMoveReorders() {

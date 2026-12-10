@@ -197,6 +197,18 @@ final class StudioCoachBridgeTests: XCTestCase {
         XCTAssertTrue(d.notes.contains { $0.contains("start_day") })
     }
 
+    func testTheStatedRunningStartReachesThePlanSetup() throws {
+        var o = object(fullPlan)
+        o["longest_run_minutes"] = 45
+        o["weekly_run_minutes"] = 120
+        guard case .success(let d) = StudioCoachBridge.decodePlan(o, catalog: catalog, defaults: defaults,
+                                                                  origin: .coach, now: 1) else {
+            return XCTFail("rejected")
+        }
+        XCTAssertEqual(d.value.setup.statedLongestRunMinutes, 45)
+        XCTAssertEqual(d.value.setup.statedWeeklyRunMinutes, 120)
+    }
+
     // MARK: Strict ids and fixed options
 
     func testAnInventedExerciseIdIsReportedNotKept() {

@@ -26,9 +26,30 @@ struct StudioForecastChart: View {
 
     private var points: [Point] {
         forecast.past.compactMap { day in Self.date(day.day).map { Point(id: "p" + day.day, date: $0, form: day.form, planned: false) } }
-            + forecast.days.compactMap { day in
+            // The plan ends at its event: the days after it only show the event's own load and say nothing.
+            + forecast.days.filter { day in eventDay.map { day.day <= $0 } ?? true }.compactMap { day in
                 Self.date(day.day).map { Point(id: "f" + day.day, date: $0, form: day.form, planned: true) }
             }
+    }
+
+    /// The planned curve as a seven-day centred mean: one hard day is a spike of a day, the week is what the wearer
+    /// reads. The daily values stay underneath as a faint line, so the race-day rise is still there to see.
+    private var trend: [Point] {
+        let planned = points.filter(\.planned)
+        return planned.indices.map { i in
+            let window = planned[max(0, i - 3)...min(planned.count - 1, i + 3)]
+            return Point(id: "t" + planned[i].id, date: planned[i].date,
+                         form: window.map(\.form).reduce(0, +) / Double(window.count), planned: true)
+        }
+    }
+
+    private var domain: ClosedRange<Date> {
+        let dates = points.map(\.date)
+        guard let first = dates.min(), let last = dates.max(), first < last else {
+            let now = Date()
+            return now...now.addingTimeInterval(86_400)
+        }
+        return first...last
     }
 
     var body: some View {
@@ -43,18 +64,24 @@ struct StudioForecastChart: View {
             RuleMark(y: .value("Usual", 0))
                 .foregroundStyle(ForgeColor.separator)
                 .lineStyle(StrokeStyle(lineWidth: 1))
-            ForEach(points.filter(\.planned)) { point in
+            ForEach(trend) { point in
                 AreaMark(x: .value("Day", point.date), yStart: .value("Usual", 0), yEnd: .value("Form", point.form),
-                         series: .value("Part", "planned"))
+                         series: .value("Part", "trend"))
                     .foregroundStyle(ForgeColor.tabTint(.training).opacity(ForgeOpacity.wash))
-                    .interpolationMethod(.catmullRom)
+                    .interpolationMethod(.monotone)
             }
             ForEach(points) { point in
                 LineMark(x: .value("Day", point.date), y: .value("Form", point.form),
-                         series: .value("Part", point.planned ? "planned" : "past"))
-                    .foregroundStyle(point.planned ? ForgeColor.tabTint(.training) : ForgeColor.secondary)
-                    .lineStyle(StrokeStyle(lineWidth: point.planned ? 2.5 : 2, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.catmullRom)
+                         series: .value("Part", point.planned ? "daily" : "past"))
+                    .foregroundStyle(point.planned ? ForgeColor.tabTint(.training).opacity(0.3) : ForgeColor.secondary)
+                    .lineStyle(StrokeStyle(lineWidth: point.planned ? 1 : 2, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
+            }
+            ForEach(trend) { point in
+                LineMark(x: .value("Day", point.date), y: .value("Form", point.form), series: .value("Part", "trend"))
+                    .foregroundStyle(ForgeColor.tabTint(.training))
+                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
             }
             if let eventDay, let date = Self.date(eventDay) {
                 RuleMark(x: .value("Event", date))
@@ -66,12 +93,13 @@ struct StudioForecastChart: View {
                             .foregroundStyle(ForgeColor.text)
                     }
             }
-            if let today = points.first(where: \.planned) {
+            if let today = trend.first {
                 PointMark(x: .value("Today", today.date), y: .value("Form", today.form))
                     .foregroundStyle(ForgeColor.text)
                     .symbolSize(30)
             }
         }
+        .chartXScale(domain: domain)
         .chartYAxis {
             AxisMarks(position: .leading, values: [0]) { _ in
                 AxisValueLabel { Text(String(localized: "Usual")) }

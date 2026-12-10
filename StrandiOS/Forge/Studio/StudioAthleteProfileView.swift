@@ -22,13 +22,50 @@ struct StudioAthleteProfileView: View {
                 if profile.criticalSpeed != nil || profile.maxHeartRate != nil { endurance }
                 if !profile.recoveryHours.isEmpty { recovery }
                 if !profile.adherenceByWeekday.isEmpty || profile.durationKept != nil { habits }
-                Text(String(localized: "Values marked typical come from people like you until your own sessions show more. Each new session moves them toward yours."))
-                    .font(ForgeFont.caption)
-                    .foregroundStyle(ForgeColor.secondary)
+                if isEmpty {
+                    empty
+                } else {
+                    Text(String(localized: "Values marked typical come from people like you until your own sessions show more. Each new session moves them toward yours."))
+                        .font(ForgeFont.caption)
+                        .foregroundStyle(ForgeColor.secondary)
+                }
             }
             .padding(16)
         }
+        .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(String(localized: "What your training shows"))
+    }
+
+    private var isEmpty: Bool {
+        profile.oneRepMax.isEmpty && profile.strengthGainPerWeek == nil && profile.criticalSpeed == nil
+            && profile.maxHeartRate == nil && profile.recoveryHours.isEmpty && profile.adherenceByWeekday.isEmpty
+            && profile.durationKept == nil
+    }
+
+    /// Nothing measured yet: what the page will show and what fills it, instead of an empty page.
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 10) {
+                ForEach([("dumbbell.fill", StudioKind.tint(.strength)), ("figure.run", StudioKind.tint(.running)),
+                         ("leaf.fill", ForgeColor.charge), ("calendar", ForgeColor.rest)], id: \.0) { symbol, tint in
+                    Image(systemName: symbol)
+                        .font(.system(.body, weight: .semibold))
+                        .foregroundStyle(tint)
+                        .frame(width: 40, height: 40)
+                        .background(tint.opacity(ForgeOpacity.wash), in: .rect(cornerRadius: ForgeRadius.inner))
+                }
+            }
+            .accessibilityHidden(true)
+            Text(String(localized: "This fills in as you train"))
+                .font(ForgeFont.cardTitle)
+                .foregroundStyle(ForgeColor.text)
+            Text(String(localized: "After a few logged runs and strength sessions, this page shows your paces, your strength, how long you take to recover and the days you really train. The plan uses each of them as soon as it is known."))
+                .font(ForgeFont.body)
+                .foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard()
     }
 
     // MARK: Sections

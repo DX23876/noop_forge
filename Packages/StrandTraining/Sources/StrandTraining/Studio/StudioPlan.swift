@@ -62,12 +62,37 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     public var weightStepKg: Double
     /// Detailed mode shows every lever and number; simple mode words.
     public var detailed: Bool
+    /// What the wearer says they run now, for a start without recorded runs: the longest recent run and the running
+    /// minutes of a usual week. Recorded runs always win (`effectiveProfile`).
+    public var statedLongestRunMinutes: Int?
+    public var statedWeeklyRunMinutes: Int?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
-                weightStepKg: Double = 2.5, detailed: Bool = false) {
+                weightStepKg: Double = 2.5, detailed: Bool = false, statedLongestRunMinutes: Int? = nil,
+                statedWeeklyRunMinutes: Int? = nil) {
         self.place = place; self.equipment = equipment; self.experience = experience; self.spare = spare
         self.wanted = wanted; self.avoided = avoided; self.weightStepKg = max(0.5, weightStepKg); self.detailed = detailed
+        self.statedLongestRunMinutes = statedLongestRunMinutes; self.statedWeeklyRunMinutes = statedWeeklyRunMinutes
+    }
+
+    /// The profile the engine plans and checks with: the measured one, with only its missing running values taken from
+    /// what the wearer stated. The one place a stated value enters: the solver, the validator and the audit read their
+    /// profile through it, so a plan is checked against the same start it was built from.
+    public func effectiveProfile(_ measured: AthleteProfile) -> AthleteProfile {
+        var p = measured
+        if p.recentRunMinutesPerWeek == nil, let weekly = statedWeeklyRunMinutes, weekly > 0 {
+            p.recentRunMinutesPerWeek = weekly
+        }
+        if p.longestRecentMinutes[.running] == nil, let longest = statedLongestRunMinutes, longest > 0 {
+            p.longestRecentMinutes[.running] = longest
+        }
+        return p
+    }
+
+    /// Whether the measured profile leaves the running start to the wearer's word (no recorded runs).
+    public static func needsStatedRunning(_ measured: AthleteProfile) -> Bool {
+        measured.recentRunMinutesPerWeek == nil && measured.longestRecentMinutes[.running] == nil
     }
 }
 

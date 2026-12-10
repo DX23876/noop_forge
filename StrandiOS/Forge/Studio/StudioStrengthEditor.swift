@@ -47,6 +47,7 @@ struct StudioStrengthEditor: View {
             }
         }
         .listStyle(.insetGrouped)
+        .contentMargins(.top, 0, for: .scrollContent)
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .animation(.snappy, value: open)

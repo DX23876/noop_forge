@@ -3080,6 +3080,16 @@ The owner wants the best training planner of all time as the app's showcase, in 
 - **S19** A session already at its day cap holds its length through a phase (`StudioGrowth.holding`) while
   lighter weeks still lighten it; a long run no longer than the week's easy runs is not planned as a long run;
   the season builder refuses a week whose load rises past the audit's weekly ceiling.
+- **S20** Without recorded runs the builder asks where the wearer stands (longest recent run, running in a usual
+  week) instead of starting every runner at the twenty-minute floor; the coach may pass the same two values.
+  `StudioSetup.effectiveProfile` is the one place they enter, measured values always win, and the solver, the
+  validator and the audit read their profile through it. A race's long run is placed on the day it can grow on
+  (the solver scores a day by its room up to the distance's long session), not on the day it fills today. Found in
+  the 2026-12-10 photo round: a cold 10 km plan had no long run at all and covered the race at 22 %.
+- **S21** Only races, endurance goals and sports repeat in a goal stack (`StudioGoal.repeats`); a second tap on
+  any other goal tile removes it. The forecast draws the planned form as a seven-day centred mean with the daily
+  values faint underneath, and its time axis starts at the first day it has. Engine names of strength days
+  ("Full body A") are read through `StudioSessionTitle.strengthDay` and shown in the wearer's language.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

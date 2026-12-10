@@ -60,6 +60,8 @@ public enum PlanSolver {
     /// or there is no goal.
     public static func solve(_ request: StudioRequest, catalog: [TrainingExercise], now: Int = 0) -> [StudioCandidate] {
         guard !request.limits.stop, !request.goals.isEmpty else { return [] }
+        var request = request
+        request.profile = request.setup.effectiveProfile(request.profile)
         let ctx = SolverContext(request)
         let shapes = Periodization.season(request: request)
         let model = Periodization.resolved(request)

@@ -28,6 +28,8 @@ public enum PlanAudit {
     static let majorRegions: [TrainingBodyRegion] = [.chest, .back, .shoulders, .arms, .legs]
 
     public static func audit(_ plan: StudioPlan, context: ValidationContext) -> StudioAudit {
+        var context = context
+        context.profile = context.profile.map(plan.setup.effectiveProfile)
         let catalogue = StudioCatalogue(context.catalogue)
         let profile = context.profile
         let experience = profile?.experience ?? plan.setup.experience

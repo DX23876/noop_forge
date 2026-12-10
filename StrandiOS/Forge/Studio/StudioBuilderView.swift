@@ -45,15 +45,23 @@ struct StudioBuilderView: View {
                         content
                     }
                     .padding(16)
-                    .id(card)
-                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                                                      removal: .opacity))
                 }
+                // Each card starts at its top: one scroll view per card, not one carried across them.
+                .id(card)
+                .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                                                  removal: .opacity))
                 footer
             }
+            .background(ForgeColor.canvas.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Cancel")) { dismiss() } }
+                if card == .review {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button(String(localized: "Save draft")) { Task { await finish(activate: false) } }
+                            .disabled(saving)
+                    }
+                }
             }
             .sheet(item: $editing) { goal in
                 StudioGoalDetailSheet(goal: goal, exercises: studio.exercises) { goals.replace($0) }
@@ -94,6 +102,52 @@ struct StudioBuilderView: View {
 
     // MARK: Place and body
 
+    /// A running goal with no recorded runs to start from: the plan asks where the wearer stands instead of starting
+    /// every runner at the twenty-minute floor. Recorded runs always win (`StudioSetup.effectiveProfile`).
+    private var needsRunningStart: Bool {
+        StudioSetup.needsStatedRunning(studio.profile)
+            && goals.goals.contains { $0.isEndurance && ($0.family ?? .running) == .running }
+    }
+
+    private var runningStart: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(String(localized: "Your running now")).font(ForgeFont.section)
+            Text(String(localized: "There are no runs of yours here yet. Say where you stand and the plan starts there; recorded runs take over as soon as there are some."))
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4).padding(.bottom, 8)
+            HStack {
+                Text(String(localized: "Longest recent run"))
+                Spacer()
+                Picker(String(localized: "Longest recent run"), selection: $setup.statedLongestRunMinutes) {
+                    Text(String(localized: "Not sure")).tag(Int?.none)
+                    ForEach([20, 30, 45, 60, 75, 90, 120], id: \.self) { m in
+                        Text(String(localized: "\(m) min")).tag(Int?.some(m))
+                    }
+                }
+                .pickerStyle(.menu)
+                .tint(ForgeColor.tabTint(.training))
+            }
+            .padding(.vertical, 4)
+            Divider()
+            HStack {
+                Text(String(localized: "Running in a usual week"))
+                Spacer()
+                Picker(String(localized: "Running in a usual week"), selection: $setup.statedWeeklyRunMinutes) {
+                    Text(String(localized: "None yet")).tag(Int?.none)
+                    ForEach([30, 60, 90, 120, 180, 240, 300], id: \.self) { m in
+                        Text(Duration.seconds(m * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
+                            .tag(Int?.some(m))
+                    }
+                }
+                .pickerStyle(.menu)
+                .tint(ForgeColor.tabTint(.training))
+            }
+            .padding(.vertical, 4)
+        }
+        .forgeCard()
+    }
+
     private var bodyCard: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
@@ -114,6 +168,7 @@ struct StudioBuilderView: View {
                 }
                 .pickerStyle(.segmented)
             }
+            if needsRunningStart { runningStart }
             VStack(alignment: .leading, spacing: 0) {
                 Text(String(localized: "Spare these")).font(ForgeFont.section).padding(.bottom, 8)
                 ForEach(BodyCare.Part.allCases, id: \.self) { part in
@@ -218,11 +273,6 @@ struct StudioBuilderView: View {
                 .buttonStyle(.bordered)
             }
             if card == .review {
-                Button { Task { await finish(activate: false) } } label: {
-                    Text(String(localized: "Save draft")).frame(maxWidth: .infinity).padding(.vertical, 12)
-                }
-                .buttonStyle(.bordered)
-                .allowsHitTesting(!saving)
                 // While saving the buttons keep their colour and only stop taking taps: a faded bar reads as
                 // broken, a spinner on the chosen button says the plan is being written.
                 Button { Task { await finish(activate: true) } } label: {

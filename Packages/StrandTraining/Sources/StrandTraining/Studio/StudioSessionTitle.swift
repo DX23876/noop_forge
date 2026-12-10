@@ -26,6 +26,21 @@ public enum StudioSessionTitle: String, CaseIterable, Sendable {
         }
     }
 
+    /// The day a strength session's engine name stands for (`PlanBuilder.split`), with its letter when the week
+    /// repeats the day ("Full body A"). Nil for a title the wearer or the coach wrote.
+    public enum StrengthDay: String, CaseIterable, Sendable { case fullBody, upper, lower, push, pull, legs }
+
+    public static func strengthDay(_ session: StudioSession) -> (day: StrengthDay, letter: String?)? {
+        guard session.family == .strength else { return nil }
+        let names: [(String, StrengthDay)] = [("Full body", .fullBody), ("Upper", .upper), ("Lower", .lower),
+                                              ("Push", .push), ("Pull", .pull), ("Legs", .legs)]
+        for (name, day) in names {
+            if session.title == name { return (day, nil) }
+            for letter in ["A", "B", "C"] where session.title == "\(name) \(letter)" { return (day, letter) }
+        }
+        return nil
+    }
+
     /// The engine's name a session still carries, if it carries one.
     public static func match(_ session: StudioSession) -> StudioSessionTitle? {
         allCases.first { $0.english(session.family) == session.title }

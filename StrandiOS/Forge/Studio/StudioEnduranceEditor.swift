@@ -52,6 +52,7 @@ struct StudioEnduranceEditor: View {
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
+        .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .sheet(item: $editing) { ref in
             StudioStepSheet(step: binding(ref), family: session.family, detailed: detailed)
@@ -72,8 +73,9 @@ struct StudioEnduranceEditor: View {
                     .font(.system(.subheadline))
                     .foregroundStyle(ForgeColor.secondary)
             }
-            StudioStepProfile(bars: bars, tint: tint)
-                .frame(height: 72)
+            // The tallest step sets the height, so an easy run is a calm low band, not a tall empty box.
+            StudioStepProfile(bars: bars, tint: tint, unitHeight: 72)
+                .frame(height: 72 * CGFloat(bars.map(\.height).max() ?? 0.3))
                 .contentShape(Rectangle())
                 .overlay {
                     GeometryReader { proxy in

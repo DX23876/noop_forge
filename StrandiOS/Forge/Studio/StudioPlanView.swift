@@ -53,6 +53,7 @@ struct StudioPlanView: View {
             }
             .padding(16)
         }
+        .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(StudioPlanText.title(plan))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
@@ -166,6 +167,7 @@ struct StudioForecastPage: View {
             }
             .padding(16)
         }
+        .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(String(localized: "Forecast"))
         .task { studio.simulate(plan) }
     }

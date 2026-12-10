@@ -281,6 +281,18 @@ struct StudioSessionCard: View {
 /// any other title as written.
 enum StudioSessionText {
     static func title(_ session: StudioSession) -> String {
+        if let (day, letter) = StudioSessionTitle.strengthDay(session) {
+            let name: String
+            switch day {
+            case .fullBody: name = String(localized: "Full body")
+            case .upper: name = String(localized: "Upper body")
+            case .lower: name = String(localized: "Lower body")
+            case .push: name = String(localized: "Push")
+            case .pull: name = String(localized: "Pull")
+            case .legs: name = String(localized: "Legs")
+            }
+            return [name, letter].compactMap { $0 }.joined(separator: " ")
+        }
         guard let name = StudioSessionTitle.match(session) else { return session.title }
         let f = session.family
         switch name {

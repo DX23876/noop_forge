@@ -39,15 +39,22 @@ struct StudioGoalStackView: View {
         let count = stack.goals.filter { $0.kind == kind }.count
         let full = stack.goals.count >= StudioGoalStack.maxGoals
         return Button {
+            // A goal that cannot repeat toggles; one that can (a second race) is added and opened.
+            if count > 0, !StudioGoal.repeats(kind), let existing = stack.goals.first(where: { $0.kind == kind }) {
+                stack.remove(id: existing.id)
+                return
+            }
             let goal = StudioGoal(kind: kind)
             stack.add(goal)
             if StudioGoalNeeds.details(kind) { onDetails(goal) }
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
+                    // One box for every symbol, so the titles start on one line across the grid.
                     Image(systemName: StudioGoalText.symbol(sample))
                         .font(.system(.title3, weight: .semibold))
                         .foregroundStyle(StudioGoalText.tint(sample))
+                        .frame(width: 32, height: 28, alignment: .leading)
                     Spacer()
                     if count > 0 {
                         Image(systemName: "checkmark.circle.fill")
@@ -72,7 +79,8 @@ struct StudioGoalStackView: View {
         .opacity(full && count == 0 ? 0.45 : 1)
         .accessibilityLabel(StudioGoalText.title(sample))
         .accessibilityAddTraits(count > 0 ? .isSelected : [])
-        .accessibilityHint(String(localized: "Adds this goal"))
+        .accessibilityHint(count > 0 && !StudioGoal.repeats(kind)
+            ? String(localized: "Removes this goal") : String(localized: "Adds this goal"))
     }
 
     // MARK: The stack

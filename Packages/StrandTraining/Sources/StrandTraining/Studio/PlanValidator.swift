@@ -52,6 +52,8 @@ public enum PlanValidator {
         guard !context.limits.stop else {
             return (plan, [StudioFinding(code: .unsafeForLimits, severity: .blocking, values: ["limit": "stop"])])
         }
+        var context = context
+        context.profile = context.profile.map(plan.setup.effectiveProfile)
         var run = PlanRepair(plan: plan, context: context)
         run.repairExercises()
         run.holdBackMaxStrength()

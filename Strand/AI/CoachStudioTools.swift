@@ -244,6 +244,10 @@ enum StudioToolSchema {
         "place": choice(PlanIntent.Place.allCases.map(\.rawValue)),
         "equipment": list(["type": "string"], "Equipment ids; leave out to use the saved equipment."),
         "experience": choice(TrainingExperience.allCases.map(\.rawValue)),
+        "longest_run_minutes": ["type": "integer", "description":
+            "What the user says their longest recent run was. Only when the context shows no recorded runs."],
+        "weekly_run_minutes": ["type": "integer", "description":
+            "What the user says they run in a usual week. Only when the context shows no recorded runs."],
         "spare": list(choice(BodyCare.Part.allCases.map(\.rawValue)), "Body parts to spare."),
         "wanted": list(["type": "string"], "Exercise ids the user wants."),
         "avoided": list(["type": "string"], "Exercise ids the user does not want."),

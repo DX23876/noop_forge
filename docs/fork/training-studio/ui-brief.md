@@ -142,3 +142,27 @@ RIR, rest timer. Watch: the same structure on one screen.
   the compact season band and today's session while a plan runs.
 
 Analysis migration required: no.
+
+## 8. Design round 2026-12-10 (owner: "not yet high quality")
+
+The photo round showed the pages working but plain: small symbols on white cards, a table where the brief asked
+for a comparison the eye reads in one pass, a sawtooth form curve. Rules for this round, from
+`swiftui-design-principles` and `ui-ux-pro-max` (chart, swiftui, pro-rules checklist), inside the Forge world:
+
+- **Grid and type:** spacing only 4, 8, 12, 16, 20, 24, 32; at most five type sizes per page, hierarchy by weight;
+  big figures light, never bold. No arbitrary paddings (the goal tile's 14 goes to 16).
+- **Goal grid:** tiles become picture tiles (4:3, a soft wash in the kind colour with a large drawn symbol until the
+  owner's photos from `photo-prompts.md` arrive, title on the picture). A chosen tile shows its rank (1, 2, 3)
+  instead of a tick: the order is the weighting, so the tile says it.
+- **Strategy choice:** three cards side by side become one card per way, paged horizontally with the chosen one
+  centred: the weekly time as the hero figure, one row per goal with its bar and word, what it gives up as one line.
+  The table stays as the VoiceOver reading.
+- **Form forecast:** a line with named zones (fresh above, tired below, usual in between) labelled directly in the
+  chart, the planned trend solid, the daily values faint, the event day with its word ("fresh") at the flag.
+- **Week board:** each session a card with a 4 pt kind-colour edge, its symbol, title, minutes as a figure and the
+  step profile or muscle tags; the week header carries one stacked capsule of minutes by kind.
+- **Season band:** phases as labelled soft bands behind the week columns; the current week marked.
+- **Motion:** sessions settle into the board with a short stagger; strategy cards page with a spring; dragging a
+  session ticks a haptic per day. Reduce Motion and Low Power: cross-fades only.
+- **Checks per page:** both themes, largest Dynamic Type, colour never the only cue, 44 pt targets, then an
+  `impeccable` critique of at least 32/40.

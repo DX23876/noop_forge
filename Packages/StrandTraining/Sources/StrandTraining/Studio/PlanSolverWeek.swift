@@ -211,6 +211,9 @@ struct SolverItem: Hashable, Comparable {
     let size: Int
     /// The fewest minutes it is worth placing with.
     let minimum: Int
+    /// The length it grows to over the season (a race's long run), when longer than `size`: a day is then worth what
+    /// it leaves room for, so the long run lands on the day it can grow on rather than one it fills today.
+    var growsTo: Int? = nil
 
     var isKey: Bool { kind == .long || kind == .quality }
     /// Hard for the weekly count of hard endurance sessions (a brisk or hill walk is moderate).
@@ -453,11 +456,16 @@ struct SolverSearch {
             let easySize = min(cap, max(20, Int(Double(m) * (1 - RunWeekPlanner.longShare - RunWeekPlanner.hardShare) / 2)))
             let sized: [(SolverItem.Kind, Int, Int, Int)] = [
                 (.long, longSize, 20, 1), (.quality, qualitySize, 30, 2), (.easy, easySize, 20, min(5, dayCount))]
+            // The long run of a race grows toward the distance's long session over the season.
+            let longGoal = ctx.request.goals.goals
+                .filter { $0.kind == .race && SolverDemands.family(of: $0, stack: ctx.request.goals) == f }
+                .compactMap { Periodization.longSessionGoalMinutes(distanceM: $0.distanceM) }.max()
             // A long run no longer than the easy runs is not a long run: while the single-session cap holds both at
             // the same length (a new runner's first weeks), the week has easy runs only and the long run comes once
             // the cap lets it grow past them.
             for (kind, size, minimum, limit) in sized where size >= minimum && (kind != .long || size > easySize) {
-                out.append((SolverItem(kind: kind, family: f, size: size, minimum: minimum), limit))
+                let grows = kind == .long ? longGoal.flatMap { $0 > size ? $0 : nil } : nil
+                out.append((SolverItem(kind: kind, family: f, size: size, minimum: minimum, growsTo: grows), limit))
                 if strategy == .minimal, size > minimum {
                     out.append((SolverItem(kind: kind, family: f, size: minimum, minimum: minimum), limit))
                 }
@@ -633,7 +641,8 @@ struct SolverSearch {
                 if item.isHard { hardPlaced += 1 }
                 current.append(SolverPlaced(item: item, weekday: day.weekday, minutes: minutes))
                 dayIndex.append(d)
-                let gained = SolverWeights.placement(item.kind) * Double(minutes) / Double(item.size)
+                let room = item.growsTo.map { Double(min($0, free)) / Double($0) } ?? Double(minutes) / Double(item.size)
+                let gained = SolverWeights.placement(item.kind) * room
                 fill += gained
                 dfs(i + 1)
                 fill -= gained

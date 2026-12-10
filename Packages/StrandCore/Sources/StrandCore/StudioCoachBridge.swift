@@ -447,7 +447,9 @@ final class StudioCoachReader {
             experience: pick(TrainingExperience.self, o["experience"], "experience") ?? defaults.experience,
             spare: Set(picks(BodyCare.Part.self, o["spare"], "spare")), wanted: wanted, avoided: avoided,
             weightStepKg: double(o["weight_step_kg"], "weight_step_kg", in: 0.5...10) ?? 2.5,
-            detailed: bool(o["detailed"]) ?? false)
+            detailed: bool(o["detailed"]) ?? false,
+            statedLongestRunMinutes: int(o["longest_run_minutes"], "longest_run_minutes", in: 5...300),
+            statedWeeklyRunMinutes: int(o["weekly_run_minutes"], "weekly_run_minutes", in: 0...1_500))
         let periodization = pick(StudioPeriodization.self, o["periodization"], "periodization") ?? .automatic
 
         var start = defaults.startDay
