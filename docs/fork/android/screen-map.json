@@ -2,6 +2,10 @@
   "_about": "Which iOS screen files have which Android counterpart. Read by Tools/check_platform_parity.py: a commit that changes a file matched by a group's ios globs must also change a file matched by its android globs, or say why not in an 'Android:' or 'Android-follow-up:' line. Every glob must match at least one file (test_check_platform_parity.py checks it against the tree), so a rename breaks the test rather than silently switching the gate off. Paths are relative to the repository root; '**' crosses folders, '*' does not.",
   "enforced_from": "2026-12-06T12:00:00Z",
   "groups": {
+    "training-studio": {
+      "ios": ["StrandiOS/Forge/Studio/*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/studio/*.kt"]
+    },
     "today": {
       "ios": ["StrandiOS/Forge/ForgeToday*.swift", "StrandiOS/Forge/ForgeTileBoard.swift", "StrandiOS/Forge/ForgeDayHeartWidget.swift", "StrandiOS/Forge/ForgeNutritionWidget.swift", "StrandiOS/Forge/ForgeActivityStatus.swift", "Strand/Screens/TodayView.swift", "Strand/Screens/TodayCustomization*.swift", "Strand/Screens/TodayNextAlarmLine.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeToday*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDayHeartCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNutritionTile.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLayoutEditor.kt"]

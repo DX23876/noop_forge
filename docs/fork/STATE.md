@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-09 (after the PR and parity push)
+Last updated: 2026-12-10 (Training Studio, engine committed, iOS pages in progress)
 
 ## Release
 
@@ -19,6 +19,22 @@ None open. On 2026-12-09 every open branch was merged through `feature/merge-202
 `journal-entries` and `opt-dbsize2`), `feature/strength-planner`, `claude/practical-allen-32lq19` (Stress v2
 plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
 feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
+
+## Checkpoint 2026-12-10 evening (Training Studio, branch `feature/training-studio`)
+
+- Plan: `docs/fork/training-studio/` (science.md, ui-brief.md, photo-prompts.md), decisions S1 to S16 in
+  `decisions.md`. Owner approved the plan 2026-12-10; ships in 13.1.
+- Core committed and tested (StrandTraining 483 tests): types and constants, session regulation and guided
+  scripts, GuidedPlayer, validator and audit, living plan and scheduler, solver and periodisation (agreement
+  test: solver plans need no validator repair), simulation and block review (StrandCore), the daily athlete model
+  (v117 `athleteProfile`, new AI-40 rebuild step `athleteModel`; Analysis migration required: yes, no bump),
+  StudioPlanSync wired into both platforms' guidance refresh.
+- iOS pages written in `StrandiOS/Forge/Studio/` (entry card in "Your plans", builder path, plan page with
+  season band and board, session editors, strategies, forecast, audit, athlete profile, draft review, guided
+  session); first checkpoint build running. Not yet: watch guided view, coach tools (agent building them),
+  Android (`com.noop.ui.forge.studio`, mapped in screen-map.json), i18n, local-tests.
+- Android oracle copy `android/app/src/test/resources/schema_oracle.json` is stale since v116 and no test reads
+  it (SchemaOracleTest.kt is gone); left untouched.
 
 ## Checkpoint 2026-12-10 morning (the "left as is" differences closed)
 

@@ -3060,6 +3060,17 @@ The owner wants the best training planner of all time as the app's showcase, in 
   week allows; 48 h stays the hard limit.
 - **S11** The Studio is graphically the app's showcase: designed in the real app, impeccable critique at least
   32 of 40 per page.
+- **S12** A body region's weekly hard sets are judged against the per-muscle evidence times the region's major
+  muscle groups (legs 3, back and arms 2, others 1; `StudioConstants.regionHardSets`). The solver, the
+  validator, the audit and the athlete model's population prior read this one range.
+- **S13** A mobility block does not count toward a day's one session (two with doubles allowed):
+  `StudioSession.countsTowardDayLimit`, read by the solver, the validator and the board.
+- **S14** The race of a dated goal is marked (`StudioReason.raceDay`) and exempt from day budgets and growth
+  caps; the audit judges the load ramp without it.
+- **S15** The solver and the validator share one growth-cap reader (`StudioGrowthCaps`), and a test holds every
+  solver plan to needing no validator repair.
+- **S16** Starting a walking, running or strength plan while a Studio plan is followed rests the Studio plan
+  (done days stay), as activating a Studio plan stands the others down. One followed plan writes the week.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.
