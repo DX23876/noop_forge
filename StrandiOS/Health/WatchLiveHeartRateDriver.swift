@@ -47,9 +47,11 @@ final class WatchLiveHeartRateDriver: LiveHeartRateWatchDriver {
 
     /// The newest heart rate in Apple Health within `LiveHeartRateResolver.healthRecentWithin`, not written by
     /// NOOP (its own write-back would otherwise come back as "Apple Health"). Nil when Health is disconnected in
-    /// the app, not readable, or holds nothing that recent.
+    /// the app, not readable, or holds nothing that recent. A build signed without the HealthKit entitlement is
+    /// asked nothing: `HKSource.default()` (inside `notNoopAuthored`) raises an exception there and ends the app.
     static func latestHealthHeartRate(store: HKHealthStore, now: Date = Date()) async -> (bpm: Int, at: Date)? {
-        guard HKHealthStore.isHealthDataAvailable(), !HealthConnectionPolicy.isDisconnected(),
+        guard await MainActor.run(body: { HealthKitBridge.hasHealthKitEntitlement }),
+              HKHealthStore.isHealthDataAvailable(), !HealthConnectionPolicy.isDisconnected(),
               let type = HKQuantityType.quantityType(forIdentifier: .heartRate) else { return nil }
         let window = HKQuery.predicateForSamples(
             withStart: now.addingTimeInterval(-LiveHeartRateResolver.healthRecentWithin),

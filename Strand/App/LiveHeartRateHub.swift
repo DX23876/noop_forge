@@ -237,6 +237,8 @@ final class LiveHeartRateHub: ObservableObject {
             resolve(now: now)
             return
         }
+        // The session demo shows the watch's own feed; a simulator photo asks Health nothing.
+        if LiveHeartRateDemo.mode == .session { healthFetchedAt = now; return }
         #endif
         guard let fetchHealthRecent else { return }
         healthFetchInFlight = true
