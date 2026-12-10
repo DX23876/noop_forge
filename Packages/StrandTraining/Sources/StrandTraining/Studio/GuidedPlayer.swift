@@ -30,6 +30,12 @@ public struct GuidedPlayer: Equatable, Sendable {
     private var fired: Set<Int>
     /// The pace hint showing now (for the regulation's hysteresis).
     public private(set) var paceHint: GuidedStep.Cue?
+    /// Seconds in steps with a pulse range while a pulse was read, and how many of them the pulse was inside it.
+    /// Their share is the completion screen's "in your pulse range" (round-2 plan B.4.1).
+    public private(set) var secondsWithBand: Int
+    public private(set) var secondsInBand: Int
+    /// Steps ended early with Next before their time or distance ran out.
+    public private(set) var skippedSteps: Int
 
     public init(steps: [GuidedStep]) {
         self.steps = steps
@@ -41,6 +47,17 @@ public struct GuidedPlayer: Equatable, Sendable {
         self.paused = false
         self.fired = []
         self.paceHint = nil
+        self.secondsWithBand = 0
+        self.secondsInBand = 0
+        self.skippedSteps = 0
+    }
+
+    /// Steps the session has, the closing `done` marker left out.
+    public var stepCount: Int { steps.filter { $0.startCue != .done }.count }
+
+    /// Share of the pulse-range seconds spent inside the range, nil when no pulse was read in a step that has one.
+    public var inBandShare: Double? {
+        secondsWithBand > 0 ? Double(secondsInBand) / Double(secondsWithBand) : nil
     }
 
     public var isFinished: Bool { current >= steps.count || steps[current].startCue == .done }
@@ -77,6 +94,10 @@ public struct GuidedPlayer: Equatable, Sendable {
         stepSeconds += seconds
         totalSeconds += seconds
         stepMeters += max(0, meters)
+        if let band = now.heartRateBand, let heartRate, heartRate > 0 {
+            secondsWithBand += seconds
+            if band.contains(heartRate) { secondsInBand += seconds }
+        }
         var events: [Event] = []
 
         for (i, mark) in marks.enumerated() where mark.stepIndex == now.index && !fired.contains(i) {
@@ -101,7 +122,11 @@ public struct GuidedPlayer: Equatable, Sendable {
 
     /// Ends the current step now (the wearer pressed Next, or a strength set was logged).
     public mutating func skip() -> [Event] {
-        guard !isFinished else { return [] }
+        guard !isFinished, let now = step else { return [] }
+        switch now.length {
+        case .seconds, .meters: skippedSteps += 1
+        case .untilHeartRateBelow, .open: break
+        }
         return advance()
     }
 

@@ -2525,6 +2525,26 @@ extension WhoopStore {
                 )
                 """)
         }
+
+        // Training Studio (fork, 2026-12-11): what the wearer says about the plan (how a session felt, a week, an
+        // exercise, a session's length). Effort stays in trainingSessionRating. Input, not derived.
+        // Analysis migration required: no.
+        migrator.registerMigration("v118-studio-feedback") { db in
+            try db.execute(sql: """
+                CREATE TABLE studioFeedback (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  planId TEXT NOT NULL,
+                  day TEXT NOT NULL,
+                  kind TEXT NOT NULL,
+                  sessionId TEXT,
+                  family TEXT,
+                  exerciseId TEXT,
+                  value INTEGER NOT NULL,
+                  createdAt INTEGER NOT NULL
+                )
+                """)
+            try db.execute(sql: "CREATE INDEX studioFeedback_plan_day ON studioFeedback(planId, day)")
+        }
         return migrator
     }
 }

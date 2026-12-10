@@ -27,6 +27,56 @@ final class GuidedPlayerTests: XCTestCase {
         XCTAssertEqual(player.stepSeconds, 0)
     }
 
+    func testCountsPulseRangeSecondsAndSkippedSteps() {
+        var steps = GuidedScript.make(session: intervals(), profile: nil)
+        steps[0].heartRateBand = 120...140
+        var player = GuidedPlayer(steps: steps)
+        XCTAssertNil(player.inBandShare, "no pulse read yet")
+        for _ in 0..<30 { _ = player.tick(seconds: 1, heartRate: 130) }
+        for _ in 0..<10 { _ = player.tick(seconds: 1, heartRate: 150) }
+        for _ in 0..<10 { _ = player.tick(seconds: 1, heartRate: nil) }
+        XCTAssertEqual(player.secondsWithBand, 40, "seconds without a pulse do not count")
+        XCTAssertEqual(player.secondsInBand, 30)
+        XCTAssertEqual(player.inBandShare ?? 0, 0.75, accuracy: 0.001)
+        _ = player.skip()
+        XCTAssertEqual(player.skippedSteps, 1, "the warm-up ended early")
+        _ = player.tick(seconds: 180)
+        XCTAssertEqual(player.step?.role, .recover)
+        _ = player.skip()
+        XCTAssertEqual(player.skippedSteps, 1, "ending a pulse recovery early is not a skipped step")
+        XCTAssertEqual(player.stepCount, steps.filter { $0.startCue != .done }.count)
+    }
+
+    func testTheRecapCountsStepsGoalsAndWhatComesNext() {
+        let goal = StudioGoal(id: "g1", kind: .endurance)
+        var session = intervals()
+        session.serves = ["g1"]
+        var easy = StudioSession(id: "easy", family: .running, effort: .easy, title: "Easy run", weekday: .thursday,
+                                 minutes: 40, serves: ["g1"], content: .endurance(StudioEndurance(steps: [
+                                    StudioStep(role: .steady, length: .seconds(2400), target: .effort(.easy))])))
+        easy.weekday = .thursday
+        let plan = StudioPlan(title: "T", goals: StudioGoalStack([goal]),
+                              availability: StudioAvailability(days: [.init(weekday: .tuesday, minutes: 60)]),
+                              setup: StudioSetup(), startDay: "2026-12-14",
+                              phases: [StudioPhase(kind: .base, weeks: 2, template: [session, easy])], createdAt: 0)
+        var player = GuidedPlayer(steps: GuidedScript.make(session: session, profile: nil))
+        while !player.isFinished { _ = player.tick(seconds: 60, heartRate: 110) }
+        let recap = StudioSessionRecap.make(plan: plan, session: session, day: "2026-12-15", seconds: 2_430,
+                                            player: player, doneThisWeek: [], doneBefore: 0)
+        XCTAssertEqual(recap.minutes, 41)
+        XCTAssertEqual(recap.stepsDone, recap.stepsTotal)
+        XCTAssertEqual(recap.goals.map { "\($0.done)/\($0.planned)" }, ["1/2"])
+        XCTAssertEqual(recap.next?.day, "2026-12-17")
+        XCTAssertEqual(recap.next?.session.id, "easy")
+        XCTAssertTrue(recap.isFirst)
+        XCTAssertNil(recap.inBandPercent, "no step had a pulse range")
+        let later = StudioSessionRecap.make(plan: plan, session: session, day: "2026-12-15", seconds: 600,
+                                            player: nil, doneThisWeek: ["easy"], doneBefore: 3)
+        XCTAssertEqual(later.goals.first?.done, 2)
+        XCTAssertNil(later.stepsTotal)
+        XCTAssertFalse(later.isFirst)
+    }
+
     func testHeartRateRecoveryEndsOnThePulseOrItsCap() {
         var player = GuidedPlayer(steps: GuidedScript.make(session: intervals(), profile: nil))
         _ = player.tick(seconds: 600)

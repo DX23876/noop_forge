@@ -127,6 +127,18 @@ final class StudioPlanTests: XCTestCase {
         XCTAssertEqual(dated.map(\.day), ["2026-12-14", "2026-12-20"])
     }
 
+    func testTheNextSessionComesFromThisWeekOrTheNextAndSkipsRest() {
+        let rest = StudioSession(id: "rest", family: .other, effort: .recovery, title: "Rest", weekday: .wednesday,
+                                 minutes: 0, content: .rest)
+        // Monday 2026-12-14 starts; a lift on Monday, rest on Wednesday, a run on Friday, two weeks.
+        let p = plan(phases: [StudioPhase(kind: .base, weeks: 2, template: [lift(on: .monday), rest, run(40, on: .friday)])])
+        XCTAssertEqual(p.nextSession(after: "2026-12-14")?.day, "2026-12-18", "rest on Wednesday is skipped")
+        XCTAssertEqual(p.nextSession(after: "2026-12-18")?.day, "2026-12-21", "into the next week")
+        XCTAssertEqual(p.nextSession(after: "2026-12-10")?.day, "2026-12-14", "before the start: the first session")
+        XCTAssertNil(p.nextSession(after: "2026-12-25"), "nothing after the last session")
+        XCTAssertNil(p.nextSession(after: "2027-01-10"), "after the season")
+    }
+
     func testSessionsOnADayLeaveRestOutAndGuidedKeepsEnduranceOnly() {
         let rest = StudioSession(id: "rest", family: .other, effort: .recovery, title: "Rest", weekday: .tuesday,
                                  minutes: 0, content: .rest)

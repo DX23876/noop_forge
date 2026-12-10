@@ -118,7 +118,8 @@
   "v114-whoop4-aux-sample",
   "v115-training-plan",
   "v116-routine-set-tempo-rir",
-  "v117-athlete-profile"
+  "v117-athlete-profile",
+  "v118-studio-feedback"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -6937,6 +6938,79 @@
     "day"
    ],
    "indices": []
+  },
+  "studioFeedback": {
+   "platform": "ios_only",
+   "reason": "Fork Training Studio (GRDB v118): the wearer's answers about a Studio plan (feeling after a session, a week, an exercise, a session's length), one row per answer, the id naming what it is about. Input; Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "planId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "kind",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "sessionId",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "family",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "exerciseId",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "value",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "createdAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": [
+    {
+     "name": "studioFeedback_plan_day",
+     "unique": false,
+     "columns": [
+      "planId",
+      "day"
+     ]
+    }
+   ]
   }
  }
 }

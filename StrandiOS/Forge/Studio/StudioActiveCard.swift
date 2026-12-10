@@ -120,10 +120,7 @@ struct StudioActiveCard: View {
     /// What comes next: the first session after today, from this week or the next, or from the first week while
     /// the plan has not started yet.
     private var nextLine: String {
-        let index = current ?? 0
-        let next = (index..<min(index + 2, plan.totalWeeks)).flatMap { plan.datedWeek($0) }
-            .first { $0.day > studio.today && $0.session.intent != .rest }
-        guard let next else { return String(localized: "Nothing planned today.") }
+        guard let next = plan.nextSession(after: studio.today) else { return String(localized: "Nothing planned today.") }
         if current == nil {
             return String(localized: "First: \(StudioSessionText.title(next.session)), \(StudioDateText.weekday(next.day)) \(StudioDateText.dayOfMonth(next.day))")
         }
