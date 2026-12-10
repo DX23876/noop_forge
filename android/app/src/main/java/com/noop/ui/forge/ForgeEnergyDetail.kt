@@ -145,6 +145,8 @@ private fun kcalText(v: Double): String = NumberFormat.getIntegerInstance(Locale
 @Composable
 private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
     val colors = Forge.colors
+    // The watch is named where the copy says what measured the days, as iOS `ForgeScaleCard` does for the Apple Watch.
+    val watch = com.noop.ui.rememberWatchActive()
     fun pct(f: Double): String {
         val p = ((f - 1) * 100).roundToInt()
         return (if (p > 0) "+" else if (p < 0) "−" else "") + kotlin.math.abs(p) + " %"
@@ -156,7 +158,7 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                 "proposed" -> {
                     val scaleKcal = s.scaleKcal; val strapKcal = s.strapKcal
                     if (scaleKcal != null && strapKcal != null) {
-                        Text(stringResource(R.string.energy_scale_proposal, kcalText(scaleKcal), kcalText(strapKcal)),
+                        Text(stringResource(if (watch) R.string.energy_scale_proposal_watch else R.string.energy_scale_proposal, kcalText(scaleKcal), kcalText(strapKcal)),
                              style = Forge.type.body, color = colors.text)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -171,22 +173,22 @@ private fun ScaleCard(s: CoreEnergyPlan.Scale, onAction: (String) -> Unit) {
                     androidx.compose.material3.OutlinedButton(onClick = { onAction("off") }) { Text(stringResource(R.string.energy_scale_off)) }
                 }
                 "off" -> {
-                    Text(stringResource(R.string.energy_scale_offstate), style = Forge.type.body, color = colors.text)
+                    Text(stringResource(if (watch) R.string.energy_scale_offstate_watch else R.string.energy_scale_offstate), style = Forge.type.body, color = colors.text)
                     androidx.compose.material3.OutlinedButton(onClick = { onAction("on") }) { Text(stringResource(R.string.energy_scale_on)) }
                 }
                 else -> {
                     val line = when {
                         s.holding -> stringResource(R.string.energy_scale_holding)
                         s.tooUncertain -> stringResource(R.string.energy_scale_uncertain)
-                        else -> stringResource(R.string.energy_scale_missing, s.completeDays, s.weighIns)
+                        else -> stringResource(if (watch) R.string.energy_scale_missing_watch else R.string.energy_scale_missing, s.completeDays, s.weighIns)
                     }
                     Text(line, style = Forge.type.body, color = colors.textSecondary)
                     val direction = s.earlyDirection
                     if (direction != null && !s.holding && !s.tooUncertain) {
                         Text(when (direction) {
-                                 "more" -> stringResource(R.string.energy_scale_early_more, s.earlyPercent)
-                                 "less" -> stringResource(R.string.energy_scale_early_less, s.earlyPercent)
-                                 else -> stringResource(R.string.energy_scale_early_same)
+                                 "more" -> stringResource(if (watch) R.string.energy_scale_early_more_watch else R.string.energy_scale_early_more, s.earlyPercent)
+                                 "less" -> stringResource(if (watch) R.string.energy_scale_early_less_watch else R.string.energy_scale_early_less, s.earlyPercent)
+                                 else -> stringResource(if (watch) R.string.energy_scale_early_same_watch else R.string.energy_scale_early_same)
                              }, style = Forge.type.caption, color = colors.textSecondary)
                     }
                 }

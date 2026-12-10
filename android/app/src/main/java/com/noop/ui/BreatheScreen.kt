@@ -691,7 +691,8 @@ fun BreatheScreen(viewModel: AppViewModel) {
                 Text(if (running) uiString(R.string.cl_stop_session) else uiString(R.string.cl_start_session), style = NoopType.headline)
             }
 
-            OutlinedButton(
+            // No strap to buzz while a watch is the active device.
+            if (!viewModel.watchActive()) OutlinedButton(
                 onClick = { viewModel.buzz(loops = 1) },
                 enabled = live.bonded,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
@@ -779,7 +780,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
         // Coherence estimate.
         CoherenceCard(rmssd)
 
-        if (!live.bonded) HapticHint()
+        if (!live.bonded) HapticHint(viewModel.watchActive())
     }
 }
 
@@ -923,7 +924,7 @@ internal fun leadingSignedPercent(s: String): Int? {
 // MARK: - Haptic hint
 
 @Composable
-private fun HapticHint() {
+private fun HapticHint(watch: Boolean) {
     val shape = RoundedCornerShape(Metrics.cardRadius)
     Row(
         modifier = Modifier
@@ -935,7 +936,7 @@ private fun HapticHint() {
     ) {
         Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Palette.statusWarning)
         Text(
-            uiString(R.string.l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684),
+            uiString(if (watch) R.string.watch_breathe_haptic_hint else R.string.l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684),
             style = NoopType.footnote, color = Palette.textSecondary,
         )
     }
@@ -1213,7 +1214,7 @@ private fun ResonanceMode(
             LockedPaceCard(lockedBpm, context)
         }
 
-        if (!live.bonded) HapticHint()
+        if (!live.bonded) HapticHint(viewModel.watchActive())
     }
 }
 

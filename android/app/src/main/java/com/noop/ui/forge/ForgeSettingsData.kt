@@ -157,6 +157,7 @@ import com.noop.ui.WhatsNewSheet
 import com.noop.ui.WhoopModelComparisonScreen
 import com.noop.ui.setAppIcon
 import com.noop.ui.waistCmStep
+import com.noop.ui.watchActive
 import com.noop.ui.waistInchesStep
 import com.noop.ui.AppLanguage
 import com.noop.ui.AppLanguagePrefs
@@ -197,43 +198,50 @@ internal fun CalculationsSection(viewModel: AppViewModel, change: (() -> Unit) -
     }
     // No Effort-model switch: the shared core scores Effort with one fitted curve since #2438 and ignores the
     // former Banister preference (`CoreAnalysis.Settings.effortBanister`), as iOS removed its row.
-    val hrvLabel: @Composable (HrvWindow) -> String = {
-        stringResource(if (it == HrvWindow.DEEP_SLEEP) R.string.forge_settings_hrv_deep else R.string.forge_settings_hrv_night)
-    }
-    SettingsCard(title = null, blurb = stringResource(R.string.fsw4_hrv_note)) {
-        SettingRow(stringResource(R.string.fsw4_hrv_window)) {
-            MenuPicker(hrvLabel(UnitPrefs.hrvWindow(context)), listOf(HrvWindow.WHOLE_NIGHT, HrvWindow.DEEP_SLEEP), label = hrvLabel,
-                       onSelect = {
-                           // The classic row clears the analysis watermark and syncs, so recent nights are scored again.
-                           change {
-                               UnitPrefs.setHrvWindow(context, it)
-                               NoopPrefs.setAnalyzeWatermark(context, "")
-                               viewModel.syncNow()
-                           }
-                           Toast.makeText(context, context.getString(R.string.forge_settings_hrv_rescoring), Toast.LENGTH_LONG).show()
-                       })
+    // The three sleep settings below act on a strap's own night (HRV window, stager, motion wake check). A watch night
+    // keeps the watch's stages and HRV, so for a watch wearer they would change nothing: one line says so, as on iOS.
+    if (viewModel.watchActive()) {
+        Text(stringResource(R.string.watch_sleep_settings_note), style = Forge.type.footnote, color = Forge.colors.textSecondary,
+             modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
+    } else {
+        val hrvLabel: @Composable (HrvWindow) -> String = {
+            stringResource(if (it == HrvWindow.DEEP_SLEEP) R.string.forge_settings_hrv_deep else R.string.forge_settings_hrv_night)
         }
-    }
-    // V3 runs in the shared Swift core; the optional legacy Kotlin screen keeps its V1/V2 choice.
-    if (com.noop.core.CoreDailyRows.coreReads(context)) {
-        SettingsCard(title = null, blurb = stringResource(R.string.sleep_stager_method_detail)) {
-            SettingRow(stringResource(R.string.sleep_stager_method)) {
-                MenuPicker(experiment.sleepStagerMethod.uppercase(java.util.Locale.ROOT),
-                           com.noop.ble.PuffinExperiment.SLEEP_METHODS,
-                           label = { it.uppercase(java.util.Locale.ROOT) }, onSelect = { method ->
-                               change { viewModel.setSleepStagerMethod(method) }
+        SettingsCard(title = null, blurb = stringResource(R.string.fsw4_hrv_note)) {
+            SettingRow(stringResource(R.string.fsw4_hrv_window)) {
+                MenuPicker(hrvLabel(UnitPrefs.hrvWindow(context)), listOf(HrvWindow.WHOLE_NIGHT, HrvWindow.DEEP_SLEEP), label = hrvLabel,
+                           onSelect = {
+                               // The classic row clears the analysis watermark and syncs, so recent nights are scored again.
+                               change {
+                                   UnitPrefs.setHrvWindow(context, it)
+                                   NoopPrefs.setAnalyzeWatermark(context, "")
+                                   viewModel.syncNow()
+                               }
+                               Toast.makeText(context, context.getString(R.string.forge_settings_hrv_rescoring), Toast.LENGTH_LONG).show()
                            })
             }
         }
-    } else {
-        SettingsCard(title = null, blurb = stringResource(R.string.l10n_settings_screen_a_transparent_cardiorespiratory_recipe_that_recovers_eebe00c2)) {
-            ToggleRow(stringResource(R.string.l10n_settings_screen_sleep_staging_v2_a4176770), null,
-                      experiment.experimentalSleepV2) { on -> change { viewModel.setSleepStagerMethod(if (on) "v2" else "v1") } }
+        // V3 runs in the shared Swift core; the optional legacy Kotlin screen keeps its V1/V2 choice.
+        if (com.noop.core.CoreDailyRows.coreReads(context)) {
+            SettingsCard(title = null, blurb = stringResource(R.string.sleep_stager_method_detail)) {
+                SettingRow(stringResource(R.string.sleep_stager_method)) {
+                    MenuPicker(experiment.sleepStagerMethod.uppercase(java.util.Locale.ROOT),
+                               com.noop.ble.PuffinExperiment.SLEEP_METHODS,
+                               label = { it.uppercase(java.util.Locale.ROOT) }, onSelect = { method ->
+                                   change { viewModel.setSleepStagerMethod(method) }
+                               })
+                }
+            }
+        } else {
+            SettingsCard(title = null, blurb = stringResource(R.string.l10n_settings_screen_a_transparent_cardiorespiratory_recipe_that_recovers_eebe00c2)) {
+                ToggleRow(stringResource(R.string.l10n_settings_screen_sleep_staging_v2_a4176770), null,
+                          experiment.experimentalSleepV2) { on -> change { viewModel.setSleepStagerMethod(if (on) "v2" else "v1") } }
+            }
         }
-    }
-    SettingsCard(title = null, blurb = stringResource(R.string.fsw4_wake_note)) {
-        ToggleRow(stringResource(R.string.fsw4_wake_check), null,
-                  experiment.motionAwareWake) { on -> change { experiment.motionAwareWake = on } }
+        SettingsCard(title = null, blurb = stringResource(R.string.fsw4_wake_note)) {
+            ToggleRow(stringResource(R.string.fsw4_wake_check), null,
+                      experiment.motionAwareWake) { on -> change { experiment.motionAwareWake = on } }
+        }
     }
     // "If scores look wrong" (iOS `AnalysisMaintenanceSettingsCard`): the status of the engine, Refresh today,
     // Recalculate the last 21 days and Reset Charge baseline, in `ForgeSettingsScoreRepair.kt`. The Charge row that

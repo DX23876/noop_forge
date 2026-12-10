@@ -56,6 +56,8 @@ class CoreHealthPlatform {
     companion object {
         /** `HealthPlatformDevice.healthConnectWatch` in the core. */
         const val DEVICE_ID = "health-connect-watch"
+        /** Whether [activeId], the registry's active device, is the Health Connect watch. */
+        fun isActive(activeId: String?): Boolean = activeId == DEVICE_ID
         /** The rows NOOP computes from that watch's readings. */
         const val COMPUTED_ID = "$DEVICE_ID-noop"
     }

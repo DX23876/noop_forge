@@ -52,6 +52,7 @@ import com.noop.ble.PuffinExperiment
 import com.noop.testcentre.TestCentre
 import com.noop.testcentre.TestDomain
 import com.noop.ui.AppViewModel
+import com.noop.ui.watchActive
 import com.noop.ui.ProfileStore
 import com.noop.ui.StrandTone
 import com.noop.ui.batteryTone
@@ -366,6 +367,8 @@ internal fun HeartRateSharingSettings(viewModel: AppViewModel) {
     val readers by viewModel.hrBroadcastSubscribers.collectAsStateWithLifecycle()
     val note by viewModel.hrBroadcastStatus.collectAsStateWithLifecycle()
     val requestAdvertise = rememberRequestAdvertise(onGranted = { viewModel.setHrBroadcast(true) })
+    // A watch does not stream a heart rate all day, so the copy says what sharing needs (iOS does the same).
+    val watch = viewModel.watchActive()
 
     val experiment = remember { PuffinExperiment.from(context) }
     var strapOn by remember { mutableStateOf(experiment.broadcastHr) }
@@ -387,7 +390,8 @@ internal fun HeartRateSharingSettings(viewModel: AppViewModel) {
         if (strapCanBroadcast && live.connected && live.bonded) viewModel.ble.readStrapSharingState()
     }
 
-    SettingsCard(title = stringResource(R.string.fsp2_hrs_phone_title), blurb = stringResource(R.string.fsp2_hrs_phone_blurb)) {
+    SettingsCard(title = stringResource(R.string.fsp2_hrs_phone_title),
+                 blurb = stringResource(if (watch) R.string.watch_hrs_phone_blurb else R.string.fsp2_hrs_phone_blurb)) {
         ToggleRow(stringResource(R.string.fsp2_hrs_phone_title), null, sharing) { on ->
             // Turning on asks for Bluetooth advertising first; the view model flips on once it is granted.
             if (on) requestAdvertise() else viewModel.setHrBroadcast(false)
@@ -401,7 +405,7 @@ internal fun HeartRateSharingSettings(viewModel: AppViewModel) {
                 readers > 1 -> Text(stringResource(R.string.fsp2_hrs_n_devices, readers), style = Forge.type.footnote, color = colors.textSecondary)
                 live.heartRate != null -> Text(stringResource(R.string.fsp2_hrs_waiting, live.heartRate!!), style = Forge.type.footnote,
                                                color = colors.textTertiary)
-                else -> Text(stringResource(R.string.fsp2_hrs_no_hr), style = Forge.type.footnote, color = colors.textTertiary)
+                else -> Text(stringResource(if (watch) R.string.watch_hrs_no_hr else R.string.fsp2_hrs_no_hr), style = Forge.type.footnote, color = colors.textTertiary)
             }
             // #573: leaving the broadcast on keeps the radio advertising, which drains the battery faster.
             Text(stringResource(R.string.l10n_data_sources_screen_broadcast_hr_is_on_your_strap_0ad5368a),

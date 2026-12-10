@@ -77,7 +77,8 @@ public enum CoreLongTermGoals {
         let templates = offered.map { item -> Template in
             let availability = GoalCatalog.availability(item.id, inputs: inputs, series: series,
                                                         hasWeight: weight != nil || profileWeightKg > 0,
-                                                        noMaxStrength: noMaxStrength)
+                                                        noMaxStrength: noMaxStrength,
+                                                        appleWatchActive: HealthPlatformDevice.isHealthPlatform(reader.activeDeviceId))
             var reason: String?
             if case .unavailable(let why) = availability { reason = why }
             return Template(id: item.id.rawValue, area: item.area.rawValue, title: item.title, blurb: item.blurb,

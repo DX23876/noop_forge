@@ -50,7 +50,7 @@ import kotlinx.coroutines.withContext
  * of their own here; Apple Health shows the history imported from a phone's health store.
  */
 @Composable
-internal fun DevicesSourcesSettings(onOpen: (ForgeSettingsSub) -> Unit) {
+internal fun DevicesSourcesSettings(watch: Boolean, onOpen: (ForgeSettingsSub) -> Unit) {
     val indigo = ForgeTokens.Color.systemIndigo.resolve()
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
         HubRow(Icons.Rounded.DeviceHub, indigo, stringResource(R.string.nav_devices),
@@ -66,7 +66,7 @@ internal fun DevicesSourcesSettings(onOpen: (ForgeSettingsSub) -> Unit) {
         HubRow(Icons.Rounded.Layers, ForgeTokens.Color.systemPurple.resolve(), stringResource(R.string.fsp2_values_title),
                stringResource(R.string.fsp2_values_detail)) { onOpen(ForgeSettingsSub.FusedRecord) }
     }
-    StepsFromCard()
+    StepsFromCard(watch)
 }
 
 /**
@@ -74,7 +74,7 @@ internal fun DevicesSourcesSettings(onOpen: (ForgeSettingsSub) -> Unit) {
  * Connect alone. The one steps reader in the core follows `steps.source`, so every screen shows the same count.
  */
 @Composable
-private fun StepsFromCard() {
+private fun StepsFromCard(watch: Boolean) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var chosen by remember { mutableStateOf("automatic") }
@@ -82,9 +82,13 @@ private fun StepsFromCard() {
         chosen = withContext(Dispatchers.IO) { CorePrefs.read(context).optString(CorePrefs.STEPS_SOURCE, "automatic") }
             .ifEmpty { "automatic" }
     }
-    SettingsCard(title = stringResource(R.string.forge_steps_from), blurb = stringResource(R.string.forge_steps_auto_note)) {
-        listOf("automatic" to stringResource(R.string.forge_steps_auto), "strap" to stringResource(R.string.forge_steps_strap),
-               "phone" to stringResource(R.string.today_source_health_connect)).forEachIndexed { i, (key, label) ->
+    // No strap, no strap count: that choice is left out while a watch is the active device, as on iOS.
+    val choices = listOfNotNull("automatic" to stringResource(R.string.forge_steps_auto),
+                                if (watch) null else "strap" to stringResource(R.string.forge_steps_strap),
+                                "phone" to stringResource(R.string.today_source_health_connect))
+    SettingsCard(title = stringResource(R.string.forge_steps_from),
+                 blurb = stringResource(if (watch) R.string.watch_steps_auto_note else R.string.forge_steps_auto_note)) {
+        choices.forEachIndexed { i, (key, label) ->
             if (i > 0) RowDivider()
             Row(Modifier.fillMaxWidth().selectable(selected = chosen == key, role = Role.RadioButton) {
                     if (chosen == key) return@selectable

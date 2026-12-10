@@ -99,6 +99,7 @@ import com.noop.core.CoreStress
 import com.noop.core.CoreTile
 import com.noop.analytics.SkinTempDisplay
 import com.noop.ui.AppViewModel
+import com.noop.ui.watchActive
 import com.noop.ui.KeyMetric
 import com.noop.ui.KeyMetricPrefs
 import com.noop.ui.NoopPrefs
@@ -664,8 +665,12 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         // stays, so it can be moved or removed.
         // The cycle only while tracking is on, as iOS's `shown` (cycleEnabled), not a set-up card for everyone.
         val cycleOn by viewModel.cycleTrackingEnabled.collectAsState()
+        // The strap's battery only while a strap is the active device, as iOS's `shown`: a tile with nothing to draw
+        // never holds an empty row.
+        val watch = viewModel.watchActive()
         val shown = if (editing) widgets.toList()
                     else widgets.filter {
+                        (it.kind != TodayWidget.Kind.Strap || !watch) &&
                         (it.kind != TodayWidget.Kind.Cycle || cycleOn) &&
                             (it.kind != TodayWidget.Kind.AgeLess || com.noop.core.CoreFeatures.healthspan(context)) &&
                             (it.kind != TodayWidget.Kind.CoachNote || com.noop.ui.BottomBarStyleStore.coachEnabled)

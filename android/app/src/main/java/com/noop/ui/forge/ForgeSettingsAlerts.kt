@@ -60,6 +60,7 @@ import com.noop.ui.NotifPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.RhythmConsent
 import com.noop.ui.cycleOptInApplies
+import com.noop.ui.watchActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -287,11 +288,14 @@ private fun Help(text: String) {
 /** Notifications: Wrist alerts, Inactivity, Illness, Health insights, Battery, Strain target and Training load, as iOS orders them. */
 @Composable
 internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
-    WristAlertsCard(onOpen)
-    InactivityCard()
+    // With a watch as the active device there is no strap to buzz: wrist alerts, the inactivity reminder and the
+    // battery alerts stay out, as on iOS. (Android has no sync reminder.)
+    val watch = viewModel.watchActive()
+    if (!watch) WristAlertsCard(onOpen)
+    if (!watch) InactivityCard()
     IllnessCard(viewModel)
     HealthInsightsCard(viewModel, onOpen)
-    BatteryCard(viewModel)
+    if (!watch) BatteryCard(viewModel)
     StrainTargetCard()
     TrainingLoadCard()
 }

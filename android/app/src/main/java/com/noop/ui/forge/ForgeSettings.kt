@@ -6,6 +6,7 @@ import com.noop.ingest.WhoopCsvExporter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noop.ui.watchActive
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.runtime.CompositionLocalProvider
 import com.noop.ui.LightTokens
@@ -394,8 +395,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
     val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
     // With a Health Connect watch as the active device there is no strap: its row and actions stay out, as iOS
     // `StrapOnly` keeps them out for the Apple Watch.
-    val activeId by viewModel.activeStrapIdFlow.collectAsStateWithLifecycle()
-    val strapless = activeId == com.noop.core.CoreHealthPlatform.DEVICE_ID
+    val strapless = viewModel.watchActive()
     // As iOS `ForgeSettingsView`: plain groups with a heading each, the strap's row with its state at the head, and the
     // one search floating over the foot.
     @Composable
@@ -435,7 +435,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                 page(ForgeSettingsPage.Training),
                 { HubRow(ForgeSettingsPage.Coach.icon, ForgeSettingsPage.Coach.tint(), stringResource(ForgeSettingsPage.Coach.titleRes),
                          stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off)) { onOpen(ForgeSettingsPage.Coach) } }))
-            group(R.string.forge_set_strap_devices, listOfNotNull(
+            group(if (strapless) R.string.watch_settings_devices else R.string.forge_set_strap_devices, listOfNotNull(
                 page(ForgeSettingsPage.BatteryRecording), if (strapless) null else page(ForgeSettingsPage.StrapActions),
                 { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
                          "") { onSub(ForgeSettingsSub.DevicesSources) } }))
@@ -723,7 +723,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes))
         ForgeSettingsSub.DevicesSources -> SettingsColumn {
             PageTitle(stringResource(sub.titleRes), onBack)
-            DevicesSourcesSettings(onOpen)
+            DevicesSourcesSettings(viewModel.watchActive(), onOpen)
         }
         ForgeSettingsSub.FusedRecord -> ValuesBySourcePage(viewModel, onBack, stringResource(sub.titleRes))
         ForgeSettingsSub.HowNoopWorks -> Hosted(stringResource(sub.titleRes), onBack) { HowNoopWorksScreen(onClose = onBack) }

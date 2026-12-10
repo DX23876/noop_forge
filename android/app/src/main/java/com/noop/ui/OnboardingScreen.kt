@@ -5,6 +5,14 @@ import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Watch
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.DirectionsRun
@@ -99,7 +107,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -128,11 +138,14 @@ import kotlinx.coroutines.withContext
 @Composable
 fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
     val context = LocalContext.current
-    val pages = remember { OnboardingPage.entries }
+    // The device the wearer sets up with, chosen on the device step (NOOP without a strap): the steps walked depend on it.
+    var deviceName by rememberSaveable { mutableStateOf(OnboardingDevice.Strap.name) }
+    val device = OnboardingDevice.valueOf(deviceName)
+    val pages = remember(device) { OnboardingPage.flow(device) }
     // rememberSaveable so a config change (rotation, dark-mode, font-scale, locale,
     // multi-window) doesn't recreate the Activity and throw the user back to page 1.
     var pageIndex by rememberSaveable { mutableIntStateOf(0) }
-    val page = pages[pageIndex]
+    val page = pages[pageIndex.coerceIn(0, pages.lastIndex)]
     // What matters to the wearer, in tap order, and the proposed tiles they took off (onboarding round 7).
     var picked by rememberSaveable { mutableStateOf(listOf<String>()) }
     var dropped by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -268,6 +281,9 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                     OnboardingPage.Welcome -> WelcomeStep()
                     OnboardingPage.WhatItDoes -> WhatItDoesStep()
                     OnboardingPage.Expectations -> ExpectationsStep()
+                    OnboardingPage.Device -> DeviceStep(device) { deviceName = it.name }
+                    OnboardingPage.Watch -> ImportStep(viewModel, watchMode = true)
+                    OnboardingPage.Ring -> RingSetupStep(viewModel)
                     OnboardingPage.Bluetooth -> BluetoothStep()
                     OnboardingPage.Wear -> WearStep()
                     OnboardingPage.Connect -> ConnectStep(viewModel)
@@ -277,7 +293,7 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                     OnboardingPage.Tiles -> TilesStep(picked, dropped) { dropped = it }
                     OnboardingPage.Import -> ImportStep(viewModel)
                     OnboardingPage.Backup -> BackupStep()
-                    OnboardingPage.Notifications -> NotificationsStep()
+                    OnboardingPage.Notifications -> NotificationsStep(device)
                     OnboardingPage.Appearance -> AppearanceStep()
                     OnboardingPage.Done -> DoneStep()
                 }
@@ -309,6 +325,9 @@ private enum class OnboardingPage(val ctaRes: Int) {
     Welcome(R.string.onboarding_cta_begin),
     WhatItDoes(R.string.onboarding_cta_continue),
     Expectations(R.string.onboarding_cta_continue),
+    Device(R.string.onboarding_cta_continue),
+    Watch(R.string.onboarding_cta_continue),
+    Ring(R.string.onboarding_cta_continue),
     Bluetooth(R.string.onboarding_cta_continue),
     Wear(R.string.onboarding_cta_continue),
     Connect(R.string.onboarding_cta_continue),
@@ -321,7 +340,22 @@ private enum class OnboardingPage(val ctaRes: Int) {
     Notifications(R.string.onboarding_cta_continue),
     Appearance(R.string.onboarding_cta_continue),
     Done(R.string.onboarding_cta_enter_forge);
+
+    companion object {
+        /**
+         * The steps walked for the chosen device, as iOS `Step.flow(_:)`. A watch skips Bluetooth, wearing and the
+         * connection, and gets a Health Connect step; an Oura ring skips them too and gets its takeover step.
+         */
+        fun flow(device: OnboardingDevice): List<OnboardingPage> = when (device) {
+            OnboardingDevice.Strap -> entries.filter { it != Watch && it != Ring }
+            OnboardingDevice.Watch -> entries.filter { it != Ring && it != Bluetooth && it != Wear && it != Connect && it != Bonded }
+            OnboardingDevice.Oura -> entries.filter { it != Watch && it != Bluetooth && it != Wear && it != Connect && it != Bonded }
+        }
+    }
 }
+
+/** What the wearer sets up with. A watch replaces the strap: its readings come from Health Connect. */
+private enum class OnboardingDevice { Strap, Watch, Oura }
 
 // MARK: - Shell
 
@@ -930,7 +964,7 @@ private fun ProfileStep() {
 }
 
 @Composable
-private fun ImportStep(viewModel: AppViewModel) {
+private fun ImportStep(viewModel: AppViewModel, watchMode: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // busy stays transient: a config change / process death cancels the import coroutine,
@@ -1043,6 +1077,69 @@ private fun ImportStep(viewModel: AppViewModel) {
         }
     }
 
+    // A watch wearer connects Health Connect here (the same permission flow the import page runs): the history is read at
+    // once. The three habits below make the scores as good as the watch allows (iOS `WatchSetupStep`).
+    if (watchMode) {
+        StepShell(
+            title = uiString(R.string.onboarding_watch_title),
+            subtitle = uiString(R.string.onboarding_watch_subtitle),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                NoopCard(padding = 16.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (healthConnectAvailable) ImportDepthChooser(enabled = !busy)
+                        OnboardingActionButton(
+                            label = uiString(R.string.l10n_onboarding_screen_import_from_health_connect_35d55e21),
+                            icon = Icons.Filled.MonitorHeart,
+                            enabled = !busy && healthConnectAvailable && hcReadTypes.isNotEmpty(),
+                        ) { startHealthConnect() }
+                        if (healthConnectAvailable) {
+                            val routesAwaitingConsent = remember(busy) { HealthConnectImporter.routesAwaitingConsent(context) }
+                            HealthConnectCategorySelector(
+                                selected = hcReadTypes,
+                                onSelectionChange = { types ->
+                                    hcReadTypes = types
+                                    HealthConnectImporter.setSelectedTypes(context, types)
+                                },
+                                routesAwaitingConsent = routesAwaitingConsent,
+                                onOpenHealthConnect = { openHealthConnectSettings() },
+                            )
+                        }
+                    }
+                }
+                if (!healthConnectAvailable) {
+                    Text(
+                        uiString(R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d),
+                        style = NoopType.footnote,
+                        color = Palette.textTertiary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                status?.let {
+                    Text(
+                        it,
+                        style = NoopType.footnote,
+                        color = if (busy) Palette.accent else Palette.textSecondary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                FeatureRow(Icons.Rounded.Hotel, "indigo", uiString(R.string.onboarding_watch_night_title),
+                           uiString(R.string.onboarding_watch_night_body))
+                FeatureRow(Icons.Rounded.Bedtime, "purple", uiString(R.string.onboarding_watch_sleep_title),
+                           uiString(R.string.onboarding_watch_sleep_body))
+                FeatureRow(Icons.Rounded.BatteryChargingFull, "green", uiString(R.string.onboarding_watch_charge_title),
+                           uiString(R.string.onboarding_watch_charge_body))
+                FeatureRow(Icons.Rounded.Info, "blue", uiString(R.string.onboarding_watch_differs_title),
+                           uiString(R.string.onboarding_watch_differs_body))
+            }
+        }
+        return
+    }
+
     StepShell(
         title = uiString(R.string.l10n_onboarding_screen_bring_your_history_5b8775c9),
         subtitle = uiString(R.string.onboarding_import_subtitle),
@@ -1117,10 +1214,11 @@ private fun ImportStep(viewModel: AppViewModel) {
 }
 
 @Composable
-private fun NotificationsStep() {
+private fun NotificationsStep(device: OnboardingDevice = OnboardingDevice.Strap) {
     StepShell(
         title = uiString(R.string.l10n_onboarding_screen_stay_in_the_loop_f54254af),
-        subtitle = uiString(R.string.onboarding_notifications_subtitle),
+        subtitle = uiString(if (device == OnboardingDevice.Strap) R.string.onboarding_notifications_subtitle
+                            else R.string.onboarding_notifications_subtitle_nostrap),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -1128,13 +1226,35 @@ private fun NotificationsStep() {
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             IconBadge(icon = Icons.Filled.Notifications, tint = Palette.accent, size = 86)
-            InfoCard(
-                icon = Icons.Filled.Bluetooth,
-                role = "green",
-                title = uiString(R.string.l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44),
-                message = uiString(R.string.onboarding_notifications_status_body),
-            )
-            Checkline(uiString(R.string.onboarding_notifications_alerts))
+            // A watch or a ring has no strap to tap: NOOP's alerts reach a watch as any phone notification does, so the
+            // step says that instead of promising a strap buzz (iOS `NotificationsStep(device:)`).
+            if (device == OnboardingDevice.Watch) {
+                InfoCard(
+                    icon = Icons.Rounded.Watch,
+                    role = "green",
+                    title = uiString(R.string.onboarding_notifications_watch_title),
+                    message = uiString(R.string.onboarding_notifications_watch_body),
+                )
+                Checkline(uiString(R.string.onboarding_notifications_watch_alerts))
+                Checkline(uiString(R.string.onboarding_notifications_nostrap_local))
+            } else if (device == OnboardingDevice.Oura) {
+                InfoCard(
+                    icon = Icons.Rounded.PhoneAndroid,
+                    role = "green",
+                    title = uiString(R.string.onboarding_notifications_ring_title),
+                    message = uiString(R.string.onboarding_notifications_ring_body),
+                )
+                Checkline(uiString(R.string.onboarding_notifications_ring_alerts))
+                Checkline(uiString(R.string.onboarding_notifications_nostrap_local))
+            } else {
+                InfoCard(
+                    icon = Icons.Filled.Bluetooth,
+                    role = "green",
+                    title = uiString(R.string.l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44),
+                    message = uiString(R.string.onboarding_notifications_status_body),
+                )
+                Checkline(uiString(R.string.onboarding_notifications_alerts))
+            }
             Checkline(uiString(R.string.onboarding_notifications_permission))
         }
     }
@@ -1349,6 +1469,100 @@ private fun DoneStep() {
                 color = Palette.textSecondary,
                 textAlign = TextAlign.Center,
             )
+        }
+    }
+}
+
+// MARK: - Device choice (NOOP without a strap)
+
+/**
+ * Strap, watch or Oura ring, as iOS `DeviceStep`. The watch is read through Health Connect, so it is greyed out, with the
+ * reason, where this phone has none.
+ */
+@Composable
+private fun DeviceStep(device: OnboardingDevice, onChange: (OnboardingDevice) -> Unit) {
+    val context = LocalContext.current
+    val healthConnectAvailable = remember { HealthConnectImporter.sdkStatus(context) == HealthConnectClient.SDK_AVAILABLE }
+    StepShell(
+        title = uiString(R.string.onboarding_device_title),
+        subtitle = uiString(R.string.onboarding_device_subtitle),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            DeviceChoice(OnboardingDevice.Strap, device, Icons.Rounded.Sync, "orange",
+                         uiString(R.string.onboarding_device_strap_title), uiString(R.string.onboarding_device_strap_body),
+                         unusable = null, onChange = onChange)
+            DeviceChoice(OnboardingDevice.Watch, device, Icons.Rounded.Watch, "teal",
+                         uiString(R.string.onboarding_device_watch_title), uiString(R.string.onboarding_device_watch_body),
+                         unusable = if (healthConnectAvailable) null
+                                    else uiString(R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d),
+                         onChange = onChange)
+            DeviceChoice(OnboardingDevice.Oura, device, Icons.Rounded.Sync, "indigo",
+                         uiString(R.string.onboarding_device_oura_title), uiString(R.string.onboarding_device_oura_body),
+                         unusable = null, onChange = onChange)
+        }
+    }
+}
+
+@Composable
+private fun DeviceChoice(value: OnboardingDevice, chosen: OnboardingDevice, icon: ImageVector, role: String, title: String,
+                         body: String, unusable: String?, onChange: (OnboardingDevice) -> Unit) {
+    val selected = chosen == value
+    Box(Modifier.alpha(if (unusable != null) 0.5f else 1f)
+            .then(if (unusable == null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { onChange(value) } else Modifier)
+            .semantics { this.selected = selected }) {
+        NoopCard(padding = 14.dp) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+                OnboardingIcon(icon, role, 32.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(title, style = NoopType.headline, color = Palette.textPrimary)
+                    Text(unusable ?: body, style = NoopType.subhead, color = Palette.textSecondary)
+                }
+                Icon(if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = null,
+                     tint = if (selected) Palette.accent else Palette.textTertiary)
+            }
+        }
+    }
+}
+
+/**
+ * The Oura ring's setup, as iOS `RingSetupStep`: what taking the ring over means, then the takeover the Devices screen
+ * already runs (`AddDeviceWizard`, the Oura gate with its consent tick). Nothing here talks to the ring itself.
+ */
+@Composable
+private fun RingSetupStep(viewModel: AppViewModel) {
+    var showTakeover by rememberSaveable { mutableStateOf(false) }
+    val phase by viewModel.ouraAdoptPhase.collectAsState()
+    val connected = phase == com.noop.ble.OuraLiveSource.AdoptPhase.Streaming
+    StepShell(
+        title = uiString(R.string.onboarding_ring_title),
+        subtitle = uiString(R.string.onboarding_ring_subtitle),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FeatureRow(Icons.Rounded.Sync, "orange", uiString(R.string.onboarding_ring_takeover_title),
+                       uiString(R.string.onboarding_ring_takeover_body))
+            FeatureRow(Icons.Rounded.Lock, "green", uiString(R.string.onboarding_ring_private_title),
+                       uiString(R.string.onboarding_ring_private_body))
+            FeatureRow(Icons.Rounded.Hotel, "indigo", uiString(R.string.onboarding_ring_night_title),
+                       uiString(R.string.onboarding_ring_night_body))
+            FeatureRow(Icons.Rounded.Info, "blue", uiString(R.string.onboarding_ring_keep_title),
+                       uiString(R.string.onboarding_ring_keep_body))
+            NoopCard(padding = 16.dp) {
+                OnboardingActionButton(
+                    label = uiString(if (connected) R.string.onboarding_ring_connected else R.string.onboarding_ring_take_over),
+                    icon = if (connected) Icons.Filled.CheckCircle else Icons.Rounded.Sync,
+                    enabled = !connected,
+                ) { showTakeover = true }
+            }
+        }
+    }
+    if (showTakeover) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showTakeover = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Surface(Modifier.fillMaxSize(), color = Palette.surfaceBase) {
+                AddDeviceWizard(viewModel = viewModel, onClose = { showTakeover = false }, startAtOura = true)
+            }
         }
     }
 }

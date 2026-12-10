@@ -72,6 +72,8 @@ fun SmartAlarmScreen(vm: AppViewModel) {
     // #730 follow-up). Name the actual strap generation instead: a detected 5/MG says "WHOOP 5/MG", anything
     // else (a 4.0, or nothing connected yet) keeps "WHOOP 4.0", so the label never claims the wrong device.
     val strapName = if (liveState.whoop5Detected) "WHOOP 5/MG" else "WHOOP 4.0"
+    // A Health Connect watch is the active device: there is no strap to arm, so what needs one stays out.
+    val watch = vm.watchActive()
 
     // True when exact alarms are permitted. Re-read on each (re)composition because the user can grant
     // it in Settings and come back — there's no result callback for this special-access permission.
@@ -225,8 +227,8 @@ fun SmartAlarmScreen(vm: AppViewModel) {
             // #536: companion strap-buzz, always visible so it's discoverable. Arms the strap's own firmware
             // alarm at the earliest wake time, so the strap buzzes first and the OS alarm backs it up.
             // #821: label + copy name the CONNECTED strap generation (strapName), not a hardcoded "WHOOP 4".
-            RowDividerLocal()
-            ToggleRowLocal(
+            if (!watch) RowDividerLocal()
+            if (!watch) ToggleRowLocal(
                 label = uiString(R.string.l10n_smart_alarm_screen_buzz_strapname_813772f4, strapName),
                 help = if (bonded)
                     "Also arms your $strapName to buzz at your earliest wake time, so the strap wakes you first and the phone alarm is the guaranteed backup."
@@ -242,7 +244,7 @@ fun SmartAlarmScreen(vm: AppViewModel) {
         // here from Automations so every wake/alarm control sits on the one Alarms screen instead of being
         // conflated with the wind-down reminder. Distinct from "Buzz WHOOP 4" above, which arms the strap
         // at the PHONE alarm's time; this card is the strap's standalone schedule.
-        item { StrapAlarmCard(vm) }
+        item { if (watch) StrapAlarmNeedsStrapCard() else StrapAlarmCard(vm) }
 
         // The cross-platform wind-down nudge lives here too.
         item { WindDownCard(vm) }
@@ -250,7 +252,7 @@ fun SmartAlarmScreen(vm: AppViewModel) {
         // #821: the "how the smart wake works" explainer sat in the MIDDLE of the page (between the wake-alarm
         // settings and the strap alarm), which read as an interruption. It's reference detail, not a control,
         // so it belongs at the BOTTOM after every alarm/reminder control, moved here.
-        item { ExplanationCard() }
+        item { ExplanationCard(watch) }
     }
 }
 
@@ -366,6 +368,21 @@ private fun StrapAlarmCard(vm: AppViewModel) {
 }
 
 // MARK: - Cards
+
+/** The strap wake-alarm card for a watch wearer: it needs a strap, so it only says so and offers nothing. */
+@Composable
+private fun StrapAlarmNeedsStrapCard() {
+    NoopCard(padding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Alarm, contentDescription = null, tint = Palette.textTertiary)
+                Spacer(Modifier.width(10.dp))
+                Text(uiString(R.string.l10n_smart_alarm_screen_strap_wake_alarm_1828fff3), style = NoopType.title2, color = Palette.textPrimary)
+            }
+            Text(uiString(R.string.watch_alarm_needs_strap), style = NoopType.footnote, color = Palette.textSecondary)
+        }
+    }
+}
 
 /**
  * The always-visible "you WILL be woken by" guarantee card — a small Rest-world frosted hero. The
@@ -523,7 +540,7 @@ private fun WindDownCard(vm: AppViewModel) {
 }
 
 @Composable
-private fun ExplanationCard() {
+private fun ExplanationCard(watch: Boolean = false) {
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -531,14 +548,22 @@ private fun ExplanationCard() {
                 Spacer(Modifier.width(10.dp))
                 Text(uiString(R.string.l10n_smart_alarm_screen_how_the_smart_wake_works_8cf34930), style = NoopType.headline, color = Palette.textPrimary)
             }
-            Text(
-                uiString(R.string.l10n_smart_alarm_screen_while_you_re_inside_the_window_8700ca3b),
-                style = NoopType.footnote, color = Palette.textSecondary,
-            )
-            Text(
-                uiString(R.string.l10n_smart_alarm_screen_this_is_a_coarse_cue_from_d6bbabe7),
-                style = NoopType.footnote, color = Palette.textTertiary,
-            )
+            if (watch) {
+                // No live stream to find light sleep in: the phone alarm is a plain alarm at the end of the window.
+                Text(
+                    uiString(R.string.watch_alarm_plain_explainer),
+                    style = NoopType.footnote, color = Palette.textSecondary,
+                )
+            } else {
+                Text(
+                    uiString(R.string.l10n_smart_alarm_screen_while_you_re_inside_the_window_8700ca3b),
+                    style = NoopType.footnote, color = Palette.textSecondary,
+                )
+                Text(
+                    uiString(R.string.l10n_smart_alarm_screen_this_is_a_coarse_cue_from_d6bbabe7),
+                    style = NoopType.footnote, color = Palette.textTertiary,
+                )
+            }
         }
     }
 }

@@ -104,6 +104,9 @@ import kotlinx.coroutines.withContext
 @Composable
 fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
+    // A Health Connect watch is the active device: it reads heart rate only every few minutes, so the hour-by-hour
+    // view and the advanced card are left to a strap, as on iOS. The daily score stays.
+    val watch = vm.watchActive()
 
     // #698: the liquid day-of-sky backdrop is gated on the same "Day-cycle background" setting as Today,
     // so turning it off falls back to the flat theme canvas on every liquid screen alike.
@@ -214,10 +217,10 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
     ) {
         when {
             model != null -> StressContent(
-                model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe,
+                model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe, watch,
             )
             !storedLoaded || !built.first -> item { StressLoading() }
-            else -> item { StressEmpty() }
+            else -> item { StressEmpty(watch) }
         }
     }
 }
@@ -320,6 +323,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
     stressIndex: StressIndex.Components?,
     freqHrv: HrvFreqDomain.Bands?,
     onBreathe: () -> Unit,
+    watch: Boolean = false,
 ) {
     // 1 · HERO — the count-up PipBar + band + one plain-English line, all in one card
     //     (the needle/semicircle gauge is gone, matching the iOS redesign: a big WHITE
@@ -330,7 +334,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
     // 1b · ADVANCED HRV readouts (additive, on-demand). A separate, clearly-labelled card shown
     //      only when at least one engine returned a value. It sits BELOW the hero and never alters
     //      the hero, the markers or the timeline.
-    if (hasAdvancedReadouts(stressIndex, freqHrv)) {
+    if (hasAdvancedReadouts(stressIndex, freqHrv) && !watch) {
         item { StressAdvancedCard(stressIndex, freqHrv, modifier = Modifier.staggeredAppear(1)) }
     }
 
@@ -353,6 +357,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
     // existing `StressLoading` is wired to `storedLoaded`, which flips almost immediately; the expensive read
     // is this one, and it had no affordance at all.
     when {
+        watch -> item { HourlyNeedsStrapNote(modifier = Modifier.staggeredAppear(2)) }
         daytime == null -> item { StressDaytimeLoading(modifier = Modifier.staggeredAppear(2)) }
         daytime.scored.isNotEmpty() -> item {
             StressDaytimeSection(
@@ -1630,11 +1635,26 @@ private fun StressLoading() {
 }
 
 @Composable
-private fun StressEmpty() {
+private fun StressEmpty(watch: Boolean = false) {
     DataPendingNote(
         title = uiString(R.string.l10n_stress_screen_no_stress_history_yet_ec962e3c),
-        body = "No stress history yet. Import your WHOOP export in Data Sources to see it.",
+        body = if (watch) uiString(R.string.watch_stress_empty)
+               else "No stress history yet. Import your WHOOP export in Data Sources to see it.",
     )
+}
+
+/** What stands where the hour-by-hour view would be while a watch is the active device (iOS `hourlyNeedsStrapNote`). */
+@Composable
+private fun HourlyNeedsStrapNote(modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+        SectionHeader(stringResource(R.string.forge_st_timeline), overline = stringResource(R.string.forge_st_intraday))
+        NoopCard(tint = Palette.stressColor) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(uiString(R.string.watch_stress_hourly_title), style = NoopType.headline, color = Palette.textPrimary)
+                Text(uiString(R.string.watch_stress_hourly_body), style = NoopType.footnote, color = Palette.textSecondary)
+            }
+        }
+    }
 }
 
 // MARK: - Stress band

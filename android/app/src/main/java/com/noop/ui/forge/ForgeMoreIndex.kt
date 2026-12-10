@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CompareArrows
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.noop.ui.rememberWatchActive
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.GridView
@@ -261,6 +262,8 @@ fun rememberMoreNavigator(): MoreNavigator {
 fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
                       onOpenSettingsPage: (ForgeSettingsPage) -> Unit = { onOpenSettings() }) {
     val context = LocalContext.current
+    // The one watch-active question, so the Settings results leave out what the hub leaves out.
+    val watchActive = rememberWatchActive()
     var query by rememberSaveable { mutableStateOf("") }
     // Opening a page from the search closes the keyboard first; otherwise it stayed up over the page it opened.
     val focus = LocalFocusManager.current
@@ -285,7 +288,7 @@ fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
         val metrics = com.noop.ui.exploreMetricHits(q)
         // iOS lists up to six Settings sections, each by its own name with "Settings" under it; here the page it
         // lives on is the caption, since a tap opens that page.
-        val pages = matchingSettingsEntries(q) { context.getString(it) }.take(6)
+        val pages = matchingSettingsEntries(q, watchActive) { context.getString(it) }.take(6)
         if (hits.isEmpty() && pages.isEmpty() && metrics.isEmpty()) {
             Text(stringResource(R.string.forge_more_no_results), style = Forge.type.subhead,
                  color = Forge.sceneInk.secondary, modifier = Modifier.padding(ForgeMetrics.space2))
