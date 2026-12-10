@@ -29,6 +29,16 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
   and Kotlin, tests green. Not built from it yet: Ring 5 extended history, `16 01 02` fast interval, 0x1F
   pushes, the official app's per-category subscribes. ringverse, relue and a search for new repos were not
   read (that reader was stopped).
+- Oura algorithms beside NOOP's (2026-12-10): open_oura's ported R-R cleaner, nightly skin temperature
+  and baseline run on the owner's nights, `docs/fork/research/oura-algorithms-comparison.md`. HRV agrees
+  within about 1 ms, no change. Skin temperature: on 122 nights neither method is more reliable (about 0.2
+  between night halves and with the heart for both), Oura's swings twice as wide, NOOP keeps its mean.
+  Charge, body signal and illness handle single nights fine; the cycle rise does not: on the owner's noise
+  with a cycle added, the first-single-night rule is more than two days early in 53 to 73 % of cycles and
+  finds a rise in 68 of 69 cycles without one. "Three over six" is early in 4 to 7 %.
+- Built (owner's yes): `CycleShiftRule` in StrandAnalytics is the one rise resolver for iOS and Android, cycle
+  length only from logged starts, rides on AI-40 (computed on read, no rebuild step). Open: without a logged
+  period the engine's phase word still comes from single-night edges. Harness outside the repo.
 
 ## Checkpoint 2026-12-10 morning (the "left as is" differences closed)
 
