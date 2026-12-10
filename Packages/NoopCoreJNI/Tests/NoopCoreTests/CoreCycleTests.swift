@@ -8,16 +8,31 @@ import WhoopStore
 /// pattern, through the operations Android calls.
 @MainActor
 final class CoreCycleTests: XCTestCase {
-    private func result(_ shifts: [String], phase: CyclePhaseEngine.Phase = .luteal) -> CyclePhaseEngine.Result {
+    /// The fused index of every night from `from` through `to`: 1.5 on the days `raised` names, else a small
+    /// night-to-night swing around zero.
+    private func nights(from: String, to: String,
+                        raised: (String) -> Bool) -> [CyclePhaseEngine.FusedNight] {
+        let count = (CycleSnapshot.days(from: from, to: to) ?? -1) + 1
+        return (0..<max(count, 0)).compactMap { i in
+            CycleSnapshot.add(i, to: from).map { day in
+                CyclePhaseEngine.FusedNight(day: day, value: raised(day) ? 1.5 : (i % 2 == 0 ? 0.1 : -0.1))
+            }
+        }
+    }
+
+    private func result(_ nights: [CyclePhaseEngine.FusedNight],
+                        phase: CyclePhaseEngine.Phase = .luteal) -> CyclePhaseEngine.Result {
         CyclePhaseEngine.Result(phase: phase, confidence: .solid, cycleDayLow: nil, cycleDayHigh: nil, cycleLengthDays: 29,
-                                nextPeriodWindow: nil, shiftMarkers: shifts.map(CyclePhaseEngine.ShiftMarker.init(day:)), note: "")
+                                nextPeriodWindow: nil, shiftMarkers: [], note: "", nights: nights)
     }
 
     func testTheLoggedPeriodWinsThenThisCyclesRisePlacesToday() {
-        let period = CycleSnapshot.make(result: result([]), starts: ["2026-11-18"], log: [:], days: [], today: "2026-11-20")
+        let flat = nights(from: "2026-10-20", to: "2026-11-20") { _ in false }
+        let period = CycleSnapshot.make(result: result(flat), starts: ["2026-11-18"], log: [:], days: [], today: "2026-11-20")
         XCTAssertEqual(period.cycleDay, 3)
         XCTAssertEqual(period.phase, .period)
-        let luteal = CycleSnapshot.make(result: result(["2026-11-15"]), starts: ["2026-11-01"], log: [:], days: [], today: "2026-11-20")
+        let risen = nights(from: "2026-10-20", to: "2026-11-20") { $0 >= "2026-11-15" }
+        let luteal = CycleSnapshot.make(result: result(risen), starts: ["2026-11-01"], log: [:], days: [], today: "2026-11-20")
         XCTAssertEqual(luteal.cycleDay, 20)
         XCTAssertEqual(luteal.shiftDay, 15)
         XCTAssertEqual(luteal.phase, .luteal)
@@ -25,40 +40,73 @@ final class CoreCycleTests: XCTestCase {
         XCTAssertEqual(luteal.phase(onDay: 10), .follicular)
     }
 
-    func testTheCyclesFirstRiseIsTheShift() {
-        // `shiftMarkers` are rising edges, so an elevated plateau that dips under the threshold for one
-        // night emits another one. Taking the latest made the shift follow today: the curve named a day
-        // the rise did not happen, and the luteal comparison, which averages the three nights after it,
-        // could never gather them.
-        let wobbly = CycleSnapshot.make(result: result(["2026-11-15", "2026-11-18", "2026-11-22"]),
-                                        starts: ["2026-11-01"], log: [:], days: [], today: "2026-11-24")
-        XCTAssertEqual(wobbly.cycleDay, 24)
-        XCTAssertEqual(wobbly.shiftDay, 15, "the first onset of this cycle is the rise, not the last")
-        XCTAssertEqual(wobbly.phase, .luteal)
+    func testOneWarmNightIsNotTheRiseAndADipDoesNotMoveIt() {
+        // The shift is "three over six" (`CycleShiftRule`, decision 2026-12-10). The engine's elevation edges it
+        // replaced opened on every single warm night, so cycle day 8 here would have been the rise, and a one-night
+        // dip inside the plateau would have opened another edge.
+        let series = nights(from: "2026-10-20", to: "2026-11-24") { day in
+            day == "2026-11-08" || (day >= "2026-11-15" && day != "2026-11-18")
+        }
+        let snap = CycleSnapshot.make(result: result(series), starts: ["2026-11-01"], log: [:], days: [],
+                                      today: "2026-11-24")
+        XCTAssertEqual(snap.cycleDay, 24)
+        XCTAssertEqual(snap.shiftDay, 15, "the first three nights over their six are the rise")
+        XCTAssertEqual(snap.phase, .luteal)
     }
 
-    func testAnOnsetInsideThePeriodIsNotTheRise() {
-        // The first nights of a cycle can cross the threshold while the period is still running; that is
-        // not the shift, and reading it as one would put the whole cycle in the luteal phase.
+    func testNoRiseYetIsBeforeTheRiseWhateverTheEngineSays() {
+        // Two warm nights are not yet a rise: the page says "no rise in temperature yet" and draws the days
+        // follicular, so the one phase every reader names must not be the engine's luteal reading.
+        let series = nights(from: "2026-10-20", to: "2026-11-20") { $0 >= "2026-11-19" }
+        let snap = CycleSnapshot.make(result: result(series, phase: .luteal), starts: ["2026-11-01"], log: [:], days: [],
+                                      today: "2026-11-20")
+        XCTAssertNil(snap.shiftDay)
+        XCTAssertEqual(snap.phase, .follicular)
+        XCTAssertEqual(snap.phaseSource, .noRiseYet)
+        XCTAssertEqual(snap.phase(onDay: 20), .follicular)
+    }
+
+    func testARiseInsideThePeriodIsNotTheShift() {
+        // The first nights of a cycle can run warm while the period is still running; that is not the shift, and
+        // reading it as one would put the whole cycle in the luteal phase.
         let log = ["2026-11-01": CycleLog.Day(flow: .medium), "2026-11-02": CycleLog.Day(flow: .light)]
-        let snap = CycleSnapshot.make(result: result(["2026-11-02", "2026-11-16"]),
-                                      starts: ["2026-11-01"], log: log, days: [], today: "2026-11-20")
-        XCTAssertEqual(snap.shiftDay, 16, "an onset inside the period days is skipped")
+        let series = nights(from: "2026-10-20", to: "2026-11-20") { day in
+            ("2026-11-02"..."2026-11-04").contains(day) || day >= "2026-11-16"
+        }
+        let snap = CycleSnapshot.make(result: result(series), starts: ["2026-11-01"], log: log, days: [], today: "2026-11-20")
+        XCTAssertEqual(snap.shiftDay, 16, "a rise starting inside the period days is skipped")
     }
 
     func testPastRisesAndTheTestDayGiveTheFertileWindow() {
         let starts = ["2026-08-08", "2026-09-05", "2026-10-03", "2026-10-31", "2026-11-12"]
-        let shifts = ["2026-08-22", "2026-09-19", "2026-10-17", "2026-11-10"]
+        // Each luteal run from its rise to the next start. The short cycle from 10-31 rises on 11-08 (cycle day 9):
+        // a rise needs three nights inside its own cycle.
+        let luteal = [("2026-08-22", "2026-09-05"), ("2026-09-19", "2026-10-03"), ("2026-10-17", "2026-10-31"),
+                      ("2026-11-08", "2026-11-12")]
+        let series = nights(from: "2026-08-01", to: "2026-11-20") { day in luteal.contains { day >= $0.0 && day < $0.1 } }
         let log = ["2026-11-19": CycleLog.Day(ovulationTest: true)]
-        let snap = CycleSnapshot.make(result: result(shifts, phase: .follicular), starts: starts, log: log, days: [],
+        let snap = CycleSnapshot.make(result: result(series, phase: .follicular), starts: starts, log: log, days: [],
                                       today: "2026-11-20", showFertile: true)
+        XCTAssertNil(snap.shiftDay)
         // The positive test on cycle day 8 narrows it to days 8 and 9.
         XCTAssertEqual(snap.fertile?.basis, .ovulationTest)
         XCTAssertEqual(snap.fertile?.firstDay, 8)
         XCTAssertEqual(snap.fertileDays, ["2026-11-19", "2026-11-20"])
-        XCTAssertEqual(snap.fertile?.pastRiseDays, [11, 15, 15, 15])
-        let hidden = CycleSnapshot.make(result: result(shifts), starts: starts, log: log, days: [], today: "2026-11-20")
+        XCTAssertEqual(snap.fertile?.pastRiseDays, [9, 15, 15, 15])
+        // The training pattern reads the same rises.
+        let cycles = CycleSnapshot.cycles(starts: starts, log: log, result: result(series))
+        XCTAssertEqual(cycles.map(\.shift), ["2026-08-22", "2026-09-19", "2026-10-17", "2026-11-08", nil])
+        let hidden = CycleSnapshot.make(result: result(series), starts: starts, log: log, days: [], today: "2026-11-20")
         XCTAssertNil(hidden.fertile)
+    }
+
+    func testTheCycleLengthComesFromTheLoggedStarts() {
+        // Not from the engine's result: the starts 28 days apart give 28 although the result says 29.
+        let starts = ["2026-09-06", "2026-10-04", "2026-11-01"]
+        let flat = nights(from: "2026-10-20", to: "2026-11-20") { _ in false }
+        XCTAssertEqual(CycleSnapshot.make(result: result(flat), starts: starts, log: [:], days: [], today: "2026-11-20").length, 28)
+        XCTAssertEqual(CycleSnapshot.make(result: result(flat), starts: ["2026-11-01"], log: [:], days: [],
+                                          today: "2026-11-20").length, CyclePhaseEngine.defaultCycleDays)
     }
 
     func testDayKeysCrossMonthsAndYears() {

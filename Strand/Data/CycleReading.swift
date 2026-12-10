@@ -9,7 +9,9 @@ import WhoopStore
 // Android core links it through `Packages/NoopCoreJNI/Sources/NoopCore/Shared`. What a wearer logs is stored here
 // (period starts and the day log under the isolated `noop-cycle` source), the nights are read into the phase engine
 // here, and the page's snapshot, the fertile-days estimate and the training pattern are worked out here. The screens
-// only word and draw it. Awareness only; none of it changes a score. Analysis migration required: no.
+// only word and draw it. Awareness only; none of it changes a score. The nights are fused and classified in the core
+// (`CyclePhaseReading`), and every reader of a cycle's temperature rise takes it from the core's one rule
+// (`CycleShiftRule`, "three over six", decision 2026-12-10).
 
 /// Where a logged period start lives: one value-1 metricSeries point under the dedicated local source.
 enum CycleTrackingStore {
@@ -120,43 +122,6 @@ enum CycleLog {
     }
 }
 
-/// The cycle phase from the nights: each night's skin-temperature deviation, resting heart rate and HRV z-scored
-/// against the personal baseline, then `CyclePhaseEngine.classify` reads the run with the logged starts.
-enum CyclePhaseReading {
-    struct Output: Sendable {
-        let result: CyclePhaseEngine.Result
-        /// The fused nightly index, oldest first, for the history chart.
-        let curve: [Double]
-    }
-
-    static func classify(days: [DailyMetric], loggedPeriodStarts: [String]) -> Output? {
-        // The deviation's own bounds: the absolute skin_temp cfg (20 to 42 °C) rejected every night, so the baseline
-        // never became usable and the engine stayed on "learning" for everyone.
-        let tempCfg = Baselines.skinTempDeviationCfg
-        guard let rhrCfg = Baselines.metricCfg["resting_hr"], let hrvCfg = Baselines.metricCfg["hrv"] else { return nil }
-        // The nightly deviation is z-scored against its own folded spread, a zero-centred personal baseline; RHR and
-        // HRV z-score their raw columns. Oldest to newest.
-        let sorted = days.sorted { $0.day < $1.day }
-        let skinState = Baselines.foldHistory(sorted.map { $0.skinTempDevC }, cfg: tempCfg)
-        let rhrState = Baselines.foldHistory(sorted.map { $0.restingHr.map(Double.init) }, cfg: rhrCfg)
-        let hrvState = Baselines.foldHistory(sorted.map { $0.avgHrv }, cfg: hrvCfg)
-        var nights: [CyclePhaseEngine.Night] = []
-        var curve: [Double] = []
-        for d in sorted {
-            let tempZ = d.skinTempDevC.map { skinState.usable ? Baselines.deviation($0, state: skinState).z : $0 / 0.3 }
-            let rhrZ = rhrState.usable ? d.restingHr.map { Baselines.deviation(Double($0), state: rhrState).z } : nil
-            let hrvZ = hrvState.usable ? d.avgHrv.map { Baselines.deviation($0, state: hrvState).z } : nil
-            nights.append(CyclePhaseEngine.Night(day: d.day, tempZ: tempZ, rhrZ: rhrZ, hrvZ: hrvZ))
-            if let fused = CyclePhaseEngine.fusedIndex(tempZ: tempZ, rhrZ: rhrZ, hrvZ: hrvZ) { curve.append(fused) }
-        }
-        // The pure engine cross-validates the logged starts against the temperature shift rather than trusting a
-        // mistimed log blindly.
-        return Output(result: CyclePhaseEngine.classify(nights, baselineUsable: skinState.usable,
-                                                         loggedPeriodStarts: loggedPeriodStarts),
-                      curve: curve)
-    }
-}
-
 /// The one phase every reader names (phase 3, Q54): the cycle page, Momentum, the dashboards, the widgets and the
 /// coach all take it from here, so a period day is a period day everywhere. Logged period first, then this cycle's
 /// rise, then the engine (`CyclePhaseResolver`, through `CycleSnapshot.make`).
@@ -191,15 +156,12 @@ enum CycleCurrentPhase {
     }
 
     /// Where today sits for the illness reading: in the second half by the one resolved phase, the cycle day, the
-    /// usual length (the median logged gap, else the engine's), and the wearer's own second-half rise learned from
-    /// earlier cycles (`IllnessSignalReading.lutealOffset`). Nil without a phase.
+    /// usual length (the median logged gap, `CyclePhaseEngine.loggedCycleLength`), and the wearer's own second-half
+    /// rise learned from earlier cycles (`IllnessSignalReading.lutealOffset`). Nil without a phase.
     static func illnessState(current: Reading?, result: CyclePhaseEngine.Result?, starts: [String],
                              log: [String: CycleLog.Day], days: [DailyMetric]) -> IllnessSignalReading.CycleState? {
         guard let current else { return nil }
-        let sorted = starts.sorted()
-        let gaps = zip(sorted, sorted.dropFirst()).compactMap { CycleSnapshot.days(from: $0, to: $1) }
-            .filter { (21...40).contains($0) }.sorted()
-        let length = gaps.isEmpty ? result?.cycleLengthDays : gaps[gaps.count / 2]
+        let length = CyclePhaseEngine.loggedCycleLength(starts)
         let cycles = CycleSnapshot.cycles(starts: starts, log: log, result: result)
         return IllnessSignalReading.CycleState(inSecondHalf: current.phase == .luteal, cycleDay: current.cycleDay,
                                                expectedLength: length,
@@ -254,8 +216,9 @@ enum CyclePagePhase: String, CaseIterable, Sendable {
 }
 
 /// Everything the cycle page draws, worked out once from the engine's result, the logged starts and days, and the
-/// nights. Nothing here is a new estimate: it reads the engine's phase, shift and window and counts days. Days are
-/// "yyyy-MM-dd" keys counted on the calendar, so the result is the same on every platform and time zone.
+/// nights. Nothing here is a new estimate: it reads the engine's phase and window and the core's shift rule
+/// (`CycleShiftRule`), and counts days. Days are "yyyy-MM-dd" keys counted on the calendar, so the result is the
+/// same on every platform and time zone.
 struct CycleSnapshot: Sendable {
     var cycleDay: Int?
     var dayRange: ClosedRange<Int>?
@@ -340,10 +303,10 @@ struct CycleSnapshot: Sendable {
         let current = lastStart.flatMap { s in (diff(s, today) ?? 99) <= 45 ? s : nil }
         let cycleDay = current.flatMap { diff($0, today).map { $0 + 1 } }
 
-        // The usual length: the engine's, else the median gap between logged starts, else the default.
+        // The usual length: the median gap between logged starts (the engine's length is the same one), else the
+        // drawing default. Never from the temperature edges (decision 2026-12-10).
         let sortedStarts = starts.sorted()
-        let gaps = zip(sortedStarts, sortedStarts.dropFirst()).compactMap { diff($0, $1) }.filter { (21...40).contains($0) }.sorted()
-        let length = result?.cycleLengthDays ?? (gaps.isEmpty ? CyclePhaseEngine.defaultCycleDays : gaps[gaps.count / 2])
+        let length = CyclePhaseEngine.loggedCycleLength(starts) ?? CyclePhaseEngine.defaultCycleDays
 
         // Period days: from each start, the days with flow logged, else the first five.
         func window(_ s: String) -> [String] { (0..<10).compactMap { add($0, to: s) } }
@@ -360,24 +323,17 @@ struct CycleSnapshot: Sendable {
             periodLength = last + 1
         }
 
-        // The engine's shift marker inside this cycle, as a cycle day: the FIRST onset of the cycle, not
-        // the last, and never one inside the period itself.
+        // This cycle's rise as a cycle day, from the core's one rule (`CycleShiftRule`, "three over six"): the
+        // first night after the period whose index and the next two nights' each clear the highest of the six
+        // nights before it. Every reader of the rise takes it from there: the curve's "the rise around day N", the
+        // phase boundary, the luteal comparison, the fertile-days estimate and the phase every screen names.
         //
-        // `shiftMarkers` are rising EDGES of the luteal index (`CyclePhaseEngine`), so an elevated
-        // plateau that dips under the threshold for one night emits another one. Taking the latest made
-        // the shift follow today: in the app's own biphasic demo it read day 18 with today on day 20, and
-        // day 22 with today on day 24, while the seeded rise sits at day 15 either way. Three things read
-        // it. The curve says "the rise around day N is the shift NOOP reads from your nights", which was
-        // then a day the rise did not happen; the phase boundary is drawn from it; and the luteal
-        // comparison averages the nights AFTER it, needing three of them — which it could never gather
-        // while the marker kept moving to two days ago, so the Body, Exercise and Mind cards lost their
-        // comparison line for good.
+        // It replaced the first of the engine's elevation edges after the period (decision 2026-12-10): one warm
+        // night opened an edge, so on a real wrist that put the rise more than two days early in most cycles and
+        // found one in almost every cycle without a rise (docs/fork/research/oura-algorithms-comparison.md).
         let shiftDay: Int? = current.flatMap { start in
-            result?.shiftMarkers.map(\.day)
-                .filter { $0 > start && $0 <= today }
-                .compactMap { diff(start, $0).map { $0 + 1 } }
-                .filter { $0 > periodLength }
-                .min()
+            CycleShiftRule.shiftCycleDay(nights: result?.nights ?? [], cycleStart: start, periodLength: periodLength,
+                                         today: today)
         }
 
         // The phase: the logged period first (the wearer's own fact), then this cycle's rise, then the engine. The
@@ -448,15 +404,17 @@ struct CycleSnapshot: Sendable {
         return snap
     }
 
-    /// Every logged cycle with the temperature rise the engine found inside it, for the training pattern.
+    /// Every logged cycle with its temperature rise (`CycleShiftRule`, the rule the page's shift day uses), for the
+    /// training pattern, the fertile-days history and the illness reading's luteal offset.
     static func cycles(starts: [String], log: [String: CycleLog.Day], result: CyclePhaseEngine.Result?) -> [CycleTrainingPattern.Cycle] {
         let sorted = starts.sorted()
-        let shifts = (result?.shiftMarkers ?? []).map(\.day).sorted()
+        let nights = result?.nights ?? []
         return sorted.enumerated().map { i, start in
-            let end = i + 1 < sorted.count ? sorted[i + 1] : CycleTrackingStore.latestDay
-            let shift = shifts.first { $0 > start && $0 < end }
+            let end = i + 1 < sorted.count ? sorted[i + 1] : nil
             let flowed = (0..<10).filter { offset in add(offset, to: start).map { log[$0]?.flow != nil } ?? false }.max()
-            return CycleTrainingPattern.Cycle(start: start, shift: shift, periodDays: flowed.map { $0 + 1 } ?? 5)
+            let periodDays = flowed.map { $0 + 1 } ?? 5
+            let shift = CycleShiftRule.shiftDay(nights: nights, cycleStart: start, periodLength: periodDays, cycleEnd: end)
+            return CycleTrainingPattern.Cycle(start: start, shift: shift, periodDays: periodDays)
         }
     }
 

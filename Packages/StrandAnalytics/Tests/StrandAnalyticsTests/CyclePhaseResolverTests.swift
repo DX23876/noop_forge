@@ -26,6 +26,16 @@ final class CyclePhaseResolverTests: XCTestCase {
         XCTAssertEqual(luteal?.source, .measuredShift)
     }
 
+    /// A logged cycle past its period with no rise yet is before the rise, whatever the engine reads from one warm
+    /// night: the cycle page says "no rise in temperature yet" and draws those days follicular, so no reader may name
+    /// the luteal phase then (decision 2026-12-10, `CycleShiftRule`).
+    func testALoggedCycleWithoutARiseIsBeforeTheRiseNotTheEnginesGuess() {
+        let r = CyclePhaseResolver.resolve(cycleDay: 20, periodLength: 5, shiftDay: nil, engine: engine(.luteal))
+        XCTAssertEqual(r?.phase, .follicular)
+        XCTAssertEqual(r?.source, .noRiseYet)
+        XCTAssertEqual(r?.cycleDay, 20)
+    }
+
     func testTheEngineSpeaksLastAndNeverWhileLearning() {
         XCTAssertEqual(CyclePhaseResolver.resolve(cycleDay: nil, periodLength: 5, shiftDay: nil,
                                                   engine: engine(.periOvulatory))?.phase, .shift)

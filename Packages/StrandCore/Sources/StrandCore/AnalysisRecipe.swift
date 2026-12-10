@@ -388,6 +388,10 @@ public enum AnalysisRecipe {
     // device (`resolveDayOwner`), its nights are taken as the watch reports them through the provided-night
     // path, and its own days are scored into `apple-watch-noop` (`WatchParallelScoring`). The full rebuild
     // scores every day again; a strap wearer's days do not move.
+    // AI-40 also carries (2026-12-10, fork): a cycle's temperature rise is "three over six" (`CycleShiftRule`)
+    // instead of the first single elevated night after the period, and the cycle length comes only from logged
+    // period starts. Nothing of it is stored: the cycle page, the phase, the fertile-days history, the training
+    // pattern and the illness reading compute it on read from the stored nights, so no rebuild step is added.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
