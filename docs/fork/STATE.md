@@ -58,6 +58,12 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   the existing Oura flow in the Devices wizard. Checked in the simulator (German): choice, ring step, takeover
   sheet. Gadgetbridge's Ring 4 draft was read through a separate fact-only description and compared with
   NOOP's decoder (`docs/OURA_PROTOCOL.md` §10): no decoder changed, seven Ring 4 candidates listed.
+- Oura sources round two (2026-12-10): open_ring, oura-ring4-ble and open_oura read by fact-only readers;
+  findings in `docs/OURA_PROTOCOL.md` §11. The Ring 4 IBI layout NOOP uses is confirmed. open_oura is MIT
+  now: its hardware-family table replaced the "`_NN` is the generation" rule (`ORE_06` is a Ring 4), Swift
+  and Kotlin, tests green. Not built from it yet: Ring 5 extended history, `16 01 02` fast interval, 0x1F
+  pushes, the official app's per-category subscribes. ringverse, relue and a search for new repos were not
+  read (that reader was stopped).
 - Not built: a device choice in Android's onboarding, the stress tile's "not with the watch" note, watch
   workout kcal from Apple.
 - Open: an Android emulator round, Oura with a real ring, the watch alarm on a real
