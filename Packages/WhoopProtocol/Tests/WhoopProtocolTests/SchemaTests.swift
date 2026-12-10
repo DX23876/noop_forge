@@ -52,10 +52,16 @@ final class SchemaTests: XCTestCase {
         XCTAssertEqual(imu?.axes[5].off, 1092)
         let opt = raw?.variants["1921"]
         XCTAssertEqual(opt?.kind, "optical")
-        XCTAssertEqual(opt?.configFrom, 15)
+        XCTAssertEqual(opt?.configFrom, 17)
         XCTAssertEqual(opt?.ppgOff, 42)
         XCTAssertEqual(opt?.ppgStride, 4)
-        XCTAssertEqual(opt?.ppgSamples, 419)
+        XCTAssertEqual(opt?.ppgSamples, 50)
+        XCTAssertEqual(opt?.slotFrom, 17)
+        XCTAssertEqual(opt?.slotStride, 425)
+        XCTAssertEqual(opt?.slots, 4)
+        XCTAssertEqual(opt?.slotDescLen, 25)
+        XCTAssertEqual(opt?.laneOffs, [25, 225])
+        XCTAssertEqual(opt?.trailerFrom, 1717)
     }
 
     func testLoadSchemaIsCached() {

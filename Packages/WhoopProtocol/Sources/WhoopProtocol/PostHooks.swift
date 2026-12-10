@@ -165,6 +165,24 @@ func registerPostHooks() {
             if let ch = u8(frame, 26, limit), ch <= 1 {
                 fb.parsed["battery_charging"] = .int(ch & 1)
             }
+        } else if evName == "STRAP_CONDITION_REPORT" {
+            // Event 29 (#87), WHOOP 4.0, about every 10 min. A 12-byte body at @16, measured on one strap (firmware
+            // 41.17.6.0) against its own history ACKs, GET_DATA_RANGE replies and events 3, 9 and 10:
+            //   u32@16 history pages written and not yet trimmed (= GET_DATA_RANGE write_page - trim_page; only
+            //          an acknowledged offload lowers it), u16@20 the same as a share of the flash in 0.1 %
+            //          (floor(pages x 1000 / 131072)), u16@22 battery 0.1 %, u8@25 charging, u8@26 worn (the
+            //          latest event 9/10). @24 and @27 are not interpreted.
+            // u16@14 declares the body length: every event 29 seen (2,425 frames) declares 12 and carries 12. A frame
+            // declaring another length, or ending before its body does, decodes no field rather than reading past it.
+            // The event number is the u16 at @6: this branch is chosen on its low byte, so @7 must be 0 (a 285
+            // is not a 29). No inspection region is added: its label would ride into the stored event payload.
+            if u8(frame, 7, limit) == 0, u16(frame, 14, limit) == 12, limit >= 28 {
+                if let pages = u32(frame, 16, limit), pages <= 131_072 { fb.parsed["pending_pages"] = .int(Int(pages)) }
+                if let pm = u16(frame, 20, limit), pm <= 1000 { fb.parsed["pending_permille"] = .int(pm) }
+                if let raw = u16(frame, 22, limit), raw <= 1100 { fb.parsed["battery_pct"] = .double(Double(raw) / 10) }
+                if let ch = u8(frame, 25, limit), ch <= 1 { fb.parsed["battery_charging"] = .int(ch) }
+                if let on = u8(frame, 26, limit), on <= 1 { fb.parsed["wrist_on"] = .int(on) }
+            }
         } else if evName == "EXTENDED_BATTERY_INFORMATION" {
             // Not decoded by the WHOOP app; keep the heuristic mV scan only.
             let payEnd = limit
@@ -307,27 +325,57 @@ func registerPostHooks() {
             }
             fb.region(tailFrom, length, "tail (optical? - not parsed by app)", "unknown")
         } else if variant.kind == "optical" {
-            guard let ppgOff = variant.ppgOff,
-                  let ppgStride = variant.ppgStride,
-                  let ppgSamples = variant.ppgSamples,
-                  let configFrom = variant.configFrom else { return }
-            fb.region(configFrom, ppgOff, "optical config header (UNKNOWN)", "unknown", note: variant.note)
-            var vals: [Int] = []
-            for i in 0..<ppgSamples {
-                guard let v = s24(frame, ppgOff + i * ppgStride, limit) else { break }
-                vals.append(v)
+            // WHOOP 4.0 R11 (#87): four slots, each a descriptor and two lanes of s24 samples (see the schema note).
+            // A lane is read only when the frame holds all of it; a slot whose lanes are all zero is inactive.
+            // Every R11 frame seen carries record subtype 11 at @5; another subtype is not read as this layout.
+            guard u8(frame, 5, limit) == 11 else {
+                fb.region(17, length, "optical payload, subtype not 11 (not decoded)", "unknown")
+                return
             }
-            if !vals.isEmpty {
-                let mean = round1(Double(vals.reduce(0, +)) / Double(vals.count))
-                fb.add(ppgOff, vals.count * ppgStride, "ppg_green_ac", "ppg",
-                       value: .string("mean=\(formatMean(mean)) (\(vals.count)xs24)"), note: variant.note)
-                fb.parsed["ppg_sample_count"] = .int(vals.count)
-                // Same integral-mean rule used for IMU axis means above.
-                if mean == mean.rounded() && !mean.isNaN {
-                    fb.parsed["ppg_mean"] = .int(Int(mean))
-                } else {
-                    fb.parsed["ppg_mean"] = .double(mean)
+            guard let ppgStride = variant.ppgStride,
+                  let ppgSamples = variant.ppgSamples,
+                  let slotFrom = variant.slotFrom,
+                  let slotStride = variant.slotStride,
+                  let slots = variant.slots,
+                  let descLen = variant.slotDescLen,
+                  !variant.laneOffs.isEmpty else { return }
+            // Same integral-mean rule used for IMU axis means above.
+            func meanValue(_ mean: Double) -> ParsedValue {
+                mean == mean.rounded() && !mean.isNaN ? .int(Int(mean)) : .double(mean)
+            }
+            var active: [Int] = []
+            for k in 0..<slots {
+                let slot = slotFrom + k * slotStride
+                let n = k + 1
+                guard slot + slotStride <= limit else { break }
+                let desc = frame[slot..<(slot + descLen)].map { String(format: "%02x", $0) }.joined()
+                fb.add(slot, descLen, "r11_slot\(n)_desc", "unknown", value: .string(desc),
+                       note: n == 1 ? variant.note : "descriptor, not decoded")
+                fb.parsed["r11_slot\(n)_desc"] = .string(desc)   // `add` keeps "unknown" fields out of parsed
+                var anyNonZero = false
+                for (laneIndex, laneOff) in variant.laneOffs.enumerated() {
+                    let lane = laneIndex == 0 ? "a" : "b"
+                    var vals: [Int] = []
+                    for i in 0..<ppgSamples {
+                        guard let v = s24(frame, slot + laneOff + i * ppgStride, limit) else { break }
+                        vals.append(v)
+                    }
+                    guard vals.count == ppgSamples else { continue }
+                    if vals.contains(where: { $0 != 0 }) { anyNonZero = true }
+                    let mean = round1(Double(vals.reduce(0, +)) / Double(vals.count))
+                    fb.add(slot + laneOff, ppgSamples * ppgStride, "r11_slot\(n)_\(lane)", "ppg",
+                           value: .string("mean=\(formatMean(mean)) (\(vals.count)xs24)"))
+                    fb.parsed["r11_slot\(n)_\(lane)_mean"] = meanValue(mean)
+                    if n == 1, laneIndex == 0 {
+                        fb.parsed["ppg_sample_count"] = .int(vals.count)
+                        fb.parsed["ppg_mean"] = meanValue(mean)
+                    }
                 }
+                if anyNonZero { active.append(n) }
+            }
+            fb.parsed["r11_active_slots"] = .intArray(active)
+            if let trailerFrom = variant.trailerFrom {
+                fb.region(trailerFrom, limit, "r11 trailer (constant in every frame seen)", "unknown")
             }
         }
     }

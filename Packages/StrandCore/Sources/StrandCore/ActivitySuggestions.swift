@@ -13,9 +13,6 @@ public enum ActivitySuggestions {
     /// A suggestion is asked about only once the stored data reaches this far past its end. By then it can no
     /// longer grow: the walk track waits out `walkStopMinutes`, the heart-rate track `joinGapMinutes`.
     public static let settleSeconds = 15 * 60
-    /// Newest minute the last `refresh` read, by device. The stored spans end where their data ended, so the wait
-    /// is measured here and not on the clock: a span computed mid-walk looks finished as time passes.
-    static func dataThroughCursor(_ deviceId: String) -> String { "activityCandidates.dataThrough:" + deviceId }
     /// Share of a suggestion a logged workout must cover for the suggestion to count as logged.
     public static let loggedCoverage = 0.5
     /// A heart-rate span this close to a walk the wearer already settled (answered or logged) belongs to that
@@ -163,7 +160,7 @@ public enum ActivitySuggestions {
 
     /// What the last `refresh` of this device saw, for `resolve`.
     public static func dataThrough(store: WhoopStore, deviceId: String) async -> Int? {
-        try? await store.cursor(dataThroughCursor(deviceId))
+        try? await store.cursor(WhoopStore.activityCandidateDataThroughCursor(deviceId))
     }
 
     /// The answer row for a suggestion, with what was shown and when.
@@ -231,8 +228,8 @@ public enum ActivitySuggestions {
             day = next
         }
         try await store.replaceActivityCandidates(deviceId: deviceId, from: firstDay, to: now + 1,
-                                                  rows: found.map { row($0, deviceId: deviceId) })
-        if let newest = minutes.last?.ts { try await store.setCursor(dataThroughCursor(deviceId), newest) }
+                                                  rows: found.map { row($0, deviceId: deviceId) },
+                                                  scannedThrough: minutes.last?.ts)
         return found
     }
 

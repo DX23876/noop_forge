@@ -151,6 +151,9 @@ LD_LIBRARY_PATH="$SQLITE_SNAPSHOT_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
   swift test -Xcc -I"$SQLITE_SNAPSHOT_DIR" -Xlinker -L"$SQLITE_SNAPSHOT_DIR"
 ```
 
+If `swift test` stops before compiling with "Could not parse output of `/usr/sbin/ld -version_details` as
+JSON" (seen with Swift 6.4.3 on Fedora 45), add `--build-system native`.
+
 Status on 2026-12-08 (x86-64, Swift 6.4.1), from `Tools/core-linux.sh`:
 
 | Package | Result | Tests run | Failed | Skipped |

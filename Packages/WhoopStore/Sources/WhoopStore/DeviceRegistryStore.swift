@@ -249,6 +249,8 @@ public struct DeviceRegistryStore: Sendable {
         // v31-deep-capture-channels: the banked 5/MG v18 auxiliary fields are deviceId-keyed per-second
         // rows like every stream above, so a "delete all of this device's data" must clear them too.
         "v18AuxSample",
+        // v114 (#85): the WHOOP 4.0 v24 per-second fields, deviceId-keyed like every stream above.
+        "whoop4AuxSample",
         // v38-day-scan-fingerprint: the analyze scan's per-day skip records. These MUST go with the data
         // they describe — a fingerprint that outlives its raw rows says "this day is unchanged" about a
         // day whose inputs were just deleted, and the next pass would skip re-deriving it. Deleting them
@@ -299,6 +301,8 @@ public struct DeviceRegistryStore: Sendable {
                 try db.execute(sql: "DELETE FROM \(table) WHERE deviceId = ?", arguments: [deviceId])
                 changed = changed || db.changesCount > 0
             }
+            try db.execute(sql: "DELETE FROM cursors WHERE name = ?",
+                           arguments: [WhoopStore.activityCandidateDataThroughCursor(deviceId)])
             // Provenance also references the physical/import source separately from its computed
             // namespace. Forgetting a provider must remove those associations too.
             try db.execute(sql: "DELETE FROM scoreInputProvenance WHERE sourceId = ?",

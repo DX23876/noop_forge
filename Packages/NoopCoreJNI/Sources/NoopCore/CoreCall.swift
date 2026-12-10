@@ -179,6 +179,7 @@ public enum CoreCall {
         if op.hasPrefix("storage."), let answer = await CoreStorage.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
+        if op.hasPrefix("training.layout."), let answer = CoreTrainingLayout.run(op, args) { return answer }
         // The Backup page's checked list and its words (`BackupChecks`); no store needed.
         if op.hasPrefix("backup.") {
             if let answer = CoreBackupChecks.run(op, args) { return answer }
@@ -437,8 +438,12 @@ public enum CoreCall {
             // The whole demo account, written once and only into a store that has no days of its own, so it
             // can never overwrite a real one. The caller gates it to a debug build.
             let wrote = (try? await DemoDataset.seedIfEmpty(store: store)) ?? false
+            // Four weeks of meals, as the Apple demo has (`AppleDemoSeeder`).
+            await FoodDemoSeed.seedIfEmpty(store: store, days: 28)
             // The journal after the mornings it leans on; a journal that already holds answers is left alone.
             await JournalDemoSeed.seedIfEmpty(store: store)
+            // Meals and workouts into the journal at once, not only at the next daily pass.
+            await JournalSources.run(reader: reader)
             return CoreRead.json(["seeded": wrote])
         }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }

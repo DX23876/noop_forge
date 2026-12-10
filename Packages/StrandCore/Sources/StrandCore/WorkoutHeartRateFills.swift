@@ -106,7 +106,7 @@ public enum WorkoutHeartRateFills {
         for row in candidates {
             let key = WorkoutKey(deviceId: WorkoutSource.healthConnectSource, startTs: row.startTs, sport: row.sport)
             keys.append(key)
-            let band = await reader.hrSamples(from: row.startTs, to: row.endTs, limit: 20_000)
+            let band = await reader.beatSupportedHRSamples(from: row.startTs, to: row.endTs, limit: 20_000)   // #84
             let minutes = try await store.workoutHeartRateBuckets(
                 componentKey: healthConnectBucketKey(startTs: row.startTs, sport: row.sport))
                 .map { (start: $0.bucketStart, bpm: $0.bpm) }
@@ -168,7 +168,7 @@ public enum WorkoutHeartRateFills {
             let key = WorkoutKey(deviceId: MetricResolver.appleHealthSource, startTs: row.startTs, sport: row.sport)
             keys.append(key)
             guard !Self.isWhoopAuthored(bundleId: meta.sourceBundleId) else { continue }
-            let band = await reader.hrSamples(from: row.startTs, to: row.endTs, limit: 20_000)
+            let band = await reader.beatSupportedHRSamples(from: row.startTs, to: row.endTs, limit: 20_000)   // #84
             let minutes = try await store.workoutHeartRateBuckets(componentKey: meta.componentKey)
                 .map { (start: $0.bucketStart, bpm: $0.bpm) }
             let day = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(row.startTs)))
@@ -240,7 +240,7 @@ public enum WorkoutHeartRateFills {
         for row in candidates {
             let key = WorkoutKey(deviceId: Self.recordedWorkoutFillNamespace, startTs: row.startTs, sport: row.sport)
             keys.append(key)
-            let band = await reader.hrSamples(from: row.startTs, to: row.endTs, limit: 20_000)
+            let band = await reader.beatSupportedHRSamples(from: row.startTs, to: row.endTs, limit: 20_000)   // #84
             let day = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(row.startTs)))
             let resting = WorkoutHeartRateFill.restingHR(on: day, own: own, apple: [:])
             guard let result = WorkoutHeartRateFill.resolve(
@@ -289,7 +289,9 @@ public enum WorkoutHeartRateFills {
             for row in candidates {
                 try Task.checkCancellation()
                 let day = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(row.startTs)))
-                let band = await reader.hrSamples(from: row.startTs, to: row.endTs, limit: 20_000)
+                // #84: on a WHOOP 4.0, only the HR seconds with beats behind them score Effort. A session the
+                // gated trace no longer covers well enough keeps its value, under the coverage rule below.
+                let band = await reader.beatSupportedHRSamples(from: row.startTs, to: row.endTs, limit: 20_000)
                 // A day the pass stored no Effort resting rate for keeps the session's value: it is not scored
                 // against a default, as a fill without a resting rate stays empty.
                 guard let restingHR = resting[day],

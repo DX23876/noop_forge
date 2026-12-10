@@ -67,7 +67,7 @@ struct ForgeAgeLessView: View {
         let age = week.result.healthspanAge, actual = week.result.chronologicalAge
         let n = HealthspanEngine.narrative(result: week.result, pace: week.pace, levers: week.levers)
         return VStack(alignment: .leading, spacing: 8) {
-            Text("AgeLess age \(HealthspanSection.years(age)) · actual \(HealthspanSection.years(actual))")
+            Text("\(HealthspanSection.years(age)) instead of \(HealthspanSection.years(actual)) years")
                 .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
             Text(HealthspanDetailView.title(n.kind)).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
             Text(HealthspanDetailView.body(n)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)

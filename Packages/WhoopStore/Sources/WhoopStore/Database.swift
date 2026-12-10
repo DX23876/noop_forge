@@ -2467,13 +2467,32 @@ extension WhoopStore {
             }
         }
 
+        // v114 (#85): four WHOOP 4.0 v24 per-second fields that used to be lost at the history ACK: beat confidence
+        // @35, motion intensity @36, whole-degree temperature @19 and the @86 byte. One narrow row per strap-second,
+        // raw values, each nullable (absent stays absent). New table only; nothing scores from it. 5/MG offloads
+        // never write here. Android runs this migration through the shared core.
+        migrator.registerMigration("v114-whoop4-aux-sample") { db in
+            try db.create(table: "whoop4AuxSample") { t in
+                t.column("deviceId", .text).notNull()
+                t.column("ts", .integer).notNull()
+                t.column("beatConfidence", .integer)
+                t.column("motionIntensity", .double)
+                t.column("coarseTemp", .integer)
+                t.column("byte86", .integer)
+                t.primaryKey(["deviceId", "ts"])
+            }
+            // A row a second on a WHOOP 4.0: built in the compact layout from the start (v100 to v113), so no rowid
+            // and autoindex double it, with its insert counter. The new table is empty, so this copies nothing.
+            try CompactSampleLayout.migrate(db, table: "whoop4AuxSample", freeBytes: nil)
+        }
+
         // NOOP without a strap (fork, 2026-12-09): the Apple Watch device moves off "apple-health", which stays
         // the namespace of Health's daily totals, workouts and steps, onto its own "apple-watch", under which
         // its heart rate, nights and wrist temperature are now stored as streams and scored like a strap's.
         // Renames only a registry row that IS the watch, and the day ownerships pinned to it, so removing the
         // watch device can no longer reach the Health imports through `deleteAllData(deviceId:)`.
         // Analysis migration required: yes, carried by AI-40.
-        migrator.registerMigration("v114-apple-watch-device-id") { db in
+        migrator.registerMigration("v115-apple-watch-device-id") { db in
             try AppleWatchDeviceIdMigration.migrate(db)
         }
         return migrator

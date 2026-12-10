@@ -65,11 +65,21 @@ extension WhoopStore {
         }
     }
 
-    /// Replaces every stored suggestion of `deviceId` starting in `[from, to)` with `rows`, and drops rows
-    /// older than `activityCandidateKeepDays` before `to`, in one transaction.
+    public static func activityCandidateDataThroughCursor(_ deviceId: String) -> String {
+        "activityCandidates.dataThrough:" + deviceId
+    }
+
+    /// Replaces the suggestions starting in `[from, to)`, prunes expired rows and records the scan's
+    /// newest input together. An older scan cannot overwrite a fresher result.
     public func replaceActivityCandidates(deviceId: String, from: Int, to: Int,
-                                          rows: [ActivityCandidateRow]) async throws {
+                                          rows: [ActivityCandidateRow], scannedThrough: Int? = nil) async throws {
         try syncWrite { db in
+            let cursor = Self.activityCandidateDataThroughCursor(deviceId)
+            if let scannedThrough,
+               let previous = try Int.fetchOne(db, sql: "SELECT value FROM cursors WHERE name = ?", arguments: [cursor]),
+               previous > scannedThrough {
+                return
+            }
             try db.execute(sql: "DELETE FROM activityCandidate WHERE deviceId = ? AND startTs >= ? AND startTs < ?",
                            arguments: [deviceId, from, to])
             try db.execute(sql: "DELETE FROM activityCandidate WHERE deviceId = ? AND startTs < ?",
@@ -83,6 +93,12 @@ extension WhoopStore {
                     """, arguments: [r.deviceId, r.track, r.startTs, r.endTs, r.ruleVersion, r.avgBpm, r.peakBpm,
                                      r.load.isFinite ? r.load : 0, r.cadence, r.locomotionShare,
                                      r.kinds.joined(separator: ",")])
+            }
+            if let scannedThrough {
+                try db.execute(sql: """
+                    INSERT INTO cursors (name, value) VALUES (?, ?)
+                    ON CONFLICT(name) DO UPDATE SET value = excluded.value
+                    """, arguments: [cursor, scannedThrough])
             }
         }
     }

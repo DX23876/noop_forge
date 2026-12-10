@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -359,7 +360,8 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
  */
 @Composable
 internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Unit)? = null, coach: CoachPage? = null,
-                      subtitle: String? = null, viewModel: com.noop.ui.AppViewModel? = null) {
+                      subtitle: String? = null, viewModel: com.noop.ui.AppViewModel? = null,
+                      onTune: Pair<String, () -> Unit>? = null) {
     val locale = Locale.getDefault()
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -384,6 +386,17 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
                 contentAlignment = Alignment.Center) {
                 HeaderCircle {
                     Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.forge_more_search),
+                         tint = Forge.sceneInk.text, modifier = Modifier.size(18.dp))
+                }
+            }
+            Spacer(Modifier.size(ForgeMetrics.space1))
+        }
+        // A page's own settings as sliders, not a second gear, as iOS's Training header (photo round 2026-12-08).
+        onTune?.let { (label, open) ->
+            Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = open),
+                contentAlignment = Alignment.Center) {
+                HeaderCircle {
+                    Icon(Icons.Rounded.Tune, contentDescription = label,
                          tint = Forge.sceneInk.text, modifier = Modifier.size(18.dp))
                 }
             }

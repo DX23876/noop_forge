@@ -1113,6 +1113,7 @@ final class AppModel: ObservableObject {
         // instead of churning it, which was surfacing as a Trends/streak "0 days" flicker. Only this
         // post-offload caller opts in; every other analyzeRecent path still forces unconditionally.
         // #1538: defer a background offload re-score when the current execution lease cannot finish it.
+        let suggestionDataThrough = await repo.activitySuggestionsDataThrough()
         await RescoreBackgroundScheduler.run(passInProgress: intelligence.computing,
                                              log: { [live] line in live.append(log: line) }) {
             // `allowDayReuse: true` — the single most valuable place for it. A completed offload is a PURE
@@ -1123,6 +1124,8 @@ final class AppModel: ObservableObject {
             await intelligence.analyzeRecent(skipIfUnchanged: true, allowDayReuse: true,
                                              reason: .rawMutation)
         }
+        await repo.refreshActivitySuggestionsAfterOffload(hrMax: profile.maxHeartRate.wholeBpm,
+                                                          previousDataThrough: suggestionDataThrough)
         await PlanReconciliationCoordinator.reconcile(repo: repo)
         await GoalTrackingStore.shared.refresh(repo: repo)
         await refreshV5Signals()

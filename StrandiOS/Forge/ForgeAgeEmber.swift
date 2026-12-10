@@ -7,7 +7,8 @@ import StrandAnalytics
 /// open ring. Zero is at the top; the ring runs left for years younger and right for years older. A ribbon of
 /// fine strands flows along it from the top to the point the gap reaches, never twice the same, with a bright
 /// tip at its end; a hollow dashed marker shows where six more months at the current pace lead. The strands
-/// move on slow waves of unequal speed so the motion never repeats visibly. With Reduce Motion it stands still.
+/// move on slow waves of unequal speed so the motion never repeats visibly. At rest (the Health card, Reduce
+/// Motion) it draws one clean glowing arc instead, since a frozen ribbon reads as a tangle.
 struct ForgeAgeEmber: View {
     let actual: Double
     let age: Double
@@ -15,7 +16,7 @@ struct ForgeAgeEmber: View {
     let projected: Double?
     /// The sentence a screen reader gets in place of the picture.
     let spoken: String
-    /// A smaller, still picture for the Health tab card: same ring and ribbon, no motion.
+    /// A smaller, still picture for the Health tab card: same ring, the resting arc, no motion.
     var compact = false
 
     private var k: Double { compact ? 0.62 : 1 }
@@ -104,9 +105,57 @@ struct ForgeAgeEmber: View {
                      endAngle: .radians(-.pi / 2 + Self.halfSpan), clockwise: false)
         ctx.stroke(track, with: .color(ForgeColor.separator), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
 
+        if still {
+            drawGauge(&ctx, c: c, radius: radius, sign: sign, end: end)
+        } else {
+            drawRibbon(&ctx, c: c, radius: radius, sign: sign, end: end, t: t)
+        }
+
+        // Where six more months at the current pace lead: hollow and dashed, on the same ring.
+        if let projected {
+            let gapThen = projected - actual
+            let m = point(c, radius, (gapThen <= 0 ? -1 : 1) * angle(years: gapThen))
+            ctx.stroke(Path(ellipseIn: CGRect(x: m.x - 6.5, y: m.y - 6.5, width: 13, height: 13)),
+                       with: .color(ink), style: StrokeStyle(lineWidth: 1.6, dash: [2.5, 2.5]))
+        }
+
+        // The ring's names: zero at the top, younger and older at the open ends.
+        let small = Font.system(.footnote, weight: .semibold)
+        ctx.draw(ctx.resolve(Text("0").font(small).foregroundStyle(ForgeColor.secondary)), at: point(c, radius + 20, 0))
+        if compact { return }
+        let leftEnd = point(c, radius, -Self.halfSpan), rightEnd = point(c, radius, Self.halfSpan)
+        ctx.draw(ctx.resolve(Text("younger").font(small).foregroundStyle(ForgeColor.secondary)),
+                 at: CGPoint(x: leftEnd.x + 8, y: leftEnd.y + 22))
+        ctx.draw(ctx.resolve(Text("older").font(small).foregroundStyle(ForgeColor.secondary)),
+                 at: CGPoint(x: rightEnd.x - 8, y: rightEnd.y + 22))
+    }
+
+    /// The resting picture (the Health card, and the page when motion is quieted): one clean glowing arc from
+    /// zero to the gap, like the app's rings, with a lit tip. A frozen frame of the ribbon read as a tangle.
+    private func drawGauge(_ ctx: inout GraphicsContext, c: CGPoint, radius: Double, sign: Double, end: Double) {
+        var arc = Path()
+        arc.addArc(center: c, radius: radius, startAngle: .radians(-.pi / 2),
+                   endAngle: .radians(-.pi / 2 + sign * end), clockwise: sign < 0)
+        let line = compact ? 9.0 : 14.0
+        // A soft glow: the same arc wider and faint, a few layers, no filter.
+        for (w, a) in [(line * 3.2, 0.05), (line * 2.3, 0.08), (line * 1.6, 0.12)] {
+            ctx.stroke(arc, with: .color(tint.opacity(a)), style: StrokeStyle(lineWidth: w, lineCap: .round))
+        }
+        let top = point(c, radius, 0), tipPoint = point(c, radius, sign * end)
+        ctx.stroke(arc, with: .linearGradient(Gradient(colors: [tint.opacity(0.55), tint]),
+                                              startPoint: top, endPoint: tipPoint),
+                   style: StrokeStyle(lineWidth: line, lineCap: .round))
+        // The lit tip: a small bright core inside the round cap.
+        let core = line * 0.28
+        ctx.fill(Path(ellipseIn: CGRect(x: tipPoint.x - core, y: tipPoint.y - core, width: core * 2, height: core * 2)),
+                 with: .color(Color.white.opacity(0.9)))
+    }
+
+    /// The moving picture: fine strands flowing from zero to the gap, motes drifting along, a bright tip.
+    private func drawRibbon(_ ctx: inout GraphicsContext, c: CGPoint, radius: Double, sign: Double, end: Double, t: Double) {
         // The ribbon: fine strands that leave the top together, fan out on slow, wide waves and gather again at
         // the tip, like silk. Low frequencies only, so nothing ever looks tangled.
-        let breath = still ? 0.6 : sin(t * 0.3) * 0.5 + 0.5
+        let breath = sin(t * 0.3) * 0.5 + 0.5
         func strand(_ k: Int) -> Path {
             let f = 0.55 + 0.9 * unit(k, 12.9898)
             let phase = unit(k, 37.719) * 2 * .pi
@@ -156,7 +205,7 @@ struct ForgeAgeEmber: View {
             let pt = point(c, radius + spread + sway, sign * s * end)
             let fade = pow(sin(.pi * s), 0.8)
             let size = 1.3 + 2.4 * unit(i, 41.3)
-            let twinkle = still ? 1 : 0.65 + 0.35 * sin(t * (0.6 + unit(i, 9.1)) + Double(i))
+            let twinkle = 0.65 + 0.35 * sin(t * (0.6 + unit(i, 9.1)) + Double(i))
             ctx.fill(Path(ellipseIn: CGRect(x: pt.x - size, y: pt.y - size, width: size * 2, height: size * 2)),
                      with: .color((i % 3 == 0 ? Color.white : tint).opacity(0.75 * fade * twinkle)))
         }
@@ -173,24 +222,6 @@ struct ForgeAgeEmber: View {
         ctx.fill(Path(ellipseIn: CGRect(x: tip.x - 16, y: tip.y - 16, width: 32, height: 32)),
                  with: .radialGradient(Gradient(colors: [tint.opacity(0.6), tint.opacity(0)]), center: tip, startRadius: 0, endRadius: 16))
         ctx.fill(Path(ellipseIn: CGRect(x: tip.x - 3.5, y: tip.y - 3.5, width: 7, height: 7)), with: .color(tint))
-
-        // Where six more months at the current pace lead: hollow and dashed, on the same ring.
-        if let projected {
-            let gapThen = projected - actual
-            let m = point(c, radius, (gapThen <= 0 ? -1 : 1) * angle(years: gapThen))
-            ctx.stroke(Path(ellipseIn: CGRect(x: m.x - 6.5, y: m.y - 6.5, width: 13, height: 13)),
-                       with: .color(ink), style: StrokeStyle(lineWidth: 1.6, dash: [2.5, 2.5]))
-        }
-
-        // The ring's names: zero at the top, younger and older at the open ends.
-        let small = Font.system(.footnote, weight: .semibold)
-        ctx.draw(ctx.resolve(Text("0").font(small).foregroundStyle(ForgeColor.secondary)), at: point(c, radius + 20, 0))
-        if compact { return }
-        let leftEnd = point(c, radius, -Self.halfSpan), rightEnd = point(c, radius, Self.halfSpan)
-        ctx.draw(ctx.resolve(Text("younger").font(small).foregroundStyle(ForgeColor.secondary)),
-                 at: CGPoint(x: leftEnd.x + 8, y: leftEnd.y + 22))
-        ctx.draw(ctx.resolve(Text("older").font(small).foregroundStyle(ForgeColor.secondary)),
-                 at: CGPoint(x: rightEnd.x - 8, y: rightEnd.y + 22))
     }
 }
 #endif

@@ -58,7 +58,7 @@ extension AnthropicClient: ToolCallingClient {
 
             // Echo the assistant's tool_use turn back verbatim (required), then answer every tool_use
             // block with a matching tool_result in a single following user turn.
-            wire.append(["role": "assistant", "content": content])
+            wire.append(["role": "assistant", "content": Self.assistantEcho(content)])
             var results: [[String: Any]] = []
             for block in content where (block["type"] as? String) == "tool_use" {
                 guard let id = block["id"] as? String, let name = block["name"] as? String else { continue }
@@ -83,6 +83,19 @@ extension AnthropicClient: ToolCallingClient {
             session: session
         )
         return CoachToolReply(text: closingText, toolsUsed: calledTools)
+    }
+
+    /// The assistant turn to echo back before the tool results (#97): its tool calls and its real text, in order.
+    /// A text block with nothing in it (one that never got a delta, or a block of another kind the stream kept as
+    /// empty text) makes the API refuse the whole next round with "text content blocks must be non-empty".
+    static func assistantEcho(_ content: [[String: Any]]) -> [[String: Any]] {
+        content.filter { block in
+            switch block["type"] as? String {
+            case "tool_use": return true
+            case "text": return !((block["text"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            default: return false
+            }
+        }
     }
 
     /// Concatenate the `text` blocks of an Anthropic content array into one reply string.

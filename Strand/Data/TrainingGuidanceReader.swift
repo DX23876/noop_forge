@@ -178,13 +178,8 @@ enum TrainingGuidanceReader {
         // Without a Charge for today the night is still on its way until midday: a strap streaming live heart rate
         // keeps its latest sample current while the night itself is not scored yet. Only after midday is a missing
         // Charge a night that was not measured.
-        let night: AdviceNight
-        if todayRow?.recovery != nil {
-            night = .scored
-        } else {
-            let hour = (now - Self.localMidnight(now, offset: offset)) / 3600
-            night = hour < Self.nightPendingUntilHour ? .pending : .missing
-        }
+        let night = Self.adviceNight(charge: todayRow?.recovery, sleptMinutes: todayRow?.totalSleepMin,
+                                     hour: (now - Self.localMidnight(now, offset: offset)) / 3600)
 
         let goalRests = (cardioFocus.pause?.restsTheBody ?? false) || (strengthFocus.pause?.restsTheBody ?? false)
         let unwell = options.unwell || goalRests
@@ -264,6 +259,15 @@ enum TrainingGuidanceReader {
 
     /// Hours after local midnight a day without a Charge still waits for its night.
     static let nightPendingUntilHour = 12
+
+    /// Last night as the morning advice reads it: scored with a Charge; still on its way without one when it was
+    /// slept (the Sleep tab shows it, the Charge is not ready yet, #108) or before midday; not measured only after
+    /// midday with neither a Charge nor any sleep.
+    static func adviceNight(charge: Double?, sleptMinutes: Double?, hour: Int) -> AdviceNight {
+        if charge != nil { return .scored }
+        if (sleptMinutes ?? 0) > 0 { return .pending }
+        return hour < nightPendingUntilHour ? .pending : .missing
+    }
 
     /// The weight trend over the last three weeks and the latest weight, unless the caller passed them.
     static func weightTrend(reader: StoreReader, today: String, options: Options) async -> (trend: Double?, latest: Double?) {

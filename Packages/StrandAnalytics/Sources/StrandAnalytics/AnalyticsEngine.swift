@@ -399,6 +399,16 @@ public enum AnalyticsEngine {
                                   // Sleep / recovery keep using hr/rr/resp/gravity — staging needs the
                                   // pre-midnight night span the calendar day omits.
                                   dayHr: [HRSample]? = nil,
+                                  // #84: the R-R intervals over the same span as `dayHr` (falls back to `rr`
+                                  // with `hr`), and the device family that recorded the day's HR. On a WHOOP 4.0
+                                  // day, HR seconds without beat support (`HRBeatSupport`) are left out of
+                                  // Effort and workout detection, and a long run of them closes a detected
+                                  // workout. Nil family (the default) keeps every existing caller unchanged.
+                                  dayRr: [RRInterval]? = nil,
+                                  hrFamily: DeviceFamily? = nil,
+                                  // Whether the strap records beats at all around this day (nil: read from the
+                                  // day's own R-R). A wholly beatless day on a strap that does is gated whole.
+                                  dayBeatsRecorded: Bool? = nil,
                                   daySteps: [StepSample]? = nil,
                                   // The `[start, end)` of the day's sessions without footfalls (a swim, a ride):
                                   // their strokes and pedalling are not steps (`StepsCounter.stepsInWindow`).
@@ -1008,8 +1018,11 @@ public enum AnalyticsEngine {
         // to the night window for pure-function callers/tests. restingHR still comes from the night's
         // sleep sessions; nil → WorkoutDetector derives it from the day's own HR floor.
         var detectionFunnel: WorkoutDetector.DetectionFunnel? = nil
+        // #84: Effort and detection read only the HR seconds with beat support on a WHOOP 4.0 day.
+        let beatGated = HRBeatSupport.gate(hr: dayHr ?? hr, rr: dayHr != nil ? (dayRr ?? []) : rr,
+                                           family: hrFamily, beatsRecorded: dayBeatsRecorded)
         let workouts = detectDayBouts(
-            hr: dayHr ?? hr, gravity: dayGravity ?? gravity,
+            hr: beatGated.hr, gravity: dayGravity ?? gravity,
             restingHR: restingHRDaily.map(Double.init),
             // Found on the day's baseline, scored on Effort's.
             effortRestingHR: restForStrain,
@@ -1029,6 +1042,7 @@ public enum AnalyticsEngine {
             maxHR: effMaxHR,
             profile: profile,
             peakMET: workoutPeakMET,
+            hrBreaks: beatGated.breaks,
             funnel: { detectionFunnel = $0 })
 
         // The Effort ring's own funnel. A nil sink builds nothing at all, so a caller that does not want
@@ -1036,7 +1050,7 @@ public enum AnalyticsEngine {
         // `workout detect` and `sleep-detect` lines beside it already use.
         // Scored after the workouts are known: the day is never below the strongest of them (#2438).
         let effortSpans = Self.effortSpans(workouts: workoutSpans, detected: workouts, dismissed: dismissedBouts)
-        let strain = StrainScorer.strain(dayHr ?? hr, maxHR: effMaxHR, restingHR: restForStrain,
+        let strain = StrainScorer.strain(beatGated.hr, maxHR: effMaxHR, restingHR: restForStrain,
                                          lowIntensity: .day(workouts: effortSpans), strengthLoad: strengthLoad,
                                          diag: strainDiag, day: day)
         // #2438 step 0 asks two things of a contributed log: whether the day was scored against the
@@ -1230,11 +1244,12 @@ public enum AnalyticsEngine {
     public static func detectDayBouts(hr: [HRSample], gravity: [GravitySample], restingHR: Double?,
                                       effortRestingHR: Double? = nil,
                                       maxHR: Double?, profile: UserProfile, peakMET: Double? = nil,
+                                      hrBreaks: [ClosedRange<Int>] = [],
                                       funnel: ((WorkoutDetector.DetectionFunnel) -> Void)? = nil) -> [ExerciseSession] {
         WorkoutDetector.detect(hr: hr, gravity: gravity, restingHR: restingHR, effortRestingHR: effortRestingHR,
                                maxHR: maxHR,
                                age: profile.age > 0 ? profile.age : nil, profile: profile,
-                               peakMET: peakMET, funnel: funnel)
+                               peakMET: peakMET, hrBreaks: hrBreaks, funnel: funnel)
     }
 
     /// The workouts a day's Effort never falls below (#2438, `StrainScorer.LowIntensity.day`): the recorded and

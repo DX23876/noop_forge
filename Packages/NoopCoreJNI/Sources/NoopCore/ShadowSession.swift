@@ -78,7 +78,7 @@ public enum ShadowSession {
             box.store = try? await WhoopStore(path: path)
             opened.signal()
         }
-        opened.wait()
+        BlockingWait.wait(opened)
         guard let store = box.store else { return -1 }
         let (stream, continuation) = AsyncStream<Event>.makeStream(bufferingPolicy: .unbounded)
         state.lock.lock()

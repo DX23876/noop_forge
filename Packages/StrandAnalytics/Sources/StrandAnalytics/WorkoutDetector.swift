@@ -370,9 +370,14 @@ public enum WorkoutDetector {
     /// always lands HR samples in the gap (the strap streams 1 Hz), so it fails the
     /// elevation test and the two workouts stay separate. Runs must arrive sorted by
     /// start (they do — built from a sorted timeline).
+    ///
+    /// A gap that overlaps one of `hrBreaks` (#84: a long run of WHOOP 4.0 HR seconds with no beats behind
+    /// them, `HRBeatSupport`) is never bridged: its HR was left out because it is not trusted, so the empty
+    /// gap is missing data that ends the span, not a dropout inside one.
     static func bridgeRuns(_ runs: [(Int, Int)],
                            hrSeg: [(ts: Int, bpm: Double)],
-                           hrFloor: Double) -> [(Int, Int)] {
+                           hrFloor: Double,
+                           hrBreaks: [ClosedRange<Int>] = []) -> [(Int, Int)] {
         guard runs.count > 1 else { return runs }
         var merged: [(Int, Int)] = []
         var curStart = runs[0].0
@@ -380,7 +385,8 @@ public enum WorkoutDetector {
         for next in runs.dropFirst() {
             let gap = Double(next.0 - curEnd)
             var bridge = false
-            if gap <= bridgeGapS {
+            if gap <= bridgeGapS,
+               !HRBeatSupport.breakOverlaps(hrBreaks, from: curEnd + 1, to: next.0 - 1) {
                 // HR samples strictly between the two runs (the lull itself).
                 let gapHR = hrSeg.filter { $0.ts > curEnd && $0.ts < next.0 }.map { $0.bpm }
                 if gapHR.isEmpty {
@@ -454,6 +460,11 @@ public enum WorkoutDetector {
                               // priced on the curve the day's energy model uses. Nil prices it from the
                               // table MET of an unnamed session.
                               peakMET: Double? = nil,
+                              // #84: runs of WHOOP 4.0 HR seconds without beat support
+                              // (`HRBeatSupport.gate(...).breaks`), ascending. `hr` should already be the
+                              // gated HR. No motion inside a break counts as active, and no run or bridge
+                              // spans one. Empty (the default) keeps every existing caller byte-identical.
+                              hrBreaks: [ClosedRange<Int>] = [],
                               // #1545: receives the gate-by-gate counts for THIS call. nil (the default)
                               // keeps every existing caller and test byte-identical — nothing is computed
                               // that the detector was not already computing, the counters just record it.
@@ -501,6 +512,9 @@ public enum WorkoutDetector {
             // Split the HR rejection two ways: no sample within tolerance is a SENSOR GAP, a sample at or
             // below the floor is a body that simply was not working. They read identically in a bout count
             // of zero and call for opposite responses.
+            // #84: inside a break the HR was left out as untrusted; a neighbour within tolerance must not
+            // stand in for it. Counted as missing HR, which is what it is.
+            if HRBeatSupport.breakOverlaps(hrBreaks, from: p.ts, to: p.ts) { f.hrMissing += 1; continue }
             guard let bpm = nearest(hrTs, hrBpm, p.ts, alignToleranceS) else { f.hrMissing += 1; continue }
             guard bpm > hrFloor else { f.hrTooLow += 1; continue }
             activeTs.append(p.ts)
@@ -513,7 +527,10 @@ public enum WorkoutDetector {
         var runStart = activeTs[0]
         var prev = activeTs[0]
         for ts in activeTs.dropFirst() {
-            if Double(ts - prev) > mergeGapS { runs.append((runStart, prev)); runStart = ts }
+            if Double(ts - prev) > mergeGapS
+                || HRBeatSupport.breakOverlaps(hrBreaks, from: prev + 1, to: ts - 1) {
+                runs.append((runStart, prev)); runStart = ts
+            }
             prev = ts
         }
         runs.append((runStart, prev))
@@ -522,7 +539,7 @@ public enum WorkoutDetector {
         // Second pass (#303): bridge adjacent runs across a brief, still-elevated-HR
         // lull so a sustained effort isn't shattered by coasting / junctions / sensor
         // gaps. Runs over a genuine rest (HR falls to resting) are NOT bridged.
-        runs = bridgeRuns(runs, hrSeg: hrSeg, hrFloor: hrFloor)
+        runs = bridgeRuns(runs, hrSeg: hrSeg, hrFloor: hrFloor, hrBreaks: hrBreaks)
         f.bridged = runs.count
         // Measured on the BRIDGED runs, before any qualification gate: this is the shape of what the
         // detector was offered, which is the thing a `kept=0` day has to be judged against.
@@ -562,7 +579,9 @@ public enum WorkoutDetector {
             // Qualified → back-date the start over the warm-up and report stats on the full window (#148).
             // Never back-date past the previous run's end: a continuous-motion stretch whose HR dipped to
             // resting BETWEEN two efforts (so bridgeRuns kept them separate) must not overlap the earlier one.
-            let floor = idx > 0 ? runs[idx - 1].1 + 1 : Int.min
+            // Nor back over a break (#84): the warm-up search must not reach into untrusted HR.
+            let floor = max(idx > 0 ? runs[idx - 1].1 + 1 : Int.min,
+                            HRBeatSupport.lastBreakEnd(before: start, in: hrBreaks).map { $0 + 1 } ?? Int.min)
             let effStart = max(Self.backdatedStart(start, motionTs, smooth), floor)
             let window = hrSeg.filter { $0.ts >= effStart && $0.ts <= end }
             if window.isEmpty { f.droppedNoHR += 1; continue }

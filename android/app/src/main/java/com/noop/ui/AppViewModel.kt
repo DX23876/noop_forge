@@ -1590,7 +1590,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // cycle just upserts. Never let an HC hiccup (perm revoked mid-flight, provider
                 // update) break the analysis loop.
                 if (_hcWriteback.value) {
-                    runCatching { HealthConnectWriter.write(appContext, repository, deviceId) }
+                    // Off the main thread (#81): the writer reads the core synchronously, and a core call parked on
+                    // the main thread can wait on work that needs that same thread.
+                    withContext(Dispatchers.IO) { runCatching { HealthConnectWriter.write(appContext, repository, deviceId) } }
                     refreshHcWritebackStatus()   // #660: reflect the outcome the writer just persisted
                 }
                 // 15-min backstop cadence, but wake EARLY on an app-resume kick (#386 self-heal) so a
@@ -3410,7 +3412,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (answers.any { (it.brought ?: 0) > 0 }) {
             com.noop.core.CoreShadow.noteDataChanged()
-            rescoreAfterEdit()
+            // Not awaited (#98): the re-score waits for the core's whole queued daily pass, and the pull's
+            // "Fetching…" card stayed until it ended, often long after the import was done. The verdict is about
+            // what was fetched, so it answers now and the scores follow on their own.
+            launchRescoreAfterEdit()
         }
         val verdict = CoreSourceRefresh.verdict(answers)
         ble.logPull("Pull: asked ${names(askable)} — ${describePull(verdict)}")

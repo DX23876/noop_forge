@@ -830,6 +830,17 @@ object Framing {
             frame.u16(17, limit)?.let { raw -> if (raw <= 1100) parsed["battery_pct"] = raw.toDouble() / 10.0 }
             frame.u16(21, limit)?.let { mv -> if (mv in 3000..4300) parsed["battery_mV"] = mv }
             frame.u8(26, limit)?.let { ch -> if (ch <= 1) parsed["battery_charging"] = ch and 1 }
+        } else if (EventNumber.fromRaw(evVal) == EventNumber.STRAP_CONDITION_REPORT) {
+            // Event 29 (#87): pending history pages u32@16, the same in 0.1 % of the flash u16@20, battery u16@22
+            // (/10), charging u8@25, worn u8@26. Twin of Swift PostHooks "event". Only when the u16 event number is
+            // 29 (@7 is 0), u16@14 declares the 12-byte body every event 29 seen carries, and the frame holds it.
+            if (frame.u8(7, limit) == 0 && frame.u16(14, limit) == 12 && limit >= 28) {   // u16 event 29, not 285
+                frame.u32(16, limit)?.let { p -> if (p <= 131_072L) parsed["pending_pages"] = p.toInt() }
+                frame.u16(20, limit)?.let { pm -> if (pm <= 1000) parsed["pending_permille"] = pm }
+                frame.u16(22, limit)?.let { raw -> if (raw <= 1100) parsed["battery_pct"] = raw.toDouble() / 10.0 }
+                frame.u8(25, limit)?.let { ch -> if (ch <= 1) parsed["battery_charging"] = ch }
+                frame.u8(26, limit)?.let { on -> if (on <= 1) parsed["wrist_on"] = on }
+            }
         }
     }
 

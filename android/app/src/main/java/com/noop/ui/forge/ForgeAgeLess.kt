@@ -189,7 +189,7 @@ internal fun ForgeAgeLessSummary(week: CoreAgeLess.Week?, onOpen: () -> Unit) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                     Text(years(week.age), style = Forge.type.title1.copy(fontSize = 34.sp, fontWeight = FontWeight.Bold),
                          color = ageColor(week.age - week.actualAge))
-                    Text(stringResource(R.string.forge_al_age_actual, years(week.actualAge)), style = Forge.type.caption,
+                    Text(stringResource(R.string.forge_al_actual_age, years(week.actualAge)), style = Forge.type.caption,
                          color = colors.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
                 }
                 ForgeAgeLine(week.actualAge, week.age, week.projectedAge, Modifier.fillMaxWidth().height(70.dp))

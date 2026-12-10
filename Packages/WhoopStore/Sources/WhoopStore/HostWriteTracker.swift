@@ -24,7 +24,7 @@ public struct HostWriteTracker {
     ]
     /// Read by no day's scoring. Apple's writers mark none of these.
     static let silentTables: Set<String> = [
-        "battery", "ppgWaveformSample", "ecgWaveformSample", "device", "coachMessage", "journal", "labMarker",
+        "battery", "ppgWaveformSample", "ecgWaveformSample", "whoop4AuxSample", "device", "coachMessage", "journal", "labMarker",
         "liveSession", "metricSeries", "scoreInputProvenance", "liftProgram", "liftProgramItem",
     ]
 

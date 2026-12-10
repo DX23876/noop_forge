@@ -298,6 +298,58 @@ public struct StoreReader: Sendable {
         return byTs.values.sorted { $0.ts < $1.ts }
     }
 
+    /// The HR union `hrSamples(from:to:limit:)` reads, with each source's WHOOP 4.0 seconds that have no beats
+    /// behind them left out (#84, `HRBeatSupport`). Each id is gated by its OWN registry family and its OWN R-R
+    /// (read `HRBeatSupport.windowS` past both ends), so one source's beats never decide another's seconds: HR
+    /// imported without R-R keeps every second on a day a WHOOP 4.0 contributes beats. An id the registry does
+    /// not know as a WHOOP 4.0 (the canonical import namespace, a 5.0/MG, a ring) is not gated.
+    public func beatSupportedHRSamples(from: Int, to: Int, limit: Int = 8000) async -> [HRSample] {
+        await Self.beatSupportedHRSamples(store: store, ids: rawPhysiologyReadIds, from: from, to: to, limit: limit)
+    }
+
+    /// `beatSupportedHRSamples` over an explicit id list in precedence order (a cycle's owners, one day owner).
+    public static func beatSupportedHRSamples(store: WhoopStore, ids: [String], from: Int, to: Int,
+                                              limit: Int) async -> [HRSample] {
+        let registry = (try? DeviceRegistryStore(dbQueue: store.registryWriter).all()) ?? []
+        var sources: [HRBeatSupport.Source] = []
+        for id in ids {
+            let hr = (try? await store.hrSamples(deviceId: id, from: from, to: to, limit: limit)) ?? []
+            guard !hr.isEmpty else { continue }
+            let row = registry.first { $0.id == id }
+            let family = DeviceFamily.forRegistryDevice(model: row?.model, brand: row?.brand)
+            guard HRBeatSupport.applies(to: family) else {
+                sources.append(HRBeatSupport.Source(hr: hr, rr: [], family: family))
+                continue
+            }
+            let rr = await beatWindowRR(store: store, deviceId: id, from: from, to: to, hrLimit: limit)
+            let recorded = rr.isEmpty
+                ? await recordsBeats(store: store, deviceId: id, from: from, to: to) : true
+            sources.append(HRBeatSupport.Source(hr: hr, rr: rr, family: family, beatsRecorded: recorded))
+        }
+        return HRBeatSupport.gateUnion(sources)
+    }
+
+    /// Whether a device stored any scorable R-R within `HRBeatSupport.beatContextS` of `[from, to]`
+    /// (index-only; the same row filter as the scoring read, so a quarantined beat is no evidence). A read
+    /// window with no beats is then a beatless stretch to gate, not a source that keeps its HR.
+    /// `context` widens the span each side; a caller whose result is reused on an input revision passes 0 and a
+    /// span that revision covers.
+    public static func recordsBeats(store: WhoopStore, deviceId: String, from: Int, to: Int,
+                                    context: Int = HRBeatSupport.beatContextS) async -> Bool {
+        let fp = try? await store.rrFingerprint(deviceId: deviceId, from: from - context, to: to + context)
+        return (fp?.count ?? 0) > 0
+    }
+
+    /// A device's R-R over `[from, to]` widened by `HRBeatSupport.windowS` each side, for the beat gate. The
+    /// row cap is four beats per HR row, saturating, so an unbounded HR read (`Int.max`) stays unbounded.
+    public static func beatWindowRR(store: WhoopStore, deviceId: String, from: Int, to: Int,
+                                    hrLimit: Int) async -> [RRInterval] {
+        let (cap, overflow) = hrLimit.multipliedReportingOverflow(by: 4)
+        return (try? await store.rrIntervals(deviceId: deviceId, from: from - HRBeatSupport.windowS,
+                                             to: to + HRBeatSupport.windowS,
+                                             limit: overflow ? Int.max : cap)) ?? []
+    }
+
     public func hrSamples(from: Int, to: Int, limit: Int = 8000) async -> [HRSample] {
         // UNION the active strap + canonical so the HR trend renders whether the landed day's raw sits under
         // the re-added strap (live) or the canonical history. Deduped by ts (active strap wins) so an overlap
@@ -321,9 +373,21 @@ public struct StoreReader: Sendable {
     /// Compared only to itself in memory; empty when nothing could be read ("cannot tell", never "unchanged").
     public func hrFingerprintUnion(from: Int, to: Int) async -> String {
         var parts: [String] = []
+        // #84: the registry family decides whether an id's HR is beat-gated, so a model correction must move it.
+        let registry = (try? DeviceRegistryStore(dbQueue: store.registryWriter).all()) ?? []
         for id in rawPhysiologyReadIds {
             let fp = (try? await store.hrFingerprint(deviceId: id, from: from, to: to)) ?? (count: 0, maxTs: 0)
-            parts.append("\(id):\(fp.count):\(fp.maxTs)")
+            // #84: every caller is a stress cache, and stress reads R-R (and, through the beat gate, which HR
+            // seconds count) as well, so beats landing alone must move the fingerprint too.
+            let rr = (try? await store.rrFingerprint(deviceId: id, from: from - HRBeatSupport.windowS,
+                                                     to: to + HRBeatSupport.windowS)) ?? (count: 0, maxTs: 0)
+            let row = registry.first { $0.id == id }
+            let family = DeviceFamily.forRegistryDevice(model: row?.model, brand: row?.brand)
+            // Whether the id records beats is read over `beatContextS`, wider than the window: it is a gate
+            // input too, so it is part of the key (a beat landing an hour away can flip it).
+            let recorded = HRBeatSupport.applies(to: family) && rr.count == 0
+                ? (await Self.recordsBeats(store: store, deviceId: id, from: from, to: to) ? "b" : "n") : "-"
+            parts.append("\(id):\(fp.count):\(fp.maxTs):rr\(rr.count):\(rr.maxTs):\(family.map { "\($0)" } ?? "-"):\(recorded)")
         }
         return parts.joined(separator: "|")
     }

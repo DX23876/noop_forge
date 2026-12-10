@@ -738,7 +738,7 @@ private fun JournalEntryRow(row: CoreJournal.Row, entry: CoreJournal.Entry?, int
                             }
                         }
                         if (detail != null) {
-                            Text(detail, style = NoopType.footnote, maxLines = 1,
+                            Text(detail, style = NoopType.footnote, maxLines = 2,
                                 color = when {
                                     row.askStillTrue -> Palette.accent
                                     isYes -> tint
@@ -1032,8 +1032,12 @@ internal object JournalFormat {
         if (value == Math.rint(value)) value.toLong().toString()
         else String.format(Locale.getDefault(), "%.1f", value)
 
-    fun amount(value: Double, unit: String?): String =
-        if (unit.isNullOrEmpty()) number(value) else "${number(value)} $unit"
+    fun amount(value: Double, unit: String?): String = when {
+        // Minutes are whole, as iOS's `JournalFormat.amount`: a measured strength session read "80,6 min".
+        unit == "min" -> "${Math.round(value)} min"
+        unit.isNullOrEmpty() -> number(value)
+        else -> "${number(value)} $unit"
+    }
 
     fun time(context: Context, minuteOfDay: Int): String {
         val m = ((minuteOfDay % 1440) + 1440) % 1440

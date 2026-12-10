@@ -180,6 +180,11 @@ struct StressView: View {
         guard let rr = await StressLoadCancellation.read({
             await repo.rrIntervals(from: from, to: to, limit: 200_000)
         }) else { return }
+        // #84: the timeline scores only WHOOP 4.0 HR seconds with beats behind them (`HRBeatSupport`).
+        // Gated per source, so imported HR without R-R is never judged by the strap's beats.
+        guard let hrScored = await StressLoadCancellation.read({
+            await repo.beatSupportedHRSamples(from: from, to: to, limit: 200_000)
+        }) else { return }
         // Wrist accelerometer for the motion gate: an ambulatory hour is EXERTION, not stress, so it
         // is masked rather than scored (DaytimeStress). Same store read as R-R; empty on hardware or
         // imports with no gravity, which is exactly the "no masking, prior behaviour" degradation.
@@ -220,7 +225,7 @@ struct StressView: View {
         // priority honest.
         guard let timeline = await StressLoadCancellation.read({
             await runUnescalated(priority: .userInitiated) {
-                DaytimeStress.analyze(hr: hr, rr: rr, gravity: gravity, tzOffsetSeconds: tz, mode: mode,
+                DaytimeStress.analyze(hr: hrScored, rr: rr, gravity: gravity, tzOffsetSeconds: tz, mode: mode,
                                       includeTimeline: true)
             }
         }) else { return }

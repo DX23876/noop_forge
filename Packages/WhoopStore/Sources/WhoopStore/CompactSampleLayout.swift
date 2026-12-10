@@ -35,7 +35,9 @@ enum CompactSampleLayout {
     /// frees are there for the next one to reuse and the file grows by as little as possible.
     static let tables = ["ppgHrSample", "v18AuxSample", "sleepStateSample", "stepSample",
                          "spo2Sample", "respSample", "battery", "event",
-                         "hrSample", "skinTempSample", "gravitySample", "rrInterval"]
+                         "hrSample", "skinTempSample", "gravitySample", "rrInterval",
+                         // v114, created compact (#85): last, since it is new and empty when its migration runs.
+                         "whoop4AuxSample"]
 
     /// The streams the self-hosted push pages (`RawPushCursor`), which keep a bucket log beside the counter.
     static let pushedTables: Set<String> = ["spo2Sample", "respSample", "battery", "event",

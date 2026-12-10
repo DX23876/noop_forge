@@ -301,6 +301,20 @@ public actor DayCycleIntelligenceIntegration {
                         let fp = try? await store.hrFingerprint(deviceId: owner, from: window.onset,
                                                                 to: hrEndInclusive)
                         hrWitness.append("\(owner)=\(fp.map { "\($0.count):\($0.maxTs)" } ?? "unread")")
+                        // #84: Effort reads the owner's beats too (`HRBeatSupport`), so they witness the load.
+                        let rr = try? await store.rrFingerprint(deviceId: owner, from: window.onset - HRBeatSupport.windowS,
+                                                                to: hrEndInclusive + HRBeatSupport.windowS)
+                        hrWitness.append("\(owner)~rr=\(rr.map { "\($0.count):\($0.maxTs)" } ?? "unread")")
+                        let row = (try? DeviceRegistryStore(dbQueue: store.registryWriter).all())?.first { $0.id == owner }
+                        let family = DeviceFamily.forRegistryDevice(model: row?.model, brand: row?.brand)
+                        hrWitness.append("\(owner)~fam=\(family.map { "\($0)" } ?? "-")")
+                        // With no beats in the window, the gate reads whether the strap records beats around
+                        // it (`HRBeatSupport.beatContextS`): that answer is an input too.
+                        if HRBeatSupport.applies(to: family), rr?.count == 0 {
+                            let recorded = await StoreReader.recordsBeats(store: store, deviceId: owner,
+                                                                          from: window.onset, to: hrEndInclusive)
+                            hrWitness.append("\(owner)~beats=\(recorded ? "b" : "n")")
+                        }
                     }
                 }
                 // The cycle's Effort never falls below its workouts (#2438): the stored workouts (the
@@ -314,7 +328,7 @@ public actor DayCycleIntelligenceIntegration {
                 // Rated strength sessions starting in the cycle (Lab, #2438).
                 let strengthLoad = StrengthEffort.load(strengthSessions, startingIn: window.onset ..< window.endExclusive)
                 let loadKey = "\(window.onset)-\(window.endExclusive)|\(hrWitness.joined(separator: ","))"
-                    + "|rhr=\(restingHR)/\(energyRestingHR)|max=\(effectiveMaxHR.map { "\($0)" } ?? "nil")|curve2438|\(spanKey)"
+                    + "|rhr=\(restingHR)/\(energyRestingHR)|max=\(effectiveMaxHR.map { "\($0)" } ?? "nil")|curve2438|beat84|\(spanKey)"
                     + "|\(profile.cacheKey)"
                     + (strengthLoad > 0 ? "|strength=\(strengthLoad.bitPattern)" : "")
                 let load: CachedLoad
@@ -332,9 +346,15 @@ public actor DayCycleIntelligenceIntegration {
                         }
                     }
                     let cycleHR = hrByTimestamp.values.sorted { $0.ts < $1.ts }
+                    // #84: Effort from the beat-supported HR, each owner gated by its own beats and family, as the
+                    // calendar day's Effort is. Calories keep every second, as `analyzeDay` does.
+                    let effortHR = hrEndInclusive >= window.onset
+                        ? await StoreReader.beatSupportedHRSamples(store: store, ids: owners, from: window.onset,
+                                                                   to: hrEndInclusive, limit: 200_000)
+                        : []
                     load = CachedLoad(
                         key: loadKey,
-                        strain: StrainScorer.strain(cycleHR, maxHR: effectiveMaxHR, restingHR: restingHR,
+                        strain: StrainScorer.strain(effortHR, maxHR: effectiveMaxHR, restingHR: restingHR,
                                                     lowIntensity: .day(workouts: effortSpans), strengthLoad: strengthLoad),
                         calories: cycleHR.isEmpty ? nil : Calories.estimateDayCalories(
                             cycleHR, profile: profile, hrmax: effectiveMaxHR, restingHR: energyRestingHR))
