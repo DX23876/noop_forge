@@ -33,6 +33,9 @@ feasibility tooling. The next piece of work starts a fresh branch from `origin/m
   season band and board, session editors, strategies, forecast, audit, athlete profile, draft review, guided
   session); first checkpoint build running. Not yet: watch guided view, coach tools (agent building them),
   Android (`com.noop.ui.forge.studio`, mapped in screen-map.json), i18n, local-tests.
+- WhoopStore migrations held by this branch: v115 `training-plan`, v116, v117 `athlete-profile`. Any further
+  Studio migration takes the next free number from v118 and is noted here; `feature/strapless-devices`
+  renumbers its `v115-apple-watch-device-id` behind these when it merges main (agreed 2026-12-10).
 - Android oracle copy `android/app/src/test/resources/schema_oracle.json` is stale since v116 and no test reads
   it (SchemaOracleTest.kt is gone); left untouched.
 
