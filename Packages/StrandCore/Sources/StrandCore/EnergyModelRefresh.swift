@@ -154,6 +154,7 @@ public enum EnergyModelRefresh {
         // session's own figure agree. Only the watch's own heart rate counts as "measured": a strap's history
         // read under the same union keeps the model's price.
         var recordedShares: [Int: Double] = [:]
+        var pricedSessions: Set<RecordedSessionKey> = []
         if HealthPlatformDevice.isHealthPlatform(deviceId),
            workoutIntervals.contains(where: { $0.recordedActiveKcal != nil }) {
             // From the workouts' own lead-in, so a session that began before the window spreads its figure over
@@ -163,6 +164,7 @@ public enum EnergyModelRefresh {
                 .filter { $0.bpm.isFinite && $0.conf >= 0.5 }.map(\.ts)
             recordedShares = Self.recordedWorkoutShares(intervals: workoutIntervals,
                                                         measuredBucketStarts: measured, windowEnd: to)
+            pricedSessions = Self.recordedSessionsPriced(intervals: workoutIntervals, shares: recordedShares)
         }
         let bodyFatOn = await bodyFatResolver(reader: reader, for: profile.basalFormula)
 
@@ -268,7 +270,8 @@ public enum EnergyModelRefresh {
                     activityClass: move?.activityClass,
                     isWorkout: workout != nil, workoutKind: workout?.kind ?? .other,
                     workoutOnFoot: workout?.onFoot ?? false, workoutTableMET: workout?.tableMET,
-                    workoutRecordedActiveKcal: workout == nil ? nil : recordedShares[start],
+                    workoutRecordedActiveKcal: Self.recordedPrice(bucketStart: start, workout: workout,
+                                                                  shares: recordedShares, priced: pricedSessions),
                     isSleep: Self.contains(midpoint, in: sleepIntervals),
                     isOffWrist: Self.contains(midpoint, in: offWristIntervals),
                     hasMovementCoverage: move?.covered == true,
@@ -640,6 +643,34 @@ public enum EnergyModelRefresh {
             for bucket in buckets { shares[bucket.start] = kcal * Double(bucket.seconds) / covered }
         }
         return shares
+    }
+
+    /// A session whose recorded energy was spread over its measured buckets (`recordedWorkoutShares`).
+    struct RecordedSessionKey: Hashable { let start: Int; let end: Int }
+
+    /// The sessions that received shares: a share's bucket midpoint lies inside them (first match, as the
+    /// model marks a workout bucket).
+    static func recordedSessionsPriced(intervals: [EnergyWorkoutInterval], shares: [Int: Double],
+                                       bucketSeconds: Int = WhoopEnergyModel.defaultBucketSeconds) -> Set<RecordedSessionKey> {
+        var priced: Set<RecordedSessionKey> = []
+        for start in shares.keys {
+            let midpoint = start + bucketSeconds / 2
+            if let session = energyInterval(at: midpoint, in: intervals), session.recordedActiveKcal != nil {
+                priced.insert(RecordedSessionKey(start: session.start, end: session.end))
+            }
+        }
+        return priced
+    }
+
+    /// The recorded active energy a bucket carries. A measured bucket of a priced session carries its share; an
+    /// unmeasured bucket of the same session carries zero, because the session's whole figure already sits on
+    /// its measured buckets and pricing the gap again would count the session twice. A session with no measured
+    /// bucket at all keeps the model's price (nil).
+    static func recordedPrice(bucketStart: Int, workout: EnergyWorkoutInterval?, shares: [Int: Double],
+                              priced: Set<RecordedSessionKey>) -> Double? {
+        guard let workout, workout.recordedActiveKcal != nil else { return nil }
+        if let share = shares[bucketStart] { return share }
+        return priced.contains(RecordedSessionKey(start: workout.start, end: workout.end)) ? 0 : nil
     }
 
     /// Wall-clock seconds of `[from, to)` that no bucket represents and that lie outside detected sleep and

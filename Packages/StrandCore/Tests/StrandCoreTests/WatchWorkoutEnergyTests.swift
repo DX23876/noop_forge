@@ -65,6 +65,24 @@ final class WatchWorkoutEnergyTests: XCTestCase {
         XCTAssertEqual(shares[36_000] ?? 0, 50, accuracy: 1e-9, "equal buckets take equal shares")
     }
 
+    func testAnUnmeasuredBucketOfAPricedSessionCarriesNothing() {
+        // The whole figure sits on the measured buckets, so a gap the watch left is not priced again.
+        let session = interval(36_000, 37_200, kcal: 400)
+        let shares = EnergyModelRefresh.recordedWorkoutShares(
+            intervals: [session], measuredBucketStarts: [36_000, 36_300, 36_600], windowEnd: 100_000)
+        let priced = EnergyModelRefresh.recordedSessionsPriced(intervals: [session], shares: shares)
+        let price = { (start: Int) in
+            EnergyModelRefresh.recordedPrice(bucketStart: start, workout: session, shares: shares, priced: priced)
+        }
+        XCTAssertEqual(price(36_000) ?? -1, 400.0 / 3, accuracy: 1e-9)
+        XCTAssertEqual(price(36_900), 0, "the gap carries no second price")
+        let total = [36_000, 36_300, 36_600, 36_900].compactMap(price).reduce(0, +)
+        XCTAssertEqual(total, 400, accuracy: 1e-9)
+        let unmeasured = interval(50_000, 51_200, kcal: 300)
+        XCTAssertNil(EnergyModelRefresh.recordedPrice(bucketStart: 50_000, workout: unmeasured, shares: shares,
+                                                      priced: priced), "no measured bucket: the model prices it")
+    }
+
     func testABucketBelongsToTheSessionItsMidpointFallsIn() {
         // The session starts 10:02:40; the 10:00 bucket's midpoint (10:02:30) is outside it.
         let session = interval(36_160, 36_900, kcal: 100)
