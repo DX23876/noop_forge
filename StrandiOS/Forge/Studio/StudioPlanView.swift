@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandDesign
 import StrandTraining
+import StrandCore
 
 // The plan being followed (ui-brief.md §3): the season band on top, the selected week as a board of days below. Tap a
 // session to open it; hold and drag it to another day. Every change is written as that week's override and passes the
@@ -22,6 +23,7 @@ struct StudioPlanView: View {
     @State private var guided: StudioSession?
     @State private var notice: String?
     @State private var confirmRest = false
+    @State private var showsAgeLessMinutes = false
 
     private struct Opened: Identifiable {
         let session: StudioSession
@@ -37,6 +39,7 @@ struct StudioPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 StudioSeasonBand(weeks: weeks, currentWeek: current, eventWeek: eventWeek, selected: $selected)
+                if let gain = studio.ageLess(plan) { ageLessLine(gain) }
                 weekHeader
                 if let notice {
                     Label(notice, systemImage: "info.circle")
@@ -83,6 +86,38 @@ struct StudioPlanView: View {
             weekTitle
             StudioWeekMix(sessions: plan.week(selected))
         }
+    }
+
+    /// What the plan's usual week would do to AgeLess (round-2 plan C.P2.2); in detailed mode a tap shows the minutes.
+    private func ageLessLine(_ gain: StudioAgeLess.Gain) -> some View {
+        Button {
+            withAnimation(.snappy) { showsAgeLessMinutes.toggle() }
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "hourglass")
+                    .font(.system(.body, weight: .semibold))
+                    .foregroundStyle(ForgeColor.charge)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(StudioAgeLessText.headline(gain))
+                        .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(StudioAgeLessText.basis(gain))
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    if showsAgeLessMinutes {
+                        Text(StudioAgeLessText.minutes(gain))
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .transition(.opacity)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .allowsHitTesting(plan.setup.detailed)
+        .forgeCard()
     }
 
     private var weekTitle: some View {

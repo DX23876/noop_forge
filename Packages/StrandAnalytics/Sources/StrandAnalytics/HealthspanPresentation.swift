@@ -74,6 +74,17 @@ extension HealthspanEngine {
         return gain < 0 ? gain : nil
     }
 
+    /// What changing several measures at once would change the age by, signed: negative is younger, positive older.
+    /// Nil without an age. A measure missing from `inputs` counts from nothing, as `compute` does. The Training
+    /// Studio prices a whole plan's week with it; one measure alone is `years(reaching:on:from:)`.
+    public static func years(changing values: [Component: Double], from inputs: Inputs) -> Double? {
+        guard let now = compute(inputs) else { return nil }
+        var after = inputs
+        for (c, v) in values { after.set(c, v) }
+        guard let then = compute(after) else { return nil }
+        return then.deltaYears - now.deltaYears
+    }
+
     /// The age half a year from now at the current pace: Pace of Aging is (projected − current) / 0.5.
     public static func projectedAge(currentAge: Double, pace: Double) -> Double { currentAge + 0.5 * pace }
 }

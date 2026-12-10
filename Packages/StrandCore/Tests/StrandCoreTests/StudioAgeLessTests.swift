@@ -1,0 +1,81 @@
+import XCTest
+import StrandAnalytics
+import StrandTraining
+@testable import StrandCore
+
+// Analysis migration required: no. Tests of a computation on read.
+
+final class StudioAgeLessTests: XCTestCase {
+
+    let start = "2027-01-04"
+
+    func profile() -> AthleteProfile {
+        AthleteProfile(maxHeartRate: StudioEstimate(value: 190, basis: .measured),
+                       restingHeartRate: StudioEstimate(value: 60, basis: .measured), computedFor: start, sex: .male)
+    }
+
+    func run(_ weekday: TrainingWeekday, _ minutes: Int, _ effort: StudioEffort,
+             family: PlannedDay.Family = .running, reasons: [StudioReason] = []) -> StudioSession {
+        StudioSession(family: family, effort: effort, title: "", weekday: weekday, minutes: minutes,
+                      content: .endurance(StudioEndurance(steps: [])), reasons: reasons)
+    }
+
+    func lift(_ weekday: TrainingWeekday, _ minutes: Int) -> StudioSession {
+        StudioSession(family: .strength, effort: .hard, title: "", weekday: weekday, minutes: minutes,
+                      content: .strength(StudioStrength(exercises: [])))
+    }
+
+    func plan(_ template: [StudioSession], weeks: Int = 2) -> StudioPlan {
+        StudioPlan(title: "t", goals: StudioGoalStack([]), availability: StudioAvailability(days: []),
+                   setup: StudioSetup(), startDay: start,
+                   phases: [StudioPhase(kind: .base, weeks: weeks, template: template)], createdAt: 0)
+    }
+
+    func testTheDoseReadsEasyHardAndStrengthMinutesAndLeavesOutSportAndRace() {
+        // Zone 2's middle (65 % of 190) sits at 49 % of the reserve, zone 5's at 93 %.
+        let sport = StudioSession(family: .other, effort: .hard, title: "Football", weekday: .saturday, minutes: 90,
+                                  content: .fixed)
+        let p = plan([run(.monday, 50, .easy), run(.wednesday, 20, .hard), lift(.thursday, 45), sport,
+                      run(.sunday, 30, .easy, family: .cycling), run(.friday, 120, .hard, reasons: [.raceDay])])
+        let dose = StudioAgeLess.dose(plan: p, profile: profile())
+        XCTAssertEqual(dose.zone13, 80, accuracy: 0.01, "an easy ride counts like an easy run")
+        XCTAssertEqual(dose.zone45, 20, accuracy: 0.01, "the race day is left out")
+        XCTAssertEqual(dose.strength, 45, accuracy: 0.01, "the wearer's own football is left out")
+    }
+
+    func testTheGainIsTheSumOfTheThreeMeasures() throws {
+        let measured = HealthspanEngine.Inputs(age: 40, sex: .male, sleepHours: 7, dailySteps: 6000,
+                                               zone13MinPerWeek: 60, zone45MinPerWeek: 0, strengthMinPerWeek: 0,
+                                               restingHR: 62)
+        let p = plan([run(.monday, 60, .easy), run(.wednesday, 90, .easy), run(.friday, 20, .hard), lift(.tuesday, 60)])
+        let gain = try XCTUnwrap(StudioAgeLess.gain(plan: p, profile: profile(), measured: measured, age: 40, sex: .male))
+        XCTAssertEqual(gain.level, .measured)
+        let single = [(HealthspanEngine.Component.zone13, 150.0), (.zone45, 20.0), (.strength, 60.0)]
+            .compactMap { HealthspanEngine.years(changing: [$0.0: $0.1], from: measured) }.reduce(0, +)
+        XCTAssertEqual(gain.years, (single * 10).rounded() / 10, accuracy: 0.001)
+        XCTAssertLessThan(gain.years, 0, "more training than now reads younger")
+        XCTAssertEqual(gain.before, StudioAgeLess.Dose(zone13: 60, zone45: 0, strength: 0))
+    }
+
+    func testAPlanBelowTodaysTrainingReadsOlderAndAMissingMeasureStartsFromItsTarget() throws {
+        let measured = HealthspanEngine.Inputs(age: 40, sex: .female, zone13MinPerWeek: 300, zone45MinPerWeek: 40)
+        let p = plan([run(.monday, 40, .easy)])
+        let gain = try XCTUnwrap(StudioAgeLess.gain(plan: p, profile: profile(), measured: measured, age: 40, sex: .female))
+        XCTAssertGreaterThan(gain.years, 0)
+        XCTAssertEqual(gain.before.strength, HealthspanEngine.target(.strength, age: 40, sex: .female))
+    }
+
+    func testFromTheTypicalStartASmallPlanStillCountsAndNoAgeGivesNothing() throws {
+        let p = plan([run(.monday, 60, .easy), run(.thursday, 60, .easy), run(.saturday, 15, .hard),
+                      lift(.tuesday, 30), lift(.friday, 30)])
+        let gain = try XCTUnwrap(StudioAgeLess.gain(plan: p, profile: profile(), measured: nil, age: 40, sex: .male))
+        XCTAssertEqual(gain.level, .typical)
+        XCTAssertLessThan(gain.years, 0, "above the recommended amount in every measure")
+        XCTAssertFalse(gain.isAboutTheSame)
+        XCTAssertNil(StudioAgeLess.gain(plan: p, profile: profile(), measured: nil, age: 0, sex: .male))
+        let same = try XCTUnwrap(StudioAgeLess.gain(plan: plan([run(.monday, 100, .easy), run(.friday, 10, .hard),
+                                                                lift(.tuesday, 40)]),
+                                                    profile: profile(), measured: nil, age: 40, sex: .male))
+        XCTAssertTrue(same.isAboutTheSame, "the recommended amount itself changes nothing")
+    }
+}

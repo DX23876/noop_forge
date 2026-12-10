@@ -20,7 +20,7 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 | P0 | Nutrition card in the builder | build if time | A.3, C.P3.4.1 |
 | P5 | Completion screen with effort and feeling, warm words | built (S30); "Tell me more", the strength logger's path and the rest-day line stay spec | B.4.1, B.2.1, B.4.5 |
 | P1 | "Your week" with the weekly question, 80 % counts as a good week | build if time | B.4.2, B.2.3 |
-| P2 | AgeLess per strategy and on the plan page, countdown for new wearers | build | C.P2.1, C.P2.2, C.P2.4 |
+| P2 | AgeLess per strategy and on the plan page | built (S31); answers and countdown for new wearers stay spec | C.P2.1, C.P2.2, C.P2.4 |
 | P3 | Weight loss: three strength sessions with ample time | tried, withdrawn (see decisions) | C.P3.2 |
 | P1 | Choose today's session, spare a painful spot, like or dislike an exercise | spec | B.2.4 to B.2.7 |
 | P2 | Lever "Into my plan", weekly ageing pace, reasons with rotation | spec | C.P2.3, C.P2.5, C.P2.6 |

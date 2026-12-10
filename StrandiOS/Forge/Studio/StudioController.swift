@@ -26,6 +26,14 @@ final class StudioController: ObservableObject {
 
     private var history: [PlanSimulation.DailyLoad] = []
 
+    /// Where AgeLess prices a plan from: the wearer's age and sex, and their newest AgeLess week when there is one.
+    struct AgeLessStart: Equatable {
+        let age: Double
+        let sex: HealthspanEngine.Sex
+        let measured: HealthspanEngine.Inputs?
+    }
+    @Published private(set) var ageLessStart: AgeLessStart?
+
     var today: String { Repository.localDayKey(Date()) }
 
     // MARK: Loading
@@ -42,6 +50,19 @@ final class StudioController: ObservableObject {
         // The cardio lane's own load, the unit `PlanSimulation` prices the plan in (never the day strain).
         history = await repo.cardioLaneDailyLoads()
         loaded = true
+    }
+
+    /// Reads the AgeLess start once per screen: nil without an age or a sex in the profile.
+    func loadAgeLess(repo: Repository, age: Int, sexValue: String) async {
+        guard age > 0, let sex = HealthspanEngine.Sex(profileValue: sexValue) else { ageLessStart = nil; return }
+        let week = await HealthspanSnapshot.latestWeek(repo: repo, age: age, sex: sex)
+        ageLessStart = AgeLessStart(age: Double(age), sex: sex, measured: week?.inputs)
+    }
+
+    /// What a plan's usual week would do to AgeLess, through the one core reader (`StudioAgeLess.gain`).
+    func ageLess(_ plan: StudioPlan) -> StudioAgeLess.Gain? {
+        guard let start = ageLessStart else { return nil }
+        return StudioAgeLess.gain(plan: plan, profile: profile, measured: start.measured, age: start.age, sex: start.sex)
     }
 
     // MARK: Engine

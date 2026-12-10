@@ -70,4 +70,20 @@ final class HealthspanPresentationTests: XCTestCase {
         missing.vo2max = nil
         XCTAssertNil(HealthspanEngine.years(reaching: 45, on: .vo2max, from: missing))
     }
+
+    /// Several measures at once add up as the single changes do, both ways: AgeLess sums per measure.
+    func testYearsChangingSeveralMeasuresAddUpAndKeepTheirSign() throws {
+        let x = HealthspanEngine.Inputs(age: 35, sex: .male, sleepHours: 7, dailySteps: 6000,
+                                        zone13MinPerWeek: 60, zone45MinPerWeek: 0, strengthMinPerWeek: 0, restingHR: 62)
+        let together = try XCTUnwrap(HealthspanEngine.years(changing: [.zone13: 150, .zone45: 20, .strength: 60], from: x))
+        let apart = [(HealthspanEngine.Component.zone13, 150.0), (.zone45, 20.0), (.strength, 60.0)]
+            .compactMap { HealthspanEngine.years(reaching: $0.1, on: $0.0, from: x) }.reduce(0, +)
+        XCTAssertEqual(together, apart, accuracy: 1e-9)
+        XCTAssertLessThan(together, 0)
+        let less = try XCTUnwrap(HealthspanEngine.years(changing: [.zone13: 0], from: x))
+        XCTAssertGreaterThan(less, 0, "less training reads older, where years(reaching:) says nil")
+        var noAge = x
+        noAge.age = 0
+        XCTAssertNil(HealthspanEngine.years(changing: [.zone13: 150], from: noAge))
+    }
 }

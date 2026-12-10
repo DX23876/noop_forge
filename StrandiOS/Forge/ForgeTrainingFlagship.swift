@@ -20,6 +20,7 @@ struct ForgeTrainingFlagship: View {
     var onStartRoutine: (TrainingRoutine) -> Void = { _ in }
     var onAsk: ((String) -> Void)? = nil
     @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var profileStore: ProfileStore
     @State private var walk: TrainingLadderState?
     @State private var run: TrainingLadderState?
     @State private var setup: LadderPlan.Kind?
@@ -235,6 +236,7 @@ struct ForgeTrainingFlagship: View {
         walk = await TrainingLadderState.read(repo: repo, kind: .walk, hold: hold)
         run = await TrainingLadderState.read(repo: repo, kind: .run, hold: hold)
         await studio.load(repo: repo)
+        await studio.loadAgeLess(repo: repo, age: profileStore.age, sexValue: profileStore.sex)
     }
 
     private func sectionTitle(_ title: String) -> some View {

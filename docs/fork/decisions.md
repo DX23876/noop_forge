@@ -3170,6 +3170,14 @@ The owner wants the best training planner of all time as the app's showcase, in 
   use warm words with their own keys: "Why this plan works", "Where this takes you", "Tried and tested plans",
   "Matters most this week", "Short on time", and Groundwork, Build-up, Sharpening, Freshening up, Easy weeks,
   Keeping it, More reps, Heavier, Heaviest. Agent decision, owner checks the words.
+- **S31** The Studio says what a plan would do to AgeLess, in the strategy grid (one row, "1.2 years younger",
+  "About the same" or "Less than now") and on the plan page (one line, the basis under it, the minutes behind it
+  in detailed mode). Only the three training measures change, priced from the plan's usual week (the mean over
+  its weeks, steps by the forecast's own heart-rate mapping; race day and the wearer's fixed sessions left out);
+  sleep, steps, fitness and resting pulse stay. The start is the wearer's newest AgeLess week, else the engine's
+  own targets for the age ("people your age who already do the recommended amount"), deliberately modest. Every
+  figure says "by the numbers". Not built yet: the answers for new wearers, the countdown to an own AgeLess, the
+  steps of a walking plan, "Into my plan" and the weekly pace line (round-2 plan C.P2.3 to C.P2.5).
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

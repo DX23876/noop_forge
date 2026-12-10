@@ -351,7 +351,14 @@ struct StudioBuilderView: View {
                  : String(localized: "No plan fits yet. Add a goal or a day."))
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
         } else {
-            StudioStrategyGrid(goals: goals.goals, candidates: studio.candidates, chosen: $chosen)
+            StudioStrategyGrid(goals: goals.goals, candidates: studio.candidates, chosen: $chosen,
+                               ageLess: Dictionary(studio.candidates.compactMap { c in
+                                   studio.ageLess(c.plan).map { (c.strategy, $0) } }, uniquingKeysWith: { a, _ in a }))
+            if studio.ageLessStart != nil {
+                Text(StudioAgeLessText.footnote)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let candidate = studio.candidates.first(where: { $0.strategy == chosen }) {
                 ForEach(candidate.conflicts, id: \.self) { conflict in
                     Label(StudioConflictText.sentence(conflict, goals: goals.goals), systemImage: "arrow.left.arrow.right")

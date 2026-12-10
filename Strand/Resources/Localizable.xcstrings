@@ -791581,6 +791581,470 @@
           }
         }
       }
+    },
+    "Less than now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger als jetzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos que ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins qu'aujourd'hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meno di adesso"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniej niż teraz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos do que agora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше, чем сейчас"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比现在少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比現在少"
+          }
+        }
+      }
+    },
+    "If you train like this, AgeLess stays about the same by the numbers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du so trainierst, bleibt AgeLess rechnerisch etwa gleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si entrenas así, AgeLess se mantiene más o menos igual según los números."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu t'entraînes ainsi, AgeLess reste à peu près pareil d'après les chiffres."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ti alleni così, AgeLess resta più o meno uguale secondo i numeri."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli będziesz tak trenować, AgeLess według liczb zostanie mniej więcej bez zmian."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se treinares assim, o AgeLess fica mais ou menos igual pelas contas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если тренироваться так, AgeLess по расчёту останется примерно прежним."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照这样训练，按数字计算 AgeLess 大致不变。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照這樣訓練，按數字計算 AgeLess 大致不變。"
+          }
+        }
+      }
+    },
+    "If you train like this: AgeLess about %@ years younger by the numbers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du so trainierst: AgeLess rechnerisch etwa %@ Jahre jünger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si entrenas así: AgeLess unos %@ años más joven según los números."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu t'entraînes ainsi : AgeLess environ %@ ans plus jeune d'après les chiffres."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ti alleni così: AgeLess circa %@ anni più giovane secondo i numeri."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli będziesz tak trenować: AgeLess według liczb o około %@ lat młodziej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se treinares assim: AgeLess cerca de %@ anos mais novo pelas contas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если тренироваться так: AgeLess по расчёту примерно на %@ года моложе."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照这样训练：按数字计算 AgeLess 约年轻 %@ 岁。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照這樣訓練：按數字計算 AgeLess 約年輕 %@ 歲。"
+          }
+        }
+      }
+    },
+    "Your current training counts for more in AgeLess than this plan." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein jetziges Training zählt in AgeLess mehr als dieser Plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento actual cuenta más en AgeLess que este plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton entraînement actuel compte davantage dans AgeLess que ce plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo allenamento attuale conta di più in AgeLess di questo piano."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój obecny trening liczy się w AgeLess bardziej niż ten plan."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu treino atual conta mais no AgeLess do que este plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши нынешние тренировки весят в AgeLess больше, чем этот план."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你目前的训练在 AgeLess 中的分量比这个计划更大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你目前的訓練在 AgeLess 中的分量比這個計畫更大。"
+          }
+        }
+      }
+    },
+    "From your own AgeLess." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinem eigenen AgeLess."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de tu propio AgeLess."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'après ton propre AgeLess."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dal tuo AgeLess."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na podstawie twojego AgeLess."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir do teu próprio AgeLess."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По вашему собственному AgeLess."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基于你自己的 AgeLess。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基於你自己的 AgeLess。"
+          }
+        }
+      }
+    },
+    "For people your age who already do the recommended amount." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Menschen in deinem Alter, die schon das empfohlene Maß trainieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para personas de tu edad que ya hacen la cantidad recomendada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les personnes de ton âge qui font déjà la quantité recommandée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per persone della tua età che fanno già la quantità consigliata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla osób w twoim wieku, które już ćwiczą w zalecanym wymiarze."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para pessoas da tua idade que já fazem a quantidade recomendada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для людей вашего возраста, которые уже занимаются в рекомендуемом объёме."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "针对你这个年龄、已经达到建议运动量的人。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "針對你這個年齡、已經達到建議運動量的人。"
+          }
+        }
+      }
+    },
+    "Moderate %lld → %lld min, hard %lld → %lld min, strength %lld → %lld min a week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderat %1$lld → %2$lld Min., hart %3$lld → %4$lld Min., Kraft %5$lld → %6$lld Min. pro Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderado %1$lld → %2$lld min, intenso %3$lld → %4$lld min, fuerza %5$lld → %6$lld min a la semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modéré %1$lld → %2$lld min, intense %3$lld → %4$lld min, renforcement %5$lld → %6$lld min par semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderato %1$lld → %2$lld min, intenso %3$lld → %4$lld min, forza %5$lld → %6$lld min a settimana."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umiarkowanie %1$lld → %2$lld min, intensywnie %3$lld → %4$lld min, siła %5$lld → %6$lld min tygodniowo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderado %1$lld → %2$lld min, intenso %3$lld → %4$lld min, força %5$lld → %6$lld min por semana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Умеренно %1$lld → %2$lld мин, интенсивно %3$lld → %4$lld мин, силовые %5$lld → %6$lld мин в неделю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周中等强度 %1$lld → %2$lld 分钟，高强度 %3$lld → %4$lld 分钟，力量 %5$lld → %6$lld 分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週中等強度 %1$lld → %2$lld 分鐘，高強度 %3$lld → %4$lld 分鐘，力量 %5$lld → %6$lld 分鐘。"
+          }
+        }
+      }
+    },
+    "By the numbers, if this were your usual week for half a year. Only your training minutes change; sleep, steps and fitness stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechnerisch, wenn das ein halbes Jahr lang deine übliche Woche wäre. Nur deine Trainingsminuten ändern sich; Schlaf, Schritte und Fitness bleiben, wie sie sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según los números, si esta fuera tu semana habitual durante medio año. Solo cambian tus minutos de entrenamiento; el sueño, los pasos y la forma física quedan igual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'après les chiffres, si c'était ta semaine habituelle pendant six mois. Seules tes minutes d'entraînement changent ; sommeil, pas et forme restent les mêmes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondo i numeri, se questa fosse la tua settimana abituale per sei mesi. Cambiano solo i minuti di allenamento; sonno, passi e forma restano come sono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Według liczb, gdyby to był twój zwykły tydzień przez pół roku. Zmieniają się tylko minuty treningu; sen, kroki i kondycja zostają bez zmian."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pelas contas, se esta fosse a tua semana habitual durante meio ano. Só mudam os teus minutos de treino; sono, passos e forma ficam como estão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По расчёту, если бы это была ваша обычная неделя в течение полугода. Меняются только минуты тренировок; сон, шаги и форма остаются прежними."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按数字计算，假设这半年里每周都这样。只改变训练分钟数；睡眠、步数和体能保持不变。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按數字計算，假設這半年裡每週都這樣。只改變訓練分鐘數；睡眠、步數和體能保持不變。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

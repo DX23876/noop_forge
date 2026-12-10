@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandDesign
 import StrandTraining
+import StrandCore
 
 // The strategy choice (ui-brief.md, focal moment 2; owner 2026-12-10: a comparison grid). Goals are rows in their
 // rank order, the three ways to train are columns, each cell a coverage bar with a word. Under each column: hours a
@@ -117,10 +118,54 @@ enum StudioStrategyText {
     }
 }
 
+/// What a plan does to AgeLess, in words (round-2 plan C.P2.2). The years always say "by the numbers": AgeLess is a
+/// model, not a promise.
+enum StudioAgeLessText {
+    static func number(_ years: Double) -> String {
+        abs(years).formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale))
+    }
+
+    /// One strategy's cell.
+    static func cell(_ gain: StudioAgeLess.Gain) -> String {
+        if gain.isAboutTheSame { return String(localized: "About the same") }
+        return gain.years < 0 ? String(localized: "\(number(gain.years)) years younger")
+                              : String(localized: "Less than now")
+    }
+
+    /// The plan page's line.
+    static func headline(_ gain: StudioAgeLess.Gain) -> String {
+        if gain.isAboutTheSame {
+            return String(localized: "If you train like this, AgeLess stays about the same by the numbers.")
+        }
+        return gain.years < 0
+            ? String(localized: "If you train like this: AgeLess about \(number(gain.years)) years younger by the numbers.")
+            : String(localized: "Your current training counts for more in AgeLess than this plan.")
+    }
+
+    static func basis(_ gain: StudioAgeLess.Gain) -> String {
+        switch gain.level {
+        case .measured: return String(localized: "From your own AgeLess.")
+        case .typical: return String(localized: "For people your age who already do the recommended amount.")
+        }
+    }
+
+    /// The detailed mode's numbers behind the line.
+    static func minutes(_ gain: StudioAgeLess.Gain) -> String {
+        func m(_ v: Double) -> Int { Int(v.rounded()) }
+        return String(localized: "Moderate \(m(gain.before.zone13)) → \(m(gain.after.zone13)) min, hard \(m(gain.before.zone45)) → \(m(gain.after.zone45)) min, strength \(m(gain.before.strength)) → \(m(gain.after.strength)) min a week.")
+    }
+
+    static var footnote: String {
+        String(localized: "By the numbers, if this were your usual week for half a year. Only your training minutes change; sleep, steps and fitness stay as they are.")
+    }
+}
+
 struct StudioStrategyGrid: View {
     let goals: [StudioGoal]
     let candidates: [StudioCandidate]
     @Binding var chosen: StudioStrategy.Kind
+    /// What each way would do to AgeLess; empty without an age in the profile, and then the row is left out.
+    var ageLess: [StudioStrategy.Kind: StudioAgeLess.Gain] = [:]
 
     @ScaledMetric(relativeTo: .caption) private var goalColumn: CGFloat = 96
 
@@ -130,6 +175,7 @@ struct StudioStrategyGrid: View {
             ForEach(goals, id: \.id) { goal in
                 goalRow(goal)
             }
+            if !ageLess.isEmpty { ageLessRow }
             footer
         }
         // The chosen way stands as a raised column behind its cells, so the eye reads one column top to bottom.
@@ -202,6 +248,35 @@ struct StudioStrategyGrid: View {
                     .accessibilityLabel("\(StudioStrategyText.name(candidate.strategy)), \(StudioGoalText.title(goal))")
                     .accessibilityValue(StudioGoalText.coverageWord(
                         candidate.outlooks.first { $0.goalId == goal.id }?.coverage ?? 0))
+            }
+        }
+        .padding(.vertical, 12)
+    }
+
+    private var ageLessRow: some View {
+        HStack(alignment: .center, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "hourglass")
+                    .font(.system(.caption, weight: .semibold))
+                    .foregroundStyle(ForgeColor.charge)
+                    .frame(width: 16)
+                Text(String(localized: "AgeLess"))
+                    .font(.system(.caption))
+                    .foregroundStyle(ForgeColor.text)
+            }
+            .frame(width: goalColumn, alignment: .leading)
+            ForEach(candidates, id: \.strategy) { candidate in
+                let gain = ageLess[candidate.strategy]
+                Text(gain.map(StudioAgeLessText.cell) ?? "–")
+                    .font(.system(.caption2, weight: chosen == candidate.strategy ? .semibold : .regular))
+                    .foregroundStyle(chosen == candidate.strategy ? ForgeColor.text : ForgeColor.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                    .onTapGesture { chosen = candidate.strategy }
+                    .accessibilityLabel("\(StudioStrategyText.name(candidate.strategy)), \(String(localized: "AgeLess"))")
+                    .accessibilityValue(gain.map(StudioAgeLessText.cell) ?? "")
             }
         }
         .padding(.vertical, 12)
