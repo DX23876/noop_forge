@@ -4,9 +4,10 @@ import StrandDesign
 /// The iPhone Settings landing page: a short, searchable index instead of a wall of controls.
 struct SettingsHubView: View {
     @Binding var query: String
+    @EnvironmentObject private var repo: Repository
 
     private var matches: [SettingsSearchEntry] {
-        SettingsSearchCatalog.matching(query)
+        SettingsSearchCatalog.matching(query, watchActive: repo.activeDeviceIsAppleWatch)
     }
 
     private var matchingPages: [SettingsPage] {

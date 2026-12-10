@@ -32,6 +32,8 @@ private struct BreathingContent: View {
 
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
+    /// The Apple Watch is the active device: no strap to buzz, the watch app has its own breathing exercise.
+    @EnvironmentObject private var repo: Repository
     /// When the user has Reduce Motion on, the large repeating inhale/exhale orb zoom is
     /// suppressed — the breath is cued by the phase word + haptics instead. (a11y)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -336,7 +338,7 @@ private struct BreathingContent: View {
                 durationPills
                 Divider().overlay(StrandPalette.hairline)
                 audioCueToggle
-                if live.bonded {
+                if live.bonded, !repo.activeDeviceIsAppleWatch {
                     Divider().overlay(StrandPalette.hairline)
                     Button { model.buzz(loops: 1) } label: {
                         HStack {
@@ -644,11 +646,13 @@ private struct BreathingContent: View {
                 running ? stop() : start()
             }
 
-            NoopButton("Test buzz", systemImage: "waveform.path", kind: .secondary) {
-                model.buzz(loops: 1)
+            if !repo.activeDeviceIsAppleWatch {
+                NoopButton("Test buzz", systemImage: "waveform.path", kind: .secondary) {
+                    model.buzz(loops: 1)
+                }
+                .disabled(!live.bonded)
+                .help("Fire a single haptic pulse on the strap (requires a bonded connection)")
             }
-            .disabled(!live.bonded)
-            .help("Fire a single haptic pulse on the strap (requires a bonded connection)")
         }
     }
 
@@ -823,7 +827,9 @@ private struct BreathingContent: View {
         HStack(spacing: 10) {
             Image(systemName: "applewatch.radiowaves.left.and.right")
                 .foregroundStyle(StrandPalette.statusWarningForeground)
-            Text("Connect your strap for haptic guidance. You'll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.")
+            Text(repo.activeDeviceIsAppleWatch
+                 ? "For haptic guidance, open the breathing exercise in the NOOP app on your Apple Watch."
+                 : "Connect your strap for haptic guidance. You'll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

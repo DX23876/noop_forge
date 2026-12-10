@@ -21,6 +21,8 @@ struct AutomationsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var behavior: BehaviorStore
     @EnvironmentObject var profile: ProfileStore
+    /// The Apple Watch is the active device: no strap, so the strap-only cards below stay out of the page.
+    @EnvironmentObject var repo: Repository
     // PERF: this screen does NOT observe `LiveState`. Its only live-dependent pixel is the "Strap
     // bonded / not connected" pill inside the double-tap card, which is now the `BondStatePill` leaf
     // that owns its own `@EnvironmentObject live`. Observing `live` at this level would re-render the
@@ -83,7 +85,7 @@ struct AutomationsView: View {
     var body: some View {
         switch scope {
         case .cycle: if cycleOptInApplies { cycleCard }
-        case .naps: napReviewCard
+        case .naps: if !repo.activeDeviceIsAppleWatch { napReviewCard }
         case .rhythm: rhythmCard
         case .all, .strapActions, .notifications: fullPage
         }
@@ -102,7 +104,7 @@ struct AutomationsView: View {
             if scope != .strapActions {
                 #if os(iOS)
                 LiveNotificationSettingsCard()
-                wristAlertsCard
+                if !repo.activeDeviceIsAppleWatch { wristAlertsCard }
                 #endif
             }
             if scope != .notifications {
@@ -111,20 +113,20 @@ struct AutomationsView: View {
                 wearCard
             }
             // Heart-rate ceiling and stress check-ins are things NOOP tells you, so they sit with the alerts.
-            if scope != .strapActions {
+            if scope != .strapActions, !repo.activeDeviceIsAppleWatch {
                 coachingCard
             }
             // #766: the strap's silent wake-alarm card used to sit here, which let users conflate it with
             // the wind-down reminder. It's moved to the dedicated Alarms screen (SmartAlarmView) so every
             // wake/wind-down control lives in one place. Automations is just inputs-to-actions now.
             if scope != .strapActions {
-                if scope == .all { napReviewCard }
-                inactivityCard
+                if scope == .all, !repo.activeDeviceIsAppleWatch { napReviewCard }
+                if !repo.activeDeviceIsAppleWatch { inactivityCard }
                 illnessCard
                 if scope == .all { healthInsightsCard } else { fertileReminderCard }
-                batteryCard
+                if !repo.activeDeviceIsAppleWatch { batteryCard }
                 #if os(iOS)
-                syncReminderCard
+                if !repo.activeDeviceIsAppleWatch { syncReminderCard }
                 #endif
                 strainTargetCard
                 trainingLoadAlertCard

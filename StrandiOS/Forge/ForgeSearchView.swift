@@ -6,6 +6,7 @@ import StrandDesign
 /// the last searches kept on this iPhone. Metrics come from `MetricCatalog`, settings from
 /// `SettingsSearchCatalog`; the screen index below is the redesign's own map of where things live.
 struct ForgeSearchView: View {
+    @EnvironmentObject private var repo: Repository
     @State private var query = ""
     @AppStorage("forge.search.recent") private var recentRaw = ""
     @FocusState private var focused: Bool
@@ -127,7 +128,7 @@ struct ForgeSearchView: View {
     @ViewBuilder private func results(_ q: String) -> some View {
         let metrics = MetricCatalog.all.filter { Self.matches(q, $0.title, [$0.category]) }.prefix(8)
         let screens = Self.screens.filter { Self.matches(q, $0.title, $0.keywords) }
-        let settings = SettingsSearchCatalog.matching(q).prefix(6)
+        let settings = SettingsSearchCatalog.matching(q, watchActive: repo.activeDeviceIsAppleWatch).prefix(6)
         if metrics.isEmpty && screens.isEmpty && settings.isEmpty {
             Text("Nothing found for “\(q)”.").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
         }

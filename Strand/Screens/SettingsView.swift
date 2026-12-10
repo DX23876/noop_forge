@@ -4702,28 +4702,36 @@ private struct SettingsPageContent: View, Equatable {
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 rowDivider
-                // HRV window (#141) — Whole night (NOOP's long-standing value) or DEEP sleep only
-                // (WHOOP-style, reads lower). Unlike the Effort scale this CHANGES the number, so a switch
-                // re-scores + re-baselines (like a sleep edit).
-                FormRow(label: "HRV window") {
-                    hrvWindowPicker
+                // The three sleep settings below act on a strap's own night: the HRV window, the stager and
+                // the motion wake check. A watch night keeps Apple's stages and Apple's HRV, so for a watch
+                // wearer they would change nothing.
+                if model.repo.activeDeviceIsAppleWatch {
+                    Text("Your sleep stages and night HRV come from your Apple Watch, so the sleep settings for a strap do not apply.")
+                        .settingsCaption()
+                } else {
+                    // HRV window (#141) — Whole night (NOOP's long-standing value) or DEEP sleep only
+                    // (WHOOP-style, reads lower). Unlike the Effort scale this CHANGES the number, so a switch
+                    // re-scores + re-baselines (like a sleep edit).
+                    FormRow(label: "HRV window") {
+                        hrvWindowPicker
+                    }
+                    Text("Deep sleep gives lower values. Switching recalculates your recent nights.")
+                        .settingsCaption()
+                    rowDivider
+                    FormRow(label: "Sleep stage method") {
+                        sleepStageMethodPicker
+                    }
+                    Text("V3 uses a more cautious sleep start with V2 sleep stages. V2 keeps the previous detection; V1 is the classic method. Switching recalculates recent nights.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    rowDivider
+                    wakeCheckToggle
+                    Text("Counts a wake-up only if you walked or changed position. A heart-rate rise alone stays light sleep. Skipped on nights with too little motion data. Applies from the next night.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Deep sleep gives lower values. Switching recalculates your recent nights.")
-                    .settingsCaption()
-                rowDivider
-                FormRow(label: "Sleep stage method") {
-                    sleepStageMethodPicker
-                }
-                Text("V3 uses a more cautious sleep start with V2 sleep stages. V2 keeps the previous detection; V1 is the classic method. Switching recalculates recent nights.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                rowDivider
-                wakeCheckToggle
-                Text("Counts a wake-up only if you walked or changed position. A heart-rate rise alone stays light sleep. Skipped on nights with too little motion data. Applies from the next night.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

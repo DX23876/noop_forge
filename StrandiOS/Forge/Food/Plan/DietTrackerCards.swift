@@ -273,7 +273,7 @@ struct DietBurnCard: View {
         let top = max(e.burnKcal, e.strapKcal ?? 0, 1)
         return VStack(alignment: .leading, spacing: 10) {
             bar(String(localized: "From your food and weight"), e.burnKcal, top, ForgeColor.chargeInk)
-            if let strap = e.strapKcal { bar(String(localized: "Measured by your strap"), strap, top, ForgeColor.effortInk) }
+            if let strap = e.strapKcal { bar(repo.activeDeviceIsAppleWatch ? String(localized: "Measured by your Apple Watch") : String(localized: "Measured by your strap"), strap, top, ForgeColor.effortInk) }
         }
     }
 

@@ -82,16 +82,22 @@ struct ForgeDevicesSourcesView: View {
         .buttonStyle(.plain)
     }
 
+    /// The steps choices on offer. No strap, no strap count: that choice is left out while the Apple Watch is the
+    /// active device.
+    private var stepsSourceOptions: [(value: String, label: Text)] {
+        var options: [(value: String, label: Text)] = [(StepsSource.automatic.rawValue, Text("Automatic"))]
+        if !repo.activeDeviceIsAppleWatch { options.append((StepsSource.strap.rawValue, Text("Strap"))) }
+        options.append((StepsSource.phone.rawValue, Text(verbatim: "Apple Health")))
+        return options
+    }
+
     /// Where the daily steps come from (`StepsSource`), read by the one steps resolver. A new choice rebuilds the
     /// AgeLess weeks, the only stored values that read steps, and refreshes the screens.
     private var stepsSourcePicker: some View {
         SettingsListGroup(title: "Steps from",
-                          info: Text("Automatic takes the strap's count first, then the phone's.")) {
-            SettingsSegments(options: [
-                (StepsSource.automatic.rawValue, Text("Automatic")),
-                (StepsSource.strap.rawValue, Text("Strap")),
-                (StepsSource.phone.rawValue, Text(verbatim: "Apple Health")),
-            ], selection: $stepsSourceRaw, tint: .teal)
+                          info: repo.activeDeviceIsAppleWatch ? Text("Automatic takes the count Apple Health holds.")
+                                                              : Text("Automatic takes the strap's count first, then the phone's.")) {
+            SettingsSegments(options: stepsSourceOptions, selection: $stepsSourceRaw, tint: .teal)
             .padding(.vertical, NoopMetrics.space1)
             .accessibilityLabel(Text("Steps from"))
         }
