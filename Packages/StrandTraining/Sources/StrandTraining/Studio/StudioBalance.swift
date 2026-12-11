@@ -50,9 +50,16 @@ public enum StudioBalanceLevel {
     }
 
     /// The plan with its balance blocks at the next level from `today` (the setup keeps the level and the day).
-    /// Every balance block in the templates and the week overrides is rebuilt at its own length.
+    /// Every balance block from the current week on, in the templates and the week overrides, is rebuilt at its own
+    /// length. Weeks already behind the wearer keep what they held: each is pinned as an override first, so the plan
+    /// page and the history still show the level that was trained.
     public static func steppedUp(_ plan: StudioPlan, today: String) -> StudioPlan {
         var out = plan
+        let current = plan.weekIndex(of: today) ?? (today < plan.startDay ? 0 : plan.totalWeeks)
+        for w in 0..<min(current, plan.totalWeeks) where out.overrides[w] == nil {
+            let held = plan.week(w)
+            if held.contains(where: { $0.reasons.contains(.balance) }) { out.overrides[w] = held }
+        }
         let level = min(levels.upperBound, clamped(plan.setup.balanceLevel) + 1)
         out.setup.balanceLevel = level
         out.setup.balanceLevelSince = today
@@ -67,7 +74,7 @@ public enum StudioBalanceLevel {
             return made
         }
         for p in out.phases.indices { out.phases[p].template = out.phases[p].template.map(rebuilt) }
-        for (k, week) in out.overrides { out.overrides[k] = week.map(rebuilt) }
+        for (k, week) in out.overrides where k >= current { out.overrides[k] = week.map(rebuilt) }
         return out
     }
 

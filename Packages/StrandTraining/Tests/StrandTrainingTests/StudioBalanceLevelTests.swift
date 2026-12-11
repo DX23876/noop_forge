@@ -35,6 +35,21 @@ final class StudioBalanceLevelTests: XCTestCase {
         XCTAssertEqual(StudioBalanceLevel.steppedUp(plan, today: later).setup.balanceLevel, 4)
     }
 
+    /// A step-up in week 5 leaves weeks 1 to 4 as they were trained; from week 5 on the blocks carry the new level.
+    func testAStepUpKeepsTheWeeksBehindTheWearer() throws {
+        let plan = try golferPlan()
+        let today = StudioDay.add(plan.startDay, 28)
+        let up = StudioBalanceLevel.steppedUp(plan, today: today)
+        func balance(_ p: StudioPlan, _ w: Int) -> [StudioSession] { p.week(w).filter { $0.reasons.contains(.balance) } }
+        for w in 0..<4 { XCTAssertEqual(balance(up, w), balance(plan, w), "week \(w + 1) changed") }
+        XCTAssertNotEqual(balance(up, 4), balance(plan, 4))
+        // A step-up before the start changes every week, one after the end none.
+        let early = StudioBalanceLevel.steppedUp(plan, today: StudioDay.add(plan.startDay, -3))
+        XCTAssertNotEqual(balance(early, 0), balance(plan, 0))
+        let late = StudioBalanceLevel.steppedUp(plan, today: StudioDay.add(plan.startDay, plan.totalWeeks * 7 + 3))
+        for w in 0..<plan.totalWeeks { XCTAssertEqual(balance(late, w), balance(plan, w)) }
+    }
+
     func testNoOfferWithoutBalanceWork() throws {
         let r = StudioPersonaBankTests.personas.first { $0.id == "beginner" }!.request
         let plan = try XCTUnwrap(PlanSolver.solve(r, catalog: PlanSolverTests.library).first).plan
