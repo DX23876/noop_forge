@@ -1,5 +1,7 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeDisplaySize
+import com.noop.ui.forge.ForgePhoto
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -223,7 +225,7 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
             verticalAlignment = Alignment.CenterVertically) {
             val back = StudioText.t("Close")
             Box(Modifier.size(44.dp).clip(CircleShape)
-                .background(if (heroGone) Color.Transparent else Color.Black.copy(alpha = 0.3f))
+                .background(if (heroGone) Color.Transparent else ForgePhoto.shade.copy(alpha = 0.3f))
                 .semantics { contentDescription = back; role = Role.Button }
                 .clickable(onClick = onClose), contentAlignment = Alignment.Center) {
                 Icon(studioSymbol("chevron.left"), null, tint = if (heroGone) Forge.colors.text else studioOnPhoto)
@@ -236,7 +238,7 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
             Box {
                 val options = StudioText.t("Plan options")
                 Box(Modifier.size(44.dp).clip(CircleShape)
-                    .background(if (heroGone) Color.Transparent else Color.Black.copy(alpha = 0.3f))
+                    .background(if (heroGone) Color.Transparent else ForgePhoto.shade.copy(alpha = 0.3f))
                     .semantics { contentDescription = options; role = Role.Button }
                     .clickable { menuOpen = true }, contentAlignment = Alignment.Center) {
                     // White on the photo, the bar's own colour once the photo has gone: never the tab's green.
@@ -360,7 +362,7 @@ private fun WeekHeader(week: JSONObject, selected: Int, total: Int) {
         Row(Modifier.semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(StudioText.t("Week %lld of %lld", selected + 1, total), color = Forge.colors.text,
-                    style = Forge.type.title1.copy(fontWeight = FontWeight.Bold, fontSize = 28.sp))
+                    style = Forge.type.title1.copy(fontWeight = FontWeight.Bold, fontSize = ForgeDisplaySize.title))
                 Text(week.optString("range"), style = Forge.type.caption, color = Forge.colors.textSecondary)
             }
             week.str("phase")?.let { phase ->

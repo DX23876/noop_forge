@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeDisplaySize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -260,7 +261,7 @@ private fun LoadRamp(ramp: JSONObject, week: Int) {
             // Weeks count from one, as the board and the season band count them.
             for (i in loads.indices) {
                 if (i % 3 != 0) continue
-                Text(StudioText.t("%lld", i + 1), style = Forge.type.caption.copy(fontSize = 11.sp), color = Forge.colors.textSecondary,
+                Text(StudioText.t("%lld", i + 1), style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2), color = Forge.colors.textSecondary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.offset(x = slot * i, y = 104.dp).width(slot))
             }
@@ -282,7 +283,7 @@ private fun Spacing(spacing: JSONObject) {
                         Text(StudioText.t("%lld h", gap.optInt("hours")), modifier = Modifier.weight(1f),
                             textAlign = TextAlign.Center,
                             color = if (gap.optBoolean("short")) Forge.colors.effort else Forge.colors.text,
-                            style = Forge.type.bodyNumber.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold))
+                            style = Forge.type.bodyNumber.copy(fontSize = ForgeDisplaySize.stat, fontWeight = FontWeight.SemiBold))
                     }
                 }
                 Text(StudioText.t("Hours between one hard session and the next"), style = Forge.type.caption,
@@ -408,7 +409,7 @@ private fun StoryCard(story: List<JSONObject>) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     StudioDeepSymbol(s.optString("symbol"), studioTint(s.str("tint")), size = 36.dp)
                     Text(s.optString("text"), color = Forge.colors.text,
-                        style = Forge.type.title2.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold))
+                        style = Forge.type.title2.copy(fontSize = ForgeDisplaySize.stat, fontWeight = FontWeight.SemiBold))
                 }
             }
         }
@@ -461,11 +462,11 @@ private fun ValueRow(title: String, value: JSONObject, note: String? = null) {
                 modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             Text(value.optString("value"), color = Forge.colors.text,
-                style = Forge.type.bodyNumber.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold))
+                style = Forge.type.bodyNumber.copy(fontSize = ForgeDisplaySize.stat, fontWeight = FontWeight.Bold))
         }
         note?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
         value.str("basis")?.let {
-            Text(it, style = Forge.type.caption.copy(fontSize = 11.sp),
+            Text(it, style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2),
                 color = if (value.optBoolean("typical")) Forge.colors.textTertiary else Forge.colors.textSecondary)
         }
     }

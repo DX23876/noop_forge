@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgePhoto
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -130,15 +131,15 @@ fun StudioPictureTile(photo: String, title: String, modifier: Modifier = Modifie
     Box(modifier.fillMaxWidth().aspectRatio(shown).clip(RoundedCornerShape(studioCardRadius))) {
         StudioPhotoImage(photo, Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            0f to Color.Black.copy(alpha = 0f), 0.3f to Color.Black.copy(alpha = 0f), 0.9f to Color.Black.copy(alpha = 0.78f))))
+            0f to ForgePhoto.shade.copy(alpha = 0f), 0.3f to ForgePhoto.shade.copy(alpha = 0f), 0.9f to ForgePhoto.shade.copy(alpha = 0.78f))))
         Column(Modifier.align(Alignment.BottomStart).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (symbol != null) {
-                Icon(studioSymbol(symbol), null, tint = Color.White, modifier = Modifier.size(15.dp))
+                Icon(studioSymbol(symbol), null, tint = ForgePhoto.ink, modifier = Modifier.size(15.dp))
             }
-            Text(title, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            Text(title, color = ForgePhoto.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
                  style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold, fontFamily = roundedFamily))
             if (subtitle != null) {
-                Text(subtitle, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                Text(subtitle, color = ForgePhoto.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
                      style = Forge.type.caption, modifier = Modifier.alpha(0.85f))
             }
         }
@@ -207,7 +208,7 @@ private fun StartContent(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolea
                 .semantics(mergeDescendants = true) {}.startPress { pick("quick") }) {
             StudioPhotoImage("goalPhoto_other", Modifier.matchParentSize())
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-                listOf(Color.Black.copy(alpha = 0f), Color.Black.copy(alpha = 0.75f)))))
+                listOf(ForgePhoto.shade.copy(alpha = 0f), ForgePhoto.shade.copy(alpha = 0.75f)))))
             Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(20.dp),
                 verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

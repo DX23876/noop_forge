@@ -35,7 +35,8 @@ enum CoreStudioSession {
             let key = token(args)
             guard var g = guided[key] else { return CoreStudio.error("token") }
             let bpm = heartRate(args)
-            let events = op == "studio.session.guidedTick" ? g.run.tick(heartRate: bpm) : g.run.next()
+            let seconds = min(max((args["seconds"] as? NSNumber)?.intValue ?? 1, 1), 60)
+            let events = op == "studio.session.guidedTick" ? g.run.tick(heartRate: bpm, seconds: seconds) : g.run.next()
             guided[key] = g
             return guidedPage(key, heartRate: bpm, spoken: g.run.spoken(events))
         case "studio.session.guidedPause":

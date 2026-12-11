@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgePhoto
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -159,7 +160,7 @@ private fun GoalTile(tile: JSONObject, large: Boolean, modifier: Modifier, onSel
             }) {
         StudioPhotoImage(tile.optString("photo"), Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            0.5f to Color.Black.copy(alpha = 0f), 1f to Color.Black.copy(alpha = 0.62f))))
+            0.5f to ForgePhoto.shade.copy(alpha = 0f), 1f to ForgePhoto.shade.copy(alpha = 0.62f))))
         Column(Modifier.align(Alignment.BottomStart).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(studioSymbol(tile.optString("symbol")), null, tint = studioOnPhoto, modifier = Modifier.size(18.dp))
             Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = studioOnPhoto, maxLines = 2)

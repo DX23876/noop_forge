@@ -24,6 +24,9 @@ enum CoreStudio {
     /// what it was given.
     static func run(_ op: String, _ args: [String: Any], reader: StoreReader) async -> String {
         let (studio, host) = await studio(reader: reader, args: args)
+        // Every page may read the limits, the morning advice or low energy; the data host is kept between ops, so
+        // this loads it only when the settings changed or a write dropped it.
+        await host.loadGuidance()
         // Each page group answers its own prefix in its own file, so no two groups share a switch.
         let group = op.split(separator: ".").dropFirst().first.map(String.init) ?? ""
         let answer: String?
@@ -128,7 +131,9 @@ enum CoreStudio {
     static func studio(reader: StoreReader, args: [String: Any]) async -> (StudioController, Host) {
         let settings = CoreGoalEnergy.settings(args)
         let age = (args["age"] as? NSNumber)?.intValue ?? 0
-        if let controller, let host, controllerDevice == reader.activeDeviceId {
+        // The same device on a reopened store (a restore, a reanalysis) is a new store: the cached controller would
+        // otherwise keep writing through the old reader.
+        if let controller, let host, controllerDevice == reader.activeDeviceId, host.reader.store === reader.store {
             host.update(settings: settings, age: age)
             return (controller, host)
         }
@@ -148,6 +153,9 @@ enum CoreStudio {
         private(set) var settings: CoreGoals.Settings
         private(set) var age: Int
         private var data: CoreCoachData?
+        /// The training guidance as last read. Kept when a write drops `data`, so the limits never fall back to "no
+        /// limits" between a write and the next read.
+        private var guidance: TrainingGuidanceReader.Snapshot?
         /// Set when the plan's rows changed, so the Android shell plans its session reminders again.
         var remindersChanged = false
 
@@ -157,10 +165,13 @@ enum CoreStudio {
             self.age = age
         }
 
+        /// Takes the host settings Kotlin sent with this op. The data host is read again only when they changed (a sync
+        /// moves `lastSync`, so new data is read after one), not on every op.
         func update(settings: CoreGoals.Settings, age: Int) {
+            let changed = String(reflecting: settings) != String(reflecting: self.settings) || age != self.age
             self.settings = settings
             self.age = age
-            data = nil
+            if changed { data = nil }
         }
 
         /// The coach's data host, loaded once per call that needs it.
@@ -169,6 +180,7 @@ enum CoreStudio {
             let made = CoreCoachData(reader: reader, settings: settings)
             await made.load()
             data = made
+            guidance = made.trainingGuidance
             return made
         }
 
@@ -181,6 +193,7 @@ enum CoreStudio {
         func studioRefreshGuidance() async {
             _ = try? await StudioPlanSync.refresh(store: reader.store, today: StoreReader.localDayKey(Date()))
             data = nil
+            _ = await loaded()
         }
         func studioSaveManualWorkout(_ row: WorkoutRow) async {
             _ = try? await reader.store.upsertWorkouts([row], deviceId: reader.activeDeviceId)
@@ -202,11 +215,11 @@ enum CoreStudio {
         func studioStrengthHistory(days: Int) async -> ResolvedStrengthHistory {
             await loaded().resolvedStrengthHistory(days: days)
         }
-        var studioLowEnergy: Bool { data?.trainingGuidance?.lowEnergy == true }
+        var studioLowEnergy: Bool { guidance?.lowEnergy == true }
         /// The guidance's limits (`PlanSafety.limits`), as the iPhone's Training tab reads them. Unknown before a load.
-        var limits: PlanLimits { PlanSafety.limits(data?.trainingGuidance?.safety ?? TrainingSafety.Constraints()) }
+        var limits: PlanLimits { PlanSafety.limits(guidance?.safety ?? TrainingSafety.Constraints()) }
         /// Today's morning advice (`TrainingGuidanceReader.Snapshot.advice`), for the living plan's offers.
-        var advice: MorningAdviceReading? { data?.trainingGuidance?.advice }
+        var advice: MorningAdviceReading? { guidance?.advice }
         /// Reads the guidance once, so `limits` and `studioLowEnergy` answer from it.
         func loadGuidance() async { _ = await loaded() }
         var studioProfileAge: Int { age }

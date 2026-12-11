@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeDisplaySize
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -594,7 +595,7 @@ private fun Footer(card: String, canAdvance: Boolean, saving: Boolean, onBack: (
                 Icon(studioSymbol("chevron.left"), null, tint = Forge.colors.text)
             }
         }
-        val headline = Forge.type.headline.copy(fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        val headline = Forge.type.headline.copy(fontWeight = FontWeight.Bold, fontSize = ForgeDisplaySize.headline)
         if (card == "review") {
             // While saving the button keeps its colour and only stops taking taps, with a spinner on it.
             Box(Modifier.weight(1f).height(50.dp).clip(CircleShape).background(builderAccent())

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.SystemClock
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -128,12 +129,21 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
     val token = page?.str("token")
     val finished = page?.optBoolean("finished") == true
 
-    // One tick a second while the session runs; the core answers the step, the figure and the cue to say.
+    // One tick a second while the session runs; the core answers the step, the figure and the cue to say. Each tick
+    // carries the whole seconds that passed since the last one on the monotonic clock, so a slow core call does not
+    // stretch the session (iOS ticks on a fixed-rate timer).
     LaunchedEffect(token, finished) {
         if (token == null || finished) return@LaunchedEffect
+        var last = SystemClock.elapsedRealtime()
         while (true) {
-            delay(1000)
-            val next = withContext(Dispatchers.IO) { call("studio.session.guidedTick") } ?: continue
+            delay(1000 - ((SystemClock.elapsedRealtime() - last) % 1000).coerceIn(0, 999))
+            val now = SystemClock.elapsedRealtime()
+            val seconds = ((now - last) / 1000).toInt()
+            if (seconds < 1) continue
+            last += seconds * 1000L
+            val next = withContext(Dispatchers.IO) {
+                call("studio.session.guidedTick", JSONObject().put("seconds", seconds))
+            } ?: continue
             page = next
             if (speaks) next.str("spoken")?.let(voice::speak)
             if (next.optBoolean("finished")) break

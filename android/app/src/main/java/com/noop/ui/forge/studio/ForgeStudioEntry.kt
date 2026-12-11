@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgePhoto
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -116,7 +117,7 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
                     .semantics(mergeDescendants = true) {}) {
                     StudioPhotoImage(c.str("photo"), Modifier.matchParentSize())
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-                        0.3f to Color.Black.copy(alpha = 0f), 1f to Color.Black.copy(alpha = 0.75f))))
+                        0.3f to ForgePhoto.shade.copy(alpha = 0f), 1f to ForgePhoto.shade.copy(alpha = 0.75f))))
                     Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(16.dp),
                         verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -125,7 +126,7 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
                             Text(c.optString("weekLine"), color = studioOnPhotoSecondary,
                                 style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold))
                         }
-                        Box(Modifier.size(32.dp).background(Color.White.copy(alpha = 0.2f), CircleShape).clearAndSetSemantics {},
+                        Box(Modifier.size(32.dp).background(ForgePhoto.ink.copy(alpha = 0.2f), CircleShape).clearAndSetSemantics {},
                             contentAlignment = Alignment.Center) {
                             Icon(studioSymbol("chevron.right"), null, tint = studioOnPhoto, modifier = Modifier.size(14.dp))
                         }
@@ -156,7 +157,7 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
                                         .clickable(role = Role.Button, onClick = start)
                                         .semantics { contentDescription = row.optString("startLabel") },
                                         contentAlignment = Alignment.Center) {
-                                        Icon(studioSymbol("play.fill"), null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                        Icon(studioSymbol("play.fill"), null, tint = ForgePhoto.ink, modifier = Modifier.size(20.dp))
                                     }
                                 }
                             }

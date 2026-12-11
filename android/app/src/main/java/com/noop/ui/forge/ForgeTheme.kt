@@ -372,3 +372,25 @@ fun ForgeTheme(dark: Boolean = forgeDark(), content: @Composable () -> Unit) {
         MaterialTheme(colorScheme = material, typography = forgeTypography, content = content)
     }
 }
+
+/**
+ * Words, marks and shades drawn over a photo (iOS writes `.white` and `.black` over the Studio's photo heroes and
+ * tiles): the same in light and dark, since the photo, not the page, is the background.
+ */
+object ForgePhoto {
+    val ink = Color.White
+    val shade = Color.Black
+}
+
+/** Apple's system fill (`Color(.systemFill)`, iOS `ForgeColor.fill`): a neutral track or chip under a value. */
+val ForgeColors.systemFill: Color get() = Color(0xFF767680).copy(alpha = if (dark) 0.26f else 0.13f)
+
+/** The fixed display sizes the Studio's iOS views set beside the type scale (`.system(size:)` and Dynamic Type steps). */
+object ForgeDisplaySize {
+    val caption2 = 11.sp
+    val headline = 17.sp
+    val stat = 20.sp
+    val title = 28.sp
+    val largeTitle = 34.sp
+    val largeTitleLine = 40.sp
+}

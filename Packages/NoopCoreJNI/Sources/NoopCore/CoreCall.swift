@@ -11,6 +11,12 @@ import WhoopStore
 public enum CoreCall {
 
     public static func run(_ op: String, _ argsJSON: String) async -> String {
+        // The catalogue's words are read while a Compose screen draws, one call per text: pure, so they skip the
+        // defaults snapshot below, which would otherwise copy and compare every stored setting on the UI thread.
+        if op == "l10n.format" {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreCatalogText.run(args)
+        }
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
         return await perform(op, argsJSON)

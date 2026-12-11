@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeDisplaySize
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -182,7 +183,7 @@ private fun SeasonColumn(week: JSONObject, selected: Int, currentWeek: Int?, eve
         Spacer(Modifier.height(curveHeight))
         Text(StudioText.t("%lld", id + 1), maxLines = 1,
             color = if (isSelected) Forge.colors.text else Forge.colors.textTertiary,
-            style = Forge.type.captionNumber.copy(fontFamily = FontFamily.Default, fontSize = 11.sp,
+            style = Forge.type.captionNumber.copy(fontFamily = FontFamily.Default, fontSize = ForgeDisplaySize.caption2,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium),
             modifier = Modifier.clearAndSetSemantics {})
         Box(Modifier.size(4.dp).background(if (id == currentWeek) Forge.colors.text else androidx.compose.ui.graphics.Color.Transparent,
@@ -213,7 +214,7 @@ private fun PhaseStrip(weeks: List<JSONObject>, selected: Int, slot: androidx.co
             Column(Modifier.offset(x = slot * index + 3.dp).width(width), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(if (width >= 48.dp) name(run.week) ?: " " else " ", maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = if (current) Forge.colors.text else Forge.colors.textTertiary,
-                    style = Forge.type.caption.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
+                    style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2, fontWeight = FontWeight.SemiBold))
                 Box(Modifier.fillMaxWidth().height(3.dp)
                     .background(if (current) Forge.colors.text else Forge.colors.divider, CircleShape))
             }
@@ -371,7 +372,7 @@ private fun DayColumn(entry: JSONObject, isToday: Boolean, empty: Boolean) {
         if (isToday) {
             // Today carries a small filled mark instead of its date: where the week stands, at a glance.
             Text(StudioText.t("Today"), maxLines = 1, color = studioOnAccent(),
-                style = Forge.type.caption.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                style = Forge.type.caption.copy(fontSize = ForgeDisplaySize.caption2, fontWeight = FontWeight.Bold),
                 modifier = Modifier.background(accent, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp))
         } else {
             Text(entry.str("numericDay") ?: entry.optString("date"), maxLines = 1, color = Forge.colors.textTertiary,

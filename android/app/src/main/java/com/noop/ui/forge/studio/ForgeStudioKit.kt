@@ -1,5 +1,8 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeDisplaySize
+import com.noop.ui.forge.systemFill
+import com.noop.ui.forge.ForgePhoto
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -118,11 +121,11 @@ fun studioOnAccent(): Color = ForgeTokens.StrandPalette.forgeOnTrainingAccent.re
 
 /** iOS `ForgeColor.fill` (grey 0x767680 at 13 % light, 26 % dark): quiet tracks and the selected week's column. */
 @Composable
-fun studioFill(): Color = Color(0xFF767680).copy(alpha = if (Forge.colors.dark) 0.26f else 0.13f)
+fun studioFill(): Color = Forge.colors.systemFill
 
 /** iOS `ForgeColor.onDarkPhoto` and `onDarkPhotoSecondary`: white, and white at 78 %. */
-val studioOnPhoto = Color.White
-val studioOnPhotoSecondary = Color.White.copy(alpha = 0.78f)
+val studioOnPhoto = ForgePhoto.ink
+val studioOnPhotoSecondary = ForgePhoto.ink.copy(alpha = 0.78f)
 
 /** iOS `ForgeRadius.card`. */
 val studioCardRadius: Dp get() = ForgeMetrics.cardRadius
@@ -300,10 +303,10 @@ fun StudioSessionCard(card: JSONObject, modifier: Modifier = Modifier, compact: 
         .clearAndSetSemantics { contentDescription = card.optString("accessibility") }) {
         StudioTileBackground(tint, Modifier.matchParentSize())
         if (foot.isEmpty()) {
-            Icon(symbol, null, tint = Color.White.copy(alpha = 0.1f),
+            Icon(symbol, null, tint = ForgePhoto.ink.copy(alpha = 0.1f),
                 modifier = Modifier.align(Alignment.BottomEnd).offset(x = 12.dp, y = 18.dp).size(if (compact) 44.dp else 64.dp))
         } else {
-            StudioStepProfile(foot, Color.White, Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            StudioStepProfile(foot, ForgePhoto.ink, Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .height((30 * footMax).dp).alpha(0.5f), gap = 2.dp, unitHeight = 30.dp)
         }
         Column(Modifier.fillMaxWidth().padding(if (compact) 12.dp else 16.dp)
@@ -405,9 +408,9 @@ fun StudioWeekMix(mix: JSONObject, modifier: Modifier = Modifier) {
 fun StudioTileBackground(tint: Color, modifier: Modifier = Modifier, radius: Dp? = null) {
     val shape = RoundedCornerShape(radius ?: studioCardRadius)
     Box(modifier.clip(shape).background(tint)) {
-        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.3f)))
+        Box(Modifier.matchParentSize().background(ForgePhoto.shade.copy(alpha = 0.3f)))
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.16f), 0.5f to Color.White.copy(alpha = 0f))))
+            0f to ForgePhoto.ink.copy(alpha = 0.16f), 0.5f to ForgePhoto.ink.copy(alpha = 0f))))
     }
 }
 
@@ -420,7 +423,7 @@ fun StudioMeterBar(value: Double, tint: Color, modifier: Modifier = Modifier, he
         Box(Modifier.width(w).height(height).clip(CircleShape)
             .background(Brush.horizontalGradient(listOf(tint.copy(alpha = 0.75f), tint)))) {
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0f)))))
+                listOf(ForgePhoto.ink.copy(alpha = 0.28f), ForgePhoto.ink.copy(alpha = 0f)))))
         }
     }
 }
@@ -435,14 +438,14 @@ fun StudioPlanHero(hero: JSONObject, modifier: Modifier = Modifier, height: Dp =
     Box(modifier.fillMaxWidth().heightIn(min = height)) {
         StudioPhotoImage(hero.str("photo"), Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            0f to Color.Black.copy(alpha = 0.35f), 0.25f to Color.Black.copy(alpha = 0f),
-            0.45f to Color.Black.copy(alpha = 0.35f), 1f to Color.Black.copy(alpha = 0.8f))))
+            0f to ForgePhoto.shade.copy(alpha = 0.35f), 0.25f to ForgePhoto.shade.copy(alpha = 0f),
+            0.45f to ForgePhoto.shade.copy(alpha = 0.35f), 1f to ForgePhoto.shade.copy(alpha = 0.8f))))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()
             .padding(start = 20.dp, end = 20.dp, top = topInset, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(hero.optString("title"), color = studioOnPhoto,
-                    style = Forge.type.title1.copy(fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 40.sp))
+                    style = Forge.type.title1.copy(fontWeight = FontWeight.Bold, fontSize = ForgeDisplaySize.largeTitle, lineHeight = ForgeDisplaySize.largeTitleLine))
                 Text(hero.optString("subtitle"), color = studioOnPhotoSecondary,
                     style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold))
             }
@@ -459,7 +462,7 @@ fun StudioPhotoFigure(value: String, label: String, modifier: Modifier = Modifie
     Column(modifier.semantics(mergeDescendants = true) {}) {
         Text(label, color = studioOnPhotoSecondary, maxLines = 1, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold))
         Text(value, color = studioOnPhoto, maxLines = 1,
-            style = Forge.type.title1.copy(fontWeight = FontWeight.Bold, fontSize = 28.sp))
+            style = Forge.type.title1.copy(fontWeight = FontWeight.Bold, fontSize = ForgeDisplaySize.title))
     }
 }
 
@@ -476,10 +479,10 @@ fun StudioPhotoPage(title: String, photoGone: Boolean, onClose: () -> Unit, cont
             .padding(horizontal = 8.dp, vertical = 8.dp).heightIn(min = 44.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape)
-                .background(if (photoGone) Color.Transparent else Color.Black.copy(alpha = 0.3f))
+                .background(if (photoGone) Color.Transparent else ForgePhoto.shade.copy(alpha = 0.3f))
                 .semantics { contentDescription = StudioText.t("Close") }
                 .clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                Icon(studioSymbol("chevron.left"), null, tint = if (photoGone) Forge.colors.text else Color.White)
+                Icon(studioSymbol("chevron.left"), null, tint = if (photoGone) Forge.colors.text else ForgePhoto.ink)
             }
             Text(if (photoGone) title else "", modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                 color = Forge.colors.text, maxLines = 1, style = Forge.type.headline.copy(fontWeight = FontWeight.Bold))
@@ -493,17 +496,17 @@ fun StudioPhotoPage(title: String, photoGone: Boolean, onClose: () -> Unit, cont
 @Composable
 fun StudioPhotoHeader(photo: String, title: String, modifier: Modifier = Modifier, eyebrow: String? = null,
                       figures: List<Pair<String, String>> = emptyList(), height: Dp = 220.dp,
-                      fadesInto: Color = Color.Black) {
+                      fadesInto: Color = ForgePhoto.shade) {
     Box(modifier.fillMaxWidth().heightIn(min = height)) {
         StudioPhotoImage(photo, Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-            0f to Color.Black.copy(alpha = 0.3f), 0.28f to Color.Black.copy(alpha = 0f),
+            0f to ForgePhoto.shade.copy(alpha = 0.3f), 0.28f to ForgePhoto.shade.copy(alpha = 0f),
             0.62f to fadesInto.copy(alpha = 0.55f), 1f to fadesInto.copy(alpha = 0.9f))))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()
             .padding(start = 20.dp, end = 20.dp, top = 72.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, color = studioOnPhoto, style = Forge.type.title1.copy(fontWeight = FontWeight.Bold, fontSize = 28.sp))
+                Text(title, color = studioOnPhoto, style = Forge.type.title1.copy(fontWeight = FontWeight.Bold, fontSize = ForgeDisplaySize.title))
                 if (eyebrow != null) {
                     Text(eyebrow, color = studioOnPhotoSecondary, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold))
                 }
@@ -522,7 +525,7 @@ fun StudioPhotoHeader(photo: String, title: String, modifier: Modifier = Modifie
 fun StudioDeepSymbol(symbol: String, tint: Color, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     Box(modifier.size(size).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
         StudioTileBackground(tint, Modifier.matchParentSize(), radius = size * 0.3f)
-        Icon(studioSymbol(symbol), null, tint = Color.White, modifier = Modifier.size(size * 0.45f))
+        Icon(studioSymbol(symbol), null, tint = ForgePhoto.ink, modifier = Modifier.size(size * 0.45f))
     }
 }
 
@@ -642,7 +645,7 @@ fun StudioSeasonCurve(weeks: List<JSONObject>, selected: Int, eventWeek: Int?, s
 fun StudioSeasonScaleLabel(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier = modifier.background(Forge.colors.surface.copy(alpha = 0.85f), CircleShape)
         .padding(horizontal = 4.dp, vertical = 1.dp),
-        color = Forge.colors.textSecondary, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp))
+        color = Forge.colors.textSecondary, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = ForgeDisplaySize.caption2))
 }
 
 /**

@@ -43,9 +43,18 @@ struct StudioGuidedRun: Equatable {
     var currentBar: Int? { barOfStep[player.current] }
 
     /// One second on: the events to show and say, in order.
-    mutating func tick(heartRate: Int?, now: Date = Date()) -> [GuidedPlayer.Event] {
-        if startedAt == nil, !player.paused, !player.isFinished { startedAt = now.addingTimeInterval(-1) }
-        let events = player.tick(seconds: 1, heartRate: heartRate)
+    /// `seconds` is the wall-clock time since the last tick: 1 under the iPhone's fixed-rate timer, more when a host's
+    /// ticks arrive late (Android waits for each core call), so the session keeps real time instead of stretching.
+    mutating func tick(heartRate: Int?, seconds: Int = 1, now: Date = Date()) -> [GuidedPlayer.Event] {
+        let seconds = max(seconds, 1)
+        if startedAt == nil, !player.paused, !player.isFinished {
+            startedAt = now.addingTimeInterval(-TimeInterval(seconds))
+        }
+        // One second at a time, so a step that ends inside a late tick hands its remaining seconds to the next step.
+        var events: [GuidedPlayer.Event] = []
+        for _ in 0..<seconds where !player.isFinished {
+            events += player.tick(seconds: 1, heartRate: heartRate)
+        }
         noteEnd(now)
         if let last = events.last { lastCue = last.cue }
         return events

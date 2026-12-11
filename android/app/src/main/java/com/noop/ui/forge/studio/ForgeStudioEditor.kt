@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgePhoto
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -230,7 +231,7 @@ internal fun EditorSwipeRow(leading: Pair<String, () -> Unit>?, trailing: Pair<S
             val (label, tint) = if (start) (leading?.first ?: "") to leadingTint else (trailing?.first ?: "") to red
             Box(Modifier.fillMaxSize().background(tint).padding(horizontal = 20.dp),
                 contentAlignment = if (start) Alignment.CenterStart else Alignment.CenterEnd) {
-                Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Color.White)
+                Text(label, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = ForgePhoto.ink)
             }
         }) {
         Box(Modifier.background(Forge.colors.surface)) { content() }
@@ -372,7 +373,7 @@ private fun StrengthExerciseRow(row: JSONObject, open: Boolean, tint: Color, onT
                 StudioTileBackground(tint, Modifier.matchParentSize(), radius = 11.dp)
                 Text(StudioText.t("%lld", row.optInt("number")),
                      style = Forge.type.caption.merge(editorRounded).copy(fontWeight = FontWeight.Bold),
-                     color = Color.White, modifier = Modifier.padding(horizontal = 6.dp))
+                     color = ForgePhoto.ink, modifier = Modifier.padding(horizontal = 6.dp))
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
