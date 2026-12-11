@@ -24,4 +24,12 @@ final class PlanEatingGoalTests: XCTestCase {
         XCTAssertEqual(next?.startDay, "2026-12-07")
         XCTAssertEqual(next?.strength, true)
     }
+
+    func testEnduranceOnlyPlanDoesNotMarkStrength() {
+        let fresh = PlanEatingGoal.apply(.maintain, to: nil, today: "2026-12-11", weightKg: 70, now: 0, strength: false)
+        XCTAssertEqual(fresh?.strength, false)
+        let old = DietPlan(goal: .lose, strength: true, startDay: "2026-10-01", startWeightKg: 72)
+        XCTAssertEqual(PlanEatingGoal.apply(.maintain, to: old, today: "2026-12-11", weightKg: 70, now: 0,
+                                            strength: false)?.strength, false)
+    }
 }

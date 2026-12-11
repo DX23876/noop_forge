@@ -96,15 +96,35 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     /// nil not asked (the engine keeps the WHO strength days), false a plan without strength sessions, true two short
     /// ones. A strength, muscle or keep-what-I-have goal plans its own strength whatever this says.
     public var addsStrength: Bool?
+    /// The eating goal picked on the builder's nutrition card, or nil for "Not now" (2026-12-11, round 2 A.3). Kept in
+    /// the setup so a draft keeps the choice; written to the eating plan only when the plan is started, and only when
+    /// no eating plan exists then. Optional, so older setups decode.
+    public var eating: PlanIntake.EatingGoal?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
                 weightStepKg: Double = 2.5, detailed: Bool = false, statedLongestRunMinutes: Int? = nil,
-                statedWeeklyRunMinutes: Int? = nil, addsStrength: Bool? = nil) {
+                statedWeeklyRunMinutes: Int? = nil, addsStrength: Bool? = nil,
+                eating: PlanIntake.EatingGoal? = nil) {
         self.place = place; self.equipment = equipment; self.experience = experience; self.spare = spare
         self.wanted = wanted; self.avoided = avoided; self.weightStepKg = max(0.5, weightStepKg); self.detailed = detailed
         self.statedLongestRunMinutes = statedLongestRunMinutes; self.statedWeeklyRunMinutes = statedWeeklyRunMinutes
         self.addsStrength = addsStrength
+        self.eating = eating
+    }
+
+    /// The eating goal the goal stack suggests on the nutrition card; the wearer picks freely. A weight-loss goal
+    /// anywhere in the stack suggests losing, a leading muscle goal building up, everything else keeping the weight.
+    public static func suggestedEating(_ stack: StudioGoalStack) -> PlanIntake.EatingGoal {
+        if stack.goals.contains(where: { $0.kind == .weightLoss }) { return .lose }
+        if stack.goals.first?.kind == .muscle { return .gain }
+        return .maintain
+    }
+
+    /// Whether the plan trains strength, so the eating plan counts strength days in its protein target: a strength or
+    /// muscle goal, or the health dose of strength the stack keeps.
+    public func trainsStrength(_ stack: StudioGoalStack) -> Bool {
+        stack.goals.contains { $0.isStrength } || strengthDose(stack)
     }
 
     /// Whether the builder offers strength work: only when no goal in the stack plans strength itself.

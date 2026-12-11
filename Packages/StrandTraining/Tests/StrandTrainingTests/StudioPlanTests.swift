@@ -32,6 +32,30 @@ final class StudioPlanTests: XCTestCase {
 
     // MARK: Goals
 
+    func testSuggestedEatingFollowsTheStack() {
+        let lose = StudioGoalStack([StudioGoal(id: "r", kind: .race), StudioGoal(id: "w", kind: .weightLoss)])
+        XCTAssertEqual(StudioSetup.suggestedEating(lose), .lose)
+        XCTAssertEqual(StudioSetup.suggestedEating(StudioGoalStack([StudioGoal(id: "m", kind: .muscle)])), .gain)
+        let muscleSecond = StudioGoalStack([StudioGoal(id: "e", kind: .endurance), StudioGoal(id: "m", kind: .muscle)])
+        XCTAssertEqual(StudioSetup.suggestedEating(muscleSecond), .maintain)
+        XCTAssertEqual(StudioSetup.suggestedEating(StudioGoalStack([])), .maintain)
+    }
+
+    func testAnEnduranceOnlyPlanDoesNotTrainStrength() {
+        let race = StudioGoalStack([StudioGoal(id: "r", kind: .race)])
+        XCTAssertFalse(StudioSetup(addsStrength: false).trainsStrength(race))
+        XCTAssertTrue(StudioSetup(addsStrength: true).trainsStrength(race))
+        XCTAssertTrue(StudioSetup(addsStrength: false).trainsStrength(StudioGoalStack([StudioGoal(id: "s", kind: .strength)])))
+    }
+
+    func testASetupWithoutEatingDecodes() throws {
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(StudioSetup(eating: .gain))) as! [String: Any]
+        XCTAssertEqual(json["eating"] as? String, "gain")
+        json.removeValue(forKey: "eating")
+        let old = try JSONDecoder().decode(StudioSetup.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(old.eating)
+    }
+
     func testGoalStackKeepsOrderDropsDuplicatesAndCapsAtSix() {
         let goals = (0..<8).map { StudioGoal(id: "g\($0)", kind: .race) } + [StudioGoal(id: "g0", kind: .health)]
         let stack = StudioGoalStack(goals)

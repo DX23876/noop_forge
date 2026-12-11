@@ -218,3 +218,30 @@ public enum PlanSolver {
         return out
     }
 }
+
+// MARK: - The recommendation first (round-2 plan B.4.4)
+
+extension PlanSolver {
+    /// Coverage values this close count as the same.
+    static let recommendationTie = 0.02
+
+    /// The strategy the Studio suggests first: the best coverage over all goals, each weighted by its rank (the stack's
+    /// own weights, so the first goal counts most). Every candidate already fits the wearer's minutes. Near ties go to
+    /// Balanced, then to the shorter week. Nil without candidates.
+    public static func recommended(_ candidates: [StudioCandidate], goals: StudioGoalStack) -> StudioStrategy.Kind? {
+        func score(_ c: StudioCandidate) -> Double {
+            let total = c.outlooks.reduce(0) { $0 + goals.weight(of: $1.goalId) }
+            guard total > 0 else { return 0 }
+            return c.outlooks.reduce(0) { $0 + goals.weight(of: $1.goalId) * $1.coverage } / total
+        }
+        guard let best = candidates.map(score).max() else { return nil }
+        let near = candidates.filter { score($0) >= best - recommendationTie }
+        if let balanced = near.first(where: { $0.strategy == .balanced }) { return balanced.strategy }
+        return near.min { ($0.weeklyMinutes, score($1)) < ($1.weeklyMinutes, score($0)) }?.strategy
+    }
+
+    /// Whether the candidate gives every goal most of what it could use (coverage of at least 0.65, the word "Most").
+    public static func coversEveryGoal(_ candidate: StudioCandidate) -> Bool {
+        !candidate.outlooks.isEmpty && candidate.outlooks.allSatisfy { $0.coverage >= 0.65 }
+    }
+}

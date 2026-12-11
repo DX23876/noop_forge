@@ -50,6 +50,9 @@ public enum StudioConstants {
     /// Weekly endurance growth and ceiling (soft habits). Buist 2008 (null for 10 %); Nielsen 2014.
     public static let weeklyGrowth = 1.10
     public static let weeklyCeiling = 1.20
+    /// What the weekly answer "too much" or "too little" changes: about a tenth of the coming days' volume, the habit
+    /// growth step above (round 2 B.2.3).
+    public static let feedbackVolumeStep = 0.10
     /// Hard sessions of endurance need this many hours between them (hard). Stanley 2013; Wiewelhove 2015.
     public static let hoursBetweenHardEndurance = 48
     /// A threshold session wants at least this long before the next hard one (soft). Stanley 2013.

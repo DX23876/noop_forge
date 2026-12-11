@@ -1087,11 +1087,13 @@ public enum CoreCall {
         case "plans.intentChoices":
             return CoreRead.json(CorePlans.intentChoices())
         case "plans.eatingGoal":
-            // The planner's eating card: Android stores the returned plan under `DietPlan.storageKey`.
+            // The planner's eating card: Android stores the returned plan under `DietPlan.storageKey`. `strength`
+            // (default true) is false for a plan without strength sessions.
             guard let goal = PlanIntake.EatingGoal(rawValue: string("goal")),
                   let plan = PlanEatingGoal.apply(goal, to: DietPlan.decode(args["plan"] as? String), today: string("day"),
                                                   weightKg: (args["weightKg"] as? NSNumber)?.doubleValue,
-                                                  now: Int(Date().timeIntervalSince1970)),
+                                                  now: Int(Date().timeIntervalSince1970),
+                                                  strength: (args["strength"] as? Bool) ?? true),
                   let raw = plan.encoded()
             else { return "null" }
             return CoreRead.json(["plan": raw])

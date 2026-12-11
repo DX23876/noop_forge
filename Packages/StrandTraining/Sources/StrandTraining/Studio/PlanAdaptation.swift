@@ -483,17 +483,20 @@ public enum PlanAdaptation {
     /// date that matters, any other dated goal a date). Nil for a week before the plan or without planned days.
     public static func weekReview(plan: StudioPlan, weekIndex: Int, doneDays: Int, today: String) -> WeekReview.Review? {
         guard weekIndex >= 0, weekIndex < plan.totalWeeks else { return nil }
-        let planned = Set(plan.week(weekIndex).filter { session in
-            switch session.content {
-            case .rest, .fixed: return false
-            default: return session.minutes > 0
-            }
-        }.map(\.weekday)).count
+        let planned = Set(plan.week(weekIndex).filter(counts).map(\.weekday)).count
         guard planned > 0 else { return nil }
         let event = plan.goals.anchorEvent(today: today)
         let urgency: PlanIntent.Urgency = event?.dueDay == nil ? .longTerm
             : (event?.effectiveTier == .a ? .datedImportant : .dated)
         return WeekReview.make(done: doneDays, planned: planned, dueDay: event?.dueDay, urgency: urgency, today: today)
+    }
+
+    /// A session that makes a planned training day: not rest, not a fixed appointment, with minutes.
+    static func counts(_ session: StudioSession) -> Bool {
+        switch session.content {
+        case .rest, .fixed: return false
+        default: return session.minutes > 0
+        }
     }
 
     // MARK: Travel
