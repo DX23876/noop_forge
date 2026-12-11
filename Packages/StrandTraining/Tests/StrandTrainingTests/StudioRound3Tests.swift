@@ -38,3 +38,17 @@ extension StudioRound3Tests {
         XCTAssertFalse(offer.changes.isEmpty)
     }
 }
+
+extension StudioRound3Tests {
+    /// A routine the logger ran leads back to its plan week and session (S51).
+    func testALoggedRoutineFindsItsSession() throws {
+        let persona = try XCTUnwrap(StudioPersonaBankTests.personas.first { $0.id == "lifter" })
+        let plan = try XCTUnwrap(PlanSolver.solve(persona.request, catalog: PlanSolverTests.library).first).plan
+        let strength = try XCTUnwrap(plan.week(2).first { $0.family == .strength })
+        let id = StudioMaterialize.routineId(planId: plan.id, week: 2, sessionId: strength.id)
+        let found = try XCTUnwrap(StudioMaterialize.session(ofRoutine: id, in: plan))
+        XCTAssertEqual(found.week, 2)
+        XCTAssertEqual(found.session.id, strength.id)
+        XCTAssertNil(StudioMaterialize.session(ofRoutine: UUID(), in: plan))
+    }
+}

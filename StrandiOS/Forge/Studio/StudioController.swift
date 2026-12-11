@@ -237,7 +237,19 @@ final class StudioController: ObservableObject {
         if let effort = finish.effort {
             await repo.recordSessionRPE(Double(effort), startTs: row.startTs, sport: row.sport, ratedAtTs: now)
         }
-        guard let plan, let store = await repo.storeHandle() else { return }
+        guard let plan else { return }
+        await recordAnswers(StudioCompletionAnswers(effort: nil, feeling: finish.feeling, length: finish.length,
+                                                    sore: finish.sore, liked: finish.liked),
+                            session: session, plan: plan, week: week, repo: repo)
+    }
+
+    /// The completion screen's answers for a session of the plan, and its planned row marked done in its own week.
+    /// Shared by the guided session and the strength logger's path (S51).
+    func recordAnswers(_ answers: StudioCompletionAnswers, session: StudioSession, plan: StudioPlan, week: Int?,
+                       repo: Repository) async {
+        let now = Int(Date().timeIntervalSince1970)
+        guard let store = await repo.storeHandle() else { return }
+        let finish = answers
         if let feeling = finish.feeling {
             try? await store.upsertStudioFeedback(.feeling(planId: plan.id, day: today, session: session,
                                                            value: feeling, createdAt: now))
@@ -264,7 +276,7 @@ final class StudioController: ObservableObject {
 
     /// What the screen after a guided session says: this week's done sessions and the plan's done count come from the
     /// plan's stored rows, the rest from the plan and the player (`StudioSessionRecap`).
-    func recap(_ session: StudioSession, plan: StudioPlan, week sessionWeek: Int? = nil, player: GuidedPlayer,
+    func recap(_ session: StudioSession, plan: StudioPlan, week sessionWeek: Int? = nil, player: GuidedPlayer?,
                repo: Repository) async -> StudioSessionRecap {
         var doneThisWeek = Set<String>()
         var doneBefore = 0
@@ -281,7 +293,8 @@ final class StudioController: ObservableObject {
                 }
             }
         }
-        return StudioSessionRecap.make(plan: plan, session: session, day: today, week: week, seconds: player.totalSeconds,
+        return StudioSessionRecap.make(plan: plan, session: session, day: today, week: week,
+                                       seconds: player?.totalSeconds ?? 0,
                                        player: player, doneThisWeek: doneThisWeek, doneBefore: doneBefore)
     }
 

@@ -3351,6 +3351,13 @@ The owner wants the best training planner of all time as the app's showcase, in 
   week. RED-S (with an overdue period) keeps its own constraint. A health goal's plan page shows the food week from four
   logged days: vegetable portions a day of five and the days with at least 16 g of whole grain (fibre forms leave
   grains out). Agent decision, owner checks.
+- **S51** P5 rest (round-2 plan B.4.1). When the strength logger saves a routine of the followed Studio plan
+  (`StudioMaterialize.session(ofRoutine:in:)` finds its week and session), the Studio's completion screen opens in
+  place of the workout summary: minutes, the best set in the wearer's unit, the week's goal lines, what comes next,
+  how it felt and "Tell me more". The effort is not asked again (the logger's finish sheet asked it), "Not now" only
+  closes (the workout is stored), "See the workout" opens the summary as before; a routine of no Studio session goes
+  straight to the summary. The answers go through the same recorder as a guided session's. iPhone only; the Mac keeps
+  its summary. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

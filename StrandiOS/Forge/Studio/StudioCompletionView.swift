@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandDesign
 import StrandTraining
+import StrandCore
 
 // The screen after a guided Studio session (round-2 plan B.4.1): the minutes large, what the session did for this
 // week's goals, what comes next, and two optional taps, how hard it was (the one session-RPE scale, 1 to 10) and how
@@ -29,6 +30,10 @@ struct StudioCompletionView: View {
     var onSave: (StudioCompletionAnswers) -> Void
     var onNotNow: () -> Void
     var exerciseName: (String) -> String = { $0 }
+    /// False after the strength logger, which asked the session's effort in its own finish sheet (never ask twice).
+    var asksEffort = true
+    /// "Best set: 100 kg × 5" after a logged strength session.
+    var bestSet: String? = nil
 
     @State private var effort: Int?
     @State private var feeling: Int?
@@ -48,7 +53,7 @@ struct StudioCompletionView: View {
                     hero
                     if let recap, !recap.goals.isEmpty { goalLines(recap.goals) }
                     if let next = recap?.next { nextLine(next) }
-                    StudioEffortPicker(value: $effort, tint: tint)
+                    if asksEffort { StudioEffortPicker(value: $effort, tint: tint) }
                     feelingPicker
                     tellMore
                 }
@@ -85,6 +90,9 @@ struct StudioCompletionView: View {
             .accessibilityElement(children: .combine)
             if let facts = factsLine {
                 Text(facts).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+            }
+            if let bestSet {
+                Text(bestSet).font(ForgeFont.body.weight(.semibold)).foregroundStyle(ForgeColor.text)
             }
             if recap?.isFirst == true {
                 Text(String(localized: "Your first session in this plan."))
@@ -320,6 +328,84 @@ struct StudioEffortPicker: View {
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Effort \(n) of 10"))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// After the strength logger saves a routine of the followed Studio plan, the Studio's completion screen in place of
+/// the workout summary (round-2 plan B.4.1, S51): the minutes, the best set, the week's goal lines, what comes next,
+/// how it felt and "Tell me more". The workout is already stored and its effort was asked in the logger, so "Not now"
+/// only closes; "See the workout" opens the summary. A routine from no Studio session shows the summary as before.
+struct StudioLoggedCompletionGate<Summary: View>: View {
+    let workout: NativeWorkout
+    @ViewBuilder var summary: () -> Summary
+    @EnvironmentObject private var repo: Repository
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var studio = StudioController()
+    @State private var match: (plan: StudioPlan, week: Int, session: StudioSession)?
+    @State private var recap: StudioSessionRecap?
+    @State private var loaded = false
+    @State private var showsSummary = false
+    @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
+
+    var body: some View {
+        Group {
+            if !loaded {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let match, !showsSummary {
+                StudioCompletionView(session: match.session, seconds: max(0, workout.endedAt - workout.startedAt),
+                                     recap: recap, tint: StudioKind.tint(.strength),
+                                     onSave: { answers in
+                                         Task {
+                                             await studio.recordAnswers(answers, session: match.session,
+                                                                        plan: match.plan, week: match.week, repo: repo)
+                                         }
+                                         dismiss()
+                                     },
+                                     onNotNow: { dismiss() },
+                                     exerciseName: studio.exerciseName, asksEffort: false, bestSet: bestSet)
+                    .padding(24)
+                    .safeAreaInset(edge: .top) {
+                        HStack {
+                            Spacer()
+                            Button(String(localized: "See the workout")) { showsSummary = true }
+                                .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                                .frame(minHeight: 44).padding(.horizontal, 24)
+                        }
+                    }
+                    .background(ForgeColor.guidedStage.ignoresSafeArea())
+                    .environment(\.colorScheme, .dark)
+            } else {
+                summary()
+            }
+        }
+        .task {
+            await studio.load(repo: repo)
+            if let plan = studio.active {
+                for id in workout.routineIds {
+                    if let found = StudioMaterialize.session(ofRoutine: id, in: plan) {
+                        match = (plan, found.week, found.session)
+                        break
+                    }
+                }
+            }
+            if let match {
+                recap = await studio.recap(match.session, plan: match.plan, week: match.week, player: nil, repo: repo)
+            }
+            loaded = true
+        }
+    }
+
+    /// The heaviest completed work set, in the wearer's unit.
+    private var bestSet: String? {
+        let sets = workout.exercises.flatMap(\.sets).filter { $0.isCompleted && $0.phase == .work }
+        guard let best = sets.filter({ ($0.weightKg ?? 0) > 0 && ($0.reps ?? 0) > 0 })
+            .max(by: { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }),
+              let kg = best.weightKg, let reps = best.reps else { return nil }
+        let imperial = UnitSystem(rawValue: unitSystemRaw) == .imperial
+        let mass = Measurement(value: kg, unit: UnitMass.kilograms).converted(to: imperial ? .pounds : .kilograms)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                    numberFormatStyle: .number.precision(.fractionLength(0...1))))
+        return String(localized: "Best set: \(mass) × \(reps)")
     }
 }
 #endif

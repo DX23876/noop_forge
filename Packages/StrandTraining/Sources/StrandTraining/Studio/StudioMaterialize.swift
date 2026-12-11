@@ -44,6 +44,18 @@ public enum StudioMaterialize {
         TrainingCSVImporter.deterministicUUID("studio-routine:\(planId):\(week):\(sessionId)")
     }
 
+    /// The plan's week and session a logged routine came from (round-2 plan B.4.1, S51): the logger's path into the
+    /// Studio's completion screen. Nil for a routine of no strength session of this plan.
+    public static func session(ofRoutine routine: UUID, in plan: StudioPlan) -> (week: Int, session: StudioSession)? {
+        for week in 0..<plan.totalWeeks {
+            for s in plan.week(week) where s.family == .strength
+                && routineId(planId: plan.id, week: week, sessionId: s.id) == routine {
+                return (week, s)
+            }
+        }
+        return nil
+    }
+
     // MARK: Routine
 
     /// The routine the logger runs for a strength session, nil for any other content.
