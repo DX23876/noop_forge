@@ -273,7 +273,7 @@ struct SolverSeason {
                 if let s = weeks[lastGrown].first(where: { $0.id == id }) { levels[k] = s.minutes }
             }
             phases.append(StudioPhase(id: phaseId(pi), kind: shape.kind, weeks: shape.weeks, template: template,
-                                      growth: growth))
+                                      growth: growth, season: shape.season))
             for (n, t) in tested { overrides[weekStart + n] = t }
             weekStart += shape.weeks
         }
@@ -365,6 +365,8 @@ struct SolverSeason {
             case .strength:
                 guard let slot = strengthDays.first(where: { $0.weekday == p.weekday }),
                       let dayIndex = strengthDays.firstIndex(where: { $0.weekday == p.weekday }) else { continue }
+                // In season one strength session a week holds strength (slice 4b, Rønnestad 2011).
+                if shape.season == .inSeason && dayIndex > 0 { continue }
                 let weeksToRace = shape.kind == .taper || shape.kind == .race ? shape.weeksToEvent : nil
                 if let s = strengthSession(id: id, weekday: p.weekday, minutes: p.minutes, template: slot.template,
                                            count: strengthDays.count, dayIndex: dayIndex, phase: shape.kind,
@@ -376,7 +378,8 @@ struct SolverSeason {
                 out.append(SolverContent.fitted(SolverContent.mobility(id: id, weekday: p.weekday, minutes: p.minutes,
                                                                        serves: serving, primaryId: goals.primary?.id,
                                                                        balance: request.setup.wantsBalance,
-                                                                       withMobility: goals.goals.contains { $0.kind == .mobility }),
+                                                                       withMobility: goals.goals.contains { $0.kind == .mobility },
+                                                                       sportDrills: StudioSports.leading(goals)?.profile.drills),
                                                 to: p.minutes, profile: request.profile))
             }
         }
@@ -572,11 +575,14 @@ struct SolverSeason {
             }
         }
         guard !exercises.isEmpty else { return nil }
+        let sportAdded = sportSupport(into: &exercises, id: id, dayIndex: dayIndex, rir: dose.rirAccessory,
+                                      legs: SolverStrength.heavyLegs(templates[template]) && !upperOnly)
         var reasons: [StudioReason] = []
         if let p = goals.primary?.id, serves.contains(p) { reasons.append(.servesPrimaryGoal) }
         reasons.append(strengthAtMaintenance ? .maintenanceDose : .heavyDay)
         if !request.setup.spare.isEmpty { reasons.append(.sparesBodyPart) }
         if phase == .taper || phase == .race { reasons.append(.taper) }
+        if sportAdded { reasons.append(.sportSupport) }
         let title = upperOnly ? "Upper" : routine.title
         let session = StudioSession(id: id, family: .strength, effort: .hard, title: title, weekday: weekday,
                                     minutes: minutes, isKey: false, serves: serves,
@@ -587,6 +593,44 @@ struct SolverSeason {
             return "\(id)-e\(i)"
         })
         return SolverContent.fitted(session, to: minutes, profile: request.profile) { pulls.contains($0.id) }
+    }
+
+    /// The leading sport's support exercises (slice 5): up to two a session, taken in turn from the sport's list so
+    /// the week's sessions share it out, inserted after the first two lifts so trimming for time takes the plain
+    /// accessories first. Leg work only on a leg day. Only what the equipment allows, nothing the wearer avoids or
+    /// already does, and nothing while
+    /// a body part is spared (the sport list carries no reviewed load map yet). Two working sets well short of
+    /// failure (NOOP); a carry is held 40 seconds. Returns whether anything was added.
+    private func sportSupport(into exercises: inout [StudioExercise], id: String, dayIndex: Int, rir: Double,
+                              legs: Bool) -> Bool {
+        guard let sport = StudioSports.leading(goals), request.setup.spare.isEmpty, programme == nil,
+              let name = sport.goal.sport?.rawValue else { return false }
+        let equipment = request.setup.usableEquipment
+        let present = Set(exercises.compactMap { e in catalog.first { $0.id == e.exerciseId }.map(ExerciseIdentity.key) })
+        let ids = sport.profile.exercises
+        guard !ids.isEmpty else { return false }
+        var added: [StudioExercise] = []
+        for k in 0..<ids.count where added.count < 2 {
+            let exId = ids[(dayIndex * 2 + k) % ids.count]
+            guard let ex = catalog.first(where: { $0.id == exId }),
+                  StudioSports.usable(ex, equipment: equipment),
+                  !request.setup.avoided.contains(ex.id), !request.setup.avoided.contains(ExerciseIdentity.key(ex)),
+                  !present.contains(ExerciseIdentity.key(ex)),
+                  !added.contains(where: { $0.exerciseId == ex.id }) else { continue }
+            let pattern = TrainingMuscleProjection.anatomy(for: ex)?.movementPattern
+            // Leg work only on a day that already trains the legs (the heavy-legs spacing holds, S28).
+            if !legs, StudioSports.loadsLegs(ex) { continue }
+            let carry = pattern == .carry
+            let sets = (0..<2).map { _ in
+                carry ? StudioSet(kind: .working, rir: rir, durationS: 40)
+                      : StudioSet(kind: .working, repsMin: 8, repsMax: 12, rir: rir)
+            }
+            added.append(StudioExercise(id: "\(id)-sport\(added.count)", exerciseId: ex.id, sets: sets,
+                                        restSeconds: 90, why: [.sport(name)]))
+        }
+        guard !added.isEmpty else { return false }
+        exercises.insert(contentsOf: added, at: min(2, exercises.count))
+        return true
     }
 
     /// How loads move in the logger: the wearer's choice, else linear for a beginner and double progression for

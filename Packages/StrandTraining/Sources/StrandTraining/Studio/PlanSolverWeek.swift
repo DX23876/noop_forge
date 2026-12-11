@@ -71,6 +71,8 @@ enum SolverDemands {
                        preferred: [PlannedDay.Family]? = nil) -> PlannedDay.Family {
         if let f = goal.family, isEndurance(f) { return f }
         if goal.isEndurance { return .running }
+        // A sport whose support is an endurance family (hiking, golf's walking) trains in it (slice 5).
+        if goal.kind == .sport, let f = goal.sport.flatMap(StudioSports.profile)?.supportFamily { return f }
         return freeFamily(stack: stack, preferred: preferred)
     }
 
@@ -195,6 +197,16 @@ enum SolverDemands {
                 full.mobilitySessions = 1
                 full.enduranceSessions = 1
                 floor.strengthSessions = dose.strengthSessions
+                if goal.sport.flatMap(StudioSports.profile)?.supportFamily == .hiking {
+                    // Hiking is played in the plan itself: a long weekend hike that grows like a long run, and one
+                    // easy walk (slice 5, NOOP).
+                    full.enduranceSessions = 2
+                    full.long = true
+                    full.enduranceMinutes = StudioConstants.whoModerateMinutes.lowerBound
+                    floor.enduranceSessions = 1
+                    floor.long = true
+                    floor.enduranceMinutes = minimumEnduranceMinutes
+                }
             }
             if !strengthDose, [.health, .weightLoss, .sport].contains(goal.kind) {
                 // The wearer said no to strength (S23): the goal keeps its minutes, not the WHO strength days.
@@ -283,6 +295,8 @@ struct SolverContext {
     /// Weekdays of fixed sessions that are hard or key in any family (a club training, a match), and a sport goal's
     /// played days: the spacing and heavy-legs rules read them (S24, S25).
     let fixedKeyDays: [TrainingWeekday]
+    /// Weekdays of matches (`StudioReason.matchDay`): the days either side stay light (slice 4a).
+    let matchDays: [TrainingWeekday]
     let strengthEmphasis: TrainingEmphasis
 
     init(_ request: StudioRequest) {
@@ -299,6 +313,7 @@ struct SolverContext {
         fixedCount = count
         fixedKeyDays = fixed.filter(\.anchorsKeyDay)
             .map(\.weekday)
+        matchDays = request.availability.allMatchDays
         strengthEmphasis = SolverStrength.emphasis(request.goals)
     }
 
@@ -347,6 +362,9 @@ enum SolverWeights {
     static let consecutiveDays = 0.01
     /// Two heavy leg sessions on consecutive days (`PlanReview`'s rule, soft here).
     static let legsBackToBack = 0.05
+    /// A session heavier than easy and 30 minutes, or strength, on the day before or after a match (slice 4a, soft).
+    static let matchEve = 0.1
+    static let matchAfter = 0.1
     /// A strength day kept without its leg lifts because it comes right before a key session (S28): well under a
     /// strength placement (2), so the session still comes, and well above the other soft rules, so a week with a
     /// safe day for the legs wins.
@@ -743,6 +761,19 @@ struct SolverSearch {
         for s in placed where s.item.countsTowardDayLimit { perDay[s.weekday, default: 0] += 1 }
         for f in ctx.fixed where f.countsTowardDayLimit { perDay[f.weekday, default: 0] += 1 }
         p += Double(perDay.values.filter { $0 > 1 }.count) * SolverWeights.doubleDay
+        if !ctx.matchDays.isEmpty {
+            for s in placed {
+                let side = StudioMatchRule.neighbour(s.weekday, matches: ctx.matchDays)
+                guard side.eve || side.after else { continue }
+                let effort: StudioEffort = s.item.kind == .easy ? .easy : (s.item.kind == .mobility ? .recovery : .steady)
+                let fits = StudioMatchRule.fitsNextToMatch(family: s.item.family, effort: effort, minutes: s.minutes,
+                                                           isStrength: s.item.kind == .strength)
+                if !fits {
+                    if side.eve { p += SolverWeights.matchEve }
+                    if side.after { p += SolverWeights.matchAfter }
+                }
+            }
+        }
         if let assignment = SolverRules.strengthAssignment(placed, ctx: ctx) {
             p += Double(assignment.filter(\.upperOnly).count) * SolverWeights.legsDropped
             let legsDays = assignment.filter(\.legs).map(\.weekday)

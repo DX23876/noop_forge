@@ -17,7 +17,9 @@ struct StudioGoalDetailSheet: View {
     /// The days a sport goal is played and how long, kept as fixed sessions of the week (S23).
     @State var played: Set<TrainingWeekday> = []
     @State var playedMinutes = StudioAvailability.defaultSportMinutes
-    var onSave: (StudioGoal, Set<TrainingWeekday>, Int) -> Void
+    /// The played days that are matches (round-2 plan E slice 4a).
+    @State var matches: Set<TrainingWeekday> = []
+    var onSave: (StudioGoal, Set<TrainingWeekday>, Int, Set<TrainingWeekday>) -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
 
@@ -42,7 +44,7 @@ struct StudioGoalDetailSheet: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Cancel")) { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(String(localized: "Done")) { onSave(finished(), played, playedMinutes); dismiss() }.fontWeight(.semibold)
+                        Button(String(localized: "Done")) { onSave(finished(), played, playedMinutes, matches.intersection(played)); dismiss() }.fontWeight(.semibold)
                     }
                 }
                 .onAppear(perform: read)
@@ -145,6 +147,33 @@ struct StudioGoalDetailSheet: View {
                      ? String(localized: "Without days your sport does not show in the plan. The plan builds around the days you pick.")
                      : String(localized: "The plan builds around these days and keeps hard sessions away from them."))
             }
+            if !played.isEmpty {
+                Section {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 40), spacing: 6)], spacing: 6) {
+                        ForEach(TrainingWeekday.allCases.filter(played.contains), id: \.self) { day in
+                            chip(day, on: matches.contains(day)) {
+                                if matches.contains(day) { matches.remove(day) } else { matches.insert(day) }
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text(String(localized: "Which of these days are matches?"))
+                } footer: {
+                    Text(String(localized: "The day before a match stays light and the day after is for recovery."))
+                }
+            }
+            Section {
+                Toggle(String(localized: "Season dates"), isOn: hasSeason)
+                if goal.seasonStart != nil {
+                    DatePicker(String(localized: "Season starts"), selection: seasonDay(\.seasonStart),
+                               displayedComponents: .date)
+                    DatePicker(String(localized: "Season ends"), selection: seasonDay(\.seasonEnd),
+                               displayedComponents: .date)
+                }
+            } footer: {
+                Text(String(localized: "With dates the plan runs a pre-season before the start and holds strength with one session a week in season."))
+            }
         case .health, .mobility, .maintain:
             Section {
                 Text(String(localized: "Nothing to set. The plan doses this goal from your week and your data."))
@@ -154,10 +183,13 @@ struct StudioGoalDetailSheet: View {
     }
 
     private func dayChip(_ day: TrainingWeekday) -> some View {
-        let on = played.contains(day)
-        return Button {
-            if on { played.remove(day) } else { played.insert(day) }
-        } label: {
+        chip(day, on: played.contains(day)) {
+            if played.contains(day) { played.remove(day); matches.remove(day) } else { played.insert(day) }
+        }
+    }
+
+    private func chip(_ day: TrainingWeekday, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             Text(StudioWeekdayText.short(day))
                 .font(.system(.footnote, weight: on ? .semibold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 36)
@@ -184,6 +216,23 @@ struct StudioGoalDetailSheet: View {
     }
     private var sport: Binding<StudioGoal.Sport?> {
         Binding { goal.sport ?? .football } set: { goal.sport = $0 }
+    }
+    private var hasSeason: Binding<Bool> {
+        Binding { goal.seasonStart != nil } set: { on in
+            if on {
+                let start = Calendar.current.date(byAdding: .weekOfYear, value: 8, to: Date()) ?? Date()
+                let end = Calendar.current.date(byAdding: .month, value: 8, to: start) ?? start
+                goal.seasonStart = Repository.localDayKey(start)
+                goal.seasonEnd = Repository.localDayKey(end)
+            } else {
+                goal.seasonStart = nil; goal.seasonEnd = nil
+            }
+        }
+    }
+    private func seasonDay(_ key: WritableKeyPath<StudioGoal, String?>) -> Binding<Date> {
+        Binding { goal[keyPath: key].flatMap(StudioDateText.localDate) ?? Date() } set: { date in
+            goal[keyPath: key] = Repository.localDayKey(date)
+        }
     }
     @State private var weightTarget: Double?
     private func readWeightTarget() {
@@ -238,7 +287,9 @@ struct StudioGoalDetailSheet: View {
         }
         return StudioGoal(id: g.id, kind: g.kind, dueDay: g.dueDay, tier: g.tier, family: g.family,
                           distanceM: g.distanceM, targetTimeS: g.targetTimeS, targetWeightKg: g.targetWeightKg,
-                          lifts: g.lifts, regions: g.regions, sport: g.sport)
+                          lifts: g.lifts, regions: g.regions, sport: g.sport,
+                          seasonStart: g.kind == .sport ? g.seasonStart : nil,
+                          seasonEnd: g.kind == .sport ? g.seasonEnd : nil)
     }
 }
 
@@ -254,7 +305,25 @@ enum StudioSportText {
         case .martialArts: return String(localized: "Martial arts")
         case .hiking: return String(localized: "Hiking")
         case .golf: return String(localized: "Golf")
+        case .rugby: return String(localized: "Rugby")
+        case .handball: return String(localized: "Handball")
+        case .volleyball: return String(localized: "Volleyball")
+        case .hockey: return String(localized: "Hockey")
+        case .athleticsSprintJump: return String(localized: "Sprints and jumps")
+        case .athleticsThrows: return String(localized: "Throwing events")
         case .other: return String(localized: "Another sport")
+        }
+    }
+
+    /// Why a sport's own exercise is in a strength session (round-2 plan E slice 5). Never an injury promise.
+    static func support(_ s: StudioGoal.Sport?) -> String {
+        switch s {
+        case .climbing?: return String(localized: "Pulling strength and grip for climbing")
+        case .golf?: return String(localized: "Rotation and a steady stance for golf")
+        case .hiking?: return String(localized: "Legs and carrying for long hikes")
+        case .martialArts?: return String(localized: "Power and rounds for your fights")
+        case .tennis?, .padel?: return String(localized: "Footwork and rotation for your racket sport")
+        default: return String(localized: "For the sport you play")
         }
     }
 }

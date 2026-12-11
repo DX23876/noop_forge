@@ -73,6 +73,10 @@ enum StudioFindingText {
             return String(localized: "No single-leg work this week. A lunge or split squat now and then helps both legs keep up.")
         case .balanceDaysShort:
             return String(localized: "Fewer than three balance days this week. Three short sessions are recommended by the WHO for people over 65.")
+        case .matchEveTooHard:
+            return String(localized: "The day before a match holds more than a light day. Up to 30 easy minutes or mobility keeps your legs fresh.")
+        case .matchRecoveryShort:
+            return String(localized: "The day after a match holds more than a recovery day. Mobility or up to 30 easy minutes helps you recover.")
         }
     }
 }

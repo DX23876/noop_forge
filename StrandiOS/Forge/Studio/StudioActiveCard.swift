@@ -148,7 +148,7 @@ struct StudioActiveCard: View {
     }
 
     private func weekLine(_ index: Int) -> String {
-        let phase = plan.phase(ofWeek: index).map { StudioPhaseText.name($0.phase.kind) }
+        let phase = plan.phase(ofWeek: index).map { StudioPhaseText.name($0.phase) }
         let week = String(localized: "Week \(index + 1) of \(plan.totalWeeks)")
         return phase.map { "\(week) · \($0)" } ?? week
     }

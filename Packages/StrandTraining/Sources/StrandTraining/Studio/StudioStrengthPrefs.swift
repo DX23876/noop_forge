@@ -62,6 +62,8 @@ public enum StudioExerciseReason: Codable, Hashable, Sendable {
     case programme(String)
     /// An extra with no reason of its own.
     case supportsMainLifts
+    /// Added for the sport the wearer plays (`StudioSports`, round-2 plan E slice 5), by `StudioGoal.Sport` raw value.
+    case sport(String)
 }
 
 /// The one reader of an exercise's reasons for the chip and the "Why this exercise" sheet (round-2 plan D.8): what the

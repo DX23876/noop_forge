@@ -300,4 +300,9 @@ public enum StudioReason: String, Codable, CaseIterable, Sendable {
     case raceDay
     /// A balance block the wearer said yes to (round-2 plan E slice 6).
     case balance
+    /// A sport goal's played day that is a match (round-2 plan E slice 4a): the day before stays light, the day after
+    /// is for recovery.
+    case matchDay
+    /// Strength or mobility shaped by the sport the wearer plays (`StudioSports`, slice 5).
+    case sportSupport
 }

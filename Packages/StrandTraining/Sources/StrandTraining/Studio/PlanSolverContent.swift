@@ -124,7 +124,7 @@ enum SolverContent {
                 step = fits.last.map { ladder[$0] }
                     ?? LadderStep(id: "brisk", intent: .moderate, blocks: [LadderBlock(.briskWalk, Double(m))])
                 effort = .steady; isKey = true; title = StudioSessionTitle.brisk.english(family); base = [.keyIntervals]
-            } else if phase == .base {
+            } else if phase == .base || phase == .recovery {
                 step = LadderStep(id: "easy", intent: .easy, blocks: [LadderBlock(.easyRun, Double(m))])
                 withStrides = m >= 25
                 title = StudioSessionTitle.easyWithStrides.english(family); base = [.easyVolume]
@@ -255,21 +255,28 @@ enum SolverContent {
                              reasons: reasons([.balance], serves: serves, primaryId: primaryId))
     }
 
+    /// The general mobility six (NOOP).
+    static let mobilityKeys = ["hip-90-90", "thoracic-rotation", "worlds-greatest-stretch", "ankle-rocks",
+                               "couch-stretch", "cat-cow"]
+
     static func mobility(id: String, weekday: TrainingWeekday, minutes: Int, serves: [String],
-                         primaryId: String?, balance: Bool = false, withMobility: Bool = false) -> StudioSession {
+                         primaryId: String?, balance: Bool = false, withMobility: Bool = false,
+                         sportDrills: [String]? = nil) -> StudioSession {
         if balance {
             return Self.balance(id: id, weekday: weekday, minutes: minutes, serves: serves, primaryId: primaryId,
                                 withMobility: withMobility)
         }
-        // NOOP: fixed drill keys, forty-five seconds per side, rounds to fill the time.
-        let keys = ["hip-90-90", "thoracic-rotation", "worlds-greatest-stretch", "ankle-rocks", "couch-stretch",
-                    "cat-cow"]
+        // NOOP: fixed drill keys, forty-five seconds per side, rounds to fill the time; a sport's own drills replace
+        // the general six (slice 5).
+        let keys = sportDrills ?? mobilityKeys
         let perRound = keys.count * 90
         let rounds = max(1, (minutes * 60) / perRound)
         let drills = keys.map { StudioDrill(key: $0, seconds: 45, perSide: true, rounds: rounds) }
         return StudioSession(id: id, family: .mobility, effort: .recovery, title: StudioSessionTitle.mobility.english(.mobility), weekday: weekday,
                              minutes: min(minutes, max(10, rounds * perRound / 60)), serves: serves,
-                             content: .mobility(drills), reasons: reasons([], serves: serves, primaryId: primaryId))
+                             content: .mobility(drills),
+                             reasons: reasons(sportDrills == nil ? [] : [.sportSupport], serves: serves,
+                                              primaryId: primaryId))
     }
 
     // MARK: Fitting to the measured length

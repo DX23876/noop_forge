@@ -59,7 +59,7 @@ struct StudioAuditView: View {
             VStack(spacing: 2) {
                 Text(String(localized: "Week \(week + 1) of \(plan.totalWeeks)"))
                     .font(.system(.headline))
-                if let phase = plan.phase(ofWeek: week)?.phase.kind {
+                if let phase = plan.phase(ofWeek: week)?.phase {
                     Text(StudioPhaseText.name(phase)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
             }

@@ -73,6 +73,9 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// Sports a `sport` goal can name. Fixed so the core can map each to its demands.
     public enum Sport: String, Codable, CaseIterable, Sendable {
         case football, basketball, tennis, padel, climbing, skiing, martialArts, hiking, golf, other
+        /// Round-2 plan E slice 4c: more team sports, and athletics events that are not distance races (a distance
+        /// event is a running race goal).
+        case rugby, handball, volleyball, hockey, athleticsSprintJump, athleticsThrows
     }
 
     public let id: String
@@ -95,6 +98,10 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
     public var regions: [TrainingBodyRegion]
     /// The sport of a `sport` goal.
     public var sport: Sport?
+    /// A sport goal's season (yyyy-MM-dd), round-2 plan E slice 4b: the plan runs off-season, pre-season and in-season
+    /// parts around it. Optional, so older goals decode and plan as before.
+    public var seasonStart: String?
+    public var seasonEnd: String?
 
     public struct Lift: Codable, Equatable, Hashable, Sendable {
         public var exerciseId: String
@@ -105,7 +112,7 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
     public init(id: String = UUID().uuidString, kind: Kind, dueDay: String? = nil, tier: EventTier? = nil,
                 family: PlannedDay.Family? = nil, distanceM: Double? = nil, targetTimeS: Int? = nil,
                 targetWeightKg: Double? = nil, lifts: [Lift] = [], regions: [TrainingBodyRegion] = [],
-                sport: Sport? = nil) {
+                sport: Sport? = nil, seasonStart: String? = nil, seasonEnd: String? = nil) {
         self.id = id
         self.kind = kind
         self.dueDay = dueDay.flatMap { $0.count == 10 ? $0 : nil }
@@ -117,6 +124,8 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
         self.lifts = lifts
         self.regions = regions
         self.sport = sport
+        self.seasonStart = seasonStart.flatMap { $0.count == 10 ? $0 : nil }
+        self.seasonEnd = seasonEnd.flatMap { $0.count == 10 ? $0 : nil }
     }
 
     /// The tier a dated goal is planned with: a race without one is an A race, anything else a B event.

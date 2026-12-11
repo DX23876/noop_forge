@@ -86,6 +86,26 @@ final class StudioPersonaBankTests: XCTestCase {
                                                   (.saturday, 75)]),
                                             StudioSetup(experience: .advanced), AthleteProfile(experience: .advanced,
                                                                                                computedFor: start))))
+        // Round-2 plan E slices 4 and 5.
+        var season = days([(.monday, 60), (.wednesday, 60), (.friday, 45)])
+        season.setSportDays([.tuesday, .thursday, .saturday], minutes: 90, title: "Football", goalId: "football",
+                            matchDays: [.saturday])
+        out.append(Persona(id: "footballSeason",
+                           note: "Matches on Saturday, training Tuesday and Thursday, the season starts in eight weeks.",
+                           request: request([StudioGoal(id: "football", kind: .sport, sport: .football,
+                                                        seasonStart: StudioDay.add(start, 56),
+                                                        seasonEnd: StudioDay.add(start, 56 + 200))],
+                                            season, StudioSetup(experience: .intermediate, addsStrength: true), empty)))
+        var wall = days([(.monday, 60), (.wednesday, 60), (.saturday, 60)])
+        wall.setSportDays([.tuesday, .friday], minutes: 120, title: "Climbing", goalId: "climbing")
+        out.append(Persona(id: "climber", note: "Climbs Tuesday and Friday at the wall, three free days, a full gym.",
+                           request: request([StudioGoal(id: "climbing", kind: .sport, sport: .climbing)], wall,
+                                            StudioSetup(experience: .intermediate, addsStrength: true), empty)))
+        out.append(Persona(id: "hiker", note: "Hikes and wants the legs for it: four days, a long Sunday, a gym.",
+                           request: request([StudioGoal(id: "hiking", kind: .sport, sport: .hiking),
+                                             StudioGoal(id: "health", kind: .health)],
+                                            days([(.tuesday, 45), (.thursday, 45), (.saturday, 60), (.sunday, 180)]),
+                                            StudioSetup(experience: .beginner, addsStrength: true), empty)))
         return out
     }()
 

@@ -506,12 +506,15 @@ final class StudioCoachReader {
         }
         let regions = picks(TrainingBodyRegion.self, g["regions"], path + ".regions")
         let sport = pick(StudioGoal.Sport.self, g["sport"], path + ".sport")
+        let seasonStart = day(g["season_start"], path + ".season_start")
+        let seasonEnd = day(g["season_end"], path + ".season_end")
         guard let kind else { return nil }
         if kind == .race, due == nil { note("\(path): a race without due_day is planned as an endurance goal") }
         if kind == .race, family == nil { note("\(path): no sport_family; running is assumed") }
         return StudioGoal(id: string(g["id"]) ?? fallbackId, kind: kind, dueDay: due, tier: tier,
                           family: family ?? (kind == .race ? .running : nil), distanceM: distance, targetTimeS: target,
-                          targetWeightKg: weight, lifts: lifts, regions: regions, sport: sport)
+                          targetWeightKg: weight, lifts: lifts, regions: regions, sport: sport,
+                          seasonStart: kind == .sport ? seasonStart : nil, seasonEnd: kind == .sport ? seasonEnd : nil)
     }
 
     func critiques(_ v: Any?, path: String) -> [StudioCritique] {

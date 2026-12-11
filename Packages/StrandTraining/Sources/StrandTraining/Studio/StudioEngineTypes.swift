@@ -231,6 +231,10 @@ public struct StudioFinding: Codable, Equatable, Hashable, Sendable {
         case pushPullUneven, noSingleLegWork
         /// From 65 with a health goal or balance work: fewer than three balance days in a week (WHO 2020).
         case balanceDaysShort
+        /// The day before a match holds strength, hard work or more than 30 minutes (slice 4a; Malone 2015).
+        case matchEveTooHard
+        /// The day after a match holds strength, hard work or more than 30 minutes (slice 4a; Nédélec 2012).
+        case matchRecoveryShort
     }
 
     public enum Severity: String, Codable, CaseIterable, Sendable { case info, notice, repaired, blocking }

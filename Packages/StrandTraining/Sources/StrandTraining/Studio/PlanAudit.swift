@@ -262,6 +262,30 @@ private struct AuditFindings {
         legs()
         balance()
         balanceDays()
+        matchDays()
+    }
+
+    /// A session too heavy for the day before or after a match (`StudioMatchRule`), named once per kind for the first
+    /// week it happens. The solver avoids these when the week allows; the wearer's own edits may bring them back.
+    private mutating func matchDays() {
+        var eve = false, after = false
+        for (i, week) in weeks.enumerated() {
+            let matches = week.filter { $0.reasons.contains(.matchDay) }.map(\.weekday)
+            guard !matches.isEmpty else { continue }
+            for s in week where !StudioMatchRule.fitsNextToMatch(s) {
+                let side = StudioMatchRule.neighbour(s.weekday, matches: matches)
+                if side.eve && !eve {
+                    eve = true
+                    add(.matchEveTooHard, .notice, week: i, session: s.id,
+                        ["limit": "\(StudioConstants.matchNeighbourMaxMinutes)"])
+                }
+                if side.after && !after {
+                    after = true
+                    add(.matchRecoveryShort, .notice, week: i, session: s.id,
+                        ["limit": "\(StudioConstants.matchNeighbourMaxMinutes)"])
+                }
+            }
+        }
     }
 
     /// From 65 with a health goal or the wearer's yes to balance work: a week with fewer than three balance days is

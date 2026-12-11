@@ -62,6 +62,16 @@ enum StudioPhaseText {
         case .realization: return String(localized: "studio.phase.warm.realization", defaultValue: "Heaviest")
         }
     }
+
+    /// A phase by its season part when a sport's season shapes it (round-2 plan E slice 4b), else by its kind.
+    static func name(_ phase: StudioPhase) -> String {
+        switch phase.season {
+        case .offSeason?: return String(localized: "Off-season")
+        case .preSeason?: return String(localized: "Pre-season")
+        case .inSeason?: return String(localized: "Season")
+        case nil: return name(phase.kind)
+        }
+    }
 }
 
 struct StudioSeasonBand: View {

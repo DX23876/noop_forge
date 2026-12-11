@@ -264,7 +264,7 @@ struct StudioPlanView: View {
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
             Spacer()
-            if let phase = plan.phase(ofWeek: selected)?.phase.kind {
+            if let phase = plan.phase(ofWeek: selected)?.phase {
                 Text(StudioPhaseText.name(phase))
                     .font(.system(.footnote, weight: .semibold))
                     .foregroundStyle(ForgeColor.text)

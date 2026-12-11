@@ -38,11 +38,14 @@ public struct PhaseShape: Equatable, Sendable {
     public var testWeeks: [Int]
     /// Weeks from the phase's first week to the anchor event's week, nil without a dated anchor.
     public var weeksToEvent: Int?
+    /// The season part the phase stands for (slice 4b), nil without season dates.
+    public var season: StudioSeasonPart?
 
     public init(kind: StudioPhase.Kind, weeks: Int, lighterEvery: Int = 0, enduranceGrows: Bool = false,
-                testWeeks: [Int] = [], weeksToEvent: Int? = nil) {
+                testWeeks: [Int] = [], weeksToEvent: Int? = nil, season: StudioSeasonPart? = nil) {
         self.kind = kind; self.weeks = max(1, weeks); self.lighterEvery = max(0, lighterEvery)
         self.enduranceGrows = enduranceGrows; self.testWeeks = testWeeks; self.weeksToEvent = weeksToEvent
+        self.season = season
     }
 
     /// Whether week `n` of the phase is a fixed lighter week (the rule `StudioGrowthRule` applies).
@@ -181,6 +184,9 @@ public enum Periodization {
             }
         } else {
             let total = request.openEndedWeeks
+            if let sport = request.goals.primary, sport.kind == .sport, sport.seasonStart != nil {
+                return withTests(seasonShapes(goal: sport, today: request.startDay, total: total, every: every))
+            }
             switch request.goals.primary?.kind {
             case .strength?: shapes = strengthBlocks(total: total, every: every, cycle: true)
             case .muscle?: shapes = [PhaseShape(kind: .accumulation, weeks: total, lighterEvery: every)]
@@ -237,6 +243,47 @@ public enum Periodization {
         return zip(order, parts).filter { $0.1 > 0 }.map { kind, weeks in
             PhaseShape(kind: kind, weeks: weeks, lighterEvery: kind == .realization ? 0 : every,
                        enduranceGrows: kind == .accumulation)
+        }
+    }
+
+    /// Weeks of pre-season before a season starts (slice 4b, NOOP: the usual six-week preparation of club sport).
+    static let preSeasonWeeks = 6
+    /// Weeks of easy, active rest right after a season ends before the general base (slice 4b, NOOP).
+    static let offSeasonRestWeeks = 2
+
+    /// The season parts over `total` weeks from `today`: base until six weeks before the start, pre-season up to the
+    /// start, in-season until the end, then two weeks of active rest and base again. A season that already ended
+    /// starts with the rest; one without an end runs in-season to the plan's end.
+    static func seasonShapes(goal: StudioGoal, today: String, total: Int, every: Int) -> [PhaseShape] {
+        guard let start = goal.seasonStart, let toStart = StudioDay.days(from: today, to: start) else {
+            return baseBuild(total: total, every: every)
+        }
+        let startWeek = toStart >= 0 ? toStart / 7 : -((-toStart + 6) / 7)
+        var endWeek = total
+        if let end = goal.seasonEnd, let toEnd = StudioDay.days(from: today, to: end) {
+            endWeek = toEnd >= 0 ? toEnd / 7 + 1 : 0
+        }
+        var parts: [(StudioPhase.Kind, StudioSeasonPart, Int)] = []
+        func push(_ kind: StudioPhase.Kind, _ part: StudioSeasonPart, _ from: Int, _ to: Int) {
+            let a = max(0, from), b = min(total, to)
+            if b > a { parts.append((kind, part, b - a)) }
+        }
+        if endWeek <= 0 || (endWeek <= startWeek && goal.seasonEnd != nil) {
+            // The season is over: rest, then the general base.
+            push(.recovery, .offSeason, 0, offSeasonRestWeeks)
+            push(.base, .offSeason, offSeasonRestWeeks, total)
+        } else {
+            push(.base, .offSeason, 0, startWeek - preSeasonWeeks)
+            push(.build, .preSeason, startWeek - preSeasonWeeks, startWeek)
+            push(.maintenance, .inSeason, startWeek, endWeek)
+            push(.recovery, .offSeason, endWeek, endWeek + offSeasonRestWeeks)
+            push(.base, .offSeason, endWeek + offSeasonRestWeeks, total)
+        }
+        if parts.isEmpty { return baseBuild(total: total, every: every) }
+        return parts.map { kind, part, weeks in
+            let grows = kind == .base || kind == .build
+            return PhaseShape(kind: kind, weeks: weeks, lighterEvery: kind == .recovery ? 0 : every,
+                              enduranceGrows: grows, season: part)
         }
     }
 

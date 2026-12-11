@@ -226,6 +226,7 @@ enum StudioStrengthText {
         case .pairedForTime: String(localized: "Paired to fit your time")
         case .programme(let id): String(localized: "Part of \(StudioProgrammes.programme(id)?.name ?? id)")
         case .supportsMainLifts: String(localized: "Supports the main lifts")
+        case .sport(let raw): StudioSportText.support(StudioGoal.Sport(rawValue: raw))
         }
     }
 
@@ -308,6 +309,7 @@ struct StudioWhySheet: View {
         case .pairedForTime: "link"
         case .programme: "book.closed.fill"
         case .supportsMainLifts: "square.stack.3d.up.fill"
+        case .sport: "figure.run"
         }
     }
 }

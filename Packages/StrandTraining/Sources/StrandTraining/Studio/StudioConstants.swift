@@ -189,6 +189,39 @@ public enum StudioConstants {
     /// short sessions, Campbell 1997, Robertson 2002).
     public static let balanceDays = 3
     public static let balanceMinutes = 15...20
+
+    // MARK: Match days (round-2 plan E slice 4a)
+
+    /// The day before and the day after a match hold at most easy work of this length, or mobility, and no strength.
+    /// Malone 2015 (IJSPP 10:489-97): the load of professional players is lowest on the day before a match; Nédélec
+    /// 2012 (Sports Med 42:997-1015): recovery after a match takes about 72 h. The 30 minutes are a NOOP choice.
+    public static let matchNeighbourMaxMinutes = 30
+}
+
+/// The light-day rule around matches, one reader for the solver and the audit.
+public enum StudioMatchRule {
+    /// Whether a session of this family, effort and length fits the day before or after a match.
+    public static func fitsNextToMatch(family: PlannedDay.Family, effort: StudioEffort, minutes: Int,
+                                       isStrength: Bool) -> Bool {
+        if family == .mobility { return true }
+        if isStrength { return false }
+        return effort <= .easy && minutes <= StudioConstants.matchNeighbourMaxMinutes
+    }
+
+    public static func fitsNextToMatch(_ s: StudioSession) -> Bool {
+        if case .fixed = s.content { return true }
+        if case .rest = s.content { return true }
+        var strength = false
+        if case .strength = s.content { strength = true }
+        return fitsNextToMatch(family: s.family, effort: s.effort, minutes: s.minutes, isStrength: strength)
+    }
+
+    /// Whether `day` is the day before (`eve`) or after (`after`) one of `matches`.
+    public static func neighbour(_ day: TrainingWeekday, matches: [TrainingWeekday]) -> (eve: Bool, after: Bool) {
+        let eve = matches.contains { (($0.rawValue - day.rawValue + 7) % 7) == 1 }
+        let after = matches.contains { ((day.rawValue - $0.rawValue + 7) % 7) == 1 }
+        return (eve, after)
+    }
 }
 
 /// The planning engine's version, stored in every plan the solver makes (`StudioPlan.engine`). Bump it with any

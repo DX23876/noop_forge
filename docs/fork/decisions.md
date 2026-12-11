@@ -3375,6 +3375,36 @@ The owner wants the best training planner of all time as the app's showcase, in 
   plain steps, no "repeat for the desired number", no anatomy words, an easier way where the move is hard). The
   reachable set is 32 again, all of them translated; the audit's reachable counts are all zero and the baseline is
   rewritten. The rest of the catalogue keeps upstream's text. Agent decision, owner checks.
+- **S54** P7 slice 4a and 4b, match days and the season (round-2 plan E). A sport goal's played days can be marked as
+  matches (`setSportDays(…, matchDays:)`, `StudioReason.matchDay`); plans from before have none. The day before and
+  the day after a match hold at most 30 easy minutes or mobility and no strength (`StudioMatchRule`, one reader for
+  the solver's soft weights of 0.1 each and the audit's new notices `matchEveTooHard` and `matchRecoveryShort`;
+  Malone 2015, Nédélec 2012; the 30 minutes are NOOP's). The two-matches-a-week rule (one maintenance strength
+  session on MD+2) is not built. A sport goal may carry `seasonStart` and `seasonEnd`. Reduced from the spec: the
+  season parts are a label over the existing engine phases (`StudioSeasonPart` on `PhaseShape` and `StudioPhase`)
+  instead of three new phase kinds, so no solver switch had to learn new cases: off-season runs on two weeks of
+  recovery (easy sessions only) then base, pre-season is the six weeks before the start on build (its quality
+  sessions are the conditioning intervals), in-season is maintenance with one strength session a week (Rønnestad
+  2011). "Extra conditioning only with fewer than two played days" is not built. The screens name the phases
+  "Off-season", "Pre-season" and "Season"; the goal sheet asks "Which of these days are matches?" and the season
+  dates; the coach can read and set `season_start` and `season_end`. Persona `footballSeason` is new; `footballer`
+  keeps its matches-free week (only its mobility and strength content moved, by S55). Agent decision, owner checks.
+- **S55** P7 slices 4c and 5, the sport list and what each sport leans on. `StudioGoal.Sport` gains rugby,
+  handball, volleyball, hockey, sprints and jumps, and throwing events (a distance event stays a running race).
+  `StudioSports` holds a profile per sport: catalogue exercises, six mobility drills (four new drill keys: wall
+  slides, hip circles, wrist and finger circles, side lunge stretch) and, for hiking and golf, the endurance family
+  that supports it. Changed from the spec: the sport's exercises are added to the strength sessions (up to two a
+  session, taken in turn, two sets well short of failure, a carry held 40 seconds, inserted after the first two lifts
+  so trimming for time takes plain accessories first) instead of pinned to movement slots, because most of them carry
+  no reviewed movement pattern and a pin would never land. Leg work only on a day that already trains the legs, and
+  none while a body part is spared, since the list has no reviewed load map yet. They carry the reason "Pulling
+  strength and grip for climbing" and its siblings, never an injury promise; the session carries
+  `StudioReason.sportSupport`. A hiking goal plans a long weekend hike that grows like a long run and one easy walk.
+  Conditioning is the season's pre-season for every sport (no per-sport conditioning kind), the combat rounds and the
+  plyometric block (40 to 100 contacts) are not built, and the audit's "one third of support sets in the focus
+  patterns" is not built. Personas `climber` and `hiker` are new; the hiker trains at a gym, because at home with
+  dumbbells the planner finds almost no exercises (an anatomy gap in the catalogue, reported in the round's report).
+  Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

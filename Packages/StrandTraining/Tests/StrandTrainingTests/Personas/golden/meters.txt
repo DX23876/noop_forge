@@ -25,3 +25,12 @@ weightLoss minimal: placements 36 memo 9 nodes 979 capped 0 objectives 43 season
 lifter primaryFirst: placements 4 memo 3 nodes 62 capped 0 objectives 8 season 3 audits 1
 lifter balanced: placements 31 memo 47 nodes 1652 capped 0 objectives 77 season 4 audits 1
 lifter minimal: placements 6 memo 4 nodes 62 capped 0 objectives 11 season 4 audits 1
+footballSeason primaryFirst: placements 29 memo 6 nodes 281 capped 0 objectives 22 season 5 audits 1
+footballSeason balanced: placements 29 memo 6 nodes 264 capped 0 objectives 22 season 3 audits 1
+footballSeason minimal: placements 3 memo 0 nodes 12 capped 0 objectives 4 season 3 audits 1
+climber primaryFirst: placements 29 memo 6 nodes 281 capped 0 objectives 22 season 5 audits 1
+climber balanced: placements 29 memo 6 nodes 281 capped 0 objectives 22 season 2 audits 1
+climber minimal: placements 3 memo 0 nodes 12 capped 0 objectives 4 season 2 audits 1
+hiker primaryFirst: placements 95 memo 21 nodes 4432 capped 0 objectives 101 season 2 audits 1
+hiker balanced: placements 75 memo 11 nodes 3477 capped 0 objectives 76 season 4 audits 1
+hiker minimal: placements 95 memo 16 nodes 3254 capped 0 objectives 105 season 4 audits 1

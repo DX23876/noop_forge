@@ -249,7 +249,8 @@ enum StudioToolSchema {
         "kind": choice(StudioGoal.Kind.allCases.map(\.rawValue)),
     ], "description": "id; due_day (yyyy-MM-dd); tier \(words(StudioGoal.EventTier.allCases)) (a: the season peaks for it); "
         + "sport_family; distance_m; target_time (\"h:mm:ss\"); target_weight_kg; lifts [{exercise_id, target_kg}]; "
-        + "regions [\(words(TrainingBodyRegion.allCases.filter { $0 != .other }))]; sport \(words(StudioGoal.Sport.allCases))."]
+        + "regions [\(words(TrainingBodyRegion.allCases.filter { $0 != .other }))]; sport \(words(StudioGoal.Sport.allCases)); "
+        + "season_start and season_end (yyyy-MM-dd, a sport goal's season: pre-season before, one strength session a week in it)."]
 
     static let requestProperties: [String: Any] = [
         "goals": list(goal, "Most important first, at most six."),

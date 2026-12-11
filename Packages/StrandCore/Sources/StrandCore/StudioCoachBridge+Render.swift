@@ -406,6 +406,8 @@ extension StudioCoachBridge {
         if !g.lifts.isEmpty { o.append(("lifts", .array(g.lifts.map { .string($0.exerciseId) }))) }
         if !g.regions.isEmpty { o.append(("regions", .array(g.regions.map { .string($0.rawValue) }))) }
         if let s = g.sport { o.append(("sport", .string(s.rawValue))) }
+        if let d = g.seasonStart { o.append(("season_start", .string(d))) }
+        if let d = g.seasonEnd { o.append(("season_end", .string(d))) }
         return .object(o)
     }
 

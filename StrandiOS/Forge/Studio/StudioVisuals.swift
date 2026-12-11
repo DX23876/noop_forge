@@ -99,7 +99,7 @@ struct StudioPlanHero: View {
             return String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))")
         }
         let line = String(localized: "Week \(currentWeek + 1) of \(plan.totalWeeks)")
-        return plan.phase(ofWeek: currentWeek).map { "\(line) · \(StudioPhaseText.name($0.phase.kind))" } ?? line
+        return plan.phase(ofWeek: currentWeek).map { "\(line) · \(StudioPhaseText.name($0.phase))" } ?? line
     }
 
     @ViewBuilder private var figures: some View {

@@ -96,11 +96,13 @@ struct StudioBuilderView: View {
                 StudioGoalDetailSheet(goal: goal, exercises: studio.exercises,
                                       played: Set(availability.sportSessions(goal.id).map(\.weekday)),
                                       playedMinutes: availability.sportSessions(goal.id).first?.minutes
-                                          ?? StudioAvailability.defaultSportMinutes) { saved, days, minutes in
+                                          ?? StudioAvailability.defaultSportMinutes,
+                                      matches: availability.matchDays(goal.id)) { saved, days, minutes, matches in
                     goals.replace(saved)
                     if saved.kind == .sport {
                         availability.setSportDays(days, minutes: minutes,
-                                                  title: StudioSportText.name(saved.sport ?? .other), goalId: saved.id)
+                                                  title: StudioSportText.name(saved.sport ?? .other), goalId: saved.id,
+                                                  matchDays: matches)
                     }
                 }
             }

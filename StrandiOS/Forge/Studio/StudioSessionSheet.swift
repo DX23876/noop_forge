@@ -183,6 +183,10 @@ enum StudioDrillText {
         case "toe-walk": return String(localized: "Toe walking")
         case "tandem-walk": return String(localized: "Heel-to-toe walking")
         case "walk-and-turn": return String(localized: "Walk and turn around")
+        case "wall-slide": return String(localized: "Wall slides")
+        case "hip-circles": return String(localized: "Hip circles")
+        case "wrist-circles": return String(localized: "Wrist and finger circles")
+        case "side-lunge-stretch": return String(localized: "Side lunge stretch")
         default: return nil
         }
     }

@@ -64,13 +64,26 @@ public struct StudioAvailability: Codable, Equatable, Sendable {
         fixed.filter { $0.id.hasPrefix("sport-\(goalId)-") }
     }
 
-    /// Replaces the played days of a sport goal; no days removes them.
-    public mutating func setSportDays(_ weekdays: Set<TrainingWeekday>, minutes: Int, title: String, goalId: String) {
+    /// Replaces the played days of a sport goal; no days removes them. `matchDays` marks the played days that are
+    /// matches (`StudioReason.matchDay`); days outside `weekdays` are ignored, and plans from before have none.
+    public mutating func setSportDays(_ weekdays: Set<TrainingWeekday>, minutes: Int, title: String, goalId: String,
+                                      matchDays: Set<TrainingWeekday> = []) {
         fixed.removeAll { $0.id.hasPrefix("sport-\(goalId)-") }
         for w in weekdays.sorted(by: { $0.rawValue < $1.rawValue }) {
             fixed.append(StudioSession(id: Self.sportSessionId(goalId, w), family: .other, effort: .steady, title: title,
-                                       weekday: w, minutes: max(15, minutes), serves: [goalId], content: .fixed))
+                                       weekday: w, minutes: max(15, minutes), serves: [goalId], content: .fixed,
+                                       reasons: matchDays.contains(w) ? [.matchDay] : []))
         }
+    }
+
+    /// The played days of a sport goal that are matches.
+    public func matchDays(_ goalId: String) -> Set<TrainingWeekday> {
+        Set(sportSessions(goalId).filter { $0.reasons.contains(.matchDay) }.map(\.weekday))
+    }
+
+    /// Weekdays of every match in the week, for the light-day and recovery-day rules (solver, audit).
+    public var allMatchDays: [TrainingWeekday] {
+        fixed.filter { $0.reasons.contains(.matchDay) }.map(\.weekday)
     }
 }
 
@@ -226,11 +239,23 @@ public struct StudioPhase: Codable, Equatable, Hashable, Sendable, Identifiable 
     public var template: [StudioSession]
     /// How the weeks grow inside the phase.
     public var growth: StudioGrowth
+    /// The part of a sport's season the phase falls in (slice 4b), shown instead of the engine phase's name. Nil for
+    /// every plan without season dates.
+    public var season: StudioSeasonPart?
 
     public init(id: String = UUID().uuidString, kind: Kind, weeks: Int, template: [StudioSession],
-                growth: StudioGrowth = .init()) {
+                growth: StudioGrowth = .init(), season: StudioSeasonPart? = nil) {
         self.id = id; self.kind = kind; self.weeks = max(1, weeks); self.template = template; self.growth = growth
+        self.season = season
     }
+}
+
+/// The parts of a team sport's season (round-2 plan E slice 4b). Each runs on an engine phase: off-season on
+/// recovery then base, pre-season on build (strength and conditioning intervals), in-season on maintenance with one
+/// strength session a week (Rønnestad, Nymark, Raastad 2011, JSCR 25:2653-60: one session a week held strength
+/// through a season).
+public enum StudioSeasonPart: String, Codable, CaseIterable, Sendable {
+    case offSeason, preSeason, inSeason
 }
 
 /// How the weeks of a phase change from the template. Strength loads progress in the logger by each exercise's own
