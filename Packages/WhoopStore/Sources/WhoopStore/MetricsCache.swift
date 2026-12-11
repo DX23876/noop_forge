@@ -474,6 +474,29 @@ extension WhoopStore {
         }
     }
 
+    /// Hand ONE stored row back to detection: clear its `userEdited` flag and keep everything else, so the
+    /// next pass's detection of that night overwrites it through `upsertSleepSessions` like any detected row.
+    /// For a repair of rows that were flagged as the wearer's without being theirs (`SleepMarkBounds`).
+    /// Returns rows changed (0 when no such edited row).
+    @discardableResult
+    public func releaseSleepEdit(deviceId: String, startTs: Int) async throws -> Int {
+        try syncWrite { db in
+            let prior: Row? = try Row.fetchOne(db, sql: """
+                SELECT startTs, endTs, startTsAdjusted FROM sleepSession
+                WHERE deviceId = ? AND startTs = ? AND userEdited = 1
+                """, arguments: [deviceId, startTs])
+            try db.execute(sql: "UPDATE sleepSession SET userEdited = 0 WHERE deviceId = ? AND startTs = ? AND userEdited = 1",
+                           arguments: [deviceId, startTs])
+            let changed = db.changesCount
+            if changed > 0, let prior {
+                let effectiveStart: Int = prior["startTsAdjusted"] ?? prior["startTs"]
+                let end: Int = prior["endTs"]
+                try Self.markAnalysisInputsChanged(db, deviceId: deviceId, timestamps: [effectiveStart, end])
+            }
+            return changed
+        }
+    }
+
     /// Delete ONE sleep session entirely — the delete half of `applySleepEdit` with no re-insert.
     /// (deviceId, startTs) is the primary key, so it uniquely identifies the row, letting the user clear a
     /// misread or spurious night so the day recomputes without it (#68/#281). Returns rows deleted (0 when

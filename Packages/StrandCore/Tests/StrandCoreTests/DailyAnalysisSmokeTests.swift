@@ -38,7 +38,11 @@ final class DailyAnalysisSmokeTests: XCTestCase {
             return await reader.rawWorkoutRows(from: now - days * 86_400, to: now + 86_400, dismissedDetectedSpans: [])
         }
         func selfHealEditedStages(from windowStart: Int, to windowEnd: Int, unchangedDays: Set<String>,
-                                  tzOffsetSeconds: Int) async -> [CachedSleepSession] { [] }
+                                  tzOffsetSeconds: Int) async -> [CachedSleepSession] {
+            // The stored corrections, as the app's repository hands them to the pass (without its re-staging).
+            ((try? await reader.store.sleepSessions(deviceId: reader.activeDeviceId + "-noop", from: windowStart,
+                                                    to: windowEnd, limit: Int.max)) ?? []).filter(\.userEdited)
+        }
         func resolvedSteps(from: String, to: String) async -> MetricSeriesResolution {
             await MetricResolver.resolvedSteps(store: reader.store, actualWhoopSource: reader.activeDeviceId,
                                                from: from, to: to)
@@ -752,5 +756,94 @@ final class DailyAnalysisSmokeTests: XCTestCase {
 
         XCTAssertGreaterThanOrEqual(services.storeHandleCalls, 2, "the step's pass and the queued re-pass both ran")
         XCTAssertFalse(engine.computing, "no pass is still running when the step returns")
+    }
+
+    // MARK: - Sleep marks bound the night without locking it (2026-12-11)
+
+    /// A tester tapped "going to sleep" at 04:09 while the strap had synced only to 05:33. The old path wrote
+    /// the tap as a hand correction at that moment, so the night stayed 78 minutes long while eleven hours of
+    /// sleep arrived after it. Here the first pass sees the night only to 01:00, the rest arrives, and the
+    /// second pass must give the whole night, still starting at the tap and still a detected row.
+    func testABedtimeTapBeforeTheNightHasSyncedDoesNotLockIt() async throws {
+        let store = try await WhoopStore.inMemory()
+        let services = StoreServices(reader: StoreReader(store: store, activeDeviceId: "my-whoop",
+                                                         registeredWhoopIds: []))
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: Date()))!
+        let start = Int(yesterday.timeIntervalSince1970)
+        // Asleep (still, 50 bpm) from 23:00 the evening before until 07:00, awake (moving, 70 bpm) either side.
+        func asleep(_ t: Int) -> Bool { t >= start - 3_600 && t < start + 7 * 3_600 }
+        let hr = stride(from: start - 10 * 3_600, to: start + 16 * 3_600, by: 60).map {
+            HRSample(ts: $0, bpm: asleep($0) ? 50 : 70)
+        }
+        let synced = start + 2 * 3_600
+        func streams(_ rows: [HRSample]) -> Streams {
+            Streams(hr: rows, gravity: rows.map {
+                asleep($0.ts) ? GravitySample(ts: $0.ts, x: 0, y: 0, z: 1)
+                              : GravitySample(ts: $0.ts, x: Double(($0.ts / 60) % 2) * 0.6, y: 0.3, z: 0.8)
+            })
+        }
+        try await store.insert(streams(hr.filter { $0.ts < synced }), deviceId: "my-whoop")
+        // The tap, to the second, off the whole minute like a real one.
+        let bedtime = start - 3_600 + 20 * 60 + 7
+        try await store.upsertMetricSeries([MetricPoint(day: StoreReader.localDayKey(
+            Date(timeIntervalSince1970: TimeInterval(bedtime))), key: SleepMarkBounds.bedtimeKey,
+            value: Double(bedtime))], deviceId: "my-whoop")
+
+        let engine = DailyAnalysis(services: services, profile: Profile(), deviceId: "my-whoop", host: Host(),
+                                   messages: { "\($0)" })
+        await engine.analyzeRecent(maxDays: 2, force: true, allowDayReuse: false)
+        let first = try await store.sleepSessions(deviceId: "my-whoop-noop", from: start - 86_400,
+                                                  to: start + 86_400, limit: 20)
+        let partial = try XCTUnwrap(first.max { $0.endTs - $0.startTs < $1.endTs - $1.startTs },
+                                    "the synced part of the night is detected")
+        XCTAssertEqual(partial.effectiveStartTs, bedtime, "the tap bounds the night at once")
+        XCTAssertFalse(partial.userEdited, "a tap is no hand correction: the night stays detected")
+        XCTAssertLessThanOrEqual(partial.endTs, synced)
+
+        try await store.insert(streams(hr.filter { $0.ts >= synced }), deviceId: "my-whoop")
+        await engine.analyzeRecent(maxDays: 2, force: true, allowDayReuse: false)
+        let second = try await store.sleepSessions(deviceId: "my-whoop-noop", from: start - 86_400,
+                                                   to: start + 86_400, limit: 20)
+        let night = try XCTUnwrap(second.max { $0.endTs - $0.startTs < $1.endTs - $1.startTs })
+        XCTAssertEqual(night.effectiveStartTs, bedtime, "the tap still bounds the grown night")
+        XCTAssertGreaterThan(night.endTs, start + 6 * 3_600, "the night grows with the data: \(second)")
+        XCTAssertFalse(night.userEdited)
+        XCTAssertFalse(second.contains { $0.userEdited }, "no locked twin is left beside it: \(second)")
+    }
+
+    /// The one-time repair hands a night the old path locked back to detection, and only that one: a night the
+    /// wearer corrected in the picker keeps its correction, and the repair runs once.
+    func testTheRepairReleasesOnlyNightsTheOldMarkPathLocked() async throws {
+        let store = try await WhoopStore.inMemory()
+        let base = 1_796_900_000 - 1_796_900_000 % 86_400
+        let bedtime = base + 4 * 3_600 + 9 * 60 + 12
+        let locked = CachedSleepSession(startTs: base + 4 * 3_600 + 3 * 60 + 1, endTs: base + 5 * 3_600 + 33 * 60 + 39,
+                                        efficiency: nil, restingHr: nil, avgHrv: nil, stagesJSON: nil,
+                                        userEdited: true, startTsAdjusted: bedtime)
+        // The wearer later corrected the wake in the picker: a whole-minute end. Theirs, so kept.
+        let corrected = CachedSleepSession(startTs: base + 86_400 + 4 * 3_600 + 3 * 60 + 1,
+                                           endTs: base + 86_400 + 11 * 3_600,
+                                           efficiency: nil, restingHr: nil, avgHrv: nil, stagesJSON: nil,
+                                           userEdited: true, startTsAdjusted: bedtime + 86_400)
+        _ = try await store.upsertSleepSessions([locked, corrected], deviceId: "my-whoop-noop")
+        try await store.upsertMetricSeries([
+            MetricPoint(day: StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(bedtime))),
+                        key: SleepMarkBounds.bedtimeKey, value: Double(bedtime)),
+            MetricPoint(day: StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(bedtime + 86_400))),
+                        key: SleepMarkBounds.bedtimeKey, value: Double(bedtime + 86_400)),
+        ], deviceId: "my-whoop")
+
+        let now = base + 3 * 86_400
+        let released = await SleepMarkBounds.repairMarkLocks(store: store, computedId: "my-whoop-noop", now: now)
+        XCTAssertEqual(released, 1)
+        let rows = try await store.sleepSessions(deviceId: "my-whoop-noop", from: 0, to: now, limit: 10)
+        XCTAssertEqual(rows.first { $0.startTs == locked.startTs }?.userEdited, false)
+        XCTAssertEqual(rows.first { $0.startTs == corrected.startTs }?.userEdited, true)
+        let cursor = try await store.cursor(SleepMarkBounds.repairCursor)
+        XCTAssertNotNil(cursor)
+
+        _ = try await store.upsertSleepSessions([locked], deviceId: "my-whoop-noop")
+        let again = await SleepMarkBounds.repairMarkLocks(store: store, computedId: "my-whoop-noop", now: now)
+        XCTAssertEqual(again, 0, "the cursor keeps it to one run")
     }
 }
