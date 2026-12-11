@@ -215,22 +215,7 @@ struct HealthspanSection: View {
         }
     }
 
-    static func componentName(_ c: HealthspanEngine.Component) -> String {
-        switch c {
-        case .sleepDuration: return String(localized: "Hours of sleep")
-        case .sleepConsistency: return String(localized: "Sleep consistency")
-        case .dailySteps: return String(localized: "Daily steps")
-        // Named for what the studies measured, not "zones": the app's own zones are % of maximum heart rate,
-        // these follow the heart-rate reserve.
-        case .zone13: return String(localized: "Moderate activity")
-        case .zone45: return String(localized: "Vigorous activity")
-        case .strength: return String(localized: "Strength activity")
-        case .vo2max: return String(localized: "VO₂max")
-        // Not the app's resting HR (the night's lowest five minutes): the whole-sleep mean the method uses.
-        case .restingHR: return String(localized: "Average sleeping heart rate")
-        case .leanMass: return String(localized: "Lean body mass")
-        }
-    }
+    static func componentName(_ c: HealthspanEngine.Component) -> String { HealthspanComponentText.name(c) }
 
     static func value(_ c: HealthspanEngine.Component, _ v: Double) -> String {
         let whole = v.formatted(.number.precision(.fractionLength(0)))

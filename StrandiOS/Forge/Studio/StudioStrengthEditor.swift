@@ -29,14 +29,7 @@ struct StudioStrengthEditor: View {
     @State private var swapping: StudioExercise?
     @State private var adding = false
 
-    private var strength: StudioStrength {
-        if case .strength(let s) = session.content { return s }
-        return StudioStrength(exercises: [])
-    }
-
-    private func set(_ items: [StudioExercise]) {
-        session.content = .strength(StudioStrength(exercises: items))
-    }
+    private var strength: StudioStrength { StudioStrengthEdit.strength(session) }
 
     private func name(_ id: String) -> String { exercises.first { $0.id == id }.map { ExerciseNameText.title($0) } ?? id }
 
@@ -98,7 +91,7 @@ struct StudioStrengthEditor: View {
                             .monospacedDigit()
                             .foregroundStyle(.white)
                             .frame(minWidth: 22, minHeight: 22)
-                            .background(StudioTileBackground(tint: StudioKind.tint(.strength), radius: 11))
+                            .background(StudioTileBackground(tint: StudioKind.tint(.strength).color, radius: 11))
                             .offset(x: -6, y: -6)
                             .accessibilityHidden(true)
                     }
@@ -124,14 +117,12 @@ struct StudioStrengthEditor: View {
         .swipeActions(edge: .leading) {
             if setup != nil {
                 Button { disliking = false; swapping = exercise } label: { Label(String(localized: "Swap"), systemImage: "arrow.left.arrow.right") }
-                    .tint(StudioKind.tint(.strength))
+                    .tint(StudioKind.tint(.strength).color)
             }
         }
         .swipeActions {
             Button(role: .destructive) {
-                var copy = strength.exercises
-                copy.remove(at: index)
-                set(copy)
+                StudioStrengthEdit.delete(at: index, in: &session)
             } label: { Label(String(localized: "Delete"), systemImage: "trash") }
         }
         .contextMenu {
@@ -158,53 +149,25 @@ struct StudioStrengthEditor: View {
         if let e = exercises.first(where: { $0.id == exercise.exerciseId }) {
             TrainingExercisePicture(exercise: e, side: 64, outlined: false)
         } else {
-            StudioDeepSymbol(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength), size: 64)
+            StudioDeepSymbol(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength).color, size: 64)
         }
     }
 
     /// Exercises a joint report holds back for now (`ExerciseSwap.held`, 14 days), as in the old planner.
-    private var held: Set<String> {
-        let today = StrengthDraftBuilder.dayString(Date())
-        return ExerciseSwap.held(ExerciseSwap.decode(UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey)),
-                                 today: today)
-    }
+    private var held: Set<String> { StudioStrengthEdit.held() }
 
     private func swap(_ ex: StudioExercise, _ choice: StudioSwapChoice) {
         // The session in the sheet changes either way, so Done keeps it; the whole plan follows through the callback.
-        set(strength.exercises.map { e in
-            guard e.id == ex.id else { return e }
-            var out = e
-            out.exerciseId = choice.exerciseId
-            out.variant = nil
-            out.why = [.chosen]
-            return out
-        })
+        StudioStrengthEdit.swap(entryId: ex.id, to: choice.exerciseId, in: &session)
         if choice.scope == .wholePlan { onSwapWholePlan?(ex, choice) }
     }
 
-    private func add(_ e: TrainingExercise) {
-        var copy = strength.exercises
-        copy.append(StudioExercise(id: "\(session.id)-add-\(UUID().uuidString.prefix(8))", exerciseId: e.id,
-                                   sets: (0..<3).map { _ in StudioSet(kind: .working, repsMin: 8, repsMax: 12, rir: 2) },
-                                   restSeconds: 90, why: [.chosen]))
-        set(copy)
-    }
+    private func add(_ e: TrainingExercise) { StudioStrengthEdit.add(exerciseId: e.id, in: &session) }
 
-    private func move(_ index: Int, by offset: Int) {
-        var copy = strength.exercises
-        copy.swapAt(index, index + offset)
-        set(copy)
-    }
+    private func move(_ index: Int, by offset: Int) { StudioStrengthEdit.move(index, by: offset, in: &session) }
 
     /// "3 × 6–8 · 2 in the tank · 2:30 rest"
-    private func summary(_ exercise: StudioExercise) -> String {
-        let working = exercise.sets.filter { $0.kind != .warmup }
-        var parts: [String] = []
-        if let first = working.first { parts.append("\(working.count) × \(StudioSetText.reps(first))") }
-        if let rir = working.first?.rir { parts.append(StudioSetText.reserve(rir, detailed: detailed)) }
-        parts.append(String(localized: "\(StudioStepText.length(.seconds(exercise.restSeconds))) rest"))
-        return parts.joined(separator: " · ")
-    }
+    private func summary(_ exercise: StudioExercise) -> String { StudioStrengthEdit.summary(exercise, detailed: detailed) }
 
     // MARK: Sets
 
@@ -212,29 +175,21 @@ struct StudioStrengthEditor: View {
         let exercise = strength.exercises[index]
         ForEach(Array(exercise.sets.enumerated()), id: \.offset) { s, entry in
             StudioSetRow(set: Binding(get: { strength.exercises[index].sets[s] }, set: { value in
-                var copy = strength.exercises
-                copy[index].sets[s] = value
-                set(copy)
+                StudioStrengthEdit.replaceSet(exercise: index, set: s, with: value, in: &session)
             }), number: s + 1, detailed: detailed)
         }
         .onDelete { offsets in
-            var copy = strength.exercises
-            copy[index].sets.remove(atOffsets: offsets)
-            set(copy)
+            StudioStrengthEdit.deleteSets(exercise: index, offsets: offsets, in: &session)
         }
         HStack {
             Button {
-                var copy = strength.exercises
-                copy[index].sets.append(copy[index].sets.last ?? StudioSet(repsMin: 8, repsMax: 10, rir: 2))
-                set(copy)
+                StudioStrengthEdit.addSet(exercise: index, in: &session)
             } label: { Label(String(localized: "Add set"), systemImage: "plus") }
             .buttonStyle(.borderless)
             Spacer()
             Stepper(value: Binding(get: { exercise.restSeconds }, set: { value in
-                var copy = strength.exercises
-                copy[index].restSeconds = value
-                set(copy)
-            }), in: 15...600, step: 15) {
+                StudioStrengthEdit.setRest(exercise: index, seconds: value, in: &session)
+            }), in: StudioStrengthEdit.restRange, step: StudioStrengthEdit.restStep) {
                 Text(String(localized: "Rest \(StudioStepText.length(.seconds(exercise.restSeconds)))"))
                     .font(.system(.footnote)).monospacedDigit()
             }
@@ -246,26 +201,14 @@ struct StudioStrengthEditor: View {
 
     /// Joins this exercise with the next one (or parts them). Shown between the two, as a link glyph and a word.
     private func supersetToggle(index: Int) -> some View {
-        let a = strength.exercises[index], b = strength.exercises[index + 1]
-        let joined = a.supersetGroup != nil && a.supersetGroup == b.supersetGroup
+        let joined = StudioStrengthEdit.joined(strength.exercises, at: index)
         return Button {
-            var copy = strength.exercises
-            if joined {
-                copy[index + 1].supersetGroup = nil
-                if !(index > 0 && copy[index - 1].supersetGroup == copy[index].supersetGroup) {
-                    copy[index].supersetGroup = nil
-                }
-            } else {
-                let group = copy[index].supersetGroup ?? ((copy.compactMap(\.supersetGroup).max() ?? 0) + 1)
-                copy[index].supersetGroup = group
-                copy[index + 1].supersetGroup = group
-            }
-            set(copy)
+            StudioStrengthEdit.toggleSuperset(at: index, in: &session)
         } label: {
             Label(joined ? String(localized: "Superset with the next") : String(localized: "Join as superset"),
                   systemImage: joined ? "link" : "link.badge.plus")
                 .font(.system(.caption, weight: joined ? .semibold : .regular))
-                .foregroundStyle(joined ? StudioKind.tint(.strength) : ForgeColor.secondary)
+                .foregroundStyle(joined ? StudioKind.tint(.strength).color : ForgeColor.secondary)
         }
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity, alignment: .center)
@@ -284,26 +227,26 @@ struct StudioSetRow: View {
             Picker(String(localized: "Kind"), selection: $set.kind) {
                 ForEach(StudioSet.Kind.allCases, id: \.self) { Text(StudioSetText.kind($0)).tag($0) }
             }
-            Stepper(value: Binding(get: { set.repsMin ?? 8 }, set: { set.repsMin = $0; set.repsMax = max($0, set.repsMax ?? $0) }),
-                    in: 1...50) {
-                row(String(localized: "Reps from"), "\(set.repsMin ?? 8)")
+            Stepper(value: Binding(get: { StudioSetEdit.repsMin(set) }, set: { StudioSetEdit.setRepsMin($0, in: &set) }),
+                    in: StudioSetEdit.repsRange) {
+                row(String(localized: "Reps from"), "\(StudioSetEdit.repsMin(set))")
             }
-            Stepper(value: Binding(get: { set.repsMax ?? set.repsMin ?? 8 },
-                                   set: { set.repsMax = $0; set.repsMin = min($0, set.repsMin ?? $0) }),
-                    in: 1...50) {
-                row(String(localized: "Reps to"), "\(set.repsMax ?? set.repsMin ?? 8)")
+            Stepper(value: Binding(get: { StudioSetEdit.repsMax(set) }, set: { StudioSetEdit.setRepsMax($0, in: &set) }),
+                    in: StudioSetEdit.repsRange) {
+                row(String(localized: "Reps to"), "\(StudioSetEdit.repsMax(set))")
             }
-            Stepper(value: Binding(get: { set.rir ?? 2 }, set: { set.rir = $0 }), in: 0...5, step: 1) {
+            Stepper(value: Binding(get: { StudioSetEdit.rir(set) }, set: { set.rir = $0 }),
+                    in: StudioSetEdit.rirRange, step: StudioSetEdit.rirStep) {
                 row(detailed ? String(localized: "Reps in reserve") : String(localized: "In the tank"),
-                    (set.rir ?? 2).formatted(.number.precision(.fractionLength(0))))
+                    StudioSetEdit.rirText(set))
             }
             if detailed {
-                Stepper(value: Binding(get: { set.percent1RM ?? 0.75 }, set: { set.percent1RM = $0 }),
-                        in: 0.3...1.0, step: 0.025) {
-                    row(String(localized: "Of your max"), (set.percent1RM ?? 0.75).formatted(.percent.precision(.fractionLength(0...1))))
+                Stepper(value: Binding(get: { StudioSetEdit.percent(set) }, set: { set.percent1RM = $0 }),
+                        in: StudioSetEdit.percentRange, step: StudioSetEdit.percentStep) {
+                    row(String(localized: "Of your max"), StudioSetEdit.percentText(set))
                 }
                 TextField(String(localized: "Tempo, e.g. 3-1-1"), text: Binding(get: { set.tempo ?? "" },
-                                                                                  set: { set.tempo = $0.isEmpty ? nil : $0 }))
+                                                                                  set: { StudioSetEdit.setTempo($0, in: &set) }))
                     .textInputAutocapitalization(.never)
                     .keyboardType(.numbersAndPunctuation)
             }
@@ -335,29 +278,4 @@ struct StudioSetRow: View {
     }
 }
 
-enum StudioSetText {
-    static func kind(_ kind: StudioSet.Kind) -> String {
-        switch kind {
-        case .warmup: return String(localized: "Warm-up")
-        case .working: return String(localized: "Working")
-        case .top: return String(localized: "Top set")
-        case .backoff: return String(localized: "Back-off")
-        case .amrap: return String(localized: "As many as you can")
-        }
-    }
-
-    static func reps(_ set: StudioSet) -> String {
-        switch (set.repsMin, set.repsMax) {
-        case let (lo?, hi?) where lo != hi: return "\(lo)–\(hi)"
-        case let (lo?, _): return "\(lo)"
-        case let (nil, hi?): return "\(hi)"
-        default: return set.durationS.map { StudioStepText.length(.seconds($0)) } ?? "–"
-        }
-    }
-
-    static func reserve(_ rir: Double, detailed: Bool) -> String {
-        let n = Int(rir.rounded())
-        return detailed ? String(localized: "RIR \(n)") : String(localized: "\(n) in the tank")
-    }
-}
 #endif

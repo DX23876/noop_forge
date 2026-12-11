@@ -223,7 +223,7 @@ struct StudioActiveCard: View {
                         .font(.system(.body, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(StudioKind.tint(session.family)))
+                        .background(Circle().fill(StudioKind.tint(session.family).color))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(String(localized: "Start \(StudioSessionText.title(session))")))

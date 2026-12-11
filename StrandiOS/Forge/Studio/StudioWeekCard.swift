@@ -14,12 +14,9 @@ struct StudioWeekCard: View {
     var weekStart: TrainingWeekStart = .stored()
     var onAddFixed: () -> Void = {}
 
-    private static let presets = [0, 30, 45, 60, 90]
+    private static let presets = StudioWeekCardLogic.presets
 
-    private var order: [TrainingWeekday] {
-        weekStart == .sunday ? [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
-                             : TrainingWeekday.allCases
-    }
+    private var order: [TrainingWeekday] { StudioWeekCardLogic.order(weekStart) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -54,7 +51,7 @@ struct StudioWeekCard: View {
                 .padding(16)
                 ForgeRowDivider(inset: 16)
                 Button(action: onAddFixed) {
-                    ForgeRow(systemImage: "sportscourt.fill", tint: StudioKind.tint(.other),
+                    ForgeRow(systemImage: "sportscourt.fill", tint: StudioKind.tint(.other).color,
                              title: String(localized: "Fixed sessions"),
                              subtitle: availability.fixed.isEmpty ? String(localized: "Team practice, a class, a match")
                                                                   : availability.fixed.map(\.title).joined(separator: ", "))
@@ -66,21 +63,14 @@ struct StudioWeekCard: View {
         .sensoryFeedback(.selection, trigger: availability)
     }
 
-    private var total: String {
-        let minutes = availability.weeklyMinutes
-        return Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
-    }
+    private var total: String { StudioWeekCardLogic.total(availability) }
 
     private func day(_ weekday: TrainingWeekday) -> StudioAvailability.Day {
-        availability.day(weekday) ?? StudioAvailability.Day(weekday: weekday, minutes: 0)
+        StudioWeekCardLogic.day(weekday, in: availability)
     }
 
     private func update(_ weekday: TrainingWeekday, _ change: (inout StudioAvailability.Day) -> Void) {
-        var entry = day(weekday)
-        change(&entry)
-        availability.days.removeAll { $0.weekday == weekday }
-        if entry.minutes > 0 { availability.days.append(entry) }
-        availability.days.sort { $0.weekday.rawValue < $1.weekday.rawValue }
+        StudioWeekCardLogic.update(weekday, in: &availability, change)
     }
 
     private func dayRow(_ weekday: TrainingWeekday) -> some View {
@@ -124,7 +114,7 @@ struct StudioWeekCard: View {
             if entry.minutes > 0 {
                 HStack(spacing: 16) {
                     DatePicker(String(localized: "Start"), selection: Binding(
-                        get: { Self.time(entry.preferredStart ?? 18 * 60) },
+                        get: { Self.time(entry.preferredStart ?? StudioWeekCardLogic.defaultStart) },
                         set: { date in update(weekday) { $0.preferredStart = Self.minutes(date) } }),
                                displayedComponents: .hourAndMinute)
                         .font(.system(.footnote))
@@ -151,19 +141,4 @@ struct StudioWeekCard: View {
     }
 }
 
-enum StudioWeekdayText {
-    static func name(_ weekday: TrainingWeekday) -> String {
-        // Calendar weekday numbers start at Sunday = 1; TrainingWeekday at Monday = 1.
-        let symbols = Calendar.current.weekdaySymbols
-        let index = weekday == .sunday ? 0 : weekday.rawValue
-        return symbols.indices.contains(index) ? symbols[index] : "\(weekday)"
-    }
-
-    /// The short name ("Mo", "Mon") for narrow columns.
-    static func short(_ weekday: TrainingWeekday) -> String {
-        let symbols = Calendar.current.shortWeekdaySymbols
-        let index = weekday == .sunday ? 0 : weekday.rawValue
-        return symbols.indices.contains(index) ? symbols[index] : "\(weekday)"
-    }
-}
 #endif

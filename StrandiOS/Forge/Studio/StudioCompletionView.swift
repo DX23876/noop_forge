@@ -11,16 +11,6 @@ import StrandCore
 //
 // Analysis migration required: no.
 
-/// What the wearer answered on the screen after a session; every answer is optional.
-struct StudioCompletionAnswers: Equatable {
-    var effort: Int?
-    var feeling: Int?
-    var length: Int?
-    var sore: Set<BodyCare.Part> = []
-    /// "Tell me more" for strength: exercise id → liked (true) or not (false) (round-2 plan B.2.4).
-    var liked: [String: Bool] = [:]
-}
-
 struct StudioCompletionView: View {
     let session: StudioSession
     let seconds: Int
@@ -46,10 +36,7 @@ struct StudioCompletionView: View {
 
     /// The recap's minutes when it timed the session (a guided player), else the session's own length: the recap
     /// of a logged workout has no player and counts zero.
-    private var minutes: Int {
-        if let timed = recap?.minutes, timed > 0 { return timed }
-        return Int((Double(seconds) / 60).rounded())
-    }
+    private var minutes: Int { StudioCompletionLogic.minutes(recap: recap, seconds: seconds) }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -356,7 +343,7 @@ struct StudioLoggedCompletionGate<Summary: View>: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let match, !showsSummary {
                 StudioCompletionView(session: match.session, seconds: max(0, workout.endedAt - workout.startedAt),
-                                     recap: recap, tint: StudioKind.tint(.strength),
+                                     recap: recap, tint: StudioKind.tint(.strength).color,
                                      onSave: { answers in
                                          Task {
                                              await studio.recordAnswers(answers, session: match.session,
@@ -383,13 +370,9 @@ struct StudioLoggedCompletionGate<Summary: View>: View {
         }
         .task {
             await studio.load(repo: repo)
-            if let plan = studio.active {
-                for id in workout.routineIds {
-                    if let found = StudioMaterialize.session(ofRoutine: id, in: plan) {
-                        match = (plan, found.week, found.session)
-                        break
-                    }
-                }
+            if let plan = studio.active,
+               let found = StudioCompletionLogic.session(ofRoutines: workout.routineIds, in: plan) {
+                match = (plan, found.week, found.session)
             }
             if let match {
                 recap = await studio.recap(match.session, plan: match.plan, week: match.week, player: nil, repo: repo)
@@ -405,10 +388,8 @@ struct StudioLoggedCompletionGate<Summary: View>: View {
 
     /// The heaviest completed work set, in the wearer's unit.
     private var bestSet: String? {
-        let sets = workout.exercises.flatMap(\.sets).filter { $0.isCompleted && $0.phase == .work }
-        guard let best = sets.filter({ ($0.weightKg ?? 0) > 0 && ($0.reps ?? 0) > 0 })
-            .max(by: { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }),
-              let kg = best.weightKg, let reps = best.reps else { return nil }
+        guard let best = StudioCompletionLogic.bestSet(workout) else { return nil }
+        let kg = best.kg, reps = best.reps
         let imperial = UnitSystem(rawValue: unitSystemRaw) == .imperial
         let mass = Measurement(value: kg, unit: UnitMass.kilograms).converted(to: imperial ? .pounds : .kilograms)
             .formatted(.measurement(width: .abbreviated, usage: .asProvided,

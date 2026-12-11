@@ -58,6 +58,9 @@ public enum CorePlans {
         /// "lighter week" and its sentence while this week's sessions are eased (the block's lighter week or one the
         /// wearer took), from the funnel the sessions are prescribed by; nil otherwise.
         public var lighterWeek: String? = nil
+        /// True for the programme that holds a Studio plan's strength routines (`StudioPlanSync.isCarrier`): the
+        /// Studio card shows those, so the strength card leaves this one out.
+        public var isStudioCarrier: Bool = false
         public var lighterWeekDetail: String? = nil
     }
 
@@ -550,6 +553,7 @@ public enum CorePlans {
             plan.lighterWeek = String(localized: "lighter week")
             plan.lighterWeekDetail = String(localized: "A lighter week: this week's sessions are prescribed at \(Int((lighter * 100).rounded())) % of their load.")
         }
+        plan.isStudioCarrier = StudioPlanSync.isCarrier(program)
         return plan
     }
 

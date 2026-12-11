@@ -63,7 +63,7 @@ struct StudioDemoPageView: View {
                 let week = studio.currentWeekIndex(of: plan) ?? 0
                 if let session = plan.week(week).first(where: { if case .endurance = $0.content { return true }; return false }) {
                     StudioCompletionView(session: session, seconds: 41 * 60, recap: recap,
-                                         tint: StudioKind.tint(session.family), onSave: { _ in }, onNotNow: {},
+                                         tint: StudioKind.tint(session.family).color, onSave: { _ in }, onNotNow: {},
                                          exerciseName: studio.exerciseName)
                         .padding(24)
                         .background(ForgeColor.guidedStage.ignoresSafeArea())

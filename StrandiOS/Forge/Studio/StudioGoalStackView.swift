@@ -42,22 +42,15 @@ struct StudioGoalStackView: View {
     private func tile(_ t: StudioGoal.Tile) -> some View {
         let kind = t.kind
         let sample = StudioGoal(kind: kind, family: t.family)
-        let rank = stack.goals.firstIndex(where: t.matches).map { $0 + 1 }
-        let count = stack.goals.filter(t.matches).count
-        let full = stack.goals.count >= StudioGoalStack.maxGoals
-        let tint = StudioGoalText.tint(sample)
+        let rank = StudioGoalStackLogic.rank(t, in: stack)
+        let count = StudioGoalStackLogic.count(t, in: stack)
+        let full = StudioGoalStackLogic.full(stack)
+        let tint = StudioGoalText.tint(sample).color
         let shape = RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
         let title = StudioGoalText.tileTitle(t)
         return Button {
             // A goal that cannot repeat toggles; one that can (a second race) is added and opened.
-            if count > 0, t.toggles, let existing = stack.goals.first(where: t.matches) {
-                stack.remove(id: existing.id)
-                return
-            }
-            let goal = StudioGoal(kind: kind, family: t.family)
-            stack.add(goal)
-            // A sport tile already says the sport; its details stay a tap away in the stack.
-            if StudioGoalNeeds.details(kind), t.family == nil { onDetails(goal) }
+            if let goal = StudioGoalStackLogic.tap(t, stack: &stack) { onDetails(goal) }
         } label: {
             // A picture tile: the photo of the kind, a soft fall to dark at the foot so the title reads in both
             // themes, and the goal's rank where a tick would be (the order is the weighting, so the tile says it).
@@ -124,7 +117,7 @@ struct StudioGoalStackView: View {
                 }
                 .onMove { from, to in
                     guard let source = from.first else { return }
-                    stack.move(from: source, to: to > source ? to - 1 : to)
+                    StudioGoalStackLogic.move(&stack, from: source, to: to)
                 }
                 .onDelete { offsets in
                     for index in offsets.sorted(by: >) { stack.remove(id: stack.goals[index].id) }
@@ -163,7 +156,7 @@ struct StudioGoalStackView: View {
                 .foregroundStyle(rank == 1 ? ForgeColor.text : ForgeColor.secondary)
                 .frame(width: 20)
             Image(systemName: StudioGoalText.symbol(goal))
-                .foregroundStyle(StudioGoalText.tint(goal))
+                .foregroundStyle(StudioGoalText.tint(goal).color)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 1) {
                 Text(StudioGoalText.title(goal))
@@ -178,7 +171,7 @@ struct StudioGoalStackView: View {
                 Text(String(localized: "Leads"))
                     .font(.system(.caption2, weight: .semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(Capsule().fill(StudioGoalText.tint(goal).opacity(ForgeOpacity.band)))
+                    .background(Capsule().fill(StudioGoalText.tint(goal).color.opacity(ForgeOpacity.band)))
             }
             if StudioGoalNeeds.details(goal.kind) {
                 Button { onDetails(goal) } label: {
@@ -190,71 +183,6 @@ struct StudioGoalStackView: View {
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Which goals need details before the engine can plan for them, and the short line that shows them.
-enum StudioGoalNeeds {
-    static func details(_ kind: StudioGoal.Kind) -> Bool {
-        switch kind {
-        case .race, .endurance, .strength, .weightLoss, .sport: return true
-        default: return false
-        }
-    }
-
-    static func detailLine(_ goal: StudioGoal) -> String? {
-        var parts: [String] = []
-        if let due = goal.dueDay { parts.append(StudioDateText.dayOfMonth(due)) }
-        if let tier = goal.tier, goal.kind == .race { parts.append(StudioConflictText.tier(tier)) }
-        if let target = goal.targetTimeS { parts.append(Duration.seconds(target).formatted(.time(pattern: .hourMinuteSecond))) }
-        if !goal.lifts.isEmpty { parts.append(String(localized: "\(goal.lifts.count) lifts")) }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-}
-
-enum StudioConflictText {
-    static func sentence(_ conflict: StudioGoalConflict, goals: [StudioGoal]) -> String {
-        switch conflict.code {
-        case .muscleWhileLosing:
-            return String(localized: "Building muscle while losing weight is slow; the plan keeps the muscle you have and adds where it can.")
-        case .strengthPeakNearRace:
-            return String(localized: "Peak strength and the race are close; heavy lifting eases off before the race.")
-        case .tooLittleTime where goals.count <= 1:
-            return String(localized: "The plan cannot give this goal everything it could use; it builds what fits safely.")
-        case .tooLittleTime:
-            return String(localized: "The week is short for all goals; the lower ones get what keeps them.")
-        case .dateTooClose:
-            return String(localized: "The date is close; the plan builds what fits in the time left.")
-        case .twoPeaksTooClose:
-            return String(localized: "Two main events are close together; the second gets a shorter build.")
-        case .twoEnduranceSports:
-            return String(localized: "Two endurance sports share the easy work; the race sport gets the key sessions.")
-        }
-    }
-
-    static func why(_ code: StudioGoalConflict.Code) -> String {
-        switch code {
-        case .muscleWhileLosing:
-            return String(localized: "Muscle grows best with a small energy surplus. While eating less, beginners still gain some; trained people mostly keep what they have. Strength training stays in the plan so the weight lost is fat, not muscle.")
-        case .strengthPeakNearRace:
-            return String(localized: "A taper cuts volume to arrive fresh. Heavy, hard leg sessions in those weeks would leave tired legs on race day, so strength work drops to a short maintenance dose.")
-        case .tooLittleTime:
-            return String(localized: "Each goal needs a minimum amount of training to move. When the week has less, the first goal gets what it needs and the others get the smallest dose that holds them.")
-        case .dateTooClose:
-            return String(localized: "Fitness grows over weeks. With little time to the date, the plan builds carefully instead of fast, and keeps the last days light.")
-        case .twoPeaksTooClose:
-            return String(localized: "A full build and taper take several weeks. Two main events less than six weeks apart leave room for only one full peak.")
-        case .twoEnduranceSports:
-            return String(localized: "Both sports train the same heart and lungs. The plan shares the easy minutes and keeps the hard, specific sessions for the race sport.")
-        }
-    }
-
-    static func tier(_ tier: StudioGoal.EventTier) -> String {
-        switch tier {
-        case .a: return String(localized: "Main event")
-        case .b: return String(localized: "Important")
-        case .c: return String(localized: "Training race")
-        }
     }
 }
 

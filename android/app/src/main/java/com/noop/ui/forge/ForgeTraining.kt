@@ -264,6 +264,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     val askCoach: ((String) -> Unit)? = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { p ->
         com.noop.ui.CoachHandoff.pendingPrompt = p; selectTab(ForgeTab.Coach)
     } else null
+    // The Training guidance and "Your plans" read again after a change there (also after a Studio plan rests).
+    var flagshipKey by remember { mutableIntStateOf(0) }
     // Goals and the other pages behind More, opened over the tab as Today opens them (new design).
     val more = rememberMoreNavigator()
     val workouts by viewModel.workouts.collectAsState()
@@ -304,7 +306,6 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // The new design opens on the week's workouts, then starting, as iOS's `weekHero` over `startRow`.
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
         // goals (Q33), as iOS, so the week is told in one section, not three.
-    var flagshipKey by remember { mutableIntStateOf(0) }
         // The sections' order and what is hidden (#96), read off the main thread: a core call there can wait on work
         // that needs that same thread.
         var trainingLayout by remember { mutableStateOf(com.noop.core.CoreTrainingLayout.standard) }
@@ -343,6 +344,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             onOpenStrength = { page = TrainingPage.PlanDetail(it) },
             onWeek = if (ForgeDesign.preview) { { page = TrainingPage.Schedule } } else null,
             onAsk = if (hubbed) askCoach else null,
+            onStartRoutine = { id -> start(listOf(id)) },
+            heartRate = { viewModel.bpm.value },
             showPlans = showPlans, showBody = showBody, showSafety = showSafety) }
         if (showW && !ForgeDesign.preview) flagship(true, true, true)
         val live = activeWorkout
@@ -579,7 +582,11 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                             scope.launch { core(context) { CoreTraining.duplicateRoutine(r.id, title) }; reload() }
                         })
                     }
-                    is TrainingPage.Saved -> ForgeTrainingSessionDetailPage(open.id, onClose = close)
+                    // A routine of the followed Studio plan ends on the Studio's completion screen first (iOS
+                    // `ActiveSessionPresentation`, S51); any other workout shows its summary as before.
+                    is TrainingPage.Saved -> com.noop.ui.forge.studio.StudioLoggedCompletionGate(
+                        routineIds = emptyList(), startedAt = 0L, endedAt = 0L, onClose = close, workoutId = open.id,
+                        summary = { ForgeTrainingSessionDetailPage(open.id, onClose = close) })
                     TrainingPage.Session -> ForgeTrainingSession(s?.exercises.orEmpty(), onClose = close,
                         onSaved = { id -> page = TrainingPage.Saved(id); reload(); viewModel.loadWorkouts() },
                         onStrapBuzz = { viewModel.buzz(3, RestTimerPrefs.STRAP_BUZZ) },
@@ -606,7 +613,15 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         onSaved = { page = TrainingPage.PlanDetail(it) })
                     TrainingPage.PlanBuilderFromHub -> ForgePlanBuilder(
                         onBack = close,
-                        onSaved = { page = TrainingPage.PlanDetail(it) })
+                        onSaved = { id ->
+                            // A new strength plan takes over from a followed Studio plan, which rests (iOS
+                            // `restStudioThenReload` after `TrainingPlanBuilderView` saves).
+                            scope.launch {
+                                withContext(Dispatchers.IO) { com.noop.core.CoreStudio.call(context, "studio.entry.restActive") }
+                                flagshipKey++
+                            }
+                            page = TrainingPage.PlanDetail(id)
+                        })
                     is TrainingPage.PlanAdjust -> ForgePlanBuilder(
                         onBack = { page = TrainingPage.PlanDetail(open.id) },
                         onSaved = { page = TrainingPage.PlanDetail(it) }, adjusting = open.id)

@@ -10,95 +10,52 @@ import StrandTraining
 //
 // Analysis migration required: no.
 
+/// The running session on the iPhone: the shared `StudioGuidedRun` (StudioSessionLogic.swift, which Android's core runs
+/// too) published for the view, plus the iPhone's own voice.
 @MainActor
 final class StudioGuidedModel: ObservableObject {
-    @Published private(set) var player: GuidedPlayer
-    @Published private(set) var lastCue: GuidedStep.Cue?
+    @Published private(set) var run: StudioGuidedRun
     @Published var speaks = true
-    /// Wall-clock moments of the first running second and of the end, so the recorded workout covers the minutes the
-    /// session really ran (pauses and the completion screen left out of neither end).
-    private(set) var startedAt: Date?
-    private(set) var finishedAt: Date?
-    let session: StudioSession
-    let bars: [StudioProfileBar]
     private let speaker = WorkoutSpeaker()
-    /// Bar index of each guided step (endurance only; strength steps draw no profile).
-    private let barOfStep: [Int: Int]
 
     init(session: StudioSession, profile: AthleteProfile?) {
-        self.session = session
-        let steps = GuidedScript.make(session: session, profile: profile)
-        self.player = GuidedPlayer(steps: steps)
-        if case .endurance(let e) = session.content {
-            bars = StudioProfileBar.bars(for: session, profile: profile)
-            barOfStep = Dictionary(uniqueKeysWithValues: steps.indices.filter { $0 < e.flattened.count }.map { ($0, $0) })
-        } else {
-            bars = []
-            barOfStep = [:]
-        }
-        if let first = player.startEvent() { lastCue = first.cue }
+        run = StudioGuidedRun(session: session, profile: profile)
     }
 
-    var currentBar: Int? { barOfStep[player.current] }
+    var player: GuidedPlayer { run.player }
+    var lastCue: GuidedStep.Cue? { run.lastCue }
+    var session: StudioSession { run.session }
+    var bars: [StudioProfileBar] { run.bars }
+    var currentBar: Int? { run.currentBar }
 
     func tick(heartRate: Int?) {
-        var copy = player
-        if startedAt == nil, !copy.paused, !copy.isFinished { startedAt = Date().addingTimeInterval(-1) }
-        let events = copy.tick(seconds: 1, heartRate: heartRate)
-        player = copy
-        noteEnd()
-        handle(events)
+        var copy = run
+        let events = copy.tick(heartRate: heartRate)
+        run = copy
+        say(events)
     }
 
     func next() {
-        var copy = player
-        let events = copy.skip()
-        player = copy
-        noteEnd()
-        handle(events)
-    }
-
-    private func noteEnd() {
-        if player.isFinished, finishedAt == nil { finishedAt = Date() }
+        var copy = run
+        let events = copy.next()
+        run = copy
+        say(events)
     }
 
     /// How the session ended, for the caller that records it.
     func finish(_ answers: StudioCompletionAnswers = StudioCompletionAnswers()) -> StudioGuidedFinish {
-        let end = finishedAt ?? Date()
-        return StudioGuidedFinish(seconds: player.totalSeconds,
-                                  startTs: Int((startedAt ?? end).timeIntervalSince1970),
-                                  endTs: Int(end.timeIntervalSince1970), effort: answers.effort,
-                                  feeling: answers.feeling, length: answers.length, sore: answers.sore,
-                                  liked: answers.liked)
+        run.finish(answers)
     }
 
     func togglePause() {
-        var copy = player
-        copy.setPaused(!copy.paused)
-        player = copy
+        var copy = run
+        copy.togglePause()
+        run = copy
     }
 
-    private func handle(_ events: [GuidedPlayer.Event]) {
-        guard let last = events.last else { return }
-        lastCue = last.cue
-        if speaks { speaker.speak(StudioGuidedText.spoken(last.cue, step: player.step), locale: .current) }
+    private func say(_ events: [GuidedPlayer.Event]) {
+        if speaks, let text = run.spoken(events) { speaker.speak(text, locale: .current) }
     }
-}
-
-/// How a guided session ended: its active seconds, its wall-clock window and the two optional answers from the screen
-/// after it.
-struct StudioGuidedFinish: Equatable {
-    var seconds: Int
-    var startTs: Int
-    var endTs: Int
-    var effort: Int?
-    var feeling: Int?
-    /// "Tell me more": −1 too short, +1 too long (round-2 plan B.2.6).
-    var length: Int? = nil
-    /// "Something hurt?": the parts to spare (B.2.5).
-    var sore: Set<BodyCare.Part> = []
-    /// "Tell me more" for strength: exercise id → liked or not (B.2.4).
-    var liked: [String: Bool] = [:]
 }
 
 struct StudioGuidedSessionView: View {
@@ -124,7 +81,7 @@ struct StudioGuidedSessionView: View {
         self.exerciseName = exerciseName
     }
 
-    private var tint: Color { StudioKind.tint(model.session.family) }
+    private var tint: Color { StudioKind.tint(model.session.family).color }
 
     var body: some View {
         let player = model.player
@@ -251,13 +208,7 @@ struct StudioGuidedSessionView: View {
     private let ringSize: CGFloat = 248
 
     /// The share of a timed step that has run; nil for a step that ends by distance or by hand.
-    private func progress(_ player: GuidedPlayer) -> Double? {
-        switch player.step?.length {
-        case .seconds(let n) where n > 0: return min(1, Double(player.stepSeconds) / Double(n))
-        case .untilHeartRateBelow(_, let cap) where cap > 0: return min(1, Double(player.stepSeconds) / Double(cap))
-        default: return nil
-        }
-    }
+    private func progress(_ player: GuidedPlayer) -> Double? { StudioGuidedRun.progress(player) }
 
     @ViewBuilder private func ring(_ share: Double?) -> some View {
         if let share {
@@ -276,10 +227,7 @@ struct StudioGuidedSessionView: View {
     /// The live pulse against the step's band (or the recovery's target), as a short gauge.
     @ViewBuilder private func pulse(_ step: GuidedStep) -> some View {
         let bpm = heartRate()
-        let band: ClosedRange<Int>? = {
-            if case .untilHeartRateBelow(let target, _) = step.length { return 60...target }
-            return step.heartRateBand
-        }()
+        let band = StudioGuidedRun.band(step)
         HStack(spacing: 10) {
             Image(systemName: "heart.fill").foregroundStyle(ForgeColor.food)
             Text(bpm.map { "\($0)" } ?? "–")
@@ -324,59 +272,4 @@ struct StudioGuidedSessionView: View {
     }
 }
 
-/// Words of the guided session: what the step is, the big figure, the aim and the spoken cue.
-enum StudioGuidedText {
-    static func title(_ step: GuidedStep) -> String {
-        if step.role == .drill, let name = StudioStepText.swimDrill(step.cueKey) { return name }
-        if let role = step.role, step.exerciseId == nil { return StudioStepText.role(role) }
-        if step.role == .recover { return String(localized: "Recover") }
-        if let set = step.setIndex { return String(localized: "Set \(set + 1)") }
-        return String(localized: "Next")
-    }
-
-    static func big(_ player: GuidedPlayer) -> String {
-        if let left = player.secondsLeft { return Duration.seconds(left).formatted(.time(pattern: .minuteSecond)) }
-        if let meters = player.metersLeft {
-            return Measurement(value: meters, unit: UnitLength.meters)
-                .formatted(.measurement(width: .abbreviated, usage: .road))
-        }
-        if let reps = player.step?.reps {
-            return reps.lowerBound == reps.upperBound ? "\(reps.lowerBound)" : "\(reps.lowerBound)–\(reps.upperBound)"
-        }
-        return Duration.seconds(player.stepSeconds).formatted(.time(pattern: .minuteSecond))
-    }
-
-    static func aim(_ step: GuidedStep) -> String? {
-        if let band = step.paceBand, step.swim == true {
-            return String(localized: "Pace \(StudioStepText.swimPace(band.lowerBound))–\(StudioStepText.swimPace(band.upperBound)) /100 m")
-        }
-        if let band = step.paceBand {
-            return String(localized: "Pace \(StudioStepText.pace(band.lowerBound))–\(StudioStepText.pace(band.upperBound)) /km")
-        }
-        if let band = step.powerBand {
-            return String(localized: "Hold \(band.lowerBound) to \(band.upperBound) watts")
-        }
-        if let band = step.heartRateBand { return String(localized: "Pulse \(band.lowerBound)–\(band.upperBound)") }
-        if let kg = step.suggestedKg {
-            return Measurement(value: kg, unit: UnitMass.kilograms).formatted(.measurement(width: .abbreviated, usage: .asProvided))
-        }
-        return step.effort.map(StudioKind.effortWord)
-    }
-
-    static func spoken(_ cue: GuidedStep.Cue, step: GuidedStep?) -> String {
-        switch cue {
-        case .start, .next, .nextExercise, .setReady, .restOver:
-            guard let step else { return "" }
-            return [title(step), aim(step)].compactMap { $0 }.joined(separator: ". ")
-        case .halfway: return String(localized: "Halfway")
-        case .tenSecondsLeft: return String(localized: "Ten seconds")
-        case .lastOne: return String(localized: "Last one")
-        case .slowDown: return String(localized: "Ease off a little")
-        case .speedUp: return String(localized: "A little faster")
-        case .holdIt: return String(localized: "Good, hold this")
-        case .recoverUntilHeartRate: return String(localized: "Recover until your pulse comes down")
-        case .done: return String(localized: "Done. Well trained.")
-        }
-    }
-}
 #endif

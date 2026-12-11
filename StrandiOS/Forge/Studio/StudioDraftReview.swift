@@ -32,9 +32,9 @@ struct StudioDraftReview: View {
                 }
                 if !plan.critiques.isEmpty { critiques }
                 StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: nil,
-                                 eventWeek: plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)),
+                                 eventWeek: StudioPlanLogic.eventWeek(plan, today: studio.today),
                                  selected: $selected)
-                StudioWeekBoard(days: days(selected), canMove: { _, _ in false }, exerciseName: studio.exerciseName,
+                StudioWeekBoard(days: StudioPlanLogic.days(plan, week: selected), canMove: { _, _ in false }, exerciseName: studio.exerciseName,
                                 today: studio.today)
                 adjusted
                 NavigationLink {
@@ -77,10 +77,9 @@ struct StudioDraftReview: View {
                 .font(ForgeFont.body)
                 .forgeCard()
             }
-            if let onAsk, plan.critiques.contains(where: \.accepted) {
+            if let onAsk, let message = StudioDraftLogic.askMessage(plan) {
                 Button {
-                    let picked = plan.critiques.filter(\.accepted).map(\.recommendation).joined(separator: "; ")
-                    onAsk(String(localized: "Please change the draft \"\(plan.title)\" to follow your suggestions: \(picked)."))
+                    onAsk(message)
                 } label: {
                     Label(String(localized: "Ask the coach to apply them"), systemImage: "sparkles")
                 }
@@ -90,11 +89,11 @@ struct StudioDraftReview: View {
     }
 
     @ViewBuilder private var adjusted: some View {
-        let shown = checked.findings.filter { $0.severity != .info }
+        let shown = StudioDraftLogic.shown(checked.findings)
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text(String(localized: "Adjusted for you")).font(ForgeFont.section)
-                ForEach(Array(shown.prefix(6).enumerated()), id: \.offset) { _, f in
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, f in
                     Text(StudioFindingText.sentence(f, goals: plan.goals.goals))
                         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -125,26 +124,6 @@ struct StudioDraftReview: View {
         .padding(.horizontal, 16).padding(.vertical, 10)
         .background(.bar)
     }
-
-    private func days(_ index: Int) -> [(day: String, sessions: [StudioSession])] {
-        let dated = plan.datedWeek(index)
-        let start = plan.weekStart(index)
-        return (0..<7).map { offset in
-            let day = StudioDay.add(start, offset)
-            return (day, dated.filter { $0.day == day }.map(\.session))
-        }
-    }
 }
 
-enum StudioOriginText {
-    static func line(_ o: StudioOrigin) -> String {
-        switch o {
-        case .coach: return String(localized: "Written by the coach")
-        case .imported: return String(localized: "Brought in by the coach from your plan")
-        case .template: return String(localized: "A proven system")
-        case .engine: return String(localized: "Built from your answers")
-        case .hand: return String(localized: "Built by you")
-        }
-    }
-}
 #endif

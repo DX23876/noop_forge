@@ -13,134 +13,7 @@ import StrandTraining
 //
 // Analysis migration required: no.
 
-/// What the wearer picked on the start sheet.
-enum StudioStartChoice {
-    case coach
-    case compose
-    /// The quick path (round-2 plan B.4.3): goals, time and place, then the plan.
-    case quick
-    case system(StudioSystem)
-    /// Text of a plan to import, read on the device from a photo, a PDF or pasted.
-    case importText(String)
-    case strength, walk, run
-}
-
 // MARK: - Texts
-
-enum StudioSystemText {
-    static func name(_ s: StudioSystem) -> String {
-        switch s.id {
-        case "first-5k": return String(localized: "First 5 km")
-        case "10k-12-weeks": return String(localized: "10 km in 12 weeks")
-        case "half-marathon": return String(localized: "Half marathon")
-        case "marathon": return String(localized: "Marathon")
-        case "polarized-base": return String(localized: "Endurance 80/20")
-        case "ride-stronger": return String(localized: "Ride stronger")
-        case "linear-full-body": return String(localized: "Full body, three days")
-        case "upper-lower-muscle": return String(localized: "Upper and lower body")
-        case "strength-blocks": return String(localized: "Strength in blocks")
-        case "hybrid": return String(localized: "Strong and fit")
-        case "lean-and-healthy": return String(localized: "Lean and healthy")
-        case "short-daily": return String(localized: "Twenty minutes a day")
-        default: return s.id
-        }
-    }
-
-    /// How the method works, in two plain sentences.
-    static func method(_ s: StudioSystem) -> String {
-        switch s.id {
-        case "first-5k":
-            return String(localized: "Running and walking in turns, a little more running each week, three days a week, until 5 km in one go.")
-        case "10k-12-weeks":
-            return String(localized: "Mostly easy running, one faster session a week and a long run that grows. Lighter weeks give your body time to catch up.")
-        case "half-marathon":
-            return String(localized: "Easy running as the base, faster work in the middle weeks and a long run that grows towards the distance. A lighter stretch before the race.")
-        case "marathon":
-            return String(localized: "Training in blocks: first more running, then pace, then the race. Five days a week with one long run.")
-        case "polarized-base":
-            return String(localized: "About four fifths of the time very easy, the rest really hard, little in between. Many endurance athletes train this way.")
-        case "ride-stronger":
-            return String(localized: "Long easy rides at the weekend and two shorter rides in the week, one of them with intervals.")
-        case "linear-full-body":
-            return String(localized: "Your whole body three times a week with the big lifts. A little more weight each week while the reps hold.")
-        case "upper-lower-muscle":
-            return String(localized: "Four days, split into upper and lower body. Heavier and lighter days take turns within the week.")
-        case "strength-blocks":
-            return String(localized: "Blocks of a few weeks: first more sets, then heavier ones, then your strongest weeks, then a lighter one.")
-        case "hybrid":
-            return String(localized: "Strength and running in one week, placed so that heavy legs never come right before a hard run.")
-        case "lean-and-healthy":
-            return String(localized: "Strength to keep your muscle, plenty of easy movement, nothing that wears you out.")
-        case "short-daily":
-            return String(localized: "Short sessions on most days: easy endurance, strength with your own weight, mobility.")
-        default: return ""
-        }
-    }
-
-    /// Who the system suits, as one line.
-    static func suits(_ s: StudioSystem) -> String {
-        switch s.id {
-        case "first-5k": return String(localized: "You run little or not at all yet.")
-        case "10k-12-weeks": return String(localized: "You can run easily for about 45 minutes.")
-        case "half-marathon": return String(localized: "You run regularly and want a longer goal.")
-        case "marathon": return String(localized: "You have run a half marathon or more.")
-        case "polarized-base": return String(localized: "You want more endurance without a race.")
-        case "ride-stronger": return String(localized: "You ride and want more stamina.")
-        case "linear-full-body": return String(localized: "You are starting with weights or coming back.")
-        case "upper-lower-muscle": return String(localized: "You train already and want more muscle.")
-        case "strength-blocks": return String(localized: "You have trained with weights for a year or longer.")
-        case "hybrid": return String(localized: "You want both and have five days.")
-        case "lean-and-healthy": return String(localized: "You want to lose weight and feel better.")
-        case "short-daily": return String(localized: "You have little time, but on most days.")
-        default: return ""
-        }
-    }
-
-    static func area(_ area: StudioSystem.Area) -> String {
-        switch area {
-        // The sport names of the kinds, so "Running" reads as the sport and not as a state.
-        case .running: return StudioKind.name(.running)
-        case .cycling: return StudioKind.name(.cycling)
-        case .strength: return StudioKind.name(.strength)
-        case .hybrid: return String(localized: "Strength and endurance")
-        case .health: return String(localized: "Health")
-        }
-    }
-
-    static func photo(_ s: StudioSystem) -> String {
-        switch s.id {
-        case "first-5k": return "trainingPlanRunFemale"
-        case "10k-12-weeks": return "goalPhoto_run"
-        case "half-marathon": return "trainingPlanRun"
-        case "marathon": return "goalPhoto_other"
-        case "polarized-base": return "goalPhoto_fitness"
-        case "ride-stronger": return "goalPhoto_ride"
-        case "linear-full-body": return "goalPhoto_strength"
-        case "upper-lower-muscle": return "dietGoal_recomp_m"
-        case "strength-blocks": return "dietGoal_gain_m"
-        case "hybrid": return "dietGoal_recomp_f"
-        case "lean-and-healthy": return "trainingPlanWalkFemale"
-        default: return "trainingPlanWalk"
-        }
-    }
-
-    static func tint(_ area: StudioSystem.Area) -> Color {
-        switch area {
-        case .running: return StudioKind.tint(.running)
-        case .cycling: return StudioKind.tint(.cycling)
-        case .strength: return StudioKind.tint(.strength)
-        case .hybrid: return ForgeColor.trainingAccent
-        case .health: return ForgeColor.charge
-        }
-    }
-
-    /// Hours and minutes as a clock figure ("3:15"), short enough to stand as one large number.
-    static func clock(_ minutes: Int) -> String {
-        String(format: "%d:%02d", minutes / 60, minutes % 60)
-    }
-
-    static func hours(_ minutes: Int) -> String { "\(clock(minutes)) h" }
-}
 
 // MARK: - A picture tile
 
@@ -289,16 +162,16 @@ struct StudioStartSheet: View {
                             .font(ForgeFont.section).foregroundStyle(ForgeColor.text)
                             .accessibilityAddTraits(.isHeader)
                         ForgeGroup {
-                            row(.strength, symbol: "dumbbell.fill", tint: StudioKind.tint(.strength),
+                            row(.strength, symbol: "dumbbell.fill", tint: StudioKind.tint(.strength).color,
                                 title: TrainingFlagshipText.strengthPlan, subtitle: TrainingFlagshipText.strengthPlanPitch)
                             if offerWalk {
                                 ForgeRowDivider(inset: 72)
-                                row(.walk, symbol: "figure.walk", tint: StudioKind.tint(.walking),
+                                row(.walk, symbol: "figure.walk", tint: StudioKind.tint(.walking).color,
                                     title: TrainingFlagshipText.planName(.walk), subtitle: TrainingFlagshipText.walkPlanPitch)
                             }
                             if offerRun {
                                 ForgeRowDivider(inset: 72)
-                                row(.run, symbol: "figure.run", tint: StudioKind.tint(.running),
+                                row(.run, symbol: "figure.run", tint: StudioKind.tint(.running).color,
                                     title: TrainingFlagshipText.planName(.run), subtitle: TrainingFlagshipText.runPlanPitch)
                             }
                         }
@@ -345,19 +218,16 @@ struct StudioSystemsList: View {
             VStack(alignment: .leading, spacing: 24) {
                 Text(String(localized: "Methods with a long record. Each one is fitted to your week, your data and your limits, like any plan."))
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                ForEach(StudioSystem.Area.allCases, id: \.self) { area in
-                    let systems = StudioSystems.all.filter { $0.area == area }
-                    if !systems.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(StudioSystemText.area(area))
-                                .font(ForgeFont.section).foregroundStyle(ForgeColor.text)
-                                .accessibilityAddTraits(.isHeader)
-                            ForEach(systems) { system in
-                                NavigationLink { StudioSystemDetail(system: system, pick: pick) } label: {
-                                    systemRow(system)
-                                }
-                                .buttonStyle(StudioPressStyle())
+                ForEach(StudioStartLogic.areas(), id: \.area) { entry in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(StudioSystemText.area(entry.area))
+                            .font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(entry.systems) { system in
+                            NavigationLink { StudioSystemDetail(system: system, pick: pick) } label: {
+                                systemRow(system)
                             }
+                            .buttonStyle(StudioPressStyle())
                         }
                     }
                 }
@@ -390,9 +260,9 @@ struct StudioSystemsList: View {
                         .fixedSize(horizontal: false, vertical: true)
                     // The figures in the text colour: the kind's colours are too light on the card for small type.
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Circle().fill(StudioSystemText.tint(system.area)).frame(width: 8, height: 8)
+                        Circle().fill(StudioSystemText.tint(system.area).color).frame(width: 8, height: 8)
                             .accessibilityHidden(true)
-                        Text(summary(system))
+                        Text(StudioStartLogic.summary(system))
                             .font(.system(.caption, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(ForgeColor.text)
@@ -408,10 +278,6 @@ struct StudioSystemsList: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
-
-    private func summary(_ system: StudioSystem) -> String {
-        String(localized: "\(system.weeks) weeks · \(system.sessionsPerWeek) days · \(StudioSystemText.hours(system.weeklyMinutes))")
-    }
 }
 
 struct StudioSystemDetail: View {
@@ -420,11 +286,6 @@ struct StudioSystemDetail: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
     var weekStart: TrainingWeekStart = .stored()
-
-    private var order: [TrainingWeekday] {
-        weekStart == .sunday ? [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
-                             : TrainingWeekday.allCases
-    }
 
     var body: some View {
         ScrollView {
@@ -493,10 +354,10 @@ struct StudioSystemDetail: View {
     /// The week as seven columns, each as tall as its minutes, in the system's colour: the rhythm at a glance.
     private var weekStrip: some View {
         let most = max(system.days.map(\.minutes).max() ?? 1, 1)
-        let tint = StudioSystemText.tint(system.area)
+        let tint = StudioSystemText.tint(system.area).color
         return HStack(alignment: .bottom, spacing: 8) {
-            ForEach(order, id: \.self) { day in
-                let minutes = system.days.first { $0.weekday == day }?.minutes ?? 0
+            ForEach(StudioStartLogic.week(system, start: weekStart), id: \.weekday) { column in
+                let minutes = column.minutes
                 VStack(spacing: 4) {
                     Text(minutes > 0 ? "\(minutes)" : "")
                         .font(.system(.caption2, design: .rounded))
@@ -505,14 +366,13 @@ struct StudioSystemDetail: View {
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
                         .fill(minutes > 0 ? tint : ForgeColor.fill)
                         .frame(height: minutes > 0 ? max(8, 72 * CGFloat(minutes) / CGFloat(most)) : 4)
-                    Text(StudioWeekdayText.short(day))
+                    Text(StudioWeekdayText.short(column.weekday))
                         .font(.system(.caption2))
                         .foregroundStyle(ForgeColor.secondary)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(minutes > 0 ? "\(StudioWeekdayText.short(day)), \(String(localized: "\(minutes) min"))"
-                                                : "\(StudioWeekdayText.short(day)), \(String(localized: "Rest day"))")
+                .accessibilityLabel(column.label)
             }
         }
         .frame(height: 112, alignment: .bottom)
@@ -590,7 +450,7 @@ struct StudioImportView: View {
             .buttonStyle(.borderedProminent)
             .tint(ForgeColor.trainingAccent)
             .modifier(StudioProminentText())
-            .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).count < 20 || reading)
+            .disabled(!StudioStartLogic.canImport(text, reading: reading))
             .padding(16)
             .background(.bar)
         }
@@ -617,13 +477,12 @@ struct StudioImportView: View {
     }
 
     private func append(_ read: String) {
-        let trimmed = read.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
+        guard let joined = StudioStartLogic.appended(text, read: read) else {
             problem = String(localized: "No text found in it.")
             return
         }
         problem = nil
-        text = text.isEmpty ? trimmed : text + "\n\n" + trimmed
+        text = joined
     }
 
     private func readPhoto(_ item: PhotosPickerItem) async {

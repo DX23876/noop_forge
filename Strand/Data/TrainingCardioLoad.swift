@@ -163,14 +163,9 @@ extension Repository {
         let series = TrainingLoadLanes.cardioSeries(sessions: sessions, resolution: resolution,
                                                     tzOffsetSeconds: TimeZone.current.secondsFromGMT(),
                                                     history: laneHistory)
-        let today = Repository.localDayKey(Date())
-        let first = laneHistory.start.cardio ?? series.byDay.keys.min() ?? today
-        return (1...days).reversed().compactMap { back -> TrainingLoadEngine.DailyLoad? in
-            let day = StudioDay.add(today, -back)
-            guard day >= first else { return nil }
-            return TrainingLoadEngine.DailyLoad(day: day,
-                                                load: series.unknownDays.contains(day) ? nil : series.byDay[day] ?? 0)
-        }
+        return TrainingLoadLanes.cardioDailyLoads(byDay: series.byDay, unknownDays: series.unknownDays,
+                                                  firstCardio: laneHistory.start.cardio,
+                                                  today: Repository.localDayKey(Date()), days: days)
     }
 
     /// The cardio lane's room today (`LaneOutlook.headroom`), read over exactly the history a reading

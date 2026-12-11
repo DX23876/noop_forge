@@ -1,6 +1,10 @@
-#if os(iOS)
-import SwiftUI
+import Foundation
+#if canImport(Combine)
+import Combine
+#endif
+#if canImport(os)
 import os
+#endif
 import StrandCore
 import StrandTraining
 import StrandAnalytics
@@ -9,7 +13,8 @@ import WhoopStore
 // The Training Studio's one app-side model: it loads the active plan and the athlete profile, asks the core for
 // strategies, validation, the audit and the forecast, and stores and activates plans. Every decision is the core's
 // (`PlanSolver`, `PlanValidator`, `PlanAudit`, `PlanSimulation`, `StudioPlanSync`); this file only carries values
-// between the store and the screens, so Android's shell does the same through the core doors.
+// between the store and the screens. It is shared: the iPhone's Studio pages hold one, and Android's shell reaches the
+// same one through `CoreStudio` (NoopCoreJNI), with the core's reader answering `StudioRepository` (2026-12-11).
 //
 // Analysis migration required: no.
 
@@ -43,13 +48,14 @@ final class StudioController: ObservableObject {
     /// Gains already priced, by plan and version: the plan page and the strategy grid read them on every render.
     private var ageLessCache: [String: StudioAgeLess.Gain?] = [:]
 
-    var today: String { Repository.localDayKey(Date()) }
+    var today: String { StoreReader.localDayKey(Date()) }
 
     // MARK: Loading
 
-    func load(repo: Repository) async {
-        guard let store = await repo.storeHandle() else { loaded = true; return }
-        async let exercises = repo.nativeTrainingExercises()
+    func load(repo: any StudioRepository) async {
+        profileAge = repo.studioProfileAge
+        guard let store = await repo.studioStore() else { loaded = true; return }
+        async let exercises = repo.studioExercises()
         async let profile = AthleteModelPass.latest(store: store)
         let rows = (try? await store.studioPlans()) ?? []
         self.exercises = await exercises
@@ -63,12 +69,12 @@ final class StudioController: ObservableObject {
         active = rows.first { $0.status == .active }?.plan
         drafts = rows.filter { $0.status == .draft }.compactMap(\.plan)
         // The cardio lane's own load, the unit `PlanSimulation` prices the plan in (never the day strain).
-        history = await repo.cardioLaneDailyLoads()
+        history = await repo.studioCardioLaneDailyLoads()
         loaded = true
     }
 
     /// Reads the AgeLess start once per screen: nil without an age or a sex in the profile.
-    func loadAgeLess(repo: Repository, age: Int, sexValue: String) async {
+    func loadAgeLess(repo: any StudioRepository, age: Int, sexValue: String) async {
         guard age > 0, let sex = HealthspanEngine.Sex(profileValue: sexValue) else { ageLessStart = nil; return }
         let week = await HealthspanSnapshot.latestWeek(repo: repo, age: age, sex: sex)
         let gap = week == nil ? await HealthspanSnapshot.gap(repo: repo) : nil
@@ -110,9 +116,11 @@ final class StudioController: ObservableObject {
         candidates = await Task.detached(priority: .userInitiated) {
             // One signpost interval per solve, for timing on a real phone in Instruments (round-2 plan A.6); the
             // simulator says nothing about an A12's speed.
+            #if canImport(os)
             let signposter = OSSignposter(subsystem: "NOOP", category: "Studio")
             let interval = signposter.beginInterval("StudioSolve")
             defer { signposter.endInterval("StudioSolve", interval) }
+            #endif
             return PlanSolver.solve(request, catalog: catalog, now: Int(Date().timeIntervalSince1970))
         }.value
     }
@@ -124,10 +132,9 @@ final class StudioController: ObservableObject {
 
     /// The wearer's age from the profile, as the coach's tools read it (`coachProfile().age`); nil when unknown. The
     /// solver, the validator and the audit read it; it is never stored in a plan (round-2 plan E slice 6).
-    var age: Int? {
-        let a = ProfileStore.persistedAge
-        return a > 0 ? a : nil
-    }
+    var age: Int? { profileAge > 0 ? profileAge : nil }
+    /// The profile's age as the host last gave it (`StudioRepository.studioProfileAge`), read on every load.
+    private var profileAge = 0
 
     /// Every plan, whoever wrote it, passes the one validator before it is shown or stored.
     func validated(_ plan: StudioPlan, limits: PlanLimits) -> (plan: StudioPlan, findings: [StudioFinding]) {
@@ -146,8 +153,8 @@ final class StudioController: ObservableObject {
     // MARK: Storing
 
     @discardableResult
-    func saveDraft(_ plan: StudioPlan, repo: Repository) async -> Bool {
-        guard let store = await repo.storeHandle() else { return false }
+    func saveDraft(_ plan: StudioPlan, repo: any StudioRepository) async -> Bool {
+        guard let store = await repo.studioStore() else { return false }
         do {
             let saved = try await store.saveStudioPlan(plan, status: .draft)
             await load(repo: repo)
@@ -161,8 +168,8 @@ final class StudioController: ObservableObject {
     /// Stores the plan and takes it up: the plan before rests, followed programmes and the walking and running plans
     /// stand down (their settings keys are cleared here, the one thing the core cannot reach), the coming weeks are
     /// written and the Today and week readouts refresh.
-    func activate(_ plan: StudioPlan, repo: Repository) async {
-        guard let store = await repo.storeHandle() else { return }
+    func activate(_ plan: StudioPlan, repo: any StudioRepository) async {
+        guard let store = await repo.studioStore() else { return }
         do {
             _ = try await store.saveStudioPlan(plan)
             let activation = try await StudioPlanSync.activate(store: store, planId: plan.id, today: today,
@@ -170,12 +177,11 @@ final class StudioController: ObservableObject {
             for key in activation?.ladderSettingKeysToClear ?? [] { UserDefaults.standard.removeObject(forKey: key) }
             await applyEating(of: plan, repo: repo)
             if let kg = plan.goals.goals.first(where: { $0.kind == .weightLoss })?.targetWeightKg {
-                WeightTrackerPreparation.adoptStudioTarget(kg, currentKg: await repo.latestWeightKg(),
-                                                           goals: CoachGoalStore.shared)
+                await repo.studioAdoptWeightTarget(kg)
             }
-            await repo.refreshTrainingGuidance()
+            await repo.studioRefreshGuidance()
             await load(repo: repo)
-            await StudioReminderScheduler.replan(repo: repo)
+            await repo.studioRemindersChanged()
         } catch {
             lastError = error.localizedDescription
         }
@@ -184,10 +190,10 @@ final class StudioController: ObservableObject {
     /// The nutrition card's goal becomes the eating plan when the plan is started (round 2 A.3), only while no eating
     /// plan exists: an existing one is changed on the food page, never behind the wearer's back. "Not now" writes
     /// nothing, and so does a missing weight (the card said so).
-    private func applyEating(of plan: StudioPlan, repo: Repository) async {
+    private func applyEating(of plan: StudioPlan, repo: any StudioRepository) async {
         guard let eating = plan.setup.eating,
               DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)) == nil,
-              let diet = PlanEatingGoal.apply(eating, to: nil, today: today, weightKg: await repo.latestWeightKg(),
+              let diet = PlanEatingGoal.apply(eating, to: nil, today: today, weightKg: await repo.studioLatestWeightKg(),
                                               now: Int(Date().timeIntervalSince1970),
                                               strength: plan.setup.trainsStrength(plan.goals)),
               let raw = diet.encoded() else { return }
@@ -195,31 +201,31 @@ final class StudioController: ObservableObject {
     }
 
     /// Saves an edit to the plan being followed and writes its coming weeks again.
-    func update(_ plan: StudioPlan, repo: Repository) async {
-        guard let store = await repo.storeHandle() else { return }
+    func update(_ plan: StudioPlan, repo: any StudioRepository) async {
+        guard let store = await repo.studioStore() else { return }
         do {
             _ = try await store.saveStudioPlan(plan)
             try await StudioPlanSync.refresh(store: store, today: today)
-            await repo.refreshTrainingGuidance()
+            await repo.studioRefreshGuidance()
             await load(repo: repo)
-            await StudioReminderScheduler.replan(repo: repo)
+            await repo.studioRemindersChanged()
         } catch {
             lastError = error.localizedDescription
         }
     }
 
     /// Puts the plan aside; done days stay.
-    func rest(_ plan: StudioPlan, repo: Repository) async {
-        guard let store = await repo.storeHandle() else { return }
+    func rest(_ plan: StudioPlan, repo: any StudioRepository) async {
+        guard let store = await repo.studioStore() else { return }
         try? await StudioPlanSync.standDown(store: store, planId: plan.id, today: today)
-        await repo.refreshTrainingGuidance()
+        await repo.studioRefreshGuidance()
         await load(repo: repo)
-        await StudioReminderScheduler.replan(repo: repo)
+        await repo.studioRemindersChanged()
     }
 
     /// Archives a draft the wearer does not want.
-    func discard(_ plan: StudioPlan, repo: Repository) async {
-        guard let store = await repo.storeHandle() else { return }
+    func discard(_ plan: StudioPlan, repo: any StudioRepository) async {
+        guard let store = await repo.studioStore() else { return }
         _ = try? await store.setStudioPlanStatus(id: plan.id, .archived, now: Int(Date().timeIntervalSince1970))
         await load(repo: repo)
     }
@@ -236,14 +242,14 @@ final class StudioController: ObservableObject {
     /// the history, the load and the plan's done days like any logged session. Under a minute records nothing. `week`
     /// is the plan week the session was opened from (the plan page opens any week's); nil reads today's.
     func recordGuided(_ session: StudioSession, plan: StudioPlan?, week: Int? = nil, finish: StudioGuidedFinish,
-                      repo: Repository) async {
+                      repo: any StudioRepository) async {
         let now = Int(Date().timeIntervalSince1970)
         guard let row = StudioSessionRecord.workout(session, activeSeconds: finish.seconds, startTs: finish.startTs,
                                                     endTs: finish.endTs) else { return }
-        await repo.saveManualWorkout(row)
+        await repo.studioSaveManualWorkout(row)
         // Effort goes to the one session-RPE store, keyed by the workout's start like any rating of a manual workout.
         if let effort = finish.effort {
-            await repo.recordSessionRPE(Double(effort), startTs: row.startTs, sport: row.sport, ratedAtTs: now)
+            await repo.studioRecordSessionRPE(Double(effort), startTs: row.startTs, sport: row.sport, ratedAtTs: now)
         }
         guard let plan else { return }
         await recordAnswers(StudioCompletionAnswers(effort: nil, feeling: finish.feeling, length: finish.length,
@@ -254,9 +260,9 @@ final class StudioController: ObservableObject {
     /// The completion screen's answers for a session of the plan, and its planned row marked done in its own week.
     /// Shared by the guided session and the strength logger's path (S51).
     func recordAnswers(_ answers: StudioCompletionAnswers, session: StudioSession, plan: StudioPlan, week: Int?,
-                       repo: Repository) async {
+                       repo: any StudioRepository) async {
         let now = Int(Date().timeIntervalSince1970)
-        guard let store = await repo.storeHandle() else { return }
+        guard let store = await repo.studioStore() else { return }
         let finish = answers
         if let feeling = finish.feeling {
             try? await store.upsertStudioFeedback(.feeling(planId: plan.id, day: today, session: session,
@@ -285,13 +291,13 @@ final class StudioController: ObservableObject {
     /// What the screen after a guided session says: this week's done sessions and the plan's done count come from the
     /// plan's stored rows, the rest from the plan and the player (`StudioSessionRecap`).
     func recap(_ session: StudioSession, plan: StudioPlan, week sessionWeek: Int? = nil, player: GuidedPlayer?,
-               repo: Repository) async -> StudioSessionRecap {
+               repo: any StudioRepository) async -> StudioSessionRecap {
         var doneThisWeek = Set<String>()
         var doneBefore = 0
         let week = sessionWeek ?? plan.weekIndex(of: today)
         // Through the plan's end, so a later week's sessions done ahead count as well.
         let end = StudioDay.add(plan.startDay, plan.totalWeeks * 7)
-        if let store = await repo.storeHandle(),
+        if let store = await repo.studioStore(),
            let rows = try? await store.plannedDays(from: plan.startDay, to: max(today, end), source: .studio) {
             for row in rows where StudioMaterialize.belongs(row, to: plan.id) && row.status == .done {
                 doneBefore += 1
@@ -313,8 +319,8 @@ final class StudioController: ObservableObject {
     /// The offer after a sore spot was named, until taken or kept.
     @Published private(set) var spareOffer: StudioOffer?
 
-    func loadFeedback(repo: Repository) async {
-        guard let store = await repo.storeHandle() else { return }
+    func loadFeedback(repo: any StudioRepository) async {
+        guard let store = await repo.studioStore() else { return }
         let rows = (try? await store.studioFeedback(
             from: StudioDay.add(today, -StudioFeedbackSummary.feelingWindowDays), to: today)) ?? []
         let summary = StudioFeedbackSummary.make(rows, today: today)
@@ -335,9 +341,9 @@ final class StudioController: ObservableObject {
     /// Stores "like it" or "don't like it" for an exercise. The plan change rides on the session editor's save: a
     /// liked exercise joins the plan's picks (`StudioPlan.liking`), a disliked one is swapped through the swap sheet
     /// for every week and left out of later solves.
-    func rate(exercise id: String, likes: Bool, plan: StudioPlan, repo: Repository) async {
+    func rate(exercise id: String, likes: Bool, plan: StudioPlan, repo: any StudioRepository) async {
         let now = Int(Date().timeIntervalSince1970)
-        if let store = await repo.storeHandle() {
+        if let store = await repo.studioStore() {
             try? await store.upsertStudioFeedback(.exercise(id, planId: plan.id, day: today, likes: likes, createdAt: now))
         }
         await loadFeedback(repo: repo)
@@ -363,11 +369,11 @@ final class StudioController: ObservableObject {
     /// stress in the journal, cycle symptoms, a sleep debt. Read once per screen through `StudioAppSignals`.
     @Published private(set) var appSignals: [PlanAdaptation.Because] = []
 
-    func loadAppSignals(repo: Repository) async {
-        guard let store = await repo.storeHandle() else { return }
-        let journal = await repo.journalEntries(days: 3)
+    func loadAppSignals(repo: any StudioRepository) async {
+        guard let store = await repo.studioStore() else { return }
+        let journal = await repo.studioJournalEntries(days: 3)
         let cycle = await CycleLog.read(store: store, from: today, to: today)[today]?.symptoms ?? []
-        let debt = await SleepDebtRead.check(reader: repo.storeReader(store)) != nil
+        let debt = await SleepDebtRead.check(reader: repo.studioStoreReader(store)) != nil
         let signals = StudioAppSignals.signals(journal: journal, cycleSymptomsToday: cycle, sleepDebt: debt, today: today)
         if signals != appSignals { appSignals = signals }
     }
@@ -422,7 +428,7 @@ final class StudioController: ObservableObject {
 
     /// Reads the week through the one core reader (`StudioWeekRecap`, over `PlanAdaptation.weekReview`): days with any
     /// recorded session against the days the plan had sessions on.
-    func loadWeekBehind(_ plan: StudioPlan, repo: Repository, now: Date = Date()) async {
+    func loadWeekBehind(_ plan: StudioPlan, repo: any StudioRepository, now: Date = Date()) async {
         let minute = Calendar.current.component(.hour, from: now) * 60 + Calendar.current.component(.minute, from: now)
         var showing = StudioWeekRecap.showing(plan: plan, today: today, minuteOfDay: minute)
         #if DEBUG
@@ -438,8 +444,8 @@ final class StudioController: ObservableObject {
         let id = "weekReview:\(plan.id):\(week)"
         guard !StudioOfferMemory.answered(id) else { weekBehind = nil; return }
         let from = plan.weekStart(week), to = StudioDay.add(from, 6)
-        let days = Set(await repo.workoutRows(days: 21).map {
-            Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs)))
+        let days = Set(await repo.studioWorkoutRows(days: 21).map {
+            StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs)))
         }.filter { $0 >= from && $0 <= to })
         guard let recap = StudioWeekRecap.make(plan: plan, weekIndex: week, doneDays: days.count, today: today) else {
             weekBehind = nil
@@ -488,14 +494,14 @@ final class StudioController: ObservableObject {
     /// The reason read against the wearer's own data where the app holds it (round-2 plan C.P2.6, S48): the week's
     /// sleep or day stress beside the plan's first week, the days to the race; every other reason as the wearer gave it.
     private func motiveLine(_ motive: StudioMotive?, ownWhy: String?, plan: StudioPlan, from: String, to: String,
-                            repo: Repository) async -> String? {
+                            repo: any StudioRepository) async -> String? {
         let firstFrom = plan.weekStart(0), firstTo = StudioDay.add(plan.weekStart(0), 6)
         let isFirst = firstFrom == from
         switch motive?.measure {
         case .sleepHours?:
             func hours(_ a: String, _ b: String) async -> Double? {
                 var byDay: [String: Double] = [:]
-                for d in await repo.dailyMetrics(fromDay: a, toDay: b) where byDay[d.day] == nil {
+                for d in await repo.studioDailyMetrics(fromDay: a, toDay: b) where byDay[d.day] == nil {
                     if let m = d.totalSleepMin, m > 0 { byDay[d.day] = m / 60 }
                 }
                 return StudioMotiveReading.weekMean(Array(byDay.values))
@@ -507,7 +513,7 @@ final class StudioController: ObservableObject {
             }
         case .stressScore?:
             let span = (StudioDay.days(from: firstFrom, to: today) ?? 0) + 8
-            let series = await repo.exploreSeries(key: "stress", source: Repository.whoopSource, days: span)
+            let series = await repo.studioExploreSeries(key: "stress", source: MetricResolver.whoopSource, days: span)
             func mean(_ a: String, _ b: String) -> Double? {
                 StudioMotiveReading.weekMean(series.filter { $0.day >= a && $0.day <= b }.map(\.value))
             }
@@ -531,7 +537,7 @@ final class StudioController: ObservableObject {
     @Published private(set) var weekPace: WeekPace?
     struct WeekPace: Equatable { let now: Double; let withWeek: Double }
 
-    private func loadWeekPace(from: String, to: String, repo: Repository) async {
+    private func loadWeekPace(from: String, to: String, repo: any StudioRepository) async {
         guard let start = ageLessStart,
               let latest = await HealthspanSnapshot.latestWeek(repo: repo, age: Int(start.age), sex: start.sex),
               let recent = latest.recentInputs else { weekPace = nil; return }
@@ -559,19 +565,19 @@ final class StudioController: ObservableObject {
 
     /// Reads the signal for the week still ahead: the current week through its third day, else the next one, so taking
     /// it never rewrites days already behind (agent, owner checks: S35).
-    func loadLighterWeek(_ plan: StudioPlan, repo: Repository) async {
+    func loadLighterWeek(_ plan: StudioPlan, repo: any StudioRepository) async {
         guard let current = currentWeekIndex(of: plan) else { lighterWeek = nil; return }
         let dayInWeek = StudioDay.days(from: plan.weekStart(current), to: today) ?? 0
         let week = dayInWeek <= 2 ? current : current + 1
         guard week < plan.totalWeeks else { lighterWeek = nil; return }
-        let history = await repo.resolvedStrengthHistory(days: 120)
+        let history = await repo.studioStrengthHistory(days: 120)
         let answered = UserDefaults.standard.string(forKey: Self.lighterAnsweredKey(plan))
         let signal = LighterWeekReading.studioOffer(
             plan: plan, weekIndex: week, library: exercises, workouts: history.workouts, templates: history.templates,
             dietPlanJSON: UserDefaults.standard.string(forKey: DietPlan.storageKey), today: today,
             tzOffsetSeconds: TimeZone.current.secondsFromGMT(), answeredThrough: answered)
         // Eating too little in a heavy stretch offers the same lighter week, for this day's answer (S50).
-        let lowEnergy = repo.trainingGuidance?.lowEnergy == true && answered != today
+        let lowEnergy = repo.studioLowEnergy && answered != today
         guard signal != nil || lowEnergy,
               let offer = PlanAdaptation.weeklyOffer(plan: plan, weekIndex: week, lighterWeek: signal,
                                                      lowEnergy: lowEnergy)
@@ -582,7 +588,7 @@ final class StudioController: ObservableObject {
 
     /// Either answer holds the signal back until a session newer than the ones it read.
     func answerLighter(_ lighter: LighterWeek, take: Bool, plan: StudioPlan, limits: PlanLimits,
-                       repo: Repository) async {
+                       repo: any StudioRepository) async {
         UserDefaults.standard.set(lighter.throughDay, forKey: Self.lighterAnsweredKey(plan))
         lighterWeek = nil
         if take { await self.take(lighter.offer, plan: plan, limits: limits, repo: repo) } else { keep(lighter.offer) }
@@ -591,7 +597,7 @@ final class StudioController: ObservableObject {
     private static func lighterAnsweredKey(_ plan: StudioPlan) -> String { "studio.lighterWeekAnswered.\(plan.id)" }
 
     /// Closes the card; with `take`, its smaller week replaces the coming one.
-    func answer(_ behind: WeekBehind, take: Bool, plan: StudioPlan, limits: PlanLimits, repo: Repository) async {
+    func answer(_ behind: WeekBehind, take: Bool, plan: StudioPlan, limits: PlanLimits, repo: any StudioRepository) async {
         StudioOfferMemory.answer(behind.id)
         weekBehind = nil
         weekAnswered = nil
@@ -600,9 +606,9 @@ final class StudioController: ObservableObject {
 
     /// The weekly question answered: the answer is stored (one per week, answering again replaces it) and what it
     /// would change is shown as an offer under the question, never applied without the wearer's tap.
-    func answerWeek(_ behind: WeekBehind, _ answer: PlanFeedback.WeekAnswer, plan: StudioPlan, repo: Repository) async {
+    func answerWeek(_ behind: WeekBehind, _ answer: PlanFeedback.WeekAnswer, plan: StudioPlan, repo: any StudioRepository) async {
         let now = Int(Date().timeIntervalSince1970)
-        if let store = await repo.storeHandle() {
+        if let store = await repo.studioStore() {
             try? await store.upsertStudioFeedback(.week(planId: plan.id, week: behind.recap.weekIndex, day: today,
                                                         answer: answer, createdAt: now))
         }
@@ -612,7 +618,7 @@ final class StudioController: ObservableObject {
     }
 
     /// Takes an offer: the plan with the offer applied, checked by the validator, stored.
-    func take(_ offer: StudioOffer, plan: StudioPlan, limits: PlanLimits, repo: Repository) async {
+    func take(_ offer: StudioOffer, plan: StudioPlan, limits: PlanLimits, repo: any StudioRepository) async {
         StudioOfferMemory.answer(offer.id)
         if offer.id == spareOffer?.id { spareOffer = nil }
         let (checked, _) = validated(PlanAdaptation.apply(offer, to: plan), limits: limits)
@@ -633,20 +639,33 @@ final class StudioController: ObservableObject {
         return index < plan.totalWeeks ? index : nil
     }
 }
-/// Offers the wearer answered, so a taken or declined offer does not come back. The ids carry their day, so the list
-/// only needs to remember the recent ones.
-enum StudioOfferMemory {
-    private static let key = "studio.answeredOffers"
-    private static let keep = 60
 
-    static func answered(_ id: String, defaults: UserDefaults = .standard) -> Bool {
-        (defaults.stringArray(forKey: key) ?? []).contains(id)
-    }
-
-    static func answer(_ id: String, defaults: UserDefaults = .standard) {
-        var ids = (defaults.stringArray(forKey: key) ?? []).filter { $0 != id }
-        ids.append(id)
-        defaults.set(Array(ids.suffix(keep)), forKey: key)
-    }
+/// What the Studio reads and writes beside its own tables: the iPhone's `Repository` answers it
+/// (`StudioRepository+Repository.swift`), and so does the Android core (`CoreStudio.Host`), so both platforms run the
+/// one `StudioController`.
+@MainActor
+protocol StudioRepository: AnyObject, HealthspanSeriesReading {
+    func studioStore() async -> WhoopStore?
+    func studioExercises() async -> [TrainingExercise]
+    /// The cardio lane's daily load up to yesterday (`TrainingLoadEngine.DailyLoad`), the unit the forecast prices in.
+    func studioCardioLaneDailyLoads() async -> [TrainingLoadEngine.DailyLoad]
+    func studioLatestWeightKg() async -> Double?
+    /// Reads the training guidance again, which writes the Studio's coming weeks into the one plan.
+    func studioRefreshGuidance() async
+    func studioSaveManualWorkout(_ row: WorkoutRow) async
+    func studioRecordSessionRPE(_ rpe: Double, startTs: Int, sport: String, ratedAtTs: Int) async
+    func studioJournalEntries(days: Int) async -> [JournalEntry]
+    func studioStoreReader(_ store: WhoopStore) -> StoreReader
+    func studioWorkoutRows(days: Int) async -> [WorkoutRow]
+    func studioDailyMetrics(fromDay: String, toDay: String) async -> [DailyMetric]
+    func studioExploreSeries(key: String, source: String, days: Int) async -> [(day: String, value: Double)]
+    func studioStrengthHistory(days: Int) async -> ResolvedStrengthHistory
+    /// The guidance's "eating too little in a heavy stretch" (S50).
+    var studioLowEnergy: Bool { get }
+    /// The profile's age in years, 0 when unknown.
+    var studioProfileAge: Int { get }
+    /// A weight-loss goal's target becomes the weight page's target (C.P3.1).
+    func studioAdoptWeightTarget(_ kg: Double) async
+    /// The plan's rows changed: the session reminders are planned again.
+    func studioRemindersChanged() async
 }
-#endif

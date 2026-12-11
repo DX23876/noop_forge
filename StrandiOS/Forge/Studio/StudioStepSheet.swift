@@ -15,18 +15,11 @@ struct StudioStepSheet: View {
     let detailed: Bool
     @Environment(\.dismiss) private var dismiss
 
-    private enum LengthKind: String, CaseIterable, Identifiable {
-        case time, distance, heartRate, open
-        var id: String { rawValue }
-    }
+    private typealias LengthKind = StudioStepEdit.LengthKind
+    private typealias TargetKind = StudioStepEdit.TargetKind
 
-    private enum TargetKind: String, CaseIterable, Identifiable {
-        case feeling, zone, pace, heartRate, power
-        var id: String { rawValue }
-    }
-
-    private var usesPower: Bool { family == .cycling || family == .rowing }
-    private var usesPace: Bool { [.running, .walking, .hiking, .swimming, .rowing].contains(family) }
+    private var usesPower: Bool { StudioStepEdit.usesPower(family) }
+    private var usesPace: Bool { StudioStepEdit.usesPace(family) }
 
     var body: some View {
         NavigationStack {
@@ -55,21 +48,7 @@ struct StudioStepSheet: View {
     // MARK: Length
 
     private var lengthKind: Binding<LengthKind> {
-        Binding(get: {
-            switch step.length {
-            case .seconds: return .time
-            case .meters: return .distance
-            case .untilHeartRateBelow: return .heartRate
-            case .open: return .open
-            }
-        }, set: { kind in
-            switch kind {
-            case .time: step.length = .seconds(300)
-            case .distance: step.length = .meters(1000)
-            case .heartRate: step.length = .untilHeartRateBelow(bpm: 120, maxSeconds: 180)
-            case .open: step.length = .open
-            }
-        })
+        Binding(get: { StudioStepEdit.lengthKind(step) }, set: { StudioStepEdit.setLengthKind($0, in: &step) })
     }
 
     private var lengthSection: some View {
@@ -86,22 +65,22 @@ struct StudioStepSheet: View {
 
             switch step.length {
             case .seconds(let s):
-                Stepper(value: Binding(get: { s }, set: { step.length = .seconds(max(5, $0)) }),
-                        in: 5...14_400, step: s < 120 ? 5 : (s < 600 ? 30 : 60)) {
+                Stepper(value: Binding(get: { s }, set: { StudioStepEdit.setSeconds($0, in: &step) }),
+                        in: StudioStepEdit.secondsRange, step: StudioStepEdit.secondsStep(s)) {
                     labeled(String(localized: "Duration"), StudioStepText.length(step.length))
                 }
             case .meters(let m):
-                Stepper(value: Binding(get: { m }, set: { step.length = .meters(max(50, $0)) }),
-                        in: 50...100_000, step: m < 1000 ? 50 : (m < 5000 ? 100 : 500)) {
+                Stepper(value: Binding(get: { m }, set: { StudioStepEdit.setMeters($0, in: &step) }),
+                        in: StudioStepEdit.metersRange, step: StudioStepEdit.metersStep(m)) {
                     labeled(String(localized: "Distance"), StudioStepText.length(step.length))
                 }
             case .untilHeartRateBelow(let bpm, let cap):
                 Stepper(value: Binding(get: { bpm }, set: { step.length = .untilHeartRateBelow(bpm: $0, maxSeconds: cap) }),
-                        in: 80...170, step: 5) {
+                        in: StudioStepEdit.bpmRange, step: StudioStepEdit.bpmStep) {
                     labeled(String(localized: "Until the pulse is below"), "\(bpm) bpm")
                 }
                 Stepper(value: Binding(get: { cap }, set: { step.length = .untilHeartRateBelow(bpm: bpm, maxSeconds: $0) }),
-                        in: 30...600, step: 15) {
+                        in: StudioStepEdit.capRange, step: StudioStepEdit.capStep) {
                     labeled(String(localized: "At most"), StudioStepText.length(.seconds(cap)))
                 }
             case .open:
@@ -114,24 +93,7 @@ struct StudioStepSheet: View {
     // MARK: Target
 
     private var targetKind: Binding<TargetKind> {
-        Binding(get: {
-            switch step.target {
-            case .zone: return .zone
-            case .pace: return .pace
-            case .heartRate: return .heartRate
-            case .power: return .power
-            default: return .feeling
-            }
-        }, set: { kind in
-            let effort = step.target?.effort ?? .easy
-            switch kind {
-            case .feeling: step.target = .effort(effort)
-            case .zone: step.target = .zone(effort.zone)
-            case .pace: step.target = .pace(fastS: 330, slowS: 360)
-            case .heartRate: step.target = .heartRate(low: 130, high: 145)
-            case .power: step.target = .power(low: 180, high: 210)
-            }
-        })
+        Binding(get: { StudioStepEdit.targetKind(step) }, set: { StudioStepEdit.setTargetKind($0, in: &step) })
     }
 
     private var targetSection: some View {
@@ -154,24 +116,24 @@ struct StudioStepSheet: View {
                     ForEach(1...5, id: \.self) { Text(String(localized: "Zone \($0)")).tag($0) }
                 }
             case .pace(let fast, let slow):
-                Stepper(value: Binding(get: { fast }, set: { step.target = .pace(fastS: $0, slowS: max($0 + 5, slow)) }),
-                        in: 120...900, step: 5) {
+                Stepper(value: Binding(get: { fast }, set: { StudioStepEdit.setPaceFast($0, slow: slow, in: &step) }),
+                        in: StudioStepEdit.paceFastRange, step: StudioStepEdit.paceStep) {
                     labeled(String(localized: "Fastest"), StudioStepText.pace(fast) + " /km")
                 }
-                Stepper(value: Binding(get: { slow }, set: { step.target = .pace(fastS: min(fast, $0 - 5), slowS: $0) }),
-                        in: 125...905, step: 5) {
+                Stepper(value: Binding(get: { slow }, set: { StudioStepEdit.setPaceSlow($0, fast: fast, in: &step) }),
+                        in: StudioStepEdit.paceSlowRange, step: StudioStepEdit.paceStep) {
                     labeled(String(localized: "Slowest"), StudioStepText.pace(slow) + " /km")
                 }
             case .heartRate(let low, let high):
-                Stepper(value: Binding(get: { low }, set: { step.target = .heartRate(low: $0, high: max($0 + 2, high)) }),
-                        in: 60...210) { labeled(String(localized: "From"), "\(low) bpm") }
-                Stepper(value: Binding(get: { high }, set: { step.target = .heartRate(low: min(low, $0 - 2), high: $0) }),
-                        in: 62...212) { labeled(String(localized: "To"), "\(high) bpm") }
+                Stepper(value: Binding(get: { low }, set: { StudioStepEdit.setHeartLow($0, high: high, in: &step) }),
+                        in: StudioStepEdit.heartLowRange) { labeled(String(localized: "From"), "\(low) bpm") }
+                Stepper(value: Binding(get: { high }, set: { StudioStepEdit.setHeartHigh($0, low: low, in: &step) }),
+                        in: StudioStepEdit.heartHighRange) { labeled(String(localized: "To"), "\(high) bpm") }
             case .power(let low, let high):
-                Stepper(value: Binding(get: { low }, set: { step.target = .power(low: $0, high: max($0 + 5, high)) }),
-                        in: 30...1500, step: 5) { labeled(String(localized: "From"), "\(low) W") }
-                Stepper(value: Binding(get: { high }, set: { step.target = .power(low: min(low, $0 - 5), high: $0) }),
-                        in: 35...1505, step: 5) { labeled(String(localized: "To"), "\(high) W") }
+                Stepper(value: Binding(get: { low }, set: { StudioStepEdit.setPowerLow($0, high: high, in: &step) }),
+                        in: StudioStepEdit.powerLowRange, step: StudioStepEdit.powerStep) { labeled(String(localized: "From"), "\(low) W") }
+                Stepper(value: Binding(get: { high }, set: { StudioStepEdit.setPowerHigh($0, low: low, in: &step) }),
+                        in: StudioStepEdit.powerHighRange, step: StudioStepEdit.powerStep) { labeled(String(localized: "To"), "\(high) W") }
             default:
                 feelingPicker
             }
@@ -181,7 +143,7 @@ struct StudioStepSheet: View {
     /// The seven feelings as a native inline list, the chosen one ticked.
     private var feelingPicker: some View {
         Picker(String(localized: "Feeling"), selection: Binding(
-            get: { step.target?.effort ?? .easy },
+            get: { StudioStepEdit.effort(step) },
             set: { step.target = .effort($0) })) {
             ForEach(StudioEffort.allCases, id: \.self) { effort in
                 Text(StudioKind.effortWord(effort)).tag(effort)

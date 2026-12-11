@@ -91,6 +91,9 @@ class MainActivity : ComponentActivity() {
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.DayWidgets.refreshEnergy(applicationContext) } }
+        // The Studio's session notes are planned again: the plan's rows may have moved while the app was away
+        // (iOS `StrandiOSApp` foreground, `StudioReminderScheduler.replan`).
+        lifecycleScope.launch { runCatching { com.noop.ui.forge.studio.StudioReminderScheduler.replan(applicationContext) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

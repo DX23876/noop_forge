@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 evening (one demo person for the Training Studio and AgeLess, simulator tap-through)
+Last updated: 2026-12-11 night (Training Studio on Android, 1:1 on the shared core)
 
 ## Release
 
@@ -16,6 +16,24 @@ Last updated: 2026-12-11 evening (one demo person for the Training Studio and Ag
 
 `feature/training-studio` from `origin/main`, local only: not pushed, not merged. The next Studio migration
 takes v119.
+
+## Checkpoint 2026-12-11 night (Training Studio on Android, branch `feature/training-studio`, local only)
+
+- Owner order: Android 1:1 with the iPhone's Training Studio, no code missing. Built on the shared core: the
+  controller moved to `Strand/Data/StudioController.swift` (`StudioRepository`, iOS `Repository` and Android
+  `CoreStudio.Host` conform), the rules the iOS views held moved to shared logic files in `Strand/Screens/`
+  (`StudioBuilderLogic`, `StudioPlanLogic`, `StudioEditorLogic`, `StudioSessionLogic`, `StudioStartLogic`,
+  `StudioUnitText` in `StudioTexts`), the core answers `studio.<group>.*` view models (`CoreStudio*.swift`), Kotlin
+  draws them (`ui/forge/studio/*.kt`, texts through `StudioText.t` from the shared catalogue).
+- Gate: `Tools/check_studio_parity.py` (every iOS Studio view, modifier, style and shape has its Kotlin function,
+  every text an iOS Studio file shows is on Android, every `StudioText.t` key exists); exceptions with reasons in
+  `docs/fork/android/studio-parity-exceptions.json`; inventories per group in `docs/fork/android/studio-parity/`.
+  `i18n_audit.py` takes `StudioText.t` and view-model field literals as keys.
+- Checked: the parity gate clean, `i18n_audit.py --ci origin/main` PASS, Tools tests, NoopCore `swift build`, the
+  Android Swift core and `compileFullDebugKotlin`, NOOPiOS simulator build (before the builder group's last iOS
+  edits). Not checked yet: photo round iOS beside Android, macOS `Strand` build, `Tools/local-tests.sh`, real strap.
+- Known gaps (in the inventories): the coach's weekly Studio review switch (Android's coach has no weekly review),
+  the step sheet's fixed detents, a few animation details.
 
 ## Checkpoint 2026-12-11 evening (demo data for the Studio and AgeLess, branch `feature/training-studio`)
 

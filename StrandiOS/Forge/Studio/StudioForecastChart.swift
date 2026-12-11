@@ -26,43 +26,20 @@ struct StudioForecastChart: View {
         let planned: Bool
     }
 
-    private var points: [Point] {
-        forecast.past.compactMap { day in Self.date(day.day).map { Point(id: "p" + day.day, date: $0, form: day.form, planned: false) } }
-            // The plan ends at its event: the days after it only show the event's own load and say nothing.
-            + forecast.days.filter { day in eventDay.map { day.day <= $0 } ?? true }.compactMap { day in
-                Self.date(day.day).map { Point(id: "f" + day.day, date: $0, form: day.form, planned: true) }
-            }
+    /// Which days are drawn and how they read, shared with Android (`StudioForecastChartModel`).
+    private var model: StudioForecastChartModel { StudioForecastChartModel(forecast: forecast, eventDay: eventDay) }
+
+    private func dated(_ points: [StudioForecastChartModel.Point]) -> [Point] {
+        points.compactMap { p in Self.date(p.day).map { Point(id: p.id, date: $0, form: p.form, planned: p.planned) } }
     }
 
-    /// The planned curve as a seven-day centred mean: one hard day is a spike of a day, the week is what the wearer
-    /// reads. Before an event the daily values stay underneath as a faint line, so the race-day rise is still there.
-    private var trend: [Point] {
-        let planned = points.filter(\.planned)
-        return planned.indices.map { i in
-            let window = planned[max(0, i - 3)...min(planned.count - 1, i + 3)]
-            return Point(id: "t" + planned[i].id, date: planned[i].date,
-                         form: window.map(\.form).reduce(0, +) / Double(window.count), planned: true)
-        }
-    }
+    private var points: [Point] { dated(model.points) }
 
-    /// The lines drawn under the trend: the past, and the daily values only in the three weeks before an event, where
-    /// the taper's rise is the point. Elsewhere a weekly sport of ninety minutes swings the daily value so far that the
-    /// faint line drowned the trend and stretched the scale (S23).
-    private var drawn: [Point] {
-        let past = pastShown
-        guard let eventDay, let event = Self.date(eventDay) else { return past }
-        let from = event.addingTimeInterval(-21 * 86_400)
-        return past + points.filter { $0.planned && $0.date >= from }
-    }
+    /// The planned curve as a seven-day centred mean (`StudioForecastChartModel.trend`).
+    private var trend: [Point] { dated(model.trend) }
 
-    /// The past only once it covers a week: a day or two of it drew a lone vertical stroke at the chart's start that
-    /// read as a glitch, not as history.
-    private var pastShown: [Point] {
-        let past = points.filter { !$0.planned }
-        guard let first = past.first?.date, let last = past.last?.date,
-              last.timeIntervalSince(first) >= 6 * 86_400 else { return [] }
-        return past
-    }
+    /// The past, and the daily values in the three weeks before an event (`StudioForecastChartModel.drawn`).
+    private var drawn: [Point] { dated(model.drawn) }
 
     private var domain: ClosedRange<Date> {
         let dates = points.map(\.date)
@@ -112,7 +89,7 @@ struct StudioForecastChart: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
                     .annotation(position: .top, alignment: .trailing, spacing: 4) {
                         HStack(spacing: 4) {
-                            if let word = eventWord {
+                            if let word = model.eventWord {
                                 Text(word).font(.system(.caption2, design: .rounded, weight: .semibold))
                             }
                             Image(systemName: "flag.fill").font(.system(.caption2, weight: .bold))
@@ -130,11 +107,10 @@ struct StudioForecastChart: View {
         // The zones are named on the axis beside the chart: the line is the usual, above it fresher, below more
         // tired. A zone the plan never reaches gets no name, so no word stands where nothing is drawn.
         .chartYAxis {
-            AxisMarks(position: .leading, values: zoneMarks) { value in
+            AxisMarks(position: .leading, values: model.zoneMarks) { value in
                 AxisValueLabel {
                     if let y = value.as(Double.self) {
-                        Text(y > 0 ? String(localized: "\u{2191} Fresh") : y < 0 ? String(localized: "\u{2193} Tired")
-                                                                 : String(localized: "Normal"))
+                        Text(StudioForecastChartModel.zoneName(y))
                             .font(.system(.caption2, design: .rounded))
                             .foregroundStyle(ForgeColor.secondary)
                     }
@@ -150,48 +126,7 @@ struct StudioForecastChart: View {
         .frame(height: height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Form curve"))
-        .accessibilityValue(summary)
-    }
-
-    /// Where the zone names sit: the usual line, and a point well inside each zone the curve enters.
-    private var zoneMarks: [Double] {
-        let forms = (drawn + trend).map(\.form)
-        var marks = [0.0]
-        if let top = forms.max(), top > 8 { marks.append(top * 0.7) }
-        if let bottom = forms.min(), bottom < -8 { marks.append(bottom * 0.7) }
-        return marks
-    }
-
-    private enum Standing { case fresher, usual, tired }
-
-    /// The day the chart judges (the event, else the last planned day) and how it stands against the usual: the
-    /// one reading behind both the word at the flag and the VoiceOver sentence.
-    private var standing: Standing? {
-        let target = eventDay.flatMap { day in forecast.days.first { $0.day == day } } ?? forecast.days.last
-        guard let target else { return nil }
-        return target.form > 5 ? .fresher : target.form < -5 ? .tired : .usual
-    }
-
-    private var eventWord: String? {
-        guard eventDay != nil else { return nil }
-        switch standing {
-        case .fresher: return String(localized: "Fresh")
-        case .tired: return String(localized: "Tired")
-        case .usual, nil: return nil
-        }
-    }
-
-    /// One sentence for VoiceOver: how form stands on the event day (or at the end) against the usual.
-    private var summary: String {
-        guard let standing else { return "" }
-        let word: String
-        switch standing {
-        case .fresher: word = String(localized: "fresher than usual")
-        case .tired: word = String(localized: "more tired than usual")
-        case .usual: word = String(localized: "about as usual")
-        }
-        let valleys = forecast.valleys.count
-        return String(localized: "On the last day: \(word). \(valleys) recovery valleys on the way.")
+        .accessibilityValue(model.summary)
     }
 
     static func date(_ day: String) -> Date? {

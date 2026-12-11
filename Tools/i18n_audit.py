@@ -311,6 +311,13 @@ def _brace_is_transparent(text: str, brace_idx: int, span_start: int) -> bool:
     return False
 
 
+#: A literal that is the first argument of these calls is a key, not copy: `StudioText.t` reads the shared
+#: catalogue through the core, and the JSON accessors name a field of a core view model.
+_CATALOGUE_OR_FIELD_CALL = re.compile(
+    r"(?:\bStudioText\.t|\.(?:optString|optJSONObject|optJSONArray|optInt|optLong|optDouble|optBoolean|"
+    r"getString|getInt|getJSONObject|getJSONArray|has|isNull|str|int|dbl|bool))\(\s*\Z")
+
+
 def _extract_literals(text: str, start: int, end: int) -> list[tuple[int, str]]:
     """(offset, content) for every literal directly reachable within
     text[start:end] — descending transparently through `(`/`[` and through
@@ -335,6 +342,10 @@ def _extract_literals(text: str, start: int, end: int) -> list[tuple[int, str]]:
             while after < end and text[after].isspace():
                 after += 1
             is_key = prev >= start and text[prev] == "[" and after < len(text) and text[after] == "]"
+            # A catalogue key read through `StudioText.t` (the core's `l10n.format`, checked to exist by
+            # `Tools/check_studio_parity.py`), or a field name of a core view model (`optString("title")`):
+            # neither is shown as written.
+            is_key = is_key or _CATALOGUE_OR_FIELD_CALL.search(text, max(0, i - 48), i) is not None
             if (prev < start or text[prev] != "+") and not is_key:
                 out.append((i, text[i + 1:j - 1]))
             i = j

@@ -56,7 +56,7 @@ struct StudioPlanView: View {
 
     private var weeks: [StudioSeasonWeek] { StudioSeasonWeek.weeks(of: plan) }
     private var current: Int? { studio.currentWeekIndex(of: plan) }
-    private var eventWeek: Int? { plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)) }
+    private var eventWeek: Int? { StudioPlanLogic.eventWeek(plan, today: studio.today) }
 
     var body: some View {
         ScrollView {
@@ -86,7 +86,7 @@ struct StudioPlanView: View {
                     if StudioBalanceLevel.offersStepUp(plan, today: studio.today) { balanceStepUp }
                     if let gain = studio.ageLess(plan) { ageLessLine(gain) }
                     if let foodWeek { foodWeekLine(foodWeek) }
-                    if let weight, plan.goals.goals.contains(where: { $0.kind == .weightLoss }) {
+                    if let weight, StudioPlanLogic.hasWeightLoss(plan) {
                         StudioWeightCard(snapshot: weight, motives: plan.motives ?? [], picture: weightPicture)
                     }
                 }
@@ -115,13 +115,8 @@ struct StudioPlanView: View {
         .task(id: plan.id) {
             guard let store = await repo.storeHandle() else { return }
             let diet = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey))
-            if plan.goals.goals.contains(where: { $0.kind == .health }) {
-                let today = studio.today
-                let entries = (try? await store.foodLogEntries(from: StudioDay.add(today, -6), to: today)) ?? []
-                foodWeek = StudioNutrition.foodWeek(entries: entries, lastDay: today, male: nil,
-                                                    options: .forDiet(diet?.form))
-            }
-            guard plan.goals.goals.contains(where: { $0.kind == .weightLoss }) else { return }
+            foodWeek = await StudioPlanLogic.foodWeek(plan, store: store, today: studio.today, diet: diet)
+            guard StudioPlanLogic.hasWeightLoss(plan) else { return }
             weight = await WeightTrackerPreparation.snapshot(
                 store: store, reader: repo.storeReader(store), goals: CoachGoalStore.shared,
                 prefs: GoalPreferences.standard, plan: diet)
@@ -138,17 +133,13 @@ struct StudioPlanView: View {
             StudioSessionSheet(session: item.session, detailed: plan.setup.detailed, exercises: studio.exercises,
                                onSave: { edited in
                                    // Whole-plan swaps first, against the weeks as they were, then this week's edits.
-                                   var next = plan
-                                   for (entryId, choice) in pendingSwaps {
-                                       next = next.swapping(entryId: entryId, sessionId: item.session.id, week: item.week,
-                                                            to: choice.exerciseId, scope: .wholePlan,
-                                                            neverAgain: choice.neverAgain, catalogue: studio.exercises,
-                                                            now: now)
-                                   }
-                                   for id in pendingLikes { next = next.liking(id) }
+                                   let next = StudioPlanLogic.edited(plan, session: edited, sessionId: item.session.id,
+                                                                     week: item.week, swaps: pendingSwaps,
+                                                                     likes: pendingLikes, catalogue: studio.exercises,
+                                                                     now: now)
                                    pendingSwaps = []
                                    pendingLikes = []
-                                   save(next.replacing(edited, inWeek: item.week, now: now))
+                                   save(next)
                                },
                                onRemove: { save(plan.removing(sessionId: item.session.id, inWeek: item.week, now: now)) },
                                onStart: { guidedWeek = item.week; guided = $0 },
@@ -197,15 +188,8 @@ struct StudioPlanView: View {
     /// What the plan's usual week would do to AgeLess (round-2 plan C.P2.2); in detailed mode a tap shows the minutes.
     /// The session's one nutrition line: the next day's sessions and a race later in the same week.
     private func nutritionLine(_ session: StudioSession, week: Int) -> StudioNutrition.SessionLine? {
-        let sessions = plan.week(week)
-        let next = session.weekday.rawValue % 7 + 1
-        // Sunday's tomorrow is the next week's Monday.
-        let tomorrow = (next == 1 ? plan.week(week + 1) : sessions).filter { $0.weekday.rawValue == next }
-        let race = sessions.first { $0.isRace && $0.weekday.rawValue > session.weekday.rawValue }
-        return StudioNutrition.sessionLine(session, tomorrow: tomorrow,
-                                           raceIn: race.map { $0.weekday.rawValue - session.weekday.rawValue },
-                                           raceMinutes: race?.minutes,
-                                           lowEnergy: repo.trainingGuidance?.lowEnergy == true && week == current)
+        StudioPlanLogic.nutritionLine(plan, session: session, week: week,
+                                      lowEnergy: repo.trainingGuidance?.lowEnergy == true && week == current)
     }
 
     /// "This week: vegetables 3 of 5 portions a day, whole grains on 4 days." Whole portions, read from the food log.
@@ -371,25 +355,19 @@ struct StudioPlanView: View {
     private var now: Int { Int(Date().timeIntervalSince1970) }
 
     private func days(_ index: Int) -> [(day: String, sessions: [StudioSession])] {
-        let dated = plan.datedWeek(index)
-        let start = plan.weekStart(index)
-        return (0..<7).map { offset in
-            let day = StudioDay.add(start, offset)
-            return (day, dated.filter { $0.day == day }.map(\.session))
-        }
+        StudioPlanLogic.days(plan, week: index)
     }
 
     private func move(_ session: StudioSession, to day: String) {
-        guard let weekday = StudioDay.weekday(day) else { return }
-        save(plan.moving(sessionId: session.id, inWeek: selected, to: weekday, now: now))
+        guard let moved = StudioPlanLogic.moved(plan, sessionId: session.id, week: selected, to: day, now: now) else { return }
+        save(moved)
     }
 
     /// Validates, then stores. What the validator changed on top of the wearer's edit is said in one line.
     private func save(_ edited: StudioPlan) {
-        let (checked, findings) = studio.validated(edited, limits: limits)
-        let repaired = findings.filter { $0.severity == .repaired }
+        let (checked, line) = StudioPlanLogic.checked(edited, studio: studio, limits: limits, goals: plan.goals.goals)
         withAnimation(.easeOut(duration: 0.2)) {
-            notice = repaired.first.map { StudioFindingText.sentence($0, goals: plan.goals.goals) }
+            notice = line
         }
         Task { await studio.update(checked, repo: repo) }
     }
@@ -451,7 +429,7 @@ struct StudioOutlookRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             if let goal {
-                StudioDeepSymbol(symbol: StudioGoalText.symbol(goal), tint: StudioGoalText.tint(goal), size: 40)
+                StudioDeepSymbol(symbol: StudioGoalText.symbol(goal), tint: StudioGoalText.tint(goal).color, size: 40)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(goal.map(StudioGoalText.title) ?? "").font(.system(.callout, weight: .semibold))
@@ -468,33 +446,4 @@ struct StudioOutlookRow: View {
     }
 }
 
-enum StudioOutlookText {
-    static func line(_ o: StudioGoalOutlook) -> String {
-        guard let expected = o.expected else {
-            return String(localized: "Too little of your own data for a forecast yet. The plan still trains this goal.")
-        }
-        let low = value(expected.low, o.measure), high = value(expected.high, o.measure)
-        if let now = o.now {
-            return String(localized: "Now \(value(now, o.measure)); after the plan likely \(low) to \(high).")
-        }
-        return String(localized: "After the plan likely \(low) to \(high).")
-    }
-
-    static func value(_ x: Double, _ m: StudioGoalOutlook.Measure) -> String {
-        switch m {
-        case .raceTimeS:
-            return Duration.seconds(x).formatted(.time(pattern: x >= 3600 ? .hourMinuteSecond : .minuteSecond))
-        case .oneRepMaxKg:
-            return Measurement(value: x, unit: UnitMass.kilograms)
-                .formatted(.measurement(width: .abbreviated, usage: .personWeight,
-                                        numberFormatStyle: .number.precision(.fractionLength(0))))
-        case .criticalSpeed:
-            return StudioStepText.pace(Int((1000 / max(x, 0.1)).rounded())) + " /km"
-        case .hardSetsPerWeek:
-            return String(localized: "\(x.formatted(.number.precision(.fractionLength(0...1)))) hard sets a week")
-        case .activeMinutesPerWeek:
-            return String(localized: "\(Int(x.rounded())) active minutes a week")
-        }
-    }
-}
 #endif

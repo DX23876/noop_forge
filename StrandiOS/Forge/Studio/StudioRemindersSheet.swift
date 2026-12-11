@@ -19,9 +19,7 @@ struct StudioRemindersSheet: View {
 
     /// The weekdays the plan's current week trains on.
     private var weekdays: [TrainingWeekday] {
-        let week = plan.week(studio.currentWeekIndex(of: plan) ?? 0)
-        return Set(week.filter { if case .rest = $0.content { return false }; return true }.map(\.weekday))
-            .sorted { $0.rawValue < $1.rawValue }
+        StudioRemindersLogic.weekdays(plan, currentWeek: studio.currentWeekIndex(of: plan))
     }
 
     var body: some View {
@@ -100,10 +98,7 @@ struct StudioRemindersSheet: View {
 
     private func prefill() {
         place = plan.intention?.place
-        for weekday in weekdays {
-            if let t = StudioReminders.suggestedTime(weekday, plan: plan, profile: studio.profile) { times[weekday] = t }
-            else { times[weekday] = 18 * 60 }
-        }
+        times.merge(StudioRemindersLogic.prefill(weekdays, plan: plan, profile: studio.profile)) { _, new in new }
     }
 
     private func toggle(_ value: Bool) async {
@@ -113,12 +108,7 @@ struct StudioRemindersSheet: View {
     }
 
     private func save() async {
-        let intention = StudioIntention(times: times, place: place,
-                                        leadMinutes: plan.intention?.leadMinutes ?? StudioIntention().leadMinutes)
-        if intention != plan.intention {
-            var changed = plan
-            changed.intention = intention
-            changed.updatedAt = Int(Date().timeIntervalSince1970)
+        if let changed = StudioRemindersLogic.saving(plan, times: times, place: place) {
             await studio.update(changed, repo: repo)
         }
         await StudioReminderScheduler.replan(repo: repo)

@@ -21,14 +21,7 @@ struct ForgeAgeLessPlanButton: View {
     @State private var building = false
     @StateObject private var studio = StudioController()
 
-    private var component: StudioAddDose.Component? {
-        switch lever.component {
-        case .zone13: return .zone13
-        case .zone45: return .zone45
-        case .strength: return .strength
-        default: return nil
-        }
-    }
+    private var component: StudioAddDose.Component? { StudioAddDoseLogic.component(lever.component) }
 
     var body: some View {
         Group {
@@ -85,10 +78,7 @@ struct StudioAddDoseSheet: View {
 
     /// The followed plan with the step added from next week, after the validator's repairs; nil when nothing fits.
     private var added: (plan: StudioPlan, week: Int)? {
-        guard let plan = studio.active else { return nil }
-        let next = (studio.currentWeekIndex(of: plan) ?? -1) + 1
-        guard let p = StudioAddDose.add(component, to: plan, fromWeek: next, catalog: studio.exercises) else { return nil }
-        return (studio.validated(p, limits: limits).plan, next)
+        StudioAddDoseLogic.added(component, studio: studio, limits: limits)
     }
 
     private var sentence: String {
@@ -257,7 +247,7 @@ struct StudioWeightCard: View {
                 : String(localized: "About \(w.lowerBound) to \(w.upperBound) weeks at the pace you are going."))
         }
         if let share = picture.trainingShare {
-            let lo = Int((share.lowerBound * 100 / 5).rounded()) * 5, hi = Int((share.upperBound * 100 / 5).rounded()) * 5
+            let (lo, hi) = StudioWeightCardLogic.sharePercents(share)
             out.append(String(localized: "Training's part: about \(lo) to \(hi) % of the weekly deficit, if you don't eat it back."))
         }
         out.append(String(localized: "Training alone moves weight little. It helps most with keeping weight off and with keeping your muscle."))

@@ -19,8 +19,7 @@ struct StudioFixedSessionsSheet: View {
     @State private var minutes = 60
     @State private var hard = false
 
-    private static let families: [PlannedDay.Family] = [.other, .running, .cycling, .swimming, .rowing, .strength,
-                                                        .mobility, .hiking]
+    private static let families = StudioFixedSessionsLogic.families
 
     var body: some View {
         NavigationStack {
@@ -29,11 +28,11 @@ struct StudioFixedSessionsSheet: View {
                     Section(String(localized: "In your week")) {
                         ForEach(availability.fixed, id: \.id) { session in
                             row(session)
-                                .deleteDisabled(session.id.hasPrefix("sport-"))
+                                .deleteDisabled(!StudioFixedSessionsLogic.deletable(session))
                         }
                         .onDelete { offsets in
                             let ids = offsets.map { availability.fixed[$0].id }
-                            availability.fixed.removeAll { ids.contains($0.id) && !$0.id.hasPrefix("sport-") }
+                            StudioFixedSessionsLogic.delete(ids, from: &availability)
                         }
                     }
                     .listRowBackground(ForgeColor.card)
@@ -46,12 +45,12 @@ struct StudioFixedSessionsSheet: View {
                     Picker(String(localized: "Day"), selection: $weekday) {
                         ForEach(TrainingWeekday.allCases, id: \.self) { Text(StudioWeekdayText.name($0)).tag($0) }
                     }
-                    Stepper(value: $minutes, in: 15...240, step: 15) {
+                    Stepper(value: $minutes, in: StudioFixedSessionsLogic.minutesRange, step: StudioFixedSessionsLogic.minutesStep) {
                         Text(String(localized: "\(minutes) min")).monospacedDigit()
                     }
                     Toggle(String(localized: "It is hard work"), isOn: $hard)
                     Button(String(localized: "Add to my week"), action: add)
-                        .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .disabled(!StudioFixedSessionsLogic.canAdd(title))
                 } header: {
                     Text(String(localized: "Add a fixed session"))
                 } footer: {
@@ -74,7 +73,7 @@ struct StudioFixedSessionsSheet: View {
 
     private func row(_ session: StudioSession) -> some View {
         HStack(spacing: 12) {
-            ForgeSymbolTile(symbol: StudioKind.symbol(session.family), tint: StudioKind.tint(session.family), size: 28)
+            ForgeSymbolTile(symbol: StudioKind.symbol(session.family), tint: StudioKind.tint(session.family).color, size: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
                 Text(verbatim: StudioWeekdayText.name(session.weekday) + " · " + String(localized: "\(session.minutes) min"))
@@ -85,9 +84,8 @@ struct StudioFixedSessionsSheet: View {
     }
 
     private func add() {
-        let name = title.trimmingCharacters(in: .whitespaces)
-        availability.fixed.append(StudioSession(family: family, effort: hard ? .hard : .easy, title: name,
-                                                weekday: weekday, minutes: minutes, content: .fixed))
+        StudioFixedSessionsLogic.add(title: title, family: family, weekday: weekday, minutes: minutes, hard: hard,
+                                     to: &availability)
         title = ""
         hard = false
     }

@@ -17,7 +17,7 @@ struct StudioStrengthPrefsCard: View {
     let recommended: StudioStrengthPrefs
     let detailed: Bool
 
-    private let regions: [TrainingBodyRegion] = [.chest, .back, .shoulders, .arms, .legs, .core]
+    private let regions = StudioStrengthPrefsEdit.regions
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -57,11 +57,8 @@ struct StudioStrengthPrefsCard: View {
                   caption: String(localized: "Adds one exercise for each region on the days that train it.")) {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
                     ForEach(regions, id: \.self) { r in
-                        let on = (prefs.focus ?? []).contains(r)
-                        chip(StudioRegionText.name(r), picked: on) {
-                            var focus = prefs.focus ?? []
-                            if on { focus.removeAll { $0 == r } } else { focus.append(r) }
-                            prefs.focus = focus.isEmpty ? nil : focus
+                        chip(StudioRegionText.name(r), picked: StudioStrengthPrefsEdit.focused(prefs, r)) {
+                            StudioStrengthPrefsEdit.toggleFocus(r, in: &prefs)
                         }
                     }
                 }
@@ -73,14 +70,14 @@ struct StudioStrengthPrefsCard: View {
         .sensoryFeedback(.selection, trigger: prefs)
     }
 
-    private var style: StudioStrengthStyle { prefs.style ?? recommended.style ?? .mixed }
-    private var length: StudioSessionLength { prefs.length ?? recommended.length ?? .standard }
-    private var rotation: StudioRotation { prefs.rotation ?? recommended.rotation ?? .keep }
-    private var supersets: StudioSupersetUse { prefs.supersets ?? recommended.supersets ?? .never }
+    private var style: StudioStrengthStyle { StudioStrengthPrefsEdit.style(prefs, recommended) }
+    private var length: StudioSessionLength { StudioStrengthPrefsEdit.length(prefs, recommended) }
+    private var rotation: StudioRotation { StudioStrengthPrefsEdit.rotation(prefs, recommended) }
+    private var supersets: StudioSupersetUse { StudioStrengthPrefsEdit.supersets(prefs, recommended) }
 
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
-            ForgeSymbolTile(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength), size: 34)
+            ForgeSymbolTile(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength).color, size: 34)
             VStack(alignment: .leading, spacing: 4) {
                 Text(String(localized: "Your strength sessions")).font(ForgeFont.section)
                 Text(String(localized: "The coach suggests these. Change anything you like."))
@@ -89,11 +86,7 @@ struct StudioStrengthPrefsCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !matchesRecommendation {
                     Button(String(localized: "Recommended for you")) {
-                        var reset = recommended
-                        reset.pins = prefs.pins
-                        reset.programme = prefs.programme
-                        reset.progression = prefs.progression
-                        prefs = reset
+                        prefs = StudioStrengthPrefsEdit.reset(prefs, to: recommended)
                     }
                     .font(.system(.footnote, weight: .semibold))
                     .tint(ForgeColor.trainingAccent)
@@ -103,10 +96,7 @@ struct StudioStrengthPrefsCard: View {
         }
     }
 
-    private var matchesRecommendation: Bool {
-        style == recommended.style && length == recommended.length && rotation == recommended.rotation
-            && supersets == recommended.supersets && (prefs.focus ?? []).isEmpty
-    }
+    private var matchesRecommendation: Bool { StudioStrengthPrefsEdit.matchesRecommendation(prefs, recommended) }
 
     @ViewBuilder private var supersetChips: some View {
         ForEach(StudioSupersetUse.allCases, id: \.self) { u in
@@ -171,74 +161,6 @@ struct StudioStrengthPrefsCard: View {
 
 // MARK: - Words
 
-enum StudioStrengthText {
-    static func style(_ s: StudioStrengthStyle) -> String {
-        switch s {
-        case .mixed: String(localized: "Mixed")
-        case .freeWeights: String(localized: "Free weights")
-        case .machines: String(localized: "Machines")
-        case .bodyweight: String(localized: "Body weight")
-        }
-    }
-
-    static func styleCaption(_ s: StudioStrengthStyle) -> String {
-        switch s {
-        case .mixed: String(localized: "Main lifts with a barbell or dumbbells, the extras on machines and cables.")
-        case .freeWeights: String(localized: "Barbell and dumbbells first; machines only where nothing else fits.")
-        case .machines: String(localized: "Machines and cables first: guided, quick to set up, easy to load in small steps.")
-        case .bodyweight: String(localized: "Your own body first; harder variations and more repetitions instead of more weight.")
-        }
-    }
-
-    static func length(_ l: StudioSessionLength) -> String {
-        switch l {
-        case .short: String(localized: "Short")
-        case .standard: String(localized: "Standard")
-        case .long: String(localized: "Long")
-        }
-    }
-
-    static func supersets(_ u: StudioSupersetUse) -> String {
-        switch u {
-        case .never: String(localized: "Never")
-        case .whenShort: String(localized: "When time is short")
-        case .often: String(localized: "Often")
-        }
-    }
-
-    static func rotation(_ r: StudioRotation) -> String {
-        switch r {
-        case .keep: String(localized: "Keep them")
-        case .accessories: String(localized: "Change the extras")
-        case .accessoriesAndVariants: String(localized: "Change extras and variations")
-        }
-    }
-
-    static func reason(_ r: StudioExerciseReason) -> String {
-        switch r {
-        case .mainLift: String(localized: "Main lift")
-        case .goalLift: String(localized: "Your goal lift")
-        case .focus(let region): String(localized: "Extra work for \(StudioRegionText.name(region))")
-        case .spares(let part): String(localized: "Gentler on your \(TrainingFlagshipText.part(part))")
-        case .chosen: String(localized: "Your choice")
-        case .style: String(localized: "Fits how you like to train")
-        case .rotated: String(localized: "New this block")
-        case .pairedForTime: String(localized: "Paired to fit your time")
-        case .programme(let id): String(localized: "Part of \(StudioProgrammes.programme(id)?.name ?? id)")
-        case .supportsMainLifts: String(localized: "Supports the main lifts")
-        case .sport(let raw): StudioSportText.support(StudioGoal.Sport(rawValue: raw))
-        }
-    }
-
-    static func variant(_ v: StudioLiftVariant) -> String {
-        switch v {
-        case .paused: String(localized: "Paused: hold 2 seconds at the bottom")
-        case .slowLowering: String(localized: "Slow lowering: 4 seconds down")
-        case .deficit: String(localized: "Deficit: stand on a low plate")
-        }
-    }
-}
-
 // MARK: - Why
 
 /// The reason chip under an exercise's name: its first reason, a tap opens the rest.
@@ -255,9 +177,9 @@ struct StudioReasonChip: View {
                 if reasons.count > 1 { Text(verbatim: "+" + String(reasons.count - 1)).monospacedDigit() }
             }
             .font(.system(.caption, weight: .semibold))
-            .foregroundStyle(StudioKind.tint(.strength))
+            .foregroundStyle(StudioKind.tint(.strength).color)
             .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(Capsule().fill(StudioKind.tint(.strength).opacity(0.12)))
+            .background(Capsule().fill(StudioKind.tint(.strength).color.opacity(0.12)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Why this exercise"))
@@ -298,31 +220,10 @@ struct StudioWhySheet: View {
         .presentationDetents([.medium])
     }
 
-    private func symbol(_ r: StudioExerciseReason) -> String {
-        switch r {
-        case .mainLift: "star.fill"
-        case .goalLift: "flag.fill"
-        case .focus: "plus.circle.fill"
-        case .spares: "bandage.fill"
-        case .chosen: "hand.point.up.left.fill"
-        case .style: "dumbbell.fill"
-        case .rotated: "arrow.triangle.2.circlepath"
-        case .pairedForTime: "link"
-        case .programme: "book.closed.fill"
-        case .supportsMainLifts: "square.stack.3d.up.fill"
-        case .sport: "figure.run"
-        }
-    }
+    private func symbol(_ r: StudioExerciseReason) -> String { StudioWhySymbol.symbol(r) }
 }
 
 // MARK: - Swap
-
-/// What a swap asks: the replacement, where it applies and whether the old exercise may come back.
-struct StudioSwapChoice {
-    let exerciseId: String
-    let scope: StudioSwap.Scope
-    let neverAgain: Bool
-}
 
 struct StudioSwapSheet: View {
     let exercise: StudioExercise
@@ -366,7 +267,7 @@ struct StudioSwapSheet: View {
                             HStack {
                                 Text(e.title).foregroundStyle(ForgeColor.text)
                                 Spacer()
-                                Image(systemName: "arrow.left.arrow.right").foregroundStyle(StudioKind.tint(.strength))
+                                Image(systemName: "arrow.left.arrow.right").foregroundStyle(StudioKind.tint(.strength).color)
                             }
                         }
                     }

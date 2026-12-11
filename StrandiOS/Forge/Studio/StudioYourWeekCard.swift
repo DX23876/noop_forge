@@ -52,7 +52,7 @@ struct StudioYourWeekCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: StudioKind.symbol(next.session.family))
-                        .foregroundStyle(StudioKind.tint(next.session.family))
+                        .foregroundStyle(StudioKind.tint(next.session.family).color)
                 }
             }
             actions

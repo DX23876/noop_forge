@@ -24,6 +24,8 @@ final class CoreCoachData: CoachDataReading {
     var deviceId: String { reader.activeDeviceId }
     private(set) var readinessLoadContext: ReadinessLoadContext?
     private(set) var trainingGuidance: TrainingGuidanceReader.Snapshot?
+    /// The cardio lane's daily loads up to yesterday (`TrainingLoadLanes.cardioDailyLoads`), for the Studio's forecast.
+    private(set) var cardioDailyLoads: [TrainingLoadEngine.DailyLoad] = []
     private(set) var restTraits: RestTraitLookup = .empty
     /// The rows `chargeBaselines(forDay:)` resolves from, reaching `ChargeBaselines.windowDays` before `days`.
     private var chargeRows: (imported: [DailyMetric], computed: [DailyMetric]) = ([], [])
@@ -90,6 +92,9 @@ final class CoreCoachData: CoachDataReading {
         let cardio = TrainingLoadLanes.cardioSeries(sessions: fusion.sessions, resolution: resolution, tzOffsetSeconds: offset,
                                                     history: laneHistory)
         cardioLanes = (cardio.byDay, cardio.unknownDays, cardio.activity)
+        cardioDailyLoads = TrainingLoadLanes.cardioDailyLoads(byDay: cardio.byDay, unknownDays: cardio.unknownDays,
+                                                              firstCardio: laneHistory.start.cardio,
+                                                              today: StoreReader.localDayKey(now), days: days)
         readinessLoadContext = TrainingLoadLanes.readinessContext(strengthWorkouts: strength.workouts, cardio: cardio,
                                                                   today: StoreReader.localDayKey(now), tzOffsetSeconds: offset,
                                                                   history: laneHistory)

@@ -109,20 +109,7 @@ struct StudioSessionSheet: View {
     }
 
     /// Minutes and the count of exercises or steps, as the plan's photo shows its week.
-    private var figures: [(value: String, label: String)] {
-        var out: [(value: String, label: String)] = [(StudioStrategyText.duration(session.minutes), String(localized: "studio.hero.length", defaultValue: "length"))]
-        switch session.content {
-        case .strength(let st):
-            out.append(("\(st.exercises.count)", String(localized: "studio.hero.exercises", defaultValue: "exercises")))
-            let sets = st.exercises.reduce(0) { $0 + $1.sets.filter { $0.kind != .warmup }.count }
-            out.append(("\(sets)", String(localized: "studio.hero.sets", defaultValue: "sets")))
-        case .endurance(let e) where e.flattened.count > 1:
-            // A steady session is one step; the count only says something once there are several.
-            out.append(("\(e.flattened.count)", String(localized: "studio.hero.steps", defaultValue: "steps")))
-        default: break
-        }
-        return out
-    }
+    private var figures: [(value: String, label: String)] { StudioSessionSheetLogic.figures(session) }
 
     /// Day and length, and the session's nutrition line.
     private var details: some View {
@@ -226,89 +213,8 @@ struct StudioSessionSheet: View {
     }
 
     private func exerciseName(_ id: String) -> String {
-        exercises.first { $0.id == id }.map { ExerciseNameText.title($0) } ?? StudioDrillText.keyName(id) ?? id
+        StudioSessionSheetLogic.exerciseName(id, exercises: exercises)
     }
 }
 
-enum StudioDrillText {
-    static func name(_ d: StudioDrill, exerciseName: (String) -> String) -> String {
-        if let id = d.exerciseId { return exerciseName(id) }
-        guard let key = d.key else { return String(localized: "Drill") }
-        return keyName(key) ?? key.replacingOccurrences(of: "-", with: " ").capitalized
-    }
-
-    /// The engine's fixed drill keys in the app's language (the mobility set and the Otago balance moves).
-    static func keyName(_ key: String) -> String? {
-        switch key {
-        case "hip-90-90": return String(localized: "Hip 90/90")
-        case "thoracic-rotation": return String(localized: "Upper back rotation")
-        case "worlds-greatest-stretch": return String(localized: "World's greatest stretch")
-        case "ankle-rocks": return String(localized: "Ankle rocks")
-        case "couch-stretch": return String(localized: "Couch stretch")
-        case "cat-cow": return String(localized: "Cat and cow")
-        case "knee-bend": return String(localized: "Knee bends")
-        case "sit-to-stand": return String(localized: "Sit to stand")
-        case "heel-raise": return String(localized: "Heel raises")
-        case "toe-raise": return String(localized: "Toe raises")
-        case "tandem-stand": return String(localized: "Heel-to-toe stand")
-        case "one-leg-stand": return String(localized: "Stand on one leg")
-        case "sideways-walk": return String(localized: "Sideways walking")
-        case "backward-walk": return String(localized: "Backwards walking")
-        case "heel-walk": return String(localized: "Heel walking")
-        case "toe-walk": return String(localized: "Toe walking")
-        case "tandem-walk": return String(localized: "Heel-to-toe walking")
-        case "walk-and-turn": return String(localized: "Walk and turn around")
-        case "wall-slide": return String(localized: "Wall slides")
-        case "hip-circles": return String(localized: "Hip circles")
-        case "wrist-circles": return String(localized: "Wrist and finger circles")
-        case "side-lunge-stretch": return String(localized: "Side lunge stretch")
-        default: return nil
-        }
-    }
-
-    static func dose(_ d: StudioDrill) -> String {
-        let time = d.seconds >= 60 ? String(localized: "\(d.seconds / 60) min") : String(localized: "\(d.seconds) s")
-        let side = d.perSide ? String(localized: " per side") : ""
-        return d.rounds > 1 ? "\(d.rounds) × \(time)\(side)" : "\(time)\(side)"
-    }
-}
-
-/// The balance levels' words (round-2 plan E slice 6).
-enum StudioBalanceText {
-    static func level(_ level: Int) -> String {
-        switch level {
-        case 2: return String(localized: "Level 2: hold on with one hand only, as lightly as you can.")
-        case 3: return String(localized: "Level 3: hold the standing moves longer, 90 seconds each.")
-        default: return String(localized: "Level 4: while you balance, turn your head and look around now and then.")
-        }
-    }
-
-    static func cue(_ key: String) -> String? {
-        switch key {
-        case "one-hand": return String(localized: "One hand on the counter, lightly")
-        case "eyes": return String(localized: "Turn your head and look around")
-        default: return nil
-        }
-    }
-}
-
-/// The sentences behind `StudioNutrition.SessionLine`.
-enum StudioNutritionText {
-    static func line(_ l: StudioNutrition.SessionLine) -> String {
-        switch l {
-        case .lowEnergy:
-            return String(localized: "Training a lot while eating little for a while can hurt health and performance. If it lasts, talk to a doctor or sports dietitian.")
-        case .raceLoading(let days):
-            return String(localized: "Race in \(days) days: more carbohydrate for the last 36 to 48 hours, about 10 to 12 g per kg.")
-        case .longTomorrow:
-            return String(localized: "Long session tomorrow: a carbohydrate-rich dinner helps.")
-        case .fuelOnTheWay(let grams):
-            return grams.upperBound > 60
-                ? String(localized: "Up to 90 g an hour, from mixed sugars.")
-                : String(localized: "On the way: 30 to 60 g of carbohydrate an hour.")
-        case .protein:
-            return String(localized: "A strength day: reach your protein target. Above about 1.6 g per kg, more protein adds little muscle.")
-        }
-    }
-}
 #endif

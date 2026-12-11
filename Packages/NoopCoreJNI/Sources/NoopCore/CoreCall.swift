@@ -409,6 +409,8 @@ public enum CoreCall {
         if op.hasPrefix("messages."), let answer = CoreMessages.run(op, args) { return answer }
         // The Sleep page's note while last night is not in yet, pure as well.
         if op == "sleep.freshness" { return CoreSleepFreshness.run(args) }
+        // The catalogue's words for Kotlin (`CoreCatalogText`): pure, so the Training Studio's texts read before a store.
+        if op == "l10n.format" { return CoreCatalogText.run(args) }
         if op == "workout.sportName" { return CoreRead.json(["name": CoreSportName.name(args["sport"] as? String ?? "")]) }
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
@@ -430,6 +432,8 @@ public enum CoreCall {
             await JournalSources.run(reader: reader)
             return CoreRead.json(["seeded": wrote])
         }
+        // The Training Studio (`CoreStudio`): the shared `StudioController` and every Studio page.
+        if op.hasPrefix("studio.") { return await CoreStudio.run(op, args, reader: reader) }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }
         if op.hasPrefix("journal.") { return await CoreJournal.run(op, args: args, json: argsJSON, reader: reader) }
         // The coach and the goal screens built on its stores run over the persisted goals (`CoreGoalHost`).

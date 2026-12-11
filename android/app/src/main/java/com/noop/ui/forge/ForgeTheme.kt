@@ -55,6 +55,8 @@ data class ForgeColors(
     val cyclePeriod: Color, val cycleFollicular: Color, val cycleShift: Color, val cycleFertile: Color,
     /** Text and icons on an accent fill (iOS `forgeOnAccent`): white, or the calm profile's own dark ink. */
     val onAccent: Color = Color.White,
+    /** Charge's ink for words and small marks on a pale charge wash (iOS `ForgeColor.chargeInk`). */
+    val chargeInk: Color = Color(0xFF0E5C4A),
 )
 
 @Immutable
@@ -195,6 +197,7 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     cyclePeriod = CycleInk.period.pick(dark), cycleFollicular = CycleInk.follicular.pick(dark),
     cycleShift = CycleInk.shift.pick(dark), cycleFertile = CycleInk.fertile.pick(dark),
     onAccent = c.onAccent?.takeIf { newDesign }?.pick(dark) ?: Color.White,
+    chargeInk = if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
     )
 }
 

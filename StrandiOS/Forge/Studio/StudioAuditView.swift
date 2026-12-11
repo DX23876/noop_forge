@@ -27,21 +27,19 @@ struct StudioAuditView: View {
                     .studioPhotoGone($photoGone)
                 VStack(alignment: .leading, spacing: 28) {
                     weekPicker
-                    section(String(localized: "How hard the minutes are"), codes: [.easyShareLow, .easyShareHigh, .monotonousWeek]) {
+                    section(String(localized: "How hard the minutes are"), codes: StudioAuditLogic.effortCodes) {
                         effortMix
                     }
-                    section(String(localized: "Hard sets per body region"),
-                            codes: [.regionUnderTarget, .regionOverTolerance, .tooManyHardSetsForRegion]) {
+                    section(String(localized: "Hard sets per body region"), codes: StudioAuditLogic.hardSetCodes) {
                         hardSets
                     }
-                    section(String(localized: "How the load builds"), codes: [.loadRampSteep, .noLighterWeek, .enduranceJumpCapped]) {
+                    section(String(localized: "How the load builds"), codes: StudioAuditLogic.rampCodes) {
                         loadRamp
                     }
-                    section(String(localized: "Time between hard days"),
-                            codes: [.hardDaysTooClose, .legsBeforeKeySession, .interferenceSameDay, .noRestDay]) {
+                    section(String(localized: "Time between hard days"), codes: StudioAuditLogic.spacingCodes) {
                         spacing
                     }
-                    section(String(localized: "How the plan serves your goals"), codes: [.goalUncovered]) {
+                    section(String(localized: "How the plan serves your goals"), codes: StudioAuditLogic.coverageCodes) {
                         coverage
                     }
                     otherFindings
@@ -91,7 +89,7 @@ struct StudioAuditView: View {
     }
 
     private func findings(_ codes: Set<StudioFinding.Code>) -> [StudioFinding] {
-        audit.findings.filter { codes.contains($0.code) && ($0.weekIndex == nil || $0.weekIndex == week) }
+        StudioAuditLogic.findings(audit, codes: codes, week: week)
     }
 
     private func findingRow(_ finding: StudioFinding) -> some View {
@@ -110,23 +108,20 @@ struct StudioAuditView: View {
     // MARK: Effort mix
 
     private var effortMix: some View {
-        let minutes = audit.effortMinutes.indices.contains(week) ? audit.effortMinutes[week] : [:]
-        let total = max(minutes.values.reduce(0, +), 1)
-        let easy = minutes.filter { $0.key.isEasy }.values.reduce(0, +)
-        let floor = StudioConstants.easyShareFloor(weeklyEnduranceMinutes: total)
+        let mix = StudioAuditLogic.effortMix(audit, week: week)
+        let total = mix.total
+        let floor = mix.floor
         return VStack(alignment: .leading, spacing: 8) {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     HStack(spacing: 2) {
-                        ForEach(StudioEffort.allCases, id: \.self) { effort in
-                            if let m = minutes[effort], m > 0 {
-                                // Easy minutes in Charge green, the harder ones in Effort orange that darkens with
-                                // the effort, so the share the line below names is the green part.
-                                Rectangle()
-                                    .fill(effort.isEasy ? ForgeColor.charge.opacity(effort == .recovery ? 0.55 : 0.85)
-                                          : ForgeColor.effort.opacity(0.45 + 0.55 * Double(StudioProfileBar.height(effort))))
-                                    .frame(width: proxy.size.width * CGFloat(m) / CGFloat(total))
-                            }
+                        ForEach(mix.parts, id: \.effort) { effort, m in
+                            // Easy minutes in Charge green, the harder ones in Effort orange that darkens with
+                            // the effort, so the share the line below names is the green part.
+                            Rectangle()
+                                .fill(effort.isEasy ? ForgeColor.charge.opacity(effort == .recovery ? 0.55 : 0.85)
+                                      : ForgeColor.effort.opacity(0.45 + 0.55 * Double(StudioProfileBar.height(effort))))
+                                .frame(width: proxy.size.width * CGFloat(m) / CGFloat(total))
                         }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -135,7 +130,7 @@ struct StudioAuditView: View {
                 }
             }
             .frame(height: 30)
-            Text(String(localized: "\(Int((Double(easy) / Double(total) * 100).rounded())) % easy · aim at least \(Int((floor * 100).rounded())) %"))
+            Text(String(localized: "\(mix.easyPercent) % easy · aim at least \(mix.floorPercent) %"))
                 .font(ForgeFont.caption)
                 .foregroundStyle(ForgeColor.secondary)
         }
@@ -146,32 +141,30 @@ struct StudioAuditView: View {
     // MARK: Hard sets
 
     private var hardSets: some View {
-        let sets = audit.hardSets.indices.contains(week) ? audit.hardSets[week] : [:]
-        let rows = sets.sorted { $0.value > $1.value }
         let level = experience ?? plan.setup.experience
-        let top = max(rows.first?.value ?? 1,
-                      Double(rows.map { StudioConstants.regionHardSets($0.key, level).upperBound }.max() ?? 20))
+        let hard = StudioAuditLogic.hardSets(audit, week: week, level: level)
+        let rows = hard.rows
+        let top = hard.top
         return VStack(alignment: .leading, spacing: 10) {
             if rows.isEmpty {
                 Text(String(localized: "No strength work this week.")).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
-            ForEach(rows, id: \.key) { region, count in
+            ForEach(rows, id: \.region) { region, count, range in
                 HStack(spacing: 10) {
                     Text(StudioRegionText.name(region))
                         .font(ForgeFont.body)
                         .frame(width: 96, alignment: .leading)
                     // The region's target range as a soft band (the same range the audit judges against), the
                     // week's hard sets as the bar over it.
-                    let range = StudioConstants.regionHardSets(region, level)
                     GeometryReader { proxy in
                         let w = proxy.size.width
                         ZStack(alignment: .leading) {
                             Capsule().fill(ForgeColor.fill)
-                            Capsule().fill(StudioKind.tint(.strength).opacity(ForgeOpacity.band))
+                            Capsule().fill(StudioKind.tint(.strength).color.opacity(ForgeOpacity.band))
                                 .frame(width: max(w * CGFloat(range.upperBound - range.lowerBound) / CGFloat(top), 4))
                                 .offset(x: w * CGFloat(range.lowerBound) / CGFloat(top))
                             Capsule()
-                                .fill(LinearGradient(colors: [StudioKind.tint(.strength).opacity(0.75), StudioKind.tint(.strength)],
+                                .fill(LinearGradient(colors: [StudioKind.tint(.strength).color.opacity(0.75), StudioKind.tint(.strength).color],
                                                      startPoint: .leading, endPoint: .trailing))
                                 .frame(width: max(w * CGFloat(count) / CGFloat(top), 4))
                         }
@@ -218,7 +211,7 @@ struct StudioAuditView: View {
     // MARK: Spacing
 
     private var spacing: some View {
-        let gaps = audit.hardSpacingHours.indices.contains(week) ? audit.hardSpacingHours[week] : []
+        let gaps = StudioAuditLogic.gaps(audit, week: week)
         return VStack(alignment: .leading, spacing: 8) {
             if gaps.isEmpty {
                 Text(String(localized: "At most one hard session this week."))
@@ -229,8 +222,7 @@ struct StudioAuditView: View {
                         VStack(spacing: 4) {
                             Text("\(hours) h")
                                 .font(.system(.title3, design: .rounded, weight: .semibold)).monospacedDigit()
-                                .foregroundStyle(hours < StudioConstants.hoursBetweenHardEndurance ? ForgeColor.effort
-                                                                                                   : ForgeColor.text)
+                                .foregroundStyle(StudioAuditLogic.isShort(hours) ? ForgeColor.effort : ForgeColor.text)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -250,14 +242,14 @@ struct StudioAuditView: View {
             ForEach(plan.goals.goals, id: \.id) { goal in
                 let share = audit.goalCoverage[goal.id] ?? 0
                 HStack(spacing: 10) {
-                    Image(systemName: StudioGoalText.symbol(goal)).foregroundStyle(StudioGoalText.tint(goal)).frame(width: 22)
+                    Image(systemName: StudioGoalText.symbol(goal)).foregroundStyle(StudioGoalText.tint(goal).color).frame(width: 22)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             Text(StudioGoalText.title(goal)).font(.system(.callout, weight: .semibold))
                             Spacer()
                             Text(StudioGoalText.coverageWord(share)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         }
-                        StudioMeterBar(value: share, tint: StudioGoalText.tint(goal))
+                        StudioMeterBar(value: share, tint: StudioGoalText.tint(goal).color)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -268,11 +260,7 @@ struct StudioAuditView: View {
 
     /// Findings no section above holds (repairs of exercises, equipment, limits).
     @ViewBuilder private var otherFindings: some View {
-        let shown: Set<StudioFinding.Code> = [.easyShareLow, .easyShareHigh, .monotonousWeek, .regionUnderTarget,
-                                              .regionOverTolerance, .tooManyHardSetsForRegion, .loadRampSteep,
-                                              .noLighterWeek, .enduranceJumpCapped, .hardDaysTooClose,
-                                              .legsBeforeKeySession, .interferenceSameDay, .noRestDay, .goalUncovered]
-        let rest = audit.findings.filter { !shown.contains($0.code) }
+        let rest = StudioAuditLogic.otherFindings(audit)
         if !rest.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 Text(String(localized: "Adjusted for you")).font(ForgeFont.section)
@@ -282,8 +270,4 @@ struct StudioAuditView: View {
     }
 }
 
-enum StudioRegionText {
-    /// The one region name the plan screens already use (`PlanReviewCard.regionName`).
-    static func name(_ region: TrainingBodyRegion) -> String { PlanReviewCard.regionName(region) }
-}
 #endif

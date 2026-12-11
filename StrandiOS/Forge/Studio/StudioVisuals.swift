@@ -237,20 +237,6 @@ struct StudioPhotoHeader: View {
     }
 }
 
-extension StudioKind {
-    /// The photo a session of `family` stands on: the kind's own where the app has one.
-    static func photo(_ family: PlannedDay.Family) -> String {
-        switch family {
-        case .running: return "trainingPlanRun"
-        case .cycling: return "goalPhoto_ride"
-        case .swimming: return "goalPhoto_swim"
-        case .strength: return "goalPhoto_strength"
-        case .walking, .hiking: return "trainingPlanWalk"
-        default: return "goalPhoto_fitness"
-        }
-    }
-}
-
 /// A white symbol on a deep tile of the colour: the bold replacement for a symbol on a pale square.
 struct StudioDeepSymbol: View {
     let symbol: String
@@ -368,7 +354,7 @@ struct StudioSeasonCurve: View {
                     points.insert(CGPoint(x: 0, y: first.y), at: 0)
                     points.append(CGPoint(x: CGFloat(weeks.count) * slot, y: last.y))
                 }
-                let tint = StudioKind.tint(layer.family)
+                let tint = StudioKind.tint(layer.family).color
                 ctx.fill(StudioSmoothPath.area(points, baseline: baseline),
                          with: .linearGradient(Gradient(colors: [tint.opacity(0.85), tint.opacity(0.35)]),
                                                startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: baseline)))
@@ -380,7 +366,7 @@ struct StudioSeasonCurve: View {
                 let point = CGPoint(x: x(index), y: y(topLayer.totals[index]))
                 let dot = CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)
                 ctx.fill(Path(ellipseIn: dot.insetBy(dx: -2, dy: -2)), with: .color(ForgeColor.card))
-                ctx.fill(Path(ellipseIn: dot), with: .color(StudioKind.tint(topLayer.family)))
+                ctx.fill(Path(ellipseIn: dot), with: .color(StudioKind.tint(topLayer.family).color))
             }
             if let eventWeek, let index = weeks.firstIndex(where: { $0.id == eventWeek }),
                let flag = ctx.resolveSymbol(id: 0) {

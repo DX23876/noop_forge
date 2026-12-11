@@ -147,6 +147,9 @@
          written as a NutritionRecord (FoodHealthConnect). Requested from the Food data page only. -->
     <uses-permission android:name="android.permission.health.READ_NUTRITION" />
     <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <!-- Training Studio (decision S7): the device calendar's busy times only (no title, place or name), read when
+         the wearer turns on "Use my calendar" in the plan builder; nothing is written, stored or sent. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- Barcode and nutrition-label scanning on the Food page; the frames never leave the phone. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />

@@ -193,6 +193,70 @@
         }
       }
     },
+    "%@ mi" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ми"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@英里"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@英里"
+          }
+        }
+      }
+    },
     "%@ min brisk walking" : {
       "localizations" : {
         "en" : {
@@ -1853,6 +1917,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 公尺"
+          }
+        }
+      }
+    },
+    "%lld ft" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ft"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ft"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ft"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ft"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld фт"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld英尺"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld呎"
           }
         }
       }
@@ -786828,6 +786956,71 @@
         }
       }
     },
+    "Photos and PDFs are read on your phone. Only the text goes to your coach." : {
+      "comment" : "Android wording of \"Photos and PDFs are read on your iPhone. Only the text goes to your coach.\"",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos und PDFs werden auf deinem Telefon gelesen. Nur der Text geht an deinen Coach."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos and PDFs are read on your phone. Only the text goes to your coach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fotos y los PDF se leen en tu teléfono. Solo el texto va a tu coach."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les photos et PDF sont lus sur ton téléphone. Seul le texte va à ton coach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto e PDF vengono letti sul tuo telefono. Solo il testo va al tuo coach."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcia i pliki PDF są odczytywane na telefonie. Do coacha trafia tylko tekst."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As fotos e os PDF são lidos no teu telemóvel. Só o texto vai para o teu coach."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото и PDF читаются на вашем телефоне. Коучу уходит только текст."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片和 PDF 会在你的手机上读取，只有文字会发给教练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片和 PDF 會在你的手機上讀取，只有文字會傳給教練。"
+          }
+        }
+      }
+    },
     "Plan with the coach" : {
       "localizations" : {
         "de" : {
@@ -800392,6 +800585,71 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOOP 的通知已關閉。請在 iPhone 設定中開啟，以收到這些提醒。"
+          }
+        }
+      }
+    },
+    "Notifications are off for NOOP. Turn them on in the Android settings to get these reminders." : {
+      "comment" : "Android wording of \"Notifications are off for NOOP. Turn them on in the iPhone settings to get these reminders.\"",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind für NOOP ausgeschaltet. Schalte sie in den Android-Einstellungen ein, um diese Erinnerungen zu bekommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off for NOOP. Turn them on in the Android settings to get these reminders."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están desactivadas para NOOP. Actívalas en los ajustes de Android para recibir estos recordatorios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications sont désactivées pour NOOP. Activez-les dans les paramètres Android pour recevoir ces rappels."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche sono disattivate per NOOP. Attivale nelle impostazioni di Android per ricevere questi promemoria."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia są wyłączone dla NOOP. Włącz je w ustawieniach Androida, aby dostawać te przypomnienia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações estão desativadas para o NOOP. Ativa-as nas definições do Android para receberes estes lembretes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления для NOOP выключены. Включите их в настройках Android, чтобы получать эти напоминания."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 的通知已关闭。请在 Android 设置中打开，以收到这些提醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 的通知已關閉。請在 Android 設定中開啟，以收到這些提醒。"
           }
         }
       }

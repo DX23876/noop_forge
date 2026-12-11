@@ -35,7 +35,9 @@ object CorePlans {
                     /** Last week in two sentences (Q46), for a followed plan. */
                     val weekReview: List<String> = emptyList(),
                     /** "lighter week" and its sentence while this week's sessions are eased, in the core's words. */
-                    val lighterWeek: String? = null, val lighterWeekDetail: String? = null) {
+                    val lighterWeek: String? = null, val lighterWeekDetail: String? = null,
+                    /** The programme holding a Studio plan's strength routines: the Studio card shows those. */
+                    val isStudioCarrier: Boolean = false) {
         val dayCount get() = days.count { it.value.isNotEmpty() }
     }
 
@@ -468,7 +470,8 @@ object CorePlans {
             },
             days, o.optStringOrNull("goalLine"), o.optStringOrNull("ifThenLine"),
             o.optJSONArray("weekReview")?.strings().orEmpty(),
-            o.optStringOrNull("lighterWeek"), o.optStringOrNull("lighterWeekDetail"))
+            o.optStringOrNull("lighterWeek"), o.optStringOrNull("lighterWeekDetail"),
+            o.optBoolean("isStudioCarrier"))
     }
 
     /** The builder's experience preset from the strength log (Q16): the level and the sentence that says why. */

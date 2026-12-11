@@ -126,38 +126,4 @@ struct StudioWeekBoard: View {
     private var allSessions: [StudioSession] { days.flatMap(\.sessions) }
 }
 
-/// Day strings of the Studio ("yyyy-MM-dd", UTC Gregorian like `StudioDay`) as the board shows them.
-enum StudioDateText {
-    private static func date(_ day: String) -> Date? {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.timeZone = TimeZone(identifier: "UTC")
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: day)
-    }
-
-    private static func format(_ day: String, _ template: String) -> String {
-        guard let date = date(day) else { return day }
-        let f = DateFormatter()
-        f.timeZone = TimeZone(identifier: "UTC")
-        f.setLocalizedDateFormatFromTemplate(template)
-        return f.string(from: date)
-    }
-
-    /// A day key as a local date (midnight where the wearer is), for date pickers.
-    static func localDate(_ day: String) -> Date? {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: day)
-    }
-
-    static func weekday(_ day: String) -> String { format(day, "EEE") }
-    static func dayOfMonth(_ day: String) -> String { format(day, "d MMM") }
-    /// Day and month in digits ("14.12." in German), for the board's narrow day column.
-    static func numericDay(_ day: String) -> String { format(day, "dM") }
-    static func range(_ first: String, _ last: String) -> String { "\(format(first, "d MMM")) – \(format(last, "d MMM"))" }
-}
 #endif
