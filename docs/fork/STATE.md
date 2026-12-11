@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 later still (S63 recorded: learned power and swim threshold wait for stored data)
+Last updated: 2026-12-11 evening (one demo person for the Training Studio and AgeLess, simulator tap-through)
 
 ## Release
 
@@ -16,6 +16,27 @@ Last updated: 2026-12-11 later still (S63 recorded: learned power and swim thres
 
 `feature/training-studio` from `origin/main`, local only: not pushed, not merged. The next Studio migration
 takes v119.
+
+## Checkpoint 2026-12-11 evening (demo data for the Studio and AgeLess, branch `feature/training-studio`)
+
+- `DemoDataset` (core, both platforms) now carries one person for 200 days: lifts on NOOP's own exercises with
+  sets, effort and double progression (push and pull twice a week), easy, long and time-trial runs with the last
+  eight weeks recorded (1 km splits, heart rate), a holiday week, computed-owner days and sleeps plus the
+  `rhr_primary_session` series for AgeLess. The athlete model learns 1RMs, weekly gain, volume per region,
+  critical speed about 3.8 m/s and decoupling from it; AgeLess reads a full 182-day window (31.8 against 34).
+  Today keeps only sessions that are over. Tests in `DemoDatasetTests` (NoopCoreJNI), 18 pass.
+- Commits: `fb737fed4`, `02a54b128`, `d8716b0b0`, `480ad3993`, `e5deef63c`, `bf8e47824` (demo) and `8cbe716c6`
+  (Studio plan page closes after "Put aside"). All "Analysis migration required: no".
+- Tapped through in the simulator (Xcode 27.2, not the pinned 26.6): builder to reveal, quick start (with the
+  strength offer), plan page, session sheet with strength and endurance editors, guided run with pace from CS to
+  the finish screen and "Not now", your week, plan check, forecast, profile, reminders, put aside, AgeLess.
+- Open, not fixed: skipping every step of a guided session at once ends on "Well done, 0 min" and counts as the
+  plan's first session; the demo plan title "Upper and lower, twice a week", its routine names and its note are
+  English on a German screen; "strength start from the plan sheet" was not found on a Studio strength sheet
+  (it has no start button for a day that is not today). Checks passed: `swift test` StrandCore (1097) and
+  StrandTraining (643), `swift build` NoopCoreJNI, Tools tests (746), i18n gate, doc lint. Not checked: Android, a real iPhone,
+  `Tools/local-tests.sh`. The simulator's device-level prefs had a stale max HR override (195) from earlier
+  debugging; deleted there, nothing in the tree.
 
 ## Checkpoint 2026-12-11 later still (S63, learned power and swim threshold, branch `feature/training-studio`)
 
