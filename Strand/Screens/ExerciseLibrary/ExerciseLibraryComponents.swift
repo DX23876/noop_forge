@@ -45,7 +45,7 @@ struct ExerciseLibraryRow: View {
                 HStack(spacing: 12) {
                     thumbnail
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(exercise.title)
+                        Text(ExerciseNameText.title(exercise))
                             .font(StrandFont.subhead.weight(.semibold))
                             .foregroundStyle(StrandPalette.textPrimary)
                             .multilineTextAlignment(.leading)
@@ -73,7 +73,7 @@ struct ExerciseLibraryRow: View {
                         .foregroundStyle(StrandPalette.accent)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("\(title) \(exercise.title)"))
+                .accessibilityLabel(Text("\(title) \(ExerciseNameText.title(exercise))"))
             } else {
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(StrandPalette.textTertiary)
             }
@@ -190,6 +190,7 @@ struct ExerciseMusclePickerView: View {
         for exercise in exercises {
             guard needle.isEmpty
                     || exercise.title.localizedCaseInsensitiveContains(needle)
+                    || ExerciseNameText.title(exercise).localizedCaseInsensitiveContains(needle)
                     || exercise.equipmentIds.contains(where: {
                         TrainingDisplayNames.equipment($0).localizedCaseInsensitiveContains(needle) })
             else { continue }

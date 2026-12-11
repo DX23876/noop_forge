@@ -3,6 +3,7 @@ import SwiftUI
 import StrandDesign
 import StrandTraining
 import StrandCore
+import StrandAnalytics
 
 // The plan being followed (ui-brief.md §3): its photo with name and figures on top, the season band under it, the selected week as a board of days below. Tap a
 // session to open it; hold and drag it to another day. Every change is written as that week's override and passes the
@@ -30,6 +31,9 @@ struct StudioPlanView: View {
     @State private var notice: String?
     @State private var confirmRest = false
     @State private var showsAgeLessMinutes = false
+    @State private var answeringAgeLess = false
+    /// The weight page's snapshot, for a weight-loss plan's card (C.P3.2, C.P3.3).
+    @State private var weight: WeightTracker.Snapshot?
     @State private var remindersOpen = false
 
     private struct Opened: Identifiable {
@@ -63,6 +67,9 @@ struct StudioPlanView: View {
                                     exerciseName: studio.exerciseName,
                                     today: studio.today)
                     if let gain = studio.ageLess(plan) { ageLessLine(gain) }
+                    if let weight, plan.goals.goals.contains(where: { $0.kind == .weightLoss }) {
+                        StudioWeightCard(snapshot: weight, motives: plan.motives ?? [])
+                    }
                 }
                 .padding(16)
                 .padding(.top, 8)
@@ -77,6 +84,13 @@ struct StudioPlanView: View {
         .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
         .onAppear { selected = current ?? 0 }
+        .task(id: plan.id) {
+            guard plan.goals.goals.contains(where: { $0.kind == .weightLoss }), let store = await repo.storeHandle()
+            else { return }
+            weight = await WeightTrackerPreparation.snapshot(
+                store: store, reader: repo.storeReader(store), goals: CoachGoalStore.shared,
+                prefs: GoalPreferences.standard, plan: DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)))
+        }
         .sheet(isPresented: $remindersOpen) { StudioRemindersSheet(studio: studio, plan: plan) }
         .sheet(item: $opened, onDismiss: { pendingSwaps = []; pendingLikes = [] }) { item in
             StudioSessionSheet(session: item.session, detailed: plan.setup.detailed, exercises: studio.exercises,
@@ -101,7 +115,8 @@ struct StudioPlanView: View {
                                onRate: { id, likes in
                                    if likes { pendingLikes.append(id) }
                                    Task { await studio.rate(exercise: id, likes: likes, plan: plan, repo: repo) }
-                               })
+                               },
+                               nutrition: nutritionLine(item.session, week: item.week))
         }
         .fullScreenCover(item: $guided) { session in
             StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm },
@@ -112,7 +127,8 @@ struct StudioPlanView: View {
                                         let week = guidedWeek
                                         Task { await studio.recordGuided(session, plan: plan, week: week, finish: finish,
                                                                          repo: repo) }
-                                    })
+                                    },
+                                    exerciseName: studio.exerciseName)
         }
         .confirmationDialog(String(localized: "Put this plan aside?"), isPresented: $confirmRest, titleVisibility: .visible) {
             Button(String(localized: "Put aside"), role: .destructive) { Task { await studio.rest(plan, repo: repo) } }
@@ -129,17 +145,45 @@ struct StudioPlanView: View {
     }
 
     /// What the plan's usual week would do to AgeLess (round-2 plan C.P2.2); in detailed mode a tap shows the minutes.
-    @ViewBuilder private func ageLessLine(_ gain: StudioAgeLess.Gain) -> some View {
-        if plan.setup.detailed {
-            Button {
-                withAnimation(.snappy) { showsAgeLessMinutes.toggle() }
-            } label: { ageLessContent(gain) }
-            .buttonStyle(.plain)
-            .forgeCard()
-        } else {
-            ageLessContent(gain)
-                .accessibilityElement(children: .combine)
-                .forgeCard()
+    /// The session's one nutrition line: the next day's sessions and a race later in the same week.
+    private func nutritionLine(_ session: StudioSession, week: Int) -> StudioNutrition.SessionLine? {
+        let sessions = plan.week(week)
+        let next = session.weekday.rawValue % 7 + 1
+        // Sunday's tomorrow is the next week's Monday.
+        let tomorrow = (next == 1 ? plan.week(week + 1) : sessions).filter { $0.weekday.rawValue == next }
+        let race = sessions.first { $0.isRace && $0.weekday.rawValue > session.weekday.rawValue }
+        return StudioNutrition.sessionLine(session, tomorrow: tomorrow,
+                                           raceIn: race.map { $0.weekday.rawValue - session.weekday.rawValue },
+                                           raceMinutes: race?.minutes, lowEnergy: false)
+    }
+
+    private func ageLessLine(_ gain: StudioAgeLess.Gain) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if plan.setup.detailed {
+                Button {
+                    withAnimation(.snappy) { showsAgeLessMinutes.toggle() }
+                } label: { ageLessContent(gain) }
+                .buttonStyle(.plain)
+            } else {
+                ageLessContent(gain)
+                    .accessibilityElement(children: .combine)
+            }
+            // A wearer without an AgeLess of their own may start from their own week (round-2 plan C.P2.4).
+            if gain.level != .measured {
+                Button { answeringAgeLess = true } label: {
+                    Text(gain.level == .yours ? String(localized: "Change your answers")
+                                              : String(localized: "Start from your own week"))
+                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.chargeInk)
+                        .frame(minHeight: 32)
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 32)
+            }
+        }
+        .forgeCard()
+        .sheet(isPresented: $answeringAgeLess) {
+            NavigationStack { StudioAgeLessAnswersSheet(studio: studio) }
+                .presentationDetents([.medium, .large])
         }
     }
 
@@ -155,6 +199,11 @@ struct StudioPlanView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(StudioAgeLessText.basis(gain))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                if let countdown = studio.ageLessStart?.countdown {
+                    Text(StudioAgeLessText.countdown(countdown))
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if showsAgeLessMinutes {
                     Text(StudioAgeLessText.minutes(gain))
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

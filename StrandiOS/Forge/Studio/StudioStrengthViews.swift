@@ -251,7 +251,7 @@ struct StudioReasonChip: View {
             HStack(spacing: 4) {
                 Image(systemName: "info.circle").imageScale(.small)
                 Text(StudioStrengthText.reason(reasons[0]))
-                if reasons.count > 1 { Text(verbatim: "+\(reasons.count - 1)").monospacedDigit() }
+                if reasons.count > 1 { Text(verbatim: "+" + String(reasons.count - 1)).monospacedDigit() }
             }
             .font(.system(.caption, weight: .semibold))
             .foregroundStyle(StudioKind.tint(.strength))

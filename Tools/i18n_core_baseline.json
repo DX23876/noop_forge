@@ -1,11 +1,5 @@
 {
-  "about": [
-    "English sentences in the shared core's own sources (Packages/StrandCore, StrandAnalytics,",
-    "StrandTraining, StrandImport, NoopCoreJNI) that are neither String(localized:) nor a catalog key",
-    "the UI translates. Keyed by file and literal text, never by line. May only SHRINK. Move a site",
-    "to String(localized:) with every language, return a state the UI translates, or mark text that",
-    "never reaches a screen with `// i18n: ignore <why>` (see docs/fork/i18n/README.md)."
-  ],
+  "about": ["English sentences in the shared core's own sources (Packages/StrandCore, StrandAnalytics,", "StrandTraining, StrandImport, NoopCoreJNI) that are neither String(localized:) nor a catalog key", "the UI translates. Keyed by file and literal text, never by line. May only SHRINK. Move a site", "to String(localized:) with every language, return a state the UI translates, or mark text that", "never reaches a screen with `// i18n: ignore <why>` (see docs/fork/i18n/README.md)."],
   "sites": {
     "Packages/NoopCoreJNI/Sources/NoopCore/CoreGoalEditor.swift": [
       "Anything more personal? (optional)"

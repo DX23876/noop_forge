@@ -13,6 +13,10 @@ import StrandTraining
 struct StudioYourWeekCard: View {
     let behind: StudioController.WeekBehind
     let answered: StudioController.WeekAnswered?
+    /// What weeks like this one would do to the pace of ageing, at the measured level only.
+    var pace: StudioController.WeekPace? = nil
+    /// The wearer's reason for the plan, one per week (round-2 plan C.P2.6).
+    var motive: String? = nil
     var onAnswer: (PlanFeedback.WeekAnswer) -> Void
     /// Takes the answer's offer, or keeps the plan as it is.
     var onTakeAnswer: (StudioOffer) -> Void
@@ -33,6 +37,14 @@ struct StudioYourWeekCard: View {
                 Text(line).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let motive {
+                Text(motive).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let pace {
+                Text(paceLine(pace)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if recap.asks { question }
             if let next = recap.next {
                 Label {
@@ -48,6 +60,15 @@ struct StudioYourWeekCard: View {
         .padding(16)
         .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.raised))
         .animation(reduceMotion ? nil : .snappy, value: answered)
+    }
+
+    private func paceLine(_ pace: StudioController.WeekPace) -> String {
+        let now = pace.now.formatted(.number.precision(.fractionLength(1)))
+        guard pace.withWeek < pace.now else {
+            return String(localized: "This week held your pace of ageing at \(now).")
+        }
+        let with = pace.withWeek.formatted(.number.precision(.fractionLength(1)))
+        return String(localized: "Weeks like this one: you age about \(with) years per year by the numbers (now \(now)).")
     }
 
     // MARK: Hero

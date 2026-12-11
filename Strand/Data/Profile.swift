@@ -241,6 +241,14 @@ final class ProfileStore: ObservableObject {
         UserDefaults.standard.object(forKey: K.weight) as? Double ?? 75
     }
 
+    /// The age as `age` derives it, read the same way `persistedWeightKg` is: from the stored keys, with no writes.
+    /// For readers inside a SwiftUI `body`, where a throwaway store's writes start a render loop.
+    nonisolated static var persistedAge: Int {
+        let d = UserDefaults.standard
+        if let dob = d.object(forKey: K.dateOfBirth) as? Date { return years(from: dob, to: Date()) }
+        return d.object(forKey: K.legacyAge) as? Int ?? 30
+    }
+
     /// The step correction as stored, read the same way and bounded like `stepTicksPerStep`.
     nonisolated static var persistedStepTicksPerStep: Double {
         min(max(UserDefaults.standard.object(forKey: K.stepScale) as? Double ?? 1.0, 0.5), 30.0)

@@ -17,6 +17,8 @@ import StrandTraining
 enum StudioStartChoice {
     case coach
     case compose
+    /// The quick path (round-2 plan B.4.3): goals, time and place, then the plan.
+    case quick
     case system(StudioSystem)
     /// Text of a plan to import, read on the device from a photo, a PDF or pasted.
     case importText(String)
@@ -214,6 +216,25 @@ struct StudioStartSheet: View {
                         Text(String(localized: "One plan for all your training, fitted to your goals and your week."))
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     }
+                    Button { pick(.quick) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "bolt.fill").font(.system(.title3, weight: .semibold))
+                                .foregroundStyle(ForgeColor.effortInk)
+                                .frame(width: 44, height: 44)
+                                .background(Circle().fill(ForgeColor.effort.opacity(ForgeOpacity.wash)))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(String(localized: "Quick start")).font(.system(.headline, design: .rounded, weight: .bold))
+                                    .foregroundStyle(ForgeColor.text)
+                                Text(String(localized: "Your goals, your time, done. Everything stays adjustable."))
+                                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").foregroundStyle(ForgeColor.tertiary)
+                        }
+                        .forgeCard()
+                    }
+                    .buttonStyle(StudioPressStyle())
                     LazyVGrid(columns: columns, spacing: 12) {
                         Button { pick(.coach) } label: {
                             StudioPictureTile(photo: "goalPhoto_fitness", title: String(localized: "Plan with the coach"),

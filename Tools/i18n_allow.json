@@ -7,6 +7,11 @@
     "core: a package file whose English text is not UI copy (prompt, developer, data, table)."
   ],
   "echo": [
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Kettlebells", "lang": ["de", "fr", "pt-PT"], "kind": "term", "reason": "the equipment is called kettlebell in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Machines", "lang": ["fr"], "kind": "cognate", "reason": "machines is the French word"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Performance", "lang": ["fr"], "kind": "cognate", "reason": "performance is the French word"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Supersets", "lang": ["fr"], "kind": "term", "reason": "supersets is the usual French gym term"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "minutes", "lang": ["fr"], "kind": "cognate", "reason": "minutes is the French word"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Endurance 80/20", "lang": ["fr"], "kind": "cognate", "reason": "endurance is the French word"},
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "%@ No", "lang": ["es"], "kind": "cognate", "reason": "same in es"},
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "%@ No", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},

@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandCore
 import StrandDesign
 import StrandTraining
 
@@ -21,6 +22,8 @@ struct StudioSessionSheet: View {
     /// A swap for every week of the plan.
     var onSwapWholePlan: ((StudioExercise, StudioSwapChoice) -> Void)? = nil
     var onRate: ((String, Bool) -> Void)? = nil
+    /// The session's one nutrition line (round-2 plan C.P3.4), nil when none applies.
+    var nutrition: StudioNutrition.SessionLine? = nil
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -55,6 +58,14 @@ struct StudioSessionSheet: View {
         case .mobility(let drills):
             List {
                 Section { dayAndLength }
+                if session.reasons.contains(.balance) {
+                    Section {
+                        Label(String(localized: "Stand next to a counter or a sturdy chair."), systemImage: "hand.raised.fill")
+                            .foregroundStyle(ForgeColor.text)
+                        Text(String(localized: "Recommended by the WHO for people over 65."))
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    }
+                }
                 Section(String(localized: "Drills")) {
                     ForEach(Array(drills.enumerated()), id: \.offset) { _, drill in
                         HStack {
@@ -77,7 +88,17 @@ struct StudioSessionSheet: View {
 
     /// Day and length above the kind's editor.
     private var header: some View {
-        VStack(spacing: 0) { dayAndLength }
+        VStack(alignment: .leading, spacing: 8) {
+            dayAndLength
+            if let nutrition {
+                Label {
+                    Text(StudioNutritionText.line(nutrition)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "fork.knife").foregroundStyle(ForgeColor.nutritionInk)
+                }
+            }
+        }
             .padding(.horizontal, 16).padding(.vertical, 10)
             .frame(maxWidth: .infinity)
             .background(ForgeColor.canvas)
@@ -129,19 +150,67 @@ struct StudioSessionSheet: View {
 
     private var isEndurance: Bool { if case .endurance = session.content { return true } else { return false } }
 
-    private func exerciseName(_ id: String) -> String { exercises.first { $0.id == id }?.title ?? id }
+    private func exerciseName(_ id: String) -> String {
+        exercises.first { $0.id == id }.map { ExerciseNameText.title($0) } ?? StudioDrillText.keyName(id) ?? id
+    }
 }
 
 enum StudioDrillText {
     static func name(_ d: StudioDrill, exerciseName: (String) -> String) -> String {
         if let id = d.exerciseId { return exerciseName(id) }
-        return d.key.map { $0.replacingOccurrences(of: "-", with: " ").capitalized } ?? String(localized: "Drill")
+        guard let key = d.key else { return String(localized: "Drill") }
+        return keyName(key) ?? key.replacingOccurrences(of: "-", with: " ").capitalized
+    }
+
+    /// The engine's fixed drill keys in the app's language (the mobility set and the Otago balance moves).
+    static func keyName(_ key: String) -> String? {
+        switch key {
+        case "hip-90-90": return String(localized: "Hip 90/90")
+        case "thoracic-rotation": return String(localized: "Upper back rotation")
+        case "worlds-greatest-stretch": return String(localized: "World's greatest stretch")
+        case "ankle-rocks": return String(localized: "Ankle rocks")
+        case "couch-stretch": return String(localized: "Couch stretch")
+        case "cat-cow": return String(localized: "Cat and cow")
+        case "knee-bend": return String(localized: "Knee bends")
+        case "sit-to-stand": return String(localized: "Sit to stand")
+        case "heel-raise": return String(localized: "Heel raises")
+        case "toe-raise": return String(localized: "Toe raises")
+        case "tandem-stand": return String(localized: "Heel-to-toe stand")
+        case "one-leg-stand": return String(localized: "Stand on one leg")
+        case "sideways-walk": return String(localized: "Sideways walking")
+        case "backward-walk": return String(localized: "Backwards walking")
+        case "heel-walk": return String(localized: "Heel walking")
+        case "toe-walk": return String(localized: "Toe walking")
+        case "tandem-walk": return String(localized: "Heel-to-toe walking")
+        case "walk-and-turn": return String(localized: "Walk and turn around")
+        default: return nil
+        }
     }
 
     static func dose(_ d: StudioDrill) -> String {
         let time = d.seconds >= 60 ? String(localized: "\(d.seconds / 60) min") : String(localized: "\(d.seconds) s")
         let side = d.perSide ? String(localized: " per side") : ""
         return d.rounds > 1 ? "\(d.rounds) × \(time)\(side)" : "\(time)\(side)"
+    }
+}
+
+/// The sentences behind `StudioNutrition.SessionLine`.
+enum StudioNutritionText {
+    static func line(_ l: StudioNutrition.SessionLine) -> String {
+        switch l {
+        case .lowEnergy:
+            return String(localized: "Training a lot while eating little for a while can hurt health and performance. If it lasts, talk to a doctor or sports dietitian.")
+        case .raceLoading(let days):
+            return String(localized: "Race in \(days) days: more carbohydrate for the last 36 to 48 hours, about 10 to 12 g per kg.")
+        case .longTomorrow:
+            return String(localized: "Long session tomorrow: a carbohydrate-rich dinner helps.")
+        case .fuelOnTheWay(let grams):
+            return grams.upperBound > 60
+                ? String(localized: "Up to 90 g an hour, from mixed sugars.")
+                : String(localized: "On the way: 30 to 60 g of carbohydrate an hour.")
+        case .protein:
+            return String(localized: "A strength day: reach your protein target. Above about 1.6 g per kg, more protein adds little muscle.")
+        }
     }
 }
 #endif

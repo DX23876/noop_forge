@@ -68,7 +68,8 @@ final class StudioGuidedModel: ObservableObject {
         return StudioGuidedFinish(seconds: player.totalSeconds,
                                   startTs: Int((startedAt ?? end).timeIntervalSince1970),
                                   endTs: Int(end.timeIntervalSince1970), effort: answers.effort,
-                                  feeling: answers.feeling, length: answers.length, sore: answers.sore)
+                                  feeling: answers.feeling, length: answers.length, sore: answers.sore,
+                                  liked: answers.liked)
     }
 
     func togglePause() {
@@ -96,6 +97,8 @@ struct StudioGuidedFinish: Equatable {
     var length: Int? = nil
     /// "Something hurt?": the parts to spare (B.2.5).
     var sore: Set<BodyCare.Part> = []
+    /// "Tell me more" for strength: exercise id → liked or not (B.2.4).
+    var liked: [String: Bool] = [:]
 }
 
 struct StudioGuidedSessionView: View {
@@ -105,17 +108,20 @@ struct StudioGuidedSessionView: View {
     /// What the screen after the session says, read once the session is over (nil without a plan).
     var recap: (GuidedPlayer) async -> StudioSessionRecap? = { _ in nil }
     var onFinish: (StudioGuidedFinish) -> Void = { _ in }
+    var exerciseName: (String) -> String = { $0 }
     @State private var finishedRecap: StudioSessionRecap?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(session: StudioSession, profile: AthleteProfile?, heartRate: @escaping () -> Int?,
          recap: @escaping (GuidedPlayer) async -> StudioSessionRecap? = { _ in nil },
-         onFinish: @escaping (StudioGuidedFinish) -> Void = { _ in }) {
+         onFinish: @escaping (StudioGuidedFinish) -> Void = { _ in },
+         exerciseName: @escaping (String) -> String = { $0 }) {
         _model = StateObject(wrappedValue: StudioGuidedModel(session: session, profile: profile))
         self.heartRate = heartRate
         self.recap = recap
         self.onFinish = onFinish
+        self.exerciseName = exerciseName
     }
 
     private var tint: Color { StudioKind.tint(model.session.family) }
@@ -131,7 +137,8 @@ struct StudioGuidedSessionView: View {
                                  onNotNow: {
                                      onFinish(model.finish())
                                      dismiss()
-                                 })
+                                 },
+                                 exerciseName: exerciseName)
                 .padding(24)
                 .background(ForgeColor.guidedStage.ignoresSafeArea())
                 .environment(\.colorScheme, .dark)

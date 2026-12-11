@@ -32,6 +32,10 @@ final class StudioController: ObservableObject {
         let age: Double
         let sex: HealthspanEngine.Sex
         let measured: HealthspanEngine.Inputs?
+        /// The two answers of a wearer without an AgeLess of their own (round-2 plan C.P2.4).
+        var answers: StudioAgeLess.Answers? = nil
+        /// What stands between the wearer and an AgeLess of their own, or a provisional one.
+        var countdown: StudioAgeLess.Countdown? = nil
     }
     @Published private(set) var ageLessStart: AgeLessStart?
     /// Gains already priced, by plan and version: the plan page and the strategy grid read them on every render.
@@ -59,8 +63,20 @@ final class StudioController: ObservableObject {
     func loadAgeLess(repo: Repository, age: Int, sexValue: String) async {
         guard age > 0, let sex = HealthspanEngine.Sex(profileValue: sexValue) else { ageLessStart = nil; return }
         let week = await HealthspanSnapshot.latestWeek(repo: repo, age: age, sex: sex)
-        let start = AgeLessStart(age: Double(age), sex: sex, measured: week?.inputs)
+        let gap = week == nil ? await HealthspanSnapshot.gap(repo: repo) : nil
+        let answers = StudioAgeLess.Answers.decode(UserDefaults.standard.string(forKey: StudioAgeLess.Answers.settingsKey))
+        let start = AgeLessStart(age: Double(age), sex: sex, measured: week?.inputs, answers: answers,
+                                 countdown: StudioAgeLess.countdown(gap: gap, coveredDays: week?.coveredDays))
         if start != ageLessStart { ageLessCache = [:] }
+        ageLessStart = start
+    }
+
+    /// Stores a new wearer's two answers and prices the plans again from them.
+    func saveAgeLessAnswers(_ answers: StudioAgeLess.Answers) {
+        UserDefaults.standard.set(answers.encoded(), forKey: StudioAgeLess.Answers.settingsKey)
+        guard var start = ageLessStart else { return }
+        start.answers = answers
+        ageLessCache = [:]
         ageLessStart = start
     }
 
@@ -70,8 +86,8 @@ final class StudioController: ObservableObject {
         guard let start = ageLessStart else { return nil }
         let key = "\(plan.id)|\(plan.createdAt)|\(plan.updatedAt)|\(plan.engineVersion)|\(plan.strategy?.rawValue ?? "")"
         if let hit = ageLessCache[key] { return hit }
-        let gain = StudioAgeLess.gain(plan: plan, profile: profile, measured: start.measured, age: start.age,
-                                      sex: start.sex)
+        let gain = StudioAgeLess.gain(plan: plan, profile: profile, measured: start.measured, answers: start.answers,
+                                      age: start.age, sex: start.sex)
         ageLessCache[key] = gain
         return gain
     }
@@ -95,7 +111,14 @@ final class StudioController: ObservableObject {
 
     func context(for plan: StudioPlan, limits: PlanLimits) -> ValidationContext {
         ValidationContext(catalogue: exercises, limits: limits, spared: plan.setup.spare, equipment: plan.setup.equipment,
-                          profile: profile, today: today)
+                          profile: profile, age: age, today: today)
+    }
+
+    /// The wearer's age from the profile, as the coach's tools read it (`coachProfile().age`); nil when unknown. The
+    /// solver, the validator and the audit read it; it is never stored in a plan (round-2 plan E slice 6).
+    var age: Int? {
+        let a = ProfileStore.persistedAge
+        return a > 0 ? a : nil
     }
 
     /// Every plan, whoever wrote it, passes the one validator before it is shown or stored.
@@ -192,7 +215,7 @@ final class StudioController: ObservableObject {
     // MARK: Readouts
 
     func exerciseName(_ id: String) -> String {
-        exercises.first { $0.id == id }?.title ?? id
+        exercises.first { $0.id == id }.map { ExerciseNameText.title($0) } ?? StudioDrillText.keyName(id) ?? id
     }
 
     // MARK: A finished guided session
@@ -220,6 +243,9 @@ final class StudioController: ObservableObject {
                                                           tooLong: length > 0, createdAt: now))
         }
         if !finish.sore.isEmpty { markSore(finish.sore, plan: plan) }
+        for (id, likes) in finish.liked {
+            try? await store.upsertStudioFeedback(.exercise(id, planId: plan.id, day: today, likes: likes, createdAt: now))
+        }
         await loadFeedback(repo: repo)
         // The planned row of this session in its own week is done, so the week and the next recap count it.
         if let week = week ?? plan.weekIndex(of: today),
@@ -308,6 +334,19 @@ final class StudioController: ObservableObject {
         return out.filter { !StudioOfferMemory.answered($0.id) }
     }
 
+    /// Reasons from the rest of the app for today's lighter-day offer (round-2 plan C.P6): last night's alcohol or
+    /// stress in the journal, cycle symptoms, a sleep debt. Read once per screen through `StudioAppSignals`.
+    @Published private(set) var appSignals: [PlanAdaptation.Because] = []
+
+    func loadAppSignals(repo: Repository) async {
+        guard let store = await repo.storeHandle() else { return }
+        let journal = await repo.journalEntries(days: 3)
+        let cycle = await CycleLog.read(store: store, from: today, to: today)[today]?.symptoms ?? []
+        let debt = await SleepDebtRead.check(reader: repo.storeReader(store)) != nil
+        let signals = StudioAppSignals.signals(journal: journal, cycleSymptomsToday: cycle, sleepDebt: debt, today: today)
+        if signals != appSignals { appSignals = signals }
+    }
+
     /// Up to two later sessions of this week the wearer may do today instead (`PlanFeedback.todayChoices`).
     func todayChoices(for plan: StudioPlan, advice: MorningAdviceReading?) -> [StudioOffer] {
         let level = advice.flatMap { MorningAdviceLevel(rawValue: $0.stance.rawValue) }
@@ -330,7 +369,7 @@ final class StudioController: ObservableObject {
                                          today: today).map(\.part))
         guard let offer = PlanAdaptation.morningOffer(today: today, plan: plan, weekIndex: week, advice: level,
                                                       bodyCareSpared: spared, illness: illness, lane: lane,
-                                                      library: library),
+                                                      library: library, signals: appSignals),
               !StudioOfferMemory.answered(offer.id) else { return nil }
         return offer
     }
@@ -389,6 +428,50 @@ final class StudioController: ObservableObject {
         let behind = WeekBehind(id: id, recap: recap, offer: offer)
         if behind != weekBehind { weekAnswered = nil }
         weekBehind = behind
+        weekMotive = motiveLine(plan, week: from, trained: !days.isEmpty)
+        await loadWeekPace(from: from, to: to, repo: repo)
+    }
+
+    /// The reason the week's card shows (round-2 plan C.P2.6), rotated by `StudioMotiveRotation` and recorded on the
+    /// device; nil without reasons.
+    @Published private(set) var weekMotive: String?
+
+    private func motiveLine(_ plan: StudioPlan, week: String, trained: Bool) -> String? {
+        let own = StudioMotive.ownWhy(plan.ownWhy)
+        let defaults = UserDefaults.standard
+        var history = StudioMotiveRotation.decode(defaults.string(forKey: StudioMotiveRotation.settingsKey))
+        let pick: StudioMotive?
+        if let shown = history.first(where: { $0.week == week }) {
+            pick = shown.motive
+        } else {
+            guard case .some(let next) = StudioMotiveRotation.next(motives: plan.motives ?? [], hasOwnWhy: own != nil,
+                                                                  history: history) else { return nil }
+            pick = next
+        }
+        history = StudioMotiveRotation.record(.init(motive: pick, week: week, kept: trained), in: history)
+        defaults.set(StudioMotiveRotation.encode(history), forKey: StudioMotiveRotation.settingsKey)
+        return StudioMotiveText.line(pick, ownWhy: own)
+    }
+
+    /// What weeks like the one behind would do to the pace of ageing (round-2 plan C.P2.5), at the measured level
+    /// only: the week's banked zone minutes in place of the last 30 days' (strength keeps its recent value).
+    @Published private(set) var weekPace: WeekPace?
+    struct WeekPace: Equatable { let now: Double; let withWeek: Double }
+
+    private func loadWeekPace(from: String, to: String, repo: Repository) async {
+        guard let start = ageLessStart,
+              let latest = await HealthspanSnapshot.latestWeek(repo: repo, age: Int(start.age), sex: start.sex),
+              let recent = latest.recentInputs else { weekPace = nil; return }
+        let keys = [DailyAnalysis.healthspanZone13Key, DailyAnalysis.healthspanZone45Key]
+        let series = await repo.healthspanSeries(keys: keys, days: 21)
+        func sum(_ key: String) -> Double? {
+            let days = (series[key] ?? []).filter { $0.day >= from && $0.day <= to }
+            return days.isEmpty ? nil : days.reduce(0) { $0 + $1.value }
+        }
+        let pace = StudioAgeLess.weekPace(window: latest.inputs, recent: recent,
+                                          zone13: sum(DailyAnalysis.healthspanZone13Key),
+                                          zone45: sum(DailyAnalysis.healthspanZone45Key), strength: nil)
+        weekPace = pace.map { WeekPace(now: $0.now, withWeek: $0.withWeek) }
     }
 
     // MARK: The lighter week (round-2 plan A.4)

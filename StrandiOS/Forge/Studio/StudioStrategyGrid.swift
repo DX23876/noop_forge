@@ -234,7 +234,19 @@ enum StudioAgeLessText {
     static func basis(_ gain: StudioAgeLess.Gain) -> String {
         switch gain.level {
         case .measured: return String(localized: "From your own AgeLess.")
+        case .yours: return String(localized: "From your answers.")
         case .typical: return String(localized: "For people your age who already do the recommended amount.")
+        }
+    }
+
+    /// The line under the basis: how far the wearer is from an AgeLess of their own (round-2 plan C.P2.4).
+    static func countdown(_ c: StudioAgeLess.Countdown) -> String {
+        switch c {
+        case .nights(let n): return String(localized: "Your own AgeLess in \(n) nights.")
+        case .needs(let parts):
+            let names = parts.map { HealthspanSection.componentName($0).lowercased() }
+            return String(localized: "Your own AgeLess needs \(names.formatted(.list(type: .and))) first.")
+        case .settling: return String(localized: "Your AgeLess is still settling until it has half a year of data.")
         }
     }
 

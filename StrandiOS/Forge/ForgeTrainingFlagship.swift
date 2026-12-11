@@ -166,7 +166,8 @@ struct ForgeTrainingFlagship: View {
         }
         #endif
         .sheet(item: $buildingStudio) { request in
-            StudioBuilderView(studio: studio, limits: limits, system: request.system) { reload() }
+            StudioBuilderView(studio: studio, limits: limits, system: request.system, onFinished: { reload() },
+                              quick: request.quick)
                 .environmentObject(repo)
         }
         .sheet(isPresented: $buildingStrength) {
@@ -196,6 +197,8 @@ struct ForgeTrainingFlagship: View {
         switch choice {
         case .compose:
             buildingStudio = StudioBuildRequest(system: nil)
+        case .quick:
+            buildingStudio = StudioBuildRequest(system: nil, quick: true)
         case .system(let system):
             buildingStudio = StudioBuildRequest(system: system)
         case .coach:
@@ -1278,4 +1281,5 @@ extension SelfTests.Kind: Identifiable { public var id: String { rawValue } }
 struct StudioBuildRequest: Identifiable {
     let id = UUID()
     let system: StudioSystem?
+    var quick = false
 }

@@ -36,7 +36,7 @@ struct StudioStrengthEditor: View {
         session.content = .strength(StudioStrength(exercises: items))
     }
 
-    private func name(_ id: String) -> String { exercises.first { $0.id == id }?.title ?? id }
+    private func name(_ id: String) -> String { exercises.first { $0.id == id }.map { ExerciseNameText.title($0) } ?? id }
 
     var body: some View {
         List {

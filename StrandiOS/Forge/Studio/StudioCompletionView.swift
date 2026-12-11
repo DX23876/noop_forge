@@ -16,6 +16,8 @@ struct StudioCompletionAnswers: Equatable {
     var feeling: Int?
     var length: Int?
     var sore: Set<BodyCare.Part> = []
+    /// "Tell me more" for strength: exercise id → liked (true) or not (false) (round-2 plan B.2.4).
+    var liked: [String: Bool] = [:]
 }
 
 struct StudioCompletionView: View {
@@ -26,11 +28,13 @@ struct StudioCompletionView: View {
     let tint: Color
     var onSave: (StudioCompletionAnswers) -> Void
     var onNotNow: () -> Void
+    var exerciseName: (String) -> String = { $0 }
 
     @State private var effort: Int?
     @State private var feeling: Int?
     @State private var length: Int?
     @State private var sore: Set<BodyCare.Part> = []
+    @State private var liked: [String: Bool] = [:]
     @State private var tellingMore = false
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -174,6 +178,26 @@ struct StudioCompletionView: View {
     @ViewBuilder private var tellMore: some View {
         if tellingMore {
             VStack(alignment: .leading, spacing: 20) {
+                if case .strength(let strength) = session.content, !strength.exercises.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(String(localized: "The exercises"))
+                            .font(.system(.headline, design: .rounded))
+                            .foregroundStyle(ForgeColor.text)
+                        ForEach(strength.exercises, id: \.id) { ex in
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(exerciseName(ex.exerciseId)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                                HStack(spacing: 8) {
+                                    chip(String(localized: "Like it"), selected: liked[ex.exerciseId] == true) {
+                                        liked[ex.exerciseId] = liked[ex.exerciseId] == true ? nil : true
+                                    }
+                                    chip(String(localized: "Don't like it"), selected: liked[ex.exerciseId] == false) {
+                                        liked[ex.exerciseId] = liked[ex.exerciseId] == false ? nil : false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 VStack(alignment: .leading, spacing: 12) {
                     Text(String(localized: "Length"))
                         .font(.system(.headline, design: .rounded))
@@ -231,7 +255,7 @@ struct StudioCompletionView: View {
     private var buttons: some View {
         VStack(spacing: 8) {
             Button {
-                onSave(StudioCompletionAnswers(effort: effort, feeling: feeling, length: length, sore: sore))
+                onSave(StudioCompletionAnswers(effort: effort, feeling: feeling, length: length, sore: sore, liked: liked))
             } label: {
                 Text(String(localized: "Save session"))
                     .font(.system(.headline))

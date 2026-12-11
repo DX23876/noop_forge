@@ -363,7 +363,10 @@ struct ForgeAgeLessLevers: View {
                             .foregroundStyle(ForgeColor.text)
                         Text(verbatim: "\(HealthspanSection.value(lever.component, lever.currentValue)) → \(HealthspanSection.value(lever.component, lever.newValue))")
                             .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
-                        ForgeAgeLessGoalButton(lever: lever)
+                        HStack(spacing: 8) {
+                            ForgeAgeLessGoalButton(lever: lever)
+                            ForgeAgeLessPlanButton(lever: lever)
+                        }
                     }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 0) {

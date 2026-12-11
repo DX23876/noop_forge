@@ -434,6 +434,7 @@ enum StudioSessionText {
         case .mobility: return String(localized: "studio.family.mobility", defaultValue: "Mobility")
         case .race: return String(localized: "studio.session.race", defaultValue: "Race")
         case .fieldTest: return String(localized: "Field test")
+        case .balance: return String(localized: "studio.session.balance", defaultValue: "Balance")
         }
     }
 }

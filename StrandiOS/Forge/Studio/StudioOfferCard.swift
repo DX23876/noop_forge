@@ -120,6 +120,18 @@ enum StudioOfferText {
         if codes.contains(.adviceRest) {
             return String(localized: "Your morning advice says hold back today. The hard part moves to a day you are fresher.")
         }
+        if codes.contains(.journalAlcohol) {
+            return String(localized: "Your journal says alcohol last night. Same kind of session today, gentler and shorter?")
+        }
+        if codes.contains(.journalStress) {
+            return String(localized: "Your journal says a stressful day. A gentler session can do more good today.")
+        }
+        if codes.contains(.cycleSymptoms) {
+            return String(localized: "You noted cramps, back pain or tiredness. A lighter session today, if you like.")
+        }
+        if codes.contains(.sleepDebt) {
+            return String(localized: "You have slept less than you need for a few nights. A lighter session helps you catch up.")
+        }
         if codes.contains(.adviceEasy) || codes.contains(.laneLimited) {
             return String(localized: "Your morning advice says take it easy. Same kind of session, gentler and shorter.")
         }

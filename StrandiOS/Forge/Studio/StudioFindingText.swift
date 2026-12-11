@@ -71,6 +71,8 @@ enum StudioFindingText {
             return String(localized: "More pushing than pulling this week. A row or a pull-down would even it out.")
         case .noSingleLegWork:
             return String(localized: "No single-leg work this week. A lunge or split squat now and then helps both legs keep up.")
+        case .balanceDaysShort:
+            return String(localized: "Fewer than three balance days this week. Three short sessions are recommended by the WHO for people over 65.")
         }
     }
 }

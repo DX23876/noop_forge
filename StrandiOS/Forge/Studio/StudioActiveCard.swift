@@ -76,6 +76,7 @@ struct StudioActiveCard: View {
             await studio.loadWeekBehind(plan, repo: repo)
             await studio.loadLighterWeek(plan, repo: repo)
             await studio.loadFeedback(repo: repo)
+            await studio.loadAppSignals(repo: repo)
             // "Your week" opens at 17:00 on the week's last day (`StudioWeekRecap.showing`): a tab already open then
             // reads it again at that moment instead of waiting for the next day.
             guard let opens = Calendar.current.date(bySettingHour: 17, minute: 0, second: 0, of: Date()),
@@ -89,14 +90,15 @@ struct StudioActiveCard: View {
                                     recap: { player in await studio.recap(session, plan: plan, player: player, repo: repo) },
                                     onFinish: { finish in
                                         Task { await studio.recordGuided(session, plan: plan, finish: finish, repo: repo) }
-                                    })
+                                    },
+                                    exerciseName: studio.exerciseName)
         }
     }
 
     /// "Your week", with the weekly question and the review's smaller week (`StudioYourWeekCard`).
     private func yourWeek(_ behind: StudioController.WeekBehind) -> some View {
         StudioYourWeekCard(
-            behind: behind, answered: studio.weekAnswered,
+            behind: behind, answered: studio.weekAnswered, pace: studio.weekPace, motive: studio.weekMotive,
             onAnswer: { answer in Task { await studio.answerWeek(behind, answer, plan: plan, repo: repo) } },
             onTakeAnswer: { offer in
                 Task {

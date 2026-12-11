@@ -309,14 +309,6 @@
     [
       "Strand/Screens/AddDeviceWizard.swift",
       "WHOOP"
-    ],
-    [
-      "StrandiOS/App/StrandiOSApp.swift",
-      "Card kinds"
-    ],
-    [
-      "StrandiOS/App/StrandiOSApp.swift",
-      "Navigation, data, hero and state."
     ]
   ]
 }

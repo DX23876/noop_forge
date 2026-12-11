@@ -17,14 +17,25 @@ struct StudioBuilderView: View {
     /// A proven system to start from: its goals, week and model fill the cards, and the path opens on the week.
     var system: StudioSystem? = nil
     var onFinished: () -> Void = {}
+    /// The quick path (round-2 plan B.4.3): goals, time and place on one card, then the plan straight away. "Adjust"
+    /// opens the full path at the week with everything filled in; nothing becomes less adjustable.
+    var quick = false
+    @State private var quickDays = 3
+    @State private var quickMinutes = 45
+    @State private var quickPlace = PlanIntent.Place.gym
+    /// The quick path has been left for the full cards.
+    @State private var adjusting = false
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private enum Card: Int, CaseIterable { case goals, week, body, strategy, review }
+    private enum Card: Int, CaseIterable { case goals, why, week, body, strategy, review }
 
     @State private var card = Card.goals
     @State private var goals = StudioGoalStack([])
+    /// What the plan should bring the wearer (round-2 plan C.P2.6), optional.
+    @State private var motives: [StudioMotive] = []
+    @State private var ownWhy = ""
     @State private var availability = StudioAvailability(days: [
         .init(weekday: .monday, minutes: 45), .init(weekday: .wednesday, minutes: 45), .init(weekday: .saturday, minutes: 60),
     ])
@@ -103,6 +114,12 @@ struct StudioBuilderView: View {
             }
             .onAppear {
                 setup.experience = studio.profile.experience
+                // The coach goals' motivation tags only pre-select reasons; there is no second "why" store (C.P2.6).
+                if motives.isEmpty {
+                    let tags = Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags))
+                    motives = StudioMotive.picked([tags.contains(.moreEnergy) || tags.contains(.lessExhausted) ? .energy : nil,
+                                                   tags.contains(.manageWeight) ? .clothesFit : nil].compactMap { $0 })
+                }
                 if let system, goals.goals.isEmpty {
                     goals = system.goalStack(startDay: startDay)
                     availability = system.availability
@@ -132,6 +149,7 @@ struct StudioBuilderView: View {
     private var title: String {
         switch card {
         case .goals: return String(localized: "What do you train for?")
+        case .why: return String(localized: "What should it bring you?")
         case .week: return String(localized: "Your week")
         case .body: return String(localized: "Where and how")
         case .strategy: return String(localized: "Three ways to get there")
@@ -146,6 +164,10 @@ struct StudioBuilderView: View {
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             StudioGoalStackView(stack: $goals, onDetails: { editing = $0 })
             strengthOffer
+            balanceOffer
+            if isQuick { quickTime }
+        case .why:
+            StudioMotiveCard(motives: $motives, ownWhy: $ownWhy)
         case .week:
             StudioWeekCard(availability: $availability, onAddFixed: { editingFixed = true })
         case .body:
@@ -305,6 +327,56 @@ struct StudioBuilderView: View {
         }
     }
 
+    /// The one offer of balance work from 65 (round-2 plan E slice 6, the S23 pattern): asked once, two answers, no
+    /// default. The WHO line is the only claim it makes.
+    @ViewBuilder private var balanceOffer: some View {
+        if StudioSetup.offersBalance(age: studio.age), !goals.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForgeSymbolTile(symbol: "figure.stand", tint: StudioKind.tint(.mobility), size: 28)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(String(localized: "Add balance work?"))
+                            .font(.system(.callout, weight: .semibold))
+                            .foregroundStyle(ForgeColor.text)
+                        Text(String(localized: "Three short sessions a week, 15 to 20 minutes, at home."))
+                            .font(ForgeFont.caption)
+                            .foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(String(localized: "Recommended by the WHO for people over 65."))
+                            .font(ForgeFont.caption)
+                            .foregroundStyle(ForgeColor.tertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { balanceAnswers }
+                    VStack(spacing: 8) { balanceAnswers }
+                }
+            }
+            .forgeCard()
+            .transition(.opacity)
+        }
+    }
+
+    @ViewBuilder private var balanceAnswers: some View {
+        balanceAnswer(String(localized: "Yes, add balance"), value: true)
+        balanceAnswer(String(localized: "Not now"), value: false)
+    }
+
+    private func balanceAnswer(_ title: String, value: Bool) -> some View {
+        let picked = setup.addsBalance == value
+        return Button { setup.addsBalance = value } label: {
+            Text(title)
+                .font(.system(.callout, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(picked ? ForgeColor.onAccent : ForgeColor.text)
+                .background(Capsule().fill(picked ? ForgeColor.tabTint(.training) : ForgeColor.fill))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(picked ? .isSelected : [])
+        .sensoryFeedback(.selection, trigger: picked)
+    }
+
     @ViewBuilder private var offerAnswers: some View {
         offerAnswer(String(localized: "Yes, add them"), value: true)
         offerAnswer(String(localized: "No, endurance only"), value: false)
@@ -424,10 +496,57 @@ struct StudioBuilderView: View {
 
     // MARK: Review
 
+    private var isQuick: Bool { quick && !adjusting }
+
+    /// The quick path's time and place (B.4.3).
+    private var quickTime: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(String(localized: "How much time do you have?")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+            Picker(String(localized: "days a week"), selection: $quickDays) {
+                ForEach(2...5, id: \.self) { Text(String(localized: "\($0) days")).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Picker(String(localized: "minutes"), selection: $quickMinutes) {
+                ForEach([30, 45, 60], id: \.self) { Text(String(localized: "\($0) min")).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Text(String(localized: "Where do you train?")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                .padding(.top, 8)
+            Picker(String(localized: "Where do you train?"), selection: $quickPlace) {
+                Text(String(localized: "Gym")).tag(PlanIntent.Place.gym)
+                Text(String(localized: "Home")).tag(PlanIntent.Place.home)
+                Text(String(localized: "Outside")).tag(PlanIntent.Place.outside)
+            }
+            .pickerStyle(.segmented)
+        }
+        .forgeCard()
+    }
+
+    /// The quick path's one sentence over the reveal.
+    private func revealLine(_ plan: StudioPlan) -> String {
+        let goal = goals.goals.first.map { StudioGoalText.title($0) } ?? ""
+        let days = plan.availability.days.filter { $0.minutes > 0 }.count
+        return String(localized: "Your way to \(goal): \(plan.totalWeeks) weeks, \(days) days a week.")
+    }
+
     @ViewBuilder private var reviewCard: some View {
         if let checked {
             let plan = checked.plan
             let start = plan.weekStart(0)
+            if isQuick {
+                Text(revealLine(plan)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: nil, eventWeek: nil, selected: .constant(0))
+                Button {
+                    adjusting = true
+                    withAnimation(reduceMotion ? nil : .snappy) { card = .week }
+                } label: {
+                    Label(String(localized: "Adjust"), systemImage: "slider.horizontal.3")
+                        .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.effortInk)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
             StudioWeekBoard(days: (0..<7).map { offset in
                                 let day = StudioDay.add(start, offset)
                                 return (day, plan.datedWeek(0).filter { $0.day == day }.map(\.session))
@@ -510,6 +629,18 @@ struct StudioBuilderView: View {
     }
 
     private func go(_ step: Int) {
+        // The quick path goes from the goals straight to the plan, solved with the recommended way.
+        if isQuick, card == .goals, step > 0 {
+            availability = .quick(days: quickDays, minutes: quickMinutes, profile: studio.profile)
+            setup.place = quickPlace
+            withAnimation(reduceMotion ? nil : .snappy) { card = .review }
+            Task { await solve(); review() }
+            return
+        }
+        if isQuick, card == .review, step < 0 {
+            withAnimation(reduceMotion ? nil : .snappy) { card = .goals }
+            return
+        }
         guard let next = Card(rawValue: card.rawValue + step) else { return }
         withAnimation(reduceMotion ? nil : .snappy) { card = next }
         switch next {
@@ -534,6 +665,7 @@ struct StudioBuilderView: View {
                               profile: studio.profile, limits: limits, startDay: startDay, today: studio.today,
                               busy: availability.usesCalendar ? busy : [:], openEndedWeeks: openEndedWeeks)
         // A joint report holds an exercise out of this solve for 14 days, as in the old planner.
+        r.age = studio.age
         r.held = ExerciseSwap.held(ExerciseSwap.decode(UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey)),
                                    today: studio.today)
         return r
@@ -579,6 +711,9 @@ struct StudioBuilderView: View {
     private func finish(activate: Bool) async {
         guard var plan = checked?.plan else { return }
         if system != nil { plan.origin = .template }
+        let picked = StudioMotive.picked(motives)
+        plan.motives = picked.isEmpty ? nil : picked
+        plan.ownWhy = StudioMotive.ownWhy(ownWhy)
         saving = true
         defer { saving = false }
         if activate { await studio.activate(plan, repo: repo) } else { await studio.saveDraft(plan, repo: repo) }
