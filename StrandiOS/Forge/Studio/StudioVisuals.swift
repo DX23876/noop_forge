@@ -125,6 +125,102 @@ struct StudioPlanHero: View {
     }
 }
 
+/// A photo with a short line, a bold title and up to three figures on it: the head of a session sheet, of the guided
+/// session and of each part of the athlete profile (design round 2026-12-11, "big photos, bold").
+struct StudioPhotoHeader: View {
+    let photo: String
+    var eyebrow: String? = nil
+    let title: String
+    var figures: [(value: String, label: String)] = []
+    var height: CGFloat = 220
+    /// The colour the photo fades into at its foot, so a header can melt into a dark stage.
+    var fadesInto: Color = .black
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                if let eyebrow {
+                    Text(eyebrow)
+                        .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
+                }
+                Text(title)
+                    .font(.system(.title, design: .rounded, weight: .bold))
+                    .foregroundStyle(ForgeColor.onDarkPhoto)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            if !figures.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 22) { figureViews }
+                    VStack(alignment: .leading, spacing: 6) { figureViews }
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 72)
+        .padding(.bottom, 18)
+        .frame(maxWidth: .infinity, minHeight: height, alignment: .bottomLeading)
+        .background {
+            GoalHeroImage(name: photo)
+                .overlay {
+                    LinearGradient(stops: [.init(color: .black.opacity(0.3), location: 0),
+                                           .init(color: .black.opacity(0), location: 0.28),
+                                           .init(color: fadesInto.opacity(0.55), location: 0.62),
+                                           .init(color: fadesInto.opacity(0.9), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+        }
+        .clipped()
+    }
+
+    @ViewBuilder private var figureViews: some View {
+        ForEach(Array(figures.enumerated()), id: \.offset) { _, f in
+            VStack(alignment: .leading, spacing: 0) {
+                Text(f.value)
+                    .font(.system(.title2, design: .rounded, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(ForgeColor.onDarkPhoto)
+                Text(f.label)
+                    .font(.system(.caption, weight: .medium))
+                    .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+extension StudioKind {
+    /// The photo a session of `family` stands on: the kind's own where the app has one.
+    static func photo(_ family: PlannedDay.Family) -> String {
+        switch family {
+        case .running: return "trainingPlanRun"
+        case .cycling: return "goalPhoto_ride"
+        case .swimming: return "goalPhoto_swim"
+        case .strength: return "goalPhoto_strength"
+        case .walking, .hiking: return "trainingPlanWalk"
+        default: return "goalPhoto_fitness"
+        }
+    }
+}
+
+/// A white symbol on a deep tile of the colour: the bold replacement for a symbol on a pale square.
+struct StudioDeepSymbol: View {
+    let symbol: String
+    let tint: Color
+    var size: CGFloat = 40
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.45, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(StudioTileBackground(tint: tint, radius: size * 0.3))
+            .accessibilityHidden(true)
+    }
+}
+
 /// Catmull-Rom through the points as cubic curves, the control points kept inside the points' own height so a curve
 /// never dips below its baseline or rises past its peak.
 enum StudioSmoothPath {

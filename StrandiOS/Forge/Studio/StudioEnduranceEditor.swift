@@ -12,6 +12,8 @@ import StrandTraining
 struct StudioEnduranceEditor: View {
     @Binding var session: StudioSession
     let detailed: Bool
+    /// What the sheet shows above the steps (its photo header), scrolled with them.
+    var top: AnyView? = nil
 
     @State private var editing: StepRef?
 
@@ -36,6 +38,11 @@ struct StudioEnduranceEditor: View {
 
     var body: some View {
         List {
+            if let top {
+                Section {
+                    top.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                }
+            }
             Section {
                 profile
                     .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
@@ -66,11 +73,12 @@ struct StudioEnduranceEditor: View {
         let bars = StudioProfileBar.bars(StudioEndurance(steps: steps))
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(String(localized: "\(session.minutes) min"))
-                    .font(ForgeFont.figure(28))
+                Text(String(localized: "Session profile"))
+                    .font(.system(.title3, design: .rounded, weight: .bold))
                     .foregroundStyle(ForgeColor.text)
-                Text(StudioKind.effortWord(session.effort))
-                    .font(.system(.subheadline))
+                Spacer()
+                Text(String(localized: "Tap a bar to change it"))
+                    .font(.system(.caption, weight: .medium))
                     .foregroundStyle(ForgeColor.secondary)
             }
             // The tallest step sets the height, so an easy run is a calm low band, not a tall empty box.
@@ -156,21 +164,21 @@ struct StudioEnduranceEditor: View {
     private func stepRow(_ step: StudioStep, ref: StepRef) -> some View {
         Button { editing = ref } label: {
             HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(tint.opacity(step.role == .work || step.role == .strides ? 1 : 0.42))
-                    .frame(width: 10, height: CGFloat(StudioProfileBar.height(effort(step))) * 30)
-                    .frame(height: 30, alignment: .bottom)
+                // The step's effort as a deep tile: hard steps in the kind's colour, easy ones a step quieter.
+                StudioDeepSymbol(symbol: StudioStepText.symbol(step.role),
+                                 tint: step.role == .work || step.role == .strides ? tint : tint.opacity(0.55),
+                                 size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(step.role == .drill ? (StudioStepText.swimDrill(step.cue) ?? StudioStepText.role(step.role)) : StudioStepText.role(step.role))
-                        .font(.system(.callout, weight: .semibold))
+                        .font(.system(.body, design: .rounded, weight: .bold))
                         .foregroundStyle(ForgeColor.text)
                     Text(StudioStepText.target(step.target, detailed: detailed))
-                        .font(.system(.footnote))
+                        .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(ForgeColor.secondary)
                 }
                 Spacer(minLength: 8)
                 Text(StudioStepText.length(step.length))
-                    .font(.system(.callout, weight: .medium))
+                    .font(.system(.title3, design: .rounded, weight: .bold))
                     .foregroundStyle(ForgeColor.text)
                     .monospacedDigit()
             }
@@ -266,6 +274,19 @@ enum StudioStepText {
         case .steady: return String(localized: "studio.step.steady", defaultValue: "Steady")
         case .strides: return String(localized: "Strides")
         case .drill: return String(localized: "studio.step.drill", defaultValue: "Drill")
+        }
+    }
+
+    /// The symbol a step's tile carries.
+    static func symbol(_ role: StudioStep.Role) -> String {
+        switch role {
+        case .warmup: return "sunrise.fill"
+        case .work: return "flame.fill"
+        case .recover: return "wind"
+        case .cooldown: return "sunset.fill"
+        case .steady: return "waveform.path"
+        case .strides: return "bolt.fill"
+        case .drill: return "figure.pool.swim"
         }
     }
 

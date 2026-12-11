@@ -21,6 +21,8 @@ struct StudioStrengthEditor: View {
     /// "Like it" (true) or "don't like it" (false) for an exercise id; nil hides both (round-2 plan B.2.4).
     var onRate: ((String, Bool) -> Void)? = nil
 
+    /// What the sheet shows above the exercises (its photo header), scrolled with them.
+    var top: AnyView? = nil
     @State private var open: String?
     @State private var disliking = false
     @State private var why: StudioExercise?
@@ -40,6 +42,11 @@ struct StudioStrengthEditor: View {
 
     var body: some View {
         List {
+            if let top {
+                Section {
+                    top.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                }
+            }
             ForEach(Array(strength.exercises.enumerated()), id: \.element.id) { index, exercise in
                 Section {
                     exerciseRow(exercise, index: index)
@@ -81,15 +88,26 @@ struct StudioStrengthEditor: View {
 
     private func exerciseRow(_ exercise: StudioExercise, index: Int) -> some View {
         Button { open = open == exercise.id ? nil : exercise.id } label: {
-            HStack(spacing: 12) {
-                ForgeSymbolTile(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength), size: 34)
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 14) {
+                // The exercise's own picture, large, with its place in the session on it (design round 2026-12-11).
+                picture(exercise)
+                    .overlay(alignment: .topLeading) {
+                        Text("\(index + 1)")
+                            .font(.system(.caption, design: .rounded, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .frame(minWidth: 22, minHeight: 22)
+                            .background(StudioTileBackground(tint: StudioKind.tint(.strength), radius: 11))
+                            .offset(x: -6, y: -6)
+                            .accessibilityHidden(true)
+                    }
+                VStack(alignment: .leading, spacing: 3) {
                     Text(name(exercise.exerciseId))
-                        .font(.system(.callout, weight: .semibold))
+                        .font(.system(.body, design: .rounded, weight: .bold))
                         .foregroundStyle(ForgeColor.text)
                         .lineLimit(2)
                     Text(summary(exercise))
-                        .font(.system(.footnote))
+                        .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(ForgeColor.secondary)
                     StudioReasonChip(exercise: exercise) { why = exercise }
                         .padding(.top, 2)
@@ -133,6 +151,14 @@ struct StudioStrengthEditor: View {
             }
         }
         .accessibilityHint(String(localized: "Shows the sets"))
+    }
+
+    @ViewBuilder private func picture(_ exercise: StudioExercise) -> some View {
+        if let e = exercises.first(where: { $0.id == exercise.exerciseId }) {
+            TrainingExercisePicture(exercise: e, side: 64, outlined: false)
+        } else {
+            StudioDeepSymbol(symbol: "dumbbell.fill", tint: StudioKind.tint(.strength), size: 64)
+        }
     }
 
     /// Exercises a joint report holds back for now (`ExerciseSwap.held`, 14 days), as in the old planner.

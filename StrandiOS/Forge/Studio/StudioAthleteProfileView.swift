@@ -44,13 +44,11 @@ struct StudioAthleteProfileView: View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(story.enumerated()), id: \.offset) { _, sentence in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Image(systemName: StudioProfileText.storySymbol(sentence))
-                        .font(.system(.body, weight: .semibold))
-                        .foregroundStyle(StudioProfileText.storyTint(sentence))
-                        .frame(width: 24)
-                        .accessibilityHidden(true)
+                    StudioDeepSymbol(symbol: StudioProfileText.storySymbol(sentence),
+                                     tint: StudioProfileText.storyTint(sentence), size: 36)
+                        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
                     Text(StudioProfileText.story(sentence))
-                        .font(.system(.title3, design: .rounded, weight: .regular))
+                        .font(.system(.title3, design: .rounded, weight: .semibold))
                         .foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -72,11 +70,7 @@ struct StudioAthleteProfileView: View {
             HStack(spacing: 10) {
                 ForEach([("dumbbell.fill", StudioKind.tint(.strength)), ("figure.run", StudioKind.tint(.running)),
                          ("leaf.fill", ForgeColor.charge), ("calendar", ForgeColor.rest)], id: \.0) { symbol, tint in
-                    Image(systemName: symbol)
-                        .font(.system(.body, weight: .semibold))
-                        .foregroundStyle(tint)
-                        .frame(width: 40, height: 40)
-                        .background(tint.opacity(ForgeOpacity.wash), in: .rect(cornerRadius: ForgeRadius.inner))
+                    StudioDeepSymbol(symbol: symbol, tint: tint, size: 48)
                 }
             }
             .accessibilityHidden(true)
@@ -95,7 +89,7 @@ struct StudioAthleteProfileView: View {
     // MARK: Sections
 
     private var strength: some View {
-        section(String(localized: "Strength"), symbol: "dumbbell.fill", tint: StudioKind.tint(.strength)) {
+        section(String(localized: "Strength"), photo: "goalPhoto_strength", symbol: "dumbbell.fill", tint: StudioKind.tint(.strength)) {
             ForEach(profile.oneRepMax.sorted { $0.value.value > $1.value.value }, id: \.key) { id, estimate in
                 valueRow(exerciseName(id), StudioProfileText.kg(estimate), estimate)
             }
@@ -106,7 +100,7 @@ struct StudioAthleteProfileView: View {
     }
 
     private var endurance: some View {
-        section(String(localized: "Endurance"), symbol: "figure.run", tint: StudioKind.tint(.running)) {
+        section(String(localized: "Endurance"), photo: "trainingPlanRun", symbol: "figure.run", tint: StudioKind.tint(.running)) {
             if let cs = profile.criticalSpeed {
                 valueRow(String(localized: "Easy pace"), StudioProfileText.pace(cs, share: StudioConstants.easyCeilingFractionOfCS),
                          cs, note: String(localized: "slower than this stays easy"))
@@ -123,7 +117,7 @@ struct StudioAthleteProfileView: View {
     }
 
     private var recovery: some View {
-        section(String(localized: "Recovery"), symbol: "leaf.fill", tint: ForgeColor.charge) {
+        section(String(localized: "Recovery"), photo: "goalPhoto_sleep", symbol: "leaf.fill", tint: ForgeColor.charge) {
             ForEach(profile.recoveryHours.sorted { $0.key.rawValue < $1.key.rawValue }, id: \.key) { kind, estimate in
                 valueRow(StudioProfileText.recoveryKind(kind), StudioProfileText.hours(estimate), estimate,
                          note: String(localized: "until your Charge is back to usual"))
@@ -132,7 +126,7 @@ struct StudioAthleteProfileView: View {
     }
 
     private var habits: some View {
-        section(String(localized: "Habits"), symbol: "calendar", tint: ForgeColor.rest) {
+        section(String(localized: "Habits"), photo: "goalPhoto_habits", symbol: "calendar", tint: ForgeColor.rest) {
             let best = profile.adherenceByWeekday.sorted { $0.value.value > $1.value.value }.prefix(3)
             if !best.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
@@ -151,15 +145,21 @@ struct StudioAthleteProfileView: View {
 
     // MARK: Pieces
 
-    private func section<Content: View>(_ title: String, symbol: String, tint: Color,
+    /// One part of the profile: its photo with the title on it, the values in a card joined to its foot (design round
+    /// 2026-12-11, "big photos, bold"; the symbol stays for VoiceOver's sake in the label only).
+    private func section<Content: View>(_ title: String, photo: String, symbol: String, tint: Color,
                                         @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label { Text(title) } icon: { Image(systemName: symbol).foregroundStyle(tint) }
-                .font(ForgeFont.section)
-                .foregroundStyle(ForgeColor.text)
+        VStack(alignment: .leading, spacing: 0) {
+            StudioPhotoHeader(photo: photo, title: title, height: 120)
+                .overlay(alignment: .topTrailing) {
+                    StudioDeepSymbol(symbol: symbol, tint: tint, size: 34).padding(12)
+                }
             VStack(alignment: .leading, spacing: 0) { content() }
-                .forgeCard()
+                .padding(.horizontal, 16).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ForgeColor.card)
         }
+        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
     }
 
     private func valueRow(_ title: String, _ value: String, _ estimate: StudioEstimate, note: String? = nil) -> some View {
@@ -167,7 +167,8 @@ struct StudioAthleteProfileView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
-                Text(value).font(ForgeFont.figure(17)).monospacedDigit().foregroundStyle(ForgeColor.text)
+                Text(value).font(.system(.title3, design: .rounded, weight: .bold)).monospacedDigit()
+                    .foregroundStyle(ForgeColor.text)
             }
             if let note { Text(note).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
             if detailed || estimate.basis == .population {

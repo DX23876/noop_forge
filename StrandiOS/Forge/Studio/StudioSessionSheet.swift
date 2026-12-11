@@ -31,7 +31,8 @@ struct StudioSessionSheet: View {
             content
                 .scrollContentBackground(.hidden)
                 .background(ForgeColor.canvas.ignoresSafeArea())
-                .navigationTitle(StudioSessionText.title(session))
+                // The photo carries the title; the bar keeps only Cancel and Done.
+                .navigationTitle(isEditor ? "" : StudioSessionText.title(session))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -50,11 +51,9 @@ struct StudioSessionSheet: View {
         switch session.content {
         case .strength:
             StudioStrengthEditor(session: $session, detailed: detailed, exercises: exercises, setup: setup,
-                                 onSwapWholePlan: onSwapWholePlan, onRate: onRate)
-                .safeAreaInset(edge: .top) { header }
+                                 onSwapWholePlan: onSwapWholePlan, onRate: onRate, top: AnyView(header))
         case .endurance:
-            StudioEnduranceEditor(session: $session, detailed: detailed)
-                .safeAreaInset(edge: .top) { header }
+            StudioEnduranceEditor(session: $session, detailed: detailed, top: AnyView(header))
         case .mobility(let drills):
             List {
                 Section { dayAndLength }
@@ -91,8 +90,38 @@ struct StudioSessionSheet: View {
         }
     }
 
-    /// Day and length above the kind's editor.
+    /// The session's photo with its title and figures, then day and length, at the head of the kind's editor
+    /// (design round 2026-12-11).
     private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            StudioPhotoHeader(photo: StudioKind.photo(session.family),
+                              eyebrow: [StudioWeekdayText.name(session.weekday), StudioKind.effortWord(session.effort)]
+                                  .joined(separator: " · "),
+                              title: StudioSessionText.title(session),
+                              figures: figures, height: 210)
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+            details
+                .padding(.top, 12)
+        }
+    }
+
+    /// Minutes and the count of exercises or steps, as the plan's photo shows its week.
+    private var figures: [(value: String, label: String)] {
+        var out: [(value: String, label: String)] = [(StudioStrategyText.hours(session.minutes), String(localized: "studio.hero.length", defaultValue: "length"))]
+        switch session.content {
+        case .strength(let st):
+            out.append(("\(st.exercises.count)", String(localized: "studio.hero.exercises", defaultValue: "exercises")))
+            let sets = st.exercises.reduce(0) { $0 + $1.sets.filter { $0.kind != .warmup }.count }
+            out.append(("\(sets)", String(localized: "studio.hero.sets", defaultValue: "sets")))
+        case .endurance(let e):
+            out.append(("\(e.flattened.count)", String(localized: "studio.hero.steps", defaultValue: "steps")))
+        default: break
+        }
+        return out
+    }
+
+    /// Day and length, and the session's nutrition line.
+    private var details: some View {
         VStack(alignment: .leading, spacing: 8) {
             dayAndLength
             if let nutrition {
@@ -104,9 +133,9 @@ struct StudioSessionSheet: View {
                 }
             }
         }
-            .padding(.horizontal, 16).padding(.vertical, 10)
+            .padding(.horizontal, 16).padding(.vertical, 12)
             .frame(maxWidth: .infinity)
-            .background(ForgeColor.canvas)
+            .background(ForgeColor.card, in: RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
     }
 
     private var dayAndLength: some View {
@@ -154,6 +183,12 @@ struct StudioSessionSheet: View {
     }
 
     private var isEndurance: Bool { if case .endurance = session.content { return true } else { return false } }
+    private var isEditor: Bool {
+        switch session.content {
+        case .strength, .endurance: return true
+        default: return false
+        }
+    }
 
     private func exerciseName(_ id: String) -> String {
         exercises.first { $0.id == id }.map { ExerciseNameText.title($0) } ?? StudioDrillText.keyName(id) ?? id

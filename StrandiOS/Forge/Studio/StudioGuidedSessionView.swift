@@ -150,18 +150,27 @@ struct StudioGuidedSessionView: View {
     }
 
     private func running(_ player: GuidedPlayer) -> some View {
-        VStack(spacing: 24) {
-            header
-            Spacer(minLength: 0)
-            current(player)
-            Spacer(minLength: 0)
-            if !model.bars.isEmpty {
-                StudioStepProfile(bars: model.bars, tint: tint, highlight: model.currentBar)
-                    .frame(height: 56)
+        VStack(spacing: 0) {
+            // The session's photo melts into the dark stage (design round 2026-12-11, "big photos, bold").
+            StudioPhotoHeader(photo: StudioKind.photo(model.session.family),
+                              eyebrow: String(localized: "Step \(min(player.current + 1, player.stepCount)) of \(player.stepCount)"),
+                              title: StudioSessionText.title(model.session),
+                              height: 190, fadesInto: ForgeColor.guidedStage)
+                .overlay(alignment: .top) { header.padding(.horizontal, 12) }
+            VStack(spacing: 20) {
+                Spacer(minLength: 0)
+                current(player)
+                Spacer(minLength: 0)
+                if !model.bars.isEmpty {
+                    StudioStepProfile(bars: model.bars, tint: tint, highlight: model.currentBar)
+                        .frame(height: 56)
+                }
+                controls(player)
             }
-            controls(player)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
         }
-        .padding(24)
+        .ignoresSafeArea(edges: .top)
         .background(ForgeColor.guidedStage.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .sensoryFeedback(trigger: model.player.current) { _, _ in
@@ -187,27 +196,28 @@ struct StudioGuidedSessionView: View {
                 Image(systemName: "xmark").font(.system(.body, weight: .semibold))
                     .frame(width: 44, height: 44)
             }
+            .background(.black.opacity(0.35), in: Circle())
             .accessibilityLabel(String(localized: "End"))
-            Spacer()
-            Text(StudioSessionText.title(model.session))
-                .font(.system(.headline, design: .rounded))
-                .lineLimit(1)
             Spacer()
             Button { model.speaks.toggle() } label: {
                 Image(systemName: model.speaks ? "speaker.wave.2.fill" : "speaker.slash.fill")
                     .frame(width: 44, height: 44)
             }
+            .background(.black.opacity(0.35), in: Circle())
             .accessibilityLabel(model.speaks ? String(localized: "Mute cues") : String(localized: "Speak cues"))
         }
         .foregroundStyle(.white)
+        .padding(.top, 54)
     }
 
     @ViewBuilder private func current(_ player: GuidedPlayer) -> some View {
         if let step = player.step {
             VStack(spacing: 10) {
                 Text(StudioGuidedText.title(step))
-                    .font(.system(.title3, design: .rounded, weight: .semibold))
-                    .foregroundStyle(tint)
+                    .font(.system(.title2, design: .rounded, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16).padding(.vertical, 6)
+                    .background(StudioTileBackground(tint: tint, radius: 18))
                 Text(StudioGuidedText.big(player))
                     .font(.system(size: 88, weight: .bold, design: .rounded))
                     .monospacedDigit()
@@ -221,7 +231,10 @@ struct StudioGuidedSessionView: View {
                     // A timed step fills its ring as it runs (round-2 plan B.4.8), so the time left reads at a glance.
                     .background { ring(progress(player)).id(player.current) }
                 if let line = StudioGuidedText.aim(step) {
-                    Text(line).font(.system(.body)).foregroundStyle(.white.opacity(0.78))
+                    Text(line)
+                        .font(.system(.title3, design: .rounded, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
                 }
                 pulse(step)
                 if let next = player.next, next.startCue != .done {
@@ -289,19 +302,21 @@ struct StudioGuidedSessionView: View {
             Button { model.togglePause() } label: {
                 Label(player.paused ? String(localized: "Resume") : String(localized: "Pause"),
                       systemImage: player.paused ? "play.fill" : "pause.fill")
-                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .frame(maxWidth: .infinity, minHeight: 56)
             }
             .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
             // White on the dark stage: the kind's colour stays for the one forward action.
             .tint(.white)
             Button { model.next() } label: {
                 Label(String(localized: "Skip"), systemImage: "forward.end.fill")
-                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .frame(maxWidth: .infinity, minHeight: 56)
             }
             .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
             .tint(tint)
         }
-        .font(.system(.headline))
+        .font(.system(.headline, design: .rounded, weight: .bold))
         .disabled(player.isFinished)
         .opacity(player.isFinished ? 0 : 1)
     }
