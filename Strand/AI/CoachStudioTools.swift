@@ -252,6 +252,12 @@ enum StudioToolSchema {
         "wanted": list(["type": "string"], "Exercise ids the user wants."),
         "avoided": list(["type": "string"], "Exercise ids the user does not want."),
         "periodization": choice(StudioPeriodization.allCases.map(\.rawValue)),
+        "style": choice(StudioStrengthStyle.allCases.map(\.rawValue)),
+        "supersets": choice(StudioSupersetUse.allCases.map(\.rawValue)),
+        "rotation": choice(StudioRotation.allCases.map(\.rawValue)),
+        "session_length": choice(StudioSessionLength.allCases.map(\.rawValue)),
+        "focus_regions": list(choice(TrainingBodyRegion.allCases.map(\.rawValue)),
+                              "Regions to give extra work without a muscle goal."),
         "start_day": ["type": "string", "description": "yyyy-MM-dd; defaults to the next week start."],
         "weeks": ["type": "integer", "description": "Length when no goal has a date, 4 to 52."],
     ]

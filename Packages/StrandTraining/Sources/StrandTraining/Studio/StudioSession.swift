@@ -179,11 +179,19 @@ public struct StudioExercise: Codable, Equatable, Hashable, Sendable, Identifiab
     /// Exercises with the same group number run as a superset, in order.
     public var supersetGroup: Int?
     public var note: String?
+    /// Why the exercise is there (round-2 plan D.8); nil for plans from before, which read "Supports the main lifts".
+    public var why: [StudioExerciseReason]?
+    /// The movement slot it fills, so a swap for the whole plan can be kept as a `PlanPin`.
+    public var slot: PlanPinSlot?
+    /// A harder form of a main lift (paused, slow lowering, deficit).
+    public var variant: StudioLiftVariant?
 
     public init(id: String = UUID().uuidString, exerciseId: String, sets: [StudioSet], restSeconds: Int = 120,
-                supersetGroup: Int? = nil, note: String? = nil) {
+                supersetGroup: Int? = nil, note: String? = nil, why: [StudioExerciseReason]? = nil,
+                slot: PlanPinSlot? = nil, variant: StudioLiftVariant? = nil) {
         self.id = id; self.exerciseId = exerciseId; self.sets = sets; self.restSeconds = max(0, restSeconds)
         self.supersetGroup = supersetGroup; self.note = note
+        self.why = why; self.slot = slot; self.variant = variant
     }
 }
 

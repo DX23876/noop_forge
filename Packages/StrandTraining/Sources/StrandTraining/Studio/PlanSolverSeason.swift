@@ -362,7 +362,8 @@ struct SolverSeason {
                 let weeksToRace = shape.kind == .taper || shape.kind == .race ? shape.weeksToEvent : nil
                 if let s = strengthSession(id: id, weekday: p.weekday, minutes: p.minutes, template: slot.template,
                                            count: strengthDays.count, dayIndex: dayIndex, phase: shape.kind,
-                                           weeksToRace: weeksToRace, serves: serving, upperOnly: slot.upperOnly) {
+                                           phaseIndex: pi, weeksToRace: weeksToRace, serves: serving,
+                                           upperOnly: slot.upperOnly) {
                     out.append(s)
                 }
             case .mobility:
@@ -415,7 +416,7 @@ struct SolverSeason {
                       !(slot.legs && SolverRules.legsTooClose(p.weekday, keys: [raceDay])),
                       let s = strengthSession(id: id, weekday: p.weekday, minutes: p.minutes, template: slot.template,
                                               count: assignment.count, dayIndex: dayIndex, phase: .race,
-                                              weeksToRace: 0, serves: serves(p.item),
+                                              phaseIndex: pi, weeksToRace: 0, serves: serves(p.item),
                                               upperOnly: slot.upperOnly) else { continue }
                 out.append(s)
             case .mobility:
@@ -433,20 +434,20 @@ struct SolverSeason {
     // MARK: Strength
 
     private func strengthSession(id: String, weekday: TrainingWeekday, minutes: Int, template: Int, count: Int,
-                                 dayIndex: Int, phase: StudioPhase.Kind, weeksToRace: Int?,
+                                 dayIndex: Int, phase: StudioPhase.Kind, phaseIndex: Int, weeksToRace: Int?,
                                  serves: [String], upperOnly: Bool = false) -> StudioSession? {
         let key = "\(id)|\(weekday.rawValue)|\(minutes)|\(template)|\(count)|\(dayIndex)|\(phase.rawValue)|\(weeksToRace ?? -1)"
             + (upperOnly ? "|upper" : "")
         if let hit = cache.strength[key] { return hit }
         let made = makeStrengthSession(id: id, weekday: weekday, minutes: minutes, template: template, count: count,
-                                       dayIndex: dayIndex, phase: phase, weeksToRace: weeksToRace, serves: serves,
-                                       upperOnly: upperOnly)
+                                       dayIndex: dayIndex, phase: phase, phaseIndex: phaseIndex,
+                                       weeksToRace: weeksToRace, serves: serves, upperOnly: upperOnly)
         cache.strength[key] = made
         return made
     }
 
     private func makeStrengthSession(id: String, weekday: TrainingWeekday, minutes: Int, template: Int, count: Int,
-                                     dayIndex: Int, phase: StudioPhase.Kind, weeksToRace: Int?,
+                                     dayIndex: Int, phase: StudioPhase.Kind, phaseIndex: Int, weeksToRace: Int?,
                                      serves: [String], upperOnly: Bool) -> StudioSession? {
         let model = Periodization.strengthModel(request)
         let dose = SolverStrength.dose(goals: goals, model: model, phase: phase, dayIndex: dayIndex)
@@ -456,20 +457,35 @@ struct SolverSeason {
         var plan = PlanRequest(daysPerWeek: days, equipment: request.setup.equipment,
                                experience: request.setup.experience, emphasis: dose.emphasis,
                                minutesPerSession: minutes, weightStepKg: request.setup.weightStepKg)
-        plan.focus = goals.goals.filter(\.isStrength).flatMap(\.regions).reduce(into: []) {
+        let prefs = request.setup.strength
+        plan.focus = (goals.goals.filter(\.isStrength).flatMap(\.regions) + (prefs?.focus ?? [])).reduce(into: []) {
             if !$0.contains($1) { $0.append($1) }
         }
         plan.spare = request.setup.spare
         plan.limits = request.limits
         plan.avoided = request.setup.avoided
         plan.pins = pins()
+        plan.style = prefs?.style
+        plan.supersets = prefs?.supersets
+        let rotating = prefs?.rotation.map { $0 != .keep } ?? false
+        if rotating { plan.rotation = PlanRotation(index: phaseIndex) }
         let order = assignment.sorted { $0.template < $1.template }.map(\.weekday)
         if order.count == days { plan.weekdays = order }
-        let draftKey = "\(days)|\(dose.emphasis.rawValue)|\(minutes)|\(order.map(\.rawValue))"
+        // The key grows only for what is set, so a plan without preferences keeps the draft it always had.
+        var draftKey = "\(days)|\(dose.emphasis.rawValue)|\(minutes)|\(order.map(\.rawValue))"
+        if let style = plan.style { draftKey += "|s\(style.rawValue)" }
+        if let use = plan.supersets { draftKey += "|ss\(use.rawValue)" }
+        if rotating { draftKey += "|r\(phaseIndex)" }
         let draft = cache.drafts[draftKey] ?? PlanBuilder.draft(plan, exercises: catalog, now: 0)
         cache.drafts[draftKey] = draft
         guard let routine = draft.routines.first(where: { $0.title == templates[template].title }) else { return nil }
         var exercises: [StudioExercise] = []
+        let goalLifts = Set(goals.goals.filter(\.isStrength).flatMap(\.lifts).map(\.exerciseId))
+        // Superset ids become group numbers in session order.
+        var groups: [UUID: Int] = [:]
+        // A harder form only in blocks that build, never where specificity rules (D.2).
+        let variantsAllowed = prefs?.rotation == .accessoriesAndVariants
+            && ![.peak, .taper, .race, .realization].contains(phase)
         for (i, ex) in routine.exercises.enumerated() {
             // The day before a match or a key session: the leg lifts stay out (S28).
             if upperOnly, let p = draft.slots[ex.id]?.pattern, SolverStrength.legPatterns.contains(p) { continue }
@@ -495,8 +511,48 @@ struct SolverSeason {
                     return StudioSet(kind: .working, repsMin: low, repsMax: high, rir: rir,
                                      durationS: set.targetDurationS)
                 }
-            exercises.append(StudioExercise(id: "\(id)-e\(i)", exerciseId: ex.exerciseId, sets: sets,
-                                            restSeconds: ex.restSeconds))
+            let slot = draft.slots[ex.id]
+            var variant: StudioLiftVariant?
+            var finalSets = sets
+            if variantsAllowed, main, let slot, slot.occurrence >= 1 {
+                switch slot.pattern {
+                case .squat, .horizontalPush, .verticalPush:
+                    variant = phaseIndex % 2 == 0 ? .paused : .slowLowering
+                case .hinge:
+                    variant = phaseIndex % 2 == 0 ? .deficit : .slowLowering
+                default: break
+                }
+                if let tempo = variant?.tempo {
+                    finalSets = sets.map { var s = $0; if s.kind != .warmup { s.tempo = tempo }; return s }
+                }
+            }
+            let why = Self.reasons(draft.reasons[ex.id], main: main, slot: slot,
+                                   goalLift: goalLifts.contains(ex.exerciseId)
+                                       || catalog.first { $0.id == ex.exerciseId }
+                                           .map { goalLifts.contains(ExerciseIdentity.key($0)) } ?? false,
+                                   exerciseId: ex.exerciseId, style: plan.style,
+                                   rotated: draft.rotated.contains(ex.id), paired: ex.supersetId != nil)
+            var group: Int?
+            if let sid = ex.supersetId {
+                group = groups[sid] ?? (groups.values.max() ?? 0) + 1
+                groups[sid] = group
+            }
+            exercises.append(StudioExercise(id: "\(id)-e\(i)", exerciseId: ex.exerciseId, sets: finalSets,
+                                            restSeconds: ex.restSeconds, supersetGroup: group, why: why,
+                                            slot: slot, variant: variant))
+        }
+        // A pair whose main lift now carries a strength dose (6 repetitions or fewer) runs apart with full rests.
+        for g in Set(exercises.compactMap(\.supersetGroup)) {
+            let members = exercises.indices.filter { exercises[$0].supersetGroup == g }
+            let heavy = members.contains { k in
+                exercises[k].sets.contains { $0.kind == .working && ($0.repsMax ?? $0.repsMin ?? 99) <= 6 }
+            }
+            if heavy || members.count < 2 {
+                for k in members {
+                    exercises[k].supersetGroup = nil
+                    exercises[k].why = exercises[k].why?.filter { $0 != .pairedForTime }
+                }
+            }
         }
         guard !exercises.isEmpty else { return nil }
         var reasons: [StudioReason] = []
@@ -515,10 +571,45 @@ struct SolverSeason {
         return SolverContent.fitted(session, to: minutes, profile: request.profile) { pulls.contains($0.id) }
     }
 
-    /// Exercises the wearer wants, pinned to the first slot of their movement.
+    /// Why an exercise is there, most telling first: the wearer's choice, a goal's lift, a main lift, a focus, a spared
+    /// part, the style, a new block's change and a pair for time.
+    static func reasons(_ drafted: PlanReason?, main: Bool, slot: PlanPinSlot?, goalLift: Bool, exerciseId: String,
+                        style: StudioStrengthStyle?, rotated: Bool, paired: Bool) -> [StudioExerciseReason] {
+        var out: [StudioExerciseReason] = []
+        if case .chosen = drafted { out.append(.chosen) }
+        if goalLift { out.append(.goalLift(exerciseId)) }
+        if main, let slot { out.append(.mainLift(slot.pattern)) }
+        switch drafted {
+        case .focus(let r): out.append(.focus(r))
+        case .spares(let p): out.append(.spares(p))
+        default: break
+        }
+        if let style, style != .mixed { out.append(.style(style)) }
+        if rotated { out.append(.rotated) }
+        if paired { out.append(.pairedForTime) }
+        return out
+    }
+
+    /// Exercises pinned to their movement: every strength goal's lifts in rank order (so a bench goal is planned with
+    /// a bench press), then the swaps kept on the board, then the exercises the wearer wants. A later pin for a
+    /// pattern takes the next weekly occurrence, so two goal lifts of one movement both appear.
     private func pins() -> [PlanPin] {
         var seen: [TrainingMovementPattern: Int] = [:]
         var out: [PlanPin] = []
+        for goal in goals.goals where goal.isStrength {
+            for lift in goal.lifts {
+                guard let ex = catalog.first(where: { $0.id == lift.exerciseId || ExerciseIdentity.key($0) == lift.exerciseId }),
+                      let anatomy = TrainingMuscleProjection.anatomy(for: ex),
+                      !out.contains(where: { $0.exerciseId == ex.id }) else { continue }
+                let n = seen[anatomy.movementPattern, default: 0]
+                seen[anatomy.movementPattern] = n + 1
+                out.append(PlanPin(pattern: anatomy.movementPattern, occurrence: n, exerciseId: ex.id))
+            }
+        }
+        for pin in request.setup.strength?.pins ?? [] where !out.contains(where: {
+            $0.pattern == pin.pattern && $0.occurrence == pin.occurrence }) {
+            out.append(pin)
+        }
         for wanted in request.setup.wanted {
             guard let ex = catalog.first(where: { $0.id == wanted || ExerciseIdentity.key($0) == wanted }),
                   let anatomy = TrainingMuscleProjection.anatomy(for: ex) else { continue }

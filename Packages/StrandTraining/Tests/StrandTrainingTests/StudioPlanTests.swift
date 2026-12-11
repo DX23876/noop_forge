@@ -82,7 +82,7 @@ final class StudioPlanTests: XCTestCase {
         }
     }
 
-    func testOnlyRacesEnduranceAndSportsRepeat() {
+    func testOnlyRacesEnduranceSportsAndStrengthRepeat() {
         var stack = StudioGoalStack([StudioGoal(id: "m1", kind: .mobility), StudioGoal(id: "m2", kind: .mobility)])
         XCTAssertEqual(stack.goals.map(\.id), ["m1"])
         stack.add(StudioGoal(id: "m3", kind: .mobility))
@@ -90,7 +90,8 @@ final class StudioPlanTests: XCTestCase {
         stack.add(StudioGoal(id: "r2", kind: .race))
         stack.add(StudioGoal(id: "s1", kind: .strength))
         stack.add(StudioGoal(id: "s2", kind: .strength))
-        XCTAssertEqual(stack.goals.map(\.id), ["m1", "r1", "r2", "s1"])
+        // A dated lift goal can stand beside an open one (round-2 plan D.6).
+        XCTAssertEqual(stack.goals.map(\.id), ["m1", "r1", "r2", "s1", "s2"])
     }
 
     func testWeightHalvesWithEachRankAndMoveReorders() {

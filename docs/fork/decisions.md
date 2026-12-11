@@ -3231,6 +3231,16 @@ The owner wants the best training planner of all time as the app's showcase, in 
   07:00 or after 21:30. Nothing on rest days, for an answered session or one without any time; never a second note,
   never a "missed" note, no badge. The times and the place are kept with the plan (`StudioIntention`), so they are
   backed up and reach Android. Agent decision, owner checks.
+- **S39** Strength preferences for experienced lifters (round-2 plan D) live in `StudioSetup.strength` and are all
+  optional: left out, the engine plans exactly as before (the persona goldens changed only by the new reasons and
+  slots on each exercise). Style ranks implements, never forbids them: where the reviewed catalogue has no
+  body-weight squat a loaded one stays. Supersets pair only antagonists or a quiet exercise with an accessory, never a
+  hinge with a pull and never a main lift that carries six repetitions or fewer. Rotation keeps every movement's
+  first main lift and changes accessories (and with "variants" a second weekly squat, hinge or press becomes paused,
+  slow lowering or deficit) from the second block on, never in a peak, taper, race or realization block. A strength
+  goal may now repeat, each lift pinned in rank order. A swap applies to one week or the whole plan, where it is kept
+  as a pin; "never again" adds the old exercise to the avoided ones; a joint report holds an exercise out of the
+  swap list for 14 days as in the old planner. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

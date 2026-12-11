@@ -64,7 +64,11 @@ public struct StudioGoal: Codable, Equatable, Hashable, Sendable, Identifiable {
 
     /// Whether a stack may hold more than one goal of this kind: several races, endurance families or sports are
     /// real plans; a second "move better" or "lose weight" says nothing the first did not.
-    public static func repeats(_ kind: Kind) -> Bool { kind == .race || kind == .endurance || kind == .sport }
+    /// A strength goal repeats too (round-2 plan D.6): a dated lift goal beside an open one; the emphasis follows the
+    /// first.
+    public static func repeats(_ kind: Kind) -> Bool {
+        kind == .race || kind == .endurance || kind == .sport || kind == .strength
+    }
 
     /// Sports a `sport` goal can name. Fixed so the core can map each to its demands.
     public enum Sport: String, Codable, CaseIterable, Sendable {

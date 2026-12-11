@@ -87,12 +87,18 @@ public struct PlanDraft: Equatable, Sendable {
     public let slots: [UUID: PlanPinSlot]
     /// What the board says above the plan because of the safety layer (`PlanLimits`).
     public var notes: [PlanNote] = []
+    /// Entries a later block took instead of the first candidate (`PlanRequest.rotation`).
+    public var rotated: Set<UUID> = []
 }
 
 /// The pattern and the count of a board entry.
 public struct PlanPinSlot: Codable, Equatable, Hashable, Sendable {
     public let pattern: TrainingMovementPattern
     public let occurrence: Int
+
+    public init(pattern: TrainingMovementPattern, occurrence: Int) {
+        self.pattern = pattern; self.occurrence = occurrence
+    }
 }
 
 extension PlanBuilder {

@@ -323,6 +323,17 @@ private struct AuditFindings {
                      "target": "\(range.lowerBound)", "weeks": "\(below.count)"])
             }
         }
+        // A region the wearer asked extra work for without a muscle goal (round-2 plan D.6) is held to the same floor.
+        let muscleRegions = Set(plan.goals.goals.filter { $0.kind == .muscle }
+            .flatMap { $0.regions.isEmpty ? PlanAudit.majorRegions : $0.regions })
+        for r in plan.setup.strength?.focus ?? [] where !muscleRegions.contains(r) {
+            let range = StudioConstants.regionHardSets(r, experience)
+            let below = weeks.indices.filter { !isLighter($0) && (sets[$0][r] ?? 0) < Double(range.lowerBound) }
+            guard let first = below.first else { continue }
+            add(.regionUnderTarget, .info, week: first,
+                ["region": r.rawValue, "value": PlanRepair.format(sets[first][r] ?? 0),
+                 "target": "\(range.lowerBound)", "weeks": "\(below.count)"])
+        }
         for r in TrainingBodyRegion.allCases where r != .other {
             let personal = context.profile?.volumeTolerance[r]?.value
             let limit = personal ?? Double(StudioConstants.regionHardSets(r, experience).upperBound)

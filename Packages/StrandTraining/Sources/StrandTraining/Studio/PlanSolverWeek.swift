@@ -487,7 +487,8 @@ struct SolverSearch {
         let strengthWanted = demands.contains { $0.need(strategy).strengthSessions > 0 }
         if strengthWanted {
             let heavy = demands.contains { ($0.kind == .strength || $0.kind == .muscle) && $0.goalId != nil }
-            let size = heavy ? 60 : 30   // NOOP: a full session, or the busy-week 30 minutes (Iversen 2021)
+            // NOOP: a full session, or the busy-week 30 minutes (Iversen 2021); the wearer's chosen length wins (D.7).
+            let size = ctx.request.setup.strength?.length?.minutes ?? (heavy ? 60 : 30)
             out.append((SolverItem(kind: .strength, family: .strength, size: size, minimum: 20), min(6, dayCount)))
             if strategy == .minimal, size > 30 {
                 out.append((SolverItem(kind: .strength, family: .strength, size: 30, minimum: 20), min(6, dayCount)))

@@ -450,6 +450,19 @@ final class StudioCoachReader {
             detailed: bool(o["detailed"]) ?? false,
             statedLongestRunMinutes: int(o["longest_run_minutes"], "longest_run_minutes", in: 5...300),
             statedWeeklyRunMinutes: int(o["weekly_run_minutes"], "weekly_run_minutes", in: 0...1_500))
+        // How the wearer likes to lift (round-2 plan D); left out, the engine plans as before.
+        var setupWithPrefs = setup
+        let focus = picks(TrainingBodyRegion.self, o["focus_regions"], "focus_regions")
+        let prefs = StudioStrengthPrefs(
+            style: pick(StudioStrengthStyle.self, o["style"], "style",
+                        aliases: ["free_weights": .freeWeights, "freeweights": .freeWeights, "body_weight": .bodyweight]),
+            supersets: pick(StudioSupersetUse.self, o["supersets"], "supersets",
+                            aliases: ["when_short": .whenShort, "sometimes": .whenShort]),
+            rotation: pick(StudioRotation.self, o["rotation"], "rotation",
+                           aliases: ["accessories_and_variants": .accessoriesAndVariants, "variants": .accessoriesAndVariants]),
+            length: pick(StudioSessionLength.self, o["session_length"], "session_length"),
+            focus: focus.isEmpty ? nil : focus)
+        if !prefs.isEmpty { setupWithPrefs.strength = prefs }
         let periodization = pick(StudioPeriodization.self, o["periodization"], "periodization") ?? .automatic
 
         var start = defaults.startDay
@@ -459,7 +472,7 @@ final class StudioCoachReader {
             start = snapped
         }
         guard errors.isEmpty else { return nil }
-        return StudioFrame(goals: StudioGoalStack(goals), availability: availability, setup: setup,
+        return StudioFrame(goals: StudioGoalStack(goals), availability: availability, setup: setupWithPrefs,
                            periodization: periodization, startDay: start)
     }
 

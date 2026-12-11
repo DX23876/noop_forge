@@ -89,7 +89,7 @@ week 12: 58 min
   3 walking easy 39' Easy walk | steady s(2367)
   4 other hard 75' Club training
   6 other steady 90' Football
-content 5bd4086a89fd909e
+content 196100c2e657bb1e
 
 ## balanced: 67 min a week, 12 weeks
 phases base×6 build×6
@@ -178,7 +178,7 @@ week 12: 75 min
   3 walking easy 45' Easy walk | steady s(2700)
   4 other hard 75' Club training
   6 other steady 90' Football
-content 496b76127503d71d
+content e64c8db63a3de49
 
 ## minimal: 10 min a week, 12 weeks
 phases base×6 build×6
@@ -244,4 +244,4 @@ week 12: 10 min
   2 other steady 90' Football
   4 other hard 75' Club training
   6 other steady 90' Football
-content 390adcc8d1934a2d
+content 6f91f7a036eab325

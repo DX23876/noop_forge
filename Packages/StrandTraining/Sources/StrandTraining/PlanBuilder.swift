@@ -53,6 +53,12 @@ public struct PlanRequest: Equatable, Sendable {
     /// Exercises the wearer does not want (`ExerciseIdentity` keys), for example from a wish to the coach. The
     /// builder takes the next exercise for the movement instead.
     public var avoided: Set<String> = []
+    /// Which implements come first (Studio, round-2 plan D.1). Nil keeps the order the old planner always had.
+    public var style: StudioStrengthStyle?
+    /// Whether exercises that do not compete are paired back to back (D.3). Nil never pairs.
+    public var supersets: StudioSupersetUse?
+    /// Which block of the plan this is, for a change of accessories between blocks (D.2). Nil keeps them.
+    public var rotation: PlanRotation?
 
     public init(daysPerWeek: Int = 3, equipment: Set<String> = [],
                 experience: TrainingExperience = .beginner,
@@ -69,6 +75,13 @@ public struct PlanRequest: Equatable, Sendable {
         self.title = title
         self.block = block
     }
+}
+
+/// A block's place in the rotation of accessories (round-2 plan D.2): block `index` takes candidate
+/// `index % min(3, count)` for each accessory and each later weekly occurrence of a main movement.
+public struct PlanRotation: Equatable, Hashable, Sendable {
+    public var index: Int
+    public init(index: Int) { self.index = max(0, index) }
 }
 
 /// What the safety layer (Q67, `TrainingSafety` in StrandAnalytics, which this package does not import) holds back
@@ -297,7 +310,7 @@ public enum PlanBuilder {
     static func candidates(for pattern: TrainingMovementPattern, slot: Slot,
                            from library: [(TrainingExercise, ExerciseAnatomy)],
                            equipment: Set<String>, used: Set<String>,
-                           gentle: Bool = false) -> [TrainingExercise] {
+                           gentle: Bool = false, style: StudioStrengthStyle? = nil) -> [TrainingExercise] {
         library
             .filter { $0.1.movementPattern == pattern }
             .filter { !used.contains(ExerciseIdentity.key($0.0, anatomy: $0.1)) }
@@ -305,9 +318,9 @@ public enum PlanBuilder {
             .filter { !gentle || gentleRank($0.0) != nil }
             .sorted { left, right in
                 let (a, b) = gentle
-                    ? ((gentleRank(left.0) ?? 9) * 1000 + rank(left, slot: slot),
-                       (gentleRank(right.0) ?? 9) * 1000 + rank(right, slot: slot))
-                    : (rank(left, slot: slot), rank(right, slot: slot))
+                    ? ((gentleRank(left.0) ?? 9) * 1000 + rank(left, slot: slot, style: style),
+                       (gentleRank(right.0) ?? 9) * 1000 + rank(right, slot: slot, style: style))
+                    : (rank(left, slot: slot, style: style), rank(right, slot: slot, style: style))
                 if a != b { return a < b }
                 let byTitle = left.0.title.localizedCaseInsensitiveCompare(right.0.title)
                 if byTitle != .orderedSame { return byTitle == .orderedAscending }
@@ -319,8 +332,13 @@ public enum PlanBuilder {
     /// Lower sorts first. Reviewed mapping beats a guess; for a main lift a loaded implement beats
     /// body weight, because that is what can be stepped up week to week; for an accessory the order
     /// does not matter much and the title decides.
-    private static func rank(_ entry: (TrainingExercise, ExerciseAnatomy), slot: Slot) -> Int {
+    private static func rank(_ entry: (TrainingExercise, ExerciseAnatomy), slot: Slot,
+                             style: StudioStrengthStyle? = nil) -> Int {
         var score = entry.1.confidence == .reviewed ? 0 : 100
+        if let style {
+            return score + styleRank(entry.0.equipmentIds.map(TrainingEquipmentCatalog.canonical), slot: slot,
+                                     style: style)
+        }
         if slot.isCompound {
             let ids = entry.0.equipmentIds.map(TrainingEquipmentCatalog.canonical)
             if ids.contains("barbell") { score += 0 }
@@ -329,6 +347,35 @@ public enum PlanBuilder {
             else { score += 6 }
         }
         return score
+    }
+
+    /// The implement order of a training style (round-2 plan D.1), behind the reviewed-first rule. Mixed takes the
+    /// main lifts as free weights and the extras as machines.
+    static func styleRank(_ ids: [String], slot: Slot, style: StudioStrengthStyle) -> Int {
+        func has(_ any: String...) -> Bool { any.contains { ids.contains($0) } }
+        let bodyweight = ids.isEmpty || ids.allSatisfy { ["bodyweight", "pull-up-bar", "dip-bar", "bench", "box"].contains($0) }
+        switch style == .mixed ? (slot.isCompound ? .freeWeights : .machines) : style {
+        case .freeWeights:
+            if has("barbell", "ez-bar", "trap-bar") { return 0 }
+            if has("dumbbell", "kettlebell") { return 2 }
+            if has("cable") { return 4 }
+            if has("machine", "smith-machine") { return 5 }
+            return 6
+        case .machines:
+            if has("machine") { return 0 }
+            if has("cable") { return 1 }
+            if has("smith-machine") { return 2 }
+            if has("dumbbell", "kettlebell") { return 3 }
+            if has("barbell", "ez-bar", "trap-bar") { return 4 }
+            return 6
+        case .bodyweight:
+            if bodyweight { return 0 }
+            if has("band") { return 1 }
+            if has("dumbbell", "kettlebell") { return 3 }
+            return 9
+        case .mixed:
+            return 0
+        }
     }
 
     // MARK: - The build
@@ -374,6 +421,7 @@ public enum PlanBuilder {
         var slotsById: [UUID: PlanPinSlot] = [:]
         var seen: [TrainingMovementPattern: Int] = [:]
         var focusSeen: [TrainingMovementPattern: Int] = [:]
+        var rotated: Set<UUID> = []
 
         for (index, template) in templates.enumerated() {
             var entries: [RoutineExercise] = []
@@ -413,18 +461,29 @@ public enum PlanBuilder {
                     }
                 // A pattern nothing can fill is skipped rather than substituted: a session with one
                 // movement missing is honest, a session with a movement that does not belong is not.
+                // A later block takes another accessory, and another form of a movement's second weekly main
+                // lift; the first main lift of each movement stays so its progress can be seen (D.2).
+                let rotates = request.rotation != nil && pinned == nil && (!slot.isCompound || occurrence >= 1)
+                var changed = false
+                func pick(_ list: [TrainingExercise]) -> TrainingExercise? {
+                    guard rotates, let r = request.rotation, !list.isEmpty else { return list.first }
+                    let k = r.index % min(3, list.count)
+                    changed = k > 0
+                    return list[k]
+                }
                 guard let exercise = pinned
-                      ?? candidates(for: slot.pattern, slot: slot, from: library,
-                                    equipment: request.equipment, used: used, gentle: spot != nil).first
+                      ?? pick(candidates(for: slot.pattern, slot: slot, from: library,
+                                         equipment: request.equipment, used: used, gentle: spot != nil,
+                                         style: request.style))
                       // Repeating another day's exercise is fine; repeating one in the same session is not.
-                      ?? candidates(for: slot.pattern, slot: slot, from: library,
-                                    equipment: request.equipment, used: sessionKeys,
-                                    gentle: spot != nil).first
+                      ?? pick(candidates(for: slot.pattern, slot: slot, from: library,
+                                         equipment: request.equipment, used: sessionKeys,
+                                         gentle: spot != nil, style: request.style))
                       // A main lift with no gentler implement at hand keeps its usual one: dropping it would
                       // be a different plan. Its chip then says nothing, since nothing about it is gentler.
                       ?? (slot.isCompound && spot != nil
                           ? candidates(for: slot.pattern, slot: slot, from: library,
-                                       equipment: request.equipment, used: used).first : nil)
+                                       equipment: request.equipment, used: used, style: request.style).first : nil)
                 else { continue }
                 let identity = ExerciseIdentity.key(exercise)
                 used.insert(identity)
@@ -435,6 +494,7 @@ public enum PlanBuilder {
                 if pinned != nil { reasons[made.id] = .chosen }
                 else if let region = slot.focus { reasons[made.id] = .focus(region) }
                 else if let spot, gentleRank(exercise) != nil { reasons[made.id] = .spares(spot) }
+                if changed, pinned == nil { rotated.insert(made.id) }
                 if slot.isCompound { mains += 1 }
             }
             guard !entries.isEmpty else { continue }
@@ -442,6 +502,11 @@ public enum PlanBuilder {
                 title: template.title, exercises: entries,
                 defaultProgression: progression(request, low: 6, high: 10),
                 programId: program.id, createdAt: now, updatedAt: now)
+            // Pairing comes before trimming, or the trim cuts the extras a pair would have saved (D.3).
+            if let use = request.supersets, use != .never {
+                routine = paired(routine, slots: slotsById, request: request, spared: avoided,
+                                 onlyWhileOver: use == .whenShort ? request.minutesPerSession * 60 : nil)
+            }
             routine = trim(routine, to: request.minutesPerSession, keeping: mains)
             routines.append(routine)
             if index < days.count { schedule[days[index], default: []].append(routine.id) }
@@ -450,7 +515,8 @@ public enum PlanBuilder {
         let kept = Set(routines.flatMap { $0.exercises.map(\.id) })
         return PlanDraft(program: program, routines: routines,
                          reasons: reasons.filter { kept.contains($0.key) },
-                         slots: slotsById.filter { kept.contains($0.key) }, notes: notes)
+                         slots: slotsById.filter { kept.contains($0.key) }, notes: notes,
+                         rotated: rotated.intersection(kept))
     }
 
     /// The board's lines for what the plan was built under, most important first.
@@ -499,6 +565,60 @@ public enum PlanBuilder {
                                restSeconds: restSeconds(slot, request: request),
                                warmupRestSeconds: 60,
                                progression: progression(request, low: shape.low, high: shape.high))
+    }
+
+    /// Pairs exercises that do not compete into supersets (round-2 plan D.3), scanning from the last accessory upward
+    /// so the extras the trim would cut first are the ones saved. With `onlyWhileOver`, pairing stops once the session
+    /// fits that many seconds. Each pair rests once per round, as long as the longer of the two rests and at least 90 s.
+    ///
+    /// Pairs: horizontal press and row, overhead press and pull-down, curl and press-down, leg extension and leg curl,
+    /// and an upper-body or knee accessory with calf or trunk work. Never two leg compounds, never a hinge or carry with
+    /// a pull (both tax the grip), never a main lift of a strength dose (6 repetitions or fewer; Schoenfeld 2016: full
+    /// rests for heavy sets) and never an exercise for a spared movement.
+    static func paired(_ routine: TrainingRoutine, slots: [UUID: PlanPinSlot], request: PlanRequest,
+                       spared: Set<TrainingMovementPattern>, onlyWhileOver budget: Int?) -> TrainingRoutine {
+        var out = routine
+        let pattern = { (e: RoutineExercise) in slots[e.id]?.pattern }
+        func heavy(_ e: RoutineExercise) -> Bool {
+            let high = e.sets.filter { $0.phase != .warmup }.compactMap { $0.repsMax ?? $0.repsMin }.max()
+            return request.emphasis == .strength || (high.map { $0 <= 6 } ?? false)
+        }
+        func pairable(_ a: RoutineExercise, _ b: RoutineExercise) -> Bool {
+            guard let p = pattern(a), let q = pattern(b), !spared.contains(p), !spared.contains(q) else { return false }
+            let main: Set<TrainingMovementPattern> = [.squat, .hinge, .lunge, .horizontalPush, .verticalPush,
+                                                      .horizontalPull, .verticalPull]
+            if (main.contains(p) && heavy(a)) || (main.contains(q) && heavy(b)) { return false }
+            return Self.pairs(p, q)
+        }
+        var i = out.exercises.count - 1
+        while i > 0 {
+            if let budget, SessionEstimate.seconds(out) <= budget { break }
+            guard out.exercises[i].supersetId == nil else { i -= 1; continue }
+            if let j = (0..<i).reversed().first(where: { out.exercises[$0].supersetId == nil
+                                                    && pairable(out.exercises[$0], out.exercises[i]) }) {
+                let group = TrainingCSVImporter.deterministicUUID("superset:\(out.exercises[j].id):\(out.exercises[i].id)")
+                let rest = max(90, out.exercises[i].restSeconds, out.exercises[j].restSeconds)
+                for k in [j, i] { out.exercises[k].supersetId = group; out.exercises[k].restSeconds = rest }
+                // The pair runs together: the later one moves up beside the earlier.
+                let moved = out.exercises.remove(at: i)
+                out.exercises.insert(moved, at: j + 1)
+            }
+            i -= 1
+        }
+        return out
+    }
+
+    /// Whether two movements can share a superset (see `paired`).
+    static func pairs(_ p: TrainingMovementPattern, _ q: TrainingMovementPattern) -> Bool {
+        let antagonists: Set<Set<TrainingMovementPattern>> = [
+            [.horizontalPush, .horizontalPull], [.verticalPush, .verticalPull], [.elbowFlexion, .elbowExtension],
+            [.kneeExtension, .kneeFlexion],
+        ]
+        if antagonists.contains([p, q]) { return true }
+        let quiet: Set<TrainingMovementPattern> = [.calfRaise, .trunkFlexion, .trunkExtension, .trunkStability]
+        let accessory: Set<TrainingMovementPattern> = [.shoulderIsolation, .elbowFlexion, .elbowExtension,
+                                                       .kneeExtension, .kneeFlexion]
+        return (quiet.contains(p) && accessory.contains(q)) || (quiet.contains(q) && accessory.contains(p))
     }
 
     /// Cuts a session down to the time the wearer said they have, by dropping accessories from the
