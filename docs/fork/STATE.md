@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 afternoon (Training Studio: nutrition card, "Your week", design round S32 to S34)
+Last updated: 2026-12-11 evening (Training Studio round 2 built through P7 slice 6, review done)
 
 ## Release
 
@@ -14,11 +14,32 @@ Last updated: 2026-12-11 afternoon (Training Studio: nutrition card, "Your week"
 
 ## Working branch
 
-None open. On 2026-12-09 every open branch was merged through `feature/merge-2026-12-09` and pushed to
-`origin/main` (`e71862871`): `feature/ui-night-polish`, `feature/message-inbox` (with `coach-chat`,
-`journal-entries` and `opt-dbsize2`), `feature/strength-planner`, `claude/practical-allen-32lq19` (Stress v2
-plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
-feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
+`feature/training-studio` from `origin/main`, local only: not pushed, not merged. The next Studio migration
+takes v119.
+
+## Checkpoint 2026-12-11 evening (Training Studio round 2, branch `feature/training-studio`, local only)
+
+- Built since the afternoon, in the order of the round-2 plan: P0 rest (lighter-week offer S35, reminders and the
+  solver meter S36 and S38), P4 strength for experienced lifters (S37, S39, S40), the persona bank findings (S41),
+  P1 participation (S42), P2 AgeLess answers, levers and reasons (S43), P3 first part (S44), P5 quick start, reveal
+  and "Tell me more", P6 app signals and P8 exercise names (S45), P7 slice 6 age and balance from 65 (S46).
+  Last commits: `d23be4f24` (core), `1c9bfe760` (review fixes), `a127cbbfe` (iOS screens, strings).
+- Still spec (rows in `docs/fork/training-studio/round-2-plan.md`): P2 measured reason lines and "Plan it in the
+  Studio"; P3 target-weight resolver, forecast picture, food-quality line, low-energy rule; P5 the strength
+  logger's path into the completion screen; P6 the coach's weekly review; P8 instruction rewrites; P7 slices 1 to
+  5 (watts, swimming, triathlon, team-sport seasons, climbing) and balance levels with a step-up.
+- Review over `09b3ba258..HEAD` (high): fixed a render loop that froze the app on the quick start (a throwaway
+  `ProfileStore()` in a view body writes UserDefaults; `ProfileStore.persistedAge` reads without writing), a
+  doubled add-dose session id, a mobility goal losing its stretches beside balance, English exercise names in the
+  session sheet and strength editor, the add-dose limits' age key, three counted strings without singular forms.
+  Left open (nits): balance squeezes strength on 30-minute days, a journal "yesterday" entry can fire two
+  mornings, motive history is shared across plans; pre-existing: home without equipment still gets barbells.
+- Checked: StrandTraining 603 tests and the reruns after the fixes, StrandCore 1088, `swift build` in NoopCoreJNI,
+  Tools Python 743 OK, `i18n_audit.py --ci` PASS, `doc_comment_lint` clean, the NOOPiOS build for the simulator,
+  quick start through to the first week on demo data. Compiled under Xcode 27.2, not the pinned Xcode.
+  Not checked: `Tools/local-tests.sh`, the macOS `Strand` build (shared `Profile.swift`, exercise library files),
+  Android (follow-ups on every Studio commit), a real strap, a full photo round of every changed page.
+- Owner checks: decisions S35 to S46 in `decisions.md`.
 
 ## Checkpoint 2026-12-11 afternoon (Training Studio, branch `feature/training-studio`, local only)
 
