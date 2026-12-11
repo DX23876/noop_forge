@@ -315,7 +315,8 @@ struct StudioPlanView: View {
                 StudioForecastPage(studio: studio, plan: plan)
             } label: { Label(StudioWarmText.forecastTitle, systemImage: "chart.line.uptrend.xyaxis") }
             NavigationLink {
-                StudioAthleteProfileView(profile: studio.profile, detailed: plan.setup.detailed,
+                StudioAthleteProfileView(profile: plan.setup.effectiveProfile(studio.profile),
+                                         detailed: plan.setup.detailed,
                                          exerciseName: studio.exerciseName)
             } label: { Label(String(localized: "What your training shows"), systemImage: "person.text.rectangle") }
             Button { remindersOpen = true } label: { Label(String(localized: "Reminders"), systemImage: "bell") }

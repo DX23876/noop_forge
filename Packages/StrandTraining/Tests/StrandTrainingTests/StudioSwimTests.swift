@@ -99,4 +99,24 @@ final class StudioSwimTests: XCTestCase {
         let setup = try JSONDecoder().decode(StudioSetup.self, from: try JSONEncoder().encode(StudioSetup()))
         XCTAssertNil(setup.statedSwim400S); XCTAssertNil(setup.poolLengthM)
     }
+    func testSwimBarsAreDrawnAtSwimSpeedNotRunningPace() throws {
+        let p = profile(css: 1.2)
+        let s = StudioSwim.session(id: "s", kind: .easy, minutes: 30, weekday: .monday, phase: .base,
+                                   profile: p, pool: 25, serves: [], primaryId: nil)
+        guard case .endurance(let e) = s.content else { return XCTFail("not endurance") }
+        let drawn = try XCTUnwrap(StudioDuration.drawnSwimSeconds(s, profile: p))
+        XCTAssertEqual(drawn.count, e.flattened.count)
+        XCTAssertEqual(drawn.reduce(0, +) / 60, StudioDuration.minutes(s, profile: p), accuracy: 0.5,
+                       "with a swim test the bars and the planned minutes read one rule")
+        // Without a test the lengths fall back to a recreational swimmer, still about two minutes per 100 m easy.
+        let untested = try XCTUnwrap(StudioDuration.drawnSwimSeconds(s, profile: nil))
+        for (step, seconds) in zip(e.flattened, untested) {
+            if case .meters(let m) = step.length, step.target?.effort == .easy {
+                XCTAssertEqual(seconds / m * 100, 119, accuracy: 3, "easy lengths near 2:00 per 100 m")
+            }
+        }
+        var run = s
+        run.family = .running
+        XCTAssertNil(StudioDuration.drawnSwimSeconds(run, profile: p), "only a swim is drawn at swim speed")
+    }
 }

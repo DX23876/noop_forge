@@ -43,7 +43,8 @@ struct StudioDemoPageView: View {
                 NavigationStack { StudioForecastPage(studio: studio, plan: plan) }
             case .profile:
                 NavigationStack {
-                    StudioAthleteProfileView(profile: studio.profile, detailed: plan.setup.detailed,
+                    StudioAthleteProfileView(profile: plan.setup.effectiveProfile(studio.profile),
+                                             detailed: plan.setup.detailed,
                                              exerciseName: studio.exerciseName)
                 }
             case .guided:

@@ -194,6 +194,11 @@ public enum StudioConstants {
 
     /// Critical power a wearer may state, watts (the spec's fit gate, 50 to 600 W).
     public static let criticalPowerRangeW = 50...600
+
+    /// A recreational swimmer's critical swim speed (1:40 per 100 m), used only to draw a swim's bars when the wearer
+    /// has no swim test: easy lengths then read about 2:00 per 100 m, the Studio's planning pace for swims. NOOP figure.
+    public static let typicalCriticalSwimSpeed = 1.0
+
     /// Easy riding ends at this share of critical power: the Coggan "endurance" zone ends at 75 % of FTP, read on CP
     /// (CP sits close to FTP for most riders; Jones 2019 places CP at the maximal metabolic steady state). NOOP
     /// mapping, labelled so.

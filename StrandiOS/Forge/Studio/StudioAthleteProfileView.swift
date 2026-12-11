@@ -20,7 +20,7 @@ struct StudioAthleteProfileView: View {
             VStack(alignment: .leading, spacing: 28) {
                 if !story.isEmpty { storyCard }
                 if !profile.oneRepMax.isEmpty || profile.strengthGainPerWeek != nil { strength }
-                if profile.criticalSpeed != nil || profile.maxHeartRate != nil { endurance }
+                if hasEndurance { endurance }
                 if !profile.recoveryHours.isEmpty { recovery }
                 if !profile.adherenceByWeekday.isEmpty || profile.durationKept != nil { habits }
                 if isEmpty {
@@ -58,9 +58,14 @@ struct StudioAthleteProfileView: View {
         .forgeCard()
     }
 
+    /// Running paces, the wearer's stated cycling power or swim test, or a pulse: any of them shows the section.
+    private var hasEndurance: Bool {
+        profile.criticalSpeed != nil || profile.criticalPower != nil || profile.criticalSwimSpeed != nil
+            || profile.maxHeartRate != nil
+    }
+
     private var isEmpty: Bool {
-        profile.oneRepMax.isEmpty && profile.strengthGainPerWeek == nil && profile.criticalSpeed == nil
-            && profile.maxHeartRate == nil && profile.recoveryHours.isEmpty && profile.adherenceByWeekday.isEmpty
+        profile.oneRepMax.isEmpty && profile.strengthGainPerWeek == nil && !hasEndurance && profile.recoveryHours.isEmpty && profile.adherenceByWeekday.isEmpty
             && profile.durationKept == nil
     }
 
@@ -106,6 +111,14 @@ struct StudioAthleteProfileView: View {
                          cs, note: String(localized: "slower than this stays easy"))
                 valueRow(String(localized: "Threshold pace"), StudioProfileText.pace(cs, share: 1.0), cs,
                          note: String(localized: "about what you can hold for half an hour"))
+            }
+            if let cp = profile.criticalPower {
+                valueRow(String(localized: "Cycling power"), StudioProfileText.watts(cp), cp,
+                         note: String(localized: "Your own value: about what you can hold on the bike for half an hour"))
+            }
+            if let css = profile.criticalSwimSpeed {
+                valueRow(String(localized: "Swim threshold pace"), StudioProfileText.swimPace(css), css,
+                         note: String(localized: "Your own value, from your swim test"))
             }
             if let max = profile.maxHeartRate {
                 valueRow(String(localized: "Highest pulse"), StudioProfileText.bpm(max), max)
@@ -187,6 +200,7 @@ enum StudioProfileText {
     static func basis(_ e: StudioEstimate) -> String {
         switch e.basis {
         case .measured: return String(localized: "Measured")
+        case .personal where e.observations == 0: return String(localized: "Your own value")
         case .personal: return String(localized: "Yours, from \(e.observations) sessions")
         case .population: return String(localized: "Typical value, not yet yours")
         }
@@ -217,6 +231,15 @@ enum StudioProfileText {
         guard cs.value > 0 else { return "–" }
         let seconds = Int((1000 / (cs.value * share)).rounded())
         return StudioStepText.pace(seconds) + " /km"
+    }
+
+    /// Watts, whole numbers.
+    static func watts(_ e: StudioEstimate) -> String { String(localized: "\(Int(e.value.rounded())) W") }
+
+    /// A critical swim speed (m/s) as min:ss per 100 m.
+    static func swimPace(_ css: StudioEstimate) -> String {
+        guard css.value > 0 else { return "–" }
+        return StudioStepText.pace(Int((100 / css.value).rounded())) + " /100 m"
     }
 
     static func story(_ sentence: StudioProfileStory.Sentence) -> String {

@@ -105,11 +105,24 @@ struct StudioProfileBar: Equatable, Identifiable {
         }
     }
 
+    /// The bars of a session, left to right, widths summing to 1: a swim's lengths at swim speeds from the core
+    /// (`StudioDuration.drawnSwimSeconds`), every other kind at the typical paces below. Empty for non-endurance work.
+    static func bars(for session: StudioSession, profile: AthleteProfile? = nil) -> [StudioProfileBar] {
+        guard case .endurance(let endurance) = session.content else { return [] }
+        if let durations = StudioDuration.drawnSwimSeconds(session, profile: profile) {
+            return bars(endurance.flattened, durations: durations)
+        }
+        return bars(endurance)
+    }
+
     /// The bars of an endurance session, left to right, widths summing to 1.
     static func bars(_ endurance: StudioEndurance,
                      metersPerSecond: (StudioEffort) -> Double = StudioProfileBar.typicalPace) -> [StudioProfileBar] {
         let steps = endurance.flattened
-        let durations = steps.map { seconds($0, metersPerSecond: metersPerSecond) }
+        return bars(steps, durations: steps.map { seconds($0, metersPerSecond: metersPerSecond) })
+    }
+
+    private static func bars(_ steps: [StudioStep], durations: [Double]) -> [StudioProfileBar] {
         let total = max(durations.reduce(0, +), 1)
         var start = 0.0
         return steps.enumerated().map { index, step in
@@ -267,10 +280,10 @@ struct StudioSessionCard: View {
 
     @ViewBuilder private var preview: some View {
         switch session.content {
-        case .endurance(let endurance):
+        case .endurance:
             // The box is as tall as the hardest step, so an all-easy session is a low strip under the title
             // instead of a short bar at the bottom of an empty box.
-            let bars = StudioProfileBar.bars(endurance)
+            let bars = StudioProfileBar.bars(for: session)
             StudioStepProfile(bars: bars, tint: .white, unitHeight: 28)
                 .frame(height: 28 * CGFloat(bars.map(\.height).max() ?? 0.3))
         case .strength(let strength):

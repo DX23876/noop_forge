@@ -71,7 +71,7 @@ struct StudioEnduranceEditor: View {
     // MARK: Profile
 
     private var profile: some View {
-        let bars = StudioProfileBar.bars(StudioEndurance(steps: steps))
+        let bars = StudioProfileBar.bars(for: session)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(String(localized: "Session profile"))
@@ -254,13 +254,6 @@ struct StudioEnduranceEditor: View {
             }
             setSteps(copy)
         })
-    }
-
-    /// Seconds of a step list, distance steps at a typical pace for their effort (the editor's running total only).
-    static func totalSeconds(_ steps: [StudioStep]) -> Double {
-        steps.flatMap(\.flattened).reduce(0) { sum, step in
-            sum + StudioProfileBar.seconds(step, metersPerSecond: StudioProfileBar.typicalPace)
-        }
     }
 }
 

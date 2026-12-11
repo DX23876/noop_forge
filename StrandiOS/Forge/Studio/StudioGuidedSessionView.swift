@@ -30,7 +30,7 @@ final class StudioGuidedModel: ObservableObject {
         let steps = GuidedScript.make(session: session, profile: profile)
         self.player = GuidedPlayer(steps: steps)
         if case .endurance(let e) = session.content {
-            bars = StudioProfileBar.bars(e)
+            bars = StudioProfileBar.bars(for: session, profile: profile)
             barOfStep = Dictionary(uniqueKeysWithValues: steps.indices.filter { $0 < e.flattened.count }.map { ($0, $0) })
         } else {
             bars = []

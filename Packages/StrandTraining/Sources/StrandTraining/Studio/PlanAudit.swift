@@ -572,9 +572,7 @@ public enum StudioDuration {
             if case .pace(let fast, let slow)? = step.target, fast + slow > 0 { return m / 1000 * Double(fast + slow) / 2 }
             if s.family == .swimming, let css = profile?.criticalSwimSpeed?.value, css > 0 {
                 // Swim lengths at the critical swim speed's shares (S15: the validator and the audit read one rule).
-                if case .cssShare(let low, let high)? = step.target, low + high > 0 { return m / (css * (low + high) / 2) }
-                let share = StudioTargetResolver.cssShare[effort].map { ($0.lowerBound + $0.upperBound) / 2 } ?? 0.84
-                return m / (css * share)
+                return swimSeconds(m, step: step, effort: effort, css: css)
             }
             if s.family == .running, let cs = profile?.criticalSpeed?.value, cs > 0 {
                 if case .criticalSpeedShare(let low, let high)? = step.target, low + high > 0 {
@@ -583,6 +581,35 @@ public enum StudioDuration {
                 return m / (effort <= .steady ? cs * StudioConstants.easyCeilingFractionOfCS : cs)
             }
             return m / 1000 * (defaultPaceSPerKm[s.family] ?? fallbackPaceSPerKm)
+        }
+    }
+
+    /// Seconds of `m` metres swum at the critical swim speed's share for the step's target or effort.
+    static func swimSeconds(_ m: Double, step: StudioStep, effort: StudioEffort, css: Double) -> Double {
+        if case .cssShare(let low, let high)? = step.target, low + high > 0 { return m / (css * (low + high) / 2) }
+        let share = StudioTargetResolver.cssShare[effort].map { ($0.lowerBound + $0.upperBound) / 2 } ?? 0.84
+        return m / (css * share)
+    }
+
+    /// Seconds each step of a swim is drawn with in its bars, groups unrolled: the duration rule above, a swim without
+    /// a swim test at `typicalCriticalSwimSpeed` by effort (so harder lengths draw shorter), an open step as five
+    /// minutes and every step at least a second wide. Nil for anything but a swim, which the screen draws by its own
+    /// typical paces.
+    public static func drawnSwimSeconds(_ s: StudioSession, profile: AthleteProfile?) -> [Double]? {
+        guard s.family == .swimming, case .endurance(let e) = s.content else { return nil }
+        let css = profile?.criticalSwimSpeed?.value ?? StudioConstants.typicalCriticalSwimSpeed
+        return e.flattened.map { step in
+            switch step.length {
+            case .open: return 300
+            case .untilHeartRateBelow(_, let cap): return Double(max(cap, 30))
+            case .seconds(let x): return Double(max(x, 1))
+            case .meters(let m):
+                if case .pace(let fast, let slow)? = step.target, fast + slow > 0 {
+                    return max(1, m / 1000 * Double(fast + slow) / 2)
+                }
+                return max(1, swimSeconds(m, step: step, effort: effort(step, session: s, profile: profile),
+                                          css: css > 0 ? css : StudioConstants.typicalCriticalSwimSpeed))
+            }
         }
     }
 
