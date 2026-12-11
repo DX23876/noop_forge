@@ -2,320 +2,320 @@
 engine 2
 Plays golf Wednesday and Saturday, health too, said yes to balance.
 
-## primaryFirst: 90 min a week, 12 weeks
+## primaryFirst: 85 min a week, 12 weeks
 phases base×6 build×6
 coverage golf 0.92, health 0.37
 gives up health
-week 1: 90 min
+week 1: 85 min
   1 walking steady 30' key Brisk walk | work s(1800)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 2: 92 min
+week 2: 87 min
   1 walking steady 32' key Brisk walk | work s(1944)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 3: 81 min
+week 3: 77 min
   1 walking steady 24' key Brisk walk | work s(1440)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 12' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 8' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 4: 95 min
+week 4: 90 min
   1 walking steady 35' key Brisk walk | work s(2100)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 5: 98 min
+week 5: 93 min
   1 walking steady 38' key Brisk walk | work s(2267)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 6: 87 min
+week 6: 83 min
   1 walking hard 30' key Field test | warmup s(300), work meters(1609.344), cooldown s(600)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 12' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 8' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 7: 98 min
+week 7: 93 min
   1 walking steady 38' key Brisk walk | warmup s(300), 4×(work s(300), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 8: 99 min
+week 8: 94 min
   1 walking steady 39' key Brisk walk | warmup s(300), 4×(work s(309), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 9: 87 min
+week 9: 83 min
   1 walking steady 30' key Brisk walk | warmup s(300), 4×(work s(240), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 12' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 8' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 10: 100 min
+week 10: 95 min
   1 walking steady 40' key Brisk walk | warmup s(300), 4×(work s(319), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 11: 102 min
+week 11: 97 min
   1 walking steady 42' key Brisk walk | warmup s(300), 4×(work s(329), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 12: 87 min
+week 12: 83 min
   1 walking hard 30' key Field test | warmup s(300), work meters(1609.344), cooldown s(600)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 12' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 8' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-content 96f206f479b4544f
+content 8de384906385d9d
 
-## balanced: 117 min a week, 12 weeks
+## balanced: 99 min a week, 12 weeks
 phases base×6 build×6
 coverage golf 1.00, health 0.62
 gives up health
-week 1: 117 min
+week 1: 99 min
   1 walking steady 30' key Brisk walk | work s(1800)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 21' Upper | noop:barbell-bench-press 3×6-8@3, exdb:0027 3×6-8@3
+  2 strength hard 12' Upper | exdb:0251 3×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 21' Upper | noop:overhead-press 3×6-8@3, exdb:0017 3×6-8@3
+  4 strength hard 12' Upper | exdb:1326 3×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 2: 119 min
+week 2: 101 min
   1 walking steady 32' key Brisk walk | work s(1944)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 21' Upper | noop:barbell-bench-press 3×6-8@3, exdb:0027 3×6-8@3
+  2 strength hard 12' Upper | exdb:0251 3×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 21' Upper | noop:overhead-press 3×6-8@3, exdb:0017 3×6-8@3
+  4 strength hard 12' Upper | exdb:1326 3×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 3: 103 min
+week 3: 89 min
   1 walking steady 24' key Brisk walk | work s(1440)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 17' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 17' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  4 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 4: 122 min
+week 4: 104 min
   1 walking steady 35' key Brisk walk | work s(2100)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 21' Upper | noop:barbell-bench-press 3×6-8@3, exdb:0027 3×6-8@3
+  2 strength hard 12' Upper | exdb:0251 3×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 21' Upper | noop:overhead-press 3×6-8@3, exdb:0017 3×6-8@3
+  4 strength hard 12' Upper | exdb:1326 3×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 5: 125 min
+week 5: 107 min
   1 walking steady 38' key Brisk walk | work s(2267)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 21' Upper | noop:barbell-bench-press 3×6-8@3, exdb:0027 3×6-8@3
+  2 strength hard 12' Upper | exdb:0251 3×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 21' Upper | noop:overhead-press 3×6-8@3, exdb:0017 3×6-8@3
+  4 strength hard 12' Upper | exdb:1326 3×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 6: 109 min
+week 6: 95 min
   1 walking hard 30' key Field test | warmup s(300), work meters(1609.344), cooldown s(600)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 17' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 17' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  4 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 7: 125 min
+week 7: 107 min
   1 walking steady 38' key Brisk walk | warmup s(300), 4×(work s(300), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 21' Upper | noop:barbell-bench-press 3×6-8@3, exdb:0027 3×6-8@3
+  2 strength hard 12' Upper | exdb:0251 3×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 21' Upper | noop:overhead-press 3×6-8@3, exdb:0017 3×6-8@3
+  4 strength hard 12' Upper | exdb:1326 3×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 8: 126 min
+week 8: 108 min
   1 walking steady 39' key Brisk walk | warmup s(300), 4×(work s(309), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 21' Upper | noop:barbell-bench-press 3×6-8@3, exdb:0027 3×6-8@3
+  2 strength hard 12' Upper | exdb:0251 3×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 21' Upper | noop:overhead-press 3×6-8@3, exdb:0017 3×6-8@3
+  4 strength hard 12' Upper | exdb:1326 3×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 9: 109 min
+week 9: 95 min
   1 walking steady 30' key Brisk walk | warmup s(300), 4×(work s(240), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 17' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 17' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  4 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 10: 127 min
+week 10: 109 min
   1 walking steady 40' key Brisk walk | warmup s(300), 4×(work s(319), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 21' Upper | noop:barbell-bench-press 3×6-8@3, exdb:0027 3×6-8@3
+  2 strength hard 12' Upper | exdb:0251 3×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 21' Upper | noop:overhead-press 3×6-8@3, exdb:0017 3×6-8@3
+  4 strength hard 12' Upper | exdb:1326 3×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 11: 129 min
+week 11: 111 min
   1 walking steady 42' key Brisk walk | warmup s(300), 4×(work s(329), recover s(120)), cooldown s(300)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 21' Upper | noop:barbell-bench-press 3×6-8@3, exdb:0027 3×6-8@3
+  2 strength hard 12' Upper | exdb:0251 3×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 21' Upper | noop:overhead-press 3×6-8@3, exdb:0017 3×6-8@3
+  4 strength hard 12' Upper | exdb:1326 3×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 12: 109 min
+week 12: 95 min
   1 walking hard 30' key Field test | warmup s(300), work meters(1609.344), cooldown s(600)
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 17' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+  2 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
-  4 strength hard 17' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  4 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-content aa7e1d67c0e83939
+content e50ecda1ef32b1d9
 
-## minimal: 75 min a week, 12 weeks
+## minimal: 65 min a week, 12 weeks
 phases base×6 build×6
 coverage golf 0.83, health 0.50
 gives up health
-week 1: 75 min
-  1 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 1: 65 min
+  1 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 2: 75 min
-  1 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 2: 65 min
+  1 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 3: 69 min
-  1 strength hard 12' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 3: 61 min
+  1 strength hard 8' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 12' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 8' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 4: 75 min
-  1 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 4: 65 min
+  1 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 5: 75 min
-  1 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 5: 65 min
+  1 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 6: 69 min
-  1 strength hard 12' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 6: 61 min
+  1 strength hard 8' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 12' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 8' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 7: 75 min
-  1 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 7: 65 min
+  1 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 8: 75 min
-  1 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 8: 65 min
+  1 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 9: 69 min
-  1 strength hard 12' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 9: 61 min
+  1 strength hard 8' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 12' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 8' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 10: 75 min
-  1 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 10: 65 min
+  1 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 11: 75 min
-  1 strength hard 15' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 11: 65 min
+  1 strength hard 10' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 15' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 10' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-week 12: 69 min
-  1 strength hard 12' Upper | noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
+week 12: 61 min
+  1 strength hard 8' Upper | exdb:0251 2×6-8@3, noop:plank 2×45s@3
   1 mobility recovery 15' Balance | 12 drills
-  2 strength hard 12' Upper | noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 8' Upper | exdb:1326 2×6-8@3, noop:plank 2×45s@3
   2 mobility recovery 15' Balance | 12 drills
   3 other steady 240' Golf
   4 mobility recovery 15' Balance | 12 drills
   6 other steady 240' Golf
-content 1833f4a914c68fdf
+content 75118bfebe90f7b5

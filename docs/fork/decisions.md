@@ -3320,6 +3320,15 @@ The owner wants the best training planner of all time as the app's showcase, in 
   a counter or a sturdy chair." From 65 with a health goal or balance work, the audit names a week with fewer than three
   balance days. New persona golfer68. The four levels and the step-up offer, and slices 1 to 5 (watts and critical
   power, swimming, multisport, team seasons, other sports) stay spec. Agent decision, owner checks.
+- **S47** Review findings of round 2. (1) With balance work on, the strength menu holds a 15-minute block beside the
+  balance block, so a 30-minute day keeps strength and balance instead of balance pushing strength out (three
+  30-minute days at 68: two to three short strength blocks and three balance blocks). (2) A journal answer belongs to
+  the day the wearer lived and reaches the next morning only (it fired on two mornings). (3) The reason rotation keeps
+  one history per plan (`Shown.planId`; rows from before stay, belong to no plan and are trimmed). (4) An empty
+  equipment list means a full gym only at the gym: at home or outside the engine plans with body weight
+  (`StudioSetup.usableEquipment`, used by the solver, the add-dose, the swap and both validation contexts); the
+  push-and-pull note stays silent for body weight alone, which has nothing to pull with. The golfer68 and over60
+  goldens move with it. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

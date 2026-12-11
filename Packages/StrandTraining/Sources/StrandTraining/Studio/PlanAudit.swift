@@ -286,9 +286,12 @@ private struct AuditFindings {
     private mutating func balance() {
         var uneven: [Int] = [], noSingle: [Int] = []
         var first: PlanAudit.StrengthBalance?
+        // Body weight alone has no pull short of a bar the wearer did not list, so the note would ask for the
+        // impossible (S47).
+        let canPull = plan.setup.usableEquipment != ["bodyweight"]
         for i in weeks.indices where !isLighter(i) {
             let b = PlanAudit.strengthBalance(weeks[i], catalogue: catalogue)
-            if b.push > 0, Double(b.pull) < PlanAudit.pullToPushFloor * Double(b.push) {
+            if canPull, b.push > 0, Double(b.pull) < PlanAudit.pullToPushFloor * Double(b.push) {
                 if uneven.isEmpty { first = b }
                 uneven.append(i)
             }

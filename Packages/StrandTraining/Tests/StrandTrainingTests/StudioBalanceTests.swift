@@ -74,3 +74,24 @@ final class StudioBalanceTests: XCTestCase {
         XCTAssertNil(setup.addsBalance)
     }
 }
+
+extension StudioBalanceTests {
+    /// Three 30-minute days with balance on: two short strength blocks still fit beside three balance blocks (S47).
+    func testBalanceDoesNotSqueezeStrengthOnThirtyMinuteDays() throws {
+        var request = try XCTUnwrap(StudioPersonaBankTests.personas.first { $0.id == "littleTime" }).request
+        request.availability = StudioAvailability(days: [.init(weekday: .monday, minutes: 30),
+                                                         .init(weekday: .wednesday, minutes: 30),
+                                                         .init(weekday: .friday, minutes: 30)])
+        request.age = 68
+        request.setup.addsBalance = true
+        for c in PlanSolver.solve(request, catalog: PlanSolverTests.library) {
+            let week = c.plan.week(0)
+            let strength = week.filter { $0.family == .strength }
+            XCTAssertGreaterThanOrEqual(strength.count, 2, "\(c.strategy)")
+            XCTAssertEqual(Set(week.filter { $0.reasons.contains(.balance) }.map(\.weekday)).count, 3)
+            for day in Set(week.map(\.weekday)) {
+                XCTAssertLessThanOrEqual(week.filter { $0.weekday == day }.reduce(0) { $0 + $1.minutes }, 30)
+            }
+        }
+    }
+}

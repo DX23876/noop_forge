@@ -13,9 +13,9 @@ footballer minimal: placements 3 memo 0 nodes 12 capped 0 objectives 4 season 2 
 over60 primaryFirst: placements 39 memo 13 nodes 1875 capped 0 objectives 37 season 2 audits 1
 over60 balanced: placements 49 memo 19 nodes 2987 capped 0 objectives 47 season 2 audits 1
 over60 minimal: placements 66 memo 16 nodes 3848 capped 0 objectives 64 season 2 audits 1
-golfer68 primaryFirst: placements 35 memo 15 nodes 955 capped 0 objectives 41 season 4 audits 1
-golfer68 balanced: placements 40 memo 19 nodes 1443 capped 0 objectives 48 season 4 audits 1
-golfer68 minimal: placements 46 memo 26 nodes 2116 capped 0 objectives 73 season 2 audits 1
+golfer68 primaryFirst: placements 44 memo 18 nodes 1789 capped 0 objectives 53 season 4 audits 1
+golfer68 balanced: placements 49 memo 23 nodes 2250 capped 0 objectives 61 season 4 audits 1
+golfer68 minimal: placements 53 memo 31 nodes 3160 capped 0 objectives 85 season 2 audits 1
 littleTime primaryFirst: placements 11 memo 8 nodes 45 capped 0 objectives 17 season 3 audits 1
 littleTime balanced: placements 11 memo 8 nodes 45 capped 0 objectives 17 season 3 audits 1
 littleTime minimal: placements 19 memo 14 nodes 76 capped 0 objectives 29 season 3 audits 1

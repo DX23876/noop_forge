@@ -14,11 +14,13 @@ public enum StudioAppSignals {
     /// Cycle symptoms that offer a lighter day.
     public static let cycleSymptoms: Set<String> = ["cramps", "back_pain", "tired"]
 
-    /// The signals for `today`: journal answers of yesterday or today, today's cycle symptoms, the sleep-debt rule.
+    /// The signals for `today`: yesterday's journal answers (a journal day is the day the wearer lived, asked about
+    /// the next morning, so last night's alcohol sits on yesterday and reaches one morning only, S47), today's cycle
+    /// symptoms, the sleep-debt rule.
     public static func signals(journal: [JournalEntry], cycleSymptomsToday: Set<String>, sleepDebt: Bool,
                                today: String) -> [PlanAdaptation.Because] {
         let yesterday = StudioDay.add(today, -1)
-        let recent = journal.filter { ($0.day == today || $0.day == yesterday) && $0.answeredYes }
+        let recent = journal.filter { $0.day == yesterday && $0.answeredYes }
         func asked(_ word: String) -> Bool { recent.contains { $0.question.lowercased().contains(word) } }
         var out: [PlanAdaptation.Because] = []
         if asked("alcohol") { out.append(.journalAlcohol) }

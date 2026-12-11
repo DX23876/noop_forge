@@ -125,6 +125,13 @@ public struct StudioSetup: Codable, Equatable, Sendable {
         self.addsBalance = addsBalance
     }
 
+    /// The equipment the engine may plan with. An empty set means a full gym only at the gym: at home or outside
+    /// with nothing listed the wearer has their body weight, never a barbell (S47).
+    public var usableEquipment: Set<String> {
+        guard equipment.isEmpty, place != .gym else { return equipment }
+        return ["bodyweight"]
+    }
+
     /// Whether the builder offers balance work: from 65 (WHO 2020), once, while it was not answered.
     public static func offersBalance(age: Int?) -> Bool { (age ?? 0) >= StudioConstants.balanceOfferAge }
 

@@ -515,6 +515,13 @@ struct SolverSearch {
             if strategy == .minimal, size > 30 {
                 out.append((SolverItem(kind: .strength, family: .strength, size: 30, minimum: 20), min(6, dayCount)))
             }
+            // With balance work on, a short day holds a 15-minute strength block beside the balance block, so balance
+            // never pushes a strength session out of a 30-minute day (S47; WHO 2020 names the two together).
+            if ctx.request.setup.wantsBalance {
+                let short = StudioConstants.balanceMinutes.lowerBound
+                out.append((SolverItem(kind: .strength, family: .strength, size: short, minimum: short),
+                            min(6, dayCount)))
+            }
         }
         if demands.contains(where: { $0.need(strategy).mobilitySessions > 0 }) {
             // NOOP: a short mobility session of ten to fifteen minutes; a balance block fifteen to twenty.

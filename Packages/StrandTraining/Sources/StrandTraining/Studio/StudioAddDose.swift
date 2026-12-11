@@ -115,7 +115,7 @@ public enum StudioAddDose {
         var out: [StudioExercise] = []
         for pattern in [TrainingMovementPattern.squat, .horizontalPush, .horizontalPull] {
             guard let ex = PlanBuilder.candidates(for: pattern, slot: .main(pattern), from: library,
-                                                  equipment: plan.setup.equipment, used: used)
+                                                  equipment: plan.setup.usableEquipment, used: used)
                 .first(where: { !plan.setup.avoided.contains($0.id) }) else { continue }
             used.insert(ExerciseIdentity.key(ex, anatomy: TrainingMuscleProjection.anatomy(for: ex)))
             out.append(StudioExercise(id: "ageless-\(ex.id)", exerciseId: ex.id, sets: sets, restSeconds: 90))

@@ -24,7 +24,7 @@ public enum StudioSwap {
         }()
         let marks = setup.spare.sorted { $0.rawValue < $1.rawValue }.map { BodyCare.Mark(part: $0, until: nil) }
         let pattern = TrainingMuscleProjection.anatomy(for: current)?.movementPattern
-        let suggested = ExerciseSwap.suggestions(for: current, library: catalogue, equipment: setup.equipment,
+        let suggested = ExerciseSwap.suggestions(for: current, library: catalogue, equipment: setup.usableEquipment,
                                                  held: held, limit: 40)
             .filter { e in
                 let key = cat.key(e.id)

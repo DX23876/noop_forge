@@ -65,3 +65,25 @@ final class StudioMotiveTests: XCTestCase {
         XCTAssertEqual(again.ownWhy, "For my kids")
     }
 }
+
+/// Reasons per plan and measured reason lines (S47).
+final class StudioMotiveRound3Tests: XCTestCase {
+    func testEachPlanKeepsItsOwnRotation() {
+        var history: [StudioMotiveRotation.Shown] = []
+        history = StudioMotiveRotation.record(.init(motive: .energy, week: "2026-03-02", planId: "a"), in: history)
+        history = StudioMotiveRotation.record(.init(motive: .sleep, week: "2026-03-02", planId: "b"), in: history)
+        XCTAssertEqual(StudioMotiveRotation.history(of: "a", in: history).map(\.motive), [.energy])
+        XCTAssertEqual(StudioMotiveRotation.history(of: "b", in: history).map(\.motive), [.sleep])
+        XCTAssertTrue(StudioMotiveRotation.history(of: "c", in: history).isEmpty)
+    }
+
+    func testAReadingNamesAChangeOnlyAboveTheNoise() throws {
+        let sleep = try XCTUnwrap(StudioMotiveReading.make(.sleepHours, now: 7 + 10.0 / 60, start: 6 + 45.0 / 60))
+        XCTAssertEqual(try XCTUnwrap(sleep.change), 25.0 / 60, accuracy: 1e-9)
+        XCTAssertNil(StudioMotiveReading.make(.sleepHours, now: 7, start: 6.95)?.change)
+        XCTAssertNil(StudioMotiveReading.make(.stressScore, now: 40, start: nil)?.change)
+        XCTAssertNil(StudioMotiveReading.make(.stressScore, now: nil, start: 40))
+        XCTAssertNil(StudioMotiveReading.weekMean([7, 8]))
+        XCTAssertEqual(StudioMotiveReading.weekMean([7, 8, 9]), 8)
+    }
+}

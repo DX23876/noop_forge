@@ -46,7 +46,7 @@ public struct StudioCoachEnvironment: Sendable {
 
     /// The validator's view of a plan for this wearer: the plan's own setup and today's spared parts.
     public func validation(for plan: StudioPlan) -> ValidationContext {
-        ValidationContext(catalogue: catalog, limits: limits, spared: spared, equipment: plan.setup.equipment,
+        ValidationContext(catalogue: catalog, limits: limits, spared: spared, equipment: plan.setup.usableEquipment,
                           profile: profile, age: age, today: defaults.today)
     }
 

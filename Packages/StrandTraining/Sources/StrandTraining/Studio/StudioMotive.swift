@@ -74,9 +74,17 @@ public enum StudioMotiveRotation {
         public var week: String
         public var opened: Bool
         public var kept: Bool
-        public init(motive: StudioMotive?, week: String, opened: Bool = false, kept: Bool = false) {
-            self.motive = motive; self.week = week; self.opened = opened; self.kept = kept
+        /// The plan the line was shown for; nil in rows written before plans kept their own history (S47).
+        public var planId: String?
+        public init(motive: StudioMotive?, week: String, opened: Bool = false, kept: Bool = false,
+                    planId: String? = nil) {
+            self.motive = motive; self.week = week; self.opened = opened; self.kept = kept; self.planId = planId
         }
+    }
+
+    /// One plan's rows: a new plan starts its rotation afresh instead of from another plan's weeks (S47).
+    public static func history(of planId: String, in history: [Shown]) -> [Shown] {
+        history.filter { $0.planId == planId }
     }
 
     public static let settingsKey = "studio.motiveHistory"
@@ -123,10 +131,12 @@ public enum StudioMotiveRotation {
 
     /// The history with this week's line recorded (or updated), trimmed to `keptWeeks`.
     public static func record(_ shown: Shown, in history: [Shown]) -> [Shown] {
-        var out = history.filter { $0.week != shown.week }
-        out.append(shown)
-        out.sort { $0.week < $1.week }
-        return Array(out.suffix(keptWeeks))
+        var own = history.filter { $0.planId == shown.planId && $0.week != shown.week }
+        own.append(shown)
+        own.sort { $0.week < $1.week }
+        // Each plan keeps its last `keptWeeks`; rows of older plans are trimmed with them.
+        let others = history.filter { $0.planId != shown.planId }.suffix(keptWeeks)
+        return Array(others) + Array(own.suffix(keptWeeks))
     }
 
     public static func decode(_ raw: String?) -> [Shown] {
@@ -135,5 +145,46 @@ public enum StudioMotiveRotation {
 
     public static func encode(_ history: [Shown]) -> String? {
         (try? JSONEncoder().encode(history)).flatMap { String(data: $0, encoding: .utf8) }
+    }
+}
+
+/// A reason read against the wearer's own data (round-2 plan C.P2.6, S47): this week's value beside the plan's first
+/// week, never a promise. The line names a change only when it is larger than the day-to-day noise of the measure.
+public struct StudioMotiveReading: Equatable, Sendable {
+    public let measure: StudioMotive.Measure
+    public let now: Double
+    /// The plan's first week, when it differs from this one and held a value.
+    public let start: Double?
+
+    /// A week's value needs this many days with a reading (NOOP: under three days a mean says little).
+    public static let minimumDays = 3
+
+    /// The smallest change worth a sentence (NOOP): ten minutes of sleep a night, three stress points, 0.2 AgeLess years.
+    public static func notable(_ measure: StudioMotive.Measure) -> Double {
+        switch measure {
+        case .sleepHours: return 10.0 / 60.0
+        case .stressScore: return 3
+        case .ageLess: return 0.2
+        default: return 0
+        }
+    }
+
+    /// The reading, or nil without a value for this week.
+    public static func make(_ measure: StudioMotive.Measure, now: Double?, start: Double?) -> StudioMotiveReading? {
+        guard let now, now.isFinite else { return nil }
+        return StudioMotiveReading(measure: measure, now: now, start: start.flatMap { $0.isFinite ? $0 : nil })
+    }
+
+    /// The mean of a week's daily values, or nil with fewer than `minimumDays` readings.
+    public static func weekMean(_ values: [Double]) -> Double? {
+        let v = values.filter(\.isFinite)
+        return v.count >= minimumDays ? v.reduce(0, +) / Double(v.count) : nil
+    }
+
+    /// This week against the first one, nil when there is no first week or the change is within the noise.
+    public var change: Double? {
+        guard let start else { return nil }
+        let d = now - start
+        return abs(d) >= Self.notable(measure) ? d : nil
     }
 }

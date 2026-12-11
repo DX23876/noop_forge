@@ -468,7 +468,7 @@ struct SolverSeason {
         let days = max(2, count)
         let templates = PlanBuilder.split(days: days, emphasis: ctx.strengthEmphasis)
         guard template < templates.count else { return nil }
-        var plan = PlanRequest(daysPerWeek: days, equipment: request.setup.equipment,
+        var plan = PlanRequest(daysPerWeek: days, equipment: request.setup.usableEquipment,
                                experience: request.setup.experience, emphasis: dose.emphasis,
                                minutesPerSession: minutes, weightStepKg: request.setup.weightStepKg)
         let prefs = request.setup.strength

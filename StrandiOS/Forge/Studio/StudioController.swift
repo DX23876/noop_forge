@@ -110,7 +110,7 @@ final class StudioController: ObservableObject {
     }
 
     func context(for plan: StudioPlan, limits: PlanLimits) -> ValidationContext {
-        ValidationContext(catalogue: exercises, limits: limits, spared: plan.setup.spare, equipment: plan.setup.equipment,
+        ValidationContext(catalogue: exercises, limits: limits, spared: plan.setup.spare, equipment: plan.setup.usableEquipment,
                           profile: profile, age: age, today: today)
     }
 
@@ -440,15 +440,17 @@ final class StudioController: ObservableObject {
         let own = StudioMotive.ownWhy(plan.ownWhy)
         let defaults = UserDefaults.standard
         var history = StudioMotiveRotation.decode(defaults.string(forKey: StudioMotiveRotation.settingsKey))
+        let mine = StudioMotiveRotation.history(of: plan.id, in: history)
         let pick: StudioMotive?
-        if let shown = history.first(where: { $0.week == week }) {
+        if let shown = mine.first(where: { $0.week == week }) {
             pick = shown.motive
         } else {
             guard case .some(let next) = StudioMotiveRotation.next(motives: plan.motives ?? [], hasOwnWhy: own != nil,
-                                                                  history: history) else { return nil }
+                                                                  history: mine) else { return nil }
             pick = next
         }
-        history = StudioMotiveRotation.record(.init(motive: pick, week: week, kept: trained), in: history)
+        history = StudioMotiveRotation.record(.init(motive: pick, week: week, kept: trained, planId: plan.id),
+                                              in: history)
         defaults.set(StudioMotiveRotation.encode(history), forKey: StudioMotiveRotation.settingsKey)
         return StudioMotiveText.line(pick, ownWhy: own)
     }
