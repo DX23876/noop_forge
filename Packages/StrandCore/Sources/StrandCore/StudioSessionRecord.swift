@@ -24,13 +24,17 @@ public enum StudioSessionRecord {
         }
     }
 
-    /// The manual workout row for a session that ran `seconds` and ended at `endTs`; nil under a minute, which is a
-    /// tap through the screen rather than a session.
-    public static func workout(_ session: StudioSession, seconds: Int, endTs: Int) -> WorkoutRow? {
-        guard seconds >= 60 else { return nil }
-        return WorkoutRow(startTs: endTs - seconds, endTs: endTs,
+    /// The manual workout row for a session that ran from `startTs` to `endTs` on the wall clock with
+    /// `activeSeconds` outside pauses; nil under a minute of activity, which is a tap through the screen rather than a
+    /// session. The window is the wall clock's, never `endTs - activeSeconds`: pauses and the time spent on the
+    /// completion screen would otherwise shift it later, so strain, the session rating and the overlap dedup with a
+    /// strap-detected or watch workout would read the wrong minutes. No note: the session title is the engine's English
+    /// name, not something the wearer wrote.
+    public static func workout(_ session: StudioSession, activeSeconds: Int, startTs: Int, endTs: Int) -> WorkoutRow? {
+        guard activeSeconds >= 60, endTs > startTs else { return nil }
+        return WorkoutRow(startTs: startTs, endTs: endTs,
                           sport: workoutSport(session.family, title: session.title), source: "manual",
-                          durationS: Double(seconds), energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil,
-                          distanceM: nil, zonesJSON: nil, notes: session.title, steps: nil)
+                          durationS: Double(activeSeconds), energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil,
+                          distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
     }
 }

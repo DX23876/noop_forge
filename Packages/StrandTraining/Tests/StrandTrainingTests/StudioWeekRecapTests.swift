@@ -109,6 +109,28 @@ final class StudioWeekRecapTests: XCTestCase {
         XCTAssertNil(PlanFeedback.weekAnswerOffer(plan: base, week: 1, answer: .aboutRight, today: "2026-12-21"))
     }
 
+    func testTooMuchNeverCutsAMainLiftNorAHardRun() throws {
+        // A beginner's session: one set per accessory, so before the fix only the main lift had sets to spare.
+        let beginner = StudioSession(id: "b", family: .strength, effort: .hard, title: "Full body", weekday: .monday,
+                                     minutes: 45, content: .strength(StudioStrength(exercises: [
+                                        StudioExercise(id: "sq", exerciseId: "sq", sets: working(3)),
+                                        StudioExercise(id: "bp", exerciseId: "bb", sets: working(3)),
+                                        StudioExercise(id: "cu", exerciseId: "curl", sets: working(1)),
+                                        StudioExercise(id: "ra", exerciseId: "raise", sets: working(1)),
+                                     ])))
+        let tempo = run("t", .wednesday, 45, effort: .hard)
+        let p = plan([StudioPhase(kind: .base, weeks: 4, template: [beginner, tempo, run("e", .saturday)])])
+        let offer = try XCTUnwrap(PlanFeedback.weekAnswerOffer(plan: p, week: 1, answer: .tooMuch, today: "2026-12-21"))
+        let after = offer.changes.values.flatMap { $0 }.first { $0.id == "b" }
+        // The session's main lift (its first exercise) keeps every set; one-set accessories keep their one set.
+        let left = after.map(sets) ?? [3, 3, 1, 1]
+        XCTAssertEqual(left[0], 3)
+        XCTAssertTrue(left.allSatisfy { $0 >= 1 }, "\(left)")
+        // The hard run keeps its length; only the easy one is shortened.
+        XCTAssertNil(minutes(offer, "t"))
+        XCTAssertLessThan(try XCTUnwrap(minutes(offer, "e")), 40)
+    }
+
     func testTooMuchShortensEasySessionsAndTrimsAccessories() throws {
         let p = base
         let offer = try XCTUnwrap(PlanFeedback.weekAnswerOffer(plan: p, week: 1, answer: .tooMuch, today: "2026-12-21"))

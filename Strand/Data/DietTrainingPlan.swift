@@ -38,20 +38,14 @@ enum DietTrainingPlan {
                      programStarts: [UUID: String] = [:]) -> Set<String> {
         let programOfRoutine = Dictionary(plan.routines.compactMap { r in r.programId.map { (r.id, $0) } },
                                           uniquingKeysWith: { first, _ in first })
-        func counts(_ item: PlannedDay) -> Bool {
-            // A past Studio day counts only when it happened; the recorded workouts already say what was done (S29).
-            if item.source == .studio, item.day < today { return item.status == .done }
-            guard item.source == .routine else { return true }
-            let activated = item.routineId.flatMap { programOfRoutine[$0] }.flatMap { programStarts[$0] }
-            return item.day >= max(today, activated ?? today)
-        }
+        let activated = { (item: PlannedDay) in item.routineId.flatMap { programOfRoutine[$0] }.flatMap { programStarts[$0] } }
         var out = Set<String>()
         var cursor = PlannedWeek.weekStart(containing: from, weekStart: weekStart)
         while cursor <= to {
             let week = PlannedWeek.resolve(containing: cursor, weekStart: weekStart, plan: plan,
                                            programKinds: programKinds, entries: entries, today: today)
             for day in week.days where day.day >= from && day.day <= to
-                && day.items.contains(where: { counts($0) && $0.isTrainingDayForDiet }) {
+                && day.countsForDiet(today: today, activatedOn: activated) {
                 out.insert(day.day)
             }
             cursor = PlannedWeek.addDays(cursor, 7)

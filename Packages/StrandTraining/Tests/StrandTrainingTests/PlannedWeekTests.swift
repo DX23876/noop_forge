@@ -120,6 +120,21 @@ final class PlannedWeekTests: XCTestCase {
                        ["2026-11-30", "2026-12-01", "2026-12-05"])
     }
 
+    func testDietCountsPastStudioDaysOnlyWhenDoneAndRoutinesOnlyAhead() {
+        func studio(_ day: String, _ status: PlannedDay.Status) -> PlannedDay {
+            PlannedDay(id: day, day: day, source: .studio, intent: .hard, family: .running, title: "Tempo",
+                       status: status, createdAt: 0, updatedAt: 0)
+        }
+        XCTAssertFalse(studio("2026-11-28", .planned).countsForDiet(today: "2026-11-30"))
+        XCTAssertTrue(studio("2026-11-28", .done).countsForDiet(today: "2026-11-30"))
+        XCTAssertTrue(studio("2026-12-02", .planned).countsForDiet(today: "2026-11-30"))
+        let routine = PlannedDay(id: "r", day: "2026-12-02", source: .routine, intent: .moderate, family: .strength,
+                                 title: "Push", status: .planned, createdAt: 0, updatedAt: 0)
+        XCTAssertTrue(routine.countsForDiet(today: "2026-11-30"))
+        XCTAssertFalse(routine.countsForDiet(today: "2026-12-03"))
+        XCTAssertFalse(routine.countsForDiet(today: "2026-11-30", activatedOn: "2026-12-05"))
+    }
+
     func testMobilityPlanRoutinesAreMobility() {
         let programId = UUID()
         var stretch = TrainingRoutine(title: "Stretch", createdAt: 1, updatedAt: 1)

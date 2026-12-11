@@ -15,6 +15,10 @@ final class StudioGuidedModel: ObservableObject {
     @Published private(set) var player: GuidedPlayer
     @Published private(set) var lastCue: GuidedStep.Cue?
     @Published var speaks = true
+    /// Wall-clock moments of the first running second and of the end, so the recorded workout covers the minutes the
+    /// session really ran (pauses and the completion screen left out of neither end).
+    private(set) var startedAt: Date?
+    private(set) var finishedAt: Date?
     let session: StudioSession
     let bars: [StudioProfileBar]
     private let speaker = WorkoutSpeaker()
@@ -39,8 +43,10 @@ final class StudioGuidedModel: ObservableObject {
 
     func tick(heartRate: Int?) {
         var copy = player
+        if startedAt == nil, !copy.paused, !copy.isFinished { startedAt = Date().addingTimeInterval(-1) }
         let events = copy.tick(seconds: 1, heartRate: heartRate)
         player = copy
+        noteEnd()
         handle(events)
     }
 
@@ -48,7 +54,20 @@ final class StudioGuidedModel: ObservableObject {
         var copy = player
         let events = copy.skip()
         player = copy
+        noteEnd()
         handle(events)
+    }
+
+    private func noteEnd() {
+        if player.isFinished, finishedAt == nil { finishedAt = Date() }
+    }
+
+    /// How the session ended, for the caller that records it.
+    func finish(effort: Int?, feeling: Int?) -> StudioGuidedFinish {
+        let end = finishedAt ?? Date()
+        return StudioGuidedFinish(seconds: player.totalSeconds,
+                                  startTs: Int((startedAt ?? end).timeIntervalSince1970),
+                                  endTs: Int(end.timeIntervalSince1970), effort: effort, feeling: feeling)
     }
 
     func togglePause() {
@@ -64,9 +83,12 @@ final class StudioGuidedModel: ObservableObject {
     }
 }
 
-/// How a guided session ended: its seconds and the two optional answers from the screen after it.
+/// How a guided session ended: its active seconds, its wall-clock window and the two optional answers from the screen
+/// after it.
 struct StudioGuidedFinish: Equatable {
     var seconds: Int
+    var startTs: Int
+    var endTs: Int
     var effort: Int?
     var feeling: Int?
 }
@@ -98,11 +120,11 @@ struct StudioGuidedSessionView: View {
         if player.isFinished {
             StudioCompletionView(session: model.session, seconds: player.totalSeconds, recap: finishedRecap, tint: tint,
                                  onSave: { effort, feeling in
-                                     onFinish(StudioGuidedFinish(seconds: player.totalSeconds, effort: effort, feeling: feeling))
+                                     onFinish(model.finish(effort: effort, feeling: feeling))
                                      dismiss()
                                  },
                                  onNotNow: {
-                                     onFinish(StudioGuidedFinish(seconds: player.totalSeconds, effort: nil, feeling: nil))
+                                     onFinish(model.finish(effort: nil, feeling: nil))
                                      dismiss()
                                  })
                 .padding(24)

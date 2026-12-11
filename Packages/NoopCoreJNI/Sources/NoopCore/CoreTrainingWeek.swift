@@ -51,14 +51,14 @@ enum CoreTrainingWeek {
         let week = PlannedWeek.resolve(containing: day, weekStart: start, plan: plan, programKinds: kinds,
                                        entries: entries, workouts: workouts,
                                        today: StoreReader.localDayKey(now))
-        return wire(week)
+        return wire(week, today: StoreReader.localDayKey(now))
     }
 
-    static func wire(_ week: PlannedWeek) -> WeekWire {
+    static func wire(_ week: PlannedWeek, today: String) -> WeekWire {
         WeekWire(start: week.start, weekStart: week.weekStart.rawValue, days: week.days.map { d in
             DayWire(day: d.day, weekday: d.weekday.rawValue, isRestOverride: d.isRestOverride,
                     items: d.items.map(PlannedDayWire.init), primaryId: d.primary?.id,
-                    trainingForDiet: d.isTrainingDayForDiet)
+                    trainingForDiet: d.countsForDiet(today: today))
         })
     }
 

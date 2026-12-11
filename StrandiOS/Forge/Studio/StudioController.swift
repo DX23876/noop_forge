@@ -194,7 +194,8 @@ final class StudioController: ObservableObject {
     func recordGuided(_ session: StudioSession, plan: StudioPlan?, week: Int? = nil, finish: StudioGuidedFinish,
                       repo: Repository) async {
         let now = Int(Date().timeIntervalSince1970)
-        guard let row = StudioSessionRecord.workout(session, seconds: finish.seconds, endTs: now) else { return }
+        guard let row = StudioSessionRecord.workout(session, activeSeconds: finish.seconds, startTs: finish.startTs,
+                                                    endTs: finish.endTs) else { return }
         await repo.saveManualWorkout(row)
         // Effort goes to the one session-RPE store, keyed by the workout's start like any rating of a manual workout.
         if let effort = finish.effort {

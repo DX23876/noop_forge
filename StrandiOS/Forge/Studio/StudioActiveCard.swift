@@ -55,7 +55,16 @@ struct StudioActiveCard: View {
         }
         .forgeCard()
         .onAppear { selected = current ?? 0 }
-        .task(id: "\(plan.id)|\(plan.updatedAt)|\(studio.today)") { await studio.loadWeekBehind(plan, repo: repo) }
+        .task(id: "\(plan.id)|\(plan.updatedAt)|\(studio.today)") {
+            await studio.loadWeekBehind(plan, repo: repo)
+            // "Your week" opens at 17:00 on the week's last day (`StudioWeekRecap.showing`): a tab already open then
+            // reads it again at that moment instead of waiting for the next day.
+            guard let opens = Calendar.current.date(bySettingHour: 17, minute: 0, second: 0, of: Date()),
+                  opens > Date() else { return }
+            try? await Task.sleep(for: .seconds(opens.timeIntervalSinceNow + 1))
+            guard !Task.isCancelled else { return }
+            await studio.loadWeekBehind(plan, repo: repo)
+        }
         .fullScreenCover(item: $guided) { session in
             StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm },
                                     recap: { player in await studio.recap(session, plan: plan, player: player, repo: repo) },

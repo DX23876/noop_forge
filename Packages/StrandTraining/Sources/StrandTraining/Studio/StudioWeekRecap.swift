@@ -94,8 +94,8 @@ public enum PlanFeedback {
     ///
     /// - Too much: easy endurance sessions about `feedbackVolumeStep` shorter (`PlanAdaptation.compress`, which keeps
     ///   warm-up, cool-down and work floors and never touches intensity); strength sessions lose working sets,
-    ///   accessories first, until those days hold at most 90 % of their sets, at least one per exercise. Key sessions
-    ///   keep their main block.
+    ///   accessories only, until those days hold at most 90 % of their sets or the accessories are down to one set
+    ///   each. Every session keeps its main lift whole.
     /// - Too little: easy endurance sessions grow by `feedbackVolumeStep`, never past the validator's growth caps
     ///   (`StudioGrowthCaps`: the week over the last four, the session over the longest) nor the day's available
     ///   minutes; one accessory per strength session gets one more set (the validator then holds every region at its
@@ -126,23 +126,23 @@ public enum PlanFeedback {
         let share = 1 - StudioConstants.feedbackVolumeStep
         var out = days.map { day, group in
             (day, group.map { s -> StudioSession in
-                guard PlanAdaptation.movable(s), !s.isKey, s.family != .strength, s.family != .mobility,
+                guard PlanAdaptation.isEasy(s), s.family != .strength, s.family != .mobility,
                       case .endurance = s.content else { return s }
                 return PlanAdaptation.compress(s, toMinutes: Int((Double(s.minutes) * share).rounded(.down)))
             })
         }
-        // Strength: working sets off, accessories first (the session's last exercises first), never a key session's
-        // main exercise, at least one set per exercise.
+        // Strength: working sets off the accessories only (the session's last exercises first, up to two rounds),
+        // never a main exercise of any session (decision 11, S33), at least one set per exercise.
         let total = out.flatMap(\.1).reduce(0) { $0 + workingSets($1) }
         var excess = total - Int((Double(total) * share).rounded(.down))
-        for pass in 0..<2 where excess > 0 {
+        for _ in 0..<2 where excess > 0 {
             for d in out.indices where excess > 0 {
                 for i in out[d].1.indices where excess > 0 {
                     let s = out[d].1[i]
                     guard PlanAdaptation.movable(s), case .strength(var st) = s.content else { continue }
                     for e in st.exercises.indices.reversed() where excess > 0 {
                         let main = e == 0 || PlanAdaptation.isMainExercise(st.exercises[e])
-                        if main && (pass == 0 || s.isKey) { continue }
+                        if main { continue }
                         guard let last = st.exercises[e].sets.lastIndex(where: { $0.kind != .warmup }),
                               st.exercises[e].sets.filter({ $0.kind != .warmup }).count > 1 else { continue }
                         st.exercises[e].sets.remove(at: last)
