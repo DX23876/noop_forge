@@ -3443,6 +3443,23 @@ The owner wants the best training planner of all time as the app's showcase, in 
   types and a swim field-test offer. Slice 3 (triathlon bricks and the three-sport week) is not built in this round:
   it composes slices 1 and 2 and needs the most solver work; it stays open for round 3. Persona `swimmer` is new.
   Agent decision, owner checks.
+- **S59** P7 slice 3 (triathlon and duathlon) is not built in round 2. It is the largest slice: a multisport goal
+  that expands into three leg demands with shares, bricks that join a ride and a run on one day
+  (`StudioSession.brickAfter`, which the validator, the day limit and the board all read), a taper by format, three
+  outlooks per goal and a new race tile. A reduced version that splits the race into three hidden goals inside the
+  solver was weighed and rejected, because every screen and the coach look sessions and outlooks up by the goals the
+  wearer made, and three invented ids would show up there. Climbing, team sports, athletics, hiking and golf are
+  covered by slices 4 and 5 (S54, S55) and the balance levels by S56; with slices 1 and 2 (S57, S58) in, slice 3 is
+  the only open part of P7 and moves to round 3 unchanged. Until then a triathlete can stack a swim, a ride and a run
+  goal, which raises the `twoEnduranceSports` conflict on purpose. Agent decision, owner checks.
+- **S60** Design round for the four parts still in the old style ("big photos, bold", owner 2026-12-11), built with
+  the photos already in the app and Forge tokens only: the session sheet opens on the session's photo with its
+  title, day, effort and figures (length, exercises and sets, or steps), the day and length in a card below it; the
+  endurance editor shows each step as a deep tile in the kind's colour with a bold length; the strength editor
+  shows each exercise's own picture (the demonstration when the media pack is there, the lit muscles otherwise) with
+  its place in the session; the guided session's photo melts into the dark stage, the step's name sits on a deep
+  chip and the aim is set large; each part of the athlete profile ("What your training shows") has its own photo
+  head, and its symbols are white on deep tiles. Agent decision, owner checks on the simulator photos.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.
