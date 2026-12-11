@@ -23,6 +23,7 @@ struct StudioPlanView: View {
     var onStartRoutine: ((TrainingRoutine) -> Void)? = nil
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var appModel: AppModel
+    @Environment(\.dismiss) private var dismiss
 
     @State private var selected = 0
     @State private var opened: Opened?
@@ -173,7 +174,14 @@ struct StudioPlanView: View {
                                     exerciseName: studio.exerciseName)
         }
         .confirmationDialog(String(localized: "Put this plan aside?"), isPresented: $confirmRest, titleVisibility: .visible) {
-            Button(String(localized: "Put aside"), role: .destructive) { Task { await studio.rest(plan, repo: repo) } }
+            // The page closes once the plan is aside: it would otherwise keep showing a plan the week no longer
+            // has, with nothing saying it was put aside (seen in the simulator 2026-12-11).
+            Button(String(localized: "Put aside"), role: .destructive) {
+                Task {
+                    await studio.rest(plan, repo: repo)
+                    dismiss()
+                }
+            }
         } message: {
             Text(String(localized: "Its coming days leave your week. Sessions you already did stay in your history."))
         }
