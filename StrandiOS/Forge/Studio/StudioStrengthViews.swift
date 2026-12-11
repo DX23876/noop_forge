@@ -328,6 +328,8 @@ struct StudioSwapSheet: View {
     let catalogue: [TrainingExercise]
     let held: Set<String>
     let canChangeWholePlan: Bool
+    /// Opened from "Don't like it": every week of the plan and never again, both still changeable.
+    var dislikes = false
     let onPick: (StudioSwapChoice) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var scope: StudioSwap.Scope = .thisWeek
@@ -335,6 +337,14 @@ struct StudioSwapSheet: View {
     @State private var browsing = false
 
     var body: some View {
+        content.onAppear {
+            guard dislikes else { return }
+            neverAgain = true
+            if canChangeWholePlan { scope = .wholePlan }
+        }
+    }
+
+    private var content: some View {
         NavigationStack {
             List {
                 if canChangeWholePlan {

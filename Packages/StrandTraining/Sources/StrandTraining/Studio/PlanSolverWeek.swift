@@ -67,11 +67,18 @@ enum SolverDemands {
     static let minutesPerEnduranceSession = 40
 
     /// The endurance sport a goal's endurance minutes count in.
-    static func family(of goal: StudioGoal, stack: StudioGoalStack) -> PlannedDay.Family {
+    static func family(of goal: StudioGoal, stack: StudioGoalStack,
+                       preferred: [PlannedDay.Family]? = nil) -> PlannedDay.Family {
         if let f = goal.family, isEndurance(f) { return f }
         if goal.isEndurance { return .running }
-        // Health, weight loss, maintain and sport count the stack's endurance sport, else walking.
-        return stack.goals.first(where: \.isEndurance).map { $0.family ?? .running } ?? .walking
+        return freeFamily(stack: stack, preferred: preferred)
+    }
+
+    /// The sport of goals with none of their own (health, weight loss, maintain, sport, the WHO floor): the stack's
+    /// endurance sport, else the kind the wearer enjoys most (round-2 plan B.2.2), else walking.
+    static func freeFamily(stack: StudioGoalStack, preferred: [PlannedDay.Family]?) -> PlannedDay.Family {
+        if let f = stack.goals.first(where: \.isEndurance) { return f.family ?? .running }
+        return preferred?.first(where: { isEndurance($0) && $0 != .hiit }) ?? .walking
     }
 
     static func isEndurance(_ f: PlannedDay.Family) -> Bool {
@@ -103,7 +110,7 @@ enum SolverDemands {
         }
         for goal in stack.goals {
             let primary = goal.id == stack.primary?.id
-            let family = family(of: goal, stack: stack)
+            let family = family(of: goal, stack: stack, preferred: request.setup.preferredFamilies)
             var full = SolverNeed()
             var floor = SolverNeed()
             var ample: SolverNeed?
@@ -201,7 +208,7 @@ enum SolverDemands {
             var who = SolverNeed()
             who.activeMinutes = StudioConstants.whoModerateMinutes.lowerBound
             who.strengthSessions = strengthDose ? StudioConstants.whoStrengthDays : 0
-            let family = stack.goals.first(where: \.isEndurance).map { $0.family ?? .running } ?? .walking
+            let family = freeFamily(stack: stack, preferred: request.setup.preferredFamilies)
             out.append(SolverDemand(goalId: nil, kind: .health, isPrimary: false,
                                     rankWeight: pow(0.5, Double(stack.goals.count)), family: family,
                                     full: who, ample: who, floor: who))

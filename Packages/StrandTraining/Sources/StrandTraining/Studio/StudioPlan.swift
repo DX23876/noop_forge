@@ -102,18 +102,23 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     public var eating: PlanIntake.EatingGoal?
     /// How the wearer likes to lift (round-2 plan D); nil leaves the engine as it was.
     public var strength: StudioStrengthPrefs?
+    /// Endurance kinds the wearer enjoys, best first (round-2 plan B.2.2), filled from their own answers. Read only for
+    /// goals with no sport of their own (health, weight loss, the WHO floor). Optional, so older setups decode.
+    public var preferredFamilies: [PlannedDay.Family]?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
                 weightStepKg: Double = 2.5, detailed: Bool = false, statedLongestRunMinutes: Int? = nil,
                 statedWeeklyRunMinutes: Int? = nil, addsStrength: Bool? = nil,
-                eating: PlanIntake.EatingGoal? = nil, strength: StudioStrengthPrefs? = nil) {
+                eating: PlanIntake.EatingGoal? = nil, strength: StudioStrengthPrefs? = nil,
+                preferredFamilies: [PlannedDay.Family]? = nil) {
         self.place = place; self.equipment = equipment; self.experience = experience; self.spare = spare
         self.wanted = wanted; self.avoided = avoided; self.weightStepKg = max(0.5, weightStepKg); self.detailed = detailed
         self.statedLongestRunMinutes = statedLongestRunMinutes; self.statedWeeklyRunMinutes = statedWeeklyRunMinutes
         self.addsStrength = addsStrength
         self.eating = eating
         self.strength = strength
+        self.preferredFamilies = preferredFamilies
     }
 
     /// The eating goal the goal stack suggests on the nutrition card; the wearer picks freely. A weight-loss goal

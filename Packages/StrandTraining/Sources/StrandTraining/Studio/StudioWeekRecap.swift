@@ -77,7 +77,11 @@ public enum PlanFeedback {
     }
 
     /// The reason codes of a week-answer offer, for the sentence under it.
-    public enum Because: String, Codable, Sendable { case weekTooMuch, weekTooLittle }
+    public enum Because: String, Codable, CaseIterable, Sendable {
+        case weekTooMuch, weekTooLittle
+        // The answers of `PlanFeedback.swift`.
+        case wearerFeltRough, wearerSaidHurts, wearerSaidTooLong, wearerSaidTooShort, wearerChose, byFeel, stepsHeld
+    }
 
     /// Whether week `week` may be changed by the weekly answer: it exists, is not a lighter week, not in a taper,
     /// race or easy-weeks phase, and holds no session the plan already made lighter (a comeback or a deload).
@@ -215,7 +219,7 @@ public enum PlanFeedback {
     }
 
     /// The session with its main steps stretched so it takes `target` minutes instead of `now`.
-    private static func grow(_ s: StudioSession, _ e: StudioEndurance, from now: Double, to target: Double) -> StudioSession? {
+    static func grow(_ s: StudioSession, _ e: StudioEndurance, from now: Double, to target: Double) -> StudioSession? {
         let pace = PlanAdaptation.pace(e, minutes: s.minutes)
         let main = e.steps.filter(PlanAdaptation.isMain).reduce(0) { $0 + PlanAdaptation.estimate($1, pace) }
         guard main > 0, now > 0 else { return nil }

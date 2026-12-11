@@ -3258,6 +3258,19 @@ The owner wants the best training planner of all time as the app's showcase, in 
   weight-loss or health plan keeps) gets two working sets in the primary-first week instead of one, so it is a session
   rather than the day's leftover. Filling all offered minutes up to the safety caps was not done: the ramp is the
   reason, not a fault. Agent decision, owner checks.
+- **S42** P1 participation (round-2 plan B.2.2, B.2.4 to B.2.8) is built in the core (`PlanFeedback.swift`) as
+  offers only. A kind whose last three answers within 28 days were rough gets its easy, non-key sessions of the next
+  seven days as the best liked kind (walking for running when none is liked, cycling while a knee, hip or ankle is
+  spared); sessions serving a goal of that very sport are offered by feel instead, and key, long and race sessions are
+  never touched. Kinds that felt good (mean of +1 over two answers or more) lead goals without a sport of their own
+  (`StudioSetup.preferredFamilies`, filled by the builder). A sore spot named after a session is marked for the
+  planner's 14 days and offers those days without what loads it. A session said too long or too short twice within
+  28 days offers the rest of its block 10 % shorter or longer within the growth caps. "Not feeling it?" offers up to
+  two later sessions of the week for today, each through the one swap check (`PlanAdaptation.exchange`, now also used
+  by the rest-day swap) both ways. Liking an exercise keeps it in the plan's picks; "don't like it" opens the swap sheet
+  set to every week and never again. The coach's plan context carries what the wearer said in the last six weeks.
+  The "Tell me more" part of the completion screen (length, sore spot) came with it; its strength path stays P5.
+  Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

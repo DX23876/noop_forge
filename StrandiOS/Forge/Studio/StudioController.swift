@@ -215,6 +215,12 @@ final class StudioController: ObservableObject {
             try? await store.upsertStudioFeedback(.feeling(planId: plan.id, day: today, session: session,
                                                            value: feeling, createdAt: now))
         }
+        if let length = finish.length {
+            try? await store.upsertStudioFeedback(.length(planId: plan.id, day: today, session: session,
+                                                          tooLong: length > 0, createdAt: now))
+        }
+        if !finish.sore.isEmpty { markSore(finish.sore, plan: plan) }
+        await loadFeedback(repo: repo)
         // The planned row of this session in its own week is done, so the week and the next recap count it.
         if let week = week ?? plan.weekIndex(of: today),
            var entry = try? await store.plannedDay(id: StudioMaterialize.rowId(planId: plan.id, week: week,
@@ -247,6 +253,67 @@ final class StudioController: ObservableObject {
         }
         return StudioSessionRecap.make(plan: plan, session: session, day: today, week: week, seconds: player.totalSeconds,
                                        player: player, doneThisWeek: doneThisWeek, doneBefore: doneBefore)
+    }
+
+    // MARK: What the wearer said (round-2 plan B.2)
+
+    /// The wearer's answers of the last six weeks, summed up by the core (`StudioFeedbackSummary`).
+    @Published private(set) var feedback = StudioFeedbackSummary.make([], today: "")
+    /// The offer after a sore spot was named, until taken or kept.
+    @Published private(set) var spareOffer: StudioOffer?
+
+    func loadFeedback(repo: Repository) async {
+        guard let store = await repo.storeHandle() else { return }
+        let rows = (try? await store.studioFeedback(
+            from: StudioDay.add(today, -StudioFeedbackSummary.feelingWindowDays), to: today)) ?? []
+        let summary = StudioFeedbackSummary.make(rows, today: today)
+        if summary != feedback { feedback = summary }
+    }
+
+    /// Marks the parts in the body-care record (the planner's 14 days, asked about after) and offers the next two
+    /// weeks without what loads them.
+    func markSore(_ parts: Set<BodyCare.Part>, plan: StudioPlan) {
+        let marks = BodyCare.decode(UserDefaults.standard.string(forKey: BodyCare.settingsKey))
+        let current = Set(BodyCare.active(marks, today: today).map(\.part))
+        let marked = BodyCare.marking(current.union(parts), in: marks, today: today)
+        if marked != marks { UserDefaults.standard.set(BodyCare.encode(marked), forKey: BodyCare.settingsKey) }
+        spareOffer = PlanFeedback.spareOffer(plan: plan, today: today, parts: parts, library: exercises)
+            .flatMap { StudioOfferMemory.answered($0.id) ? nil : $0 }
+    }
+
+    /// Stores "like it" or "don't like it" for an exercise. The plan change rides on the session editor's save: a
+    /// liked exercise joins the plan's picks (`StudioPlan.liking`), a disliked one is swapped through the swap sheet
+    /// for every week and left out of later solves.
+    func rate(exercise id: String, likes: Bool, plan: StudioPlan, repo: Repository) async {
+        let now = Int(Date().timeIntervalSince1970)
+        if let store = await repo.storeHandle() {
+            try? await store.upsertStudioFeedback(.exercise(id, planId: plan.id, day: today, likes: likes, createdAt: now))
+        }
+        await loadFeedback(repo: repo)
+    }
+
+    /// Offers from the wearer's answers: another kind for one that keeps feeling rough, a shorter or longer session
+    /// said too long or too short twice, and the sore-spot offer. Answered offers do not come back.
+    func answerOffers(for plan: StudioPlan) -> [StudioOffer] {
+        var out: [StudioOffer] = []
+        if let spareOffer { out.append(spareOffer) }
+        let marks = BodyCare.decode(UserDefaults.standard.string(forKey: BodyCare.settingsKey))
+        if let other = PlanFeedback.otherKindOffer(plan: plan, today: today, summary: feedback, bodyCare: marks) {
+            out.append(other)
+        }
+        for id in feedback.lengthSessions {
+            if let offer = PlanFeedback.lengthOffer(plan: plan, sessionId: id, summary: feedback, today: today,
+                                                    profile: profile) { out.append(offer) }
+        }
+        return out.filter { !StudioOfferMemory.answered($0.id) }
+    }
+
+    /// Up to two later sessions of this week the wearer may do today instead (`PlanFeedback.todayChoices`).
+    func todayChoices(for plan: StudioPlan, advice: MorningAdviceReading?) -> [StudioOffer] {
+        let level = advice.flatMap { MorningAdviceLevel(rawValue: $0.stance.rawValue) }
+        let library = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return PlanFeedback.todayChoices(plan: plan, today: today, advice: level, library: library)
+            .filter { !StudioOfferMemory.answered($0.id) }
     }
 
     // MARK: The living plan's offers
@@ -387,6 +454,7 @@ final class StudioController: ObservableObject {
     /// Takes an offer: the plan with the offer applied, checked by the validator, stored.
     func take(_ offer: StudioOffer, plan: StudioPlan, limits: PlanLimits, repo: Repository) async {
         StudioOfferMemory.answer(offer.id)
+        if offer.id == spareOffer?.id { spareOffer = nil }
         let (checked, _) = validated(PlanAdaptation.apply(offer, to: plan), limits: limits)
         await update(checked, repo: repo)
     }
@@ -394,6 +462,7 @@ final class StudioController: ObservableObject {
     /// Keeps the plan as it is; the offer does not come back.
     func keep(_ offer: StudioOffer) {
         StudioOfferMemory.answer(offer.id)
+        if offer.id == spareOffer?.id { spareOffer = nil }
         objectWillChange.send()
     }
 

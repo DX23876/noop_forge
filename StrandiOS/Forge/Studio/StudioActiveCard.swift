@@ -55,17 +55,27 @@ struct StudioActiveCard: View {
                                 onKeep: { studio.keep(offer) })
                     .transition(.opacity)
             }
+            ForEach(studio.answerOffers(for: plan)) { offer in
+                StudioOfferCard(offer: offer, before: offer.changes[offer.day] == nil ? nil
+                                    : today.first { offer.changes[offer.day]?.contains($0) != true },
+                                exerciseName: studio.exerciseName,
+                                onTake: { Task { await studio.take(offer, plan: plan, limits: limits, repo: repo) } },
+                                onKeep: { studio.keep(offer) })
+                    .transition(.opacity)
+            }
             if today.isEmpty {
                 Text(nextLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             } else {
                 ForEach(today) { session in todayRow(session) }
             }
+            choices
         }
         .forgeCard()
         .onAppear { selected = current ?? 0 }
         .task(id: "\(plan.id)|\(plan.updatedAt)|\(studio.today)") {
             await studio.loadWeekBehind(plan, repo: repo)
             await studio.loadLighterWeek(plan, repo: repo)
+            await studio.loadFeedback(repo: repo)
             // "Your week" opens at 17:00 on the week's last day (`StudioWeekRecap.showing`): a tab already open then
             // reads it again at that moment instead of waiting for the next day.
             guard let opens = Calendar.current.date(bySettingHour: 17, minute: 0, second: 0, of: Date()),
@@ -149,6 +159,35 @@ struct StudioActiveCard: View {
             return String(localized: "First: \(StudioSessionText.title(next.session)), \(StudioDateText.weekday(next.day)) \(StudioDateText.dayOfMonth(next.day))")
         }
         return String(localized: "Nothing today. Next: \(StudioSessionText.title(next.session)), \(StudioDateText.weekday(next.day)).")
+    }
+
+    /// "Not feeling it?" (round-2 plan B.2.7): up to two later sessions of this week to do today instead, each one tap.
+    @ViewBuilder private var choices: some View {
+        let offers = today.isEmpty ? [] : studio.todayChoices(for: plan, advice: advice)
+        if !offers.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(String(localized: "Not feeling it? Pick another one this week:"))
+                    .font(ForgeFont.caption)
+                    .foregroundStyle(ForgeColor.secondary)
+                ForEach(offers) { offer in
+                    if let chosen = offer.changes[offer.day]?.first(where: { $0.id == offer.values["session"] }) {
+                        Button {
+                            Task { await studio.take(offer, plan: plan, limits: limits, repo: repo) }
+                        } label: {
+                            HStack(spacing: 8) {
+                                StudioSessionCard(session: chosen, exerciseName: studio.exerciseName, compact: true)
+                                Image(systemName: "arrow.uturn.left")
+                                    .font(.system(.footnote, weight: .semibold))
+                                    .foregroundStyle(ForgeColor.tertiary)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(String(localized: "Do \(StudioSessionText.title(chosen)) today instead")))
+                    }
+                }
+            }
+        }
     }
 
     private func todayRow(_ session: StudioSession) -> some View {

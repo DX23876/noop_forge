@@ -16,6 +16,41 @@ import StrandTraining
 
 extension StudioCoachBridge {
 
+    // MARK: What the wearer said
+
+    /// What the wearer said about the plan in the last six weeks (round-2 plan B.2.8): feeling per kind, the last week
+    /// answers, liked and disliked exercises, spared body parts and sessions said too long or too short twice. Empty
+    /// when there is nothing, so the context stays silent. Text only, on the device, within the coach consent.
+    public static func renderFeedback(_ rows: [StudioFeedback], spared: Set<BodyCare.Part>, active: StudioPlan?,
+                                      today: String, titles: [String: String]) -> String {
+        let s = StudioFeedbackSummary.make(rows, today: today)
+        guard !s.isEmpty || !spared.isEmpty else { return "" }
+        var lines = ["What the wearer said (last 6 weeks):"]
+        if !s.feelingByFamily.isEmpty {
+            let kinds = s.feelingByFamily.sorted { $0.key.rawValue < $1.key.rawValue }
+                .map { "\($0.key.rawValue) \(String(format: "%+.1f", $0.value.mean)) (\($0.value.n))" }
+            lines.append("- Feeling by kind, -2 rough to +2 great (answers): " + kinds.joined(separator: ", "))
+        }
+        if let rough = s.unpleasant { lines.append("- \(rough.rawValue) felt rough the last three times") }
+        if !s.weekAnswers.isEmpty {
+            let words = s.weekAnswers.map { $0 > 0 ? "too much" : $0 < 0 ? "too little" : "about right" }
+            lines.append("- Last week answers, newest first: " + words.joined(separator: ", "))
+        }
+        let name = { (id: String) in titles[id] ?? id }
+        if !s.liked.isEmpty { lines.append("- Likes: " + s.liked.sorted().map(name).joined(separator: ", ")) }
+        if !s.disliked.isEmpty { lines.append("- Dislikes: " + s.disliked.sorted().map(name).joined(separator: ", ")) }
+        if !spared.isEmpty {
+            lines.append("- Spared body parts now: " + spared.map(\.rawValue).sorted().joined(separator: ", "))
+        }
+        let sessions = active.map { p in (0..<p.totalWeeks).flatMap { p.week($0) } } ?? []
+        for id in s.lengthSessions {
+            guard let trend = s.lengthTrend(sessionId: id) else { continue }
+            let title = sessions.first { $0.id == id }?.title ?? id
+            lines.append("- \(title): said too \(trend > 0 ? "long" : "short") twice")
+        }
+        return lines.joined(separator: "\n")
+    }
+
     // MARK: Plan context
 
     /// What the coach needs before planning (`get_plan_context`): the athlete profile, the safety limits the

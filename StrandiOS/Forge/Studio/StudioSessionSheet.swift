@@ -20,6 +20,7 @@ struct StudioSessionSheet: View {
     var setup: StudioSetup? = nil
     /// A swap for every week of the plan.
     var onSwapWholePlan: ((StudioExercise, StudioSwapChoice) -> Void)? = nil
+    var onRate: ((String, Bool) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -46,7 +47,7 @@ struct StudioSessionSheet: View {
         switch session.content {
         case .strength:
             StudioStrengthEditor(session: $session, detailed: detailed, exercises: exercises, setup: setup,
-                                 onSwapWholePlan: onSwapWholePlan)
+                                 onSwapWholePlan: onSwapWholePlan, onRate: onRate)
                 .safeAreaInset(edge: .top) { header }
         case .endurance:
             StudioEnduranceEditor(session: $session, detailed: detailed)

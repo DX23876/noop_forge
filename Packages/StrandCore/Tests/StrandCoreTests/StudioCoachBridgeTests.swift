@@ -407,4 +407,19 @@ final class StudioCoachBridgeTests: XCTestCase {
         XCTAssertTrue(e.description.contains("unknown op \"teleport\""), e.description)
         XCTAssertTrue(e.description.contains("made-up"), e.description)
     }
+
+    func testTheContextCarriesWhatTheWearerSaidAndStaysSilentWithout() {
+        XCTAssertEqual(StudioCoachBridge.renderFeedback([], spared: [], active: nil, today: "2026-12-14", titles: [:]), "")
+        let rows = [StudioFeedback(id: "f1", planId: "p", day: "2026-12-10", kind: .feeling, sessionId: "s",
+                                   family: .running, value: -1, createdAt: 1),
+                    StudioFeedback.exercise("sq", planId: "p", day: "2026-12-11", likes: false, createdAt: 2),
+                    StudioFeedback.week(planId: "p", week: 0, day: "2026-12-13", answer: .tooMuch, createdAt: 3)]
+        let text = StudioCoachBridge.renderFeedback(rows, spared: [.knee], active: nil, today: "2026-12-14",
+                                                    titles: ["sq": "Back Squat"])
+        XCTAssertTrue(text.hasPrefix("What the wearer said"))
+        XCTAssertTrue(text.contains("running -1.0 (1)"))
+        XCTAssertTrue(text.contains("Dislikes: Back Squat"))
+        XCTAssertTrue(text.contains("too much"))
+        XCTAssertTrue(text.contains("Spared body parts now: knee"))
+    }
 }

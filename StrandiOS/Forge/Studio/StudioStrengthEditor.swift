@@ -18,8 +18,11 @@ struct StudioStrengthEditor: View {
     var setup: StudioSetup? = nil
     /// A swap for every week of the plan; nil keeps swaps to this week.
     var onSwapWholePlan: ((StudioExercise, StudioSwapChoice) -> Void)? = nil
+    /// "Like it" (true) or "don't like it" (false) for an exercise id; nil hides both (round-2 plan B.2.4).
+    var onRate: ((String, Bool) -> Void)? = nil
 
     @State private var open: String?
+    @State private var disliking = false
     @State private var why: StudioExercise?
     @State private var swapping: StudioExercise?
     @State private var adding = false
@@ -56,7 +59,7 @@ struct StudioStrengthEditor: View {
         .sheet(item: $swapping) { ex in
             if let setup {
                 StudioSwapSheet(exercise: ex, session: session, setup: setup, catalogue: exercises, held: held,
-                                canChangeWholePlan: onSwapWholePlan != nil) { choice in
+                                canChangeWholePlan: onSwapWholePlan != nil, dislikes: disliking) { choice in
                     swap(ex, choice)
                 }
             }
@@ -101,7 +104,7 @@ struct StudioStrengthEditor: View {
         .buttonStyle(.plain)
         .swipeActions(edge: .leading) {
             if setup != nil {
-                Button { swapping = exercise } label: { Label(String(localized: "Swap"), systemImage: "arrow.left.arrow.right") }
+                Button { disliking = false; swapping = exercise } label: { Label(String(localized: "Swap"), systemImage: "arrow.left.arrow.right") }
                     .tint(StudioKind.tint(.strength))
             }
         }
@@ -113,6 +116,15 @@ struct StudioStrengthEditor: View {
             } label: { Label(String(localized: "Delete"), systemImage: "trash") }
         }
         .contextMenu {
+            if let onRate {
+                Button { onRate(exercise.exerciseId, true) } label: {
+                    Label(String(localized: "Like it"), systemImage: "hand.thumbsup")
+                }
+                Button {
+                    onRate(exercise.exerciseId, false)
+                    if setup != nil { disliking = true; swapping = exercise }
+                } label: { Label(String(localized: "Don't like it"), systemImage: "hand.thumbsdown") }
+            }
             if index > 0 {
                 Button { move(index, by: -1) } label: { Label(String(localized: "Move up"), systemImage: "arrow.up") }
             }

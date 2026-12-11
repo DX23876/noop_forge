@@ -10,17 +10,28 @@ import StrandTraining
 //
 // Analysis migration required: no.
 
+/// What the wearer answered on the screen after a session; every answer is optional.
+struct StudioCompletionAnswers: Equatable {
+    var effort: Int?
+    var feeling: Int?
+    var length: Int?
+    var sore: Set<BodyCare.Part> = []
+}
+
 struct StudioCompletionView: View {
     let session: StudioSession
     let seconds: Int
     /// Nil while the recap loads, or without a plan; the screen then shows the minutes alone.
     let recap: StudioSessionRecap?
     let tint: Color
-    var onSave: (_ effort: Int?, _ feeling: Int?) -> Void
+    var onSave: (StudioCompletionAnswers) -> Void
     var onNotNow: () -> Void
 
     @State private var effort: Int?
     @State private var feeling: Int?
+    @State private var length: Int?
+    @State private var sore: Set<BodyCare.Part> = []
+    @State private var tellingMore = false
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -35,6 +46,7 @@ struct StudioCompletionView: View {
                     if let next = recap?.next { nextLine(next) }
                     StudioEffortPicker(value: $effort, tint: tint)
                     feelingPicker
+                    tellMore
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 8)
@@ -158,10 +170,68 @@ struct StudioCompletionView: View {
         }
     }
 
+    /// "Tell me more" (round-2 plan B.2.5, B.2.6): the length and a sore spot, folded away until asked for.
+    @ViewBuilder private var tellMore: some View {
+        if tellingMore {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(String(localized: "Length"))
+                        .font(.system(.headline, design: .rounded))
+                        .foregroundStyle(ForgeColor.text)
+                    HStack(spacing: 8) {
+                        chip(String(localized: "Too short"), selected: length == -1) { length = length == -1 ? nil : -1 }
+                        chip(String(localized: "Too long"), selected: length == 1) { length = length == 1 ? nil : 1 }
+                    }
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(String(localized: "Something hurt?"))
+                        .font(.system(.headline, design: .rounded))
+                        .foregroundStyle(ForgeColor.text)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) {
+                        ForEach(BodyCare.Part.allCases, id: \.self) { part in
+                            chip(TrainingFlagshipText.part(part), selected: sore.contains(part)) {
+                                if sore.contains(part) { sore.remove(part) } else { sore.insert(part) }
+                            }
+                        }
+                    }
+                    if !sore.isEmpty {
+                        Text(String(localized: "The plan spares it for two weeks and asks again after."))
+                            .font(ForgeFont.caption)
+                            .foregroundStyle(ForgeColor.secondary)
+                    }
+                }
+            }
+            .sensoryFeedback(.selection, trigger: length)
+            .transition(.opacity)
+        } else {
+            Button {
+                withAnimation(reduceMotion ? nil : .snappy) { tellingMore = true }
+            } label: {
+                Label(String(localized: "Tell me more"), systemImage: "plus.circle")
+                    .font(.system(.callout, weight: .semibold))
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(tint)
+        }
+    }
+
+    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(.callout, weight: selected ? .semibold : .regular))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(selected ? ForgeColor.onAccent : ForgeColor.text)
+                .background(Capsule().fill(selected ? tint : ForgeColor.raised))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     private var buttons: some View {
         VStack(spacing: 8) {
             Button {
-                onSave(effort, feeling)
+                onSave(StudioCompletionAnswers(effort: effort, feeling: feeling, length: length, sore: sore))
             } label: {
                 Text(String(localized: "Save session"))
                     .font(.system(.headline))

@@ -61,9 +61,15 @@ public enum StudioCoachDesk {
         let rows = (try? await store.studioPlans()) ?? []
         let active = rows.first { $0.status == .active }?.plan
         let drafts = rows.filter { $0.status == .draft }.compactMap(\.plan)
-        return StudioCoachBridge.renderPlanContext(profile: env.profile, limits: env.limits,
-                                                   equipment: env.defaults.equipment, active: active, drafts: drafts,
-                                                   today: env.defaults.today, titles: env.titles)
+        let plans = StudioCoachBridge.renderPlanContext(profile: env.profile, limits: env.limits,
+                                                        equipment: env.defaults.equipment, active: active, drafts: drafts,
+                                                        today: env.defaults.today, titles: env.titles)
+        let today = env.defaults.today
+        let answers = (try? await store.studioFeedback(
+            from: StudioDay.add(today, -StudioFeedbackSummary.feelingWindowDays), to: today)) ?? []
+        let said = StudioCoachBridge.renderFeedback(answers, spared: env.spared, active: active, today: today,
+                                                    titles: env.titles)
+        return said.isEmpty ? plans : plans + "\n\n" + said
     }
 
     /// `find_exercises`.

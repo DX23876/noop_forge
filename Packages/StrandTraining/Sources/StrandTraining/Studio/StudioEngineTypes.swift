@@ -323,6 +323,12 @@ public struct StudioOffer: Codable, Equatable, Hashable, Sendable, Identifiable 
         case fieldTest
         /// Next week from the weekly review.
         case nextWeek
+        /// A kind that keeps feeling rough: its easy sessions as a liked kind, or taken by feel (round-2 plan B.2.2).
+        case otherKind
+        /// A sore spot: the next two weeks without the exercises and steps that load it (B.2.5).
+        case spare
+        /// A session said too long or too short twice: the rest of the block shorter or longer (B.2.6).
+        case length
     }
 
     public let id: String

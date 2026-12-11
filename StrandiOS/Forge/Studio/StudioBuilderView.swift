@@ -528,6 +528,8 @@ struct StudioBuilderView: View {
         s.equipment = saved.equipment(place) ?? (s.place == .gym ? [] : ["bodyweight"])
         // What the strength card shows is what the engine plans: the recommendation until the wearer changes it.
         if s.strength == nil, s.trainsStrength(goals) { s.strength = recommendedStrength }
+        // Kinds the wearer said felt good lead goals without a sport of their own (round-2 plan B.2.2).
+        if s.preferredFamilies == nil, !studio.feedback.preferred.isEmpty { s.preferredFamilies = studio.feedback.preferred }
         var r = StudioRequest(goals: goals, availability: availability, setup: s, periodization: periodization,
                               profile: studio.profile, limits: limits, startDay: startDay, today: studio.today,
                               busy: availability.usesCalendar ? busy : [:], openEndedWeeks: openEndedWeeks)

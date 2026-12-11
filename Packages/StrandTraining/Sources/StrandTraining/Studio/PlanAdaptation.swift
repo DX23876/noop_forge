@@ -110,28 +110,14 @@ public enum PlanAdaptation {
         case .rest:
             guard !open.isEmpty else { return nil }
             let ids = Set(open.map(\.id))
-            let context = PlanScheduler.Context(availability: plan.availability, busy: busy, library: library)
             var day = StudioDay.add(today, 1)
             while plan.weekIndex(of: day) == weekIndex {
                 let there = dated.filter { $0.day == day }.map(\.session).filter { !isRest($0) }
-                if there.allSatisfy({ !$0.isKey && movable($0) && $0.intent != .hard && $0.intent != .moderate }) {
-                    let others = dated.filter { !ids.contains($0.session.id) && !there.map(\.id).contains($0.session.id) }
-                    var occupied = slots(others, reference: plan.weekStart(weekIndex), context: context)
-                    var placed: [StudioSession] = []
-                    for s in open {
-                        guard case .success(let slot) = PlanScheduler.check(s, day: day, occupied: occupied,
-                                                                            reference: plan.weekStart(weekIndex),
-                                                                            context: context) else { break }
-                        occupied.append(slot); placed.append(slot.session)
-                    }
-                    if placed.count == open.count {
-                        let wd = StudioDay.weekday(today)!
-                        let incoming = there.map { s -> StudioSession in var s = s; s.weekday = wd; s.startMinute = nil; return s }
-                        return StudioOffer(id: "swap:\(plan.id):\(today)", kind: .swap, day: today,
-                                           because: ([.adviceRest] + because).map(\.rawValue),
-                                           changes: [today: todays.filter { !ids.contains($0.id) } + incoming,
-                                                     day: placed])
-                    }
+                if there.allSatisfy({ !$0.isKey && movable($0) && $0.intent != .hard && $0.intent != .moderate }),
+                   let changes = exchange(plan: plan, weekIndex: weekIndex, today: today, outgoing: open,
+                                          incoming: there, other: day, busy: busy, library: library) {
+                    return StudioOffer(id: "swap:\(plan.id):\(today)", kind: .swap, day: today,
+                                       because: ([.adviceRest] + because).map(\.rawValue), changes: changes)
                 }
                 day = StudioDay.add(day, 1)
             }
@@ -690,6 +676,37 @@ public enum PlanAdaptation {
             }
             var s = s; s.content = .strength(st); return s
         }
+    }
+
+    /// The one swap check of the living plan: `outgoing` (today's sessions) go to `other`, `incoming` (sessions of
+    /// `other`) come to today, and every moved session must pass `PlanScheduler.check` on its new day against the rest
+    /// of the week, so hard-day spacing, heavy legs before a key run, sport days and the day's minutes hold both ways.
+    /// Returns the two days as they would be, or nil when either direction fails.
+    static func exchange(plan: StudioPlan, weekIndex: Int, today: String, outgoing: [StudioSession],
+                         incoming: [StudioSession], other: String, busy: [String: [ClosedRange<Int>]],
+                         library: [String: TrainingExercise]) -> [String: [StudioSession]]? {
+        let dated = plan.datedWeek(weekIndex)
+        let moving = Set((outgoing + incoming).map(\.id))
+        let context = PlanScheduler.Context(availability: plan.availability, busy: busy, library: library)
+        let reference = plan.weekStart(weekIndex)
+        var occupied = slots(dated.filter { !moving.contains($0.session.id) }, reference: reference, context: context)
+        var toOther: [StudioSession] = []
+        var toToday: [StudioSession] = []
+        for s in incoming {
+            var s = s; s.startMinute = nil
+            guard case .success(let slot) = PlanScheduler.check(s, day: today, occupied: occupied, reference: reference,
+                                                                context: context) else { return nil }
+            occupied.append(slot); toToday.append(slot.session)
+        }
+        for s in outgoing {
+            var s = s; s.startMinute = nil
+            guard case .success(let slot) = PlanScheduler.check(s, day: other, occupied: occupied, reference: reference,
+                                                                context: context) else { return nil }
+            occupied.append(slot); toOther.append(slot.session)
+        }
+        let stayToday = dated.filter { $0.day == today && !moving.contains($0.session.id) }.map(\.session)
+        let stayOther = dated.filter { $0.day == other && !moving.contains($0.session.id) }.map(\.session)
+        return [today: stayToday + toToday, other: stayOther + toOther]
     }
 
     /// Slots of dated sessions, starts resolved to the session's time or the day's ideal start.

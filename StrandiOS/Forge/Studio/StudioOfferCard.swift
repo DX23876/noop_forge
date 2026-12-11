@@ -78,6 +78,9 @@ enum StudioOfferText {
         case .comeback: return "arrow.uturn.up"
         case .fieldTest: return "stopwatch.fill"
         case .nextWeek: return "calendar"
+        case .otherKind: return "figure.mixed.cardio"
+        case .spare: return "bandage.fill"
+        case .length: return "clock.arrow.circlepath"
         }
     }
 
@@ -94,11 +97,19 @@ enum StudioOfferText {
         case .comeback: return String(localized: "Ease back in?")
         case .fieldTest: return String(localized: "Time for a short test?")
         case .nextWeek: return String(localized: "Next week is ready")
+        case .otherKind:
+            return offer.values["to"] == nil ? String(localized: "Take it by feel this week?")
+                                             : String(localized: "Swap the easy sessions this week?")
+        case .spare: return String(localized: "Spare it for two weeks?")
+        case .length:
+            return offer.because.contains(PlanFeedback.Because.wearerSaidTooShort.rawValue)
+                ? String(localized: "A little longer?") : String(localized: "A little shorter?")
         }
     }
 
     /// The reason in a sentence, from the offer's codes (`PlanAdaptation.Because`), most telling first.
     static func because(_ offer: StudioOffer) -> String {
+        if let said = answerBecause(offer) { return said }
         let codes = Set(offer.because.compactMap(PlanAdaptation.Because.init(rawValue:)))
         if codes.contains(.illness) {
             return String(localized: "Your body is fighting something. Rest today, then a gentle week to get going again.")
@@ -131,6 +142,41 @@ enum StudioOfferText {
             return String(localized: "Your calendar is busy then. The session moves to a free time.")
         }
         return String(localized: "The plan can fit this week better. Have a look before anything changes.")
+    }
+
+    /// The sentence of an offer from the wearer's own answers (round-2 plan B.2), nil for the other offers.
+    static func answerBecause(_ offer: StudioOffer) -> String? {
+        let codes = Set(offer.because.compactMap(PlanFeedback.Because.init(rawValue:)))
+        if codes.contains(.wearerFeltRough) {
+            let from = offer.values["from"].flatMap(PlannedDay.Family.init(rawValue:)).map(StudioKind.name) ?? ""
+            if let to = offer.values["to"].flatMap(PlannedDay.Family.init(rawValue:)).map(StudioKind.name) {
+                if offer.values["liked"] != nil {
+                    return String(localized: "\(from) has felt rough three times. \(to) felt good. The easy sessions this week as \(to), same minutes.")
+                }
+                return String(localized: "\(from) has felt rough three times. The easy sessions this week as \(to), same minutes.")
+            }
+            return String(localized: "\(from) has felt rough three times. No pace to hold this week, just a pace you enjoy.")
+        }
+        if codes.contains(.wearerSaidHurts) {
+            let parts = (offer.values["parts"] ?? "").split(separator: ",")
+                .compactMap { BodyCare.Part(rawValue: String($0)) }.map(TrainingFlagshipText.part)
+                .formatted(.list(type: .and))
+            let until = offer.values["until"].map(StudioDateText.dayOfMonth) ?? ""
+            if codes.contains(.stepsHeld) {
+                return String(localized: "Because you said your \(parts) hurt: no exercises that load it and rides instead of runs until \(until).")
+            }
+            return String(localized: "Because you said your \(parts) hurt: no exercises that load it until \(until).")
+        }
+        if codes.contains(.wearerSaidTooLong) || codes.contains(.wearerSaidTooShort) {
+            let title = offer.changes.values.flatMap { $0 }.first { $0.id == offer.values["session"] }
+                .map(StudioSessionText.title) ?? offer.values["title"] ?? ""
+            let percent = offer.values["percent"] ?? "10"
+            if codes.contains(.wearerSaidTooLong) {
+                return String(localized: "Because you said \(title) was too long twice: \(percent) % shorter for the rest of this block.")
+            }
+            return String(localized: "Because you said \(title) was too short twice: a little longer for the rest of this block, within what your body is used to.")
+        }
+        return nil
     }
 }
 #endif

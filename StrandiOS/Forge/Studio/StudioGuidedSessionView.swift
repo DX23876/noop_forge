@@ -63,11 +63,12 @@ final class StudioGuidedModel: ObservableObject {
     }
 
     /// How the session ended, for the caller that records it.
-    func finish(effort: Int?, feeling: Int?) -> StudioGuidedFinish {
+    func finish(_ answers: StudioCompletionAnswers = StudioCompletionAnswers()) -> StudioGuidedFinish {
         let end = finishedAt ?? Date()
         return StudioGuidedFinish(seconds: player.totalSeconds,
                                   startTs: Int((startedAt ?? end).timeIntervalSince1970),
-                                  endTs: Int(end.timeIntervalSince1970), effort: effort, feeling: feeling)
+                                  endTs: Int(end.timeIntervalSince1970), effort: answers.effort,
+                                  feeling: answers.feeling, length: answers.length, sore: answers.sore)
     }
 
     func togglePause() {
@@ -91,6 +92,10 @@ struct StudioGuidedFinish: Equatable {
     var endTs: Int
     var effort: Int?
     var feeling: Int?
+    /// "Tell me more": −1 too short, +1 too long (round-2 plan B.2.6).
+    var length: Int? = nil
+    /// "Something hurt?": the parts to spare (B.2.5).
+    var sore: Set<BodyCare.Part> = []
 }
 
 struct StudioGuidedSessionView: View {
@@ -119,12 +124,12 @@ struct StudioGuidedSessionView: View {
         let player = model.player
         if player.isFinished {
             StudioCompletionView(session: model.session, seconds: player.totalSeconds, recap: finishedRecap, tint: tint,
-                                 onSave: { effort, feeling in
-                                     onFinish(model.finish(effort: effort, feeling: feeling))
+                                 onSave: { answers in
+                                     onFinish(model.finish(answers))
                                      dismiss()
                                  },
                                  onNotNow: {
-                                     onFinish(model.finish(effort: nil, feeling: nil))
+                                     onFinish(model.finish())
                                      dismiss()
                                  })
                 .padding(24)
