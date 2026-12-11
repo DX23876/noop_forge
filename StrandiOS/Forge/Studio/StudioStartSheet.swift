@@ -158,7 +158,9 @@ struct StudioPictureTile: View {
         let shape = RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
         ZStack(alignment: .bottomLeading) {
             GoalHeroImage(name: photo)
-            LinearGradient(colors: [.black.opacity(0), .black.opacity(0.66)], startPoint: .center, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.3),
+                                   .init(color: .black.opacity(0.78), location: 0.9)],
+                           startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 4) {
                 if let symbol {
                     Image(systemName: symbol)

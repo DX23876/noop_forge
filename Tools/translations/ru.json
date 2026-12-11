@@ -6002,5 +6002,7 @@
   "Your own value: about what you can hold on the bike for half an hour": "Ваше собственное значение: примерно то, что вы держите на велосипеде полчаса",
   "Your own value, from your swim test": "Ваше собственное значение по тесту в плавании",
   "%@ first": "Сначала %@",
-  "studio.hero.perWeek": "в неделю"
+  "studio.hero.perWeek": "в неделю",
+  "Every goal gets most of what it needs.": "Каждая цель получает почти всё, что ей нужно.",
+  "%@ gets the most; the others keep going.": "%@ получает больше всего, остальные продолжаются."
 }

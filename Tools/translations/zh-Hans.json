@@ -6126,5 +6126,7 @@
   "Your own value: about what you can hold on the bike for half an hour": "你自己的数值：大约是你在自行车上能保持半小时的功率",
   "Your own value, from your swim test": "你自己的数值，来自你的游泳测试",
   "%@ first": "先练%@",
-  "studio.hero.perWeek": "每周"
+  "studio.hero.perWeek": "每周",
+  "Every goal gets most of what it needs.": "每个目标都能得到大部分所需。",
+  "%@ gets the most; the others keep going.": "%@ 得到最多，其他目标继续进行。"
 }

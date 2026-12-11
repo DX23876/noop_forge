@@ -222,9 +222,10 @@ struct StudioSessionCard: View {
                     }
                     .foregroundStyle(ForgeColor.onDarkPhoto)
                     if let detail {
+                        // Full white: on the lighter kinds (running's green) the softened white fell under 4.5:1.
                         Text(detail)
                             .font(.system(.caption, weight: .medium))
-                            .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
+                            .foregroundStyle(ForgeColor.onDarkPhoto)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -245,7 +246,7 @@ struct StudioSessionCard: View {
             if !compact { preview }
         }
         .padding(compact ? 12 : 16)
-        .padding(.bottom, profileFoot == nil ? 0 : 6)
+        .padding(.bottom, profileFoot == nil ? 0 : 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         // An endurance session stands on its own shape: the steps drawn edge to edge along the card's foot, white on
         // the kind's colour, so intervals read as teeth and a long run as one long plateau before a word is read.

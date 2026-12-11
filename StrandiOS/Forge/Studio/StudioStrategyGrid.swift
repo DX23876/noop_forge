@@ -139,14 +139,14 @@ enum StudioStrategyText {
         minutes < 90 ? String(localized: "\(minutes) min") : hours(minutes)
     }
 
-    /// Why this way, in one sentence; nil when the bars say it better.
-    static func reason(_ candidate: StudioCandidate) -> String? {
-        let h = hours(candidate.weeklyMinutes)
+    /// The reason under the way's photo, where the week's time already stands as a figure: without the hours, and
+    /// with the leading goal said by name.
+    static func heroReason(_ candidate: StudioCandidate, leading: String?) -> String? {
         if PlanSolver.coversEveryGoal(candidate) {
-            return String(localized: "Every goal gets most of what it needs in \(h) a week.")
+            return String(localized: "Every goal gets most of what it needs.")
         }
-        if candidate.strategy == .primaryFirst, candidate.outlooks.count > 1 {
-            return String(localized: "Your first goal gets the most in \(h) a week; the others keep going.")
+        if candidate.strategy == .primaryFirst, candidate.outlooks.count > 1, let leading {
+            return String(localized: "\(leading) gets the most; the others keep going.")
         }
         return nil
     }
@@ -180,7 +180,7 @@ struct StudioStrategyHero: View {
                               height: 200)
                 .contentTransition(.numericText())
             VStack(alignment: .leading, spacing: 16) {
-            if let reason = StudioStrategyText.reason(candidate) {
+            if let reason = StudioStrategyText.heroReason(candidate, leading: goals.first.map(StudioGoalText.title)) {
                 Text(reason)
                     .font(ForgeFont.body)
                     .foregroundStyle(ForgeColor.secondary)

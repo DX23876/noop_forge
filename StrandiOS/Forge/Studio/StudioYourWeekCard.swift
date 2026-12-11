@@ -255,7 +255,7 @@ struct StudioWeekRing: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            .padding(14)
+            .padding(16)
         }
         .frame(width: size, height: size)
         .onAppear {

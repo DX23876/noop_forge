@@ -323,7 +323,7 @@ struct StudioPlanView: View {
                     .font(.system(.footnote, weight: .semibold))
                     .foregroundStyle(ForgeColor.text)
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 4)
                     .background(Capsule().fill(ForgeColor.fill))
             }
         }

@@ -53,6 +53,8 @@ struct StudioPlanHero: View {
     var height: CGFloat = 400
     /// Room above the words: under the status bar on the plan page, less inside a sheet.
     var topInset: CGFloat = 120
+    /// The week's time as a figure: on the reveal, where nothing else says it; the plan page says it in its week header.
+    var showsWeekTime = false
 
     private var photo: String {
         plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness"
@@ -64,13 +66,13 @@ struct StudioPlanHero: View {
         // The words set the height at large text sizes; the photo fills whatever room they take.
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(subtitle)
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                 Text(StudioPlanText.title(plan))
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                     .foregroundStyle(ForgeColor.onDarkPhoto)
                     .fixedSize(horizontal: false, vertical: true)
+                Text(subtitle)
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
@@ -87,9 +89,9 @@ struct StudioPlanHero: View {
             GoalHeroImage(name: photo)
                 .overlay {
                     LinearGradient(stops: [.init(color: .black.opacity(0.35), location: 0),
-                                           .init(color: .black.opacity(0), location: 0.3),
-                                           .init(color: .black.opacity(0.1), location: 0.5),
-                                           .init(color: .black.opacity(0.78), location: 1)],
+                                           .init(color: .black.opacity(0), location: 0.25),
+                                           .init(color: .black.opacity(0.35), location: 0.45),
+                                           .init(color: .black.opacity(0.8), location: 1)],
                                    startPoint: .top, endPoint: .bottom)
                 }
         }
@@ -107,7 +109,7 @@ struct StudioPlanHero: View {
     @ViewBuilder private var figures: some View {
         let sessions = plan.week(week).filter { $0.minutes > 0 }
         let minutes = sessions.map(\.minutes).reduce(0, +)
-        figure(StudioStrategyText.duration(minutes), String(localized: "this week"))
+        if showsWeekTime { figure(StudioStrategyText.duration(minutes), String(localized: "this week")) }
         figure("\(sessions.count)", String(localized: "studio.hero.sessions", defaultValue: "sessions"))
         figure("\(max(plan.totalWeeks - week - (currentWeek == nil ? 0 : 1), 0))",
                String(localized: "studio.hero.weeksLeft", defaultValue: "weeks left"))
@@ -154,29 +156,30 @@ struct StudioPhotoHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+            // The title leads; the short line (whose plan, which day, which step) follows it, never above it.
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(.title, design: .rounded, weight: .bold))
+                    .foregroundStyle(ForgeColor.onDarkPhoto)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let eyebrow {
                     Text(eyebrow)
                         .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                 }
-                Text(title)
-                    .font(.system(.title, design: .rounded, weight: .bold))
-                    .foregroundStyle(ForgeColor.onDarkPhoto)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             if !figures.isEmpty {
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 22) { figureViews }
-                    VStack(alignment: .leading, spacing: 6) { figureViews }
+                    HStack(alignment: .top, spacing: 24) { figureViews }
+                    VStack(alignment: .leading, spacing: 8) { figureViews }
                 }
             }
         }
         .padding(.horizontal, 20)
         .padding(.top, 72)
-        .padding(.bottom, 18)
+        .padding(.bottom, 16)
         .frame(maxWidth: .infinity, minHeight: height, alignment: .bottomLeading)
         .background {
             GoalHeroImage(name: photo)
@@ -347,7 +350,7 @@ struct StudioSeasonCurve: View {
             if labelled {
                 for (tag, level) in [(1, maxMinutes), (2, maxMinutes / 2)] where level > 0 {
                     if let label = ctx.resolveSymbol(id: tag) {
-                        ctx.draw(label, at: CGPoint(x: 4, y: y(level) + 3), anchor: .topLeading)
+                        ctx.draw(label, at: CGPoint(x: size.width - 4, y: y(level) + 4), anchor: .topTrailing)
                     }
                 }
             }

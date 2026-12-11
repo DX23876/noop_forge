@@ -304,18 +304,19 @@ struct StudioGuidedSessionView: View {
                       systemImage: player.paused ? "play.fill" : "pause.fill")
                     .frame(maxWidth: .infinity, minHeight: 56)
             }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            // White on the dark stage: Training's orange stays for the one forward action.
-            .tint(.white)
-            Button { model.next() } label: {
-                Label(String(localized: "Skip"), systemImage: "forward.end.fill")
-                    .frame(maxWidth: .infinity, minHeight: 56)
-            }
+            // Pause and resume are the session's own action, so they take Training's orange; skipping a step is
+            // the exception and stays a quiet white outline on the dark stage.
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .tint(ForgeColor.trainingAccent)
             .foregroundStyle(ForgeColor.onTrainingAccent)
+            Button { model.next() } label: {
+                Label(String(localized: "Skip"), systemImage: "forward.end.fill")
+                    .frame(maxWidth: .infinity, minHeight: 56)
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .tint(.white)
         }
         .font(.system(.headline, design: .rounded, weight: .bold))
         .disabled(player.isFinished)

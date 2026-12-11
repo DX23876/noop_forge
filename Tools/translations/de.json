@@ -6026,5 +6026,7 @@
   "Your own value: about what you can hold on the bike for half an hour": "Dein eigener Wert: etwa das, was du auf dem Rad eine halbe Stunde halten kannst",
   "Your own value, from your swim test": "Dein eigener Wert, aus deinem Schwimmtest",
   "%@ first": "%@ zuerst",
-  "studio.hero.perWeek": "pro Woche"
+  "studio.hero.perWeek": "pro Woche",
+  "Every goal gets most of what it needs.": "Jedes Ziel bekommt das meiste, was es braucht.",
+  "%@ gets the most; the others keep going.": "%@ bekommt am meisten, die anderen laufen weiter."
 }

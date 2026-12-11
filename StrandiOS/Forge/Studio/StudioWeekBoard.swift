@@ -28,7 +28,7 @@ struct StudioWeekBoard: View {
 
     var body: some View {
         // No card around the week: the session tiles carry the colour, the free days stay quiet between them.
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             ForEach(Array(days.enumerated()), id: \.element.day) { index, entry in
                 row(day: entry.day, sessions: entry.sessions,
                     tomorrow: days.indices.contains(index + 1) ? days[index + 1].sessions.first : nil)
@@ -52,7 +52,7 @@ struct StudioWeekBoard: View {
                     Text(String(localized: "Today"))
                         .font(.system(.caption2, weight: .bold))
                         .foregroundStyle(ForgeColor.onTrainingAccent)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Capsule().fill(ForgeColor.trainingAccent))
                         .lineLimit(1)
                         .fixedSize()

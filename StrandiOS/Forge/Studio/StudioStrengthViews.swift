@@ -96,7 +96,7 @@ struct StudioStrengthPrefsCard: View {
                         prefs = reset
                     }
                     .font(.system(.footnote, weight: .semibold))
-                    .tint(StudioKind.tint(.strength))
+                    .tint(ForgeColor.trainingAccent)
                     .padding(.top, 4)
                 }
             }
@@ -161,8 +161,8 @@ struct StudioStrengthPrefsCard: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.horizontal, 8)
-                .foregroundStyle(picked ? ForgeColor.onAccent : ForgeColor.text)
-                .background(Capsule().fill(picked ? StudioKind.tint(.strength) : ForgeColor.fill))
+                .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
+                .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.fill))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(picked ? .isSelected : [])

@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 late (Training Studio round 2 closed out, decisions S35 to S61 approved)
+Last updated: 2026-12-11 later (Training Studio design redesign S62, iOS only, local)
 
 ## Release
 
@@ -16,6 +16,24 @@ Last updated: 2026-12-11 late (Training Studio round 2 closed out, decisions S35
 
 `feature/training-studio` from `origin/main`, local only: not pushed, not merged. The next Studio migration
 takes v119.
+
+## Checkpoint 2026-12-11 later (Training Studio redesign S62, branch `feature/training-studio`, local only)
+
+- Owner order: "ein 10.000 Mal besseres Design" for the Studio. Direction written as S62 and
+  [`training-studio/design-direction.md`](training-studio/design-direction.md): photos lead every Studio page,
+  Training's orange is the one colour to press, kinds keep their colours for data, figures as label over value,
+  durations under 90 min in minutes, labelled hour lines on the season band, plan bar takes the name on scroll.
+- Commits (DX23876, "Analysis migration required: no", Android-follow-up trailer; no plan logic changed):
+  the redesign commit and the finish-review commit after it (`git log -2`).
+- Checked: NOOPiOS simulator build (Xcode 27.2, not the pinned 26.6), photographed light, dark and at
+  accessibility extra large on demo data (plan, audit, forecast, profile, guided, Training tab, your week; start
+  sheet, builder goals, week, body, strategy, reveal, session sheet by tapping); i18n gate, doc lint and Tools
+  Python tests pass. Photos are in the untracked `artifacts/design-*` folders (never commit them).
+- Not checked: `Tools/local-tests.sh`, a real iPhone, VoiceOver, the completion screen and the strength editor
+  on screen, Today's mark on the board (the demo plan starts after today).
+- Open design points: Android has none of S62 yet (follow-up debt); the reveal line repeats the hero's weeks and
+  sessions; the audit, forecast and profile pages keep an inline bar above their photo; the Training tab's plan
+  card nests the week card; the forecast axis says Fresh / Normal / Tired in words only (by the plain-language rule).
 
 ## Checkpoint 2026-12-11 late (Training Studio round 2 close-out, branch `feature/training-studio`, local only)
 

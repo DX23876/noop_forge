@@ -23,9 +23,10 @@ and sentences under every number.
 - **Type:** SF Rounded bold for titles and figures, the system face for reading. Figures put their name small
   above a large value (scoreboard style), so "Sessions" over a 1 is right in every language. Lengths under
   ninety minutes are minutes ("20 min"), longer ones hours.
-- **Tiles:** a session is a deep tile in its kind's colour. An endurance session wears its step shape along the
-  tile's foot, white on the colour: intervals read as teeth, a long run as one plateau. A free day is a quiet
-  line; today carries a filled orange mark.
+- **Tiles:** a session is a deep tile in its kind's colour. An endurance session with steps wears its step shape
+  along the tile's foot, white on the colour: intervals read as teeth. A steady session keeps its kind's symbol
+  instead, because one even band along the foot read as a progress bar. A free day is a quiet line (a rest day is
+  a non-event, so it stays uncoloured); today carries a filled orange mark.
 - **Charts:** real values on labelled axes. The season band draws the busiest week's time and half of it as
   labelled lines.
 - **One filled button per screen.** Removing is a red symbol beside the start, or a red word on a plain capsule,
@@ -33,6 +34,9 @@ and sentences under every number.
 - **Motion:** a week change springs the board in from below; the plan's bar takes its material and the plan's
   name once the photo has scrolled away; presses give a slight give. Under Reduce Motion, crossfades only.
 - **Words:** one idea per line, no number said twice on one screen, plain words (no "goal 1", say the goal).
+  A heading never has a small line above it: the plan's name, the weekday or the step stand under the title.
+- **Rings stay:** the app's glowing rings are its identity (owner rule), so "Your week" draws done of planned as
+  one ring in Charge's colour, the one place a non-orange colour marks progress.
 
 ## Signature move
 
@@ -42,6 +46,10 @@ The season band with its hour lines: the whole plan at a glance, tap a week and 
 
 Offers instead of orders, no streaks, no planning by cycle phase, no "optimal", the comeback after illness, the
 glowing rings and the app's identity elsewhere.
+
+## Seed
+
+seed: none (unavailable). The direction is owner-pinned ("big photos, bold", S34 and S60), so no concept roll ran.
 
 ## Checks
 

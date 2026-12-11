@@ -632,7 +632,7 @@ struct StudioBuilderView: View {
             let plan = checked.plan
             let start = plan.weekStart(0)
             // The reveal: the plan as it will stand on its own page, its photo, name and figures first.
-            StudioPlanHero(plan: plan, currentWeek: nil, height: 300, topInset: 72)
+            StudioPlanHero(plan: plan, currentWeek: nil, height: 300, topInset: 72, showsWeekTime: true)
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 .accessibilityAddTraits(.isHeader)
             if isQuick {
