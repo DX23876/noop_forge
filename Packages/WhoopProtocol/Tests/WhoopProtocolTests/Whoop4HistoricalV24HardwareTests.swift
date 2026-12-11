@@ -165,6 +165,49 @@ final class Whoop4HistoricalV24HardwareTests: XCTestCase {
         }
     }
 
+    // MARK: - Optical control byte @79 (WHOOP 4.0 v24, #87)
+
+    func testRealWhoop4OpticalControlByte() {
+        // This real record has @79 = 0x09: preset 9 (slot-1 drive 2200 on the next R11 frame), no lane clipped.
+        let p = parseFrame(bytes(realV24Hex)).parsed
+        XCTAssertEqual(p["optical_preset_next"]?.intValue, 9)
+        XCTAssertEqual(p["optical_clip_a"]?.intValue, 0)
+        XCTAssertEqual(p["optical_clip_b"]?.intValue, 0)
+        XCTAssertEqual(p["optical_ctl_79"]?.intValue, 0x09)
+    }
+
+    func testWhoop4OpticalControlBitsSplit() {
+        // The real record with only @79 changed. Bits 4/6 are the clip flags; bits 5/7 (lane running low) are
+        // not interpreted, so 0xA6 clears both flags and leaves preset 6. The CRC32 trailer is recomputed.
+        for (byte, preset, clipA, clipB) in [(UInt8(0x5B), 11, 1, 1), (0x13, 3, 1, 0), (0x48, 8, 0, 1), (0xA6, 6, 0, 0)] {
+            var f = bytes(realV24Hex)
+            f[79] = byte
+            let length = Int(f[1]) | Int(f[2]) << 8
+            let crc = crc32(f, 4, length)
+            for i in 0..<4 { f[length + i] = UInt8((crc >> (8 * UInt32(i))) & 0xFF) }
+            let out = parseFrame(f)
+            XCTAssertEqual(out.crcOK, true)
+            let tag = "byte 0x\(String(byte, radix: 16))"
+            XCTAssertEqual(out.parsed["optical_preset_next"]?.intValue, preset, tag)
+            XCTAssertEqual(out.parsed["optical_clip_a"]?.intValue, clipA, tag)
+            XCTAssertEqual(out.parsed["optical_clip_b"]?.intValue, clipB, tag)
+            XCTAssertEqual(out.parsed["optical_ctl_79"]?.intValue, Int(byte), tag)
+        }
+    }
+
+    func testWhoop4OpticalControlOnlyOnV24() {
+        for version: UInt8 in [12, 99] {
+            var f = bytes(realV24Hex)
+            f[5] = version
+            f[79] = 0x5B
+            let out = parseFrame(f)
+            XCTAssertEqual(out.parsed["heart_rate"]?.intValue, 109)     // the record itself still decodes
+            for key in ["optical_preset_next", "optical_clip_a", "optical_clip_b", "optical_ctl_79"] {
+                XCTAssertNil(out.parsed[key], "v\(version) \(key)")
+            }
+        }
+    }
+
     // MARK: - Unmapped-firmware-version fallback (#30: no-sleep on unsupported firmware)
 
     func testUnmappedVersionFallsBackToV24WhenPhysicallyValid() {
