@@ -219,13 +219,20 @@ enum SolverContent {
     static let balanceKeys = ["knee-bend", "sit-to-stand", "heel-raise", "toe-raise", "tandem-stand", "one-leg-stand",
                               "sideways-walk", "backward-walk", "heel-walk", "toe-walk", "tandem-walk", "walk-and-turn"]
 
+    /// The two mobility drills a balance block keeps when the stack also holds a mobility goal, so that goal never
+    /// loses its stretches to the balance work (45 seconds a side each).
+    static let balanceMobilityKeys = ["hip-90-90", "thoracic-rotation"]
+
     static func balance(id: String, weekday: TrainingWeekday, minutes: Int, serves: [String],
-                        primaryId: String?) -> StudioSession {
+                        primaryId: String?, withMobility: Bool = false) -> StudioSession {
         // NOOP: sixty seconds a move, per side for the one-legged one; time left over gives the strength moves and
         // the standing balance a second round, in that order.
         let perSide: Set<String> = ["one-leg-stand"]
+        let stretches = withMobility
+            ? balanceMobilityKeys.map { StudioDrill(key: $0, seconds: 45, perSide: true, rounds: 1) } : []
         let budget = min(max(StudioConstants.balanceMinutes.lowerBound, minutes),
                          StudioConstants.balanceMinutes.upperBound) * 60
+            - Int(StudioDuration.drillSeconds(stretches))
         var drills: [StudioDrill] = []
         var used = 0
         for key in balanceKeys {
@@ -241,15 +248,19 @@ enum SolverContent {
             drills[i].rounds += 1
             used += cost
         }
+        used += Int(StudioDuration.drillSeconds(stretches))
         return StudioSession(id: id, family: .mobility, effort: .recovery,
                              title: StudioSessionTitle.balance.english(.mobility), weekday: weekday,
-                             minutes: max(1, used / 60), serves: serves, content: .mobility(drills),
+                             minutes: max(1, used / 60), serves: serves, content: .mobility(drills + stretches),
                              reasons: reasons([.balance], serves: serves, primaryId: primaryId))
     }
 
     static func mobility(id: String, weekday: TrainingWeekday, minutes: Int, serves: [String],
-                         primaryId: String?, balance: Bool = false) -> StudioSession {
-        if balance { return Self.balance(id: id, weekday: weekday, minutes: minutes, serves: serves, primaryId: primaryId) }
+                         primaryId: String?, balance: Bool = false, withMobility: Bool = false) -> StudioSession {
+        if balance {
+            return Self.balance(id: id, weekday: weekday, minutes: minutes, serves: serves, primaryId: primaryId,
+                                withMobility: withMobility)
+        }
         // NOOP: fixed drill keys, forty-five seconds per side, rounds to fill the time.
         let keys = ["hip-90-90", "thoracic-rotation", "worlds-greatest-stretch", "ankle-rocks", "couch-stretch",
                     "cat-cow"]

@@ -53,6 +53,19 @@ final class StudioBalanceTests: XCTestCase {
         XCTAssertFalse(codes(nil).contains(.balanceDaysShort))
     }
 
+    func testAMobilityGoalKeepsItsStretchesBesideBalance() throws {
+        var request = try XCTUnwrap(StudioPersonaBankTests.personas.first { $0.id == "over60" }).request
+        request.setup.addsBalance = true
+        let plan = try XCTUnwrap(PlanSolver.solve(request, catalog: PlanSolverTests.library).first).plan
+        let balance = plan.week(0).filter { $0.reasons.contains(.balance) }
+        XCTAssertFalse(balance.isEmpty)
+        for b in balance {
+            guard case .mobility(let drills) = b.content else { return XCTFail("balance block holds drills") }
+            XCTAssertTrue(drills.contains { $0.key == "hip-90-90" }, "the mobility goal keeps its stretches")
+            XCTAssertTrue(drills.contains { $0.key == "knee-bend" })
+        }
+    }
+
     func testOlderSetupsDecodeWithoutTheBalanceAnswer() throws {
         let data = try JSONEncoder().encode(StudioSetup())
         var json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])

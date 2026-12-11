@@ -375,7 +375,8 @@ struct SolverSeason {
             case .mobility:
                 out.append(SolverContent.fitted(SolverContent.mobility(id: id, weekday: p.weekday, minutes: p.minutes,
                                                                        serves: serving, primaryId: goals.primary?.id,
-                                                                       balance: request.setup.wantsBalance),
+                                                                       balance: request.setup.wantsBalance,
+                                                                       withMobility: goals.goals.contains { $0.kind == .mobility }),
                                                 to: p.minutes, profile: request.profile))
             }
         }
@@ -430,7 +431,8 @@ struct SolverSeason {
                 out.append(SolverContent.fitted(SolverContent.mobility(id: id, weekday: p.weekday, minutes: p.minutes,
                                                                        serves: serves(p.item),
                                                                        primaryId: goals.primary?.id,
-                                                                       balance: request.setup.wantsBalance),
+                                                                       balance: request.setup.wantsBalance,
+                                                                       withMobility: goals.goals.contains { $0.kind == .mobility }),
                                                 to: p.minutes, profile: request.profile))
             }
         }

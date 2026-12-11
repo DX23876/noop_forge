@@ -34,7 +34,7 @@ final class StudioAddDoseTests: XCTestCase {
         let added = try XCTUnwrap(StudioAddDose.add(.strength, to: p, fromWeek: 1, catalog: []))
         XCTAssertEqual(added.week(0), p.week(0), "this week stays")
         for w in 1..<added.totalWeeks {
-            let new = added.week(w).filter { $0.id == "agelessStrength" }
+            let new = added.week(w).filter { $0.id.hasPrefix("agelessStrength") }
             XCTAssertEqual(new.count, 1)
             XCTAssertEqual(new.first?.minutes, StudioAddDose.Component.strength.minutes)
             XCTAssertNotEqual(new.first?.weekday, .tuesday, "not next to Monday's strength")

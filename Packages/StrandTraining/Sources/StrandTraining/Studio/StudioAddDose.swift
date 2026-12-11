@@ -92,7 +92,8 @@ public enum StudioAddDose {
                 && !strengthDays.contains { abs($0 - d.rawValue) <= 1 || abs($0 - d.rawValue) == 6 }
         }
         guard let day, let exercises = exercises(week, plan: plan, catalog: catalog), !exercises.isEmpty else { return nil }
-        let session = StudioSession(id: "agelessStrength", family: .strength, effort: .steady, title: "Full body",
+        // One id per day, so a second tap that finds another free day never repeats an id in the week.
+        let session = StudioSession(id: "agelessStrength-\(day.rawValue)", family: .strength, effort: .steady, title: "Full body",
                                     weekday: day, minutes: minutes, serves: [],
                                     content: .strength(StudioStrength(exercises: exercises)),
                                     reasons: [.wantedByWearer])
