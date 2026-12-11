@@ -31,7 +31,14 @@ takes v119.
   `i18n_audit.py` takes `StudioText.t` and view-model field literals as keys.
 - Checked: the parity gate clean, `i18n_audit.py --ci origin/main` PASS, Tools tests, NoopCore `swift build`, the
   Android Swift core and `compileFullDebugKotlin`, NOOPiOS simulator build (before the builder group's last iOS
-  edits). Not checked yet: photo round iOS beside Android, macOS `Strand` build, `Tools/local-tests.sh`, real strap.
+  edits), APK and Android unit tests. Commits `924f3f7ce` (port) and `018123447` (photo-round fixes: Android dates
+  and weekdays follow the app language, tied plan-check regions keep one order); NOOPiOS rebuilt after them.
+- Photo round (demo data, emulator `noop-check` with software GPU): builder cards, plan, plan check, forecast,
+  profile and strength sheet match iOS in structure and text. Not photographed on Android: guided session and
+  completion (the demo plan has no endurance session). The athlete profile stays empty on a fresh Android demo
+  install until the daily analysis pass has run. The emulator is barely usable on this Mac (start timeouts and ANRs
+  in ordinary start-up code while memory is full); Xcode closed for it.
+- Not checked yet: macOS `Strand` build, `Tools/local-tests.sh`, real strap, a real Android phone.
 - Known gaps (in the inventories): the coach's weekly Studio review switch (Android's coach has no weekly review),
   the step sheet's fixed detents, a few animation details.
 
