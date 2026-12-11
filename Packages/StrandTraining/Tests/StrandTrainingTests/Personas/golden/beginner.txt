@@ -55,7 +55,7 @@ week 12: 60 min
   1 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
   3 strength hard 12' Full body B | noop:deadlift 1×6-8@3, noop:overhead-press 1×6-8@3, exdb:0017 1×6-8@3
   6 walking easy 36' Easy walk | steady s(2160)
-content 423740b9d1d517f9
+content 31c1ecb902fa34d1
 
 ## balanced: 112 min a week, 12 weeks
 phases base×6 build×6
@@ -110,7 +110,7 @@ week 12: 96 min
   1 walking easy 36' key Long walk | steady s(2160)
   3 strength hard 24' Full body A | noop:back-squat 2×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
   6 walking easy 36' Easy walk | steady s(2160)
-content eb00a82c75362495
+content 3fa27c6e8c549ac9
 
 ## minimal: 97 min a week, 12 weeks
 phases base×6 build×6
@@ -165,4 +165,4 @@ week 12: 84 min
   1 walking easy 36' key Long walk | steady s(2160)
   3 strength hard 12' Full body A | noop:back-squat 1×6-8@3, noop:barbell-bench-press 1×6-8@3, exdb:0027 1×6-8@3
   6 walking easy 36' Easy walk | steady s(2160)
-content 27ef3bf6ee555223
+content 7bd92cf80679480f

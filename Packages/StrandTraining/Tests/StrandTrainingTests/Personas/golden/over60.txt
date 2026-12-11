@@ -91,7 +91,7 @@ week 12: 119 min
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 35' key Brisk walk | warmup s(300), 5×(work s(180), recover s(120)), cooldown s(300)
-content 8084356074a6ab35
+content ad9d4a428c9ca0fd
 
 ## balanced: 150 min a week, 12 weeks
 phases base×6 build×6
@@ -194,7 +194,7 @@ week 12: 150 min
   5 walking easy 37' Easy walk | steady s(2220)
   7 walking steady 30' key Brisk walk | warmup s(300), 4×(work s(180), recover s(120)), cooldown s(300)
   7 mobility recovery 9' Mobility | 6 drills
-content a77c13eb1349dd0f
+content 63004ae5fd99d033
 
 ## minimal: 121 min a week, 12 weeks
 phases base×6 build×6
@@ -285,4 +285,4 @@ week 12: 121 min
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 37' Easy walk | steady s(2220)
   7 walking easy 40' key Long walk | steady s(2400)
-content a01d3f1b4708d5ff
+content 75081ec17283e8df

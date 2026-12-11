@@ -14,9 +14,15 @@ struct StudioStrengthEditor: View {
     @Binding var session: StudioSession
     let detailed: Bool
     let exercises: [TrainingExercise]
-    var onAddExercise: () -> Void = {}
+    /// The plan's setup, for the swap list (equipment, style, avoided, spared parts); nil offers no swap.
+    var setup: StudioSetup? = nil
+    /// A swap for every week of the plan; nil keeps swaps to this week.
+    var onSwapWholePlan: ((StudioExercise, StudioSwapChoice) -> Void)? = nil
 
     @State private var open: String?
+    @State private var why: StudioExercise?
+    @State private var swapping: StudioExercise?
+    @State private var adding = false
 
     private var strength: StudioStrength {
         if case .strength(let s) = session.content { return s }
@@ -40,10 +46,27 @@ struct StudioStrengthEditor: View {
                 }
             }
             Section {
-                Button(action: onAddExercise) {
+                Button { adding = true } label: {
                     Label(String(localized: "Add exercise"), systemImage: "plus.circle.fill")
                         .font(.system(.callout, weight: .semibold))
                 }
+            }
+        }
+        .sheet(item: $why) { ex in StudioWhySheet(exercise: ex, name: name(ex.exerciseId)) }
+        .sheet(item: $swapping) { ex in
+            if let setup {
+                StudioSwapSheet(exercise: ex, session: session, setup: setup, catalogue: exercises, held: held,
+                                canChangeWholePlan: onSwapWholePlan != nil) { choice in
+                    swap(ex, choice)
+                }
+            }
+        }
+        .sheet(isPresented: $adding) {
+            NavigationStack {
+                TrainingExerciseLibraryView(exercises: exercises, mode: .addToRoutine, onPick: { e in
+                    adding = false
+                    add(e)
+                })
             }
         }
         .listStyle(.insetGrouped)
@@ -65,6 +88,8 @@ struct StudioStrengthEditor: View {
                     Text(summary(exercise))
                         .font(.system(.footnote))
                         .foregroundStyle(ForgeColor.secondary)
+                    StudioReasonChip(exercise: exercise) { why = exercise }
+                        .padding(.top, 2)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: open == exercise.id ? "chevron.up" : "chevron.down")
@@ -74,6 +99,12 @@ struct StudioStrengthEditor: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .swipeActions(edge: .leading) {
+            if setup != nil {
+                Button { swapping = exercise } label: { Label(String(localized: "Swap"), systemImage: "arrow.left.arrow.right") }
+                    .tint(StudioKind.tint(.strength))
+            }
+        }
         .swipeActions {
             Button(role: .destructive) {
                 var copy = strength.exercises
@@ -90,6 +121,34 @@ struct StudioStrengthEditor: View {
             }
         }
         .accessibilityHint(String(localized: "Shows the sets"))
+    }
+
+    /// Exercises a joint report holds back for now (`ExerciseSwap.held`, 14 days), as in the old planner.
+    private var held: Set<String> {
+        let today = StrengthDraftBuilder.dayString(Date())
+        return ExerciseSwap.held(ExerciseSwap.decode(UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey)),
+                                 today: today)
+    }
+
+    private func swap(_ ex: StudioExercise, _ choice: StudioSwapChoice) {
+        // The session in the sheet changes either way, so Done keeps it; the whole plan follows through the callback.
+        set(strength.exercises.map { e in
+            guard e.id == ex.id else { return e }
+            var out = e
+            out.exerciseId = choice.exerciseId
+            out.variant = nil
+            out.why = [.chosen]
+            return out
+        })
+        if choice.scope == .wholePlan { onSwapWholePlan?(ex, choice) }
+    }
+
+    private func add(_ e: TrainingExercise) {
+        var copy = strength.exercises
+        copy.append(StudioExercise(id: "\(session.id)-add-\(UUID().uuidString.prefix(8))", exerciseId: e.id,
+                                   sets: (0..<3).map { _ in StudioSet(kind: .working, repsMin: 8, repsMax: 12, rir: 2) },
+                                   restSeconds: 90, why: [.chosen]))
+        set(copy)
     }
 
     private func move(_ index: Int, by offset: Int) {

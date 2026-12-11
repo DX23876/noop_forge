@@ -63,10 +63,24 @@ public enum StudioMaterialize {
                 TrainingCSVImporter.deterministicUUID("studio-superset:\(id.uuidString):\($0)")
             }
             return RoutineExercise(id: exerciseId, exerciseId: ex.exerciseId, sets: sets, restSeconds: ex.restSeconds,
-                                   supersetId: superset, note: ex.note)
+                                   supersetId: superset,
+                                   progression: progression(ex, policy: strength.progression ?? .doubleProgression),
+                                   note: ex.note)
         }
         return TrainingRoutine(id: id, title: session.title, exercises: exercises,
+                               defaultProgression: ProgressionConfiguration(
+                                   policy: strength.progression ?? .doubleProgression, equipmentStep: true),
+                               excludeFromProgression: strength.progression == .off,
                                programId: programId(planId: planId), createdAt: now, updatedAt: now)
+    }
+
+    /// The logger's progression for one exercise: the session's rule over the exercise's own repetition range (its first
+    /// working set), stepped by the equipment's own step (`ProgressionConfiguration.equipmentStep`).
+    static func progression(_ ex: StudioExercise, policy: ProgressionPolicy) -> ProgressionConfiguration {
+        let work = ex.sets.first { $0.kind != .warmup }
+        let low = work?.repsMin ?? work?.repsMax ?? 8
+        return ProgressionConfiguration(policy: policy, repsMin: low, repsMax: max(low, work?.repsMax ?? low),
+                                        equipmentStep: true)
     }
 
     /// The routines of rows of the plan that carry one, read back from each row's session (`detail`).

@@ -30,12 +30,13 @@ extension AICoachEngine {
         let age = profileAge > 0 ? profileAge : nil
         let limits = PlanSafety.limits(settingsJSON: defaults.string(forKey: TrainingSafety.settingsKey), age: age)
         let marks = BodyCare.active(BodyCare.decode(defaults.string(forKey: BodyCare.settingsKey)), today: today)
-        let env = StudioCoachEnvironment(
+        var env = StudioCoachEnvironment(
             catalog: catalog, profile: profile, limits: limits,
             defaults: StudioCoachBridge.Defaults(today: today, weekStart: TrainingWeekStart.stored(defaults),
                                                  experience: profile?.experience ?? .beginner, place: .gym,
                                                  equipment: TrainingPreferences.availableEquipment),
             spared: Set(marks.map(\.part)), age: age, now: Int(Date().timeIntervalSince1970))
+        env.held = ExerciseSwap.held(ExerciseSwap.decode(defaults.string(forKey: ExerciseSwap.settingsKey)), today: today)
         return (store, env)
     }
 
@@ -256,6 +257,8 @@ enum StudioToolSchema {
         "supersets": choice(StudioSupersetUse.allCases.map(\.rawValue)),
         "rotation": choice(StudioRotation.allCases.map(\.rawValue)),
         "session_length": choice(StudioSessionLength.allCases.map(\.rawValue)),
+        "progression": choice([ProgressionPolicy.linear, .doubleProgression, .off].map(\.rawValue)),
+        "programme": choice(StudioProgrammes.ids),
         "focus_regions": list(choice(TrainingBodyRegion.allCases.map(\.rawValue)),
                               "Regions to give extra work without a muscle goal."),
         "start_day": ["type": "string", "description": "yyyy-MM-dd; defaults to the next week start."],

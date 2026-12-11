@@ -43,7 +43,7 @@ week 11: 55 min
 week 12: 30 min
   2 strength hard 15' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
   6 strength hard 15' Full body B | noop:deadlift 1×8-12@2, noop:overhead-press 1×8-12@2, exdb:0017 2×8-12@2
-content 57ae6099bba0dcaf
+content 93cc578cc83560b7
 
 ## balanced: 55 min a week, 12 weeks
 phases accumulation×4 intensification×4 realization×4
@@ -86,7 +86,7 @@ week 11: 55 min
 week 12: 30 min
   2 strength hard 15' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
   6 strength hard 15' Full body B | noop:deadlift 1×8-12@2, noop:overhead-press 1×8-12@2, exdb:0017 2×8-12@2
-content 3f330cb8a700d277
+content fc4a4da6a011a87f
 
 ## minimal: 36 min a week, 12 weeks
 phases accumulation×4 intensification×4 realization×4
@@ -129,4 +129,4 @@ week 11: 36 min
 week 12: 20 min
   2 strength hard 11' Full body A | noop:back-squat 1×3-5@2, noop:barbell-bench-press 1×3-5@2, exdb:0027 1×3-5@2
   6 strength hard 9' Full body B | noop:deadlift 1×8-12@2, noop:overhead-press 1×8-12@2, exdb:0017 1×8-12@2
-content b5ef7dbf6ac43fd5
+content 3661178a61ac1bed

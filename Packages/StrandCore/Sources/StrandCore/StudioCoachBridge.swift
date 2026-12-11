@@ -36,7 +36,7 @@ public enum StudioCoachBridge {
 
     /// A decoded value with the notes on what was filled in or adjusted (never an error).
     public struct Decoded<Value> {
-        public let value: Value
+        public var value: Value
         public let notes: [String]
     }
 
@@ -461,7 +461,14 @@ final class StudioCoachReader {
             rotation: pick(StudioRotation.self, o["rotation"], "rotation",
                            aliases: ["accessories_and_variants": .accessoriesAndVariants, "variants": .accessoriesAndVariants]),
             length: pick(StudioSessionLength.self, o["session_length"], "session_length"),
-            focus: focus.isEmpty ? nil : focus)
+            focus: focus.isEmpty ? nil : focus,
+            progression: pick(ProgressionPolicy.self, o["progression"], "progression",
+                              aliases: ["double": .doubleProgression, "manual": .off, "by_hand": .off]),
+            programme: string(o["programme"]).flatMap { id in
+                if StudioProgrammes.ids.contains(id) { return id }
+                fail("programme", "unknown programme \"\(id)\"; one of " + StudioProgrammes.ids.joined(separator: ", "))
+                return nil
+            })
         if !prefs.isEmpty { setupWithPrefs.strength = prefs }
         let periodization = pick(StudioPeriodization.self, o["periodization"], "periodization") ?? .automatic
 

@@ -45,6 +45,9 @@ enum TrainingPreferences {
     static let imperialWeightIncrementKey = "training.weightIncrementLbKg"
     static let weightUnitKey = "training.weightUnit"
     static let platePairsKey = "training.plateCalculator.available"
+    /// Steps per kind of equipment (`WeightSteps`), one value per unit like the plates.
+    static let weightStepsKey = "training.weightSteps"
+    static let imperialWeightStepsKey = "training.weightSteps.imperial"
     static let imperialPlatePairsKey = "training.plateCalculator.availableLbKg"
     static let defaultPlatePairs = "25,20,15,10,5,2.5,1.25"
     static let defaultImperialPlatePairsKg = [55.0, 45, 35, 25, 10, 5, 2.5]
@@ -204,8 +207,20 @@ enum TrainingPreferences {
         let plates = (UserDefaults.standard.string(forKey: plateKey) ?? defaultPlates)
             .split(separator: ",").compactMap { Double($0) }
         return WeightIncrement.step(equipmentIds: equipmentIds.map(TrainingDisplayNames.canonicalEquipment),
-                                    platePairsKg: plates,
+                                    platePairsKg: plates, steps: weightSteps,
                                     fallbackKg: configured > 0 ? configured : defaultIncrement)
+    }
+
+    /// The steps the wearer set per kind of equipment, in the current unit. A kind left unset uses the weight step
+    /// above, so nothing changes until a step is chosen.
+    static var weightSteps: WeightSteps {
+        let key = weightUnit == .pounds ? imperialWeightStepsKey : weightStepsKey
+        return WeightSteps.decode(UserDefaults.standard.string(forKey: key)) ?? WeightSteps()
+    }
+
+    static func setWeightSteps(_ steps: WeightSteps) {
+        let key = weightUnit == .pounds ? imperialWeightStepsKey : weightStepsKey
+        UserDefaults.standard.set(steps.encoded(), forKey: key)
     }
 
     static func setEquipment(_ values: Set<String>) {

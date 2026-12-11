@@ -289,6 +289,25 @@ public enum SessionRegulation {
         return down(raw)
     }
 
+    /// The load to offer for the next open working set after set `index` was done with a reserve logged (RIR, or RPE
+    /// read as 10 − RPE): `nextSetLoad` over the next set's repetitions at `targetRIR`. Nil when nothing was logged,
+    /// no set is open or the offer equals what the next set already holds. An offer, never a change by itself.
+    public static func nextSetOffer(sets: [NativeWorkoutSet], completed index: Int, targetRIR: Double = 2,
+                                    weightStepKg: Double) -> (setIndex: Int, weightKg: Double)? {
+        guard sets.indices.contains(index) else { return nil }
+        let done = sets[index]
+        guard done.phase == .work, done.isCompleted, let weight = done.weightKg, weight > 0, let reps = done.reps,
+              let effort = done.effort else { return nil }
+        let rir = effort.scale == .rir ? effort.value : 10 - effort.value
+        guard let next = sets.indices.first(where: { $0 > index && sets[$0].phase == .work && !sets[$0].isCompleted })
+        else { return nil }
+        let target = sets[next].reps ?? reps
+        guard let kg = nextSetLoad(e1RM: nil, targetRepsMin: target, targetRepsMax: target, targetRIR: targetRIR,
+                                   lastSet: (weight, reps, rir), weightStepKg: weightStepKg),
+              abs(kg - (sets[next].weightKg ?? weight)) >= 0.01 else { return nil }
+        return (next, kg)
+    }
+
     /// A back-off set's load from the top set: `backoffShare` (clamped to 0.5 to 1.0) of the top set, rounded down to
     /// the plate step and never below one step.
     public static func topSetBackoff(topSetKg: Double, backoffShare: Double, weightStepKg: Double) -> Double {

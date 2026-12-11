@@ -3241,6 +3241,15 @@ The owner wants the best training planner of all time as the app's showcase, in 
   goal may now repeat, each lift pinned in rank order. A swap applies to one week or the whole plan, where it is kept
   as a pin; "never again" adds the old exercise to the avoided ones; a joint report holds an exercise out of the
   swap list for 14 days as in the old planner. Agent decision, owner checks.
+- **S40** The old planner's strength features stay in the Studio. Every Studio strength session carries its progression
+  (linear for a beginner, double progression otherwise, the wearer's choice or "by hand" which excludes the session
+  from automatic progression), and the logger steps each lift by its own equipment (`ProgressionConfiguration
+  .equipmentStep`). Steps per kind of equipment are set in Settings › Training; a kind left unset keeps the general
+  weight step, so nothing changes until the wearer chooses one. StrongLifts 5×5 and Greyskull LP run in the Studio
+  as published, their sessions taking turns A, B, A then B, A, B. A joint report holds an exercise out of every
+  solve (the builder's and the coach's) for 14 days without writing it into the plan. After a set with its reserve
+  logged the logger offers the next set's load, one tap to take it, never changed by itself. Agent decision, owner
+  checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

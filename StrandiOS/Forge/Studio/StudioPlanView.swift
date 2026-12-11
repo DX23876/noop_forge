@@ -20,6 +20,8 @@ struct StudioPlanView: View {
 
     @State private var selected = 0
     @State private var opened: Opened?
+    /// Swaps for every week chosen in the open session, applied when it is saved (never on Cancel).
+    @State private var pendingSwaps: [(String, StudioSwapChoice)] = []
     @State private var guided: StudioSession?
     /// The plan week the guided session was opened from, so its own row is marked done.
     @State private var guidedWeek: Int?
@@ -74,11 +76,24 @@ struct StudioPlanView: View {
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
         .onAppear { selected = current ?? 0 }
         .sheet(isPresented: $remindersOpen) { StudioRemindersSheet(studio: studio, plan: plan) }
-        .sheet(item: $opened) { item in
+        .sheet(item: $opened, onDismiss: { pendingSwaps = [] }) { item in
             StudioSessionSheet(session: item.session, detailed: plan.setup.detailed, exercises: studio.exercises,
-                               onSave: { edited in save(plan.replacing(edited, inWeek: item.week, now: now)) },
+                               onSave: { edited in
+                                   // Whole-plan swaps first, against the weeks as they were, then this week's edits.
+                                   var next = plan
+                                   for (entryId, choice) in pendingSwaps {
+                                       next = next.swapping(entryId: entryId, sessionId: item.session.id, week: item.week,
+                                                            to: choice.exerciseId, scope: .wholePlan,
+                                                            neverAgain: choice.neverAgain, catalogue: studio.exercises,
+                                                            now: now)
+                                   }
+                                   pendingSwaps = []
+                                   save(next.replacing(edited, inWeek: item.week, now: now))
+                               },
                                onRemove: { save(plan.removing(sessionId: item.session.id, inWeek: item.week, now: now)) },
-                               onStart: { guidedWeek = item.week; guided = $0 })
+                               onStart: { guidedWeek = item.week; guided = $0 },
+                               setup: plan.setup,
+                               onSwapWholePlan: { entry, choice in pendingSwaps.append((entry.id, choice)) })
         }
         .fullScreenCover(item: $guided) { session in
             StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm },

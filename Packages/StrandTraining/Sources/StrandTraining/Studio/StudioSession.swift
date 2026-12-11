@@ -197,7 +197,13 @@ public struct StudioExercise: Codable, Equatable, Hashable, Sendable, Identifiab
 
 public struct StudioStrength: Codable, Equatable, Hashable, Sendable {
     public var exercises: [StudioExercise]
-    public init(exercises: [StudioExercise]) { self.exercises = exercises }
+    /// How the logger moves the loads from session to session (`ProgressionEngine`): linear for a beginner or a
+    /// linear programme, double progression otherwise, `.off` when the wearer steers by hand. Nil (a plan from before)
+    /// reads as double progression.
+    public var progression: ProgressionPolicy?
+    public init(exercises: [StudioExercise], progression: ProgressionPolicy? = nil) {
+        self.exercises = exercises; self.progression = progression
+    }
 }
 
 /// One mobility drill, a catalogue exercise or a stretch held for a time.

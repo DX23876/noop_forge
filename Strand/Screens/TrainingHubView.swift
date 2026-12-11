@@ -1529,6 +1529,7 @@ struct NativeWorkoutLoggerView: View {
                     if let notice = model.strapNotice {
                         StrapTapNotice(text: notice) { model.dismissStrapNotice() }
                     }
+                    if let offer = model.loadOffer { loadOfferCard(offer) }
                     workoutContent
                     Button { showingExercises = true } label: {
                         Label("Add exercise", systemImage: "plus.circle.fill")
@@ -3159,6 +3160,33 @@ struct NativeWorkoutLoggerView: View {
     // asked post-workout by `SessionRPECard`, already wired into `StrengthWorkoutSummaryView` below,
     // with its own reminder if it's skipped there. Asking it again mid-session would be a second,
     // unsynced answer to the same question, so this card is notes only while the workout is running.
+    /// The offer for the next set after a set with its reserve logged: the load and one tap to take it.
+    private func loadOfferCard(_ offer: NativeWorkoutSessionModel.LoadOffer) -> some View {
+        let weight = TrainingPreferences.formattedWeight(offer.weightKg, unit: weightUnit)
+        return NoopCard(tint: StrandPalette.accent) {
+            HStack(alignment: .center, spacing: 8) {
+                Image(systemName: offer.heavier ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                    .foregroundStyle(StrandPalette.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Next set: \(weight)?").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    Text(offer.heavier ? "The last set left more in the tank than planned."
+                                       : "The last set was harder than planned.")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Button("Use it") { model.acceptLoadOffer() }
+                    .buttonStyle(.borderedProminent).tint(StrandPalette.accent)
+                Button { model.dismissLoadOffer() } label: {
+                    Image(systemName: "xmark").foregroundStyle(StrandPalette.textSecondary)
+                }
+                .buttonStyle(.plain)
+                .frame(minWidth: 44, minHeight: 44)
+                .accessibilityLabel(Text("Dismiss"))
+            }
+        }
+    }
+
     private var noteCard: some View {
         NoopCard {
             TextField("Workout notes", text: Binding(

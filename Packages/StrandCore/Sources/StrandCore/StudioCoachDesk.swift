@@ -30,6 +30,8 @@ public struct StudioCoachEnvironment: Sendable {
     public var age: Int?
     /// Unix seconds, for the plan's timestamps.
     public var now: Int
+    /// Exercises a joint report holds out for now (`ExerciseSwap.held`); the coach's solves leave them out too.
+    public var held: Set<String> = []
 
     public init(catalog: [TrainingExercise], profile: AthleteProfile?, limits: PlanLimits,
                 defaults: StudioCoachBridge.Defaults, spared: Set<BodyCare.Part> = [], age: Int? = nil, now: Int) {
@@ -226,7 +228,11 @@ public enum StudioCoachDesk {
         -> Result<StudioCoachBridge.Decoded<StudioRequest>, StudioCoachBridge.BridgeError> {
         StudioCoachBridge.decodeRequest(input, catalog: env.catalog, defaults: env.defaults,
                                         profile: env.profile ?? AthleteProfile(computedFor: env.defaults.today),
-                                        limits: env.limits)
+                                        limits: env.limits).map { decoded in
+            var d = decoded
+            d.value.held = env.held
+            return d
+        }
     }
 
     /// The tool call's own notes and critiques, laid over the plan's.

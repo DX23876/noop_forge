@@ -226,15 +226,32 @@ public struct StudioGrowth: Codable, Equatable, Hashable, Sendable {
     /// shrinking the whole phase's start so it can grow. Lighter weeks still lighten them. Sorted, so the same plan
     /// always encodes the same.
     public var holding: [String]
+    /// The strength sessions take turns from week to week (a published programme's A, B, A then B, A, B): in every
+    /// second week each strength session holds the next one's content.
+    public var alternates: Bool
 
     public init(enduranceStep: Double = 0, addSetEveryWeeks: Int = 0, lighterEvery: Int = 0, lighterShare: Double = 0.6,
-                holding: [String] = []) {
+                holding: [String] = [], alternates: Bool = false) {
         self.enduranceStep = min(max(0, enduranceStep), 0.3); self.addSetEveryWeeks = max(0, addSetEveryWeeks)
         self.lighterEvery = max(0, lighterEvery); self.lighterShare = min(max(0.3, lighterShare), 1)
         self.holding = Array(Set(holding)).sorted()
+        self.alternates = alternates
     }
 
-    private enum CodingKeys: String, CodingKey { case enduranceStep, addSetEveryWeeks, lighterEvery, lighterShare, holding }
+    private enum CodingKeys: String, CodingKey {
+        case enduranceStep, addSetEveryWeeks, lighterEvery, lighterShare, holding, alternates
+    }
+
+    /// Writes `alternates` only when set, so every plan without a programme encodes as before.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(enduranceStep, forKey: .enduranceStep)
+        try c.encode(addSetEveryWeeks, forKey: .addSetEveryWeeks)
+        try c.encode(lighterEvery, forKey: .lighterEvery)
+        try c.encode(lighterShare, forKey: .lighterShare)
+        try c.encode(holding, forKey: .holding)
+        if alternates { try c.encode(true, forKey: .alternates) }
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -242,7 +259,8 @@ public struct StudioGrowth: Codable, Equatable, Hashable, Sendable {
                   addSetEveryWeeks: try c.decode(Int.self, forKey: .addSetEveryWeeks),
                   lighterEvery: try c.decode(Int.self, forKey: .lighterEvery),
                   lighterShare: try c.decode(Double.self, forKey: .lighterShare),
-                  holding: try c.decodeIfPresent([String].self, forKey: .holding) ?? [])
+                  holding: try c.decodeIfPresent([String].self, forKey: .holding) ?? [],
+                  alternates: try c.decodeIfPresent(Bool.self, forKey: .alternates) ?? false)
     }
 }
 
@@ -454,11 +472,33 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
 
 /// The growth rule, kept apart so the simulation and the audit apply exactly what the board shows.
 public enum StudioGrowthRule {
+    /// The week with each strength session's content (and title) taken from the next distinct session in weekday
+    /// order: A, B, A becomes B, A, B.
+    static func alternated(_ template: [StudioSession]) -> [StudioSession] {
+        let strength = template.indices.filter { if case .strength = template[$0].content { return true }; return false }
+            .sorted { template[$0].weekday.rawValue < template[$1].weekday.rawValue }
+        var turns: [(String, StudioContent)] = []
+        for k in strength where !turns.contains(where: { $0.0 == template[k].title }) {
+            turns.append((template[k].title, template[k].content))
+        }
+        guard turns.count > 1 else { return template }
+        var out = template
+        for k in strength {
+            guard let at = turns.firstIndex(where: { $0.0 == template[k].title }) else { continue }
+            let next = turns[(at + 1) % turns.count]
+            out[k].title = next.0
+            out[k].content = next.1
+        }
+        return out
+    }
+
     public static func apply(_ growth: StudioGrowth, to template: [StudioSession], weekInPhase n: Int) -> [StudioSession] {
         let lighter = growth.lighterEvery > 0 && (n + 1) % growth.lighterEvery == 0
         // Weeks of growth before this one, not counting earlier lighter weeks.
         let lighterBefore = growth.lighterEvery > 0 ? n / growth.lighterEvery : 0
         let grown = n - lighterBefore
+        var template = template
+        if growth.alternates, n % 2 == 1 { template = alternated(template) }
         return template.map { s in
             var s = s
             switch s.content {

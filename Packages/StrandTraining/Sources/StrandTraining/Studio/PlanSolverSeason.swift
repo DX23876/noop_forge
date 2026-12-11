@@ -246,7 +246,8 @@ struct SolverSeason {
                     StudioCatalogue.regionLimit($0, profile: request.profile, experience: experience)
                 }
                 growth = StudioGrowth(enduranceStep: step, lighterEvery: shape.lighterEvery, lighterShare: lighterShare,
-                                      holding: held.map { sessionId(pi, $0) })
+                                      holding: held.map { sessionId(pi, $0) },
+                                      alternates: programme != nil)
                 weeks = (0..<shape.weeks).map { StudioGrowthRule.apply(growth, to: template, weekInPhase: $0) }
                 tested = [:]
                 for n in shape.testWeeks where n < shape.weeks {
@@ -437,7 +438,7 @@ struct SolverSeason {
                                  dayIndex: Int, phase: StudioPhase.Kind, phaseIndex: Int, weeksToRace: Int?,
                                  serves: [String], upperOnly: Bool = false) -> StudioSession? {
         let key = "\(id)|\(weekday.rawValue)|\(minutes)|\(template)|\(count)|\(dayIndex)|\(phase.rawValue)|\(weeksToRace ?? -1)"
-            + (upperOnly ? "|upper" : "")
+            + (upperOnly ? "|upper" : "") + (programme.map { "|p\($0.id)" } ?? "")
         if let hit = cache.strength[key] { return hit }
         let made = makeStrengthSession(id: id, weekday: weekday, minutes: minutes, template: template, count: count,
                                        dayIndex: dayIndex, phase: phase, phaseIndex: phaseIndex,
@@ -449,6 +450,10 @@ struct SolverSeason {
     private func makeStrengthSession(id: String, weekday: TrainingWeekday, minutes: Int, template: Int, count: Int,
                                      dayIndex: Int, phase: StudioPhase.Kind, phaseIndex: Int, weeksToRace: Int?,
                                      serves: [String], upperOnly: Bool) -> StudioSession? {
+        if let programme {
+            return programmeSession(programme, id: id, weekday: weekday, minutes: minutes, dayIndex: dayIndex,
+                                    serves: serves)
+        }
         let model = Periodization.strengthModel(request)
         let dose = SolverStrength.dose(goals: goals, model: model, phase: phase, dayIndex: dayIndex)
         let days = max(2, count)
@@ -463,7 +468,10 @@ struct SolverSeason {
         }
         plan.spare = request.setup.spare
         plan.limits = request.limits
-        plan.avoided = request.setup.avoided
+        // A held exercise is given by catalogue id; the builder compares identity keys.
+        plan.avoided = request.setup.avoided.union(request.held).union(request.held.compactMap { id in
+            catalog.first { $0.id == id }.map(ExerciseIdentity.key)
+        })
         plan.pins = pins()
         plan.style = prefs?.style
         plan.supersets = prefs?.supersets
@@ -563,12 +571,44 @@ struct SolverSeason {
         let title = upperOnly ? "Upper" : routine.title
         let session = StudioSession(id: id, family: .strength, effort: .hard, title: title, weekday: weekday,
                                     minutes: minutes, isKey: false, serves: serves,
-                                    content: .strength(StudioStrength(exercises: exercises)), reasons: reasons)
+                                    content: .strength(StudioStrength(exercises: exercises, progression: progression)),
+                                    reasons: reasons)
         let pulls: Set<String> = Set(routine.exercises.enumerated().compactMap { i, ex in
             guard let p = draft.slots[ex.id]?.pattern, p == .horizontalPull || p == .verticalPull else { return nil }
             return "\(id)-e\(i)"
         })
         return SolverContent.fitted(session, to: minutes, profile: request.profile) { pulls.contains($0.id) }
+    }
+
+    /// How loads move in the logger: the wearer's choice, else linear for a beginner and double progression for
+    /// everyone else, as the old planner chose (`PlanBuilder.progression`).
+    private var progression: ProgressionPolicy {
+        request.setup.strength?.progression ?? (request.setup.experience == .beginner ? .linear : .doubleProgression)
+    }
+
+    /// The published programme the wearer runs, when the catalogue knows it.
+    private var programme: StudioProgrammes.Programme? {
+        request.setup.strength?.programme.flatMap(StudioProgrammes.programme)
+    }
+
+    /// A strength day of a published programme: its sessions in turn by the day's place in the week (A, B, A), as
+    /// published, neither fitted nor dosed; the next week takes the other turn (`StudioGrowth.alternates`).
+    private func programmeSession(_ p: StudioProgrammes.Programme, id: String, weekday: TrainingWeekday, minutes: Int,
+                                  dayIndex: Int, serves: [String]) -> StudioSession? {
+        guard !p.sessions.isEmpty else { return nil }
+        let turn = p.sessions[dayIndex % p.sessions.count]
+        let exercises = turn.exercises.enumerated().map { i, ex in
+            StudioExercise(id: "\(id)-e\(i)", exerciseId: ex.exerciseId, sets: ex.sets, restSeconds: ex.restSeconds,
+                           supersetGroup: ex.supersetGroup, note: ex.note, why: ex.why, slot: ex.slot)
+        }
+        var reasons: [StudioReason] = []
+        if let primary = goals.primary?.id, serves.contains(primary) { reasons.append(.servesPrimaryGoal) }
+        reasons.append(.heavyDay)
+        return StudioSession(id: id, family: .strength, effort: .hard, title: turn.title, weekday: weekday,
+                             minutes: minutes, isKey: false, serves: serves,
+                             content: .strength(StudioStrength(exercises: exercises,
+                                                               progression: request.setup.strength?.progression ?? p.policy)),
+                             reasons: reasons)
     }
 
     /// Why an exercise is there, most telling first: the wearer's choice, a goal's lift, a main lift, a focus, a spared

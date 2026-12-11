@@ -326,11 +326,16 @@ public struct ProgressionConfiguration: Codable, Equatable, Sendable {
     /// Optional effort boundary for a routine. Absent means recorded RIR/RPE is informative but cannot
     /// change success or failure of an otherwise completed prescription.
     public var targetEffort: TrainingEffortRating?
+    /// The step comes from the equipment at the time of the session (`WeightIncrement`, Settings › Training) rather
+    /// than `weightIncrementKg`. A Studio plan sets it, so a dumbbell lift does not jump by a barbell's two plates.
+    public var equipmentStep: Bool?
 
     public init(policy: ProgressionPolicy = .off, weightIncrementKg: Double = 2.5,
                 durationIncrementS: Int = 5, repsMin: Int = 6, repsMax: Int = 10,
                 failuresBeforeDeload: Int = 3, deloadFactor: Double = 0.9,
-                bodyweightMaxSets: Int = 6, targetEffort: TrainingEffortRating? = nil) {
+                bodyweightMaxSets: Int = 6, targetEffort: TrainingEffortRating? = nil,
+                equipmentStep: Bool? = nil) {
+        self.equipmentStep = equipmentStep
         self.policy = policy
         self.weightIncrementKg = max(0.1, weightIncrementKg)
         self.durationIncrementS = max(1, durationIncrementS)

@@ -142,6 +142,9 @@ public struct StudioRequest: Equatable, Sendable {
     public var busy: [String: [ClosedRange<Int>]]
     /// Weeks to plan when no dated goal sets the length.
     public var openEndedWeeks: Int
+    /// Exercises a joint report holds out for now (`ExerciseSwap.held`, 14 days): left out of this solve, never written
+    /// into the plan's own avoided list.
+    public var held: Set<String> = []
 
     public init(goals: StudioGoalStack, availability: StudioAvailability, setup: StudioSetup,
                 periodization: StudioPeriodization = .automatic, profile: AthleteProfile, limits: PlanLimits = .init(),

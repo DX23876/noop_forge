@@ -273,6 +273,8 @@ private struct SettingsPageContent: View, Equatable {
     @AppStorage(TrainingPreferences.warmupRestKey) private var trainingWarmupRestSeconds = TrainingPreferences.defaultWarmupRestSeconds
     @AppStorage(TrainingPreferences.restPauseKey) private var trainingRestPauseSeconds = TrainingPreferences.defaultRestPauseSeconds
     @AppStorage(TrainingPreferences.weightIncrementKey) private var trainingWeightIncrement = TrainingPreferences.defaultWeightIncrementKg
+    /// Redraws the per-equipment step rows after a change (they read through `TrainingPreferences`).
+    @State private var trainingWeightStepsRevision = 0
     @AppStorage(TrainingPreferences.imperialWeightIncrementKey) private var trainingImperialWeightIncrement = TrainingPreferences.defaultImperialWeightIncrementKg
     @AppStorage(TrainingPreferences.weightUnitKey) private var trainingWeightUnitRaw = ""
     @AppStorage(TrainingPreferences.mediaPresentationKey) private var trainingMediaRaw = TrainingMediaPresentation.large.rawValue
@@ -1537,6 +1539,39 @@ private struct SettingsPageContent: View, Equatable {
         }
     }
 
+    /// One step per kind of equipment (round-2 plan D.4); "Same as weight step" leaves the kind on the step above.
+    private var trainingWeightStepsRows: some View {
+        VStack(spacing: 0) {
+            trainingWeightStepsRow("Dumbbells", "dumbbell.fill", \.dumbbellKg)
+            trainingWeightStepsRow("Machines", "gearshape.fill", \.machineKg)
+            trainingWeightStepsRow("Kettlebells", "scalemass", \.kettlebellKg)
+            trainingWeightStepsRow("Cables", "cable.connector", \.cableKg)
+        }
+    }
+
+    private func trainingWeightStepsRow(_ label: LocalizedStringKey, _ symbol: String,
+                                        _ path: WritableKeyPath<WeightSteps, Double?>) -> some View {
+        let binding = Binding<Double>(
+            get: { TrainingPreferences.weightSteps[keyPath: path] ?? 0 },
+            set: { value in
+                var steps = TrainingPreferences.weightSteps
+                steps[keyPath: path] = value > 0 ? value : nil
+                TrainingPreferences.setWeightSteps(steps)
+                trainingWeightStepsRevision += 1
+            })
+        return FormRow(icon: SettingsIcon(symbol), label: label) {
+            Picker(label, selection: binding) {
+                Text("Same as weight step").tag(0.0)
+                ForEach(trainingWeightUnit == .pounds
+                        ? TrainingPreferences.imperialWeightIncrementChoicesKg
+                        : TrainingPreferences.weightIncrementChoices, id: \.self) { value in
+                    Text(TrainingPreferences.formattedWeight(value, unit: trainingWeightUnit)).tag(value)
+                }
+            }.labelsHidden().pickerStyle(.menu).settingsMenuTint(classic: StrandPalette.accent)
+        }
+        .id(trainingWeightStepsRevision)
+    }
+
     private var trainingNewExerciseSetsStepper: some View {
         Stepper(value: $trainingNewExerciseSets,
                 in: 1...6) {
@@ -1624,11 +1659,14 @@ private struct SettingsPageContent: View, Equatable {
                               + Text.paragraphBreak
                               + Text("Changes training entry and display only. Saved weights remain in kilograms, so switching units never rewrites a workout.")
                               + Text.paragraphBreak
-                              + Text("Used by the − and + buttons for dumbbells, machines and cables. Barbell exercises step by two of the smallest plates saved in the plate calculator. You can also type any weight directly.")) {
+                              + Text("Used by the − and + buttons for dumbbells, machines and cables. Barbell exercises step by two of the smallest plates saved in the plate calculator. You can also type any weight directly.")
+                              + Text.paragraphBreak
+                              + Text("The smallest jump each kind of equipment allows. The barbell uses two of your smallest plates.")) {
                 trainingSetEffortRow
                 trainingSessionRatingRow
                 trainingWeightUnitRow
                 trainingWeightStepRow
+                trainingWeightStepsRows
                 trainingNewExerciseSetsStepper
             }
             SettingsListGroup(title: "Rest times") {
@@ -1704,6 +1742,11 @@ private struct SettingsPageContent: View, Equatable {
                 rowDivider
                 trainingWeightStepRow
                 Text("Used by the − and + buttons for dumbbells, machines and cables. Barbell exercises step by two of the smallest plates saved in the plate calculator. You can also type any weight directly.")
+                    .settingsCaption()
+                rowDivider
+                trainingGroupLabel("Weight steps")
+                trainingWeightStepsRows
+                Text("The smallest jump each kind of equipment allows. The barbell uses two of your smallest plates.")
                     .settingsCaption()
                 rowDivider
                 trainingNewExerciseSetsStepper

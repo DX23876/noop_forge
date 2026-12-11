@@ -269,3 +269,98 @@ final class StudioSwapTests: XCTestCase {
         XCTAssertFalse(all.setup.avoided.isEmpty)
     }
 }
+
+/// The old planner's strength features kept in the Studio: published programmes, progression, weight steps and joint
+/// holds.
+final class StudioOldPlannerFeatureTests: XCTestCase {
+    private let library = PlanSolverTests.library
+
+    private func request(_ prefs: StudioStrengthPrefs?, experience: TrainingExperience = .intermediate) -> StudioRequest {
+        StudioPersonaBankTests.request([StudioGoal(id: "s", kind: .strength)],
+                                       StudioPersonaBankTests.days([(.monday, 60), (.wednesday, 60), (.friday, 60)]),
+                                       StudioSetup(experience: experience, strength: prefs),
+                                       AthleteProfile(experience: experience, computedFor: StudioPersonaBankTests.start),
+                                       weeks: 8)
+    }
+
+    private func titles(_ p: StudioPlan, _ w: Int) -> [String] {
+        p.week(w).filter { if case .strength = $0.content { return true }; return false }
+            .sorted { $0.weekday.rawValue < $1.weekday.rawValue }.map(\.title)
+    }
+
+    func testFiveByFiveTakesTurnsAndKeepsItsSets() {
+        let plan = PlanSolver.solve(request(StudioStrengthPrefs(programme: "stronglifts-5x5")), catalog: library).first!.plan
+        XCTAssertEqual(titles(plan, 0), ["5×5 A", "5×5 B", "5×5 A"])
+        XCTAssertEqual(titles(plan, 1), ["5×5 B", "5×5 A", "5×5 B"])
+        let a = plan.week(0).first { $0.title == "5×5 A" }!
+        guard case .strength(let st) = a.content else { return XCTFail() }
+        XCTAssertEqual(st.progression, .linear)
+        XCTAssertEqual(st.exercises.map(\.exerciseId), ["noop:back-squat", "noop:barbell-bench-press", "noop:barbell-row"])
+        XCTAssertTrue(st.exercises.allSatisfy { $0.sets.filter { $0.kind == .working }.count == 5 })
+        XCTAssertEqual(StudioProgrammes.programme("greyskull-lp")?.policy, .greyskullLP)
+    }
+
+    func testTheEngineChoosesLinearForBeginnersAndTheMaterializedRoutineCarriesIt() {
+        let beginner = PlanSolver.solve(request(nil, experience: .beginner), catalog: library).first!.plan
+        let session = beginner.week(0).first { if case .strength = $0.content { return true }; return false }!
+        guard case .strength(let st) = session.content else { return XCTFail() }
+        XCTAssertEqual(st.progression, .linear)
+        let routine = StudioMaterialize.routine(for: session, planId: beginner.id, week: 0, now: 0)!
+        XCTAssertEqual(routine.defaultProgression.policy, .linear)
+        XCTAssertTrue(routine.exercises.allSatisfy { $0.progression?.equipmentStep == true })
+        let off = PlanSolver.solve(request(StudioStrengthPrefs(progression: .off)), catalog: library).first!.plan
+        let offSession = off.week(0).first { if case .strength = $0.content { return true }; return false }!
+        XCTAssertTrue(StudioMaterialize.routine(for: offSession, planId: off.id, week: 0, now: 0)!.excludeFromProgression)
+    }
+
+    func testAHeldExerciseStaysOutOfTheSolveButNotOutOfThePlan() {
+        var r = request(nil)
+        let first = PlanSolver.solve(r, catalog: library).first!.plan
+        let used = Set(first.week(0).flatMap { s -> [String] in
+            if case .strength(let st) = s.content { return st.exercises.map(\.exerciseId) } else { return [] }
+        })
+        let hold = used.first { $0 == "noop:back-squat" } ?? used.first!
+        r.held = [hold]
+        let held = PlanSolver.solve(r, catalog: library).first!.plan
+        let after = held.week(0).flatMap { s -> [String] in
+            if case .strength(let st) = s.content { return st.exercises.map(\.exerciseId) } else { return [] }
+        }
+        XCTAssertFalse(after.contains(hold))
+        XCTAssertFalse(held.setup.avoided.contains(hold))
+    }
+
+    func testWeightStepsPerEquipment() {
+        let kg = WeightSteps.defaults(imperial: false)
+        XCTAssertEqual(WeightIncrement.step(equipmentIds: ["barbell"], platePairsKg: [1.25, 2.5], steps: kg, fallbackKg: 2.5), 2.5)
+        XCTAssertEqual(WeightIncrement.step(equipmentIds: ["dumbbell"], platePairsKg: [1.25], steps: kg, fallbackKg: 2.5), 2)
+        XCTAssertEqual(WeightIncrement.step(equipmentIds: ["machine"], platePairsKg: [], steps: kg, fallbackKg: 2.5), 5)
+        XCTAssertEqual(WeightIncrement.step(equipmentIds: ["kettlebell"], platePairsKg: [], steps: kg, fallbackKg: 2.5), 4)
+        XCTAssertEqual(WeightIncrement.step(equipmentIds: ["cable"], platePairsKg: [], steps: kg, fallbackKg: 1), 2.5)
+        XCTAssertEqual(WeightIncrement.step(equipmentIds: ["band"], platePairsKg: [], steps: kg, fallbackKg: 1), 1)
+        let lb = WeightSteps.defaults(imperial: true)
+        XCTAssertEqual(WeightIncrement.step(equipmentIds: ["dumbbell"], platePairsKg: [], steps: lb, fallbackKg: 1) / 0.45359237,
+                       5, accuracy: 0.0001)
+        XCTAssertEqual(WeightSteps.decode(kg.encoded()), kg)
+    }
+
+    func testTheNextSetOfferFollowsTheLoggedReserve() {
+        let easy = [NativeWorkoutSet(index: 0, weightKg: 60, reps: 8, effort: .init(scale: .rir, value: 5), isCompleted: true),
+                    NativeWorkoutSet(index: 1, weightKg: 60, reps: 8)]
+        let up = SessionRegulation.nextSetOffer(sets: easy, completed: 0, weightStepKg: 1.25)
+        XCTAssertEqual(up?.setIndex, 1)
+        XCTAssertGreaterThan(up?.weightKg ?? 0, 60)
+        let onTarget = [NativeWorkoutSet(index: 0, weightKg: 60, reps: 8, effort: .init(scale: .rir, value: 2), isCompleted: true),
+                        NativeWorkoutSet(index: 1, weightKg: 60, reps: 8)]
+        XCTAssertNil(SessionRegulation.nextSetOffer(sets: onTarget, completed: 0, weightStepKg: 2.5))
+        let hard = [NativeWorkoutSet(index: 0, weightKg: 60, reps: 8, effort: .init(scale: .rpe, value: 10), isCompleted: true),
+                    NativeWorkoutSet(index: 1, weightKg: 60, reps: 8)]
+        XCTAssertLessThan(SessionRegulation.nextSetOffer(sets: hard, completed: 0, weightStepKg: 2.5)?.weightKg ?? 99, 60)
+        let unrated = [NativeWorkoutSet(index: 0, weightKg: 60, reps: 8, isCompleted: true), NativeWorkoutSet(index: 1)]
+        XCTAssertNil(SessionRegulation.nextSetOffer(sets: unrated, completed: 0, weightStepKg: 2.5))
+    }
+
+    func testAnOldPlanStillReadsAReason() {
+        let ex = StudioExercise(id: "x", exerciseId: "noop:lateral-raise", sets: [])
+        XCTAssertEqual(StudioExerciseWhy.reasons(ex), [.supportsMainLifts])
+    }
+}

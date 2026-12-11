@@ -20,6 +20,41 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     /// Why the last strap double-tap or Watch "complete set" was not acted on, shown on the phone and the
     /// Lock Screen: the missing buzz alone does not say why. Cleared by the next completed set, or dismissed.
     @Published private(set) var strapNotice: String?
+    /// The load offered for the next set after a set with its reserve logged (`SessionRegulation.nextSetOffer`).
+    @Published private(set) var loadOffer: LoadOffer?
+
+    struct LoadOffer: Equatable {
+        let exerciseId: UUID
+        let setId: UUID
+        let weightKg: Double
+        let heavier: Bool
+    }
+
+    /// Looks for an offer after set `setIndex` of exercise `exerciseIndex`; replaces any earlier one.
+    private func refreshLoadOffer(exerciseIndex: Int, setIndex: Int) {
+        let exercise = draft.exercises[exerciseIndex]
+        let step = TrainingPreferences.weightStep(for: exercise.equipmentSnapshot?.equipmentIds ?? [])
+        guard let offer = SessionRegulation.nextSetOffer(sets: exercise.sets, completed: setIndex, weightStepKg: step)
+        else {
+            if loadOffer?.exerciseId == exercise.id { loadOffer = nil }
+            return
+        }
+        let current = exercise.sets[offer.setIndex].weightKg ?? exercise.sets[setIndex].weightKg ?? 0
+        loadOffer = LoadOffer(exerciseId: exercise.id, setId: exercise.sets[offer.setIndex].id,
+                              weightKg: offer.weightKg, heavier: offer.weightKg > current)
+    }
+
+    /// Takes the offered load for its set.
+    func acceptLoadOffer() {
+        guard let offer = loadOffer,
+              let e = draft.exercises.firstIndex(where: { $0.id == offer.exerciseId }),
+              let s = draft.exercises[e].sets.firstIndex(where: { $0.id == offer.setId }) else { loadOffer = nil; return }
+        draft.exercises[e].sets[s].weightKg = offer.weightKg
+        loadOffer = nil
+        touchAndPersist()
+    }
+
+    func dismissLoadOffer() { loadOffer = nil }
 
     nonisolated let id = UUID()
     private let repo: Repository
@@ -274,6 +309,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
             draft.cursor = .init(exerciseId: draft.exercises[exerciseIndex].id,
                 setId: draft.exercises[exerciseIndex].sets.first(where: { !$0.isCompleted })?.id)
             startRestAfterCompletedSet(exerciseIndex: exerciseIndex, setIndex: setIndex)
+            refreshLoadOffer(exerciseIndex: exerciseIndex, setIndex: setIndex)
         }
         touchAndPersist(immediate: true)
     }
@@ -376,6 +412,9 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         guard draft.exercises.indices.contains(exerciseIndex),
               draft.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
         draft.exercises[exerciseIndex].sets[setIndex].effort = .init(scale: scale, value: value)
+        if draft.exercises[exerciseIndex].sets[setIndex].isCompleted {
+            refreshLoadOffer(exerciseIndex: exerciseIndex, setIndex: setIndex)
+        }
         touchAndPersist()
     }
 

@@ -152,9 +152,13 @@ enum StrengthDraftBuilder {
                   let planned = routines.first(where: { $0.id == routineId })?.exercises
                     .first(where: { $0.exerciseId == draft.exercises[index].exerciseId }),
                   let definition = definitions[draft.exercises[index].exerciseId] else { continue }
-            let configuration = planned.progression
+            var configuration = planned.progression
                 ?? byRoutineExercise[planned.id]?.1
                 ?? ProgressionConfiguration()
+            // A Studio plan steps each lift by its own equipment's step (round-2 plan D.4).
+            if configuration.equipmentStep == true {
+                configuration.weightIncrementKg = TrainingPreferences.weightStep(for: definition.equipmentIds)
+            }
             // Native and imported sessions of the same reviewed exercise, oldest first, each counted once.
             let history = performance.entries(for: planned.exerciseId).compactMap { entry -> ProgressionSession? in
                 let work = entry.workingSets

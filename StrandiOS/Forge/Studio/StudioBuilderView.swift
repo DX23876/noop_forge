@@ -240,6 +240,11 @@ struct StudioBuilderView: View {
                 }
             }
             .forgeCard()
+            if setup.trainsStrength(goals) {
+                StudioStrengthPrefsCard(prefs: Binding(get: { setup.strength ?? recommendedStrength },
+                                                       set: { setup.strength = $0 }),
+                                        recommended: recommendedStrength, detailed: setup.detailed)
+            }
             healthAndFood
             if !hasEatingPlan {
                 StudioEatingCard(eating: $setup.eating, suggested: StudioSetup.suggestedEating(goals), hasWeight: hasWeight)
@@ -521,9 +526,21 @@ struct StudioBuilderView: View {
         let place: EquipmentProfiles.Place = s.place == .gym ? .gym : (s.place == .home ? .home : .away)
         let saved = EquipmentProfiles.decode(UserDefaults.standard.string(forKey: EquipmentProfiles.settingsKey))
         s.equipment = saved.equipment(place) ?? (s.place == .gym ? [] : ["bodyweight"])
-        return StudioRequest(goals: goals, availability: availability, setup: s, periodization: periodization,
-                             profile: studio.profile, limits: limits, startDay: startDay, today: studio.today,
-                             busy: availability.usesCalendar ? busy : [:], openEndedWeeks: openEndedWeeks)
+        // What the strength card shows is what the engine plans: the recommendation until the wearer changes it.
+        if s.strength == nil, s.trainsStrength(goals) { s.strength = recommendedStrength }
+        var r = StudioRequest(goals: goals, availability: availability, setup: s, periodization: periodization,
+                              profile: studio.profile, limits: limits, startDay: startDay, today: studio.today,
+                              busy: availability.usesCalendar ? busy : [:], openEndedWeeks: openEndedWeeks)
+        // A joint report holds an exercise out of this solve for 14 days, as in the old planner.
+        r.held = ExerciseSwap.held(ExerciseSwap.decode(UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey)),
+                                   today: studio.today)
+        return r
+    }
+
+    /// The coach's suggestion for how strength is trained, from the place, the experience and the week.
+    private var recommendedStrength: StudioStrengthPrefs {
+        StudioStrengthPrefs.recommended(goals: goals, experience: setup.experience, place: setup.place,
+                                        availability: availability)
     }
 
     /// The plan's first day: today when the week starts today, else the next week's first day.

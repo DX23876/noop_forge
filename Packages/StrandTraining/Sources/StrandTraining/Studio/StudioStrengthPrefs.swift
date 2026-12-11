@@ -58,6 +58,20 @@ public enum StudioExerciseReason: Codable, Hashable, Sendable {
     case style(StudioStrengthStyle)
     case rotated
     case pairedForTime
+    /// Part of a published programme run as published (`StudioProgrammes`).
+    case programme(String)
+    /// An extra with no reason of its own.
+    case supportsMainLifts
+}
+
+/// The one reader of an exercise's reasons for the chip and the "Why this exercise" sheet (round-2 plan D.8): what the
+/// solver wrote, else what the slot shows (an old plan), else "Supports the main lifts".
+public enum StudioExerciseWhy {
+    public static func reasons(_ exercise: StudioExercise) -> [StudioExerciseReason] {
+        if let why = exercise.why, !why.isEmpty { return why }
+        if let slot = exercise.slot, SolverStrength.mainPatterns.contains(slot.pattern) { return [.mainLift(slot.pattern)] }
+        return [.supportsMainLifts]
+    }
 }
 
 public struct StudioStrengthPrefs: Codable, Equatable, Hashable, Sendable {
@@ -69,17 +83,23 @@ public struct StudioStrengthPrefs: Codable, Equatable, Hashable, Sendable {
     public var focus: [TrainingBodyRegion]?
     /// Swaps on the board kept through every rebuild, keyed like the old planner's.
     public var pins: [PlanPin]?
+    /// How loads move from session to session; nil lets the engine choose (linear for a beginner, double progression
+    /// otherwise), `.off` keeps every load in the wearer's hands (the old planner's "exclude from progression").
+    public var progression: ProgressionPolicy?
+    /// A published programme run as published (`StudioProgrammes`): its sessions take turns A, B, A then B, A, B.
+    public var programme: String?
 
     public init(style: StudioStrengthStyle? = nil, supersets: StudioSupersetUse? = nil, rotation: StudioRotation? = nil,
-                length: StudioSessionLength? = nil, focus: [TrainingBodyRegion]? = nil, pins: [PlanPin]? = nil) {
+                length: StudioSessionLength? = nil, focus: [TrainingBodyRegion]? = nil, pins: [PlanPin]? = nil,
+                progression: ProgressionPolicy? = nil, programme: String? = nil) {
         self.style = style; self.supersets = supersets; self.rotation = rotation; self.length = length
-        self.focus = focus; self.pins = pins
+        self.focus = focus; self.pins = pins; self.progression = progression; self.programme = programme
     }
 
     /// Whether every field is unset, which the engine reads as "as before".
     public var isEmpty: Bool {
         style == nil && supersets == nil && rotation == nil && length == nil && (focus ?? []).isEmpty
-            && (pins ?? []).isEmpty
+            && (pins ?? []).isEmpty && progression == nil && programme == nil
     }
 
     /// The coach's suggestion, which the builder shows first:
