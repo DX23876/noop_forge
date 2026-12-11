@@ -233,9 +233,9 @@ final class DemoDatasetTests: XCTestCase {
 
     /// The point of the lifts and runs: seeded into a store, the athlete model learns a whole person from them.
     func testTheAthleteModelLearnsTheDemoPerson() async throws {
+        // No catalogue in the store, as on a fresh phone before Training is opened: the seed brings the
+        // definitions its lifts name.
         let store = try await WhoopStore.inMemory()
-        try await store.upsertTrainingExercises(TrainingStarterCatalog.exercises + BundledExerciseCatalog.exercises,
-                                                nowTs: Int(day.timeIntervalSince1970))
         let wrote = try await DemoDataset.seedIfEmpty(store: store, today: day)
         XCTAssertTrue(wrote)
         let now = day.addingTimeInterval(20 * 3_600)
@@ -252,6 +252,7 @@ final class DemoDatasetTests: XCTestCase {
             enteredVO2max: nil, sex: person.sex, now: now)
         let profile = try XCTUnwrap(learned)
         XCTAssertGreaterThanOrEqual(profile.oneRepMax.count, 5, "the main lifts each have a 1RM")
+        XCTAssertTrue(profile.oneRepMax.keys.allSatisfy { !$0.contains("exdb") }, "every lift known by name")
         XCTAssertTrue(profile.oneRepMax.values.contains { $0.basis == .personal })
         XCTAssertNotNil(profile.strengthGainPerWeek)
         XCTAssertFalse(profile.volumeTolerance.isEmpty)

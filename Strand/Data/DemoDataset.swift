@@ -62,7 +62,14 @@ public enum DemoDataset {
         if !plan.appleWorkouts.isEmpty { _ = try await store.upsertWorkouts(plan.appleWorkouts, deviceId: appleId) }
         if !plan.cycle.isEmpty { _ = try await store.upsertMetricSeries(plan.cycle, deviceId: CycleTrackingStore.sourceId) }
         // The logged lifts, as NOOP's own workouts, and the phone-recorded runs with their splits and heart
-        // rate, the two things the Training Studio's athlete model learns from.
+        // rate, the two things the Training Studio's athlete model learns from. The lifts' exercise definitions
+        // go first: the app stores the whole catalogue only when Training first opens, and the first daily pass
+        // runs before that, so without them its athlete model met eight unknown ids and learned no 1RM by name
+        // and no volume per muscle (seen in the simulator 2026-12-11). The later full seed finds them stored.
+        let named = Set(plan.lifts.flatMap { $0.exercises.map(\.exerciseId) })
+        let definitions = (TrainingStarterCatalog.exercises + BundledExerciseCatalog.exercises)
+            .filter { named.contains($0.id) }
+        try await store.upsertTrainingExercises(definitions, nowTs: Int(today.timeIntervalSince1970))
         try await store.upsertNativeWorkouts(plan.lifts)
         for run in plan.recordedRuns {
             let envelope = RecordingEnvelope(id: run.id, deviceId: deviceId, row: run.row, timeline: run.timeline)
