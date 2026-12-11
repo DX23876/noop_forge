@@ -145,6 +145,42 @@ struct StudioPhotoFigure: View {
 
 /// A photo with a short line, a bold title and up to three figures on it: the head of a session sheet, of the guided
 /// session and of each part of the athlete profile (design round 2026-12-11, "big photos, bold").
+/// A page that opens on an edge-to-edge photo under a clear bar, the plan page's way: the photo carries the page's
+/// name, and the bar takes its material and the name back once the photo has scrolled away. The page's scroll view
+/// ignores the top safe area and reports `photoGone` from its header (`studioPhotoGone`).
+struct StudioPhotoPageChrome: ViewModifier {
+    let title: String
+    let photoGone: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(photoGone ? .visible : .hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(photoGone ? title : "")
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .lineLimit(1)
+                        .accessibilityHidden(!photoGone)
+                }
+            }
+    }
+}
+
+extension View {
+    func studioPhotoPage(title: String, photoGone: Bool) -> some View {
+        modifier(StudioPhotoPageChrome(title: title, photoGone: photoGone))
+    }
+
+    /// Reports when this header has scrolled under the bar.
+    func studioPhotoGone(_ gone: Binding<Bool>) -> some View {
+        onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < 110 } action: { value in
+            withAnimation(.easeOut(duration: 0.2)) { gone.wrappedValue = value }
+        }
+    }
+}
+
 struct StudioPhotoHeader: View {
     let photo: String
     var eyebrow: String? = nil
@@ -268,11 +304,16 @@ struct StudioSeasonCurve: View {
     let eventWeek: Int?
     let slot: CGFloat
     let maxMinutes: Int
-    /// Draws the hour lines and their words (the plan page and the reveal); the compact band on the Training tab
-    /// stays a bare shape.
+    /// Draws the hour lines (the plan page and the reveal); their words stand at the band's visible edge
+    /// (`StudioSeasonBand`), so they stay on screen while the season scrolls. The compact band stays a bare shape.
     var labelled = false
 
-    private func scaleLabel(_ minutes: Int) -> some View {
+    /// Where the curve draws a level, from the curve's top: the band places the scale's words with it.
+    static func levelY(_ minutes: Int, of maxMinutes: Int, height: CGFloat) -> CGFloat {
+        height - CGFloat(minutes) / CGFloat(max(maxMinutes, 1)) * (height - 16)
+    }
+
+    static func scaleLabel(_ minutes: Int) -> some View {
         Text(StudioStrategyText.duration(minutes))
             .font(.system(.caption2, design: .rounded, weight: .semibold))
             .monospacedDigit()
@@ -346,17 +387,7 @@ struct StudioSeasonCurve: View {
                 let peak = layers.last.map { y($0.totals[index]) } ?? baseline
                 ctx.draw(flag, at: CGPoint(x: x(index), y: max(peak - 12, 8)))
             }
-            // The scale's words last, over the areas, on a small plate of the card so they stay readable.
-            if labelled {
-                for (tag, level) in [(1, maxMinutes), (2, maxMinutes / 2)] where level > 0 {
-                    if let label = ctx.resolveSymbol(id: tag) {
-                        ctx.draw(label, at: CGPoint(x: size.width - 4, y: y(level) + 4), anchor: .topTrailing)
-                    }
-                }
-            }
         } symbols: {
-            scaleLabel(maxMinutes).tag(1)
-            scaleLabel(maxMinutes / 2).tag(2)
             Image(systemName: "flag.fill")
                 .font(.system(.caption2, weight: .bold))
                 .foregroundStyle(ForgeColor.text)

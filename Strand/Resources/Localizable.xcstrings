@@ -812019,6 +812019,70 @@
           }
         }
       }
+    },
+    "Your way to %@, fitted to the time you have." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your way to %@, fitted to the time you have."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Weg zu %@, passend zu deiner Zeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu camino hacia %@, ajustado al tiempo que tienes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton chemin vers %@, adapté au temps dont tu disposes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu caminho para %@, ajustado ao tempo que tens."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja droga do celu: %@, dopasowana do czasu, który masz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua strada verso %@, adattata al tempo che hai."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой путь к цели «%@» с учётом твоего времени."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你通往%@的路，按你拥有的时间安排。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你通往%@的路，按你擁有的時間安排。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

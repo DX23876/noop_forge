@@ -326,16 +326,13 @@ struct StudioBuilderView: View {
     private var bodyCard: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(String(localized: "Where you train")).font(.system(.headline)).foregroundStyle(ForgeColor.secondary)
-                Picker(String(localized: "Where you train"), selection: $setup.place) {
-                    Text(String(localized: "Gym")).tag(PlanIntent.Place.gym)
-                    Text(String(localized: "Home")).tag(PlanIntent.Place.home)
-                    Text(String(localized: "Outside")).tag(PlanIntent.Place.outside)
-                }
-                .pickerStyle(.segmented)
+                Text(String(localized: "Where you train")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                    .accessibilityAddTraits(.isHeader)
+                placeTiles
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text(String(localized: "Experience")).font(.system(.headline)).foregroundStyle(ForgeColor.secondary)
+                Text(String(localized: "Experience")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                    .accessibilityAddTraits(.isHeader)
                 Picker(String(localized: "Experience"), selection: $setup.experience) {
                     Text(String(localized: "New")).tag(TrainingExperience.beginner)
                     Text(String(localized: "Some years")).tag(TrainingExperience.intermediate)
@@ -353,7 +350,9 @@ struct StudioBuilderView: View {
             if ridesInPlan { cyclingPower }
             if swimsInPlan { swimTest }
             VStack(alignment: .leading, spacing: 0) {
-                Text(String(localized: "Spare these")).font(.system(.headline)).foregroundStyle(ForgeColor.secondary).padding(.bottom, 8)
+                Text(String(localized: "Spare these")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, 8)
                 ForEach(BodyCare.Part.allCases, id: \.self) { part in
                     Toggle(TrainingFlagshipText.part(part), isOn: spare(part))
                         .padding(.vertical, 6)
@@ -378,6 +377,47 @@ struct StudioBuilderView: View {
             }
             .forgeCard()
         }
+    }
+
+    @ScaledMetric(relativeTo: .title2) private var symbolHeight: CGFloat = 32
+
+    /// Where the wearer trains as three large tiles, a picture and a word each; the chosen one is filled orange.
+    private var placeTiles: some View {
+        let places: [(PlanIntent.Place, String, String)] = [
+            (.gym, "dumbbell.fill", String(localized: "Gym")),
+            (.home, "house.fill", String(localized: "Home")),
+            (.outside, "tree.fill", String(localized: "Outside")),
+        ]
+        return HStack(spacing: 8) {
+            ForEach(places.indices, id: \.self) { index in
+                let (place, symbol, name) = places[index]
+                let chosen = setup.place == place
+                Button {
+                    setup.place = place
+                } label: {
+                    VStack(spacing: 8) {
+                        Image(systemName: symbol)
+                            .font(.system(.title2, weight: .semibold))
+                            .foregroundStyle(chosen ? ForgeColor.onTrainingAccent : ForgeColor.trainingAccent)
+                            // One height for the three pictures, so the words below them share a line.
+                            .frame(height: symbolHeight)
+                            .accessibilityHidden(true)
+                        Text(name)
+                            .font(.system(.subheadline, weight: .semibold))
+                            .foregroundStyle(chosen ? ForgeColor.onTrainingAccent : ForgeColor.text)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 88)
+                    .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
+                        .fill(chosen ? ForgeColor.trainingAccent : ForgeColor.card))
+                    .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                }
+                .buttonStyle(StudioPressStyle())
+                .accessibilityAddTraits(chosen ? [.isSelected] : [])
+            }
+        }
+        .sensoryFeedback(.selection, trigger: setup.place)
     }
 
     /// What the plan already respects from the rest of the app: the health limits of the safety layer and, with a
@@ -622,9 +662,9 @@ struct StudioBuilderView: View {
 
     /// The quick path's one sentence over the reveal.
     private func revealLine(_ plan: StudioPlan) -> String {
+        // The weeks and sessions stand on the photo above; the line says what they are for.
         let goal = goals.goals.first.map { StudioGoalText.title($0) } ?? ""
-        let days = plan.availability.days.filter { $0.minutes > 0 }.count
-        return String(localized: "Your way to \(goal): \(plan.totalWeeks) weeks, \(days) days a week.")
+        return String(localized: "Your way to \(goal), fitted to the time you have.")
     }
 
     @ViewBuilder private var reviewCard: some View {

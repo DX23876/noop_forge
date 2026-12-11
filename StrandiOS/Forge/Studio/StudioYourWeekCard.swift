@@ -3,7 +3,7 @@ import SwiftUI
 import StrandDesign
 import StrandTraining
 
-// "Your week" (round 2 B.4.2): an inner card on the followed plan's card from Sunday evening through the first days of
+// "Your week" (round 2 B.4.2): a card beside the followed plan's card from Sunday evening through the first days of
 // the next week. One hero figure (days done of days planned), a kind word when the week reached its range and a kind
 // word when it did not (no streaks, nothing lost), the review's sentence on what comes next, the weekly question
 // (B.2.3) and the first session of the coming week. An answer only ever becomes an offer the wearer takes or keeps.
@@ -57,8 +57,10 @@ struct StudioYourWeekCard: View {
             }
             actions
         }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.raised))
+        // A card of its own beside the plan's card on the Training tab, never inside it; its buttons press in
+        // Training's orange like every Studio button, not in the tab's green.
+        .tint(ForgeColor.trainingAccent)
+        .forgeCard(radius: ForgeRadius.card)
         .animation(reduceMotion ? nil : .snappy, value: answered)
     }
 

@@ -44,7 +44,12 @@ struct StudioCompletionView: View {
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var minutes: Int { recap?.minutes ?? Int((Double(seconds) / 60).rounded()) }
+    /// The recap's minutes when it timed the session (a guided player), else the session's own length: the recap
+    /// of a logged workout has no player and counts zero.
+    private var minutes: Int {
+        if let timed = recap?.minutes, timed > 0 { return timed }
+        return Int((Double(seconds) / 60).rounded())
+    }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -262,6 +267,9 @@ struct StudioCompletionView: View {
                 Text(String(localized: "Save session"))
                     .font(.system(.headline, design: .rounded, weight: .bold))
                     .foregroundStyle(ForgeColor.onTrainingAccent)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(Capsule().fill(ForgeColor.trainingAccent))
                     .contentShape(Capsule())

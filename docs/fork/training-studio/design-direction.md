@@ -28,7 +28,12 @@ and sentences under every number.
   instead, because one even band along the foot read as a progress bar. A free day is a quiet line (a rest day is
   a non-event, so it stays uncoloured); today carries a filled orange mark.
 - **Charts:** real values on labelled axes. The season band draws the busiest week's time and half of it as
-  labelled lines.
+  labelled lines; their words stand at the band's visible right edge, outside the scrolling season, so they stay
+  on screen at every text size.
+- **Photo pages:** the plan, its check, its outlook and the profile open on an edge-to-edge photo under a clear
+  bar (`studioPhotoPage`); the bar takes its material and the page's name back once the photo has scrolled away.
+- **No card in a card:** on the Training tab the plan is one card (photo edge to edge, season, today), and "Your
+  week" and any offer stand beside it as cards of their own.
 - **One filled button per screen.** Removing is a red symbol beside the start, or a red word on a plain capsule,
   never a filled pill. Back in the builder is a neutral circle.
 - **Motion:** a week change springs the board in from below; the plan's bar takes its material and the plan's

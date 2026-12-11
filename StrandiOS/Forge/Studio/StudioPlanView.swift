@@ -400,33 +400,35 @@ struct StudioPlanView: View {
 struct StudioForecastPage: View {
     @ObservedObject var studio: StudioController
     let plan: StudioPlan
+    @State private var photoGone = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
                 StudioPhotoHeader(photo: plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness",
-                                  eyebrow: StudioPlanText.title(plan), title: StudioWarmText.forecastTitle, height: 220)
-                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
-                if let forecast = studio.forecast {
-                    StudioForecastChart(forecast: forecast,
-                                        eventDay: plan.goals.anchorEvent(today: studio.today)?.dueDay, height: 240)
-                        .forgeCard()
-                    ForEach(forecast.outlooks, id: \.goalId) { outlook in
-                        StudioOutlookRow(outlook: outlook, goals: plan.goals.goals)
+                                  eyebrow: StudioPlanText.title(plan), title: StudioWarmText.forecastTitle, height: 300)
+                    .studioPhotoGone($photoGone)
+                VStack(alignment: .leading, spacing: 20) {
+                    if let forecast = studio.forecast {
+                        StudioForecastChart(forecast: forecast,
+                                            eventDay: plan.goals.anchorEvent(today: studio.today)?.dueDay, height: 240)
+                            .forgeCard()
+                        ForEach(forecast.outlooks, id: \.goalId) { outlook in
+                            StudioOutlookRow(outlook: outlook, goals: plan.goals.goals)
+                        }
+                        Text(String(localized: "The curve shows how fresh you are likely to be if you train as planned. It is a model of your load, not a promise; it moves as your real days come in."))
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 240)
                     }
-                    Text(String(localized: "The curve shows how fresh you are likely to be if you train as planned. It is a model of your load, not a promise; it moves as your real days come in."))
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                } else {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 240)
                 }
+                .padding(16)
+                .padding(.top, 8)
             }
-            .padding(16)
         }
+        .ignoresSafeArea(edges: .top)
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(StudioWarmText.forecastTitle)
-        .navigationBarTitleDisplayMode(.inline)
-        // The photo carries the page's name; the bar keeps it only for the way back.
-        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
+        .studioPhotoPage(title: StudioWarmText.forecastTitle, photoGone: photoGone)
         .task { studio.simulate(plan) }
     }
 }

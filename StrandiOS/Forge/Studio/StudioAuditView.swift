@@ -17,41 +17,43 @@ struct StudioAuditView: View {
     /// The wearer's level the audit judged with (the profile's, else the plan's), for the sets' target ranges.
     var experience: TrainingExperience? = nil
     @State private var week = 0
+    @State private var photoGone = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 0) {
                 StudioPhotoHeader(photo: plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness",
-                                  eyebrow: StudioPlanText.title(plan), title: StudioWarmText.auditTitle, height: 220)
-                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
-                weekPicker
-                section(String(localized: "How hard the minutes are"), codes: [.easyShareLow, .easyShareHigh, .monotonousWeek]) {
-                    effortMix
+                                  eyebrow: StudioPlanText.title(plan), title: StudioWarmText.auditTitle, height: 300)
+                    .studioPhotoGone($photoGone)
+                VStack(alignment: .leading, spacing: 28) {
+                    weekPicker
+                    section(String(localized: "How hard the minutes are"), codes: [.easyShareLow, .easyShareHigh, .monotonousWeek]) {
+                        effortMix
+                    }
+                    section(String(localized: "Hard sets per body region"),
+                            codes: [.regionUnderTarget, .regionOverTolerance, .tooManyHardSetsForRegion]) {
+                        hardSets
+                    }
+                    section(String(localized: "How the load builds"), codes: [.loadRampSteep, .noLighterWeek, .enduranceJumpCapped]) {
+                        loadRamp
+                    }
+                    section(String(localized: "Time between hard days"),
+                            codes: [.hardDaysTooClose, .legsBeforeKeySession, .interferenceSameDay, .noRestDay]) {
+                        spacing
+                    }
+                    section(String(localized: "How the plan serves your goals"), codes: [.goalUncovered]) {
+                        coverage
+                    }
+                    otherFindings
                 }
-                section(String(localized: "Hard sets per body region"),
-                        codes: [.regionUnderTarget, .regionOverTolerance, .tooManyHardSetsForRegion]) {
-                    hardSets
-                }
-                section(String(localized: "How the load builds"), codes: [.loadRampSteep, .noLighterWeek, .enduranceJumpCapped]) {
-                    loadRamp
-                }
-                section(String(localized: "Time between hard days"),
-                        codes: [.hardDaysTooClose, .legsBeforeKeySession, .interferenceSameDay, .noRestDay]) {
-                    spacing
-                }
-                section(String(localized: "How the plan serves your goals"), codes: [.goalUncovered]) {
-                    coverage
-                }
-                otherFindings
+                .padding(16)
+                .padding(.top, 8)
             }
-            .padding(16)
         }
+        // The photo runs under the status bar and the back button; the page's name stands on it, not in the bar.
+        .ignoresSafeArea(edges: .top)
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(StudioWarmText.auditTitle)
-        // Inline: the title is a sentence that a large title cuts off in German and French.
-        .navigationBarTitleDisplayMode(.inline)
-        // The photo carries the page's name; the bar keeps it only for the way back.
-        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
+        .studioPhotoPage(title: StudioWarmText.auditTitle, photoGone: photoGone)
     }
 
     // MARK: Week
@@ -64,6 +66,8 @@ struct StudioAuditView: View {
             VStack(spacing: 2) {
                 Text(String(localized: "Week \(week + 1) of \(plan.totalWeeks)"))
                     .font(.system(.headline))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 if let phase = plan.phase(ofWeek: week)?.phase {
                     Text(StudioPhaseText.name(phase)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }

@@ -14,33 +14,35 @@ struct StudioAthleteProfileView: View {
     let profile: AthleteProfile
     let detailed: Bool
     var exerciseName: (String) -> String = { $0 }
+    @State private var photoGone = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 0) {
                 StudioPhotoHeader(photo: "goalPhoto_daily", title: String(localized: "What your training shows"),
-                                  height: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
-                if !story.isEmpty { storyCard }
-                if !lifts.isEmpty || profile.strengthGainPerWeek != nil { strength }
-                if hasEndurance { endurance }
-                if !profile.recoveryHours.isEmpty { recovery }
-                if !profile.adherenceByWeekday.isEmpty || profile.durationKept != nil { habits }
-                if isEmpty {
-                    empty
-                } else {
-                    Text(String(localized: "Values marked typical come from people like you until your own sessions show more. Each new session moves them toward yours."))
-                        .font(ForgeFont.caption)
-                        .foregroundStyle(ForgeColor.secondary)
+                                  height: 280)
+                    .studioPhotoGone($photoGone)
+                VStack(alignment: .leading, spacing: 28) {
+                    if !story.isEmpty { storyCard }
+                    if !lifts.isEmpty || profile.strengthGainPerWeek != nil { strength }
+                    if hasEndurance { endurance }
+                    if !profile.recoveryHours.isEmpty { recovery }
+                    if !profile.adherenceByWeekday.isEmpty || profile.durationKept != nil { habits }
+                    if isEmpty {
+                        empty
+                    } else {
+                        Text(String(localized: "Values marked typical come from people like you until your own sessions show more. Each new session moves them toward yours."))
+                            .font(ForgeFont.caption)
+                            .foregroundStyle(ForgeColor.secondary)
+                    }
                 }
+                .padding(16)
+                .padding(.top, 8)
             }
-            .padding(16)
         }
+        .ignoresSafeArea(edges: .top)
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(String(localized: "What your training shows"))
-        .navigationBarTitleDisplayMode(.inline)
-        // The photo carries the page's name; the bar keeps it only for the way back.
-        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
+        .studioPhotoPage(title: String(localized: "What your training shows"), photoGone: photoGone)
     }
 
     private var story: [StudioProfileStory.Sentence] { StudioProfileStory.sentences(profile) }

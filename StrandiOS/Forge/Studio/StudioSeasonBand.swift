@@ -88,6 +88,8 @@ struct StudioSeasonBand: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The band's own width, so a short season fills it instead of hugging the left edge.
     @State private var available: CGFloat = 0
+    /// The phase strip's height above the curve, so the scale's words sit on their lines at every text size.
+    @State private var stripHeight: CGFloat = 0
 
     private var maxMinutes: Int { max(weeks.map(\.total).max() ?? 0, 60) }
     private var curveHeight: CGFloat { compact ? 40 : 120 }
@@ -96,7 +98,9 @@ struct StudioSeasonBand: View {
         ScrollViewReader { reader in
             ScrollView(.horizontal, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 8) {
-                    if !compact { phaseStrip }
+                    if !compact {
+                        phaseStrip.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stripHeight = $0 }
+                    }
                     HStack(spacing: 0) {
                         ForEach(weeks) { week in column(week).id(week.id) }
                     }
@@ -108,6 +112,22 @@ struct StudioSeasonBand: View {
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available = $0 }
+            // The scale's words at the band's visible right edge, outside the scrolling season, so a long season at a
+            // large text size still shows what its lines mean.
+            .overlay(alignment: .topTrailing) {
+                if !compact {
+                    ZStack(alignment: .topTrailing) {
+                        ForEach([maxMinutes, maxMinutes / 2], id: \.self) { level in
+                            StudioSeasonCurve.scaleLabel(level)
+                                .offset(y: stripHeight + 8 + StudioSeasonCurve.levelY(level, of: maxMinutes,
+                                                                                         height: curveHeight) + 4)
+                        }
+                    }
+                    .padding(.trailing, 4)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
+            }
             .onAppear { reader.scrollTo(currentWeek ?? selected, anchor: .center) }
             .onChange(of: selected) { _, week in
                 withAnimation(reduceMotion ? nil : .snappy) { reader.scrollTo(week, anchor: .center) }

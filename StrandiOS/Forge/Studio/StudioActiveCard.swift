@@ -31,15 +31,10 @@ struct StudioActiveCard: View {
     private var today: [StudioSession] { plan.sessions(on: studio.today) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            NavigationLink {
-                StudioPlanView(studio: studio, plan: plan, limits: limits, todayRoutines: todayRoutines,
-                               onStartRoutine: onStartRoutineFromSheet)
-            } label: { header }
-            .buttonStyle(.plain)
-            StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: current,
-                             eventWeek: plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)),
-                             selected: $selected, compact: true)
+        // One card for the plan (its photo edge to edge, the season, today), then "Your week" and any offer as
+        // cards of their own beside it, never inside it.
+        VStack(alignment: .leading, spacing: 12) {
+            planCard
             if let behind = studio.weekBehind { yourWeek(behind) }
             if let lighter = studio.lighterWeek {
                 StudioOfferCard(offer: lighter.offer, before: nil, exerciseName: studio.exerciseName,
@@ -65,14 +60,7 @@ struct StudioActiveCard: View {
                                 onKeep: { studio.keep(offer) })
                     .transition(.opacity)
             }
-            if today.isEmpty {
-                Text(nextLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-            } else {
-                ForEach(today) { session in todayRow(session) }
-            }
-            choices
         }
-        .forgeCard()
         .onAppear { selected = current ?? 0 }
         .task(id: "\(plan.id)|\(plan.updatedAt)|\(studio.today)") {
             await studio.loadWeekBehind(plan, repo: repo)
@@ -95,6 +83,36 @@ struct StudioActiveCard: View {
                                     },
                                     exerciseName: studio.exerciseName)
         }
+    }
+
+    /// The plan: its photo with name and week (the way into the plan), the season as a compact band with this week
+    /// lit, and today's sessions with one Start each.
+    private var planCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            NavigationLink {
+                StudioPlanView(studio: studio, plan: plan, limits: limits, todayRoutines: todayRoutines,
+                               onStartRoutine: onStartRoutineFromSheet)
+            } label: { header }
+            .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 16) {
+                StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: current,
+                                 eventWeek: plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)),
+                                 selected: $selected, compact: true)
+                if today.isEmpty {
+                    Label {
+                        Text(nextLine).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "calendar").foregroundStyle(ForgeColor.trainingAccent)
+                    }
+                } else {
+                    ForEach(today) { session in todayRow(session) }
+                }
+                choices
+            }
+            .padding(16)
+        }
+        .forgeCard(radius: ForgeRadius.card, padding: 0)
     }
 
     /// "Your week", with the weekly question and the review's smaller week (`StudioYourWeekCard`).
@@ -121,11 +139,13 @@ struct StudioActiveCard: View {
     private var header: some View {
         ZStack(alignment: .bottomLeading) {
             GoalHeroImage(name: plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness")
-            LinearGradient(colors: [.black.opacity(0), .black.opacity(0.72)], startPoint: .center, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.3),
+                                   .init(color: .black.opacity(0.75), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
             HStack(alignment: .bottom, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(StudioPlanText.title(plan))
-                        .font(.system(.title3, design: .rounded, weight: .bold))
+                        .font(.system(.title2, design: .rounded, weight: .bold))
                         .foregroundStyle(ForgeColor.onDarkPhoto)
                         .lineLimit(2)
                     Text(current.map(weekLine) ?? String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))"))
@@ -142,10 +162,10 @@ struct StudioActiveCard: View {
             }
             .padding(16)
         }
-        .frame(height: 160)
+        .frame(height: 200)
         .frame(maxWidth: .infinity)
-        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+        .clipped()
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 

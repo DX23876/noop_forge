@@ -29,11 +29,21 @@ takes v119.
   accessibility extra large on demo data (plan, audit, forecast, profile, guided, Training tab, your week; start
   sheet, builder goals, week, body, strategy, reveal, session sheet by tapping); i18n gate, doc lint and Tools
   Python tests pass. Photos are in the untracked `artifacts/design-*` folders (never commit them).
-- Not checked: `Tools/local-tests.sh`, a real iPhone, VoiceOver, the completion screen and the strength editor
-  on screen, Today's mark on the board (the demo plan starts after today).
-- Open design points: Android has none of S62 yet (follow-up debt); the reveal line repeats the hero's weeks and
-  sessions; the audit, forecast and profile pages keep an inline bar above their photo; the Training tab's plan
-  card nests the week card; the forecast axis says Fresh / Normal / Tired in words only (by the plain-language rule).
+- Second pass (same day, one more commit): the audit, forecast and profile pages open on an edge-to-edge photo
+  under a clear bar (`studioPhotoPage`, no empty bar above the photo); the Training tab's plan card is flat (photo
+  edge to edge, season, today) with "Your week" and offers as cards of their own beside it, buttons in orange;
+  the reveal line no longer repeats weeks and sessions ("Your way to %@, fitted to the time you have.", nine
+  languages); the season band's hour words stand at the band's visible edge at every text size; "Where and how"
+  picks the place on three picture tiles; the completion screen shows the workout's own minutes when its recap
+  has no player (it read "0 min" after a logged workout) and its save button grows with large text; the audit's
+  week title stays on one line. Demo pages `--demo-studio completion|strength` added (DEBUG only).
+  Scores after the pass: Wo und wie 33, Plan Check 33, Ausblick 32, Profil 32, Deine Woche 32, Aktive Karte 33,
+  completion 32, strength editor 32 (all others unchanged at 32 to 35).
+- Not checked: `Tools/local-tests.sh`, a real iPhone, VoiceOver, Today's mark on the board (the demo plan starts
+  after today), the back button on the photo pages when pushed (the demo opens them as a root page).
+- Open design points: Android has none of S62 yet (follow-up debt); the forecast axis says Fresh / Normal / Tired
+  in words only (by the plain-language rule); the profile's empty state is text heavy; "Your week" at zero done
+  shows only the pale ring track; the band's top hour word can sit on the curve's peak.
 
 ## Checkpoint 2026-12-11 late (Training Studio round 2 close-out, branch `feature/training-studio`, local only)
 
