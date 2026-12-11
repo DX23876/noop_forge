@@ -35,6 +35,7 @@ struct CoachSettingsView: View {
     @State private var chatGPTSignInError: String?
     /// OpenAI's guidelines ask for a one-time note on the first sign-in that the plan is now in use.
     @AppStorage("ai.chatgpt.welcomed") private var chatGPTWelcomed = false
+    @AppStorage(StudioCoachReview.settingKey) private var studioWeeklyReview = true
     @State private var showChatGPTWelcome = false
     /// Confirmation gate before `clearKey()` — a deliberately separate, harder-to-reach action from
     /// Disconnect (#P4 4.3), since it actually deletes the Keychain key.
@@ -887,6 +888,20 @@ struct CoachSettingsView: View {
                 Text("The coach only reaches out on a real milestone or a run of missed sessions — never chatter. Each message uses your provider (and your tokens).")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if coach.proactiveLevel == .normal {
+                    // The weekly look at a followed Training Studio plan (S52), recommended on.
+                    Toggle(isOn: $studioWeeklyReview) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Weekly Training Studio review")
+                                .font(SettingsRowFont.value).foregroundStyle(StrandPalette.textPrimary)
+                            Text("Once a week the coach looks at your plan and may suggest one change as a draft. Recommended.")
+                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .toggleStyle(.switch)
+                    .appleInspiredTint("coach")
+                }
             }
         }
     }

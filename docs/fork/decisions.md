@@ -3358,6 +3358,14 @@ The owner wants the best training planner of all time as the app's showcase, in 
   closes (the workout is stored), "See the workout" opens the summary as before; a routine of no Studio session goes
   straight to the summary. The answers go through the same recorder as a guided session's. iPhone only; the Mac keeps
   its summary. Agent decision, owner checks.
+- **S52** P6 rest: the coach's weekly review of a Studio plan (round-2 plan C.P6). It rides on the coach's existing
+  weekly review (once in seven days, proactive messages at their normal level, a provider and data consent) and is
+  about the Studio plan while one is followed and the switch "Weekly Training Studio review" is on (recommended, on by
+  default, in the coach's proactive settings, carried in the coach backup). It reads the plan through
+  `get_plan_context` and may propose at most one change through `revise_training_plan`, which only ever writes a
+  draft; without tools it only talks. The coach's broad context carries the followed plan in outline
+  (`StudioCoachReview.contextBlock`) under the plan-adherence consent. The switch, the gate and the instruction live
+  in the core for Android. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

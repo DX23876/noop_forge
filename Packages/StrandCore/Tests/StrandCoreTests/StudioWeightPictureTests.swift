@@ -88,3 +88,21 @@ final class StudioFoodWeekTests: XCTestCase {
                                               options: .init(fiberForGrains: true))?.wholeGrainDays)
     }
 }
+
+/// The coach's weekly Studio review (round-2 plan C.P6, S52).
+final class StudioCoachReviewTests: XCTestCase {
+    func testTheSwitchIsOnByDefaultAndNeedsAPlan() {
+        XCTAssertTrue(StudioCoachReview.isOn(nil))
+        XCTAssertFalse(StudioCoachReview.isOn(false))
+        XCTAssertTrue(StudioCoachReview.applies(switchOn: true, hasActivePlan: true))
+        XCTAssertFalse(StudioCoachReview.applies(switchOn: true, hasActivePlan: false))
+        XCTAssertFalse(StudioCoachReview.applies(switchOn: false, hasActivePlan: true))
+    }
+
+    func testTheInstructionOffersADraftNeverAnAppliedChange() {
+        let text = StudioCoachReview.instruction(toolsActive: true)
+        XCTAssertTrue(text.contains("revise_training_plan"))
+        XCTAssertTrue(text.contains("never say it was applied"))
+        XCTAssertFalse(StudioCoachReview.instruction(toolsActive: false).contains("revise_training_plan"))
+    }
+}

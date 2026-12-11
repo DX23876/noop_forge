@@ -3611,13 +3611,18 @@ final class AICoachEngine: ObservableObject {
         // Plan days are calendar days, so the activity window keeps using `localDayKey`.
         let recentCutoff = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
         let recentKey = StoreReader.localDayKey(recentCutoff)
-        guard CoachPlanStore.shared.proposals.contains(where: {
+        // A followed Training Studio plan gets the review too, about the plan, while its switch is on (S52).
+        let studio = StudioCoachReview.applies(
+            switchOn: StudioCoachReview.isOn(UserDefaults.standard.object(forKey: StudioCoachReview.settingKey) as? Bool),
+            hasActivePlan: await activeStudioPlan() != nil)
+        guard studio || CoachPlanStore.shared.proposals.contains(where: {
             $0.status.isDecided && $0.day >= recentKey
         }) else { return false }
         // TODO(notifications): also post a `.statusReminder` CoachNotifier item here — same reasoning as
         // the goal-review TODO above, not built in this first pass.
         return await runSeededTurnCancellable(
-            instruction: Self.weeklyReviewInstruction(toolsActive: toolCallingActive),
+            instruction: studio ? StudioCoachReview.instruction(toolsActive: toolCallingActive)
+                                : Self.weeklyReviewInstruction(toolsActive: toolCallingActive),
             prefix: String(localized: "Weekly review"),
             stampKey: Self.lastWeeklyReviewDayKey, origin: .weeklyReview)
     }
@@ -3917,6 +3922,8 @@ final class AICoachEngine: ObservableObject {
         if toolConsent.allows(.recentWorkouts) {
             blocks.append(await recentWorkoutsBlock())
         }
+        // The followed Studio plan in outline (round-2 plan C.P6, S52), with the plan-adherence consent.
+        if toolConsent.allows(.planAdherence), let studio = await studioOutlineBlock() { blocks.append(studio) }
         // Readiness (the SAME verdict Today's synthesis card shows) rides every full-context request —
         // not just the tool path — so a non-tool-calling provider (OpenAI/Gemini/Custom) can't drift from
         // what the user sees on Today either. Includes the health-signal safety note when relevant.

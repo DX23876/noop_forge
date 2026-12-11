@@ -43,6 +43,20 @@ extension AICoachEngine {
     }
 
     /// Runs one Studio tool. The wearer's last message travels with a proposal so it is kept with the plan.
+    /// The Studio plan being followed, nil without one or without a store.
+    func activeStudioPlan() async -> StudioPlan? {
+        guard let context = await studioCoachEnvironment() else { return nil }
+        return (try? await context.store.studioPlans())?.first { $0.status == .active }?.plan
+    }
+
+    /// The followed plan in outline for the coach's broad context (S52); nil without one.
+    func studioOutlineBlock() async -> String? {
+        guard let context = await studioCoachEnvironment(),
+              let plan = (try? await context.store.studioPlans())?.first(where: { $0.status == .active })?.plan
+        else { return nil }
+        return StudioCoachReview.contextBlock(plan, today: context.env.defaults.today, titles: context.env.titles)
+    }
+
     func studioCoachTool(_ tool: CoachTool, input: [String: Any]) async -> String {
         guard let context = await studioCoachEnvironment() else { return "Couldn't open the local store." }
         let (store, env) = context
