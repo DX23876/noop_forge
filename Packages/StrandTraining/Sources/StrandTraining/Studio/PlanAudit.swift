@@ -261,6 +261,22 @@ private struct AuditFindings {
         restDays()
         legs()
         balance()
+        balanceDays()
+    }
+
+    /// From 65 with a health goal or the wearer's yes to balance work: a week with fewer than three balance days is
+    /// named once, for its first week (WHO 2020). Read at audit time; the age is never stored in the plan.
+    private mutating func balanceDays() {
+        guard let age = context.age, age >= StudioConstants.balanceOfferAge,
+              plan.setup.wantsBalance || plan.goals.goals.contains(where: { $0.kind == .health }) else { return }
+        for (i, week) in weeks.enumerated() where !week.contains(where: \.isRace) {
+            let days = Set(week.filter { $0.reasons.contains(.balance) }.map(\.weekday)).count
+            if days < StudioConstants.balanceDays {
+                add(.balanceDaysShort, .notice, week: i,
+                    ["value": "\(days)", "limit": "\(StudioConstants.balanceDays)"])
+                return
+            }
+        }
     }
 
     /// Pulling below `pullToPushFloor` of pushing, and a week with two or more leg sessions without single-leg work

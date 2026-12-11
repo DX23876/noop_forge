@@ -105,6 +105,20 @@ final class PlanAdaptationTests: XCTestCase {
         XCTAssertEqual(offer?.because, ["adviceEasy", "bodyCareSpared"])
     }
 
+    func testSignalsFromTheAppOfferALighterDayButNeverSoftenARest() throws {
+        let p = plan([intervals("i", .monday), run("e", .wednesday)])
+        let offer = try XCTUnwrap(PlanAdaptation.morningOffer(today: monday, plan: p, weekIndex: 0, advice: .steady,
+                                                              illness: false, signals: [.journalAlcohol]))
+        XCTAssertEqual(offer.kind, .lighterToday)
+        XCTAssertEqual(offer.because, ["journalAlcohol"])
+        let easy = try XCTUnwrap(PlanAdaptation.morningOffer(today: monday, plan: p, weekIndex: 0, advice: .easy,
+                                                             illness: false, signals: [.cycleSymptoms]))
+        XCTAssertEqual(easy.because, ["adviceEasy", "cycleSymptoms"])
+        let rest = PlanAdaptation.morningOffer(today: monday, plan: p, weekIndex: 0, advice: .rest, illness: false,
+                                               signals: [.sleepDebt])
+        XCTAssertNotEqual(rest?.kind, .lighterToday, "a rest advice stays a rest advice")
+    }
+
     func testNoOfferWhenTheAdviceIsNormalOrPushAndNothingWasMissed() {
         let p = plan([intervals("i", .monday)])
         for advice in [MorningAdviceLevel.steady, .push] {

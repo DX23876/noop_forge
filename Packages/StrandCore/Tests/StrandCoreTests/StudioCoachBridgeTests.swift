@@ -422,4 +422,21 @@ final class StudioCoachBridgeTests: XCTestCase {
         XCTAssertTrue(text.contains("too much"))
         XCTAssertTrue(text.contains("Spared body parts now: knee"))
     }
+
+    func testReasonsReachTheCoachOnlyInAHardWeekAndOwnWordsOnlyWithConsent() {
+        var plan = StudioPlan(title: "T", goals: StudioGoalStack([StudioGoal(id: "h", kind: .health)]),
+                              availability: StudioAvailability(days: []), setup: StudioSetup(), startDay: "2026-01-05",
+                              phases: [StudioPhase(kind: .base, weeks: 4, template: [])], createdAt: 0)
+        plan.motives = [.sleep, .playWithKids]
+        plan.ownWhy = "For my kids"
+        XCTAssertEqual(StudioCoachBridge.renderMotives(plan, today: "2026-01-07", missed: 0, lastWeekAnswer: nil,
+                                                       sharesOwnWhy: true), "")
+        let hard = StudioCoachBridge.renderMotives(plan, today: "2026-01-07", missed: 2, lastWeekAnswer: nil,
+                                                   sharesOwnWhy: false)
+        XCTAssertTrue(hard.contains("hard_week"))
+        XCTAssertTrue(hard.contains("sleep, playWithKids"))
+        XCTAssertFalse(hard.contains("For my kids"))
+        XCTAssertTrue(StudioCoachBridge.renderMotives(plan, today: "2026-01-07", missed: 0, lastWeekAnswer: 1,
+                                                      sharesOwnWhy: true).contains("For my kids"))
+    }
 }

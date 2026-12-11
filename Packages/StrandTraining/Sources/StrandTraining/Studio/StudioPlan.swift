@@ -105,13 +105,16 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     /// Endurance kinds the wearer enjoys, best first (round-2 plan B.2.2), filled from their own answers. Read only for
     /// goals with no sport of their own (health, weight loss, the WHO floor). Optional, so older setups decode.
     public var preferredFamilies: [PlannedDay.Family]?
+    /// The wearer's answer to the one balance offer from 65 (round-2 plan E slice 6, the S23 pattern): nil not asked,
+    /// false no, true three balance blocks a week. Optional, so older setups decode.
+    public var addsBalance: Bool?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
                 weightStepKg: Double = 2.5, detailed: Bool = false, statedLongestRunMinutes: Int? = nil,
                 statedWeeklyRunMinutes: Int? = nil, addsStrength: Bool? = nil,
                 eating: PlanIntake.EatingGoal? = nil, strength: StudioStrengthPrefs? = nil,
-                preferredFamilies: [PlannedDay.Family]? = nil) {
+                preferredFamilies: [PlannedDay.Family]? = nil, addsBalance: Bool? = nil) {
         self.place = place; self.equipment = equipment; self.experience = experience; self.spare = spare
         self.wanted = wanted; self.avoided = avoided; self.weightStepKg = max(0.5, weightStepKg); self.detailed = detailed
         self.statedLongestRunMinutes = statedLongestRunMinutes; self.statedWeeklyRunMinutes = statedWeeklyRunMinutes
@@ -119,7 +122,14 @@ public struct StudioSetup: Codable, Equatable, Sendable {
         self.eating = eating
         self.strength = strength
         self.preferredFamilies = preferredFamilies
+        self.addsBalance = addsBalance
     }
+
+    /// Whether the builder offers balance work: from 65 (WHO 2020), once, while it was not answered.
+    public static func offersBalance(age: Int?) -> Bool { (age ?? 0) >= StudioConstants.balanceOfferAge }
+
+    /// Whether the plan holds balance blocks: only on the wearer's yes.
+    public var wantsBalance: Bool { addsBalance == true }
 
     /// The eating goal the goal stack suggests on the nutrition card; the wearer picks freely. A weight-loss goal
     /// anywhere in the stack suggests losing, a leading muscle goal building up, everything else keeping the weight.
@@ -328,6 +338,10 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     public var engine: Int?
     /// When and where the wearer means to train (round-2 plan A.7), read by the session reminders; nil until set.
     public var intention: StudioIntention?
+    /// What the plan should bring the wearer (round-2 plan C.P2.6): at most three reasons and their own words, read
+    /// by the weekly line only; nil until picked.
+    public var motives: [StudioMotive]?
+    public var ownWhy: String?
 
     /// The engine version the plan was made under.
     public var engineVersion: Int { engine ?? 1 }

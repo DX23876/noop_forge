@@ -149,7 +149,7 @@ struct SolverSeason {
     /// at maintenance: it gets two working sets, so its session is a session rather than the day's leftover (persona
     /// bank finding 5; ACSM 2009 one to three sets for novices).
     private var strengthSetCap: Int? {
-        let maintenance = Periodization.maintenanceDose(age: nil).setsPerExercise
+        let maintenance = Periodization.maintenanceDose(age: ctx.request.age).setsPerExercise
         let primaryStrength = goals.primary?.isStrength ?? false
         let strengthGoal = goals.goals.contains(where: \.isStrength)
         switch strategy {
@@ -374,7 +374,8 @@ struct SolverSeason {
                 }
             case .mobility:
                 out.append(SolverContent.fitted(SolverContent.mobility(id: id, weekday: p.weekday, minutes: p.minutes,
-                                                                       serves: serving, primaryId: goals.primary?.id),
+                                                                       serves: serving, primaryId: goals.primary?.id,
+                                                                       balance: request.setup.wantsBalance),
                                                 to: p.minutes, profile: request.profile))
             }
         }
@@ -428,7 +429,8 @@ struct SolverSeason {
             case .mobility:
                 out.append(SolverContent.fitted(SolverContent.mobility(id: id, weekday: p.weekday, minutes: p.minutes,
                                                                        serves: serves(p.item),
-                                                                       primaryId: goals.primary?.id),
+                                                                       primaryId: goals.primary?.id,
+                                                                       balance: request.setup.wantsBalance),
                                                 to: p.minutes, profile: request.profile))
             }
         }

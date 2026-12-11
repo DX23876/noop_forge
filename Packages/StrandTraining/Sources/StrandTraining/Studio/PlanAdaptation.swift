@@ -51,6 +51,8 @@ public enum PlanAdaptation {
         case keepGoing, weeksLeft, dateMatters, fitToWeek, dateReached
         case regionUntrained, regionAboveUsual, heavyDaysBackToBack, sessionLongerThanAsked
         case travel, equipmentSwapped, exerciseDropped
+        /// Links to the rest of the app (round-2 plan C.P6): a journal entry, logged cycle symptoms, a sleep debt.
+        case journalAlcohol, journalStress, cycleSymptoms, sleepDebt
     }
 
     /// A lighter session is this share of the planned minutes.
@@ -80,7 +82,8 @@ public enum PlanAdaptation {
                                     bodyCareSpared: Set<BodyCare.Part> = [], illness: Bool,
                                     lane: MorningAdviceLane? = nil, doneIds: Set<String> = [],
                                     busy: [String: [ClosedRange<Int>]] = [:],
-                                    library: [String: TrainingExercise] = [:]) -> StudioOffer? {
+                                    library: [String: TrainingExercise] = [:],
+                                    signals: [Because] = []) -> StudioOffer? {
         if illness {
             return comeback(plan: plan, weekIndex: weekIndex, today: today, illness: true, doneIds: doneIds,
                             spare: bodyCareSpared, library: library)
@@ -91,7 +94,10 @@ public enum PlanAdaptation {
             !doneIds.contains(s.id) && movable(s) && s.family != .mobility && inLane(s, lane)
         }
         var because: [Because] = lane == nil ? [] : [.laneLimited]
-        switch advice {
+        // Signals from the rest of the app (journal, cycle symptoms, sleep debt) offer a lighter day even when the
+        // morning advice is fine; they never make a rest advice softer and never act by themselves (C.P6).
+        let softened: MorningAdviceLevel = (advice == .push || advice == .steady) && !signals.isEmpty ? .easy : advice
+        switch softened {
         case .push, .steady:
             return nil
         case .easy:
@@ -104,7 +110,7 @@ public enum PlanAdaptation {
                 if exerciseCount(l) < exerciseCount(s) { spared = true }
                 return l
             }
-            because = [.adviceEasy] + because + (spared ? [.bodyCareSpared] : [])
+            because = (advice == .easy ? [.adviceEasy] : []) + signals + because + (spared ? [.bodyCareSpared] : [])
             return StudioOffer(id: "lighterToday:\(plan.id):\(today)", kind: .lighterToday, day: today,
                                because: because.map(\.rawValue), changes: [today: after])
         case .rest:

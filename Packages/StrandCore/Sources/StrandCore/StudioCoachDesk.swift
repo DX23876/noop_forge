@@ -32,6 +32,11 @@ public struct StudioCoachEnvironment: Sendable {
     public var now: Int
     /// Exercises a joint report holds out for now (`ExerciseSwap.held`); the coach's solves leave them out too.
     public var held: Set<String> = []
+    /// Whether the wearer let the coach read their own words of why (a coach goal's `shareMotivation`); the plan's
+    /// `ownWhy` reaches the coach only then (round-2 plan C.P2.6).
+    public var sharesOwnWhy = false
+    /// Planned sessions of the current week whose day passed without a workout, counted by the host.
+    public var missedThisWeek = 0
 
     public init(catalog: [TrainingExercise], profile: AthleteProfile?, limits: PlanLimits,
                 defaults: StudioCoachBridge.Defaults, spared: Set<BodyCare.Part> = [], age: Int? = nil, now: Int) {
@@ -69,7 +74,10 @@ public enum StudioCoachDesk {
             from: StudioDay.add(today, -StudioFeedbackSummary.feelingWindowDays), to: today)) ?? []
         let said = StudioCoachBridge.renderFeedback(answers, spared: env.spared, active: active, today: today,
                                                     titles: env.titles)
-        return said.isEmpty ? plans : plans + "\n\n" + said
+        let why = active.map { StudioCoachBridge.renderMotives($0, today: today, missed: env.missedThisWeek,
+                                                               lastWeekAnswer: StudioFeedbackSummary.make(answers, today: today).weekAnswers.first,
+                                                               sharesOwnWhy: env.sharesOwnWhy) } ?? ""
+        return [plans, said, why].filter { !$0.isEmpty }.joined(separator: "\n\n")
     }
 
     /// `find_exercises`.

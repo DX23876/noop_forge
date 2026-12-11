@@ -20,17 +20,17 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 | P0 | Nutrition card in the builder | built (S32) | A.3, C.P3.4.1 |
 | P5 | Completion screen with effort and feeling, warm words | built (S30), the rest-day line on the board built (S34); "Tell me more" and the strength logger's path stay spec | B.4.1, B.2.1, B.4.5 |
 | P1 | "Your week" with the weekly question, 80 % counts as a good week | built (S33); the benefit line stays spec | B.4.2, B.2.3 |
-| P2 | AgeLess per strategy and on the plan page | built (S31); answers and countdown for new wearers stay spec | C.P2.1, C.P2.2, C.P2.4 |
+| P2 | AgeLess per strategy and on the plan page | built (S31); answers and countdown built (S43) | C.P2.1, C.P2.2, C.P2.4 |
 | P3 | Weight loss: three strength sessions with ample time | tried, withdrawn (see decisions) | C.P3.2 |
 | P1 | Choose today's session, spare a painful spot, like or dislike an exercise, liked kinds, coach reads it | built (S42); Android later | B.2.2, B.2.4 to B.2.8 |
-| P2 | Lever "Into my plan", weekly ageing pace, reasons with rotation | spec | C.P2.3, C.P2.5, C.P2.6 |
-| P3 | One target weight, weight picture, benefits, nutrition per goal | spec | C.P3.1 to C.P3.4 |
+| P2 | Lever "Into my plan", weekly ageing pace, reasons with rotation | built (S43); measured reason lines and "Plan it in the Studio" stay spec | C.P2.3, C.P2.5, C.P2.6 |
+| P3 | One target weight, weight picture, benefits, nutrition per goal | partly built (S44): benefits, session nutrition lines, core bands; target-weight resolver, forecast picture, food-quality line, low-energy rule stay spec | C.P3.1 to C.P3.4 |
 | P4 | Strength for experienced lifters | built (S37, S39, S40); Android later | D |
-| P5 | Quick start and reveal, recommendation first, profile story, small joys | recommendation first, profile story and the rest ring built (S34); quick start, reveal and the other small joys stay spec | B.4.3 to B.4.8 |
-| P6 | App links (goals, sleep, journal, WhatWorks, load, Journey, cycle, coach) | spec | C.P6 |
+| P5 | Quick start and reveal, recommendation first, profile story, small joys | recommendation first, profile story and the rest ring built (S34); quick start, reveal and "Tell me more" built (S45); the strength logger's path into the completion screen stays spec | B.4.3 to B.4.8 |
+| P6 | App links (goals, sleep, journal, WhatWorks, load, Journey, cycle, coach) | journal, cycle symptoms and sleep debt reach the morning offer, goal motives preselect reasons (S45); the coach's weekly review stays spec | C.P6 |
 | P0 | Reminders as if-then plans, solver meter | built (S36, S38); Android op later | A.6, A.7 |
-| P7 | Watts, swimming, triathlon, team-sport seasons, climbing and more, balance for older wearers | spec later | (not yet specced) |
-| P8 | Exercise names in nine languages, beginner instructions: a cheap check | spec | A.8 |
+| P7 | Watts, swimming, triathlon, team-sport seasons, climbing and more, balance for older wearers | slice 6 built (S46): age reaches the engine, balance offer from 65; slices 1 to 5 stay spec | E |
+| P8 | Exercise names in nine languages, beginner instructions: a cheap check | check and the 32 reachable names built (S45); instruction rewrites stay spec | A.8 |
 
 ## Decisions taken overnight (agent, owner checks)
 

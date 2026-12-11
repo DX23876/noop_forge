@@ -179,6 +179,16 @@ public enum StudioConstants {
     public static let testEveryWeeks: ClosedRange<Int> = 6...8
     /// A change in estimated 1RM is reported only from this share. Grgic 2020; Hopkins 2000.
     public static let reportableOneRMChange = 0.06
+
+    // MARK: Balance (round-2 plan E slice 6)
+
+    /// The age from which the builder offers balance work and the audit counts balance days (WHO 2020, Bull 2020:
+    /// older adults do balance and strength work on three or more days a week).
+    public static let balanceOfferAge = 65
+    /// Balance days a week (WHO 2020) and minutes of one block (NOOP: the Otago home programme's half hour split over
+    /// short sessions, Campbell 1997, Robertson 2002).
+    public static let balanceDays = 3
+    public static let balanceMinutes = 15...20
 }
 
 /// The planning engine's version, stored in every plan the solver makes (`StudioPlan.engine`). Bump it with any

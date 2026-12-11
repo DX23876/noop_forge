@@ -669,4 +669,20 @@ extension StudioCoachBridge {
             out += "\""
         }
     }
+
+    /// The wearer's reasons in a hard week (round-2 plan C.P2.6): a lighter week, two or more missed sessions, or a
+    /// week the wearer called too much. Empty otherwise, and empty without reasons. The own words only with consent.
+    public static func renderMotives(_ plan: StudioPlan, today: String, missed: Int, lastWeekAnswer: Int?,
+                                     sharesOwnWhy: Bool) -> String {
+        let motives = plan.motives ?? []
+        let own = sharesOwnWhy ? StudioMotive.ownWhy(plan.ownWhy) : nil
+        guard !motives.isEmpty || own != nil else { return "" }
+        let lighter = plan.weekIndex(of: today).map { plan.isLighterWeek($0) } ?? false
+        let tooMuch = lastWeekAnswer == PlanFeedback.WeekAnswer.tooMuch.rawValue
+        guard lighter || missed >= 2 || tooMuch else { return "" }
+        var lines = ["hard_week: yes" + (missed >= 2 ? " (\(missed) sessions missed)" : lighter ? " (lighter week)" : " (week felt too much)")]
+        if !motives.isEmpty { lines.append("The wearer's reasons: " + motives.map(\.rawValue).joined(separator: ", ")) }
+        if let own { lines.append("In their own words: \"\(own)\"") }
+        return lines.joined(separator: "\n")
+    }
 }

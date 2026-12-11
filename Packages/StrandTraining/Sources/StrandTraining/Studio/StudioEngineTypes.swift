@@ -145,6 +145,9 @@ public struct StudioRequest: Equatable, Sendable {
     /// Exercises a joint report holds out for now (`ExerciseSwap.held`, 14 days): left out of this solve, never written
     /// into the plan's own avoided list.
     public var held: Set<String> = []
+    /// The wearer's age in years, nil when unknown (round-2 plan E slice 6): from 60 the strength maintenance dose is
+    /// two sessions of two sets, and the validator and the audit read it. Never stored in the plan.
+    public var age: Int? = nil
 
     public init(goals: StudioGoalStack, availability: StudioAvailability, setup: StudioSetup,
                 periodization: StudioPeriodization = .automatic, profile: AthleteProfile, limits: PlanLimits = .init(),
@@ -226,6 +229,8 @@ public struct StudioFinding: Codable, Equatable, Hashable, Sendable {
         case easyShareLow, easyShareHigh, regionUnderTarget, regionOverTolerance, goalUncovered
         case noLighterWeek, loadRampSteep, monotonousWeek, interferenceSameDay, noRestDay
         case pushPullUneven, noSingleLegWork
+        /// From 65 with a health goal or balance work: fewer than three balance days in a week (WHO 2020).
+        case balanceDaysShort
     }
 
     public enum Severity: String, Codable, CaseIterable, Sendable { case info, notice, repaired, blocking }

@@ -19,7 +19,7 @@ import StrandTraining
 
 public enum StudioAgeLess {
     /// Where the start values come from.
-    public enum Level: String, Sendable { case measured, typical }
+    public enum Level: String, Sendable { case measured, yours, typical }
 
     /// Minutes a week in the three training measures.
     public struct Dose: Equatable, Sendable {
@@ -82,12 +82,14 @@ public enum StudioAgeLess {
     }
 
     /// What the plan's usual week, held for good, would change AgeLess by. `measured` is the wearer's newest AgeLess
-    /// week; a training measure it lacks starts from its target. Nil without an age.
+    /// week; without one, the wearer's `answers` give the training start; a training measure neither has starts from
+    /// its target. Nil without an age.
     public static func gain(plan: StudioPlan, profile: AthleteProfile, measured: HealthspanEngine.Inputs?,
-                            age: Double, sex: HealthspanEngine.Sex) -> Gain? {
+                            answers: Answers? = nil, age: Double, sex: HealthspanEngine.Sex) -> Gain? {
         guard age > 0 else { return nil }
         let typical = typicalStart(age: age, sex: sex)
-        var start = measured ?? typical
+        let answered = measured == nil ? answers?.inputs(age: age, sex: sex) : nil
+        var start = measured ?? answered ?? typical
         start.age = age; start.sex = sex
         for c in [HealthspanEngine.Component.zone13, .zone45, .strength] where start.value(c) == nil {
             start.set(c, typical.value(c))
@@ -98,7 +100,92 @@ public enum StudioAgeLess {
         guard let years = HealthspanEngine.years(changing: [.zone13: after.zone13, .zone45: after.zone45,
                                                             .strength: after.strength], from: start)
         else { return nil }
-        return Gain(years: (years * 10).rounded() / 10, level: measured == nil ? .typical : .measured,
+        return Gain(years: (years * 10).rounded() / 10,
+                    level: measured != nil ? .measured : answered != nil ? .yours : .typical,
                     before: before, after: after)
+    }
+
+    // MARK: What the week did (round-2 plan C.P2.5)
+
+    /// The pace of ageing now, and what it would be if weeks like the one just ended held: the recent window's
+    /// training measures replaced by the week's own minutes. A measure the week does not supply (nil) keeps its recent
+    /// value. Only at the measured level, so nil without both windows or without a pace. One decimal each.
+    public static func weekPace(window: HealthspanEngine.Inputs, recent: HealthspanEngine.Inputs,
+                                zone13: Double?, zone45: Double?, strength: Double?) -> (now: Double, withWeek: Double)? {
+        guard zone13 != nil || zone45 != nil || strength != nil,
+              let now = HealthspanEngine.paceOfAging(window: window, last30Days: recent) else { return nil }
+        var week = recent
+        if let zone13 { week.zone13MinPerWeek = zone13 }
+        if let zone45 { week.zone45MinPerWeek = zone45 }
+        if let strength { week.strengthMinPerWeek = strength }
+        guard let withWeek = HealthspanEngine.paceOfAging(window: window, last30Days: week) else { return nil }
+        return ((now * 10).rounded() / 10, (withWeek * 10).rounded() / 10)
+    }
+
+    // MARK: New wearers (round-2 plan C.P2.4)
+
+    /// The two answers a wearer without an AgeLess of their own may give: how much they train in a usual week and
+    /// how much of it leaves them out of breath. Sleep is not asked: it cannot move a plan's gain, and an age built
+    /// from answers would claim a value the core measures do not carry. Stored on the device under `settingsKey`.
+    public struct Answers: Codable, Equatable, Sendable {
+        public enum Breathless: String, Codable, CaseIterable, Sendable {
+            case none, some, much
+            /// The share of the week's minutes counted at zone 4 to 5.
+            public var share: Double {
+                switch self {
+                case .none: return 0
+                case .some: return 0.15
+                case .much: return 0.30
+                }
+            }
+        }
+
+        public var trainingMinutesPerWeek: Int
+        public var breathless: Breathless
+
+        public init(trainingMinutesPerWeek: Int, breathless: Breathless) {
+            self.trainingMinutesPerWeek = max(0, trainingMinutesPerWeek)
+            self.breathless = breathless
+        }
+
+        public static let settingsKey = "studio.agelessAnswers"
+
+        /// The training start the answers give: zone minutes from the week and the share; strength stays unset, so it
+        /// starts from its target as a missing measured value does.
+        public func inputs(age: Double, sex: HealthspanEngine.Sex) -> HealthspanEngine.Inputs {
+            let total = Double(trainingMinutesPerWeek)
+            return HealthspanEngine.Inputs(age: age, sex: sex, zone13MinPerWeek: total * (1 - breathless.share),
+                                           zone45MinPerWeek: total * breathless.share)
+        }
+
+        public func encoded() -> String? {
+            (try? JSONEncoder().encode(self)).flatMap { String(data: $0, encoding: .utf8) }
+        }
+
+        public static func decode(_ raw: String?) -> Answers? {
+            raw.flatMap { $0.data(using: .utf8) }.flatMap { try? JSONDecoder().decode(Answers.self, from: $0) }
+        }
+    }
+
+    /// What stands between a new wearer and an AgeLess of their own.
+    public enum Countdown: Equatable, Sendable {
+        /// Nights of sleep data still needed.
+        case nights(Int)
+        /// Core measures without a single day yet.
+        case needs([HealthspanEngine.Component])
+        /// An AgeLess exists but stands on less than the full window.
+        case settling
+    }
+
+    /// The countdown from the stored gap (no AgeLess yet) or the newest week's covered days (an AgeLess that is still
+    /// provisional). Nil when the AgeLess stands on the full window or nothing is known.
+    public static func countdown(gap: HealthspanWindow.Gap?, coveredDays: Int?) -> Countdown? {
+        if let coveredDays {
+            return coveredDays < HealthspanWindow.ageWindowDays ? .settling : nil
+        }
+        guard let gap else { return nil }
+        if !gap.missing.isEmpty { return .needs(gap.missing) }
+        let left = max(0, HealthspanWindow.minimumNights - gap.nights)
+        return left > 0 ? .nights(left) : nil
     }
 }

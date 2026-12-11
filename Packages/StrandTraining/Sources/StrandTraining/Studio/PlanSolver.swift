@@ -84,7 +84,7 @@ public enum PlanSolver {
             // Goal coverage is the audit's, the one reader the plan check shows too, so the strategy grid and the
             // check never word one goal differently.
             let context = ValidationContext(catalogue: catalog, limits: request.limits, spared: request.setup.spare,
-                                            profile: request.profile, today: request.today)
+                                            profile: request.profile, age: request.age, today: request.today)
             SolverMeter.count { $0.auditRuns += 1 }
             let audited = PlanAudit.audit(plan, context: context).goalCoverage
             let outlooks = self.outlooks(request, demands: demands, stats: stats, weeks: plan.totalWeeks,

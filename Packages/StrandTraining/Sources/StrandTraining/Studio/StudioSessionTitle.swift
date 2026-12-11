@@ -8,7 +8,7 @@ import Foundation
 ///
 /// Analysis migration required: no. Plan text only.
 public enum StudioSessionTitle: String, CaseIterable, Sendable {
-    case long, easy, brisk, easyWithStrides, threshold, intervals, mobility, race, fieldTest
+    case long, easy, brisk, easyWithStrides, threshold, intervals, mobility, race, fieldTest, balance
 
     /// The stored English title for a session of `family`.
     public func english(_ family: PlannedDay.Family) -> String {
@@ -23,6 +23,7 @@ public enum StudioSessionTitle: String, CaseIterable, Sendable {
         case .mobility: return "Mobility"
         case .race: return "Race"
         case .fieldTest: return "Field test"
+        case .balance: return "Balance"
         }
     }
 

@@ -3271,6 +3271,55 @@ The owner wants the best training planner of all time as the app's showcase, in 
   set to every week and never again. The coach's plan context carries what the wearer said in the last six weeks.
   The "Tell me more" part of the completion screen (length, sore spot) came with it; its strength path stays P5.
   Agent decision, owner checks.
+- **S43** P2 AgeLess in the Studio, rest (round-2 plan C.P2.3 to C.P2.6). A training lever on the AgeLess page
+  offers "Into my plan" while a Studio plan is followed: strength adds a 20-minute full-body session (the plan's own
+  first lifts at two sets, else a squat, push and pull from the catalogue) on a free day not next to strength; easy
+  minutes lengthen easy sessions within each day's minutes; hard minutes turn the longest easy session (never the long
+  one) into 2-minute repeats. It applies from next week, skips lighter weeks, taper, race and recovery, is repaired by
+  the validator and stored only on "Add to my plan"; nothing fits gives "No free day". Its own sheet replaces the
+  draft review the spec named, because the review offers discarding the plan. A wearer without an AgeLess of their own
+  may answer two questions (minutes a week, how much leaves them out of breath at 0, 15 or 30 %); the plan's AgeLess
+  then starts from these ("From your answers"), strength still from its target. Sleep is not asked. The answers are
+  in the backup. The plan's AgeLess line counts down to the wearer's own AgeLess (nights, missing measures, or
+  settling while under half a year). The week's card says what weeks like it would do to the pace of ageing, at the
+  measured level only, with the week's banked zone minutes in place of the last 30 days' (strength keeps its recent
+  value). Reasons ("What should it bring you?", up to three or the wearer's words) are a builder step after the goals,
+  pre-selected from the coach goals' motivation tags, stored with the plan and shown one a week on the week's card,
+  rotated by what the wearer kept, never twice in a row and each at least every fourth week. The coach reads them only
+  in a hard week (lighter week, two missed sessions, or a week called too much), the own words only under a coach
+  goal's motivation consent. Measured reason lines ("7 h 10 min a night") stay spec. Agent decision, owner checks.
+- **S44** P3 weight and nutrition, first part (round-2 plan C.P3.2 to C.P3.4). A weight-loss plan's page shows the
+  weight plan from the weight page's own goal and trend (one source, so P3.1's separate resolver was not needed for
+  this card) with the benefits in stages: the weight at which 5 % is reached, then the measured improvements usually
+  seen from there; knee load at about 4 kg per kg lost per step; the breathing-pauses observation only when that
+  reason was picked. Every session gets at most one nutrition line in fixed order (low energy, race loading in the last
+  two days before a race over 90 minutes, the eve of a long session, carbohydrate on the way from an hour, protein on
+  a strength day). The low-energy input stays off until the shared low-energy rule (C.P3.4.5) exists. The core has the
+  carbohydrate bands, protein days and the forecast's slowing week with tests; the weight forecast picture, training's
+  share of the deficit, the week's food-quality line and moving `StudioGoal`'s target weight to one resolver stay spec.
+  Weight loss keeps two strength sessions with ample time (the three-session try stays withdrawn). Agent decision,
+  owner checks.
+- **S45** P5 rest, P6 and P8 (round-2 plan B.4.3, B.4.5, C.P6, A.8). Quick start: two questions on the goal card
+  (days, minutes) and the place; the days come from the wearer's own habits or fixed defaults, the plan goes straight
+  to its reveal with the season band, "Adjust" opens the full week card. "Tell me more" after a strength session asks
+  per exercise "Like it" or "Don't like it", stored as the P1 preference. The morning offer reads signals from the rest
+  of the app (last night's alcohol or stress in the journal, cramps, back pain or tiredness in the cycle notes, a sleep
+  debt of three nights or more): each only offers a lighter session, never softens a rest advice, and the cycle phase
+  itself plans nothing. The coach reads reasons only in a hard week (S43); a weekly proactive coach review stays spec.
+  P8: `Tools/exercise_content_audit.py` counts title and instruction problems over all 1324 exercises and over the 32
+  the planner reaches, ratcheted against a baseline (a gate before a release, not per commit). The 32 reachable names
+  are translated into all app languages in their own table (`ExerciseNames.xcstrings`, keys `exercise.<id>.title`);
+  every other exercise keeps its catalogue title. Beginner instruction rewrites stay spec. Agent decision, owner checks.
+- **S46** P7 slice 6: age and balance (round-2 plan E). The wearer's age (the profile's, as the coach reads it) now
+  reaches the solver, the validator and the audit, never the stored plan: from 60 the strength maintenance dose is two
+  sessions of two sets, so the over-60 persona's minimal plan grows from 121 to 135 minutes. Balance is an offer from
+  65, not a ninth goal kind (the spec left that to the owner; an offer needs no new goal tile and no Codable case): one
+  question on the goal card, "Recommended by the WHO for people over 65." the only claim. A yes plans three 15-minute
+  Otago blocks a week (knee bends, sit to stand, heel and toe raises, standing and walking balance, second rounds when
+  time is left), as mobility so they never count toward the day limit, kept in every strategy, each with "Stand next to
+  a counter or a sturdy chair." From 65 with a health goal or balance work, the audit names a week with fewer than three
+  balance days. New persona golfer68. The four levels and the step-up offer, and slices 1 to 5 (watts and critical
+  power, swimming, multisport, team seasons, other sports) stay spec. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

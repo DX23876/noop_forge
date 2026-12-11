@@ -147,6 +147,8 @@ public enum BackupSettings {
         "training.equipmentProfiles": .string,
         // The wearer's own weekly goal for "Enough this week" (`OwnWeeklyGoal`, Q33) as one JSON string.
         "trainingLoad.ownWeeklyGoal": .string,
+        // A new wearer's two AgeLess answers (`StudioAgeLess.Answers`, round 2 C.P2.4) as one JSON string.
+        "studio.agelessAnswers": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -199,6 +201,7 @@ public enum BackupSettings {
         "training.jointPainReports": "training.jointPainReports",
         "fitness.selfTests": "fitness.selfTests",
         "training.equipmentProfiles": "training.equipmentProfiles",
+        "studio.agelessAnswers": "studio.agelessAnswers",
         "trainingLoad.ownWeeklyGoal": "trainingLoad.ownWeeklyGoal",
     ]
 

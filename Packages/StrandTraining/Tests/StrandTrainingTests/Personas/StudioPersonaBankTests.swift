@@ -57,12 +57,19 @@ final class StudioPersonaBankTests: XCTestCase {
         out.append(Persona(id: "footballer", note: "Plays Tuesday and Saturday, a hard club training on Thursday.",
                            request: request([StudioGoal(id: "football", kind: .sport, sport: .football)], football,
                                             StudioSetup(experience: .intermediate, addsStrength: true), empty)))
-        out.append(Persona(id: "over60", note: "Health and mobility at home, spares a knee (the solver reads no age yet).",
-                           request: request([StudioGoal(id: "health", kind: .health),
-                                             StudioGoal(id: "mobility", kind: .mobility)],
-                                            days([(.monday, 40), (.wednesday, 40), (.friday, 40), (.sunday, 40)]),
-                                            StudioSetup(place: .home, experience: .intermediate, spare: [.knee]),
-                                            empty)))
+        var over60 = request([StudioGoal(id: "health", kind: .health), StudioGoal(id: "mobility", kind: .mobility)],
+                             days([(.monday, 40), (.wednesday, 40), (.friday, 40), (.sunday, 40)]),
+                             StudioSetup(place: .home, experience: .intermediate, spare: [.knee]), empty)
+        over60.age = 67
+        out.append(Persona(id: "over60", note: "Health and mobility at home, spares a knee, age 67.", request: over60))
+        var golf = days([(.monday, 60), (.tuesday, 45), (.thursday, 60), (.friday, 45)])
+        golf.setSportDays([.wednesday, .saturday], minutes: 240, title: "Golf", goalId: "golf")
+        var golfer = request([StudioGoal(id: "golf", kind: .sport, sport: .golf),
+                              StudioGoal(id: "health", kind: .health)], golf,
+                             StudioSetup(place: .home, experience: .beginner, addsBalance: true), empty)
+        golfer.age = 68
+        out.append(Persona(id: "golfer68", note: "Plays golf Wednesday and Saturday, health too, said yes to balance.",
+                           request: golfer))
         out.append(Persona(id: "littleTime", note: "Two 30-minute days for strength and health.",
                            request: request([StudioGoal(id: "strength", kind: .strength),
                                              StudioGoal(id: "health", kind: .health)],

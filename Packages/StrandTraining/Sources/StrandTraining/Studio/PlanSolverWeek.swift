@@ -97,7 +97,7 @@ enum SolverDemands {
     static func all(_ request: StudioRequest, strategy: StudioStrategy.Kind) -> [SolverDemand] {
         let stack = request.goals
         let e = request.setup.experience
-        let dose = Periodization.maintenanceDose(age: nil)
+        let dose = Periodization.maintenanceDose(age: request.age)
         let strengthDose = request.setup.strengthDose(stack)
         var out: [SolverDemand] = []
         // The balanced strategy shares the week by rank: a strength or muscle goal ranked below another keeps two
@@ -203,6 +203,13 @@ enum SolverDemands {
             out.append(SolverDemand(goalId: goal.id, kind: goal.kind, isPrimary: primary,
                                     rankWeight: stack.weight(of: goal.id), family: family, full: full,
                                     ample: ample ?? full, floor: floor))
+        }
+        if request.setup.wantsBalance {
+            // The wearer's yes to balance work: three short blocks a week, a floor in every strategy (WHO 2020).
+            var balance = SolverNeed()
+            balance.mobilitySessions = StudioConstants.balanceDays
+            out.append(SolverDemand(goalId: nil, kind: .mobility, isPrimary: false, rankWeight: 1, family: nil,
+                                    full: balance, ample: balance, floor: balance))
         }
         if strategy == .balanced, !stack.goals.contains(where: { $0.kind == .health }) {
             var who = SolverNeed()
@@ -510,8 +517,11 @@ struct SolverSearch {
             }
         }
         if demands.contains(where: { $0.need(strategy).mobilitySessions > 0 }) {
-            // NOOP: a short mobility session of ten to fifteen minutes.
-            out.append((SolverItem(kind: .mobility, family: .mobility, size: 15, minimum: 10), min(3, dayCount)))
+            // NOOP: a short mobility session of ten to fifteen minutes; a balance block fifteen to twenty.
+            let balance = ctx.request.setup.wantsBalance
+            out.append((SolverItem(kind: .mobility, family: .mobility,
+                                   size: balance ? StudioConstants.balanceMinutes.lowerBound : 15,
+                                   minimum: balance ? StudioConstants.balanceMinutes.lowerBound : 10), min(3, dayCount)))
         }
         return out
     }
@@ -534,6 +544,10 @@ struct SolverSearch {
             for d in demands where d.goalId != nil {
                 v += SolverWeights.floorKept * stats.coverage(d.floor, family: d.family)
             }
+        }
+        // The wearer's yes to balance work is kept in every strategy, like a goal's floor in the balanced one.
+        for d in demands where d.goalId == nil && d.kind == .mobility {
+            v += SolverWeights.floorKept * stats.coverage(d.floor, family: d.family)
         }
         v -= layout.penalty
         if strategy == .minimal { v -= SolverWeights.minimalMinuteCost * Double(stats.planMinutes) }

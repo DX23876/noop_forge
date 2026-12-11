@@ -298,4 +298,6 @@ public enum StudioReason: String, Codable, CaseIterable, Sendable {
     case placedAfterKeyRun, placedInFreeWindow, movedForCalendar, shortenedForTime, keptFromImport
     /// The race itself: its length is the race's, so day budgets and growth caps do not apply to it.
     case raceDay
+    /// A balance block the wearer said yes to (round-2 plan E slice 6).
+    case balance
 }

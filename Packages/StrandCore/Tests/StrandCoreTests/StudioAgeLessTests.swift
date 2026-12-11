@@ -77,11 +77,47 @@ final class StudioAgeLessTests: XCTestCase {
         let gain = try XCTUnwrap(StudioAgeLess.gain(plan: p, profile: profile(), measured: nil, age: 40, sex: .male))
         XCTAssertEqual(gain.level, .typical)
         XCTAssertLessThan(gain.years, 0, "above the recommended amount in every measure")
+        let fromAnswers = try XCTUnwrap(StudioAgeLess.gain(
+            plan: p, profile: profile(), measured: nil,
+            answers: .init(trainingMinutesPerWeek: 30, breathless: .none), age: 40, sex: .male))
+        XCTAssertEqual(fromAnswers.level, .yours)
+        XCTAssertLessThan(fromAnswers.years, gain.years, "from little training the same plan gains more")
         XCTAssertFalse(gain.isAboutTheSame)
         XCTAssertNil(StudioAgeLess.gain(plan: p, profile: profile(), measured: nil, age: 0, sex: .male))
         let same = try XCTUnwrap(StudioAgeLess.gain(plan: plan([run(.monday, 100, .easy), run(.friday, 10, .hard),
                                                                 lift(.tuesday, 40)]),
                                                     profile: profile(), measured: nil, age: 40, sex: .male))
         XCTAssertTrue(same.isAboutTheSame, "the recommended amount itself changes nothing")
+    }
+
+    func testAWeekLikeTheRecentWindowKeepsThePaceAndHardMinutesLowerIt() throws {
+        let window = HealthspanEngine.Inputs(age: 45, sex: .male, sleepHours: 7, dailySteps: 7000,
+                                             zone13MinPerWeek: 120, zone45MinPerWeek: 10, strengthMinPerWeek: 30,
+                                             restingHR: 60)
+        var recent = window
+        recent.zone13MinPerWeek = 100
+        let same = try XCTUnwrap(StudioAgeLess.weekPace(window: window, recent: recent, zone13: 100, zone45: 10,
+                                                        strength: nil))
+        XCTAssertEqual(same.now, same.withWeek)
+        let harder = try XCTUnwrap(StudioAgeLess.weekPace(window: window, recent: recent, zone13: 100, zone45: 60,
+                                                          strength: nil))
+        XCTAssertLessThan(harder.withWeek, harder.now)
+        XCTAssertNil(StudioAgeLess.weekPace(window: window, recent: recent, zone13: nil, zone45: nil, strength: nil))
+    }
+
+    func testAnswersGiveTheirOwnLevelAndTheCountdownNamesWhatIsMissing() {
+        let answers = StudioAgeLess.Answers(trainingMinutesPerWeek: 100, breathless: .some)
+        let inputs = answers.inputs(age: 40, sex: .female)
+        XCTAssertEqual(inputs.zone13MinPerWeek ?? 0, 85, accuracy: 0.001)
+        XCTAssertEqual(inputs.zone45MinPerWeek ?? 0, 15, accuracy: 0.001)
+        XCTAssertNil(inputs.strengthMinPerWeek)
+        XCTAssertEqual(StudioAgeLess.Answers.decode(answers.encoded()), answers)
+
+        XCTAssertEqual(StudioAgeLess.countdown(gap: .init(nights: 7, missing: []), coveredDays: nil), .nights(23))
+        XCTAssertEqual(StudioAgeLess.countdown(gap: .init(nights: 40, missing: [.dailySteps]), coveredDays: nil),
+                       .needs([.dailySteps]))
+        XCTAssertNil(StudioAgeLess.countdown(gap: .init(nights: 40, missing: []), coveredDays: nil))
+        XCTAssertEqual(StudioAgeLess.countdown(gap: nil, coveredDays: 90), .settling)
+        XCTAssertNil(StudioAgeLess.countdown(gap: nil, coveredDays: 182))
     }
 }

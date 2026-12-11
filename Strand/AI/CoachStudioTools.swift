@@ -37,6 +37,8 @@ extension AICoachEngine {
                                                  equipment: TrainingPreferences.availableEquipment),
             spared: Set(marks.map(\.part)), age: age, now: Int(Date().timeIntervalSince1970))
         env.held = ExerciseSwap.held(ExerciseSwap.decode(defaults.string(forKey: ExerciseSwap.settingsKey)), today: today)
+        // The plan's own words of why reach the coach only under a coach goal's motivation consent (C.P2.6).
+        env.sharesOwnWhy = await MainActor.run { CoachGoalStore.shared.goals.contains { $0.shareMotivation } }
         return (store, env)
     }
 
