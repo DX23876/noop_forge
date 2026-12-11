@@ -28,7 +28,7 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 | P4 | Strength for experienced lifters | spec | D |
 | P5 | Quick start and reveal, recommendation first, profile story, small joys | recommendation first, profile story and the rest ring built (S34); quick start, reveal and the other small joys stay spec | B.4.3 to B.4.8 |
 | P6 | App links (goals, sleep, journal, WhatWorks, load, Journey, cycle, coach) | spec | C.P6 |
-| P0 | Reminders as if-then plans, solver meter | meter built (S36); reminders spec | A.6, A.7 |
+| P0 | Reminders as if-then plans, solver meter | built (S36, S38); Android op later | A.6, A.7 |
 | P7 | Watts, swimming, triathlon, team-sport seasons, climbing and more, balance for older wearers | spec later | (not yet specced) |
 | P8 | Exercise names in nine languages, beginner instructions: a cheap check | spec | A.8 |
 

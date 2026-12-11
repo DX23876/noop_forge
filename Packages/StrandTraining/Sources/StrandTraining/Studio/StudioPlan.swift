@@ -300,6 +300,8 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
     /// The planning engine's version that made the plan (`StudioEngine.version`), nil for plans from before it was
     /// recorded, which read as 1. A newer engine never rewrites a running plan by itself (S27).
     public var engine: Int?
+    /// When and where the wearer means to train (round-2 plan A.7), read by the session reminders; nil until set.
+    public var intention: StudioIntention?
 
     /// The engine version the plan was made under.
     public var engineVersion: Int { engine ?? 1 }

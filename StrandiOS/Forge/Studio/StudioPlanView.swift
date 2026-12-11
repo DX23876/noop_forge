@@ -26,6 +26,7 @@ struct StudioPlanView: View {
     @State private var notice: String?
     @State private var confirmRest = false
     @State private var showsAgeLessMinutes = false
+    @State private var remindersOpen = false
 
     private struct Opened: Identifiable {
         let session: StudioSession
@@ -72,6 +73,7 @@ struct StudioPlanView: View {
         .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
         .onAppear { selected = current ?? 0 }
+        .sheet(isPresented: $remindersOpen) { StudioRemindersSheet(studio: studio, plan: plan) }
         .sheet(item: $opened) { item in
             StudioSessionSheet(session: item.session, detailed: plan.setup.detailed, exercises: studio.exercises,
                                onSave: { edited in save(plan.replacing(edited, inWeek: item.week, now: now)) },
@@ -176,6 +178,7 @@ struct StudioPlanView: View {
                 StudioAthleteProfileView(profile: studio.profile, detailed: plan.setup.detailed,
                                          exerciseName: studio.exerciseName)
             } label: { Label(String(localized: "What your training shows"), systemImage: "person.text.rectangle") }
+            Button { remindersOpen = true } label: { Label(String(localized: "Reminders"), systemImage: "bell") }
             Divider()
             Button(role: .destructive) { confirmRest = true } label: {
                 Label(String(localized: "Put plan aside"), systemImage: "pause.circle")

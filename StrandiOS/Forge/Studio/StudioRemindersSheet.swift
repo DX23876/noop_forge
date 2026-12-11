@@ -1,0 +1,136 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+/// The reminder sheet of a Studio plan (round-2 plan A.7): the switch, a time for each training weekday, the place and
+/// the if-then sentence the two make. The times and the place belong to the plan (`StudioIntention`); the switch to the
+/// device. Nothing is sent before the switch is on and permission is given.
+struct StudioRemindersSheet: View {
+    @ObservedObject var studio: StudioController
+    let plan: StudioPlan
+    @EnvironmentObject private var repo: Repository
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var on = StudioReminderScheduler.isOn
+    @State private var denied = false
+    @State private var times: [TrainingWeekday: Int] = [:]
+    @State private var place: PlanIntent.Place?
+
+    /// The weekdays the plan's current week trains on.
+    private var weekdays: [TrainingWeekday] {
+        let week = plan.week(studio.currentWeekIndex(of: plan) ?? 0)
+        return Set(week.filter { if case .rest = $0.content { return false }; return true }.map(\.weekday))
+            .sorted { $0.rawValue < $1.rawValue }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle(String(localized: "Remind me before planned sessions"), isOn: Binding(
+                            get: { on }, set: { value in Task { await toggle(value) } }))
+                            .font(ForgeFont.body)
+                            .tint(ForgeColor.tabTint(.training))
+                        Text(String(localized: "One quiet note on days with a session, at the time you name. Nothing on rest days, nothing if you skip."))
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if denied {
+                            Label(String(localized: "Notifications are off for NOOP. Turn them on in the iPhone settings to get these reminders."),
+                                  systemImage: "bell.slash")
+                                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .forgeCard()
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(weekdays.enumerated()), id: \.element) { index, weekday in
+                            if index > 0 { Divider().padding(.leading, 16) }
+                            DatePicker(StudioWeekdayText.name(weekday), selection: Binding(
+                                get: { Self.date(times[weekday] ?? 18 * 60) },
+                                set: { times[weekday] = Self.minutes($0) }), displayedComponents: .hourAndMinute)
+                                .font(ForgeFont.body)
+                                .padding(.horizontal, 16).padding(.vertical, 8)
+                        }
+                    }
+                    .padding(.vertical, 8)
+                    .forgeCard(padding: 0)
+                    VStack(alignment: .leading, spacing: 12) {
+                        Picker(String(localized: "Where"), selection: $place) {
+                            ForEach(PlanIntent.Place.allCases, id: \.self) { p in
+                                Text(PlanIntentText.place(p)).tag(Optional(p))
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        if let sentence {
+                            Text(sentence)
+                                .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Text(PlanIntentText.ifThenNote)
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .forgeCard()
+                }
+                .padding(16)
+            }
+            .background(ForgeColor.canvas.ignoresSafeArea())
+            .navigationTitle(String(localized: "Reminders"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Done")) { Task { await save() } }
+                }
+            }
+            .onAppear(perform: prefill)
+        }
+    }
+
+    /// "When it is 18:00 on Monday, I train at the gym." for the first training weekday, once a place is chosen.
+    private var sentence: String? {
+        guard let place, let first = weekdays.first, let minute = times[first] else { return nil }
+        let time = StudioReminderScheduler.clock(minute)
+        let day = StudioWeekdayText.name(first)
+        let where_ = PlanIntentText.place(place)
+        return String(localized: "When it is \(time) on \(day), I train \(where_).")
+    }
+
+    private func prefill() {
+        place = plan.intention?.place
+        for weekday in weekdays {
+            if let t = StudioReminders.suggestedTime(weekday, plan: plan, profile: studio.profile) { times[weekday] = t }
+            else { times[weekday] = 18 * 60 }
+        }
+    }
+
+    private func toggle(_ value: Bool) async {
+        let allowed = await StudioReminderScheduler.set(on: value)
+        on = value && allowed
+        denied = value && !allowed
+    }
+
+    private func save() async {
+        let intention = StudioIntention(times: times, place: place,
+                                        leadMinutes: plan.intention?.leadMinutes ?? StudioIntention().leadMinutes)
+        if intention != plan.intention {
+            var changed = plan
+            changed.intention = intention
+            changed.updatedAt = Int(Date().timeIntervalSince1970)
+            await studio.update(changed, repo: repo)
+        }
+        await StudioReminderScheduler.replan(repo: repo)
+        dismiss()
+    }
+
+    private static func date(_ minutes: Int) -> Date {
+        Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: Date()) ?? Date()
+    }
+
+    private static func minutes(_ date: Date) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+}
+#endif

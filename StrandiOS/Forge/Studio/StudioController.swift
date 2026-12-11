@@ -140,6 +140,7 @@ final class StudioController: ObservableObject {
             await applyEating(of: plan, repo: repo)
             await repo.refreshTrainingGuidance()
             await load(repo: repo)
+            await StudioReminderScheduler.replan(repo: repo)
         } catch {
             lastError = error.localizedDescription
         }
@@ -166,6 +167,7 @@ final class StudioController: ObservableObject {
             try await StudioPlanSync.refresh(store: store, today: today)
             await repo.refreshTrainingGuidance()
             await load(repo: repo)
+            await StudioReminderScheduler.replan(repo: repo)
         } catch {
             lastError = error.localizedDescription
         }
@@ -177,6 +179,7 @@ final class StudioController: ObservableObject {
         try? await StudioPlanSync.standDown(store: store, planId: plan.id, today: today)
         await repo.refreshTrainingGuidance()
         await load(repo: repo)
+        await StudioReminderScheduler.replan(repo: repo)
     }
 
     /// Archives a draft the wearer does not want.

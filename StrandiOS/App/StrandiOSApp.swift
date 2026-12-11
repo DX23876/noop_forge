@@ -610,6 +610,8 @@ struct StrandiOSApp: App {
                 // The food reminders are single notifications planned with their words; plan them again from
                 // the log as it now stands, so they keep coming without the Nutrition tab being opened.
                 Task { await FoodReminders.replan(repo: model.repo, profile: Repository.analyticsProfile(model.profile)) }
+                // The Studio's session notes likewise: the plan's rows may have moved while the app was away.
+                Task { await StudioReminderScheduler.replan(repo: model.repo) }
                 if CoachSemanticMemory.shared.foregroundCatchUpIsDue() {
                     CoachSemanticMemory.shared.markForegroundCatchUp()
                     Task { await model.coach.performSemanticMemoryMaintenance(limit: 64) }
