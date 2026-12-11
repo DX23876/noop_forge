@@ -286,4 +286,26 @@ final class DemoDatasetTests: XCTestCase {
             XCTAssertEqual(result.efforts.map(\.meters), [1_000, 2_000, 3_000], "seeded \(offset) days later")
         }
     }
+
+    /// AgeLess reads NOOP's own scored days under the computed owner. Seeded, the demo's newest week stands on
+    /// the full window with every core measure, so the page shows an age instead of "still settling".
+    func testAgeLessStandsOnAFullWindow() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await DemoDataset.seedIfEmpty(store: store, today: day)
+        let plan = DemoDataset.build(today: day)
+        let today = DemoDataset.dayKey(day)
+        let from = HealthspanWindow.dayKey(today, plus: -(HealthspanWindow.ageWindowDays + 13))
+        let steps = Dictionary(plan.apple.compactMap { a in a.steps.map { (a.day, Double($0)) } },
+                               uniquingKeysWith: { first, _ in first })
+        let days = try await DailyAnalysis.healthspanDays(store: store, strapId: DemoDataset.deviceId,
+                                                          computedId: DemoDataset.computedDeviceId, from: from,
+                                                          to: today, tzOffset: TimeZone.current.secondsFromGMT(),
+                                                          steps: steps)
+        let person = DemoDataset.person(today: day)
+        let week = try XCTUnwrap(HealthspanWindow.weekly(days: days, endingOn: today, age: Double(person.ageYears),
+                                                         sex: .male, vo2max: nil, leanMassPct: nil))
+        XCTAssertFalse(week.isProvisional, "the window is full")
+        XCTAssertEqual(week.coveredDays, HealthspanWindow.ageWindowDays)
+        XCTAssertNotNil(week.pace)
+    }
 }

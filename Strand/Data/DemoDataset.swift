@@ -52,6 +52,11 @@ public enum DemoDataset {
     static func seed(store: WhoopStore, today: Date) async throws {
         let plan = build(today: today)
         _ = try await store.upsertDailyMetrics(plan.daily, deviceId: deviceId)
+        // The same days and nights under the computed owner too, as a strap NOOP scores itself keeps them. AgeLess
+        // reads only NOOP's own scored days (`DailyAnalysis.healthspanDays`), so without these the demo's AgeLess
+        // had no night at all and named every core measure as missing (seen in the simulator 2026-12-11).
+        _ = try await store.upsertDailyMetrics(plan.daily, deviceId: computedDeviceId)
+        _ = try await store.upsertSleepSessions(plan.sleeps, deviceId: computedDeviceId)
         _ = try await store.upsertBodyWeights(plan.weights)
         _ = try await store.upsertSleepSessions(plan.sleeps, deviceId: deviceId)
         _ = try await store.upsertMetricSeries(plan.series, deviceId: deviceId)
@@ -304,6 +309,9 @@ public enum DemoDataset {
                                         of: date.addingTimeInterval(-86_400)) ?? date
             let onset = Int(bedtime.timeIntervalSince1970) + Int(rng.next() * 3600 - 1800)
             let inBed = Int((totalSleep + totalSleep * (100 - efficiency) / 100) * 60)
+            // The mean heart rate of the main sleep, a few beats over the night's resting low, where the engine
+            // writes it: AgeLess reads its resting-heart-rate measure from this series.
+            computed.append(MetricPoint(day: day, key: "rhr_primary_session", value: Double(rhr) + 3))
             sleeps.append(CachedSleepSession(startTs: onset, endTs: onset + inBed, efficiency: round1(efficiency),
                                              restingHr: rhr, avgHrv: round1(hrv),
                                              stagesJSON: stagesJSON(deep: deep, rem: rem, light: light,
