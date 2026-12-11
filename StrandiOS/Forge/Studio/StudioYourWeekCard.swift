@@ -75,7 +75,7 @@ struct StudioYourWeekCard: View {
                     .accessibilityHidden(true)
             }
             Text(String(localized: "\(recap.done) of \(recap.planned)"))
-                .font(.system(.largeTitle, design: .rounded, weight: .light))
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(ForgeColor.text)
                 .fixedSize()
@@ -107,8 +107,10 @@ struct StudioYourWeekCard: View {
         HStack(spacing: 6) {
             ForEach(0..<recap.planned, id: \.self) { i in
                 Capsule()
-                    .fill(i < recap.done ? ForgeColor.charge : ForgeColor.fill)
-                    .frame(width: 20, height: 6)
+                    .fill(i < recap.done ? AnyShapeStyle(LinearGradient(colors: [ForgeColor.charge.opacity(0.75), ForgeColor.charge],
+                                                                       startPoint: .leading, endPoint: .trailing))
+                                         : AnyShapeStyle(ForgeColor.fill))
+                    .frame(width: 24, height: 8)
             }
         }
         .padding(.top, 4)

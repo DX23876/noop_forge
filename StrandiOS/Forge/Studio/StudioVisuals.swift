@@ -1,0 +1,228 @@
+#if os(iOS)
+import SwiftUI
+import StrandDesign
+import StrandTraining
+
+// The Studio's drawn graphics (design round 2026-12-11, owner: "big photos, bold"; bars stay bars because they take
+// little room, drawn with a soft vertical light instead of flat fills): the deep kind tile behind a session, the
+// meter bar, the photo hero of a plan and the smooth curve the season band draws.
+//
+// Analysis migration required: no.
+
+/// A session's kind as a deep, saturated surface: the kind colour darkened enough that white text reads on it in
+/// light and dark mode, with a soft light from the top edge.
+struct StudioTileBackground: View {
+    let tint: Color
+    var radius: CGFloat = ForgeRadius.card
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        shape.fill(tint)
+            .overlay(shape.fill(Color.black.opacity(0.3)))
+            .overlay(shape.fill(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0)],
+                                               startPoint: .top, endPoint: .center)))
+    }
+}
+
+/// A share drawn as a bar: a quiet track and a fill in the colour with a lighter top, rounded at both ends.
+struct StudioMeterBar: View {
+    let value: Double
+    let tint: Color
+    var height: CGFloat = 10
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(ForgeColor.fill)
+                Capsule()
+                    .fill(LinearGradient(colors: [tint.opacity(0.75), tint], startPoint: .leading, endPoint: .trailing))
+                    .overlay(Capsule().fill(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0)],
+                                                           startPoint: .top, endPoint: .bottom)))
+                    .frame(width: max(proxy.size.width * min(max(value, 0), 1), height))
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The plan's photo with its name, week and three figures on it: the one hero of the plan page.
+struct StudioPlanHero: View {
+    let plan: StudioPlan
+    let currentWeek: Int?
+    var height: CGFloat = 340
+
+    private var photo: String {
+        plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness"
+    }
+
+    private var week: Int { currentWeek ?? 0 }
+
+    var body: some View {
+        // The words set the height at large text sizes; the photo fills whatever room they take.
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(subtitle)
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
+                Text(StudioPlanText.title(plan))
+                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .foregroundStyle(ForgeColor.onDarkPhoto)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 24) { figures }
+                VStack(alignment: .leading, spacing: 8) { figures }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 120)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, minHeight: height, alignment: .bottomLeading)
+        .background {
+            GoalHeroImage(name: photo)
+                .overlay {
+                    LinearGradient(stops: [.init(color: .black.opacity(0.35), location: 0),
+                                           .init(color: .black.opacity(0), location: 0.3),
+                                           .init(color: .black.opacity(0.1), location: 0.5),
+                                           .init(color: .black.opacity(0.78), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+        }
+        .clipped()
+    }
+
+    private var subtitle: String {
+        guard let currentWeek else {
+            return String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))")
+        }
+        let line = String(localized: "Week \(currentWeek + 1) of \(plan.totalWeeks)")
+        return plan.phase(ofWeek: currentWeek).map { "\(line) · \(StudioPhaseText.name($0.phase.kind))" } ?? line
+    }
+
+    @ViewBuilder private var figures: some View {
+        let sessions = plan.week(week).filter { $0.minutes > 0 }
+        let minutes = sessions.map(\.minutes).reduce(0, +)
+        figure(StudioStrategyText.hours(minutes), String(localized: "this week"))
+        figure("\(sessions.count)", String(localized: "studio.hero.sessions", defaultValue: "sessions"))
+        figure("\(max(plan.totalWeeks - week - (currentWeek == nil ? 0 : 1), 0))",
+               String(localized: "studio.hero.weeksLeft", defaultValue: "weeks left"))
+    }
+
+    private func figure(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(value)
+                .font(.system(.title2, design: .rounded, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(ForgeColor.onDarkPhoto)
+            Text(label)
+                .font(.system(.caption, weight: .medium))
+                .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Catmull-Rom through the points as cubic curves, the control points kept inside the points' own height so a curve
+/// never dips below its baseline or rises past its peak.
+enum StudioSmoothPath {
+    static func line(_ points: [CGPoint]) -> Path {
+        var path = Path()
+        guard let first = points.first else { return path }
+        path.move(to: first)
+        guard points.count > 1 else { return path }
+        let minY = points.map(\.y).min() ?? 0, maxY = points.map(\.y).max() ?? 0
+        func clamp(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x, y: min(max(p.y, minY), maxY)) }
+        for i in 0..<(points.count - 1) {
+            let p0 = points[max(i - 1, 0)], p1 = points[i], p2 = points[i + 1], p3 = points[min(i + 2, points.count - 1)]
+            let c1 = clamp(CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6))
+            let c2 = clamp(CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6))
+            path.addCurve(to: p2, control1: c1, control2: c2)
+        }
+        return path
+    }
+
+    static func area(_ points: [CGPoint], baseline: CGFloat) -> Path {
+        var path = line(points)
+        guard let first = points.first, let last = points.last else { return path }
+        path.addLine(to: CGPoint(x: last.x, y: baseline))
+        path.addLine(to: CGPoint(x: first.x, y: baseline))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// The season's minutes as smooth stacked areas, one per kind, each with its colour fading towards the baseline;
+/// the selected week stands in a soft column with a dot on the top curve, the event week carries a flag.
+struct StudioSeasonCurve: View {
+    let weeks: [StudioSeasonWeek]
+    let selected: Int
+    let eventWeek: Int?
+    let slot: CGFloat
+    let maxMinutes: Int
+
+    /// The plan's kinds in the band's fixed order, bottom of the stack first.
+    private var families: [PlannedDay.Family] {
+        StudioSeasonWeek.order.filter { family in weeks.contains { $0.minutes.contains { $0.family == family } } }
+    }
+
+    var body: some View {
+        let families = families
+        Canvas { ctx, size in
+            let top: CGFloat = 16
+            let usable = size.height - top
+            let baseline = size.height
+            func y(_ minutes: Int) -> CGFloat { baseline - CGFloat(minutes) / CGFloat(max(maxMinutes, 1)) * usable }
+            func x(_ index: Int) -> CGFloat { (CGFloat(index) + 0.5) * slot }
+
+            if let index = weeks.firstIndex(where: { $0.id == selected }) {
+                let rect = CGRect(x: CGFloat(index) * slot + 2, y: 0, width: slot - 4, height: size.height)
+                ctx.fill(Path(roundedRect: rect, cornerRadius: 8, style: .continuous), with: .color(ForgeColor.fill))
+            }
+
+            // Cumulative totals per kind, drawn from the top layer down so each lower layer covers the one above.
+            var cumulative = Array(repeating: 0, count: weeks.count)
+            var layers: [(family: PlannedDay.Family, totals: [Int])] = []
+            for family in families {
+                for (i, week) in weeks.enumerated() {
+                    cumulative[i] += week.minutes.first { $0.family == family }?.minutes ?? 0
+                }
+                layers.append((family, cumulative))
+            }
+            for layer in layers.reversed() {
+                var points = layer.totals.enumerated().map { CGPoint(x: x($0.offset), y: y($0.element)) }
+                if let first = points.first, let last = points.last {
+                    points.insert(CGPoint(x: 0, y: first.y), at: 0)
+                    points.append(CGPoint(x: CGFloat(weeks.count) * slot, y: last.y))
+                }
+                let tint = StudioKind.tint(layer.family)
+                ctx.fill(StudioSmoothPath.area(points, baseline: baseline),
+                         with: .linearGradient(Gradient(colors: [tint.opacity(0.85), tint.opacity(0.35)]),
+                                               startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: baseline)))
+                ctx.stroke(StudioSmoothPath.line(points), with: .color(tint),
+                           style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
+
+            if let index = weeks.firstIndex(where: { $0.id == selected }), let topLayer = layers.last {
+                let point = CGPoint(x: x(index), y: y(topLayer.totals[index]))
+                let dot = CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)
+                ctx.fill(Path(ellipseIn: dot.insetBy(dx: -2, dy: -2)), with: .color(ForgeColor.card))
+                ctx.fill(Path(ellipseIn: dot), with: .color(StudioKind.tint(topLayer.family)))
+            }
+            if let eventWeek, let index = weeks.firstIndex(where: { $0.id == eventWeek }),
+               let flag = ctx.resolveSymbol(id: 0) {
+                let peak = layers.last.map { y($0.totals[index]) } ?? baseline
+                ctx.draw(flag, at: CGPoint(x: x(index), y: max(peak - 12, 8)))
+            }
+        } symbols: {
+            Image(systemName: "flag.fill")
+                .font(.system(.caption2, weight: .bold))
+                .foregroundStyle(ForgeColor.text)
+                .tag(0)
+        }
+        .accessibilityHidden(true)
+    }
+}
+#endif

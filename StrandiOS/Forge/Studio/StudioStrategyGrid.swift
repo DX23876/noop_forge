@@ -61,6 +61,17 @@ enum StudioGoalText {
         }
     }
 
+    /// A goal's photo: its sport where it has one, else its kind's.
+    static func photo(_ goal: StudioGoal) -> String {
+        switch goal.family {
+        case .running?: return "goalPhoto_run"
+        case .cycling?: return "goalPhoto_ride"
+        case .swimming?: return "goalPhoto_swim"
+        case .walking?, .hiking?: return "trainingPlanWalk"
+        default: return photo(goal.kind)
+        }
+    }
+
     static func photo(_ kind: StudioGoal.Kind) -> String {
         switch kind {
         case .strength: return "goalPhoto_strength"
@@ -151,7 +162,7 @@ struct StudioStrategyHero: View {
                     .foregroundStyle(ForgeColor.text)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(StudioStrategyText.hours(candidate.weeklyMinutes))
-                        .font(.system(.largeTitle, design: .rounded, weight: .light))
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
                         .contentTransition(.numericText())
@@ -185,15 +196,7 @@ struct StudioStrategyHero: View {
                                 .font(.system(.footnote, weight: .semibold))
                                 .foregroundStyle(ForgeColor.secondary)
                         }
-                        GeometryReader { proxy in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(ForgeColor.fill)
-                                Capsule().fill(StudioGoalText.tint(goal))
-                                    .frame(width: max(proxy.size.width * min(max(coverage, 0), 1), 8))
-                            }
-                        }
-                        .frame(height: 8)
-                        .accessibilityHidden(true)
+                        StudioMeterBar(value: coverage, tint: StudioGoalText.tint(goal))
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -370,14 +373,8 @@ struct StudioStrategyGrid: View {
 
     private func cell(coverage: Double, tint: Color, chosen: Bool) -> some View {
         VStack(spacing: 4) {
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(ForgeColor.fill)
-                    Capsule().fill(tint.opacity(chosen ? 1 : 0.45))
-                        .frame(width: max(proxy.size.width * min(max(coverage, 0), 1), 6))
-                }
-            }
-            .frame(height: 10)
+            StudioMeterBar(value: coverage, tint: tint)
+                .opacity(chosen ? 1 : 0.5)
             Text(StudioGoalText.coverageWord(coverage))
                 .font(.system(.caption2, weight: chosen ? .semibold : .regular))
                 .foregroundStyle(chosen ? ForgeColor.text : ForgeColor.secondary)
@@ -395,7 +392,7 @@ struct StudioStrategyGrid: View {
             ForEach(candidates, id: \.strategy) { candidate in
                 VStack(spacing: 4) {
                     Text(hours(candidate.weeklyMinutes))
-                        .font(.system(.title2, design: .rounded, weight: .light))
+                        .font(.system(.title2, design: .rounded, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
                         .contentTransition(.numericText())

@@ -141,7 +141,7 @@ struct StudioStepProfile: View {
     let bars: [StudioProfileBar]
     let tint: Color
     var highlight: Int? = nil
-    var gap: CGFloat = 1.5
+    var gap: CGFloat = 2
     /// Points per unit of effort height. Nil fills the frame (the hardest possible step reaches the top); a value
     /// keeps one scale across sessions while the frame is only as tall as the session's hardest step.
     var unitHeight: CGFloat? = nil
@@ -152,9 +152,14 @@ struct StudioStepProfile: View {
             ZStack(alignment: .bottomLeading) {
                 ForEach(bars) { bar in
                     let lit = highlight == nil || highlight == bar.id
-                    RoundedRectangle(cornerRadius: 2.5, style: .continuous)
-                        .fill(tint.opacity(opacity(bar, lit: lit)))
-                        .frame(width: max(CGFloat(bar.width) * w - gap, 1.5), height: CGFloat(bar.height) * h)
+                    let width = max(CGFloat(bar.width) * w - gap, 1.5)
+                    let alpha = opacity(bar, lit: lit)
+                    // Rounded on top only, so the steps stand on one floor; the light falls from the top of each.
+                    UnevenRoundedRectangle(topLeadingRadius: min(4, width / 2), topTrailingRadius: min(4, width / 2),
+                                           style: .continuous)
+                        .fill(LinearGradient(colors: [tint.opacity(alpha), tint.opacity(alpha * 0.55)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .frame(width: width, height: CGFloat(bar.height) * h)
                         .offset(x: CGFloat(bar.start) * w)
                 }
             }
@@ -186,55 +191,62 @@ struct StudioSessionCard: View {
     private var tint: Color { StudioKind.tint(session.family) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 10) {
-                ForgeSymbolTile(symbol: StudioKind.symbol(session.family), tint: tint, size: compact ? 26 : 30)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 6) {
+                        Image(systemName: StudioKind.symbol(session.family))
+                            .font(.system(.footnote, weight: .bold))
+                            .accessibilityHidden(true)
                         Text(StudioSessionText.title(session))
-                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                            .foregroundStyle(ForgeColor.text)
+                            .font(.system(compact ? .subheadline : .headline, design: .rounded, weight: .bold))
                             .lineLimit(2)
                         if session.isKey {
                             Image(systemName: "key.fill")
                                 .font(.system(.caption2, weight: .bold))
-                                .foregroundStyle(tint)
                                 .accessibilityHidden(true)
                         }
                     }
+                    .foregroundStyle(ForgeColor.onDarkPhoto)
                     if let detail {
                         Text(detail)
-                            .font(.system(.caption))
-                            .foregroundStyle(ForgeColor.secondary)
+                            .font(.system(.caption, weight: .medium))
+                            .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 4)
-                // The minutes as the card's one figure: light and large, the unit small under it.
-                VStack(alignment: .trailing, spacing: 0) {
+                // The minutes as the card's one figure: bold and large, the unit small beside it.
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(session.minutes, format: .number)
-                        .font(.system(compact ? .body : .title3, design: .rounded, weight: .light))
+                        .font(.system(compact ? .title3 : .title2, design: .rounded, weight: .bold))
                         .monospacedDigit()
-                        .foregroundStyle(ForgeColor.text)
                     Text(String(localized: "min"))
-                        .font(.system(.caption2))
-                        .foregroundStyle(ForgeColor.secondary)
+                        .font(.system(.caption2, weight: .semibold))
+                        .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                 }
+                .foregroundStyle(ForgeColor.onDarkPhoto)
                 .accessibilityHidden(true)
             }
             if !compact { preview }
         }
-        .padding(12)
+        .padding(compact ? 12 : 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The kind shows as the symbol tile and a faint wash over the whole card, so a week reads by colour before a
-        // word is read, without a stripe down one side.
+        // The kind is the whole card: a deep surface in its colour, its symbol large and faint in the corner, so a
+        // week reads by colour before a word is read.
         .background {
-            let shape = RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous)
-            shape.fill(ForgeColor.raised)
-                .overlay(shape.fill(tint.opacity(ForgeOpacity.veil)))
+            StudioTileBackground(tint: tint)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: StudioKind.symbol(session.family))
+                        .font(.system(size: compact ? 44 : 64, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.1))
+                        .offset(x: 12, y: 18)
+                        .accessibilityHidden(true)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
         }
-        .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }
@@ -259,8 +271,8 @@ struct StudioSessionCard: View {
             // The box is as tall as the hardest step, so an all-easy session is a low strip under the title
             // instead of a short bar at the bottom of an empty box.
             let bars = StudioProfileBar.bars(endurance)
-            StudioStepProfile(bars: bars, tint: tint, unitHeight: 26)
-                .frame(height: 26 * CGFloat(bars.map(\.height).max() ?? 0.3))
+            StudioStepProfile(bars: bars, tint: .white, unitHeight: 28)
+                .frame(height: 28 * CGFloat(bars.map(\.height).max() ?? 0.3))
         case .strength(let strength):
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(strength.exercises.prefix(3)) { exercise in
@@ -272,14 +284,14 @@ struct StudioSessionCard: View {
                 }
                 if strength.exercises.count > 3 {
                     Text(String(localized: "+\(strength.exercises.count - 3) more"))
-                        .foregroundStyle(ForgeColor.tertiary)
+                        .opacity(0.8)
                 }
             }
-            .font(.system(.caption))
-            .foregroundStyle(ForgeColor.secondary)
+            .font(.system(.caption, weight: .medium))
+            .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
         case .mobility(let drills):
             Text(String(localized: "\(drills.count) drills"))
-                .font(.system(.caption)).foregroundStyle(ForgeColor.secondary)
+                .font(.system(.caption, weight: .medium)).foregroundStyle(ForgeColor.onDarkPhotoSecondary)
         case .fixed, .rest:
             EmptyView()
         }
@@ -305,7 +317,8 @@ struct StudioSessionCard: View {
         return parts.joined(separator: ", ")
     }
 }
-/// A week's minutes by kind as one capsule, in the kinds' colours, with the total at its end: what kind of week it
+/// A week's minutes by kind as one capsule, in the kinds' colours, with the total at its end and the kinds named under
+/// it: what kind of week it
 /// is, at a glance. Rest-only weeks draw nothing.
 struct StudioWeekMix: View {
     let sessions: [StudioSession]
@@ -324,25 +337,49 @@ struct StudioWeekMix: View {
         let parts = parts
         let total = parts.map(\.minutes).reduce(0, +)
         if total > 0 {
-            HStack(spacing: 12) {
-                GeometryReader { proxy in
-                    HStack(spacing: 2) {
-                        ForEach(parts, id: \.family) { part in
-                            Capsule().fill(StudioKind.tint(part.family))
-                                .frame(width: max(proxy.size.width * CGFloat(part.minutes) / CGFloat(total) - 2, 4))
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    GeometryReader { proxy in
+                        HStack(spacing: 3) {
+                            ForEach(parts, id: \.family) { part in
+                                let tint = StudioKind.tint(part.family)
+                                Capsule()
+                                    .fill(LinearGradient(colors: [tint, tint.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+                                    .frame(width: max(proxy.size.width * CGFloat(part.minutes) / CGFloat(total) - 3, 6))
+                            }
                         }
                     }
+                    .frame(height: 12)
+                    // The same hours as the plan's photo shows for the week, so the two never read differently.
+                    Text(StudioStrategyText.hours(total))
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(ForgeColor.text)
+                        .fixedSize()
                 }
-                .frame(height: 8)
-                Text(Duration.seconds(total * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)))
-                    .font(.system(.footnote, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(ForgeColor.secondary)
-                    .fixedSize()
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { legend(parts) }
+                    VStack(alignment: .leading, spacing: 4) { legend(parts) }
+                }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(parts.map { "\(StudioKind.name($0.family)) \(String(localized: "\($0.minutes) min"))" }
                 .joined(separator: ", "))
+        }
+    }
+
+    @ViewBuilder private func legend(_ parts: [(family: PlannedDay.Family, minutes: Int)]) -> some View {
+        ForEach(parts, id: \.family) { part in
+            HStack(spacing: 6) {
+                Circle().fill(StudioKind.tint(part.family)).frame(width: 8, height: 8)
+                Text(StudioKind.name(part.family))
+                    .foregroundStyle(ForgeColor.text)
+                Text(String(localized: "\(part.minutes) min"))
+                    .foregroundStyle(ForgeColor.secondary)
+                    .monospacedDigit()
+            }
+            .font(.system(.caption, weight: .medium))
+            .fixedSize()
         }
     }
 }

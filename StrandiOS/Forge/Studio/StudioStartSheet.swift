@@ -441,7 +441,7 @@ struct StudioSystemDetail: View {
     private func figure(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(value)
-                .font(.system(.title2, design: .rounded, weight: .light))
+                .font(.system(.title2, design: .rounded, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(ForgeColor.text)
             Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

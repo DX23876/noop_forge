@@ -161,7 +161,9 @@ struct StudioAuditView: View {
                             Capsule().fill(StudioKind.tint(.strength).opacity(ForgeOpacity.band))
                                 .frame(width: max(w * CGFloat(range.upperBound - range.lowerBound) / CGFloat(top), 4))
                                 .offset(x: w * CGFloat(range.lowerBound) / CGFloat(top))
-                            Capsule().fill(StudioKind.tint(.strength))
+                            Capsule()
+                                .fill(LinearGradient(colors: [StudioKind.tint(.strength).opacity(0.75), StudioKind.tint(.strength)],
+                                                     startPoint: .leading, endPoint: .trailing))
                                 .frame(width: max(w * CGFloat(count) / CGFloat(top), 4))
                         }
                     }
@@ -246,14 +248,7 @@ struct StudioAuditView: View {
                             Spacer()
                             Text(StudioGoalText.coverageWord(share)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         }
-                        GeometryReader { proxy in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(ForgeColor.fill)
-                                Capsule().fill(StudioGoalText.tint(goal))
-                                    .frame(width: max(proxy.size.width * min(share, 1), 4))
-                            }
-                        }
-                        .frame(height: 8)
+                        StudioMeterBar(value: share, tint: StudioGoalText.tint(goal))
                     }
                 }
                 .accessibilityElement(children: .combine)

@@ -27,14 +27,13 @@ struct StudioWeekBoard: View {
     @State private var moves = 0
 
     var body: some View {
-        VStack(spacing: 0) {
+        // No card around the week: the session tiles carry the colour, the free days stay quiet between them.
+        VStack(spacing: 4) {
             ForEach(Array(days.enumerated()), id: \.element.day) { index, entry in
-                if index > 0 { ForgeRowDivider(inset: 16) }
                 row(day: entry.day, sessions: entry.sessions,
                     tomorrow: days.indices.contains(index + 1) ? days[index + 1].sessions.first : nil)
             }
         }
-        .forgeCard(radius: ForgeRadius.card, padding: 0)
         .sensoryFeedback(.selection, trigger: target)
         .sensoryFeedback(.success, trigger: moves)
     }
@@ -45,15 +44,17 @@ struct StudioWeekBoard: View {
         return HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(StudioDateText.weekday(day))
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(day == today ? ForgeColor.text : ForgeColor.secondary)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .foregroundStyle(day == today ? ForgeColor.trainingAccent
+                                     : sessions.isEmpty ? ForgeColor.tertiary : ForgeColor.text)
                 Text(StudioDateText.numericDay(day))
-                    .font(.system(.caption))
+                    .font(.system(.caption, weight: .medium))
                     .lineLimit(1)
                     .foregroundStyle(ForgeColor.tertiary)
                     .monospacedDigit()
             }
-            .frame(width: 44, alignment: .leading)
+            .padding(.top, sessions.isEmpty ? 0 : 12)
+            .frame(width: 48, alignment: .leading)
             .accessibilityElement(children: .combine)
 
             if sessions.isEmpty {
@@ -66,10 +67,13 @@ struct StudioWeekBoard: View {
                     Text(tomorrow.map { String(localized: "Recovery. Tomorrow: \(StudioSessionText.title($0)).") }
                          ?? String(localized: "Rest day"))
                         .font(.system(.subheadline))
-                        .foregroundStyle(ForgeColor.secondary)
+                        .foregroundStyle(ForgeColor.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .padding(.horizontal, 12)
+                .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
+                    .strokeBorder(ForgeColor.separator, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 8) { cards(sessions) }
@@ -77,9 +81,10 @@ struct StudioWeekBoard: View {
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(target == day && !refused ? ForgeColor.fill : .clear)
+        .padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
+            .fill(target == day && !refused ? ForgeColor.fill : .clear)
+            .padding(-4))
         .opacity(refused ? 0.4 : 1)
         .contentShape(Rectangle())
         .dropDestination(for: String.self) { ids, _ in

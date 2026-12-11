@@ -78,7 +78,9 @@ struct StudioForecastChart: View {
             ForEach(trend) { point in
                 AreaMark(x: .value("Day", point.date), yStart: .value("Usual", 0), yEnd: .value("Form", point.form),
                          series: .value("Part", "trend"))
-                    .foregroundStyle(ForgeColor.tabTint(.training).opacity(ForgeOpacity.wash))
+                    .foregroundStyle(LinearGradient(colors: [ForgeColor.tabTint(.training).opacity(0.38),
+                                                             ForgeColor.tabTint(.training).opacity(0.02)],
+                                                    startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.monotone)
             }
             ForEach(drawn) { point in
@@ -91,7 +93,7 @@ struct StudioForecastChart: View {
             ForEach(trend) { point in
                 LineMark(x: .value("Day", point.date), y: .value("Form", point.form), series: .value("Part", "trend"))
                     .foregroundStyle(ForgeColor.tabTint(.training))
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
             }
             if let eventDay, let date = Self.date(eventDay) {

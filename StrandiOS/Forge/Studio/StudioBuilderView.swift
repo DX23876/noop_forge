@@ -476,12 +476,16 @@ struct StudioBuilderView: View {
                 .modifier(StudioProminentText())
                 .allowsHitTesting(!saving)
             } else {
+                // Drawn by hand: the system's disabled prominent button faded its word to almost nothing.
                 Button { go(1) } label: {
-                    Text(String(localized: "Next")).frame(maxWidth: .infinity).padding(.vertical, 12)
+                    Text(String(localized: "Next"))
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .foregroundStyle(canAdvance ? ForgeColor.onTrainingAccent : ForgeColor.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Capsule().fill(canAdvance ? ForgeColor.tabTint(.training) : ForgeColor.fill))
+                        .contentShape(Capsule())
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(ForgeColor.tabTint(.training))
-                .modifier(StudioProminentText())
+                .buttonStyle(.plain)
                 .disabled(!canAdvance)
             }
         }

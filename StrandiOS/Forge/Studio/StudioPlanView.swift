@@ -4,7 +4,7 @@ import StrandDesign
 import StrandTraining
 import StrandCore
 
-// The plan being followed (ui-brief.md §3): the season band on top, the selected week as a board of days below. Tap a
+// The plan being followed (ui-brief.md §3): its photo with name and figures on top, the season band under it, the selected week as a board of days below. Tap a
 // session to open it; hold and drag it to another day. Every change is written as that week's override and passes the
 // validator before it is stored, so a move the rules cannot hold comes back with its reason. The menu leads to the
 // plan check, the forecast and what the training shows about the wearer.
@@ -39,28 +39,37 @@ struct StudioPlanView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                StudioSeasonBand(weeks: weeks, currentWeek: current, eventWeek: eventWeek, selected: $selected)
-                if let gain = studio.ageLess(plan) { ageLessLine(gain) }
-                weekHeader
-                if let notice {
-                    Label(notice, systemImage: "info.circle")
-                        .font(ForgeFont.caption)
-                        .foregroundStyle(ForgeColor.secondary)
-                        .transition(.opacity)
+            VStack(alignment: .leading, spacing: 0) {
+                StudioPlanHero(plan: plan, currentWeek: current)
+                VStack(alignment: .leading, spacing: 24) {
+                    StudioSeasonBand(weeks: weeks, currentWeek: current, eventWeek: eventWeek, selected: $selected)
+                        .forgeCard()
+                    weekHeader
+                    if let notice {
+                        Label(notice, systemImage: "info.circle")
+                            .font(ForgeFont.caption)
+                            .foregroundStyle(ForgeColor.secondary)
+                            .transition(.opacity)
+                    }
+                    StudioWeekBoard(days: days(selected),
+                                    canMove: { _, day in day >= studio.today },
+                                    onOpen: { opened = Opened(session: $0, week: selected) },
+                                    onMove: { session, day in move(session, to: day) },
+                                    exerciseName: studio.exerciseName,
+                                    today: studio.today)
+                    if let gain = studio.ageLess(plan) { ageLessLine(gain) }
                 }
-                StudioWeekBoard(days: days(selected),
-                                canMove: { _, day in day >= studio.today },
-                                onOpen: { opened = Opened(session: $0, week: selected) },
-                                onMove: { session, day in move(session, to: day) },
-                                exerciseName: studio.exerciseName,
-                                today: studio.today)
+                .padding(16)
+                .padding(.top, 8)
             }
-            .padding(16)
         }
+        // The photo runs under the status bar and the bar's buttons; the plan's name stands on it, not in the bar.
+        .ignoresSafeArea(edges: .top)
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(StudioPlanText.title(plan))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
         .onAppear { selected = current ?? 0 }
         .sheet(item: $opened) { item in
@@ -137,7 +146,7 @@ struct StudioPlanView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "Week \(selected + 1) of \(plan.totalWeeks)"))
-                    .font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                    .font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(ForgeColor.text)
                 Text(StudioDateText.range(plan.weekStart(selected), StudioDay.add(plan.weekStart(selected), 6)))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
@@ -145,7 +154,10 @@ struct StudioPlanView: View {
             if let phase = plan.phase(ofWeek: selected)?.phase.kind {
                 Text(StudioPhaseText.name(phase))
                     .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(ForgeColor.secondary)
+                    .foregroundStyle(ForgeColor.text)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(ForgeColor.fill))
             }
         }
         .accessibilityElement(children: .combine)

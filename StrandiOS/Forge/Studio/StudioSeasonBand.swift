@@ -74,28 +74,36 @@ struct StudioSeasonBand: View {
     /// The compact band of the Training tab: shorter columns, no phase labels.
     var compact = false
 
-    @ScaledMetric(relativeTo: .caption) private var columnWidth: CGFloat = 26
+    @ScaledMetric(relativeTo: .caption) private var minimumSlot: CGFloat = 24
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The band's own width, so a short season fills it instead of hugging the left edge.
+    @State private var available: CGFloat = 0
 
     private var maxMinutes: Int { max(weeks.map(\.total).max() ?? 0, 60) }
-    private var columnHeight: CGFloat { compact ? 44 : 96 }
+    private var curveHeight: CGFloat { compact ? 40 : 96 }
 
     var body: some View {
         ScrollViewReader { reader in
             ScrollView(.horizontal, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .bottom, spacing: 4) {
+                VStack(alignment: .leading, spacing: 8) {
+                    if !compact { phaseStrip }
+                    HStack(spacing: 0) {
                         ForEach(weeks) { week in column(week).id(week.id) }
                     }
-                    if !compact { phaseStrip }
+                    .background(alignment: .top) {
+                        StudioSeasonCurve(weeks: weeks, selected: selected, eventWeek: eventWeek, slot: slot,
+                                          maxMinutes: maxMinutes)
+                            .frame(width: CGFloat(weeks.count) * slot, height: curveHeight)
+                    }
                 }
-                .padding(.horizontal, 2)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available = $0 }
             .onAppear { reader.scrollTo(currentWeek ?? selected, anchor: .center) }
             .onChange(of: selected) { _, week in
                 withAnimation(reduceMotion ? nil : .snappy) { reader.scrollTo(week, anchor: .center) }
             }
         }
+        .sensoryFeedback(.selection, trigger: selected)
         .accessibilityElement(children: .contain)
     }
 
@@ -105,30 +113,17 @@ struct StudioSeasonBand: View {
             selected = week.id
         } label: {
             VStack(spacing: 4) {
-                ZStack(alignment: .top) {
-                    stack(week)
-                        .frame(width: columnWidth, height: columnHeight, alignment: .bottom)
-                    if week.id == eventWeek {
-                        Image(systemName: "flag.fill")
-                            .font(.system(.caption2, weight: .bold))
-                            .foregroundStyle(ForgeColor.text)
-                            .offset(y: -2)
-                    }
-                }
+                Color.clear.frame(height: curveHeight)
                 Text(weekLabel(week))
-                    .font(.system(.caption2, weight: isSelected ? .bold : .regular))
+                    .font(.system(.caption2, design: .rounded, weight: isSelected ? .bold : .medium))
                     .foregroundStyle(isSelected ? ForgeColor.text : ForgeColor.tertiary)
                     .monospacedDigit()
                 Circle()
                     .fill(week.id == currentWeek ? ForgeColor.text : .clear)
                     .frame(width: 4, height: 4)
             }
-            // A fixed width, so a two-digit week number never widens its column past the phase strip below.
-            .frame(width: columnWidth)
-            .padding(.vertical, 4)
-            .padding(.horizontal, 2)
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(isSelected ? ForgeColor.fill : .clear))
+            .frame(width: slot)
+            .padding(.bottom, 4)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -136,53 +131,37 @@ struct StudioSeasonBand: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    /// The week's minutes, stacked bottom up in kind order; a lighter week is drawn paler.
-    private func stack(_ week: StudioSeasonWeek) -> some View {
-        VStack(spacing: 1.5) {
-            Spacer(minLength: 0)
-            ForEach(week.minutes.reversed(), id: \.family) { part in
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(StudioKind.tint(part.family).opacity(week.lighter ? 0.45 : 1))
-                    .frame(height: max(CGFloat(part.minutes) / CGFloat(maxMinutes) * (columnHeight - 8), 3))
-            }
-            if week.minutes.isEmpty {
-                RoundedRectangle(cornerRadius: 3).fill(ForgeColor.fill).frame(height: 3)
-            }
-        }
-    }
-
-    /// The phases as soft bands under their weeks, named where they are wide enough.
+    /// The phases as names over thin lines under their weeks; the phase of the selected week is drawn darker.
     private var phaseStrip: some View {
-        // Each run sits under its own weeks: placed by its first week, so a week without a phase leaves a gap
+        // Each run sits over its own weeks: placed by its first week, so a week without a phase leaves a gap
         // instead of shifting every later band.
-        ZStack(alignment: .leading) {
-            Color.clear.frame(width: CGFloat(weeks.count) * slot - 4, height: 22)
+        ZStack(alignment: .topLeading) {
+            Color.clear.frame(width: CGFloat(weeks.count) * slot, height: 22)
             ForEach(phaseRuns, id: \.start) { run in
-                let width = CGFloat(run.count) * slot - 4
-                let named = width >= 48
-                // A phase too narrow for its name is a short bar, not an empty pill; the week's VoiceOver label
-                // carries its name.
-                Capsule().fill(ForgeColor.fill)
-                    .frame(width: width, height: named ? 22 : 6)
-                    .overlay {
-                        if named {
-                            Text(StudioPhaseText.name(run.kind))
-                                .font(.system(.caption2, weight: .semibold))
-                                .foregroundStyle(ForgeColor.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                                .padding(.horizontal, 6)
-                        }
-                    }
-                    .frame(height: 22)
-                    .offset(x: CGFloat(index(of: run.start)) * slot)
+                let width = CGFloat(run.count) * slot - 6
+                let current = (run.start..<(run.start + run.count)).contains(selected)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(width >= 48 ? StudioPhaseText.name(run.kind) : " ")
+                        .font(.system(.caption2, weight: .semibold))
+                        .foregroundStyle(current ? ForgeColor.text : ForgeColor.tertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Capsule()
+                        .fill(current ? ForgeColor.text : ForgeColor.separator)
+                        .frame(height: 3)
+                }
+                .frame(width: width, alignment: .leading)
+                .offset(x: CGFloat(index(of: run.start)) * slot + 3)
             }
         }
         .accessibilityHidden(true)
     }
 
-    /// One week's width in the band: the column, its padding and the spacing to the next.
-    private var slot: CGFloat { columnWidth + 4 + 4 }
+    /// One week's width in the band: the band's width shared out, never narrower than a readable week number.
+    private var slot: CGFloat {
+        guard !weeks.isEmpty, available > 0 else { return minimumSlot }
+        return max(minimumSlot, available / CGFloat(weeks.count))
+    }
 
     private func index(of weekId: Int) -> Int { weeks.firstIndex { $0.id == weekId } ?? 0 }
 

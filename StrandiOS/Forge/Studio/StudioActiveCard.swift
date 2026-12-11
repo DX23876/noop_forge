@@ -30,7 +30,7 @@ struct StudioActiveCard: View {
     private var today: [StudioSession] { plan.sessions(on: studio.today) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             NavigationLink {
                 StudioPlanView(studio: studio, plan: plan, limits: limits)
             } label: { header }
@@ -85,22 +85,36 @@ struct StudioActiveCard: View {
         .transition(.opacity)
     }
 
+    /// The plan's photo with its name and week on it: the card's way into the plan.
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(StudioPlanText.title(plan)).font(.system(.headline, design: .rounded)).foregroundStyle(ForgeColor.text)
-                if let current {
-                    Text(weekLine(current)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                } else {
-                    Text(String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))"))
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        ZStack(alignment: .bottomLeading) {
+            GoalHeroImage(name: plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness")
+            LinearGradient(colors: [.black.opacity(0), .black.opacity(0.72)], startPoint: .center, endPoint: .bottom)
+            HStack(alignment: .bottom, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(StudioPlanText.title(plan))
+                        .font(.system(.title3, design: .rounded, weight: .bold))
+                        .foregroundStyle(ForgeColor.onDarkPhoto)
+                        .lineLimit(2)
+                    Text(current.map(weekLine) ?? String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))"))
+                        .font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
                 }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(.footnote, weight: .bold))
+                    .foregroundStyle(ForgeColor.onDarkPhoto)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(.white.opacity(0.2)))
+                    .accessibilityHidden(true)
             }
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
+            .padding(16)
         }
-        .contentShape(Rectangle())
+        .frame(height: 160)
+        .frame(maxWidth: .infinity)
+        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     private func weekLine(_ index: Int) -> String {
