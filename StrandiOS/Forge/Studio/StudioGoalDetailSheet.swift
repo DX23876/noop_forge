@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandDesign
 import StrandTraining
+import StrandCore
 
 // A goal's details (ui-brief.md §2): only what its kind needs. A race asks distance, day and an optional time; an
 // endurance goal its sport; a strength goal up to three lifts; a muscle goal the regions; weight loss a target weight
@@ -100,11 +101,26 @@ struct StudioGoalDetailSheet: View {
                 }
             }
         case .weightLoss:
-            Section(String(localized: "Target weight")) {
-                Stepper(value: targetWeight, in: 30...250, step: imperial ? 0.45359237 : 0.5) {
-                    Text(weightText(goal.targetWeightKg ?? 75)).monospacedDigit()
+            // One target weight for the app (C.P3.1, S49): the weight goal's, read through `WeightGoalSource`; the
+            // Studio goal keeps none of its own.
+            Section {
+                if let target = weightTarget {
+                    LabeledContent(String(localized: "Target weight")) {
+                        Text(weightText(target)).monospacedDigit()
+                    }
                 }
+                NavigationLink {
+                    LongTermGoalSetupView(onDone: readWeightTarget, dismissesItself: true)
+                } label: {
+                    Text(weightTarget == nil ? String(localized: "Set a target weight")
+                                             : String(localized: "Change the target weight"))
+                }
+            } header: {
+                Text(String(localized: "Target weight"))
+            } footer: {
+                Text(String(localized: "The same target as on the weight page."))
             }
+            .onAppear(perform: readWeightTarget)
         case .sport:
             Section(String(localized: "Sport")) {
                 Picker(String(localized: "Sport"), selection: sport) {
@@ -169,8 +185,11 @@ struct StudioGoalDetailSheet: View {
     private var sport: Binding<StudioGoal.Sport?> {
         Binding { goal.sport ?? .football } set: { goal.sport = $0 }
     }
-    private var targetWeight: Binding<Double> {
-        Binding { goal.targetWeightKg ?? 75 } set: { goal.targetWeightKg = $0 }
+    @State private var weightTarget: Double?
+    private func readWeightTarget() {
+        weightTarget = WeightTrackerPreparation.goal(
+            goals: CoachGoalStore.shared, plan: DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey))
+        )?.target ?? goal.targetWeightKg
     }
 
     private func regionBinding(_ r: TrainingBodyRegion) -> Binding<Bool> {

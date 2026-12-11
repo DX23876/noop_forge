@@ -3329,6 +3329,28 @@ The owner wants the best training planner of all time as the app's showcase, in 
   (`StudioSetup.usableEquipment`, used by the solver, the add-dose, the swap and both validation contexts); the
   push-and-pull note stays silent for body weight alone, which has nothing to pull with. The golfer68 and over60
   goldens move with it. Agent decision, owner checks.
+- **S48** P2 rest (round-2 plan C.P2.3, C.P2.6). The week card's reason is read against the wearer's own data where
+  the app holds it: sleep (mean hours a night of the week against the plan's first week, a change named from ten
+  minutes), day stress (mean against the first week, from three points) and a race (days to go); a week needs three
+  days with a value. AgeLess, stronger and faster keep "Your reason" (AgeLess has its own lines on the plan page; the
+  estimated max and critical speed have no weekly series worth a sentence yet). Without a followed plan an AgeLess
+  training lever shows "Plan it in the Studio", which opens the builder with a health goal and the AgeLess reason
+  picked, all changeable. Agent decision, owner checks.
+- **S49** P3.1 and P3.2. One target weight: `WeightGoalSource.resolve` (StrandCore) is what the weight page, the
+  Studio's weight card and its goal sheet read: the active weight goal, else the diet plan's goal weight. The Studio
+  goal sheet no longer edits a weight of its own; it shows the resolved target and opens the goal setup ("Set a target
+  weight"). A Studio plan that still carries `targetWeightKg` (the coach's `target_weight_kg`, older plans) hands it
+  to the weight goal when started, the way a diet plan's goal weight does. The weight picture (`StudioWeightPicture`)
+  runs the diet forecast from the trend weight at the pace the weight page uses, so the slowing week is the
+  forecast's own; it names weeks to the target as the band's range, the slowing, the hold after the goal and, with a
+  diet plan only, training's net energy ((MET − 1) × kg × h, Herrmann 2024 Compendium) as a share of the weekly
+  deficit ±30 %. Agent decision, owner checks.
+- **S50** P3.4.5 and P3.4.6. One low-energy rule, `TrainingSafety.lowEnergy` (ate too little and a lane far above
+  usual, no period needed, Mountjoy 2023): the morning guidance exposes it, the Studio offers a lighter week with
+  `Because.lowEnergy` and the doctor-or-dietitian sentence, and the session nutrition line puts it first in the current
+  week. RED-S (with an overdue period) keeps its own constraint. A health goal's plan page shows the food week from four
+  logged days: vegetable portions a day of five and the days with at least 16 g of whole grain (fibre forms leave
+  grains out). Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

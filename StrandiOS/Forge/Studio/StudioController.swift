@@ -161,6 +161,10 @@ final class StudioController: ObservableObject {
                                                                stored: { UserDefaults.standard.string(forKey: $0) })
             for key in activation?.ladderSettingKeysToClear ?? [] { UserDefaults.standard.removeObject(forKey: key) }
             await applyEating(of: plan, repo: repo)
+            if let kg = plan.goals.goals.first(where: { $0.kind == .weightLoss })?.targetWeightKg {
+                WeightTrackerPreparation.adoptStudioTarget(kg, currentKg: await repo.latestWeightKg(),
+                                                           goals: CoachGoalStore.shared)
+            }
             await repo.refreshTrainingGuidance()
             await load(repo: repo)
             await StudioReminderScheduler.replan(repo: repo)
@@ -428,7 +432,9 @@ final class StudioController: ObservableObject {
         let behind = WeekBehind(id: id, recap: recap, offer: offer)
         if behind != weekBehind { weekAnswered = nil }
         weekBehind = behind
-        weekMotive = motiveLine(plan, week: from, trained: !days.isEmpty)
+        let shown = motivePick(plan, week: from, trained: !days.isEmpty)
+        weekMotive = await shown.map { await motiveLine($0.motive, ownWhy: $0.ownWhy, plan: plan, from: from, to: to,
+                                                        repo: repo) }
         await loadWeekPace(from: from, to: to, repo: repo)
     }
 
@@ -436,7 +442,7 @@ final class StudioController: ObservableObject {
     /// device; nil without reasons.
     @Published private(set) var weekMotive: String?
 
-    private func motiveLine(_ plan: StudioPlan, week: String, trained: Bool) -> String? {
+    private func motivePick(_ plan: StudioPlan, week: String, trained: Bool) -> (motive: StudioMotive?, ownWhy: String?)? {
         let own = StudioMotive.ownWhy(plan.ownWhy)
         let defaults = UserDefaults.standard
         var history = StudioMotiveRotation.decode(defaults.string(forKey: StudioMotiveRotation.settingsKey))
@@ -452,7 +458,48 @@ final class StudioController: ObservableObject {
         history = StudioMotiveRotation.record(.init(motive: pick, week: week, kept: trained, planId: plan.id),
                                               in: history)
         defaults.set(StudioMotiveRotation.encode(history), forKey: StudioMotiveRotation.settingsKey)
-        return StudioMotiveText.line(pick, ownWhy: own)
+        return (pick, own)
+    }
+
+    /// The reason read against the wearer's own data where the app holds it (round-2 plan C.P2.6, S48): the week's
+    /// sleep or day stress beside the plan's first week, the days to the race; every other reason as the wearer gave it.
+    private func motiveLine(_ motive: StudioMotive?, ownWhy: String?, plan: StudioPlan, from: String, to: String,
+                            repo: Repository) async -> String? {
+        let firstFrom = plan.weekStart(0), firstTo = StudioDay.add(plan.weekStart(0), 6)
+        let isFirst = firstFrom == from
+        switch motive?.measure {
+        case .sleepHours?:
+            func hours(_ a: String, _ b: String) async -> Double? {
+                var byDay: [String: Double] = [:]
+                for d in await repo.dailyMetrics(fromDay: a, toDay: b) where byDay[d.day] == nil {
+                    if let m = d.totalSleepMin, m > 0 { byDay[d.day] = m / 60 }
+                }
+                return StudioMotiveReading.weekMean(Array(byDay.values))
+            }
+            let now = await hours(from, to)
+            let start = isFirst ? nil : await hours(firstFrom, firstTo)
+            if let reading = StudioMotiveReading.make(.sleepHours, now: now, start: start) {
+                return StudioMotiveText.sleepLine(reading)
+            }
+        case .stressScore?:
+            let span = (StudioDay.days(from: firstFrom, to: today) ?? 0) + 8
+            let series = await repo.exploreSeries(key: "stress", source: Repository.whoopSource, days: span)
+            func mean(_ a: String, _ b: String) -> Double? {
+                StudioMotiveReading.weekMean(series.filter { $0.day >= a && $0.day <= b }.map(\.value))
+            }
+            if let reading = StudioMotiveReading.make(.stressScore, now: mean(from, to),
+                                                      start: isFirst ? nil : mean(firstFrom, firstTo)) {
+                return StudioMotiveText.stressLine(reading)
+            }
+        case .raceCountdown?:
+            if let race = plan.goals.anchorEvent(today: today), let due = race.dueDay,
+               let days = StudioDay.days(from: today, to: due), days > 0 {
+                return StudioMotiveText.raceLine(days: days)
+            }
+        default:
+            break
+        }
+        return StudioMotiveText.line(motive, ownWhy: ownWhy)
     }
 
     /// What weeks like the one behind would do to the pace of ageing (round-2 plan C.P2.5), at the measured level
@@ -495,14 +542,18 @@ final class StudioController: ObservableObject {
         guard week < plan.totalWeeks else { lighterWeek = nil; return }
         let history = await repo.resolvedStrengthHistory(days: 120)
         let answered = UserDefaults.standard.string(forKey: Self.lighterAnsweredKey(plan))
-        guard let signal = LighterWeekReading.studioOffer(
+        let signal = LighterWeekReading.studioOffer(
             plan: plan, weekIndex: week, library: exercises, workouts: history.workouts, templates: history.templates,
             dietPlanJSON: UserDefaults.standard.string(forKey: DietPlan.storageKey), today: today,
-            tzOffsetSeconds: TimeZone.current.secondsFromGMT(), answeredThrough: answered),
-              let offer = PlanAdaptation.weeklyOffer(plan: plan, weekIndex: week, lighterWeek: signal)
+            tzOffsetSeconds: TimeZone.current.secondsFromGMT(), answeredThrough: answered)
+        // Eating too little in a heavy stretch offers the same lighter week, for this day's answer (S50).
+        let lowEnergy = repo.trainingGuidance?.lowEnergy == true && answered != today
+        guard signal != nil || lowEnergy,
+              let offer = PlanAdaptation.weeklyOffer(plan: plan, weekIndex: week, lighterWeek: signal,
+                                                     lowEnergy: lowEnergy)
                 .first(where: { $0.kind == .lighterWeek }),
               !StudioOfferMemory.answered(offer.id) else { lighterWeek = nil; return }
-        lighterWeek = LighterWeek(offer: offer, throughDay: signal.throughDay)
+        lighterWeek = LighterWeek(offer: offer, throughDay: signal?.throughDay ?? today)
     }
 
     /// Either answer holds the signal back until a session newer than the ones it read.

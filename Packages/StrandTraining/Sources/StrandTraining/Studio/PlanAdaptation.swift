@@ -53,6 +53,8 @@ public enum PlanAdaptation {
         case travel, equipmentSwapped, exerciseDropped
         /// Links to the rest of the app (round-2 plan C.P6): a journal entry, logged cycle symptoms, a sleep debt.
         case journalAlcohol, journalStress, cycleSymptoms, sleepDebt
+        /// Eating too little in a heavy stretch (`TrainingSafety.lowEnergy`, S50).
+        case lowEnergy
     }
 
     /// A lighter session is this share of the planned minutes.
@@ -416,16 +418,17 @@ public enum PlanAdaptation {
     public static func weeklyOffer(plan: StudioPlan, weekIndex: Int, review: WeekReview.Review? = nil,
                                    lighterWeek: LighterWeekOffer.Offer? = nil, testWeek: [TestWeekCheck.Suggestion] = [],
                                    planFindings: [PlanReview.Finding] = [],
-                                   fieldTest: StudioSession? = nil) -> [StudioOffer] {
+                                   fieldTest: StudioSession? = nil, lowEnergy: Bool = false) -> [StudioOffer] {
         let week = plan.week(weekIndex)
         guard !week.isEmpty else { return [] }
         let start = plan.weekStart(weekIndex)
         var offers: [StudioOffer] = []
-        if lighterWeek != nil, !plan.isLighterWeek(weekIndex) {
+        if lighterWeek != nil || lowEnergy, !plan.isLighterWeek(weekIndex) {
             let share = plan.phase(ofWeek: weekIndex)?.phase.growth.lighterShare ?? StudioGrowth().lighterShare
             let lighter = StudioGrowthRule.apply(StudioGrowth(lighterEvery: 1, lighterShare: share), to: week, weekInPhase: 0)
             offers.append(StudioOffer(id: "lighterWeek:\(plan.id):\(weekIndex)", kind: .lighterWeek, day: start,
-                                      because: [Because.lighterWeekSignal.rawValue],
+                                      because: (lighterWeek != nil ? [Because.lighterWeekSignal] : [])
+                                          .map(\.rawValue) + (lowEnergy ? [Because.lowEnergy.rawValue] : []),
                                       changes: changes(of: lighter, replacing: week, weekStart: start)))
         }
         if let test = fieldTest {

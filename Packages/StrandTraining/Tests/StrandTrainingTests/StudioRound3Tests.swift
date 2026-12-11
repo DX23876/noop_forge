@@ -24,3 +24,17 @@ final class StudioRound3Tests: XCTestCase {
         }
     }
 }
+
+extension StudioRound3Tests {
+    /// Eating too little in a heavy stretch offers a lighter week, with no period needed (S50).
+    func testLowEnergyOffersALighterWeek() throws {
+        let persona = try XCTUnwrap(StudioPersonaBankTests.personas.first { $0.id == "beginner" })
+        let plan = try XCTUnwrap(PlanSolver.solve(persona.request, catalog: PlanSolverTests.library).first).plan
+        let week = plan.isLighterWeek(1) ? 2 : 1
+        XCTAssertTrue(PlanAdaptation.weeklyOffer(plan: plan, weekIndex: week).isEmpty)
+        let offer = try XCTUnwrap(PlanAdaptation.weeklyOffer(plan: plan, weekIndex: week, lowEnergy: true)
+            .first { $0.kind == .lighterWeek })
+        XCTAssertEqual(offer.because, [PlanAdaptation.Because.lowEnergy.rawValue])
+        XCTAssertFalse(offer.changes.isEmpty)
+    }
+}

@@ -84,6 +84,11 @@ enum TrainingGuidanceReader {
         let askRating: RatingAsk?
         /// What the food log adds (Q37 to Q42).
         let food: TrainingFoodSignals.Signals
+        /// Eating too little in a heavy stretch: the one low-energy rule the Studio reads too (S50).
+        var lowEnergy: Bool {
+            TrainingSafety.lowEnergy(ateTooLittle: food.ateTooLittle,
+                                     highTrainingVolume: [strengthBand, cardioBand].contains(.muchHigher))
+        }
         /// Today's planned session that goes against the advice and can be moved to tomorrow on a tap (Q17, Q27).
         let movablePlan: MovablePlan?
         /// What the safety layer holds back today and which notes it shows (`TrainingSafety`, Q67, Q68). Every

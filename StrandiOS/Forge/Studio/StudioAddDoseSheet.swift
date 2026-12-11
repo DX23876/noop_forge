@@ -7,7 +7,7 @@ import StrandAnalytics
 
 // An AgeLess lever "Into my plan" (round-2 plan C.P2.3): the followed Studio plan with the lever's step added from
 // next week, checked by the validator, shown as next week's sessions and stored only on "Add to my plan". Without a
-// followed plan the button does not show; "Set as goal" stays the way in.
+// followed plan the button reads "Plan it in the Studio" and opens the builder with a health goal (S48).
 //
 // Analysis migration required: no.
 
@@ -16,7 +16,10 @@ struct ForgeAgeLessPlanButton: View {
     let lever: HealthspanEngine.Lever
     @EnvironmentObject private var repo: Repository
     @State private var active: StudioPlan?
+    @State private var loaded = false
     @State private var open = false
+    @State private var building = false
+    @StateObject private var studio = StudioController()
 
     private var component: StudioAddDose.Component? {
         switch lever.component {
@@ -40,11 +43,29 @@ struct ForgeAgeLessPlanButton: View {
                 .sheet(isPresented: $open) {
                     NavigationStack { StudioAddDoseSheet(component: component) }
                 }
+            } else if component != nil, loaded {
+                Button {
+                    // The builder reads the athlete profile and the Studio's state, so the controller loads first.
+                    Task { await studio.load(repo: repo); building = true }
+                } label: {
+                    Label(String(localized: "Plan it in the Studio"), systemImage: "calendar.badge.plus")
+                        .font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(ForgeColor.chargeInk).padding(.horizontal, 10).frame(minHeight: 30)
+                        .background(Capsule().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
+                }
+                .buttonStyle(.plain)
+                .sheet(isPresented: $building) {
+                    StudioBuilderView(studio: studio, limits: PlanSafety.limits(
+                        settingsJSON: UserDefaults.standard.string(forKey: TrainingSafety.settingsKey), age: studio.age),
+                                      fromAgeLess: true)
+                        .environmentObject(repo)
+                }
             }
         }
         .task(id: component?.rawValue) {
             guard component != nil, let store = await repo.storeHandle() else { return }
             active = (try? await store.studioPlans())?.first { $0.status == .active }?.plan
+            loaded = true
         }
     }
 }
@@ -169,6 +190,10 @@ struct StudioAgeLessAnswersSheet: View {
 struct StudioWeightCard: View {
     let snapshot: WeightTracker.Snapshot
     let motives: [StudioMotive]
+    /// When the target is reached, the slowing, the hold and training's share (C.P3.2, S49); nil without a pace.
+    var picture: StudioWeightPicture? = nil
+    @State private var settingTarget = false
+    @EnvironmentObject private var repo: Repository
 
     private func mass(_ kg: Double) -> String { LongTermFormat.value(kg, .weight) }
 
@@ -200,7 +225,12 @@ struct StudioWeightCard: View {
             } icon: {
                 Image(systemName: "scalemass").foregroundStyle(ForgeColor.chargeInk)
             }
-            ForEach(lines, id: \.self) { line in
+            if snapshot.goal == nil {
+                Button(String(localized: "Set a target weight")) { settingTarget = true }
+                    .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.chargeInk)
+                    .frame(minHeight: 44)
+            }
+            ForEach(pictureLines + lines, id: \.self) { line in
                 Text(line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -210,6 +240,33 @@ struct StudioWeightCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard()
+        .sheet(isPresented: $settingTarget) {
+            NavigationStack { LongTermGoalSetupView(onDone: { settingTarget = false }, dismissesItself: false) }
+                .environmentObject(repo)
+        }
+    }
+
+    /// The forecast's lines: how long, the slowing, training's share, the hold. Weeks are a range of the band.
+    private var pictureLines: [String] {
+        guard let picture else { return [] }
+        var out: [String] = []
+        if let w = picture.goalWeeks {
+            out.append(w.lowerBound == w.upperBound
+                ? String(localized: "About \(w.lowerBound) weeks at the pace you are going.")
+                : String(localized: "About \(w.lowerBound) to \(w.upperBound) weeks at the pace you are going."))
+        }
+        if let share = picture.trainingShare {
+            let lo = Int((share.lowerBound * 100 / 5).rounded()) * 5, hi = Int((share.upperBound * 100 / 5).rounded()) * 5
+            out.append(String(localized: "Training's part: about \(lo) to \(hi) % of the weekly deficit, if you don't eat it back."))
+        }
+        out.append(String(localized: "Training alone moves weight little. It helps most with keeping weight off and with keeping your muscle."))
+        if let week = picture.plateauWeek {
+            out.append(String(localized: "Around week \(week) the loss slows. That is expected: a lighter body burns less."))
+        }
+        if picture.holdFromWeek != nil {
+            out.append(String(localized: "After the goal, the plan holds: lots of everyday movement and a weigh-in each week."))
+        }
+        return out
     }
 }
 #endif

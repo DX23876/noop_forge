@@ -111,5 +111,41 @@ enum StudioMotiveText {
         guard let ownWhy else { return nil }
         return String(localized: "Your reason: “\(ownWhy)”")
     }
+
+    /// "You wanted to sleep better: 7h 10m a night this week, 25m more than in your first plan week." (S48)
+    static func sleepLine(_ r: StudioMotiveReading) -> String {
+        let f = DateComponentsFormatter()
+        f.allowedUnits = [.hour, .minute]
+        f.unitsStyle = .abbreviated
+        let now = f.string(from: (r.now * 3_600).rounded()) ?? ""
+        guard let change = r.change else {
+            return String(localized: "You wanted to sleep better: \(now) a night this week.")
+        }
+        let by = f.string(from: (abs(change) * 3_600 / 60).rounded() * 60) ?? ""
+        return change > 0
+            ? String(localized: "You wanted to sleep better: \(now) a night this week, \(by) more than in your first plan week.")
+            : String(localized: "You wanted to sleep better: \(now) a night this week, \(by) less than in your first plan week.")
+    }
+
+    /// "You wanted less stress: day stress 42 on average this week, 5 lower than in your first plan week." (S48)
+    static func stressLine(_ r: StudioMotiveReading) -> String {
+        let now = Int(r.now.rounded())
+        guard let change = r.change else {
+            return String(localized: "You wanted less stress: day stress \(now) on average this week.")
+        }
+        let by = Int(abs(change).rounded())
+        return change < 0
+            ? String(localized: "You wanted less stress: day stress \(now) on average this week, \(by) lower than in your first plan week.")
+            : String(localized: "You wanted less stress: day stress \(now) on average this week, \(by) higher than in your first plan week.")
+    }
+
+    /// "Your race: 23 days to go." (S48)
+    static func raceLine(days: Int) -> String {
+        let f = DateComponentsFormatter()
+        f.allowedUnits = [.day]
+        f.unitsStyle = .full
+        let left = f.string(from: Double(days) * 86_400) ?? "\(days)"
+        return String(localized: "Your race: \(left) to go.")
+    }
 }
 #endif

@@ -34,6 +34,9 @@ struct StudioPlanView: View {
     @State private var answeringAgeLess = false
     /// The weight page's snapshot, for a weight-loss plan's card (C.P3.2, C.P3.3).
     @State private var weight: WeightTracker.Snapshot?
+    @State private var weightPicture: StudioWeightPicture?
+    /// The health goal's food week (C.P3.4.6, S50), with four or more logged days.
+    @State private var foodWeek: StudioNutrition.FoodWeek?
     @State private var remindersOpen = false
 
     private struct Opened: Identifiable {
@@ -67,8 +70,9 @@ struct StudioPlanView: View {
                                     exerciseName: studio.exerciseName,
                                     today: studio.today)
                     if let gain = studio.ageLess(plan) { ageLessLine(gain) }
+                    if let foodWeek { foodWeekLine(foodWeek) }
                     if let weight, plan.goals.goals.contains(where: { $0.kind == .weightLoss }) {
-                        StudioWeightCard(snapshot: weight, motives: plan.motives ?? [])
+                        StudioWeightCard(snapshot: weight, motives: plan.motives ?? [], picture: weightPicture)
                     }
                 }
                 .padding(16)
@@ -85,11 +89,25 @@ struct StudioPlanView: View {
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
         .onAppear { selected = current ?? 0 }
         .task(id: plan.id) {
-            guard plan.goals.goals.contains(where: { $0.kind == .weightLoss }), let store = await repo.storeHandle()
-            else { return }
+            guard let store = await repo.storeHandle() else { return }
+            let diet = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey))
+            if plan.goals.goals.contains(where: { $0.kind == .health }) {
+                let today = studio.today
+                let entries = (try? await store.foodLogEntries(from: StudioDay.add(today, -6), to: today)) ?? []
+                foodWeek = StudioNutrition.foodWeek(entries: entries, lastDay: today, male: nil,
+                                                    options: .forDiet(diet?.form))
+            }
+            guard plan.goals.goals.contains(where: { $0.kind == .weightLoss }) else { return }
             weight = await WeightTrackerPreparation.snapshot(
                 store: store, reader: repo.storeReader(store), goals: CoachGoalStore.shared,
-                prefs: GoalPreferences.standard, plan: DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)))
+                prefs: GoalPreferences.standard, plan: diet)
+            weightPicture = weight.flatMap { w in
+                w.goal.flatMap { goal in
+                    StudioWeightPicture.make(startKg: w.trendKg, targetKg: goal.target,
+                                             rateKgPerWeek: w.forecast.rateKgPerWeek,
+                                             week: plan.week(current ?? 0), hasDietPlan: diet != nil)
+                }
+            }
         }
         .sheet(isPresented: $remindersOpen) { StudioRemindersSheet(studio: studio, plan: plan) }
         .sheet(item: $opened, onDismiss: { pendingSwaps = []; pendingLikes = [] }) { item in
@@ -154,7 +172,28 @@ struct StudioPlanView: View {
         let race = sessions.first { $0.isRace && $0.weekday.rawValue > session.weekday.rawValue }
         return StudioNutrition.sessionLine(session, tomorrow: tomorrow,
                                            raceIn: race.map { $0.weekday.rawValue - session.weekday.rawValue },
-                                           raceMinutes: race?.minutes, lowEnergy: false)
+                                           raceMinutes: race?.minutes,
+                                           lowEnergy: repo.trainingGuidance?.lowEnergy == true && week == current)
+    }
+
+    /// "This week: vegetables 3 of 5 portions a day, whole grains on 4 days." Whole portions, read from the food log.
+    private func foodWeekLine(_ week: StudioNutrition.FoodWeek) -> some View {
+        let veg = Int(week.vegetablesPerDay.rounded())
+        let goal = StudioNutrition.vegetablePortionsGoal
+        let text: String
+        if let grains = week.wholeGrainDays {
+            text = String(localized: "This week: vegetables \(veg) of \(goal) portions a day, whole grains on \(grains) days.")
+        } else {
+            text = String(localized: "This week: vegetables \(veg) of \(goal) portions a day.")
+        }
+        return Label {
+            Text(text).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "leaf").foregroundStyle(ForgeColor.chargeInk)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard()
     }
 
     private func ageLessLine(_ gain: StudioAgeLess.Gain) -> some View {

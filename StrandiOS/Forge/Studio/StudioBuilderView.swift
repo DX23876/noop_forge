@@ -20,6 +20,9 @@ struct StudioBuilderView: View {
     /// The quick path (round-2 plan B.4.3): goals, time and place on one card, then the plan straight away. "Adjust"
     /// opens the full path at the week with everything filled in; nothing becomes less adjustable.
     var quick = false
+    /// "Plan it in the Studio" from an AgeLess lever without a plan (round-2 plan C.P2.3, S48): the goal card opens
+    /// with a health goal and the AgeLess reason picked, all of it changeable.
+    var fromAgeLess = false
     @State private var quickDays = 3
     @State private var quickMinutes = 45
     @State private var quickPlace = PlanIntent.Place.gym
@@ -119,6 +122,10 @@ struct StudioBuilderView: View {
                     let tags = Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags))
                     motives = StudioMotive.picked([tags.contains(.moreEnergy) || tags.contains(.lessExhausted) ? .energy : nil,
                                                    tags.contains(.manageWeight) ? .clothesFit : nil].compactMap { $0 })
+                }
+                if fromAgeLess, goals.goals.isEmpty {
+                    goals = StudioGoalStack([StudioGoal(id: "health", kind: .health)])
+                    motives = StudioMotive.picked([.ageLess] + motives)
                 }
                 if let system, goals.goals.isEmpty {
                     goals = system.goalStack(startDay: startDay)

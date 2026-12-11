@@ -1,5 +1,6 @@
 import Foundation
 import StrandTraining
+import WhoopStore
 
 // MARK: - Training Studio: nutrition per goal and the weight benefits (round-2 plan C.P3.3, C.P3.4)
 //
@@ -136,5 +137,44 @@ public enum StudioNutrition {
             if change < early / 2 { return i + 1 }
         }
         return nil
+    }
+}
+
+// MARK: The week's food quality (round-2 plan C.P3.4.6, S50)
+
+extension StudioNutrition {
+    /// The health goal's week line: vegetable portions a day over the logged days and the days with whole grains.
+    public struct FoodWeek: Equatable, Sendable {
+        public let vegetablesPerDay: Double
+        /// Days with at least `wholeGrainDayG` of whole grain; nil for forms that count fibre instead (keto, low carb).
+        public let wholeGrainDays: Int?
+        public let loggedDays: Int
+    }
+
+    /// Logged days a week needs before the line speaks.
+    public static let foodWeekMinimumDays = 4
+    /// NOOP: one serving of whole grain, about 16 g (the US one-ounce-equivalent's whole-grain content).
+    public static let wholeGrainDayG = 16.0
+    /// Five portions of vegetables a day, the score's full mark (`FoodScore`).
+    public static let vegetablePortionsGoal = 5
+
+    /// The line for the seven days ending on `lastDay`, nil with fewer than `foodWeekMinimumDays` logged days.
+    public static func foodWeek(entries: [FoodLogEntry], lastDay: String, facts: [String: FoodScore.FoodFacts] = [:],
+                                male: Bool?, options: FoodScore.Options = .init()) -> FoodWeek? {
+        let first = StudioDay.add(lastDay, -6)
+        let week = entries.filter { $0.day >= first && $0.day <= lastDay }
+        let days = Set(week.map(\.day))
+        guard days.count >= foodWeekMinimumDays else { return nil }
+        let result = FoodScore.score(week, days: Double(days.count), facts: facts, male: male, options: options)
+        let vegetables = result.parts.first { $0.component == .vegetables }?.amountPerDay ?? 0
+        var grainDays: Int?
+        if !options.fiberForGrains {
+            grainDays = days.filter { day in
+                let own = week.filter { $0.day == day }
+                let r = FoodScore.score(own, days: 1, facts: facts, male: male, options: options)
+                return (r.parts.first { $0.component == .wholeGrains }?.amountPerDay ?? 0) >= wholeGrainDayG
+            }.count
+        }
+        return FoodWeek(vegetablesPerDay: vegetables, wholeGrainDays: grainDays, loggedDays: days.count)
     }
 }

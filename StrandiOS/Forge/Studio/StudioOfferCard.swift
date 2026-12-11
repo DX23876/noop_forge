@@ -141,6 +141,9 @@ enum StudioOfferText {
         if codes.contains(.planB) || codes.contains(.fitToWeek) {
             return String(localized: "A full week looks hard to fit. These sessions keep your goals moving with the least time.")
         }
+        if codes.contains(.lowEnergy) {
+            return String(localized: "You have eaten little while training a lot. A lighter week, if you like. Training a lot while eating little for a while can hurt health and performance. If it lasts, talk to a doctor or sports dietitian.")
+        }
         if codes.contains(.lighterWeekSignal) {
             return String(localized: "Your recent weeks were demanding. A lighter week now helps the training sink in.")
         }
