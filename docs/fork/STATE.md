@@ -29,6 +29,14 @@ takes v119.
 - Open: P7 slice 3 (triathlon and duathlon) moves to round 3 (S59); slice 1a/1b (recording power, the Health
   power read, fitting CP) and fitting CSS from recorded swims wait for the owner; home strength plans stay thin
   because most catalogue exercises carry no movement pattern (the hiker persona was moved to a gym for it).
+- Also changed outside the Studio pages in this round: the coach (`AICoach.swift` weekly review of a followed
+  Studio plan and its plan outline in the context, `CoachStudioTools.swift`, a new switch "Weekly Training Studio
+  review" in `CoachSettingsView`, its key `coach.studioWeeklyReview` carried in `CoachBackup`); the strength
+  logger's end sheet (`ActiveSessionPresentation`, iOS only, opens the Studio completion screen for a Studio
+  routine); the one goal weight (`WeightGoalSource` in StrandCore, used by `WeightTrackerPreparation`, which now
+  also adopts a Studio target weight); the low-energy rule `TrainingSafety.lowEnergy` in StrandAnalytics, read by
+  `TrainingGuidanceReader`; the exercise catalogue (`build_exercise_catalog.py`, `contentVersion` 5: bar work
+  needs the bar, beginner steps); the watch's guided session model.
 - New personas: footballSeason, climber, hiker, riderPower, swimmer. Every round-2 commit carries an Android
   follow-up.
 - Left open from the review (nits): a balance step-up also rewrites past weeks; the profile bar draws swim bars
@@ -39,7 +47,7 @@ takes v119.
 - Last commit `712a9002e`; working tree clean apart from the untracked `artifacts/` and a strap log, never
   committed. Second check by the main session on 2026-12-12: commits all as DX23876 without AI trailer, each
   with "Analysis migration required"; StrandTraining 638 and Tools Python 746 green again, i18n gate and doc lint
-  pass.
+  pass. StrandAnalytics tests were not rerun after the new `TrainingSafety.lowEnergy`.
 - Checked: NOOPiOS built for the iPhone simulator under Xcode 27.2 (not the pinned Xcode 26.6); plan, guided
   session and profile pages opened in the demo simulator; `swift test` StrandTraining (638) and StrandCore (1096)
   green; `swift build` NoopCoreJNI; Tools Python tests (746) green; `i18n_audit.py --ci origin/main` and
