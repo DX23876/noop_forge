@@ -69,7 +69,12 @@ struct StudioSessionSheet: View {
                 Section(String(localized: "Drills")) {
                     ForEach(Array(drills.enumerated()), id: \.offset) { _, drill in
                         HStack {
-                            Text(StudioDrillText.name(drill, exerciseName: exerciseName))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(StudioDrillText.name(drill, exerciseName: exerciseName))
+                                if let cue = drill.cue.flatMap(StudioBalanceText.cue) {
+                                    Text(cue).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                                }
+                            }
                             Spacer()
                             Text(StudioDrillText.dose(drill)).foregroundStyle(ForgeColor.secondary).monospacedDigit()
                         }
@@ -195,6 +200,25 @@ enum StudioDrillText {
         let time = d.seconds >= 60 ? String(localized: "\(d.seconds / 60) min") : String(localized: "\(d.seconds) s")
         let side = d.perSide ? String(localized: " per side") : ""
         return d.rounds > 1 ? "\(d.rounds) × \(time)\(side)" : "\(time)\(side)"
+    }
+}
+
+/// The balance levels' words (round-2 plan E slice 6).
+enum StudioBalanceText {
+    static func level(_ level: Int) -> String {
+        switch level {
+        case 2: return String(localized: "Level 2: hold on with one hand only, as lightly as you can.")
+        case 3: return String(localized: "Level 3: hold the standing moves longer, 90 seconds each.")
+        default: return String(localized: "Level 4: while you balance, turn your head and look around now and then.")
+        }
+    }
+
+    static func cue(_ key: String) -> String? {
+        switch key {
+        case "one-hand": return String(localized: "One hand on the counter, lightly")
+        case "eyes": return String(localized: "Turn your head and look around")
+        default: return nil
+        }
     }
 }
 

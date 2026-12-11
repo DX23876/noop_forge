@@ -121,6 +121,10 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     /// The wearer's answer to the one balance offer from 65 (round-2 plan E slice 6, the S23 pattern): nil not asked,
     /// false no, true three balance blocks a week. Optional, so older setups decode.
     public var addsBalance: Bool?
+    /// The balance level (1 to 4: supported, less support, longer holds, eyes elsewhere) and the day it was set or
+    /// last offered; nil reads as level 1 from the plan's start. Optional, so older setups decode.
+    public var balanceLevel: Int?
+    public var balanceLevelSince: String?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],

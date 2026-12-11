@@ -3405,6 +3405,16 @@ The owner wants the best training planner of all time as the app's showcase, in 
   patterns" is not built. Personas `climber` and `hiker` are new; the hiker trains at a gym, because at home with
   dumbbells the planner finds almost no exercises (an anatomy gap in the catalogue, reported in the round's report).
   Agent decision, owner checks.
+- **S56** P7 slice 6 rest, balance levels with a step-up. Four levels after the Otago progression (Campbell 1997,
+  Robertson 2002): supported (level 1, every block as before), one hand lightly on the counter (2), the standing
+  holds 90 seconds instead of 60 (3), turning the head and looking around while balancing (4). The level lives in
+  the setup (`balanceLevel`, `balanceLevelSince`, both optional); a drill carries the cue as a key (`StudioDrill.cue`,
+  nil for every drill from before, so stored plans encode as they did). The strength moves of the block keep their
+  dose at every level. Every four weeks from the plan's start or the last answer the plan page offers "Ready for the
+  next level?" with "Step up" and "Not yet"; "Not yet" asks again four weeks later, and level 4 is the top. Stepping
+  up rebuilds only the balance blocks at their own length (`StudioBalanceLevel.steppedUp`), so no other session and
+  no validator repair is touched. Feedback-led steps still wait for P1's answers. The guided session shows the
+  drill's name but not yet its cue. Never a promise of fewer falls. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

@@ -69,6 +69,7 @@ struct StudioPlanView: View {
                                     onMove: { session, day in move(session, to: day) },
                                     exerciseName: studio.exerciseName,
                                     today: studio.today)
+                    if StudioBalanceLevel.offersStepUp(plan, today: studio.today) { balanceStepUp }
                     if let gain = studio.ageLess(plan) { ageLessLine(gain) }
                     if let foodWeek { foodWeekLine(foodWeek) }
                     if let weight, plan.goals.goals.contains(where: { $0.kind == .weightLoss }) {
@@ -191,6 +192,32 @@ struct StudioPlanView: View {
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: "leaf").foregroundStyle(ForgeColor.chargeInk)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard()
+    }
+
+    /// The offer to move the balance work up a level, every four weeks (round-2 plan E slice 6). An offer only:
+    /// "Not yet" asks again in four weeks.
+    private var balanceStepUp: some View {
+        let next = min(StudioBalanceLevel.levels.upperBound, StudioBalanceLevel.clamped(plan.setup.balanceLevel) + 1)
+        return VStack(alignment: .leading, spacing: 10) {
+            Label(String(localized: "Ready for the next level?"), systemImage: "figure.stand")
+                .font(.system(.headline, design: .rounded)).foregroundStyle(ForgeColor.text)
+            Text(StudioBalanceText.level(next))
+                .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                Button(String(localized: "Step up")) {
+                    save(StudioBalanceLevel.steppedUp(plan, today: studio.today))
+                }
+                .buttonStyle(.borderedProminent).tint(ForgeColor.tabTint(.training))
+                Button(String(localized: "Not yet")) {
+                    save(StudioBalanceLevel.postponed(plan, today: studio.today))
+                }
+                .buttonStyle(.bordered)
+            }
+            .font(.system(.footnote, weight: .semibold))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard()

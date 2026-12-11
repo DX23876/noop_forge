@@ -214,10 +214,14 @@ public struct StudioDrill: Codable, Equatable, Hashable, Sendable {
     public var seconds: Int
     public var perSide: Bool
     public var rounds: Int
+    /// A fixed cue key the screens word ("one-hand", "eyes"), for the balance levels (round-2 plan E slice 6). Nil for
+    /// every drill from before.
+    public var cue: String?
 
-    public init(exerciseId: String? = nil, key: String? = nil, seconds: Int, perSide: Bool = false, rounds: Int = 1) {
+    public init(exerciseId: String? = nil, key: String? = nil, seconds: Int, perSide: Bool = false, rounds: Int = 1,
+                cue: String? = nil) {
         self.exerciseId = exerciseId; self.key = key; self.seconds = max(5, seconds); self.perSide = perSide
-        self.rounds = max(1, rounds)
+        self.rounds = max(1, rounds); self.cue = cue
     }
 }
 

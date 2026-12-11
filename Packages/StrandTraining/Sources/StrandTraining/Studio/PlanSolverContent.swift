@@ -224,9 +224,11 @@ enum SolverContent {
     static let balanceMobilityKeys = ["hip-90-90", "thoracic-rotation"]
 
     static func balance(id: String, weekday: TrainingWeekday, minutes: Int, serves: [String],
-                        primaryId: String?, withMobility: Bool = false) -> StudioSession {
+                        primaryId: String?, withMobility: Bool = false, level: Int = 1) -> StudioSession {
         // NOOP: sixty seconds a move, per side for the one-legged one; time left over gives the strength moves and
-        // the standing balance a second round, in that order.
+        // the standing balance a second round, in that order. The level (`StudioBalanceLevel`) changes the cue of the
+        // balance moves and, from level 3, holds the standing ones 90 seconds.
+        let level = StudioBalanceLevel.clamped(level)
         let perSide: Set<String> = ["one-leg-stand"]
         let stretches = withMobility
             ? balanceMobilityKeys.map { StudioDrill(key: $0, seconds: 45, perSide: true, rounds: 1) } : []
@@ -236,14 +238,16 @@ enum SolverContent {
         var drills: [StudioDrill] = []
         var used = 0
         for key in balanceKeys {
-            let cost = perSide.contains(key) ? 120 : 60
+            let seconds = StudioBalanceLevel.seconds(key, level: level)
+            let cost = perSide.contains(key) ? 2 * seconds : seconds
             if used + cost > budget { break }
-            drills.append(StudioDrill(key: key, seconds: 60, perSide: perSide.contains(key), rounds: 1))
+            drills.append(StudioDrill(key: key, seconds: seconds, perSide: perSide.contains(key), rounds: 1,
+                                      cue: StudioBalanceLevel.cue(key, level: level)))
             used += cost
         }
         for key in ["knee-bend", "sit-to-stand", "heel-raise", "toe-raise", "one-leg-stand", "tandem-stand"] {
             guard let i = drills.firstIndex(where: { $0.key == key }) else { continue }
-            let cost = drills[i].perSide ? 120 : 60
+            let cost = drills[i].perSide ? 2 * drills[i].seconds : drills[i].seconds
             if used + cost > budget { continue }
             drills[i].rounds += 1
             used += cost
@@ -260,11 +264,11 @@ enum SolverContent {
                                "couch-stretch", "cat-cow"]
 
     static func mobility(id: String, weekday: TrainingWeekday, minutes: Int, serves: [String],
-                         primaryId: String?, balance: Bool = false, withMobility: Bool = false,
-                         sportDrills: [String]? = nil) -> StudioSession {
+                         primaryId: String?, balance: Bool = false, balanceLevel: Int = 1,
+                         withMobility: Bool = false, sportDrills: [String]? = nil) -> StudioSession {
         if balance {
             return Self.balance(id: id, weekday: weekday, minutes: minutes, serves: serves, primaryId: primaryId,
-                                withMobility: withMobility)
+                                withMobility: withMobility, level: balanceLevel)
         }
         // NOOP: fixed drill keys, forty-five seconds per side, rounds to fill the time; a sport's own drills replace
         // the general six (slice 5).
