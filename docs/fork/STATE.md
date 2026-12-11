@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-12 (Training Studio round 2 finished except P7 slice 3, checked a second time)
+Last updated: 2026-12-11 late (Training Studio round 2 closed out: open nits fixed, all builds, real-data check, full local run)
 
 ## Release
 
@@ -16,6 +16,37 @@ Last updated: 2026-12-12 (Training Studio round 2 finished except P7 slice 3, ch
 
 `feature/training-studio` from `origin/main`, local only: not pushed, not merged. The next Studio migration
 takes v119.
+
+## Checkpoint 2026-12-11 late (Training Studio round 2 close-out, branch `feature/training-studio`, local only)
+
+- Fixed since the night checkpoint (all commits as DX23876, "Analysis migration required: no", no recipe bump):
+  - `06b94c1d5` a balance step-up keeps the weeks behind the wearer.
+  - `ff467fe0d` swim bars at swim speed (`StudioDuration.drawnSwimSeconds`, the profile's swim test or a typical
+    1.0 m/s); the profile page reads the plan's effective profile and shows the stated cycling power (W) and swim
+    threshold (/100 m) as the wearer's own values.
+  - `3f4c728f1` strength logger (owner order via the watch session): Not now and a swipe down after a logged plan
+    routine mark its row done; a strength session of today starts from its plan-page sheet; two strength sessions
+    on one day each start their own routine (`StudioMaterialize.routine(of:planId:week:among:)`). Decision S61
+    (agent, owner checks): the sheet's start covers today's sessions only.
+  - `7a6b79b3f` the three new strings in all nine languages.
+  - `f13b2e004` (real data) a key session squeezed below its warm-up and cool-down turns easy instead of one cold
+    block at threshold (a 13-minute "threshold ride" failed its own easy-share audit every build week).
+  - `35b323f1c` (real data) goal lifts and the profile page find the wearer's 1RM: the athlete model keys lifts by
+    `ExerciseIdentity` key, goals by catalogue id, so strength outlooks never had a current value and the profile
+    printed internal keys. `AthleteProfile.oneRepMax(ofExercise:catalog:)`, `ExerciseIdentity.exercise(forKey:in:)`.
+- Real-data check: the iPhone was not reachable, so the standing copy of 2026-12-10 (Datagrave, `merged2`) ran
+  through a scratch core harness (athlete model, five goal setups, validator and audit; harness and copy deleted,
+  nothing tracked). Open findings, not fixed: the long session is not placed on the day with the most room and can
+  be shorter than an easy one (rides, swims; changing it moves persona goldens); a two-swim week lands at 67 to
+  69 % easy against the 70 % floor because the long swim's main set is steady by design (S58); the profile can
+  read "129 % of a planned session" when sessions run long; experience reads "beginner" from strength days only;
+  one imported lift ("Leg Press (Machine)") has a key no catalogue entry carries and is left off the profile page.
+- Checked: `Tools/local-tests.sh` passed on `35b323f1c` (all packages, macOS StrandTests, iOS NOOPiOSTests on the
+  "NOOP Goals Demo" simulator, both Android flavours; Xcode 27.2, not the pinned 26.6); NOOPiOS simulator, macOS
+  Strand and NOOPWatch builds; StrandAnalytics 3809, StrandTraining 642, StrandCore 1097 tests; Tools Python 746;
+  i18n gate and doc lint pass. Not checked: a real iPhone or strap, the new strength start and Not now by tapping in
+  the simulator, the profile page with real data on screen. Still open owner question: learn critical power and
+  swim threshold from recorded workouts, or keep stated values only?
 
 ## Checkpoint 2026-12-11 night (Training Studio round 2 rest, branch `feature/training-studio`, local only)
 
