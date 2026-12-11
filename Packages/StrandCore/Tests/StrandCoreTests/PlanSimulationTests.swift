@@ -241,11 +241,11 @@ final class PlanSimulationTests: XCTestCase {
         let goal = StudioGoal(id: "s", kind: .strength, lifts: [.init(exerciseId: bench.id)])
         let p = plan([StudioPhase(kind: .accumulation, weeks: 4, template: [lift(.monday, sets: [StudioSet(repsMin: 5, rir: 2)])])],
                      goals: [goal])
-        let oneRM = [key: StudioEstimate(value: 82, low: 75, high: 89, basis: .personal, observations: 1)]
+        let oneRM = [key: StudioEstimate(value: 100, low: 92, high: 108, basis: .personal, observations: 1)]
         XCTAssertNil(PlanSimulation.outlooks(plan: p, profile: profile(oneRM: oneRM), from: start).first!.now,
                      "without the catalogue the id cannot reach the key")
         XCTAssertEqual(PlanSimulation.outlooks(plan: p, profile: profile(oneRM: oneRM), from: start, catalog: catalog)
-            .first!.now, 82)
+            .first!.now, 100)
     }
 
     func testHealthOutlookCountsWHOMinutesAndUsesOwnAdherence() {

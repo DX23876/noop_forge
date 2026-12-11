@@ -171,7 +171,7 @@ final class StudioMaterializeTests: XCTestCase {
     func testAGoalLiftFindsTheWearersOneRepMaxByIdentity() throws {
         let catalog = PlanSolverTests.library
         let bench = try XCTUnwrap(catalog.first { $0.id == "noop:barbell-bench-press" })
-        let estimate = StudioEstimate(value: 82, basis: .personal, observations: 1)
+        let estimate = StudioEstimate(value: 100, basis: .personal, observations: 1)
         let keyed = AthleteProfile(oneRepMax: [ExerciseIdentity.key(bench): estimate], computedFor: "2026-12-07")
         XCTAssertEqual(keyed.oneRepMax(ofExercise: bench.id, catalog: catalog), estimate)
         XCTAssertNil(keyed.oneRepMax(ofExercise: bench.id, catalog: []))
