@@ -138,6 +138,27 @@ final class PlanAuditTests: XCTestCase {
         XCTAssertEqual(a.findings.filter { $0.code == .goalUncovered }.map { $0.values["goal"] }, ["mob"])
     }
 
+    func testAPushHeavyWeekAndNoSingleLegWorkAreNoted() {
+        let week = [
+            lift("a", on: .monday, [("noop:back-squat", hard(3)), ("noop:barbell-bench-press", hard(4)),
+                                    ("noop:overhead-press", hard(3)), ("noop:lat-pulldown", hard(3))]),
+            lift("b", on: .wednesday, [("noop:deadlift", hard(3)), ("noop:barbell-bench-press", hard(3))]),
+            lift("c", on: .friday, [("noop:back-squat", hard(3)), ("noop:overhead-press", hard(3))]),
+        ]
+        let a = audit(plan(week, days: [.monday, .wednesday, .friday]))
+        let uneven = a.findings.first { $0.code == .pushPullUneven }
+        XCTAssertEqual(uneven?.severity, .info)
+        XCTAssertEqual(uneven?.values["push"], "13")
+        XCTAssertEqual(uneven?.values["pull"], "3")
+        XCTAssertTrue(codes(a).contains(.noSingleLegWork))
+        // A row and a split squat even it out.
+        let even = week + [lift("d", on: .saturday, [("noop:barbell-row", hard(8)),
+                                                       ("noop:bulgarian-split-squat", hard(3))])]
+        let b = audit(plan(even, days: [.monday, .wednesday, .friday, .saturday]))
+        XCTAssertFalse(codes(b).contains(.pushPullUneven))
+        XCTAssertFalse(codes(b).contains(.noSingleLegWork))
+    }
+
     func testRegionOverThePersonalTolerance() {
         let profile = AthleteProfile(volumeTolerance: [.chest: StudioEstimate(value: 4, low: 2, high: 8, basis: .personal)],
                                      computedFor: today)

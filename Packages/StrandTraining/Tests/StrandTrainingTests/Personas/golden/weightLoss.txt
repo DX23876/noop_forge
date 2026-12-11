@@ -76,13 +76,13 @@ gives up weight
 conflicts tooLittleTime weight
 week 1: 141 min
   1 walking steady 36' key Brisk walk | warmup s(300), 2×(work s(600), recover s(180)), cooldown s(300)
-  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
-  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 3×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 3×6-8@3
+  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 2×6-8@3, exdb:0017 3×6-8@3
   6 walking easy 45' Easy walk | steady s(2700)
 week 2: 141 min
   1 walking steady 36' key Brisk walk | warmup s(300), 2×(work s(600), recover s(180)), cooldown s(300)
-  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
-  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 3×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 3×6-8@3
+  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 2×6-8@3, exdb:0017 3×6-8@3
   6 walking easy 45' Easy walk | steady s(2700)
 week 3: 113 min
   1 walking steady 29' key Brisk walk | warmup s(300), 2×(work s(480), recover s(180)), cooldown s(300)
@@ -91,13 +91,13 @@ week 3: 113 min
   6 walking easy 36' Easy walk | steady s(2160)
 week 4: 141 min
   1 walking steady 36' key Brisk walk | warmup s(300), 2×(work s(600), recover s(180)), cooldown s(300)
-  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
-  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 3×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 3×6-8@3
+  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 2×6-8@3, exdb:0017 3×6-8@3
   6 walking easy 45' Easy walk | steady s(2700)
 week 5: 141 min
   1 walking steady 36' key Brisk walk | warmup s(300), 2×(work s(600), recover s(180)), cooldown s(300)
-  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
-  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 3×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 3×6-8@3
+  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 2×6-8@3, exdb:0017 3×6-8@3
   6 walking easy 45' Easy walk | steady s(2700)
 week 6: 114 min
   1 walking hard 30' key Field test | warmup s(300), work meters(1609.344), cooldown s(600)
@@ -106,13 +106,13 @@ week 6: 114 min
   6 walking easy 36' Easy walk | steady s(2160)
 week 7: 143 min
   1 walking steady 38' key Brisk walk | warmup s(300), 4×(work s(300), recover s(120)), cooldown s(300)
-  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
-  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 3×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 3×6-8@3
+  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 2×6-8@3, exdb:0017 3×6-8@3
   6 walking easy 45' Easy walk | steady s(2700)
 week 8: 145 min
   1 walking steady 40' key Brisk walk | warmup s(300), 4×(work s(315), recover s(120)), cooldown s(300)
-  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
-  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 3×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 3×6-8@3
+  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 2×6-8@3, exdb:0017 3×6-8@3
   6 walking easy 45' Easy walk | steady s(2700)
 week 9: 114 min
   1 walking steady 30' key Brisk walk | warmup s(300), 4×(work s(240), recover s(120)), cooldown s(300)
@@ -121,20 +121,20 @@ week 9: 114 min
   6 walking easy 36' Easy walk | steady s(2160)
 week 10: 147 min
   1 walking steady 42' key Brisk walk | warmup s(300), 4×(work s(330), recover s(120)), cooldown s(300)
-  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
-  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 3×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 3×6-8@3
+  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 2×6-8@3, exdb:0017 3×6-8@3
   6 walking easy 45' Easy walk | steady s(2700)
 week 11: 149 min
   1 walking steady 44' key Brisk walk | warmup s(300), 4×(work s(346), recover s(120)), cooldown s(300)
-  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 3×6-8@3, exdb:0027 2×6-8@3
-  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 3×6-8@3, exdb:0017 2×6-8@3
+  2 strength hard 30' Full body A | noop:back-squat 3×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 3×6-8@3
+  4 strength hard 30' Full body B | noop:deadlift 3×6-8@3, noop:overhead-press 2×6-8@3, exdb:0017 3×6-8@3
   6 walking easy 45' Easy walk | steady s(2700)
 week 12: 114 min
   1 walking hard 30' key Field test | warmup s(300), work meters(1609.344), cooldown s(600)
   2 strength hard 24' Full body A | noop:back-squat 2×6-8@3, noop:barbell-bench-press 2×6-8@3, exdb:0027 2×6-8@3
   4 strength hard 24' Full body B | noop:deadlift 2×6-8@3, noop:overhead-press 2×6-8@3, exdb:0017 2×6-8@3
   6 walking easy 36' Easy walk | steady s(2160)
-content 1885c0e36ff331a
+content a115733763c960da
 
 ## minimal: 112 min a week, 12 weeks
 phases base×6 build×6

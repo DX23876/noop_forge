@@ -240,6 +240,21 @@ final class StudioPersonaBankTests: XCTestCase {
         }
     }
 
+    /// No persona's plan presses more than it pulls or lacks single-leg work (D.5); the lifter's five-day week no longer holds 4 hard chest sets
+    /// against 15 or more for the back (S37).
+    func testNoPersonaPlanPressesMoreThanItPulls() {
+        for persona in Self.personas {
+            let request = persona.request
+            let context = ValidationContext(catalogue: PlanSolverTests.library, limits: request.limits,
+                                            spared: request.setup.spare, profile: request.profile, today: request.today)
+            for c in PlanSolver.solve(request, catalog: PlanSolverTests.library) {
+                let codes = PlanAudit.audit(c.plan, context: context).findings.map(\.code)
+                XCTAssertFalse(codes.contains(.pushPullUneven), "\(persona.id)/\(c.strategy.rawValue)")
+                XCTAssertFalse(codes.contains(.noSingleLegWork), "\(persona.id)/\(c.strategy.rawValue)")
+            }
+        }
+    }
+
     func testTheFootballersStrengthNeverLoadsTheLegsBeforeAPlayedOrHardDay() {
         let persona = Self.personas.first { $0.id == "footballer" }!
         for c in PlanSolver.solve(persona.request, catalog: PlanSolverTests.library) {

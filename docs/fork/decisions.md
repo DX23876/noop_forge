@@ -3217,6 +3217,20 @@ The owner wants the best training planner of all time as the app's showcase, in 
   (no early pruning of leg days) no placement of any persona reaches the 4,000-node limit, and a whole persona solves
   in 0.2 to 0.4 s in a debug build on the Mac, so the three strategies stay one after another and the fallback with a
   task group is not built. A signpost "StudioSolve" times a solve on a real phone. Agent decision, owner checks.
+- **S37** Strength balance. The five-day split's upper day presses horizontally and pulls vertically (was: pressed
+  overhead again), so the week holds two of each kind of press and pull; the persona bank's lifter had 4 hard chest
+  sets a week against 15 or more for the back. A session trimmed to fit its minutes loses a pulling set only after
+  the presses with as many sets, so no persona plan presses more than it pulls. The audit notes (information only)
+  pulling below 0.8 of pushing (a NOOP default; Kolber 2009 and 2010 found recreational lifters lean to the front of
+  the shoulder) and a week of three or more strength sessions with two or more leg sessions and no single-leg work
+  (Speirs 2016: single-leg work helps, it is not needed; two short full-body days have no room for it). The engine
+  version stays 2 (no released build stored a version-2 plan). The old planner's five-day split changes the same way.
+- **S38** Reminders before planned Studio sessions, off by default and a device setting: at most one note a day, for
+  the day's first open session, at the time the session carries, else the time the wearer named for the weekday,
+  else the week's preferred start, else the usual start the athlete model saw, 30 minutes early and never before
+  07:00 or after 21:30. Nothing on rest days, for an answered session or one without any time; never a second note,
+  never a "missed" note, no badge. The times and the place are kept with the plan (`StudioIntention`), so they are
+  backed up and reach Android. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

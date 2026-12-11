@@ -164,8 +164,11 @@ public enum PlanBuilder {
             templates = [upper("Upper A", vertical: false), lower("Lower A", hinge: false),
                          upper("Upper B", vertical: true), lower("Lower B", hinge: true)]
         case 5:
+            // The upper day presses horizontally and pulls vertically, so the week holds two of each kind of press
+            // and pull between the push, pull and upper days (the persona bank found 4 hard chest sets a week
+            // against 15 or more for the back when it pressed overhead again, S37).
             templates = [push("Push"), pull("Pull"), legs("Legs"),
-                         upper("Upper", vertical: true), lower("Lower", hinge: true)]
+                         upper("Upper", vertical: false), lower("Lower", hinge: true)]
         default:
             templates = [push("Push A"), pull("Pull A"), legs("Legs A"),
                          push("Push B"), pull("Pull B"), legs("Legs B")]

@@ -222,6 +222,7 @@ public struct StudioFinding: Codable, Equatable, Hashable, Sendable {
         // Audit: shown, not repaired
         case easyShareLow, easyShareHigh, regionUnderTarget, regionOverTolerance, goalUncovered
         case noLighterWeek, loadRampSteep, monotonousWeek, interferenceSameDay, noRestDay
+        case pushPullUneven, noSingleLegWork
     }
 
     public enum Severity: String, Codable, CaseIterable, Sendable { case info, notice, repaired, blocking }

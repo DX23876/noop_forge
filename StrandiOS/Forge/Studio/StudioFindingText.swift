@@ -67,6 +67,10 @@ enum StudioFindingText {
             return String(localized: "Strength and a hard endurance session share a day with little time between. Strength first, or a few hours apart, works better.")
         case .noRestDay:
             return String(localized: "This week has no day without training.")
+        case .pushPullUneven:
+            return String(localized: "More pushing than pulling this week. A row or a pull-down would even it out.")
+        case .noSingleLegWork:
+            return String(localized: "No single-leg work this week. A lunge or split squat now and then helps both legs keep up.")
         }
     }
 }

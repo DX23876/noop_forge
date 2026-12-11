@@ -88,6 +88,44 @@ public enum PlanAudit {
     /// A session counted on the spacing map: hard by intent, or a key endurance session.
     static func isHard(_ s: StudioSession) -> Bool { s.intent == .hard || s.isHardEndurance }
 
+    // MARK: Strength balance
+
+    /// Pulling at least this share of pushing in weekly hard sets (NOOP default, see `AuditFindings.balance`).
+    public static let pullToPushFloor = 0.8
+
+    /// A week's hard sets by kind of movement: pressing, pulling and single-leg work, and the sessions that load the
+    /// legs with a squat, hinge or lunge.
+    public struct StrengthBalance: Equatable, Sendable {
+        public var push = 0, pull = 0, singleLeg = 0, legSessions = 0, strengthSessions = 0
+    }
+
+    /// The one reader of a week's balance, by each exercise's primary movement pattern; single-leg is a lunge or any
+    /// unilateral lower-body exercise.
+    static func strengthBalance(_ week: [StudioSession], catalogue: StudioCatalogue) -> StrengthBalance {
+        var b = StrengthBalance()
+        let lower: Set<TrainingMovementPattern> = [.squat, .hinge, .lunge, .kneeFlexion, .kneeExtension]
+        for s in week {
+            guard case .strength(let st) = s.content else { continue }
+            b.strengthSessions += 1
+            var legs = false
+            for ex in st.exercises {
+                let hard = ex.sets.filter(\.isHard).count
+                guard hard > 0, let pattern = catalogue.anatomy(ex.exerciseId)?.movementPattern else { continue }
+                switch pattern {
+                case .horizontalPush, .verticalPush: b.push += hard
+                case .horizontalPull, .verticalPull: b.pull += hard
+                default: break
+                }
+                if pattern == .lunge || (lower.contains(pattern) && catalogue.byId[ex.exerciseId]?.isUnilateral == true) {
+                    b.singleLeg += hard
+                }
+                if [.squat, .hinge, .lunge].contains(pattern) { legs = true }
+            }
+            if legs { b.legSessions += 1 }
+        }
+        return b
+    }
+
     // MARK: Goal coverage
 
     /// Whether a session serves a goal: it names the goal, or it names none and is the kind of work the goal needs
@@ -222,6 +260,31 @@ private struct AuditFindings {
         sameDay()
         restDays()
         legs()
+        balance()
+    }
+
+    /// Pulling below `pullToPushFloor` of pushing, and a week with two or more leg sessions without single-leg work
+    /// in a week of three or more strength sessions (round-2 plan D.5). Both are information only: the 0.8 is a NOOP default from observational work on recreational
+    /// lifters (Kolber 2009, 2010), and single-leg work is a help, not a need (Speirs 2016). Lighter weeks aside; one
+    /// finding each, at the first week, with the number of weeks.
+    private mutating func balance() {
+        var uneven: [Int] = [], noSingle: [Int] = []
+        var first: PlanAudit.StrengthBalance?
+        for i in weeks.indices where !isLighter(i) {
+            let b = PlanAudit.strengthBalance(weeks[i], catalogue: catalogue)
+            if b.push > 0, Double(b.pull) < PlanAudit.pullToPushFloor * Double(b.push) {
+                if uneven.isEmpty { first = b }
+                uneven.append(i)
+            }
+            // Two short full-body days have no room for a lunge as well; from three strength days on there is.
+            if b.legSessions >= 2, b.strengthSessions >= 3, b.singleLeg == 0 { noSingle.append(i) }
+        }
+        if let week = uneven.first, let b = first {
+            add(.pushPullUneven, .info, week: week, ["push": "\(b.push)", "pull": "\(b.pull)", "weeks": "\(uneven.count)"])
+        }
+        if let week = noSingle.first {
+            add(.noSingleLegWork, .info, week: week, ["weeks": "\(noSingle.count)"])
+        }
     }
 
     /// Easy share against the floor for the week's endurance volume (`easyShareFloor(weeklyEnduranceMinutes:)`);

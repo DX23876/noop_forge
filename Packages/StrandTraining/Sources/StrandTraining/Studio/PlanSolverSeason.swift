@@ -508,7 +508,11 @@ struct SolverSeason {
         let session = StudioSession(id: id, family: .strength, effort: .hard, title: title, weekday: weekday,
                                     minutes: minutes, isKey: false, serves: serves,
                                     content: .strength(StudioStrength(exercises: exercises)), reasons: reasons)
-        return SolverContent.fitted(session, to: minutes, profile: request.profile)
+        let pulls: Set<String> = Set(routine.exercises.enumerated().compactMap { i, ex in
+            guard let p = draft.slots[ex.id]?.pattern, p == .horizontalPull || p == .verticalPull else { return nil }
+            return "\(id)-e\(i)"
+        })
+        return SolverContent.fitted(session, to: minutes, profile: request.profile) { pulls.contains($0.id) }
     }
 
     /// Exercises the wearer wants, pinned to the first slot of their movement.

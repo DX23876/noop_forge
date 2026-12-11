@@ -233,7 +233,10 @@ enum SolverContent {
     /// with its declared minutes set to that reading: endurance main steps scaled (`PlanRepair.scale`, a plain steady
     /// block when warm-up and cool-down alone overrun), strength working sets then the last exercises dropped,
     /// mobility drills dropped from the end.
-    static func fitted(_ s: StudioSession, to limit: Int, profile: AthleteProfile) -> StudioSession {
+    /// `keepLonger` marks strength exercises that lose a set only after the others with as many sets (a pull, so a
+    /// trimmed session never presses more than it pulls, S37).
+    static func fitted(_ s: StudioSession, to limit: Int, profile: AthleteProfile,
+                       keepLonger: (StudioExercise) -> Bool = { _ in false }) -> StudioSession {
         let cap = Double(limit)
         var out = s
         switch s.content {
@@ -260,7 +263,8 @@ enum SolverContent {
             out.minutes = 0
             while StudioDuration.minutes(out, profile: profile) > cap {
                 let working = { (ex: StudioExercise) in ex.sets.filter { $0.kind != .warmup }.count }
-                if let i = st.exercises.indices.reversed().max(by: { working(st.exercises[$0]) < working(st.exercises[$1]) }),
+                let ranks = st.exercises.map { (working($0), keepLonger($0) ? 0 : 1) }
+                if let i = st.exercises.indices.reversed().max(by: { ranks[$0] < ranks[$1] }),
                    working(st.exercises[i]) > 1,
                    let last = st.exercises[i].sets.lastIndex(where: { $0.kind != .warmup }) {
                     st.exercises[i].sets.remove(at: last)
