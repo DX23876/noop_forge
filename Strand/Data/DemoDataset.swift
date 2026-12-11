@@ -567,7 +567,9 @@ public enum DemoDataset {
             var legs: [RunLeg]
             switch session {
             case .timeTrial(let km):
-                legs = [RunLeg(meters: 2_000, speed: easy, heartRate: 146, drift: 0),
+                // The warm-up well below the trial's pace: a window of warm-up and trial together must not
+                // read as one even effort (it did at easy pace, and spoiled the fit with a fourth point).
+                legs = [RunLeg(meters: 2_000, speed: easy * 0.9, heartRate: 138, drift: 0),
                         RunLeg(meters: Double(km) * 1_000, speed: trialSpeed(km: km) * rng.gauss(1, 0.004),
                                heartRate: 178 + Double(km) * 2, drift: 0),
                         RunLeg(meters: 1_500, speed: easy * 0.92, heartRate: 138, drift: 0)]
@@ -610,10 +612,12 @@ public enum DemoDataset {
         }
     }
 
-    /// The demo person's critical speed and the distance above it (3.85 m/s, 190 m: a 10 km in about 44
-    /// minutes), which set the time-trial paces: a trial of `km` takes (distance − D′) / CS.
-    static let criticalSpeed = 3.85
-    static let dPrime = 190.0
+    /// The demo person's critical speed and the distance above it (3.78 m/s, 150 m: a 10 km in about 45
+    /// minutes), which set the time-trial paces: a trial of `km` takes (distance − D′) / CS. Chosen so the
+    /// three trials (3:45, 8:09, 12:34) sit inside the model's duration buckets rather than on an edge, where
+    /// a second's noise would split one trial's two runs into two buckets.
+    static let criticalSpeed = 3.78
+    static let dPrime = 150.0
 
     static func trialSpeed(km: Int) -> Double {
         let meters = Double(km) * 1_000

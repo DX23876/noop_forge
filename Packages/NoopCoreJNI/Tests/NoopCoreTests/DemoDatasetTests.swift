@@ -1,7 +1,7 @@
 import XCTest
 @testable import NoopCore
 import StrandAnalytics
-import StrandCore
+@testable import StrandCore
 import StrandTraining
 import WhoopStore
 
@@ -260,5 +260,30 @@ final class DemoDatasetTests: XCTestCase {
         XCTAssertEqual(cs.value, DemoDataset.criticalSpeed, accuracy: 0.1)
         XCTAssertGreaterThan(profile.recentRunMinutesPerWeek ?? 0, 0)
         XCTAssertNotNil(profile.aerobicDecoupling)
+    }
+
+    /// The trials sit inside the model's duration buckets, so the fit holds on whichever weekday the demo is
+    /// seeded: on 2026-12-11 a trial a second faster than its twin fell into the next bucket, and a warm-up at
+    /// easy pace made a fourth point, and the fit was refused.
+    func testTheCriticalSpeedHoldsWhicheverDayTheDemoIsSeeded() async throws {
+        for offset in 0..<7 {
+            let seeded = day.addingTimeInterval(Double(offset) * 86_400)
+            let store = try await WhoopStore.inMemory()
+            _ = try await DemoDataset.seedIfEmpty(store: store, today: seeded)
+            let now = seeded.addingTimeInterval(14 * 3_600)
+            let reader = StoreReader(store: store, activeDeviceId: DemoDataset.deviceId,
+                                     registeredWhoopIds: [DemoDataset.deviceId])
+            let nowTs = Int(now.timeIntervalSince1970)
+            let sessions = await TrainingSessionResolver.read(reader: reader,
+                                                              from: nowTs - AthleteModelPass.historyDays * 86_400,
+                                                              to: nowTs + 86_400, dismissedDetectedSpans: [])
+            let inputs = await AthleteModelPass.readInputs(
+                reader: reader, sessions: sessions,
+                maxHeartRate: MaxHeartRate.resolve(overrideBpm: 0, age: 34, measured: nil),
+                enteredVO2max: nil, sex: "male", now: now)
+            let result = AthleteModel.evaluate(inputs: inputs, today: StoreReader.localDayKey(now)).criticalSpeed
+            XCTAssertNil(result.refusal, "seeded \(offset) days later")
+            XCTAssertEqual(result.efforts.map(\.meters), [1_000, 2_000, 3_000], "seeded \(offset) days later")
+        }
     }
 }
