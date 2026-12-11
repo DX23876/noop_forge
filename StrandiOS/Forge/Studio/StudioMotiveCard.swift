@@ -59,7 +59,7 @@ struct StudioMotiveCard: View {
             Text(StudioMotiveText.title(motive))
                 .font(.system(.callout, weight: picked ? .semibold : .regular))
                 .padding(.horizontal, 14).frame(minHeight: 44)
-                .foregroundStyle(picked ? ForgeColor.onAccent : ForgeColor.text)
+                .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
                 .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.raised))
         }
         .buttonStyle(.plain)

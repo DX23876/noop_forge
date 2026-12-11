@@ -44,6 +44,8 @@ enum ForgeColor {
     static let trainingAccent = dyn(0xF05A00, 0xFF7A00)
     /// Text on the training accent: white on the light-mode orange, black on the bright dark-mode one.
     static let onTrainingAccent = dyn(0xFFFFFF, 0x000000)
+    /// A destructive action's word or symbol (remove, delete): Apple's accessible system red, never a fill.
+    static let destructive = dyn(0xD70015, 0xFF6961)
     /// Nutrition's action colour, a warm sand like the oats and almonds of its picture: the app's blue read as
     /// foreign on the page, and yellow is the fat ring's (owner, 2026-11-28). Text on it is dark in both
     /// appearances. Android's Forge palette (`FoodInk.actionSand`) carries the same values.

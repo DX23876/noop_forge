@@ -21,6 +21,9 @@ struct StudioAuditView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
+                StudioPhotoHeader(photo: plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness",
+                                  eyebrow: StudioPlanText.title(plan), title: StudioWarmText.auditTitle, height: 220)
+                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 weekPicker
                 section(String(localized: "How hard the minutes are"), codes: [.easyShareLow, .easyShareHigh, .monotonousWeek]) {
                     effortMix
@@ -47,6 +50,8 @@ struct StudioAuditView: View {
         .navigationTitle(StudioWarmText.auditTitle)
         // Inline: the title is a sentence that a large title cuts off in German and French.
         .navigationBarTitleDisplayMode(.inline)
+        // The photo carries the page's name; the bar keeps it only for the way back.
+        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
     }
 
     // MARK: Week
@@ -88,7 +93,7 @@ struct StudioAuditView: View {
     private func findingRow(_ finding: StudioFinding) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: finding.severity == .repaired ? "wrench.adjustable.fill" : "info.circle")
-                .foregroundStyle(finding.severity == .repaired ? ForgeColor.tabTint(.training) : ForgeColor.secondary)
+                .foregroundStyle(finding.severity == .repaired ? ForgeColor.trainingAccent : ForgeColor.secondary)
                 .frame(width: 20)
             Text(StudioFindingText.sentence(finding, goals: plan.goals.goals))
                 .font(ForgeFont.body)
@@ -189,8 +194,8 @@ struct StudioAuditView: View {
         Chart {
             ForEach(Array(audit.weeklyLoad.enumerated()), id: \.offset) { index, load in
                 BarMark(x: .value("Week", index + 1), y: .value("Load", load))
-                    .foregroundStyle(index == week ? ForgeColor.tabTint(.training)
-                                     : ForgeColor.tabTint(.training).opacity(plan.isLighterWeek(index) ? 0.18 : 0.4))
+                    .foregroundStyle(index == week ? ForgeColor.effort
+                                     : ForgeColor.effort.opacity(plan.isLighterWeek(index) ? 0.18 : 0.4))
                     .cornerRadius(3)
             }
         }

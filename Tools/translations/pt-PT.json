@@ -6022,5 +6022,7 @@
   "studio.hero.steps": "etapas",
   "Swim threshold pace": "Ritmo de limiar na natação",
   "Your own value: about what you can hold on the bike for half an hour": "O teu próprio valor: mais ou menos o que consegues manter na bicicleta durante meia hora",
-  "Your own value, from your swim test": "O teu próprio valor, do teu teste de natação"
+  "Your own value, from your swim test": "O teu próprio valor, do teu teste de natação",
+  "%@ first": "Primeiro %@",
+  "studio.hero.perWeek": "por semana"
 }

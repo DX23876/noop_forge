@@ -306,7 +306,7 @@ struct StudioGuidedSessionView: View {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            // White on the dark stage: the kind's colour stays for the one forward action.
+            // White on the dark stage: Training's orange stays for the one forward action.
             .tint(.white)
             Button { model.next() } label: {
                 Label(String(localized: "Skip"), systemImage: "forward.end.fill")
@@ -314,7 +314,8 @@ struct StudioGuidedSessionView: View {
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(tint)
+            .tint(ForgeColor.trainingAccent)
+            .foregroundStyle(ForgeColor.onTrainingAccent)
         }
         .font(.system(.headline, design: .rounded, weight: .bold))
         .disabled(player.isFinished)

@@ -50,7 +50,9 @@ struct StudioMeterBar: View {
 struct StudioPlanHero: View {
     let plan: StudioPlan
     let currentWeek: Int?
-    var height: CGFloat = 340
+    var height: CGFloat = 400
+    /// Room above the words: under the status bar on the plan page, less inside a sheet.
+    var topInset: CGFloat = 120
 
     private var photo: String {
         plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness"
@@ -78,7 +80,7 @@ struct StudioPlanHero: View {
             }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 120)
+        .padding(.top, topInset)
         .padding(.bottom, 24)
         .frame(maxWidth: .infinity, minHeight: height, alignment: .bottomLeading)
         .background {
@@ -105,21 +107,35 @@ struct StudioPlanHero: View {
     @ViewBuilder private var figures: some View {
         let sessions = plan.week(week).filter { $0.minutes > 0 }
         let minutes = sessions.map(\.minutes).reduce(0, +)
-        figure(StudioStrategyText.hours(minutes), String(localized: "this week"))
+        figure(StudioStrategyText.duration(minutes), String(localized: "this week"))
         figure("\(sessions.count)", String(localized: "studio.hero.sessions", defaultValue: "sessions"))
         figure("\(max(plan.totalWeeks - week - (currentWeek == nil ? 0 : 1), 0))",
                String(localized: "studio.hero.weeksLeft", defaultValue: "weeks left"))
     }
 
     private func figure(_ value: String, _ label: String) -> some View {
+        StudioPhotoFigure(value: value, label: label)
+    }
+}
+
+/// One figure on a photo: its name small above, the value large below, the way a scoreboard heads its columns. The
+/// name stands as a column heading, so "Sessions" over a 1 reads as right as over a 3 in every language.
+struct StudioPhotoFigure: View {
+    let value: String
+    let label: String
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Text(label)
+                .font(.system(.caption, weight: .semibold))
+                .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
+                .lineLimit(1)
             Text(value)
-                .font(.system(.title2, design: .rounded, weight: .bold))
+                .font(.system(.title, design: .rounded, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(ForgeColor.onDarkPhoto)
-            Text(label)
-                .font(.system(.caption, weight: .medium))
-                .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .combine)
     }
@@ -177,16 +193,7 @@ struct StudioPhotoHeader: View {
 
     @ViewBuilder private var figureViews: some View {
         ForEach(Array(figures.enumerated()), id: \.offset) { _, f in
-            VStack(alignment: .leading, spacing: 0) {
-                Text(f.value)
-                    .font(.system(.title2, design: .rounded, weight: .bold))
-                    .monospacedDigit()
-                    .foregroundStyle(ForgeColor.onDarkPhoto)
-                Text(f.label)
-                    .font(.system(.caption, weight: .medium))
-                    .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
-            }
-            .accessibilityElement(children: .combine)
+            StudioPhotoFigure(value: f.value, label: f.label)
         }
     }
 }
@@ -258,6 +265,20 @@ struct StudioSeasonCurve: View {
     let eventWeek: Int?
     let slot: CGFloat
     let maxMinutes: Int
+    /// Draws the hour lines and their words (the plan page and the reveal); the compact band on the Training tab
+    /// stays a bare shape.
+    var labelled = false
+
+    private func scaleLabel(_ minutes: Int) -> some View {
+        Text(StudioStrategyText.duration(minutes))
+            .font(.system(.caption2, design: .rounded, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(ForgeColor.secondary)
+            .padding(.horizontal, 4).padding(.vertical, 1)
+            .background(Capsule().fill(ForgeColor.card.opacity(0.85)))
+            // The scale stays a scale at the largest sizes: past this it covers the shape it measures.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
 
     /// The plan's kinds in the band's fixed order, bottom of the stack first.
     private var families: [PlannedDay.Family] {
@@ -276,6 +297,16 @@ struct StudioSeasonCurve: View {
             if let index = weeks.firstIndex(where: { $0.id == selected }) {
                 let rect = CGRect(x: CGFloat(index) * slot + 2, y: 0, width: slot - 4, height: size.height)
                 ctx.fill(Path(roundedRect: rect, cornerRadius: 8, style: .continuous), with: .color(ForgeColor.fill))
+            }
+            // The scale: the busiest week's time and half of it as labelled lines, so the height reads as hours.
+            if labelled {
+                for level in [maxMinutes, maxMinutes / 2] where level > 0 {
+                    let ly = y(level)
+                    var line = Path()
+                    line.move(to: CGPoint(x: 0, y: ly))
+                    line.addLine(to: CGPoint(x: size.width, y: ly))
+                    ctx.stroke(line, with: .color(ForgeColor.separator), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                }
             }
 
             // Cumulative totals per kind, drawn from the top layer down so each lower layer covers the one above.
@@ -312,7 +343,17 @@ struct StudioSeasonCurve: View {
                 let peak = layers.last.map { y($0.totals[index]) } ?? baseline
                 ctx.draw(flag, at: CGPoint(x: x(index), y: max(peak - 12, 8)))
             }
+            // The scale's words last, over the areas, on a small plate of the card so they stay readable.
+            if labelled {
+                for (tag, level) in [(1, maxMinutes), (2, maxMinutes / 2)] where level > 0 {
+                    if let label = ctx.resolveSymbol(id: tag) {
+                        ctx.draw(label, at: CGPoint(x: 4, y: y(level) + 3), anchor: .topLeading)
+                    }
+                }
+            }
         } symbols: {
+            scaleLabel(maxMinutes).tag(1)
+            scaleLabel(maxMinutes / 2).tag(2)
             Image(systemName: "flag.fill")
                 .font(.system(.caption2, weight: .bold))
                 .foregroundStyle(ForgeColor.text)

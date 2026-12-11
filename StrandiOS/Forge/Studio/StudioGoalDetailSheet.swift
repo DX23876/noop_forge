@@ -49,6 +49,7 @@ struct StudioGoalDetailSheet: View {
                 }
                 .onAppear(perform: read)
         }
+        .tint(ForgeColor.trainingAccent)
     }
 
     @ViewBuilder private var fields: some View {
@@ -89,7 +90,7 @@ struct StudioGoalDetailSheet: View {
         case .strength:
             Section {
                 ForEach(mainLifts, id: \.id) { exercise in
-                    Toggle(exercise.title, isOn: lift(exercise.id))
+                    Toggle(ExerciseNameText.title(exercise), isOn: lift(exercise.id))
                 }
             } header: {
                 Text(String(localized: "Lifts to get stronger in"))
@@ -193,8 +194,8 @@ struct StudioGoalDetailSheet: View {
             Text(StudioWeekdayText.short(day))
                 .font(.system(.footnote, weight: on ? .semibold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .foregroundStyle(on ? ForgeColor.onAccent : ForgeColor.text)
-                .background(Capsule().fill(on ? ForgeColor.tabTint(.training) : ForgeColor.fill))
+                .foregroundStyle(on ? ForgeColor.onTrainingAccent : ForgeColor.text)
+                .background(Capsule().fill(on ? ForgeColor.trainingAccent : ForgeColor.fill))
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(StudioWeekdayText.name(day))

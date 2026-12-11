@@ -6178,5 +6178,7 @@
   "studio.hero.steps": "段",
   "Swim threshold pace": "游泳閾值配速",
   "Your own value: about what you can hold on the bike for half an hour": "你自己的數值：大約是你在自行車上能維持半小時的功率",
-  "Your own value, from your swim test": "你自己的數值，來自你的游泳測試"
+  "Your own value, from your swim test": "你自己的數值，來自你的游泳測試",
+  "%@ first": "先練%@",
+  "studio.hero.perWeek": "每週"
 }

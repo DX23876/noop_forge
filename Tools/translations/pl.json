@@ -7239,5 +7239,7 @@
   "studio.hero.steps": "odcinki",
   "Swim threshold pace": "Tempo progowe w pływaniu",
   "Your own value: about what you can hold on the bike for half an hour": "Twoja własna wartość: mniej więcej tyle, ile utrzymasz na rowerze przez pół godziny",
-  "Your own value, from your swim test": "Twoja własna wartość z testu pływackiego"
+  "Your own value, from your swim test": "Twoja własna wartość z testu pływackiego",
+  "%@ first": "Najpierw %@",
+  "studio.hero.perWeek": "tygodniowo"
 }

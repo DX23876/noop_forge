@@ -69,6 +69,7 @@ struct StudioFixedSessionsSheet: View {
                 }
             }
         }
+        .tint(ForgeColor.trainingAccent)
     }
 
     private func row(_ session: StudioSession) -> some View {

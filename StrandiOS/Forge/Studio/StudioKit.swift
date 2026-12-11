@@ -245,20 +245,33 @@ struct StudioSessionCard: View {
             if !compact { preview }
         }
         .padding(compact ? 12 : 16)
+        .padding(.bottom, profileFoot == nil ? 0 : 6)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // An endurance session stands on its own shape: the steps drawn edge to edge along the card's foot, white on
+        // the kind's colour, so intervals read as teeth and a long run as one long plateau before a word is read.
+        .overlay(alignment: .bottom) {
+            if let bars = profileFoot {
+                StudioStepProfile(bars: bars, tint: .white, gap: 2, unitHeight: 30)
+                    .frame(height: 30 * CGFloat(bars.map(\.height).max() ?? 0.3))
+                    .opacity(0.5)
+                    .allowsHitTesting(false)
+            }
+        }
         // The kind is the whole card: a deep surface in its colour, its symbol large and faint in the corner, so a
         // week reads by colour before a word is read.
         .background {
             StudioTileBackground(tint: tint)
                 .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: StudioKind.symbol(session.family))
-                        .font(.system(size: compact ? 44 : 64, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.1))
-                        .offset(x: 12, y: 18)
-                        .accessibilityHidden(true)
+                    if profileFoot == nil {
+                        Image(systemName: StudioKind.symbol(session.family))
+                            .font(.system(size: compact ? 44 : 64, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.1))
+                            .offset(x: 12, y: 18)
+                            .accessibilityHidden(true)
+                    }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
         }
+        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
@@ -278,14 +291,25 @@ struct StudioSessionCard: View {
         return nil
     }
 
+    /// The endurance steps drawn at the card's foot; nil for other kinds and for the compact card.
+    private var profileFoot: [StudioProfileBar]? {
+        guard !compact, case .endurance = session.content else { return nil }
+        let bars = StudioProfileBar.bars(for: session)
+        // A steady session has no shape to show: one even band along the foot read as a progress bar.
+        guard let low = bars.map(\.height).min(), let high = bars.map(\.height).max(), high - low > 0.05 else {
+            return nil
+        }
+        return bars
+    }
+
     @ViewBuilder private var preview: some View {
         switch session.content {
         case .endurance:
-            // The box is as tall as the hardest step, so an all-easy session is a low strip under the title
-            // instead of a short bar at the bottom of an empty box.
-            let bars = StudioProfileBar.bars(for: session)
-            StudioStepProfile(bars: bars, tint: .white, unitHeight: 28)
-                .frame(height: 28 * CGFloat(bars.map(\.height).max() ?? 0.3))
+            // Drawn along the card's foot (`profileFoot`): the box is as tall as the hardest step. The foot sits in the
+            // card's bottom padding; only the part above it needs room here. A steady session needs none.
+            if let foot = profileFoot {
+                Color.clear.frame(height: max(30 * CGFloat(foot.map(\.height).max() ?? 0) - 18, 4))
+            }
         case .strength(let strength):
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(strength.exercises.prefix(3)) { exercise in
@@ -364,7 +388,7 @@ struct StudioWeekMix: View {
                     }
                     .frame(height: 12)
                     // The same hours as the plan's photo shows for the week, so the two never read differently.
-                    Text(StudioStrategyText.hours(total))
+                    Text(StudioStrategyText.duration(total))
                         .font(.system(.subheadline, design: .rounded, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(ForgeColor.text)
@@ -400,10 +424,12 @@ struct StudioWeekMix: View {
 /// Text on the Studio's prominent buttons: the colour made for the accent fill while the button works, the dimmed
 /// text colour while it is off (the off fill is pale, where the on-accent colour would vanish).
 struct StudioProminentText: ViewModifier {
+    /// The text colour made for the button's fill; Training's orange by default.
+    var on: Color = ForgeColor.onTrainingAccent
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
-        content.foregroundStyle(isEnabled ? ForgeColor.onAccent : ForgeColor.secondary)
+        content.foregroundStyle(isEnabled ? on : ForgeColor.secondary)
     }
 }
 

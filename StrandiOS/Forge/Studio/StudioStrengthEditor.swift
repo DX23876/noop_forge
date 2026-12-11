@@ -78,6 +78,7 @@ struct StudioStrengthEditor: View {
                     add(e)
                 })
             }
+            .tint(ForgeColor.trainingAccent)
         }
         .listStyle(.insetGrouped)
         .contentMargins(.top, 0, for: .scrollContent)

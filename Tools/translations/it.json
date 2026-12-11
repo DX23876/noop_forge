@@ -6117,5 +6117,7 @@
   "studio.hero.steps": "fasi",
   "Swim threshold pace": "Passo soglia nel nuoto",
   "Your own value: about what you can hold on the bike for half an hour": "Il tuo valore: più o meno quello che riesci a tenere in bici per mezz'ora",
-  "Your own value, from your swim test": "Il tuo valore, dal tuo test di nuoto"
+  "Your own value, from your swim test": "Il tuo valore, dal tuo test di nuoto",
+  "%@ first": "Prima %@",
+  "studio.hero.perWeek": "a settimana"
 }

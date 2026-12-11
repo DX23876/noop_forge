@@ -43,6 +43,9 @@ struct StudioPlanView: View {
     /// The health goal's food week (C.P3.4.6, S50), with four or more logged days.
     @State private var foodWeek: StudioNutrition.FoodWeek?
     @State private var remindersOpen = false
+    /// The photo has scrolled under the bar: the bar takes its material and the plan's name.
+    @State private var heroGone = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct Opened: Identifiable {
         let session: StudioSession
@@ -58,6 +61,9 @@ struct StudioPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 StudioPlanHero(plan: plan, currentWeek: current)
+                    .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < 110 } action: { gone in
+                        withAnimation(.easeOut(duration: 0.2)) { heroGone = gone }
+                    }
                 VStack(alignment: .leading, spacing: 24) {
                     StudioSeasonBand(weeks: weeks, currentWeek: current, eventWeek: eventWeek, selected: $selected)
                         .forgeCard()
@@ -74,6 +80,8 @@ struct StudioPlanView: View {
                                     onMove: { session, day in move(session, to: day) },
                                     exerciseName: studio.exerciseName,
                                     today: studio.today)
+                        .id(selected)
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
                     if StudioBalanceLevel.offersStepUp(plan, today: studio.today) { balanceStepUp }
                     if let gain = studio.ageLess(plan) { ageLessLine(gain) }
                     if let foodWeek { foodWeekLine(foodWeek) }
@@ -90,10 +98,19 @@ struct StudioPlanView: View {
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(StudioPlanText.title(plan))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
+        .toolbarBackground(heroGone ? .visible : .hidden, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                // The name stands on the photo; once the photo is gone it moves into the bar.
+                Text(heroGone ? StudioPlanText.title(plan) : "")
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .lineLimit(1)
+                    .accessibilityHidden(!heroGone)
+            }
+        }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
         .onAppear { selected = current ?? 0 }
+        .animation(.spring(duration: 0.35, bounce: 0.15), value: selected)
         .task(id: plan.id) {
             guard let store = await repo.storeHandle() else { return }
             let diet = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey))
@@ -219,7 +236,7 @@ struct StudioPlanView: View {
                 Button(String(localized: "Step up")) {
                     save(StudioBalanceLevel.steppedUp(plan, today: studio.today))
                 }
-                .buttonStyle(.borderedProminent).tint(ForgeColor.tabTint(.training))
+                .buttonStyle(.borderedProminent).tint(ForgeColor.trainingAccent)
                 Button(String(localized: "Not yet")) {
                     save(StudioBalanceLevel.postponed(plan, today: studio.today))
                 }
@@ -257,6 +274,7 @@ struct StudioPlanView: View {
         .forgeCard()
         .sheet(isPresented: $answeringAgeLess) {
             NavigationStack { StudioAgeLessAnswersSheet(studio: studio) }
+            .tint(ForgeColor.trainingAccent)
                 .presentationDetents([.medium, .large])
         }
     }
@@ -294,7 +312,8 @@ struct StudioPlanView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "Week \(selected + 1) of \(plan.totalWeeks)"))
-                    .font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(ForgeColor.text)
+                    .font(.system(.title, design: .rounded, weight: .bold)).foregroundStyle(ForgeColor.text)
+                    .contentTransition(.numericText(value: Double(selected)))
                 Text(StudioDateText.range(plan.weekStart(selected), StudioDay.add(plan.weekStart(selected), 6)))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
@@ -304,7 +323,7 @@ struct StudioPlanView: View {
                     .font(.system(.footnote, weight: .semibold))
                     .foregroundStyle(ForgeColor.text)
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 6)
                     .background(Capsule().fill(ForgeColor.fill))
             }
         }
@@ -331,7 +350,11 @@ struct StudioPlanView: View {
                 Label(String(localized: "Put plan aside"), systemImage: "pause.circle")
             }
         } label: {
-            Image(systemName: "ellipsis.circle").accessibilityLabel(Text(String(localized: "Plan options")))
+            // White on the photo, the bar's own colour once the photo has gone: never the tab's green.
+            Image(systemName: "ellipsis")
+                .font(.system(.body, weight: .bold))
+                .foregroundStyle(heroGone ? ForgeColor.trainingAccent : ForgeColor.onDarkPhoto)
+                .accessibilityLabel(Text(String(localized: "Plan options")))
         }
     }
 
@@ -381,6 +404,9 @@ struct StudioForecastPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                StudioPhotoHeader(photo: plan.goals.goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness",
+                                  eyebrow: StudioPlanText.title(plan), title: StudioWarmText.forecastTitle, height: 220)
+                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 if let forecast = studio.forecast {
                     StudioForecastChart(forecast: forecast,
                                         eventDay: plan.goals.anchorEvent(today: studio.today)?.dueDay, height: 240)
@@ -398,6 +424,9 @@ struct StudioForecastPage: View {
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(StudioWarmText.forecastTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        // The photo carries the page's name; the bar keeps it only for the way back.
+        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
         .task { studio.simulate(plan) }
     }
 }
@@ -412,11 +441,7 @@ struct StudioOutlookRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             if let goal {
-                Image(systemName: StudioGoalText.symbol(goal))
-                    .font(.system(.body, weight: .semibold))
-                    .foregroundStyle(StudioGoalText.tint(goal))
-                    .frame(width: 36, height: 36)
-                    .background(StudioGoalText.tint(goal).opacity(ForgeOpacity.wash), in: .rect(cornerRadius: ForgeRadius.inner))
+                StudioDeepSymbol(symbol: StudioGoalText.symbol(goal), tint: StudioGoalText.tint(goal), size: 40)
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(goal.map(StudioGoalText.title) ?? "").font(.system(.callout, weight: .semibold))

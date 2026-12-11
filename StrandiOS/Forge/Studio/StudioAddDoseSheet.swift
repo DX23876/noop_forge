@@ -42,6 +42,7 @@ struct ForgeAgeLessPlanButton: View {
                 .buttonStyle(.plain)
                 .sheet(isPresented: $open) {
                     NavigationStack { StudioAddDoseSheet(component: component) }
+                    .tint(ForgeColor.trainingAccent)
                 }
             } else if component != nil, loaded {
                 Button {

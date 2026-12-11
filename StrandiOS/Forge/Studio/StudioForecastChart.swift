@@ -49,9 +49,19 @@ struct StudioForecastChart: View {
     /// the taper's rise is the point. Elsewhere a weekly sport of ninety minutes swings the daily value so far that the
     /// faint line drowned the trend and stretched the scale (S23).
     private var drawn: [Point] {
-        guard let eventDay, let event = Self.date(eventDay) else { return points.filter { !$0.planned } }
+        let past = pastShown
+        guard let eventDay, let event = Self.date(eventDay) else { return past }
         let from = event.addingTimeInterval(-21 * 86_400)
-        return points.filter { !$0.planned || $0.date >= from }
+        return past + points.filter { $0.planned && $0.date >= from }
+    }
+
+    /// The past only once it covers a week: a day or two of it drew a lone vertical stroke at the chart's start that
+    /// read as a glitch, not as history.
+    private var pastShown: [Point] {
+        let past = points.filter { !$0.planned }
+        guard let first = past.first?.date, let last = past.last?.date,
+              last.timeIntervalSince(first) >= 6 * 86_400 else { return [] }
+        return past
     }
 
     private var domain: ClosedRange<Date> {
@@ -78,21 +88,21 @@ struct StudioForecastChart: View {
             ForEach(trend) { point in
                 AreaMark(x: .value("Day", point.date), yStart: .value("Usual", 0), yEnd: .value("Form", point.form),
                          series: .value("Part", "trend"))
-                    .foregroundStyle(LinearGradient(colors: [ForgeColor.tabTint(.training).opacity(0.38),
-                                                             ForgeColor.tabTint(.training).opacity(0.02)],
+                    .foregroundStyle(LinearGradient(colors: [ForgeColor.charge.opacity(0.38),
+                                                             ForgeColor.charge.opacity(0.02)],
                                                     startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.monotone)
             }
             ForEach(drawn) { point in
                 LineMark(x: .value("Day", point.date), y: .value("Form", point.form),
                          series: .value("Part", point.planned ? "daily" : "past"))
-                    .foregroundStyle(point.planned ? ForgeColor.tabTint(.training).opacity(0.3) : ForgeColor.secondary)
+                    .foregroundStyle(point.planned ? ForgeColor.charge.opacity(0.3) : ForgeColor.secondary)
                     .lineStyle(StrokeStyle(lineWidth: point.planned ? 1 : 2, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
             }
             ForEach(trend) { point in
                 LineMark(x: .value("Day", point.date), y: .value("Form", point.form), series: .value("Part", "trend"))
-                    .foregroundStyle(ForgeColor.tabTint(.training))
+                    .foregroundStyle(ForgeColor.charge)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
             }

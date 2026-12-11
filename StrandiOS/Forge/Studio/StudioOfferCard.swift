@@ -24,7 +24,7 @@ struct StudioOfferCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: StudioOfferText.symbol(offer.kind))
-                    .foregroundStyle(ForgeColor.tabTint(.training))
+                    .foregroundStyle(ForgeColor.trainingAccent)
                 Text(StudioOfferText.title(offer))
                     .font(ForgeFont.cardTitle)
                     .foregroundStyle(ForgeColor.text)
@@ -53,7 +53,7 @@ struct StudioOfferCard: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(ForgeColor.tabTint(.training))
+                .tint(ForgeColor.trainingAccent)
                 .modifier(StudioProminentText())
                 Button(action: onKeep) {
                     Text(String(localized: "Keep my plan"))

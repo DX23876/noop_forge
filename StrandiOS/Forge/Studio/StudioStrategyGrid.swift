@@ -133,6 +133,12 @@ enum StudioStrategyText {
         (Double(minutes) / 60).formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale)) + " h"
     }
 
+    /// A length as people say it: minutes up to an hour and a half ("45 min"), hours past it ("2,5 h"), so a short
+    /// session never reads as "0,3 h".
+    static func duration(_ minutes: Int) -> String {
+        minutes < 90 ? String(localized: "\(minutes) min") : hours(minutes)
+    }
+
     /// Why this way, in one sentence; nil when the bars say it better.
     static func reason(_ candidate: StudioCandidate) -> String? {
         let h = hours(candidate.weeklyMinutes)
@@ -153,31 +159,33 @@ struct StudioStrategyHero: View {
     let candidate: StudioCandidate
     let recommended: Bool
 
+    /// The way's name with the leading goal said by name ("Running first"), not by its place in the list.
+    private var wayName: String {
+        if candidate.strategy == .primaryFirst, let first = goals.first {
+            return String(localized: "\(StudioGoalText.title(first)) first")
+        }
+        return StudioStrategyText.name(candidate.strategy)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(recommended ? String(localized: "We suggest: \(StudioStrategyText.name(candidate.strategy))")
-                                 : StudioStrategyText.name(candidate.strategy))
-                    .font(ForgeFont.cardTitle)
-                    .foregroundStyle(ForgeColor.text)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(StudioStrategyText.hours(candidate.weeklyMinutes))
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .monospacedDigit()
-                        .foregroundStyle(ForgeColor.text)
-                        .contentTransition(.numericText())
-                    Text(String(localized: "\(candidate.plan.week(0).count) sessions"))
-                        .font(ForgeFont.body)
-                        .foregroundStyle(ForgeColor.secondary)
-                }
-                if let reason = StudioStrategyText.reason(candidate) {
-                    Text(reason)
-                        .font(ForgeFont.body)
-                        .foregroundStyle(ForgeColor.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            // The way on the leading goal's photo, its week's time and sessions as the figures: the choice looks like
+            // the plan it will make. The photo is the card's top edge to edge, not a card inside the card.
+            StudioPhotoHeader(photo: goals.first.map(StudioGoalText.photo) ?? "goalPhoto_fitness",
+                              title: recommended ? String(localized: "We suggest: \(wayName)") : wayName,
+                              figures: [(StudioStrategyText.duration(candidate.weeklyMinutes),
+                                         String(localized: "studio.hero.perWeek", defaultValue: "per week")),
+                                        ("\(candidate.plan.week(0).count)",
+                                         String(localized: "studio.hero.sessions", defaultValue: "sessions"))],
+                              height: 200)
+                .contentTransition(.numericText())
+            VStack(alignment: .leading, spacing: 16) {
+            if let reason = StudioStrategyText.reason(candidate) {
+                Text(reason)
+                    .font(ForgeFont.body)
+                    .foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .accessibilityElement(children: .combine)
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(goals, id: \.id) { goal in
                     let coverage = candidate.outlooks.first { $0.goalId == goal.id }?.coverage ?? 0
@@ -201,9 +209,12 @@ struct StudioStrategyHero: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+            }
+            .padding(16)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .forgeCard()
+        .background(ForgeColor.card)
+        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
     }
 }
 
@@ -293,7 +304,7 @@ struct StudioStrategyGrid: View {
             Color.clear.frame(width: goalColumn)
             ForEach(candidates, id: \.strategy) { candidate in
                 RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous)
-                    .fill(candidate.strategy == chosen ? ForgeColor.tabTint(.training).opacity(ForgeOpacity.wash)
+                    .fill(candidate.strategy == chosen ? ForgeColor.trainingAccent.opacity(ForgeOpacity.wash)
                                                        : Color.clear)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -308,7 +319,7 @@ struct StudioStrategyGrid: View {
                     VStack(spacing: 6) {
                         Image(systemName: chosen == candidate.strategy ? "checkmark.circle.fill" : "circle")
                             .font(.system(.body, weight: .semibold))
-                            .foregroundStyle(chosen == candidate.strategy ? ForgeColor.tabTint(.training)
+                            .foregroundStyle(chosen == candidate.strategy ? ForgeColor.trainingAccent
                                                                          : ForgeColor.tertiary)
                         Text(StudioStrategyText.name(candidate.strategy))
                             .font(.system(.caption, design: .rounded, weight: .semibold))

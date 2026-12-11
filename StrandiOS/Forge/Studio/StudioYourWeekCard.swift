@@ -87,20 +87,9 @@ struct StudioYourWeekCard: View {
         }
     }
 
+    /// The week as one glowing ring in Charge's colour, done of planned in its middle: the app's ring, drawn for the week.
     private var figure: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            if recap.good {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.system(.title3))
-                    .foregroundStyle(ForgeColor.charge)
-                    .accessibilityHidden(true)
-            }
-            Text(String(localized: "\(recap.done) of \(recap.planned)"))
-                .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                .monospacedDigit()
-                .foregroundStyle(ForgeColor.text)
-                .fixedSize()
-        }
+        StudioWeekRing(done: recap.done, planned: recap.planned, good: recap.good)
     }
 
     /// The title with its kind sentence on the left and the one figure on the right; stacked when the text is large.
@@ -118,24 +107,8 @@ struct StudioYourWeekCard: View {
                     figure
                 }
             }
-            dots
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// One dot per planned day, the done ones filled: the figure drawn, not a second number.
-    private var dots: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<recap.planned, id: \.self) { i in
-                Capsule()
-                    .fill(i < recap.done ? AnyShapeStyle(LinearGradient(colors: [ForgeColor.charge.opacity(0.75), ForgeColor.charge],
-                                                                       startPoint: .leading, endPoint: .trailing))
-                                         : AnyShapeStyle(ForgeColor.fill))
-                    .frame(width: 24, height: 8)
-            }
-        }
-        .padding(.top, 4)
-        .accessibilityHidden(true)
     }
 
     // MARK: The weekly question
@@ -227,7 +200,7 @@ struct StudioYourWeekCard: View {
             Text(primary).font(.system(.callout, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.borderedProminent)
-        .tint(ForgeColor.tabTint(.training))
+        .tint(ForgeColor.trainingAccent)
         .modifier(StudioProminentText())
         Button(action: keep) {
             Text(secondary).font(.system(.callout)).frame(maxWidth: .infinity, minHeight: 44)
@@ -242,6 +215,52 @@ struct StudioYourWeekCard: View {
             return String(localized: "Next week: \(StudioPhaseText.name(phase)) · first up \(weekday), \(title)")
         }
         return String(localized: "Next week: first up \(weekday), \(title)")
+    }
+}
+/// Done of planned as a ring: the track in Charge's pale colour, the done share drawn in with a soft glow, the count
+/// in the middle. It draws in once; with Reduce Motion it is simply there.
+struct StudioWeekRing: View {
+    let done: Int
+    let planned: Int
+    var good = false
+    var size: CGFloat = 84
+    @State private var drawn = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var fraction: Double { planned > 0 ? min(Double(done) / Double(planned), 1) : 0 }
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(ForgeColor.charge.opacity(0.16), lineWidth: 10)
+            Circle()
+                .trim(from: 0, to: drawn ? max(fraction, 0.001) : 0)
+                .stroke(AngularGradient(colors: [ForgeColor.charge.opacity(0.65), ForgeColor.charge],
+                                        center: .center, startAngle: .degrees(0),
+                                        endAngle: .degrees(360 * max(fraction, 0.01))),
+                        style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .shadow(color: ForgeColor.charge.opacity(fraction > 0 ? 0.45 : 0), radius: 6)
+                .opacity(fraction > 0 ? 1 : 0)
+            VStack(spacing: 0) {
+                if good {
+                    Image(systemName: "checkmark")
+                        .font(.system(.caption, weight: .heavy))
+                        .foregroundStyle(ForgeColor.charge)
+                        .accessibilityHidden(true)
+                }
+                Text(String(localized: "\(done) of \(planned)"))
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(ForgeColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .padding(14)
+        }
+        .frame(width: size, height: size)
+        .onAppear {
+            if reduceMotion { drawn = true } else { withAnimation(.spring(duration: 0.9, bounce: 0.1).delay(0.1)) { drawn = true } }
+        }
     }
 }
 #endif

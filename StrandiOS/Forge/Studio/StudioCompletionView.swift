@@ -72,22 +72,16 @@ struct StudioCompletionView: View {
     // MARK: Parts
 
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(StudioSessionText.title(session), systemImage: StudioKind.symbol(session.family))
-                .font(.system(.headline, design: .rounded))
-                .foregroundStyle(tint)
-            Text(String(localized: "Well done."))
-                .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                .foregroundStyle(ForgeColor.text)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(minutes)")
-                    .font(ForgeFont.figure(64))
-                    .foregroundStyle(ForgeColor.text)
-                Text(String(localized: "min"))
-                    .font(.system(.title3, design: .rounded))
-                    .foregroundStyle(ForgeColor.secondary)
-            }
-            .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: 12) {
+            // The moment of the finish on the session's own photo: its name, "Well done." and the minutes, big.
+            StudioPhotoHeader(photo: StudioKind.photo(session.family), eyebrow: StudioSessionText.title(session),
+                              title: String(localized: "Well done."),
+                              figures: [(StudioStrategyText.duration(minutes),
+                                         String(localized: "studio.hero.length", defaultValue: "length"))],
+                              height: 240)
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                .scaleEffect(shown || reduceMotion ? 1 : 0.96)
+                .opacity(shown || reduceMotion ? 1 : 0)
             if let facts = factsLine {
                 Text(facts).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
@@ -266,12 +260,13 @@ struct StudioCompletionView: View {
                 onSave(StudioCompletionAnswers(effort: effort, feeling: feeling, length: length, sore: sore, liked: liked))
             } label: {
                 Text(String(localized: "Save session"))
-                    .font(.system(.headline))
-                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .foregroundStyle(ForgeColor.onTrainingAccent)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(Capsule().fill(ForgeColor.trainingAccent))
+                    .contentShape(Capsule())
             }
-            .buttonStyle(.borderedProminent)
-            .tint(tint)
-            .modifier(StudioProminentText())
+            .buttonStyle(StudioPressStyle())
             Button(action: onNotNow) {
                 Text(String(localized: "Not now"))
                     .font(.system(.callout))

@@ -3472,5 +3472,18 @@ The owner wants the best training planner of all time as the app's showcase, in 
   voice through the Apple Watch session). Each "Agent decision, owner checks" stays as written, as history. Not
   covered: whether critical power and the swim threshold learn from recorded workouts or stay on stated values.
 
+- **S62** The Training Studio's design direction for its full redesign (owner 2026-12-11: "ein 10.000 Mal besseres
+  Design", within "big photos, bold" from S34 and S60), written in
+  [`training-studio/design-direction.md`](training-studio/design-direction.md): every Studio page opens on a photo
+  (plan, reveal, the way to the goal, session, check, forecast, profile, quick start); Training's orange
+  (`ForgeColor.trainingAccent`) is the one colour to press on every Studio page, as on the Training page, and the
+  kinds' colours are kept for data only; figures stand with their name small above a large rounded value, so a
+  count reads right in every language; a length under ninety minutes is said in minutes, never as "0.3 h"; an
+  endurance session wears its own step shape along the foot of its tile; a free day is a quiet line, not a dashed
+  box; today carries a filled mark on the board; the season band carries labelled hour lines; one filled button per
+  screen, and removing is a red symbol or word, never a filled pill; the plan page's bar takes its material and the
+  plan's name once the photo has scrolled away; a week change springs (a crossfade under Reduce Motion). No plan
+  logic changes. Agent decision, owner checks on the simulator photos.
+
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

@@ -123,7 +123,7 @@ struct StudioStrengthPrefsCard: View {
                 Text(String(localized: "By hand")).tag(ProgressionPolicy?.some(.off))
             }
             .pickerStyle(.menu)
-            .tint(ForgeColor.tabTint(.training))
+            .tint(ForgeColor.trainingAccent)
         }
         group(String(localized: "Run a published programme"),
               caption: prefs.programme.flatMap(StudioProgrammes.programme).map {
@@ -136,7 +136,7 @@ struct StudioStrengthPrefsCard: View {
                 }
             }
             .pickerStyle(.menu)
-            .tint(ForgeColor.tabTint(.training))
+            .tint(ForgeColor.trainingAccent)
         }
     }
 
@@ -294,6 +294,7 @@ struct StudioWhySheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Done")) { dismiss() } }
             }
         }
+        .tint(ForgeColor.trainingAccent)
         .presentationDetents([.medium])
     }
 
@@ -390,6 +391,7 @@ struct StudioSwapSheet: View {
                 }
             }
         }
+        .tint(ForgeColor.trainingAccent)
     }
 
     private var options: [TrainingExercise] {

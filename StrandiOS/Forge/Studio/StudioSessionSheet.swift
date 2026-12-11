@@ -47,6 +47,8 @@ struct StudioSessionSheet: View {
                 }
                 .safeAreaInset(edge: .bottom) { actions }
         }
+        // Training's one control colour, as on the Training page; the kinds keep their colours for data.
+        .tint(ForgeColor.trainingAccent)
     }
 
     @ViewBuilder private var content: some View {
@@ -97,8 +99,7 @@ struct StudioSessionSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
             StudioPhotoHeader(photo: StudioKind.photo(session.family),
-                              eyebrow: [StudioWeekdayText.name(session.weekday), StudioKind.effortWord(session.effort)]
-                                  .joined(separator: " · "),
+                              eyebrow: StudioWeekdayText.name(session.weekday),
                               title: StudioSessionText.title(session),
                               figures: figures, height: 210)
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
@@ -109,13 +110,14 @@ struct StudioSessionSheet: View {
 
     /// Minutes and the count of exercises or steps, as the plan's photo shows its week.
     private var figures: [(value: String, label: String)] {
-        var out: [(value: String, label: String)] = [(StudioStrategyText.hours(session.minutes), String(localized: "studio.hero.length", defaultValue: "length"))]
+        var out: [(value: String, label: String)] = [(StudioStrategyText.duration(session.minutes), String(localized: "studio.hero.length", defaultValue: "length"))]
         switch session.content {
         case .strength(let st):
             out.append(("\(st.exercises.count)", String(localized: "studio.hero.exercises", defaultValue: "exercises")))
             let sets = st.exercises.reduce(0) { $0 + $1.sets.filter { $0.kind != .warmup }.count }
             out.append(("\(sets)", String(localized: "studio.hero.sets", defaultValue: "sets")))
-        case .endurance(let e):
+        case .endurance(let e) where e.flattened.count > 1:
+            // A steady session is one step; the count only says something once there are several.
             out.append(("\(e.flattened.count)", String(localized: "studio.hero.steps", defaultValue: "steps")))
         default: break
         }
@@ -149,7 +151,7 @@ struct StudioSessionSheet: View {
                     ForEach(TrainingWeekday.allCases, id: \.self) { Text(StudioWeekdayText.name($0)).tag($0) }
                 }
                 .labelsHidden()
-                .tint(ForgeColor.tabTint(.training))
+                .tint(ForgeColor.trainingAccent)
             }
             if !isEndurance {
                 Stepper(value: $session.minutes, in: 10...240, step: 5) {
@@ -164,31 +166,55 @@ struct StudioSessionSheet: View {
         }
     }
 
+    /// One filled button per sheet: the start, in the session's colour. Removing stays quiet, a red symbol beside it
+    /// (or a red word on a plain capsule when there is nothing to start), so it is never the button the eye finds first.
     private var actions: some View {
         HStack(spacing: 12) {
-            Button(role: .destructive) { onRemove(); dismiss() } label: {
-                Label(String(localized: "Remove"), systemImage: "trash")
-                    .frame(maxWidth: .infinity).padding(.vertical, 12)
-            }
-            .buttonStyle(.bordered)
-            if let onStart, isEndurance {
-                Button { onStart(session); dismiss() } label: {
-                    Label(String(localized: "Start guided"), systemImage: "play.fill")
-                        .frame(maxWidth: .infinity).padding(.vertical, 12)
+            if let start = startAction {
+                Button(role: .destructive) { onRemove(); dismiss() } label: {
+                    Image(systemName: "trash")
+                        .font(.system(.body, weight: .semibold))
+                        .foregroundStyle(ForgeColor.destructive)
+                        .frame(width: 52, height: 52)
+                        .background(Circle().fill(ForgeColor.fill))
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(StudioKind.tint(session.family))
-            } else if let onStartStrength, case .strength = session.content {
-                Button { dismiss(); onStartStrength() } label: {
-                    Label(String(localized: "Start"), systemImage: "play.fill")
-                        .frame(maxWidth: .infinity).padding(.vertical, 12)
+                .buttonStyle(StudioPressStyle())
+                .accessibilityLabel(Text(String(localized: "Remove")))
+                Button(action: start.run) {
+                    Label(start.title, systemImage: "play.fill")
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .foregroundStyle(ForgeColor.onTrainingAccent)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        // The one colour to press on every Studio page; the kind's colour stays with the data.
+                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .contentShape(Capsule())
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(StudioKind.tint(session.family))
+                .buttonStyle(StudioPressStyle())
+            } else {
+                Button(role: .destructive) { onRemove(); dismiss() } label: {
+                    Label(String(localized: "Remove"), systemImage: "trash")
+                        .font(.system(.body, weight: .semibold))
+                        .foregroundStyle(ForgeColor.destructive)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Capsule().fill(ForgeColor.fill))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(StudioPressStyle())
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .background(.bar)
+    }
+
+    /// The sheet's start, if this session can start from here.
+    private var startAction: (title: String, run: () -> Void)? {
+        if let onStart, isEndurance {
+            return (String(localized: "Start guided"), { onStart(session); dismiss() })
+        }
+        if let onStartStrength, case .strength = session.content {
+            return (String(localized: "Start"), { dismiss(); onStartStrength() })
+        }
+        return nil
     }
 
     private var isEndurance: Bool { if case .endurance = session.content { return true } else { return false } }

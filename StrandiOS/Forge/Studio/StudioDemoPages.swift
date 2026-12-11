@@ -34,19 +34,23 @@ struct StudioDemoPageView: View {
             switch page {
             case .plan:
                 NavigationStack { StudioPlanView(studio: studio, plan: plan, limits: limits) }
+                .tint(ForgeColor.trainingAccent)
             case .audit:
                 NavigationStack {
                     StudioAuditView(plan: plan, audit: studio.audit(plan, limits: limits),
                                     experience: studio.profile.experience)
                 }
+                .tint(ForgeColor.trainingAccent)
             case .forecast:
                 NavigationStack { StudioForecastPage(studio: studio, plan: plan) }
+                .tint(ForgeColor.trainingAccent)
             case .profile:
                 NavigationStack {
                     StudioAthleteProfileView(profile: plan.setup.effectiveProfile(studio.profile),
                                              detailed: plan.setup.detailed,
                                              exerciseName: studio.exerciseName)
                 }
+                .tint(ForgeColor.trainingAccent)
             case .guided:
                 let week = studio.currentWeekIndex(of: plan) ?? 0
                 if let session = plan.week(week).first(where: { if case .endurance = $0.content { return true }; return false }) {

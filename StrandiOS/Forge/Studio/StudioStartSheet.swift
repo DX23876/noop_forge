@@ -129,7 +129,7 @@ enum StudioSystemText {
         case .running: return StudioKind.tint(.running)
         case .cycling: return StudioKind.tint(.cycling)
         case .strength: return StudioKind.tint(.strength)
-        case .hybrid: return ForgeColor.tabTint(.training)
+        case .hybrid: return ForgeColor.trainingAccent
         case .health: return ForgeColor.charge
         }
     }
@@ -209,32 +209,47 @@ struct StudioStartSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(String(localized: "New plan"))
-                            .font(ForgeFont.headerTitle).foregroundStyle(ForgeColor.text)
+                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                            .foregroundStyle(ForgeColor.text)
                             .accessibilityAddTraits(.isHeader)
                         Text(String(localized: "One plan for all your training, fitted to your goals and your week."))
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    // The fastest way in leads, as the one big picture with the Training orange to press.
                     Button { pick(.quick) } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "bolt.fill").font(.system(.title3, weight: .semibold))
-                                .foregroundStyle(ForgeColor.effortInk)
-                                .frame(width: 44, height: 44)
-                                .background(Circle().fill(ForgeColor.effort.opacity(ForgeOpacity.wash)))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(String(localized: "Quick start")).font(.system(.headline, design: .rounded, weight: .bold))
-                                    .foregroundStyle(ForgeColor.text)
-                                Text(String(localized: "Your goals, your time, done. Everything stays adjustable."))
-                                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
+                        ZStack(alignment: .bottomLeading) {
+                            GoalHeroImage(name: "goalPhoto_other")
+                            LinearGradient(colors: [.black.opacity(0), .black.opacity(0.75)],
+                                           startPoint: .top, endPoint: .bottom)
+                            HStack(alignment: .bottom, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(String(localized: "Quick start"))
+                                        .font(.system(.title, design: .rounded, weight: .bold))
+                                    Text(String(localized: "Your goals, your time, done. Everything stays adjustable."))
+                                        .font(.system(.subheadline, weight: .medium))
+                                        .foregroundStyle(ForgeColor.onDarkPhotoSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .foregroundStyle(ForgeColor.onDarkPhoto)
+                                Spacer(minLength: 8)
+                                Image(systemName: "bolt.fill")
+                                    .font(.system(.title3, weight: .bold))
+                                    .foregroundStyle(ForgeColor.onTrainingAccent)
+                                    .frame(width: 52, height: 52)
+                                    .background(Circle().fill(ForgeColor.trainingAccent))
+                                    .accessibilityHidden(true)
                             }
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").foregroundStyle(ForgeColor.tertiary)
+                            .padding(20)
                         }
-                        .forgeCard()
+                        .frame(maxWidth: .infinity, minHeight: 240)
+                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                     }
                     .buttonStyle(StudioPressStyle())
+                    .accessibilityElement(children: .combine)
                     LazyVGrid(columns: columns, spacing: 12) {
                         Button { pick(.coach) } label: {
                             StudioPictureTile(photo: "goalPhoto_fitness", title: String(localized: "Plan with the coach"),
@@ -272,16 +287,16 @@ struct StudioStartSheet: View {
                             .font(ForgeFont.section).foregroundStyle(ForgeColor.text)
                             .accessibilityAddTraits(.isHeader)
                         ForgeGroup {
-                            row(.strength, symbol: "dumbbell.fill", tint: ForgeColor.effort,
+                            row(.strength, symbol: "dumbbell.fill", tint: StudioKind.tint(.strength),
                                 title: TrainingFlagshipText.strengthPlan, subtitle: TrainingFlagshipText.strengthPlanPitch)
                             if offerWalk {
-                                ForgeRowDivider(inset: 64)
-                                row(.walk, symbol: "figure.walk", tint: ForgeColor.trainingAccent,
+                                ForgeRowDivider(inset: 72)
+                                row(.walk, symbol: "figure.walk", tint: StudioKind.tint(.walking),
                                     title: TrainingFlagshipText.planName(.walk), subtitle: TrainingFlagshipText.walkPlanPitch)
                             }
                             if offerRun {
-                                ForgeRowDivider(inset: 64)
-                                row(.run, symbol: "figure.run", tint: ForgeColor.trainingAccent,
+                                ForgeRowDivider(inset: 72)
+                                row(.run, symbol: "figure.run", tint: StudioKind.tint(.running),
                                     title: TrainingFlagshipText.planName(.run), subtitle: TrainingFlagshipText.runPlanPitch)
                             }
                         }
@@ -292,12 +307,14 @@ struct StudioStartSheet: View {
             .background(ForgeBackground(tab: .training))
             .navigationBarTitleDisplayMode(.inline)
         }
+        .tint(ForgeColor.trainingAccent)
     }
 
     private func row(_ choice: StudioStartChoice, symbol: String, tint: Color, title: String, subtitle: String) -> some View {
         Button { pick(choice) } label: {
             HStack(spacing: 16) {
-                ForgeSymbolTile(symbol: symbol, tint: tint, size: 32)
+                // Each kind in its own colour, as its sessions wear it on the plan.
+                StudioDeepSymbol(symbol: symbol, tint: tint, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
                     Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -442,7 +459,7 @@ struct StudioSystemDetail: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
-            .tint(ForgeColor.tabTint(.training))
+            .tint(ForgeColor.trainingAccent)
             .modifier(StudioProminentText())
             .padding(16)
             .background(.bar)
@@ -569,7 +586,7 @@ struct StudioImportView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
-            .tint(ForgeColor.tabTint(.training))
+            .tint(ForgeColor.trainingAccent)
             .modifier(StudioProminentText())
             .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).count < 20 || reading)
             .padding(16)
@@ -589,7 +606,7 @@ struct StudioImportView: View {
 
     private func source(symbol: String, title: String) -> some View {
         VStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(.title3)).foregroundStyle(ForgeColor.tabTint(.training))
+            Image(systemName: symbol).font(.system(.title3)).foregroundStyle(ForgeColor.trainingAccent)
             Text(title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
         }
         .frame(maxWidth: .infinity, minHeight: 88)

@@ -32,7 +32,7 @@ struct StudioRemindersSheet: View {
                         Toggle(String(localized: "Remind me before planned sessions"), isOn: Binding(
                             get: { on }, set: { value in Task { await toggle(value) } }))
                             .font(ForgeFont.body)
-                            .tint(ForgeColor.tabTint(.training))
+                            .tint(ForgeColor.trainingAccent)
                         Text(String(localized: "One quiet note on days with a session, at the time you name. Nothing on rest days, nothing if you skip."))
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -86,6 +86,7 @@ struct StudioRemindersSheet: View {
             }
             .onAppear(perform: prefill)
         }
+        .tint(ForgeColor.trainingAccent)
     }
 
     /// "When it is 18:00 on Monday, I train at the gym." for the first training weekday, once a place is chosen.

@@ -28,7 +28,7 @@ struct StudioWeekBoard: View {
 
     var body: some View {
         // No card around the week: the session tiles carry the colour, the free days stay quiet between them.
-        VStack(spacing: 4) {
+        VStack(spacing: 6) {
             ForEach(Array(days.enumerated()), id: \.element.day) { index, entry in
                 row(day: entry.day, sessions: entry.sessions,
                     tomorrow: days.indices.contains(index + 1) ? days[index + 1].sessions.first : nil)
@@ -47,14 +47,25 @@ struct StudioWeekBoard: View {
                     .font(.system(.headline, design: .rounded, weight: .bold))
                     .foregroundStyle(day == today ? ForgeColor.trainingAccent
                                      : sessions.isEmpty ? ForgeColor.tertiary : ForgeColor.text)
-                Text(StudioDateText.numericDay(day))
-                    .font(.system(.caption, weight: .medium))
-                    .lineLimit(1)
-                    .foregroundStyle(ForgeColor.tertiary)
-                    .monospacedDigit()
+                if day == today {
+                    // Today carries a small filled mark instead of its date: where the week stands, at a glance.
+                    Text(String(localized: "Today"))
+                        .font(.system(.caption2, weight: .bold))
+                        .foregroundStyle(ForgeColor.onTrainingAccent)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                        .lineLimit(1)
+                        .fixedSize()
+                } else {
+                    Text(StudioDateText.numericDay(day))
+                        .font(.system(.caption, weight: .medium))
+                        .lineLimit(1)
+                        .foregroundStyle(ForgeColor.tertiary)
+                        .monospacedDigit()
+                }
             }
             .padding(.top, sessions.isEmpty ? 0 : 12)
-            .frame(width: 48, alignment: .leading)
+            .frame(width: 52, alignment: .leading)
             .accessibilityElement(children: .combine)
 
             if sessions.isEmpty {
@@ -70,10 +81,9 @@ struct StudioWeekBoard: View {
                         .foregroundStyle(ForgeColor.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .padding(.horizontal, 12)
-                .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
-                    .strokeBorder(ForgeColor.separator, style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
+                // A free day is a quiet line, not an empty box: the colour stays with the days that train.
+                .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+                .padding(.horizontal, 4)
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 8) { cards(sessions) }

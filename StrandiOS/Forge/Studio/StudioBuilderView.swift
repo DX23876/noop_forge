@@ -64,13 +64,17 @@ struct StudioBuilderView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 ProgressView(value: Double(card.rawValue + 1), total: Double(Card.allCases.count))
-                    .tint(ForgeColor.tabTint(.training))
+                    .tint(ForgeColor.trainingAccent)
                     .padding(.horizontal, 16).padding(.top, 4)
                     .accessibilityLabel(Text(String(localized: "Step \(card.rawValue + 1) of \(Card.allCases.count)")))
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-                        Text(title).font(ForgeFont.headerTitle).foregroundStyle(ForgeColor.text)
-                            .accessibilityAddTraits(.isHeader)
+                        if card != .review || checked == nil {
+                            Text(title).font(.system(.title, design: .rounded, weight: .bold))
+                                .foregroundStyle(ForgeColor.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityAddTraits(.isHeader)
+                        }
                         content
                     }
                     .padding(16)
@@ -83,11 +87,16 @@ struct StudioBuilderView: View {
             }
             .background(ForgeColor.canvas.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
+            // Training's one control colour, as on the Training page; the kinds keep theirs for data.
+            .tint(ForgeColor.trainingAccent)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(String(localized: "Cancel")) { dismiss() }.tint(ForgeColor.trainingAccent)
+                }
                 if card == .review {
                     ToolbarItem(placement: .primaryAction) {
                         Button(String(localized: "Save draft")) { Task { await finish(activate: false) } }
+                            .tint(ForgeColor.trainingAccent)
                             .disabled(saving)
                     }
                 }
@@ -153,6 +162,7 @@ struct StudioBuilderView: View {
                 if let plan = studio.candidates.first(where: { $0.strategy == kind })?.plan { studio.simulate(plan) }
             }
         }
+        .tint(ForgeColor.trainingAccent)
     }
 
     private var title: String {
@@ -214,7 +224,7 @@ struct StudioBuilderView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .tint(ForgeColor.tabTint(.training))
+                .tint(ForgeColor.trainingAccent)
             }
             .padding(.vertical, 4)
             Divider()
@@ -229,7 +239,7 @@ struct StudioBuilderView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .tint(ForgeColor.tabTint(.training))
+                .tint(ForgeColor.trainingAccent)
             }
             .padding(.vertical, 4)
         }
@@ -258,7 +268,7 @@ struct StudioBuilderView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .tint(ForgeColor.tabTint(.training))
+                .tint(ForgeColor.trainingAccent)
             }
             .padding(.vertical, 4)
         }
@@ -308,7 +318,7 @@ struct StudioBuilderView: View {
                 }
             }
             .pickerStyle(.menu)
-            .tint(ForgeColor.tabTint(.training))
+            .tint(ForgeColor.trainingAccent)
         }
         .padding(.vertical, 4)
     }
@@ -316,7 +326,7 @@ struct StudioBuilderView: View {
     private var bodyCard: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(String(localized: "Where you train")).font(ForgeFont.section)
+                Text(String(localized: "Where you train")).font(.system(.headline)).foregroundStyle(ForgeColor.secondary)
                 Picker(String(localized: "Where you train"), selection: $setup.place) {
                     Text(String(localized: "Gym")).tag(PlanIntent.Place.gym)
                     Text(String(localized: "Home")).tag(PlanIntent.Place.home)
@@ -325,7 +335,7 @@ struct StudioBuilderView: View {
                 .pickerStyle(.segmented)
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text(String(localized: "Experience")).font(ForgeFont.section)
+                Text(String(localized: "Experience")).font(.system(.headline)).foregroundStyle(ForgeColor.secondary)
                 Picker(String(localized: "Experience"), selection: $setup.experience) {
                     Text(String(localized: "New")).tag(TrainingExperience.beginner)
                     Text(String(localized: "Some years")).tag(TrainingExperience.intermediate)
@@ -343,7 +353,7 @@ struct StudioBuilderView: View {
             if ridesInPlan { cyclingPower }
             if swimsInPlan { swimTest }
             VStack(alignment: .leading, spacing: 0) {
-                Text(String(localized: "Spare these")).font(ForgeFont.section).padding(.bottom, 8)
+                Text(String(localized: "Spare these")).font(.system(.headline)).foregroundStyle(ForgeColor.secondary).padding(.bottom, 8)
                 ForEach(BodyCare.Part.allCases, id: \.self) { part in
                     Toggle(TrainingFlagshipText.part(part), isOn: spare(part))
                         .padding(.vertical, 6)
@@ -457,8 +467,8 @@ struct StudioBuilderView: View {
             Text(title)
                 .font(.system(.callout, weight: .semibold))
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(picked ? ForgeColor.onAccent : ForgeColor.text)
-                .background(Capsule().fill(picked ? ForgeColor.tabTint(.training) : ForgeColor.fill))
+                .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
+                .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.fill))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(picked ? .isSelected : [])
@@ -476,8 +486,8 @@ struct StudioBuilderView: View {
             Text(title)
                 .font(.system(.callout, weight: .semibold))
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(picked ? ForgeColor.onAccent : ForgeColor.text)
-                .background(Capsule().fill(picked ? ForgeColor.tabTint(.training) : ForgeColor.fill))
+                .foregroundStyle(picked ? ForgeColor.onTrainingAccent : ForgeColor.text)
+                .background(Capsule().fill(picked ? ForgeColor.trainingAccent : ForgeColor.fill))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(picked ? .isSelected : [])
@@ -621,20 +631,28 @@ struct StudioBuilderView: View {
         if let checked {
             let plan = checked.plan
             let start = plan.weekStart(0)
+            // The reveal: the plan as it will stand on its own page, its photo, name and figures first.
+            StudioPlanHero(plan: plan, currentWeek: nil, height: 300, topInset: 72)
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+                .accessibilityAddTraits(.isHeader)
             if isQuick {
-                Text(revealLine(plan)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                Text(revealLine(plan)).font(.system(.title3, design: .rounded, weight: .semibold))
+                    .foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                 StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: nil, eventWeek: nil, selected: .constant(0))
+                    .forgeCard()
                 Button {
                     adjusting = true
                     withAnimation(reduceMotion ? nil : .snappy) { card = .week }
                 } label: {
                     Label(String(localized: "Adjust"), systemImage: "slider.horizontal.3")
-                        .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.effortInk)
+                        .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
             }
+            Text(String(localized: "Your first week")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                .accessibilityAddTraits(.isHeader)
             StudioWeekBoard(days: (0..<7).map { offset in
                                 let day = StudioDay.add(start, offset)
                                 return (day, plan.datedWeek(0).filter { $0.day == day }.map(\.session))
@@ -668,10 +686,17 @@ struct StudioBuilderView: View {
     private var footer: some View {
         HStack(spacing: 12) {
             if card != .goals {
+                // Back is a quiet neutral capsule: one coloured button per step, the way forward.
                 Button { go(-1) } label: {
-                    Text(String(localized: "Back")).frame(maxWidth: .infinity).padding(.vertical, 12)
+                    Image(systemName: "chevron.left")
+                        .font(.system(.headline, weight: .bold))
+                        .foregroundStyle(ForgeColor.text)
+                        .frame(width: 50, height: 50)
+                        .background(Circle().fill(ForgeColor.fill))
+                        .contentShape(Circle())
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(StudioPressStyle())
+                .accessibilityLabel(Text(String(localized: "Back")))
             }
             if card == .review {
                 // While saving the buttons keep their colour and only stop taking taps: a faded bar reads as
@@ -681,11 +706,13 @@ struct StudioBuilderView: View {
                         Text(String(localized: "Start plan")).opacity(saving ? 0 : 1)
                         if saving { ProgressView().tint(ForgeColor.onTrainingAccent) }
                     }
-                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .foregroundStyle(ForgeColor.onTrainingAccent)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Capsule().fill(ForgeColor.trainingAccent))
+                    .contentShape(Capsule())
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(ForgeColor.tabTint(.training))
-                .modifier(StudioProminentText())
+                .buttonStyle(StudioPressStyle())
                 .allowsHitTesting(!saving)
             } else {
                 // Drawn by hand: the system's disabled prominent button faded its word to almost nothing.
@@ -694,10 +721,10 @@ struct StudioBuilderView: View {
                         .font(.system(.headline, design: .rounded, weight: .bold))
                         .foregroundStyle(canAdvance ? ForgeColor.onTrainingAccent : ForgeColor.secondary)
                         .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(Capsule().fill(canAdvance ? ForgeColor.tabTint(.training) : ForgeColor.fill))
+                        .background(Capsule().fill(canAdvance ? ForgeColor.trainingAccent : ForgeColor.fill))
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(StudioPressStyle())
                 .disabled(!canAdvance)
             }
         }

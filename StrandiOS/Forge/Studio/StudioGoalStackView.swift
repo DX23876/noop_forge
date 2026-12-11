@@ -148,7 +148,7 @@ struct StudioGoalStackView: View {
                         Spacer(minLength: 0)
                         Text(String(localized: "Why"))
                             .font(.system(.caption, weight: .semibold))
-                            .foregroundStyle(ForgeColor.tabTint(.training))
+                            .foregroundStyle(ForgeColor.trainingAccent)
                     }
                 }
                 .buttonStyle(.plain)

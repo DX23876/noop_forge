@@ -90,7 +90,7 @@ struct StudioSeasonBand: View {
     @State private var available: CGFloat = 0
 
     private var maxMinutes: Int { max(weeks.map(\.total).max() ?? 0, 60) }
-    private var curveHeight: CGFloat { compact ? 40 : 96 }
+    private var curveHeight: CGFloat { compact ? 40 : 120 }
 
     var body: some View {
         ScrollViewReader { reader in
@@ -102,7 +102,7 @@ struct StudioSeasonBand: View {
                     }
                     .background(alignment: .top) {
                         StudioSeasonCurve(weeks: weeks, selected: selected, eventWeek: eventWeek, slot: slot,
-                                          maxMinutes: maxMinutes)
+                                          maxMinutes: maxMinutes, labelled: !compact)
                             .frame(width: CGFloat(weeks.count) * slot, height: curveHeight)
                     }
                 }
@@ -155,7 +155,7 @@ struct StudioSeasonBand: View {
                         .font(.system(.caption2, weight: .semibold))
                         .foregroundStyle(current ? ForgeColor.text : ForgeColor.tertiary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.7)
                     Capsule()
                         .fill(current ? ForgeColor.text : ForgeColor.separator)
                         .frame(height: 3)
@@ -164,6 +164,8 @@ struct StudioSeasonBand: View {
                 .offset(x: CGFloat(index(of: run.start)) * slot + 3)
             }
         }
+        // Chart labels, read in full elsewhere: past this size a short phase was cut to its first letters.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityHidden(true)
     }
 

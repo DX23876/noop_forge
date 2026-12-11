@@ -63,6 +63,7 @@ struct StudioWeekCard: View {
             }
         }
         .animation(.snappy, value: availability)
+        .sensoryFeedback(.selection, trigger: availability)
     }
 
     private var total: String {
@@ -90,24 +91,33 @@ struct StudioWeekCard: View {
                     .font(.system(.callout, weight: .semibold))
                     .foregroundStyle(entry.minutes > 0 ? ForgeColor.text : ForgeColor.secondary)
                 Spacer()
-                // The chips below set the minutes; a value off the chips (from an older plan) still reads here.
-                Text(entry.minutes == 0 ? String(localized: "Rest day") : String(localized: "\(entry.minutes) min"))
-                    .font(.system(.callout))
-                    .monospacedDigit()
-                    .foregroundStyle(entry.minutes > 0 ? ForgeColor.secondary : ForgeColor.tertiary)
+                // The chips below say the minutes; only a value off the chips (from an older plan) reads here, so the
+                // row never says the same thing twice.
+                if !Self.presets.contains(entry.minutes) {
+                    Text(String(localized: "\(entry.minutes) min"))
+                        .font(.system(.callout))
+                        .monospacedDigit()
+                        .foregroundStyle(ForgeColor.secondary)
+                }
             }
             HStack(spacing: 6) {
                 ForEach(Self.presets, id: \.self) { minutes in
                     Button { update(weekday) { $0.minutes = minutes } } label: {
+                        let picked = entry.minutes == minutes
+                        // A training day's minutes in Training's orange, filled; a chosen rest day stays quiet, outlined.
                         Text(minutes == 0 ? String(localized: "Rest day") : "\(minutes)")
-                            .font(.system(.footnote, weight: entry.minutes == minutes ? .semibold : .regular))
+                            .font(.system(.footnote, design: .rounded, weight: picked ? .bold : .regular))
                             .monospacedDigit()
-                            .frame(maxWidth: .infinity, minHeight: 32)
-                            .foregroundStyle(ForgeColor.text)
-                            .background(Capsule().fill(entry.minutes == minutes
-                                ? ForgeColor.tabTint(.training).opacity(ForgeOpacity.band) : ForgeColor.fill))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                            .foregroundStyle(picked && minutes > 0 ? ForgeColor.onTrainingAccent : ForgeColor.text)
+                            .background(Capsule().fill(picked && minutes > 0 ? ForgeColor.trainingAccent : ForgeColor.fill))
+                            .overlay { if picked && minutes == 0 { Capsule().strokeBorder(ForgeColor.secondary, lineWidth: 1.5) } }
+                            .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(StudioPressStyle())
+                    .accessibilityAddTraits(entry.minutes == minutes ? .isSelected : [])
                     .accessibilityLabel(minutes == 0 ? String(localized: "Rest day") : String(localized: "\(minutes) min"))
                 }
             }

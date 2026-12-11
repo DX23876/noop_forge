@@ -18,6 +18,9 @@ struct StudioAthleteProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
+                StudioPhotoHeader(photo: "goalPhoto_daily", title: String(localized: "What your training shows"),
+                                  height: 200)
+                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 if !story.isEmpty { storyCard }
                 if !lifts.isEmpty || profile.strengthGainPerWeek != nil { strength }
                 if hasEndurance { endurance }
@@ -35,6 +38,9 @@ struct StudioAthleteProfileView: View {
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(String(localized: "What your training shows"))
+        .navigationBarTitleDisplayMode(.inline)
+        // The photo carries the page's name; the bar keeps it only for the way back.
+        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) } }
     }
 
     private var story: [StudioProfileStory.Sentence] { StudioProfileStory.sentences(profile) }
@@ -272,7 +278,7 @@ enum StudioProfileText {
         switch sentence {
         case .recovers: return ForgeColor.charge
         case .bestDays: return ForgeColor.rest
-        case .keepsLength: return ForgeColor.tabTint(.training)
+        case .keepsLength: return ForgeColor.trainingAccent
         }
     }
 
