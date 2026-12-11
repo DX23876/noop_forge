@@ -1,5 +1,7 @@
 import XCTest
 @testable import NoopCore
+import StrandAnalytics
+import StrandCore
 import StrandTraining
 import WhoopStore
 
@@ -119,7 +121,7 @@ final class DemoDatasetTests: XCTestCase {
     func testTheCycleLogHasStartsAroundToday() {
         let plan = DemoDataset.build(today: day)
         let starts = plan.cycle.filter { $0.key == CycleTrackingStore.periodStartKey }.map(\.day).sorted()
-        XCTAssertGreaterThanOrEqual(starts.count, 4, "a 28-day cycle over 120 days")
+        XCTAssertGreaterThanOrEqual(starts.count, 4, "a 28-day cycle over the window")
         let today = DemoDataset.dayKey(day)
         XCTAssertNotNil(starts.last { $0 < today }, "a start behind today, so there is a cycle day to be on")
         let flow = plan.cycle.filter { $0.key == CycleLog.flowKey }
@@ -171,5 +173,91 @@ final class DemoDatasetTests: XCTestCase {
                                                  key: CycleTrackingStore.periodStartKey,
                                                  from: "0000-01-01", to: "9999-12-31")
         XCTAssertFalse(cycle.isEmpty)
+    }
+
+    /// AgeLess settles at 182 days; the demo must stand on a full window, not "still settling".
+    func testTheHistoryCoversAgeLesssWindow() {
+        XCTAssertGreaterThan(DemoDataset.days, HealthspanWindow.ageWindowDays)
+    }
+
+    /// The lift logs: the plan's own routines and exercises, loads that climb over the window, and every
+    /// working set with reps and an effort rating, the inputs of 1RM, strength trend and volume tolerance.
+    func testTheLiftsFollowThePlanAndProgress() throws {
+        let plan = DemoDataset.build(today: day)
+        let catalogue = Set(BundledExerciseCatalog.archive.exercises.map(\.id))
+        let routines = Set(DemoDataset.program(today: day).routines.map(\.id))
+        XCTAssertGreaterThan(plan.lifts.count, 80, "about four sessions a week for half a year")
+        XCTAssertEqual(Set(plan.lifts.map(\.id)).count, plan.lifts.count)
+        let setIds = plan.lifts.flatMap { $0.exercises.flatMap { $0.sets.map(\.id) } }
+        XCTAssertEqual(Set(setIds).count, setIds.count, "every set has an id of its own")
+        for lift in plan.lifts {
+            XCTAssertTrue(Set(lift.routineIds).isSubset(of: routines))
+            for exercise in lift.exercises {
+                XCTAssertTrue(catalogue.contains(exercise.exerciseId), exercise.exerciseId)
+                for set in exercise.sets where set.phase == .work {
+                    XCTAssertNotNil(set.reps)
+                    XCTAssertNotNil(set.effort)
+                    XCTAssertTrue(set.isCompleted)
+                }
+            }
+        }
+        func bench(_ lift: NativeWorkout) -> Double? {
+            lift.exercises.first { $0.exerciseId == "exdb:0025" }?.sets.filter { $0.phase == .work }
+                .compactMap(\.weightKg).max()
+        }
+        let first = try XCTUnwrap(plan.lifts.lazy.compactMap(bench).first)
+        let last = try XCTUnwrap(plan.lifts.reversed().lazy.compactMap(bench).first)
+        XCTAssertGreaterThan(last, first, "the bench press load climbs over the window")
+        XCTAssertEqual(last, 75, accuracy: 2.5, "and ends at the routine's target")
+        // Every lift log lies on a strength row, as a session logged with the strap on would.
+        let rows = (plan.whoopWorkouts + plan.appleWorkouts).filter { $0.sport == "Strength Training" }
+        for lift in plan.lifts {
+            XCTAssertTrue(rows.contains { $0.startTs == lift.startedAt && $0.endTs == lift.endedAt })
+        }
+    }
+
+    /// The runs of the last eight weeks are recorded with splits and heart rate, and their payload decodes
+    /// as the app's recording does.
+    func testTheRecentRunsAreRecorded() throws {
+        let plan = DemoDataset.build(today: day)
+        XCTAssertGreaterThanOrEqual(plan.recordedRuns.count, 10)
+        for run in plan.recordedRuns {
+            XCTAssertTrue(run.timeline.isValid)
+            XCTAssertGreaterThanOrEqual(run.timeline.splits.count, 4)
+            XCTAssertFalse(run.timeline.readings.isEmpty)
+            XCTAssertEqual(run.row.distanceM ?? 0, run.timeline.distanceM, accuracy: 0.1)
+        }
+        let earliest = day.addingTimeInterval(-56 * 86_400).timeIntervalSince1970
+        XCTAssertTrue(plan.recordedRuns.allSatisfy { Double($0.row.startTs) >= earliest - 86_400 })
+    }
+
+    /// The point of the lifts and runs: seeded into a store, the athlete model learns a whole person from them.
+    func testTheAthleteModelLearnsTheDemoPerson() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.upsertTrainingExercises(TrainingStarterCatalog.exercises + BundledExerciseCatalog.exercises,
+                                                nowTs: Int(day.timeIntervalSince1970))
+        let wrote = try await DemoDataset.seedIfEmpty(store: store, today: day)
+        XCTAssertTrue(wrote)
+        let now = day.addingTimeInterval(20 * 3_600)
+        let reader = StoreReader(store: store, activeDeviceId: DemoDataset.deviceId,
+                                 registeredWhoopIds: [DemoDataset.deviceId])
+        let nowTs = Int(now.timeIntervalSince1970)
+        let sessions = await TrainingSessionResolver.read(reader: reader,
+                                                          from: nowTs - AthleteModelPass.historyDays * 86_400,
+                                                          to: nowTs + 86_400, dismissedDetectedSpans: [])
+        let person = DemoDataset.person(today: day)
+        let learned = await AthleteModelPass.run(
+            reader: reader, sessions: sessions,
+            maxHeartRate: MaxHeartRate.resolve(overrideBpm: 0, age: Double(person.ageYears), measured: nil),
+            enteredVO2max: nil, sex: person.sex, now: now)
+        let profile = try XCTUnwrap(learned)
+        XCTAssertGreaterThanOrEqual(profile.oneRepMax.count, 5, "the main lifts each have a 1RM")
+        XCTAssertTrue(profile.oneRepMax.values.contains { $0.basis == .personal })
+        XCTAssertNotNil(profile.strengthGainPerWeek)
+        XCTAssertFalse(profile.volumeTolerance.isEmpty)
+        let cs = try XCTUnwrap(profile.criticalSpeed, "the time trials give a critical speed")
+        XCTAssertEqual(cs.value, DemoDataset.criticalSpeed, accuracy: 0.1)
+        XCTAssertGreaterThan(profile.recentRunMinutesPerWeek ?? 0, 0)
+        XCTAssertNotNil(profile.aerobicDecoupling)
     }
 }
