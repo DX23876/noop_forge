@@ -450,7 +450,7 @@ struct TrainingHistoryBandStrip: View {
 struct TrainingHistoryLiftChart: View {
     let lifts: [TrainingHistoryModel.Lift]
     let range: TrainingHistoryRange
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
 
     private var trainingWeightUnit: TrainingWeightUnit {
         weightUnitSetting.unit

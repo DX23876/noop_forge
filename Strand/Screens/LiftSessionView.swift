@@ -50,7 +50,7 @@ struct LiftSessionView: View {
     private enum UnfinishedChoice: Hashable { case complete, discard }
     private enum ProgramChoice: Hashable { case update, keep }
 
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var unitSystem: UnitSystem {
         weightUnitSetting.unit.system
     }

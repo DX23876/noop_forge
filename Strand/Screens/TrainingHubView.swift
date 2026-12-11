@@ -945,7 +945,7 @@ struct StrengthWorkoutSummaryView: View {
     @State private var zoneMinutes: [Double]?
     @State private var loadedPhysiology = false
     @State private var titleSaveTask: Task<Void, Never>?
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -1496,7 +1496,7 @@ struct NativeWorkoutLoggerView: View {
     @AppStorage(TrainingPreferences.mediaPresentationKey) private var mediaPresentationRaw = TrainingMediaPresentation.large.rawValue
     @AppStorage(TrainingPreferences.hapticsKey) private var hapticsEnabled = true
     @AppStorage(TrainingPreferences.strapDoubleTapKey) private var strapDoubleTapLogsSet = true
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -1559,7 +1559,7 @@ struct NativeWorkoutLoggerView: View {
                         return
                     }
                     scrolledExerciseId = id
-                    let group = { (exerciseId: UUID) in
+                    let group = { (exerciseId: UUID) -> UUID? in
                         model.draft.exercises.first { $0.id == exerciseId }?.supersetId
                     }
                     if let shared = group(id), shared == group(previous) { return }
@@ -3440,7 +3440,7 @@ private struct TrainingExerciseHistorySheet: View {
     let mode: TrainingMeasurementMode
     let unilateral: Bool
     let entries: [TrainingPerformanceHistory.Entry]
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -3689,7 +3689,7 @@ private struct TrainingPlateCalculatorView: View {
     @AppStorage("training.plateCalculator.available") private var availableRaw = "25,20,15,10,5,2.5,1.25"
     @AppStorage("training.plateCalculator.profiles") private var profilesRaw = "[]"
     @AppStorage("training.plateCalculator.selectedProfile") private var selectedProfileId = ""
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     @AppStorage("training.plateCalculator.barLbKg") private var imperialBarKg = 45 / UnitFormatter.poundsPerKilogram
     @AppStorage(TrainingPreferences.imperialPlatePairsKey) private var imperialAvailableRaw = TrainingPreferences.defaultImperialPlatePairsKg
     @AppStorage("training.plateCalculator.profilesLb") private var imperialProfilesRaw = "[]"
@@ -4028,7 +4028,7 @@ private struct RoutineEditorView: View {
         TrainingPreferences.defaultRestSeconds
     @AppStorage(TrainingPreferences.warmupRestKey) private var warmupRest =
         TrainingPreferences.defaultWarmupRestSeconds
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -4098,8 +4098,8 @@ private struct RoutineEditorView: View {
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(exercises.first { $0.id == routine.exercises[index].exerciseId }?.title
-                                     ?? routine.exercises[index].exerciseId)
+                                Text((exercises.first { $0.id == routine.exercises[index].exerciseId }?.title
+                                      ?? routine.exercises[index].exerciseId) as String)
                                 if routine.exercises[index].supersetId != nil {
                                     Label("Superset", systemImage: "link")
                                         .font(.caption).foregroundStyle(StrandPalette.metricCyan)
@@ -4325,7 +4325,7 @@ private struct TrainingRoutinePreviewView: View {
 private struct RoutineExerciseEditor: View {
     @Binding var entry: RoutineExercise
     let exercise: TrainingExercise?
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -4382,7 +4382,7 @@ private struct RoutineSetEditor: View {
     @Binding var set: RoutineSetPlan
     let mode: TrainingMeasurementMode
     let number: Int
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }

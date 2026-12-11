@@ -51,7 +51,7 @@ struct TrainingExerciseLibraryView: View {
     @State private var favoritesOnly = false
     @State private var showingMusclePicker = false
     @AppStorage("training.favoriteExerciseIds") private var favoritePayload = ""
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
 
     var body: some View {
         List {
@@ -368,7 +368,7 @@ private struct TrainingExerciseDetailView: View {
     @ObservedObject private var media = ExerciseMediaStore.shared
     @State private var showingMediaManager = false
     @State private var chartRange: ChartRange = .quarter
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }

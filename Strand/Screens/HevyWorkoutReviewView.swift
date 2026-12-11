@@ -8,7 +8,7 @@ struct HevyWorkoutReviewView: View {
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var proposals = HevyWorkoutProposalStore.shared
     @State private var sending = false
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
 
     private var trainingWeightUnit: TrainingWeightUnit {
         weightUnitSetting.unit

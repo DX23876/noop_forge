@@ -54,7 +54,7 @@ import StrandCore
 
 struct StrengthView: View {
     @EnvironmentObject var repo: Repository
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
 
     var trainingWeightUnit: TrainingWeightUnit {
         weightUnitSetting.unit

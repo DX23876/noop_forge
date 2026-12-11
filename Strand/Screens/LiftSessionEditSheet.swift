@@ -22,7 +22,7 @@ struct LiftSessionEditSheet: View {
     @EnvironmentObject var repo: Repository
     @Environment(\.dismiss) private var dismiss
 
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var unitSystem: UnitSystem { weightUnitSetting.unit.system }
 
     /// Exercises in the order they were first performed, each with its rows in set order — and the same

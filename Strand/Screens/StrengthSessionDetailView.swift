@@ -48,7 +48,7 @@ struct StrengthSessionDetailView: View {
     /// estimate the workout detail and the list show, so the three cannot disagree.
     @State private var energy: WorkoutEnergyEstimate.Resolved?
     @StateObject private var profile = ProfileStore()
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
 
     private var trainingWeightUnit: TrainingWeightUnit {
         weightUnitSetting.unit

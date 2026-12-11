@@ -15,7 +15,7 @@ import WhoopStore
 // create — programs, their exercises, and every warning — and only then imported. A file picked by
 // mistake, or a sheet with the wrong columns, costs a glance rather than a mess to undo.
 struct LiftProgramImportSheet: View {
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     /// Called after programs have been written, so the hub can reload.
     var onImported: () async -> Void
 
