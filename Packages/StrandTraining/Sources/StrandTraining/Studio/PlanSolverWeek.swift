@@ -344,6 +344,9 @@ enum SolverWeights {
     static let placementNodes = 4_000
     static let greedySteps = 24
     static let localRounds = 8
+    /// Search nodes one strategy of one persona may take: twice the largest the persona bank recorded
+    /// (`golden/meters.txt`), so only a real blow-up fails.
+    static let nodeBudget = 9_000
 }
 
 /// Weekly totals of a layout, the inputs of coverage.
@@ -500,6 +503,7 @@ struct SolverSearch {
     // MARK: Objective
 
     func objective(_ layout: SolverLayout) -> Double {
+        SolverMeter.count { $0.objectiveEvaluations += 1 }
         let stats = SolverStats(layout.placed, fixed: ctx.fixed)
         var v = 0.0
         for d in demands { v += d.weight(strategy) * stats.coverage(d.need(strategy), family: d.family) }
@@ -579,7 +583,10 @@ struct SolverSearch {
     /// (items by kind, days Monday first, identical items in non-decreasing day order) up to a node limit.
     func place(_ items: [SolverItem]) -> SolverLayout? {
         let sorted = items.sorted()
-        if let hit = memo.placed[sorted] { return hit }
+        if let hit = memo.placed[sorted] {
+            SolverMeter.count { $0.memoHits += 1 }
+            return hit
+        }
         let made = search(sorted)
         memo.placed[sorted] = made
         return made
@@ -659,6 +666,11 @@ struct SolverSearch {
             }
         }
         dfs(0)
+        SolverMeter.count {
+            $0.placements += 1
+            $0.nodes += min(nodes, SolverWeights.placementNodes + 1)
+            if nodes > SolverWeights.placementNodes { $0.cappedPlacements += 1 }
+        }
         guard let best else { return nil }
         return SolverLayout(placed: best.placed, penalty: best.penalty)
     }

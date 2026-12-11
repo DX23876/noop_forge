@@ -176,6 +176,43 @@ final class StudioPersonaBankTests: XCTestCase {
         }
     }
 
+    // MARK: How much work the search takes (round-2 plan A.6)
+
+    /// Every persona's search work per strategy is pinned in `golden/meters.txt`, compared exactly: the counts are
+    /// deterministic, so a change that makes the search explode shows here. They are not the plan, so rewriting them
+    /// (NOOP_WRITE_PERSONAS=1) needs no engine bump. Wall time is printed for the summary, never compared.
+    func testEveryPersonasSearchWorkMatchesItsGolden() throws {
+        let write = ProcessInfo.processInfo.environment["NOOP_WRITE_PERSONAS"] == "1"
+        var lines: [String] = []
+        var largest = 0
+        for persona in Self.personas {
+            let started = Date()
+            let meters = PlanSolver.measure(persona.request, catalog: PlanSolverTests.library)
+            let seconds = Date().timeIntervalSince(started)
+            print("persona \(persona.id): \(Int(seconds * 1000)) ms")
+            XCTAssertLessThan(seconds, 20, "\(persona.id): the solve took \(seconds) s, far past any phone's budget")
+            for kind in StudioStrategy.Kind.allCases {
+                guard let m = meters[kind] else { XCTFail("\(persona.id) \(kind): not measured"); continue }
+                lines.append("\(persona.id) \(kind.rawValue): \(m.line)")
+                largest = max(largest, m.nodes)
+                XCTAssertLessThanOrEqual(m.nodes, SolverWeights.nodeBudget, "\(persona.id) \(kind)")
+            }
+        }
+        let text = lines.joined(separator: "\n") + "\n"
+        let url = Self.goldenDir.appendingPathComponent("meters.txt")
+        let stored = try? String(contentsOf: url, encoding: .utf8)
+        if stored == text { return }
+        if write {
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            print("largest per-strategy nodes: \(largest)")
+            return
+        }
+        let a = (stored ?? "").split(separator: "\n"), b = text.split(separator: "\n")
+        let diff = zip(a, b).filter { $0.0 != $0.1 }.prefix(8).map { "golden: \($0.0)\nnow:    \($0.1)" }
+        XCTFail("The solver's search work changed. If intended, rewrite with NOOP_WRITE_PERSONAS=1.\n"
+                + diff.joined(separator: "\n"))
+    }
+
     // MARK: Invariants for every persona and strategy
 
     func testEveryPersonaKeepsTheHardRules() {

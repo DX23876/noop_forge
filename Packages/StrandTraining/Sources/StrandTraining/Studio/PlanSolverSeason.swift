@@ -296,6 +296,7 @@ struct SolverSeason {
     /// family and session inside `StudioGrowthCaps`, the limits `PlanValidator` repairs to.
     private func passes(_ weeks: [[StudioSession]], from start: Int, history: [[StudioSession]],
                         caps: [Int: Int]) -> Bool {
+        SolverMeter.count { $0.seasonPasses += 1 }
         var h = history
         for (n, week) in weeks.enumerated() {
             let previous = Array(h.suffix(4))

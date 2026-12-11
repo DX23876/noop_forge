@@ -3211,6 +3211,12 @@ The owner wants the best training planner of all time as the app's showcase, in 
   answer holds it back until a newer session. The review fixes of the same day: "Too much" never trims a session's
   main lift (only its first exercise counts as main) and shortens easy endurance only; a guided session's workout
   keeps its wall-clock window. Agent decision, owner checks.
+- **S36** The solver's work is measured per strategy (placements, memo hits, nodes, placements stopped at the node
+  limit, objective evaluations, season passes, audits) and pinned for every persona in `golden/meters.txt`; a
+  strategy may take at most 9,000 nodes, twice the largest recorded (hybrid, minimal: 4,454). With the S28 change
+  (no early pruning of leg days) no placement of any persona reaches the 4,000-node limit, and a whole persona solves
+  in 0.2 to 0.4 s in a debug build on the Mac, so the three strategies stay one after another and the fallback with a
+  task group is not built. A signpost "StudioSolve" times a solve on a real phone. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

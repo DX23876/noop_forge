@@ -69,6 +69,7 @@ public enum PlanSolver {
         let cache = SolverSeason.Cache()
         let usable = usableExercises(catalog, spare: request.setup.spare)
         for strategy in StudioStrategy.Kind.allCases {
+            SolverMeter.box?.begin(strategy)
             let demands = SolverDemands.all(request, strategy: strategy)
             let layout = SolverSearch(ctx: ctx, demands: demands, strategy: strategy).run()
             let season = SolverSeason(ctx: ctx, layout: layout, strategy: strategy, demands: demands, shapes: shapes,
@@ -84,6 +85,7 @@ public enum PlanSolver {
             // check never word one goal differently.
             let context = ValidationContext(catalogue: catalog, limits: request.limits, spared: request.setup.spare,
                                             profile: request.profile, today: request.today)
+            SolverMeter.count { $0.auditRuns += 1 }
             let audited = PlanAudit.audit(plan, context: context).goalCoverage
             let outlooks = self.outlooks(request, demands: demands, stats: stats, weeks: plan.totalWeeks,
                                          audited: audited)

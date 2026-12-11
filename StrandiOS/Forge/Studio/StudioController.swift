@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import os
 import StrandCore
 import StrandTraining
 import StrandAnalytics
@@ -83,7 +84,12 @@ final class StudioController: ObservableObject {
         defer { solving = false }
         let catalog = exercises
         candidates = await Task.detached(priority: .userInitiated) {
-            PlanSolver.solve(request, catalog: catalog, now: Int(Date().timeIntervalSince1970))
+            // One signpost interval per solve, for timing on a real phone in Instruments (round-2 plan A.6); the
+            // simulator says nothing about an A12's speed.
+            let signposter = OSSignposter(subsystem: "NOOP", category: "Studio")
+            let interval = signposter.beginInterval("StudioSolve")
+            defer { signposter.endInterval("StudioSolve", interval) }
+            return PlanSolver.solve(request, catalog: catalog, now: Int(Date().timeIntervalSince1970))
         }.value
     }
 
