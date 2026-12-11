@@ -3250,6 +3250,14 @@ The owner wants the best training planner of all time as the app's showcase, in 
   solve (the builder's and the coach's) for 14 days without writing it into the plan. After a set with its reserve
   logged the logger offers the next set's load, one tap to take it, never changed by itself. Agent decision, owner
   checks.
+- **S41** Persona bank findings 2, 4 and 5. The balanced strategy gives a strength or muscle goal ranked below
+  another two sessions as its floor when the week has five days or more (the hybrid runner and lifter now gets two
+  strength days, strength coverage 1.00). "Too little time" is said only when the plan uses at least 90 % of the
+  offered minutes: a plan held short by the safe ramp leaves minutes free, and calling that a lack of time was wrong
+  (beginner, weight loss and over 60 lose the sentence). Strength that is no goal of its own (the health dose a
+  weight-loss or health plan keeps) gets two working sets in the primary-first week instead of one, so it is a session
+  rather than the day's leftover. Filling all offered minutes up to the safety caps was not done: the ramp is the
+  reason, not a fault. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

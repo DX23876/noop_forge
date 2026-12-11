@@ -144,12 +144,17 @@ struct SolverSeason {
     /// the minimal week gives a muscle goal two (Iversen 2021: at least four sets per muscle over two sessions) and
     /// everything else its maintenance set; the primary-first week holds strength at maintenance when the primary
     /// goal is not a strength goal.
+    ///
+    /// Strength that is no goal of its own (the health dose a weight-loss or health plan keeps) is not something held
+    /// at maintenance: it gets two working sets, so its session is a session rather than the day's leftover (persona
+    /// bank finding 5; ACSM 2009 one to three sets for novices).
     private var strengthSetCap: Int? {
         let maintenance = Periodization.maintenanceDose(age: nil).setsPerExercise
         let primaryStrength = goals.primary?.isStrength ?? false
+        let strengthGoal = goals.goals.contains(where: \.isStrength)
         switch strategy {
         case .minimal: return goals.primary?.kind == .muscle ? 2 : maintenance
-        case .primaryFirst: return primaryStrength ? nil : maintenance
+        case .primaryFirst: return primaryStrength ? nil : (strengthGoal ? maintenance : max(maintenance, 2))
         case .balanced: return nil
         }
     }

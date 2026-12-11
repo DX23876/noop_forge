@@ -214,8 +214,13 @@ public enum PlanSolver {
     /// The stack's own conflicts, `dateTooClose`, and `tooLittleTime` for goals the week cannot give even their floor.
     static func conflicts(_ request: StudioRequest, demands: [SolverDemand], stats: SolverStats) -> [StudioGoalConflict] {
         var out = request.goals.intrinsicConflicts() + Periodization.dateConflicts(request: request)
-        let short = demands.filter { $0.goalId != nil && stats.coverage($0.floor, family: $0.family) < 0.999 }
-            .compactMap(\.goalId)
+        // Only when the week is really full: a plan that leaves offered minutes free is held by the safe ramp, not by
+        // time, and saying "too little time" there would be wrong (persona bank finding 4).
+        let offered = request.availability.days.reduce(0) { $0 + $1.minutes }
+        let full = offered == 0 || Double(stats.planMinutes) >= 0.9 * Double(offered)
+        let short = !full ? [] : demands.filter {
+            $0.goalId != nil && stats.coverage($0.floor, family: $0.family) < 0.999
+        }.compactMap(\.goalId)
         if !short.isEmpty { out.append(StudioGoalConflict(code: .tooLittleTime, goalIds: short)) }
         return out
     }

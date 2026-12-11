@@ -93,6 +93,14 @@ enum SolverDemands {
         let dose = Periodization.maintenanceDose(age: nil)
         let strengthDose = request.setup.strengthDose(stack)
         var out: [SolverDemand] = []
+        // The balanced strategy shares the week by rank: a strength or muscle goal ranked below another keeps two
+        // sessions as its floor when the week has five days or more, so it is trained rather than held (persona bank
+        // finding 2; ACSM concurrent training, two to three strength days). The other strategies keep the one-session
+        // maintenance dose.
+        let trainingDays = request.availability.days.filter { $0.minutes > 0 }.count
+        func sharedFloor(_ maintenance: Int) -> Int {
+            strategy == .balanced && trainingDays >= 5 ? max(maintenance, 2) : maintenance
+        }
         for goal in stack.goals {
             let primary = goal.id == stack.primary?.id
             let family = family(of: goal, stack: stack)
@@ -132,7 +140,7 @@ enum SolverDemands {
                     floor.strengthSessions = StudioConstants.strengthFrequencyPerPattern.lowerBound
                     floor.hardSets = strengthPatterns * StudioConstants.strengthFrequencyPerPattern.lowerBound
                 } else {
-                    floor.strengthSessions = dose.strengthSessions
+                    floor.strengthSessions = sharedFloor(dose.strengthSessions)
                     floor.hardSets = strengthPatterns * dose.setsPerExercise
                 }
             case .muscle:
@@ -148,7 +156,7 @@ enum SolverDemands {
                     floor.strengthSessions = 2
                     floor.hardSets = muscles * 4
                 } else {
-                    floor.strengthSessions = dose.strengthSessions
+                    floor.strengthSessions = sharedFloor(dose.strengthSessions)
                     floor.hardSets = muscles * dose.setsPerExercise
                 }
             case .health:

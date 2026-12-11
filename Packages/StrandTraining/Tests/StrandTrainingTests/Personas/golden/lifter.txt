@@ -138,7 +138,6 @@ content 2bb17b41958d7de
 phases accumulation×4 intensification×4 realization×4
 coverage strength 1.00, muscle 0.10
 gives up muscle
-conflicts tooLittleTime strength+muscle
 week 1: 32 min
   1 strength hard 16' Full body A | noop:back-squat 1×8-12@3, noop:barbell-bench-press 1×8-12@3, exdb:0027 1×8-12@3
   4 strength hard 16' Full body B | noop:deadlift 1×8-12@3, noop:overhead-press 1×8-12@3, exdb:0017 1×8-12@3

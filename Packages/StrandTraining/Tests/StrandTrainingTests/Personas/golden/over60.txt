@@ -2,96 +2,96 @@
 engine 2
 Health and mobility at home, spares a knee (the solver reads no age yet).
 
-## primaryFirst: 120 min a week, 12 weeks
+## primaryFirst: 134 min a week, 12 weeks
 phases base×6 build×6
 coverage health 0.75, mobility 1.00
 gives up health
 conflicts tooLittleTime health
-week 1: 120 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 1: 134 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 36' key Brisk walk | warmup s(300), 2×(work s(600), recover s(180)), cooldown s(300)
-week 2: 120 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 2: 134 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 36' key Brisk walk | warmup s(300), 2×(work s(600), recover s(180)), cooldown s(300)
-week 3: 120 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 3: 134 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 36' key Brisk walk | warmup s(300), 2×(work s(600), recover s(180)), cooldown s(300)
-week 4: 99 min
-  1 strength hard 10' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 4: 111 min
+  1 strength hard 16' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 10' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 16' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 32' Easy walk | steady s(1920)
   7 walking steady 29' key Brisk walk | warmup s(300), 2×(work s(480), recover s(180)), cooldown s(300)
-week 5: 120 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 5: 134 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 36' key Brisk walk | warmup s(300), 2×(work s(600), recover s(180)), cooldown s(300)
-week 6: 120 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 6: 134 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 36' key Brisk walk | warmup s(300), 2×(work s(600), recover s(180)), cooldown s(300)
-week 7: 119 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 7: 133 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 35' key Brisk walk | warmup s(300), 5×(work s(180), recover s(120)), cooldown s(300)
-week 8: 114 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 8: 128 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking hard 30' key Field test | warmup s(300), work meters(1609.344), cooldown s(600)
-week 9: 119 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 9: 133 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 35' key Brisk walk | warmup s(300), 5×(work s(180), recover s(120)), cooldown s(300)
-week 10: 98 min
-  1 strength hard 10' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 10: 110 min
+  1 strength hard 16' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 10' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 16' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 32' Easy walk | steady s(1920)
   7 walking steady 28' key Brisk walk | warmup s(300), 5×(work s(144), recover s(120)), cooldown s(300)
-week 11: 119 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 11: 133 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 35' key Brisk walk | warmup s(300), 5×(work s(180), recover s(120)), cooldown s(300)
-week 12: 119 min
-  1 strength hard 13' Full body A | noop:barbell-bench-press 1×5-8@3, exdb:0027 1×5-8@3, noop:plank 1×45s@3
+week 12: 133 min
+  1 strength hard 20' Full body A | noop:barbell-bench-press 2×5-8@3, exdb:0027 2×5-8@3, noop:plank 2×45s@3
   1 mobility recovery 9' Mobility | 6 drills
-  3 strength hard 13' Full body B | noop:overhead-press 1×5-8@3, exdb:0017 1×5-8@3, noop:plank 1×45s@3
+  3 strength hard 20' Full body B | noop:overhead-press 2×5-8@3, exdb:0017 2×5-8@3, noop:plank 2×45s@3
   3 mobility recovery 9' Mobility | 6 drills
   5 walking easy 40' Easy walk | steady s(2400)
   7 walking steady 35' key Brisk walk | warmup s(300), 5×(work s(180), recover s(120)), cooldown s(300)
-content ad9d4a428c9ca0fd
+content ba1c39685b28d631
 
 ## balanced: 150 min a week, 12 weeks
 phases base×6 build×6

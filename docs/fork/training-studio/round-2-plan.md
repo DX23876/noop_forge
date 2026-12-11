@@ -25,7 +25,7 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 | P1 | Choose today's session, spare a painful spot, like or dislike an exercise | spec | B.2.4 to B.2.7 |
 | P2 | Lever "Into my plan", weekly ageing pace, reasons with rotation | spec | C.P2.3, C.P2.5, C.P2.6 |
 | P3 | One target weight, weight picture, benefits, nutrition per goal | spec | C.P3.1 to C.P3.4 |
-| P4 | Strength for experienced lifters | spec | D |
+| P4 | Strength for experienced lifters | built (S37, S39, S40); Android later | D |
 | P5 | Quick start and reveal, recommendation first, profile story, small joys | recommendation first, profile story and the rest ring built (S34); quick start, reveal and the other small joys stay spec | B.4.3 to B.4.8 |
 | P6 | App links (goals, sleep, journal, WhatWorks, load, Journey, cycle, coach) | spec | C.P6 |
 | P0 | Reminders as if-then plans, solver meter | built (S36, S38); Android op later | A.6, A.7 |
@@ -79,19 +79,19 @@ Open, with the recommended fix (next round, each with an engine version bump and
    template without the leg lifts (title "Upper"), at a search cost that still prefers a safe day for the legs.
    The balanced plan now holds one upper-body day and no false "too little time"; a second strength day is still
    open.
-2. **The hybrid runner and lifter gets one strength day in five.** Its strength goal reads 0.50 in every
+2. **(Fixed, S41.) The hybrid runner and lifter gets one strength day in five.** Its strength goal reads 0.50 in every
    strategy, even with a free 90-minute Saturday. Not the cause of item 1 (the S28 change left this golden
    unchanged): the search places easy runs before a second strength day. Check the demand order and the placement
    weights for a strength goal ranked second.
 3. **The experienced lifter's balance.** The balanced plan holds 4 hard chest sets a week against 15 to 17 for the
    back and 22 for the arms. That is the P4 balance item (push and pull, section D.5); it should be the first P4
    piece built.
-4. **Little coverage for the beginner, the weight-loss wearer and the over-60 wearer.** Each plan says "gives
+4. **(Fixed, S41: the sentence only when the week is full.) Little coverage for the beginner, the weight-loss wearer and the over-60 wearer.** Each plan says "gives
    up" its own only goal with "too little time" while minutes stay free (beginner 75 to 112 of 135 minutes,
    weight loss 111 to 141 of 180). Partly honest (the WHO 150 minutes do not fit three 45-minute days), partly the
    solver keeping beginners short. Check the wording ("gives up" for the only goal reads harsh) and whether the
    strategies should fill the offered minutes up to the safety caps.
-5. **Short strength sessions with one set for beginners.** The weight-loss beginner's primary-first plan holds
+5. **(Fixed, S41: two sets for strength that is no goal.) Short strength sessions with one set for beginners.** The weight-loss beginner's primary-first plan holds
    two 15-minute strength sessions with one set per exercise while 45-minute days have room. One set works for a
    beginner, but the session length is the leftover of the day, not a choice. Check `strengthSetCap` and the
    strength item size for beginners.
