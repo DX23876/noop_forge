@@ -39,7 +39,9 @@ ATTRIBUTION = ("Exercise data: ExerciseDB v1 via hasaneyldrm/exercises-dataset, 
 # 2: titles are title-cased instead of shipping upstream's all-lowercase names verbatim.
 # 3: lateral/rotational core work targets the obliques; upstream "shins" credits the tibialis.
 # 4: a degree sign upstream stored garbled ("45в°") reads as "45°" in titles and instructions.
-CONTENT_VERSION = 4
+# 5: body-weight work that hangs from or presses on bars needs the bar (`implied_equipment`), a bench press names
+#    its bench, and the planner's reachable exercises carry NOOP's beginner instructions (`BEGINNER_STEPS`).
+CONTENT_VERSION = 5
 
 # NOOP's muscle vocabulary is `TrainingMuscleCatalog`; every id below must exist there.
 KNOWN_MUSCLES = {
@@ -258,6 +260,113 @@ def title_case(value: str) -> str:
     return " ".join(out)
 
 
+# Body-weight work that needs a bar the wearer must own: upstream files it under "body weight", so a plan at home
+# with nothing listed prescribed chest dips and chin-ups. Matched on the name; a dip on a bench or the floor uses
+# the bench or nothing, rings stay rings.
+DIP_ON_BENCH = ("bench dip", "between benches", "bench leg", "three bench")
+DIP_ON_FLOOR = ("dips floor", "dip on floor")
+PULL_BAR_HINTS = ("pull-up", "pull up", "chin-up", "chin up", "chin", "hanging", "muscle up", "muscle-up",
+                  "front lever", "back lever", "skin the cat", "inverted row", "arm slingers", "pullup")
+
+
+def implied_equipment(name: str, equipment_ids: list[str]) -> list[str]:
+    """The bar or bench a body-weight exercise cannot be done without, added beside "bodyweight"."""
+    if equipment_ids != ["bodyweight"]:
+        return equipment_ids
+    lowered = name.lower()
+    if "ring" in lowered:
+        return ["bodyweight", "rings"]
+    if re.search(r"\bdips?\b", lowered) or "parallel bars" in lowered:
+        if any(hint in lowered for hint in DIP_ON_FLOOR):
+            return equipment_ids
+        if any(hint in lowered for hint in DIP_ON_BENCH):
+            return ["bench", "bodyweight"]
+        return ["bodyweight", "dip-bar"]
+    if any(hint in lowered for hint in PULL_BAR_HINTS):
+        return ["bodyweight", "pull-up-bar"]
+    return equipment_ids
+
+
+# Implements a name or the steps name that upstream left out, by upstream id.
+EQUIPMENT_ADDITIONS = {
+    "0289": ["bench"],  # Dumbbell Bench Press: "Lie flat on a bench".
+}
+
+# NOOP's own beginner instructions (round-2 plan A.8) for the exercises the planner reaches, by upstream id: three
+# to six plain steps, no "repeat for the desired number", no anatomy words, the implement named as the app names it.
+BEGINNER_STEPS = {
+    "0017": [
+        "Set the assist weight on the machine: more weight makes it easier.",
+        "Kneel or stand on the pad and take the handles a little wider than your shoulders.",
+        "Pull yourself up until your chin is over the handles, elbows going down to your sides.",
+        "Lower yourself slowly until your arms are straight again.",
+    ],
+    "0027": [
+        "Stand with your feet hip-width apart and hold the barbell with your hands a little wider than your knees.",
+        "Bend your knees a little and lean forward from the hips, back flat, until your upper body is close to "
+        "level.",
+        "Pull the bar to your lower ribs, drawing your shoulder blades together.",
+        "Lower the bar slowly until your arms are straight.",
+    ],
+    "0095": [
+        "Stand tall and hold the barbell in front of your thighs, hands shoulder-width apart.",
+        "Keep your arms straight and lift your shoulders straight up toward your ears.",
+        "Hold for a second at the top.",
+        "Lower your shoulders slowly.",
+    ],
+    "0178": [
+        "Stand side-on to a low cable pulley and take the handle in the hand farther from it.",
+        "With a slight bend in the elbow, raise the arm out to the side up to shoulder height.",
+        "Lower it slowly; the cable keeps pulling all the way down.",
+        "Do all repetitions, then switch sides.",
+    ],
+    "0201": [
+        "Fix a straight bar or a rope to the high pulley of a cable station.",
+        "Stand facing it, take the bar with your hands shoulder-width apart and tuck your elbows in at your sides.",
+        "Push the bar down until your arms are straight, keeping your elbows where they are.",
+        "Let the bar rise slowly until your forearms are about level.",
+    ],
+    "0251": [
+        "Hold yourself up on parallel bars with straight arms.",
+        "Lean a little forward and bend your elbows to lower yourself until your shoulders are just below your "
+        "elbows, or as far as feels comfortable.",
+        "Press back up until your arms are straight.",
+        "Too hard for now: put your feet on a box to take some of your weight.",
+    ],
+    "0289": [
+        "Sit on the end of a flat bench with a dumbbell on each thigh, then lie back and bring them over your "
+        "chest.",
+        "Plant your feet on the floor and hold the dumbbells with your palms facing your feet.",
+        "Lower them slowly to the sides of your chest, elbows a little below the bench.",
+        "Press them back up until your arms are straight.",
+    ],
+    "0472": [
+        "Hang from a pull-up bar with straight arms.",
+        "Lift your knees, or your straight legs once that is easy, until your thighs are level with the floor.",
+        "Lower your legs slowly without swinging.",
+    ],
+    "1326": [
+        "Hang from a pull-up bar with your palms facing you, hands shoulder-width apart.",
+        "Pull yourself up until your chin is over the bar.",
+        "Lower yourself slowly until your arms are straight.",
+        "Too hard for now: step up to the top and only lower yourself slowly.",
+    ],
+}
+
+
+def noop_corrections(entry: dict) -> dict:
+    """NOOP's corrections to one normalized entry: implied bars, added implements, beginner steps. Idempotent."""
+    upstream_id = entry["sourceId"]
+    equipment = implied_equipment(entry["title"], list(entry["equipmentIds"]))
+    equipment = sorted(set(equipment) | set(EQUIPMENT_ADDITIONS.get(upstream_id, [])))
+    entry = dict(entry)
+    entry["equipmentIds"] = equipment
+    if upstream_id in BEGINNER_STEPS:
+        entry["instructions"] = list(BEGINNER_STEPS[upstream_id])
+    entry["contentVersion"] = CONTENT_VERSION
+    return entry
+
+
 def build(records: list[dict]) -> tuple[list[dict], list[str]]:
     issues: list[str] = []
     exercises: list[dict] = []
@@ -352,16 +461,28 @@ def build(records: list[dict]) -> tuple[list[dict], list[str]]:
             "contentVersion": CONTENT_VERSION,
             "attribution": ATTRIBUTION,
         })
+        exercises[-1] = noop_corrections(exercises[-1])
     return exercises, issues
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", required=True, help="upstream data/exercises.json")
+    parser.add_argument("--input", help="upstream data/exercises.json")
+    parser.add_argument("--patch", action="store_true",
+                        help="apply NOOP's corrections to the existing output in place, without the upstream file")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     parser.add_argument("--check", action="store_true", help="validate without writing")
     args = parser.parse_args()
 
+    if args.patch:
+        output = Path(args.output)
+        archive = json.loads(output.read_text(encoding="utf-8"))
+        archive["exercises"] = [noop_corrections(e) for e in archive["exercises"]]
+        output.write_text(json.dumps(archive, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"patched {len(archive['exercises'])} exercises")
+        return 0
+    if not args.input:
+        parser.error("--input is required unless --patch is given")
     raw = Path(args.input).read_bytes()
     checksum = hashlib.sha256(raw).hexdigest()
     records = json.loads(raw)

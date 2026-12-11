@@ -3366,6 +3366,15 @@ The owner wants the best training planner of all time as the app's showcase, in 
   draft; without tools it only talks. The coach's broad context carries the followed plan in outline
   (`StudioCoachReview.contextBlock`) under the plan-adherence consent. The switch, the gate and the instruction live
   in the core for Android. Agent decision, owner checks.
+- **S53** P8 rest (round-2 plan A.8). The catalogue generator (`Tools/build_exercise_catalog.py`, content version 5)
+  applies NOOP's corrections to every build, and `--patch` applies them to the shipped file without the upstream
+  download: body-weight work that hangs from or presses on bars needs the bar (dips a dip bar, chin-ups, pull-ups,
+  hanging raises, levers and inverted rows a pull-up bar, bench dips a bench, ring work rings), so a plan at home
+  with nothing listed no longer prescribes chest dips (golfer68's upper day now pushes up); the dumbbell bench press
+  names its bench. The nine catalogue exercises the planner reaches get NOOP's own beginner steps (three to six
+  plain steps, no "repeat for the desired number", no anatomy words, an easier way where the move is hard). The
+  reachable set is 32 again, all of them translated; the audit's reachable counts are all zero and the baseline is
+  rewritten. The rest of the catalogue keeps upstream's text. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

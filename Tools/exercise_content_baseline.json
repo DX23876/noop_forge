@@ -1,10 +1,10 @@
 {
   "all": {
     "advanced_pattern": 134,
-    "boilerplate_step": 1101,
-    "equipment_named_not_listed": 485,
+    "boilerplate_step": 1092,
+    "equipment_named_not_listed": 479,
     "instructions_over_120_words": 24,
-    "jargon": 20,
+    "jargon": 19,
     "no_media": 0,
     "steps_outside_3_to_8": 20,
     "title_artefacts": 77,
@@ -18,10 +18,10 @@
   },
   "reachable": {
     "advanced_pattern": 0,
-    "boilerplate_step": 7,
-    "equipment_named_not_listed": 2,
+    "boilerplate_step": 0,
+    "equipment_named_not_listed": 0,
     "instructions_over_120_words": 0,
-    "jargon": 1,
+    "jargon": 0,
     "no_media": 0,
     "steps_outside_3_to_8": 0,
     "title_artefacts": 0,

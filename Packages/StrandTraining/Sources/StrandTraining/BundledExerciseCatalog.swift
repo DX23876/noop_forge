@@ -20,7 +20,8 @@ public enum BundledExerciseCatalog {
     /// upstream's all-lowercase names verbatim — display only, no id/muscle/mode change.
     /// 3: lateral/rotational core work targets the obliques; upstream "shins" credits the tibialis.
     /// 4: a degree sign upstream stored garbled ("Sled 45в° Leg Press") reads as "45°" — display only.
-    public static let contentVersion = 4
+    /// 5: body-weight work on bars needs the bar, and the reachable exercises carry beginner steps (S53).
+    public static let contentVersion = 5
 
     /// A directory holding `exercise-catalog.json`, read instead of the package's resource bundle. Android has no
     /// SwiftPM resource bundle beside the app: the app ships the file as an asset and points here before the first
