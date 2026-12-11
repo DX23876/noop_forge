@@ -536,7 +536,7 @@ enum StudioDuration {
     /// role (warm-up, recovery and cool-down very easy, strides all out, the rest the session's effort).
     static func effort(_ step: StudioStep, session s: StudioSession, profile: AthleteProfile?) -> StudioEffort {
         switch step.target {
-        case .effort?, .zone?, .criticalSpeedShare?, .criticalPowerShare?: return step.target!.effort
+        case .effort?, .zone?, .criticalSpeedShare?, .criticalPowerShare?, .cssShare?: return step.target!.effort
         case .power?:
             if s.family == .cycling,
                let e = StudioTargetResolver.effort(of: step.target!, profile: profile, family: .cycling) { return e }
@@ -550,6 +550,7 @@ enum StudioDuration {
         switch step.role {
         case .warmup, .cooldown, .recover: return .recovery
         case .strides: return .sprint
+        case .drill: return .easy
         case .work, .steady: return s.effort
         }
     }
@@ -569,6 +570,12 @@ enum StudioDuration {
         case .meters(let m):
             guard m > 0 else { return 0 }
             if case .pace(let fast, let slow)? = step.target, fast + slow > 0 { return m / 1000 * Double(fast + slow) / 2 }
+            if s.family == .swimming, let css = profile?.criticalSwimSpeed?.value, css > 0 {
+                // Swim lengths at the critical swim speed's shares (S15: the validator and the audit read one rule).
+                if case .cssShare(let low, let high)? = step.target, low + high > 0 { return m / (css * (low + high) / 2) }
+                let share = StudioTargetResolver.cssShare[effort].map { ($0.lowerBound + $0.upperBound) / 2 } ?? 0.84
+                return m / (css * share)
+            }
             if s.family == .running, let cs = profile?.criticalSpeed?.value, cs > 0 {
                 if case .criticalSpeedShare(let low, let high)? = step.target, low + high > 0 {
                     return m / (cs * (low + high) / 2)

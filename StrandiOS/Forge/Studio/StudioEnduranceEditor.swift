@@ -161,7 +161,7 @@ struct StudioEnduranceEditor: View {
                     .frame(width: 10, height: CGFloat(StudioProfileBar.height(effort(step))) * 30)
                     .frame(height: 30, alignment: .bottom)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(StudioStepText.role(step.role))
+                    Text(step.role == .drill ? (StudioStepText.swimDrill(step.cue) ?? StudioStepText.role(step.role)) : StudioStepText.role(step.role))
                         .font(.system(.callout, weight: .semibold))
                         .foregroundStyle(ForgeColor.text)
                     Text(StudioStepText.target(step.target, detailed: detailed))
@@ -265,7 +265,26 @@ enum StudioStepText {
         case .cooldown: return String(localized: "Cool down")
         case .steady: return String(localized: "studio.step.steady", defaultValue: "Steady")
         case .strides: return String(localized: "Strides")
+        case .drill: return String(localized: "studio.step.drill", defaultValue: "Drill")
         }
+    }
+
+    /// A swim drill's name (`StudioSwim.drills`), nil for any other cue.
+    static func swimDrill(_ key: String?) -> String? {
+        switch key {
+        case "catch-up": return String(localized: "Catch-up")
+        case "single-arm": return String(localized: "Single-arm")
+        case "fingertip-drag": return String(localized: "Fingertip drag")
+        case "kick-with-board": return String(localized: "Kick with a board")
+        case "side-kick": return String(localized: "Side kick")
+        case "sculling": return String(localized: "Sculling")
+        default: return nil
+        }
+    }
+
+    /// A swim pace per 100 m from seconds per km.
+    static func swimPace(_ secondsPerKm: Int) -> String {
+        Duration.seconds(Int((Double(secondsPerKm) / 10).rounded())).formatted(.time(pattern: .minuteSecond))
     }
 
     static func template(_ role: StudioStep.Role) -> StudioStep {
@@ -276,6 +295,7 @@ enum StudioStepText {
         case .cooldown: return StudioStep(role: .cooldown, length: .seconds(600), target: .effort(.easy))
         case .steady: return StudioStep(role: .steady, length: .seconds(1800), target: .effort(.easy))
         case .strides: return StudioStep(role: .strides, length: .seconds(20), target: .effort(.sprint))
+        case .drill: return StudioStep(role: .drill, length: .meters(50), target: .effort(.easy), cue: StudioSwim.drills[0])
         }
     }
 
@@ -302,7 +322,7 @@ enum StudioStepText {
         case .pace(let fast, let slow): return String(localized: "\(pace(fast))–\(pace(slow)) /km")
         case .heartRate(let low, let high): return String(localized: "\(low)–\(high) bpm")
         case .power(let low, let high): return String(localized: "\(low)–\(high) W")
-        case .criticalSpeedShare, .criticalPowerShare: return StudioKind.effortWord(target.effort)
+        case .criticalSpeedShare, .criticalPowerShare, .cssShare: return StudioKind.effortWord(target.effort)
         }
     }
 

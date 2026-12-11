@@ -360,7 +360,8 @@ struct SolverSeason {
                                                       weekday: p.weekday, phase: shape.kind, nth: nth,
                                                       model: Periodization.enduranceModel(request),
                                                       profile: request.profile, serves: serving,
-                                                      primaryId: goals.primary?.id)
+                                                      primaryId: goals.primary?.id,
+                                                      pool: request.setup.poolLengthM ?? 25)
                 out.append(SolverContent.fitted(session, to: m, profile: request.profile))
             case .strength:
                 guard let slot = strengthDays.first(where: { $0.weekday == p.weekday }),
@@ -418,7 +419,8 @@ struct SolverSeason {
                                                       weekday: p.weekday, phase: strides ? .taper : .race, nth: 0,
                                                       model: Periodization.enduranceModel(request),
                                                       profile: request.profile, serves: serves(p.item),
-                                                      primaryId: goals.primary?.id)
+                                                      primaryId: goals.primary?.id,
+                                                      pool: request.setup.poolLengthM ?? 25)
                 out.append(SolverContent.fitted(session, to: m, profile: request.profile))
                 strides = true
             case .strength:

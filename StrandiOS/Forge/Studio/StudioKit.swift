@@ -173,7 +173,7 @@ struct StudioStepProfile: View {
         switch bar.role {
         case .work, .strides: return 1
         case .steady: return 0.8
-        case .recover, .warmup, .cooldown: return 0.42
+        case .recover, .warmup, .cooldown, .drill: return 0.42
         }
     }
 }
@@ -435,6 +435,7 @@ enum StudioSessionText {
         case .race: return String(localized: "studio.session.race", defaultValue: "Race")
         case .fieldTest: return String(localized: "Field test")
         case .balance: return String(localized: "studio.session.balance", defaultValue: "Balance")
+        case .technique: return String(localized: "Technique swim")
         }
     }
 }

@@ -97,7 +97,12 @@ enum SolverContent {
 
     static func endurance(id: String, kind: SolverItem.Kind, family: PlannedDay.Family, minutes m: Int,
                           weekday: TrainingWeekday, phase: StudioPhase.Kind, nth: Int, model: StudioPeriodization,
-                          profile: AthleteProfile, serves: [String], primaryId: String?) -> StudioSession {
+                          profile: AthleteProfile, serves: [String], primaryId: String?,
+                          pool: Int = 25) -> StudioSession {
+        if family == .swimming {
+            return StudioSwim.session(id: id, kind: kind, minutes: m, weekday: weekday, phase: phase,
+                                      profile: profile, pool: pool, serves: serves, primaryId: primaryId)
+        }
         let walking = family == .walking || family == .hiking
         let cs = family == .running ? profile.criticalSpeed : nil
         let cp = family == .cycling ? profile.criticalPower : nil

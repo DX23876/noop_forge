@@ -3428,6 +3428,21 @@ The owner wants the best training planner of all time as the app's showcase, in 
   athlete profile wait with them. The mapping of Coggan's levels onto CP is NOOP's and wants a science.md entry, as
   the spec's open points say. Persona `riderPower` is new; every stored plan, profile and setup encodes as before.
   Agent decision, owner checks.
+- **S58** P7 slice 2, swimming, reduced to a stated test. The builder asks a swimming goal for the pool length (25 or
+  50 m) and, optionally, a 400 m and a 200 m time; critical swim speed is 200 / (t400 − t200) (Wakayoshi 1992),
+  accepted only when the 400 m was slower per length (t400 > 2·t200) and the result lies in 0.5 to 2.0 m/s, read as
+  `.personal` into `AthleteProfile.criticalSwimSpeed`. A swim the solver writes is now a pool session
+  (`StudioSwim`): warm-up, four to eight one-length technique drills (catch-up, single-arm, fingertip drag, kick
+  with a board, side kick, sculling; the new step role `.drill`), a main set by phase (long swim steady 400s,
+  technique swim easy 100s, base steady 200s, build threshold 100s, peak threshold 400s, rests 15 or 30 s) and a
+  cool-down, every distance a whole number of pool lengths, also as the weeks grow. A beginner swims at least a third
+  of the time as drills. With a test, swims aim at shares of CSS (`StudioTarget.cssShare`: easy 0.80 to 0.88,
+  threshold 0.97 to 1.01, hard 1.02 to 1.08) and the guided session names the pace per 100 m; without one they carry
+  efforts. The set shapes and shares are NOOP's from common coaching practice, labelled so. Not built: reading
+  swims from Apple Health or the strap to fit CSS (an analysis on AI-40 that wants the owner), open water, stroke
+  types and a swim field-test offer. Slice 3 (triathlon bricks and the three-sport week) is not built in this round:
+  it composes slices 1 and 2 and needs the most solver work; it stays open for round 3. Persona `swimmer` is new.
+  Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

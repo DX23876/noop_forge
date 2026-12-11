@@ -265,6 +265,54 @@ struct StudioBuilderView: View {
         .forgeCard()
     }
 
+    /// A swimming goal: the pool length and, optionally, a 400 m and 200 m test, which gives the critical swim speed
+    /// and pace per 100 m (round-2 plan E slice 2).
+    private var swimsInPlan: Bool {
+        goals.goals.contains { $0.isEndurance && $0.family == .swimming }
+    }
+
+    private var swimTest: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(String(localized: "Your swimming")).font(ForgeFont.section)
+            Text(String(localized: "Swim 400 m, rest, then 200 m, each as fast as you can hold evenly. With both times, swims show a pace per 100 m; without them, they show effort."))
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4).padding(.bottom, 8)
+            HStack {
+                Text(String(localized: "Pool length"))
+                Spacer()
+                Picker(String(localized: "Pool length"), selection: $setup.poolLengthM) {
+                    Text(String(localized: "25 m")).tag(Int?.none)
+                    Text(String(localized: "50 m")).tag(Int?.some(50))
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 160)
+            }
+            .padding(.vertical, 4)
+            Divider()
+            swimTime(String(localized: "400 m time"), selection: $setup.statedSwim400S, range: 240...720)
+            Divider()
+            swimTime(String(localized: "200 m time"), selection: $setup.statedSwim200S, range: 110...360)
+        }
+        .forgeCard()
+    }
+
+    private func swimTime(_ label: String, selection: Binding<Int?>, range: ClosedRange<Int>) -> some View {
+        HStack {
+            Text(label)
+            Spacer()
+            Picker(label, selection: selection) {
+                Text(String(localized: "Not sure")).tag(Int?.none)
+                ForEach(Array(stride(from: range.lowerBound, through: range.upperBound, by: 5)), id: \.self) { s in
+                    Text(Duration.seconds(s).formatted(.time(pattern: .minuteSecond))).tag(Int?.some(s))
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(ForgeColor.tabTint(.training))
+        }
+        .padding(.vertical, 4)
+    }
+
     private var bodyCard: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
@@ -293,6 +341,7 @@ struct StudioBuilderView: View {
             }
             if needsRunningStart { runningStart }
             if ridesInPlan { cyclingPower }
+            if swimsInPlan { swimTest }
             VStack(alignment: .leading, spacing: 0) {
                 Text(String(localized: "Spare these")).font(ForgeFont.section).padding(.bottom, 8)
                 ForEach(BodyCare.Part.allCases, id: \.self) { part in

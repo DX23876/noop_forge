@@ -55,7 +55,8 @@ final class PlanSolverTests: XCTestCase {
     }
 
     /// Every hard rule of a week; returns the broken ones.
-    static func violations(_ week: [StudioSession], availability: StudioAvailability) -> [String] {
+    static func violations(_ week: [StudioSession], availability: StudioAvailability,
+                           profile: AthleteProfile? = nil) -> [String] {
         var out: [String] = []
         let planned = week.filter { !isFixed($0) && !isRace($0) }
         for day in TrainingWeekday.allCases {
@@ -63,7 +64,7 @@ final class PlanSolverTests: XCTestCase {
             guard !here.isEmpty else { continue }
             guard let avail = availability.day(day) else { out.append("session on unavailable \(day)"); continue }
             let fixedMinutes = availability.fixed.filter { $0.weekday == day }.reduce(0) { $0 + $1.minutes }
-            let minutes = here.reduce(0.0) { $0 + StudioDuration.minutes($1, profile: nil) }
+            let minutes = here.reduce(0.0) { $0 + StudioDuration.minutes($1, profile: profile) }
             if minutes > Double(avail.minutes - fixedMinutes) + 0.5 {
                 out.append("\(day) \(minutes) > \(avail.minutes - fixedMinutes)")
             }

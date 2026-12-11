@@ -310,6 +310,7 @@ struct StudioGuidedSessionView: View {
 /// Words of the guided session: what the step is, the big figure, the aim and the spoken cue.
 enum StudioGuidedText {
     static func title(_ step: GuidedStep) -> String {
+        if step.role == .drill, let name = StudioStepText.swimDrill(step.cueKey) { return name }
         if let role = step.role, step.exerciseId == nil { return StudioStepText.role(role) }
         if step.role == .recover { return String(localized: "Recover") }
         if let set = step.setIndex { return String(localized: "Set \(set + 1)") }
@@ -329,6 +330,9 @@ enum StudioGuidedText {
     }
 
     static func aim(_ step: GuidedStep) -> String? {
+        if let band = step.paceBand, step.swim == true {
+            return String(localized: "Pace \(StudioStepText.swimPace(band.lowerBound))–\(StudioStepText.swimPace(band.upperBound)) /100 m")
+        }
         if let band = step.paceBand {
             return String(localized: "Pace \(StudioStepText.pace(band.lowerBound))–\(StudioStepText.pace(band.upperBound)) /km")
         }

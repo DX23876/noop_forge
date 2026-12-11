@@ -117,6 +117,19 @@ final class StudioPersonaBankTests: XCTestCase {
                                             }(),
                                             AthleteProfile(experience: .intermediate,
                                                            longestRecentMinutes: [.cycling: 120], computedFor: start))))
+        // Round-2 plan E slice 2: a swimmer with a stated 400/200 test (CSS about 1.1 m/s) in a 25 m pool.
+        out.append(Persona(id: "swimmer", note: "Swims three days in a 25 m pool, a 400/200 test of 5:52 and 2:50.",
+                           request: request([StudioGoal(id: "swim", kind: .endurance, family: .swimming)],
+                                            days([(.monday, 45), (.wednesday, 45), (.saturday, 60)]),
+                                            {
+                                                var s = StudioSetup(experience: .intermediate, addsStrength: false)
+                                                s.statedSwim400S = 352
+                                                s.statedSwim200S = 170
+                                                s.poolLengthM = 25
+                                                return s
+                                            }(),
+                                            AthleteProfile(experience: .intermediate,
+                                                           longestRecentMinutes: [.swimming: 45], computedFor: start))))
         return out
     }()
 
@@ -268,7 +281,10 @@ final class StudioPersonaBankTests: XCTestCase {
                               "\(tag) needed repair (S15): \(findings.filter { $0.severity == .repaired }.map(\.code))")
                 for w in 0..<c.plan.totalWeeks {
                     let week = c.plan.week(w)
-                    XCTAssertEqual(PlanSolverTests.violations(week, availability: request.availability), [], "\(tag) week \(w + 1)")
+                    // Measured as the validator measures: with the wearer's stated values (a swim test, a pace).
+                    XCTAssertEqual(PlanSolverTests.violations(week, availability: request.availability,
+                                                              profile: request.setup.effectiveProfile(request.profile)),
+                                   [], "\(tag) week \(w + 1)")
                     XCTAssertFalse(week.contains { $0.title.localizedCaseInsensitiveContains("optimal") }, tag)
                 }
                 // Solving twice gives the same plan.

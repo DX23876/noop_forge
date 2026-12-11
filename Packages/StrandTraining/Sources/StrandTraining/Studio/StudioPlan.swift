@@ -128,6 +128,12 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     /// Critical power (or FTP) in watts the wearer states for cycling (round-2 plan E slice 1); a measured value
     /// would win once the athlete model fits one. Optional, so older setups decode.
     public var statedCriticalPowerW: Int?
+    /// A swim test the wearer states (round-2 plan E slice 2): 400 m then 200 m, each as fast as they can hold
+    /// evenly, in seconds. It gives the critical swim speed (`StudioSwim.css`). Optional, so older setups decode.
+    public var statedSwim400S: Int?
+    public var statedSwim200S: Int?
+    /// The pool the wearer swims in, metres (25 or 50); nil reads as 25.
+    public var poolLengthM: Int?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
@@ -195,6 +201,10 @@ public struct StudioSetup: Codable, Equatable, Sendable {
         }
         if p.criticalPower == nil, let cp = statedCriticalPowerW, StudioConstants.criticalPowerRangeW.contains(cp) {
             p.criticalPower = StudioEstimate(value: Double(cp), basis: .personal)
+        }
+        if p.criticalSwimSpeed == nil, let t400 = statedSwim400S, let t200 = statedSwim200S,
+           let css = StudioSwim.css(t400: Double(t400), t200: Double(t200)) {
+            p.criticalSwimSpeed = StudioEstimate(value: css, basis: .personal)
         }
         return p
     }
@@ -567,7 +577,14 @@ public enum StudioGrowthRule {
                 let factor = lighter ? growth.lighterShare
                     : growth.holding.contains(s.id) ? 1 : pow(1 + growth.enduranceStep, Double(grown))
                 if factor != 1 {
-                    e = StudioEndurance(steps: e.steps.map { scale($0, factor) })
+                    // A swim keeps whole lengths (slice 2): its metres move in steps of one pool length, read from
+                    // its drill lengths (`StudioSwim` swims a drill as one length), 25 m when it has none.
+                    let length: Double? = s.family != .swimming ? nil
+                        : e.flattened.lazy.compactMap { step -> Double? in
+                            guard step.role == .drill, case .meters(let m) = step.length else { return nil }
+                            return m
+                        }.first ?? 25
+                    e = StudioEndurance(steps: e.steps.map { scale($0, factor, length: length) })
                     s.content = .endurance(e)
                     s.minutes = Int((Double(s.minutes) * factor).rounded())
                 }
@@ -606,16 +623,18 @@ public enum StudioGrowthRule {
     }
 
     /// Scales the main (work and steady) steps' time or distance; warm-up and cool-down stay as written.
-    private static func scale(_ step: StudioStep, _ f: Double) -> StudioStep {
+    private static func scale(_ step: StudioStep, _ f: Double, length: Double? = nil) -> StudioStep {
         var step = step
         if step.isGroup {
-            step.children = step.children.map { scale($0, f) }
+            step.children = step.children.map { scale($0, f, length: length) }
             return step
         }
         guard step.role == .work || step.role == .steady else { return step }
         switch step.length {
         case .seconds(let s): step.length = .seconds(Int((Double(s) * f).rounded()))
-        case .meters(let m): step.length = .meters((m * f).rounded())
+        case .meters(let m):
+            if let length { step.length = .meters(max(length, (m * f / length).rounded(.down) * length)) }
+            else { step.length = .meters((m * f).rounded()) }
         default: break
         }
         return step

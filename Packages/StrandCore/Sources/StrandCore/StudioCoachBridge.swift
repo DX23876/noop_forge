@@ -804,7 +804,7 @@ final class StudioCoachReader {
     }
 
     /// An effort word ("easy"), or one of zone, pace ["4:30", "4:45"] per km, hr [lo, hi], power [lo, hi],
-    /// cs_share [lo, hi], cp_share [lo, hi].
+    /// cs_share [lo, hi], cp_share [lo, hi], css_share [lo, hi].
     func target(_ v: Any?, path: String) -> StudioTarget? {
         guard let v, !(v is NSNull) else { return nil }
         if v is String { return pick(StudioEffort.self, v, path, aliases: Self.effortAliases).map(StudioTarget.effort) }
@@ -832,7 +832,8 @@ final class StudioCoachReader {
         if t["power"] != nil { return pair("power", 20...2000, plain).map { StudioTarget.power(low: Int($0.0), high: Int($0.1)) } }
         if t["cs_share"] != nil { return pair("cs_share", 0.3...1.6, plain).map { StudioTarget.criticalSpeedShare(low: $0.0, high: $0.1) } }
         if t["cp_share"] != nil { return pair("cp_share", 0.3...2.0, plain).map { StudioTarget.criticalPowerShare(low: $0.0, high: $0.1) } }
-        fail(path, "expected an effort word or one of effort, zone, pace, hr, power, cs_share, cp_share")
+        if t["css_share"] != nil { return pair("css_share", 0.5...1.4, plain).map { StudioTarget.cssShare(low: $0.0, high: $0.1) } }
+        fail(path, "expected an effort word or one of effort, zone, pace, hr, power, cs_share, cp_share, css_share")
         return nil
     }
 

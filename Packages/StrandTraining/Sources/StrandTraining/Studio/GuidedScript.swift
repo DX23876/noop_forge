@@ -135,12 +135,14 @@ public enum GuidedScript {
             } else {
                 g.effort = defaultEffort(s.role, session: session)
             }
+            if session.family == .swimming { g.swim = true }
+            g.cueKey = s.cue
             if case .untilHeartRateBelow = s.length { g.startCue = .recoverUntilHeartRate }
             else if item.lastOne { g.startCue = .lastOne }
             switch s.role {
             case .work, .strides: g.haptic = .long
             case .recover: g.haptic = .double
-            case .warmup, .cooldown, .steady: g.haptic = .tap
+            case .warmup, .cooldown, .steady, .drill: g.haptic = .tap
             }
             return g
         }
@@ -152,6 +154,7 @@ public enum GuidedScript {
         switch role {
         case .warmup, .cooldown, .recover: return .recovery
         case .strides: return .sprint
+        case .drill: return .easy
         case .work, .steady: return session.effort
         }
     }

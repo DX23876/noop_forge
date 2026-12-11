@@ -56,6 +56,13 @@ public enum StudioTargetResolver {
         .tempo: 0.88...0.94, .threshold: 0.95...1.02, .hard: 1.06...1.20, .sprint: 1.21...1.50,
     ]
 
+    /// Share of critical swim speed per effort (slice 2, NOOP): CSS sits slightly above the maximal lactate steady
+    /// state for many swimmers (Dekerle 2005), so threshold spans 0.97 to 1.01. Pace is shown per 100 m.
+    public static let cssShare: [StudioEffort: ClosedRange<Double>] = [
+        .recovery: 0.72...0.79, .easy: 0.80...0.88, .steady: 0.88...0.93, .tempo: 0.93...0.97,
+        .threshold: 0.97...1.01, .hard: 1.02...1.08, .sprint: 1.10...1.20,
+    ]
+
     /// Share of heart-rate reserve (Karvonen: rest + share x (max - rest)) per effort, used when the resting heart
     /// rate is known. Anchored on the ACSM intensity classes (Garber 2011, Med Sci Sports Exerc 43:1334-59: moderate
     /// 40 to 59 % HRR, vigorous 60 to 89 %, near-maximal from 90 %); the split points inside them are NOOP choices and
@@ -81,11 +88,17 @@ public enum StudioTargetResolver {
         switch target {
         case .effort(let e):
             let pace = a.cs.flatMap { cs in criticalSpeedShare[e].map { paceBand(share: $0, cs: cs.value) } }
+                ?? a.css.flatMap { css in cssShare[e].map { paceBand(share: $0, cs: css.value) } }
             let power = a.cp.flatMap { cp in criticalPowerShare[e].map { powerBand(share: $0, cp: cp.value) } }
             let hr = heartRateBand(effort: e, athlete: a, edges: edges)
             return StudioResolvedTarget(effort: e, paceBand: pace, heartRateBand: hr.band, powerBand: power,
-                                        basis: weakest([pace == nil ? nil : a.cs?.basis,
+                                        basis: weakest([pace == nil ? nil : (a.cs ?? a.css)?.basis,
                                                         power == nil ? nil : a.cp?.basis] + hr.bases))
+        case .cssShare(let low, let high):
+            let e = effort(ofCSSShare: (low + high) / 2)
+            guard let css = a.css, low > 0, high >= low else { return StudioResolvedTarget(effort: e) }
+            return StudioResolvedTarget(effort: e, paceBand: paceBand(share: low...high, cs: css.value),
+                                        basis: css.basis)
         case .criticalPowerShare(let low, let high):
             let e = effort(ofCriticalPowerShare: (low + high) / 2)
             guard let cp = a.cp, low > 0, high >= low else { return StudioResolvedTarget(effort: e) }
@@ -151,6 +164,19 @@ public enum StudioTargetResolver {
         }
     }
 
+    /// The effort a share of critical swim speed stands for (the lower edges of `cssShare`, hard from 1.015).
+    public static func effort(ofCSSShare share: Double) -> StudioEffort {
+        switch share {
+        case ..<0.80: return .recovery
+        case ..<0.88: return .easy
+        case ..<0.93: return .steady
+        case ..<0.97: return .tempo
+        case ..<1.015: return .threshold
+        case ..<1.09: return .hard
+        default: return .sprint
+        }
+    }
+
     /// The effort a share of critical power stands for: the lower edges of `criticalPowerShare`, the gap between
     /// threshold and hard split at 1.03 (cut points 0.56, 0.76, 0.88, 0.95, 1.03, 1.21).
     public static func effort(ofCriticalPowerShare share: Double) -> StudioEffort {
@@ -184,12 +210,14 @@ public enum StudioTargetResolver {
     private struct Athlete {
         var cs: StudioEstimate?
         var cp: StudioEstimate?
+        var css: StudioEstimate?
         var maxHR: StudioEstimate?
         var rest: StudioEstimate?
 
         init(profile: AthleteProfile?, family: PlannedDay.Family, populationMax: Double?) {
             cs = family == .running ? profile?.criticalSpeed.flatMap { $0.value > 0 ? $0 : nil } : nil
             cp = family == .cycling ? profile?.criticalPower.flatMap { $0.value > 0 ? $0 : nil } : nil
+            css = family == .swimming ? profile?.criticalSwimSpeed.flatMap { $0.value > 0 ? $0 : nil } : nil
             if let m = profile?.maxHeartRate, m.value > 0 { maxHR = m }
             else if let p = populationMax, p > 0 { maxHR = StudioEstimate(value: p, basis: .population) }
             if let r = profile?.restingHeartRate, let m = maxHR, r.value > 0, r.value < m.value { rest = r }
