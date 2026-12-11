@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 later (Training Studio design redesign S62, iOS only, local)
+Last updated: 2026-12-11 later still (S63 recorded: learned power and swim threshold wait for stored data)
 
 ## Release
 
@@ -16,6 +16,14 @@ Last updated: 2026-12-11 later (Training Studio design redesign S62, iOS only, l
 
 `feature/training-studio` from `origin/main`, local only: not pushed, not merged. The next Studio migration
 takes v119.
+
+## Checkpoint 2026-12-11 later still (S63, learned power and swim threshold, branch `feature/training-studio`)
+
+- The owner answered the open question: critical power and the swim threshold learn from recorded workouts, as
+  an offer with a range (S63). Not built: NOOP stores no watts and no swim laps, and the real-data copy holds 20
+  rides without power and no swim, so a fit would have nothing to read. First step when wanted: store power
+  (sensor watts in the recording, or Apple Health cycling power) and Apple Health swim lengths; then the fit and
+  the offer. Stated values stay the only source meanwhile.
 
 ## Checkpoint 2026-12-11 later (Training Studio redesign S62, branch `feature/training-studio`, local only)
 

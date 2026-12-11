@@ -3484,6 +3484,20 @@ The owner wants the best training planner of all time as the app's showcase, in 
   screen, and removing is a red symbol or word, never a filled pill; the plan page's bar takes its material and the
   plan's name once the photo has scrolled away; a week change springs (a crossfade under Reduce Motion). No plan
   logic changes. Agent decision, owner checks on the simulator photos.
+- **S63** Critical power and the swim threshold learn from recorded workouts, first as an offer with a range the
+  wearer accepts (owner 2026-12-11, "Ja"); a learned value never replaces a stated one by itself and the planner
+  reads it only after it was accepted. Nothing of it is built yet, because NOOP stores nothing to learn from
+  (checked 2026-12-11 against the code and the standing real-data copy): no watts are stored anywhere (a power
+  meter or smart trainer is shown live in a workout but not saved; Apple Health cycling power and the power field
+  of imported activity files are not read), and a swim is stored only as its total distance and duration (no laps
+  or lengths from Apple Health, no swim recording of NOOP's own), whose average holds the rests and is no maximal
+  effort, so it cannot give a critical swim speed. The real data held 20 rides without power and no swim. What
+  has to come first: saving the watts of a connected power sensor in the workout recording, or reading Apple
+  Health cycling power for imported rides; reading the per-length swim distance samples of Apple Health swims.
+  Then the fit (critical power from the best mean power of 3 to 20 minutes, the two-parameter work-time line with
+  the gates of critical speed; critical swim speed from the best 400 and 200 m or the best lengths) and the offer
+  follow, each tested on synthetic athletes that recover several injected values. Until then the stated values
+  stay the only source, as before. Agent decision on the order of work, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.
