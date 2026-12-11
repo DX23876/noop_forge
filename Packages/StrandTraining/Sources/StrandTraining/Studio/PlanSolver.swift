@@ -227,7 +227,7 @@ extension PlanSolver {
 
     /// The strategy the Studio suggests first: the best coverage over all goals, each weighted by its rank (the stack's
     /// own weights, so the first goal counts most). Every candidate already fits the wearer's minutes. Near ties go to
-    /// Balanced, then to the shorter week. Nil without candidates.
+    /// the shorter week (the same effect for less time), and at the same length to Balanced. Nil without candidates.
     public static func recommended(_ candidates: [StudioCandidate], goals: StudioGoalStack) -> StudioStrategy.Kind? {
         func score(_ c: StudioCandidate) -> Double {
             let total = c.outlooks.reduce(0) { $0 + goals.weight(of: $1.goalId) }
@@ -236,8 +236,10 @@ extension PlanSolver {
         }
         guard let best = candidates.map(score).max() else { return nil }
         let near = candidates.filter { score($0) >= best - recommendationTie }
-        if let balanced = near.first(where: { $0.strategy == .balanced }) { return balanced.strategy }
-        return near.min { ($0.weeklyMinutes, score($1)) < ($1.weeklyMinutes, score($0)) }?.strategy
+        guard let shortest = near.map(\.weeklyMinutes).min() else { return nil }
+        let shortestWays = near.filter { $0.weeklyMinutes == shortest }
+        if let balanced = shortestWays.first(where: { $0.strategy == .balanced }) { return balanced.strategy }
+        return shortestWays.max { score($0) < score($1) }?.strategy
     }
 
     /// Whether the candidate gives every goal most of what it could use (coverage of at least 0.65, the word "Most").

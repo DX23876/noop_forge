@@ -28,7 +28,12 @@ final class StudioRecommendationTests: XCTestCase {
                                               candidate(.balanced, 0.7, 0.8, minutes: 300)], goals: goals), .primaryFirst)
     }
 
-    func testNearTiesGoToBalancedThenTheShorterWeek() {
+    func testNearTiesGoToTheShorterWeekThenBalanced() {
+        // The same effect for less time wins, even over Balanced.
+        XCTAssertEqual(PlanSolver.recommended([candidate(.balanced, 0.5, 0.5, minutes: 90),
+                                              candidate(.minimal, 0.5, 0.5, minutes: 60)], goals: goals), .minimal)
+        XCTAssertEqual(PlanSolver.recommended([candidate(.primaryFirst, 0.5, 0.5, minutes: 60),
+                                              candidate(.balanced, 0.5, 0.5, minutes: 60)], goals: goals), .balanced)
         XCTAssertEqual(PlanSolver.recommended([candidate(.primaryFirst, 0.9, 0.9, minutes: 300),
                                               candidate(.balanced, 0.89, 0.89, minutes: 280)], goals: goals), .balanced)
         XCTAssertEqual(PlanSolver.recommended([candidate(.primaryFirst, 0.9, 0.9, minutes: 300),
