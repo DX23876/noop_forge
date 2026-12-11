@@ -16,7 +16,7 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 | P0 | Guided session saves a workout; BodyCare marks reach the morning offer | built (S25) | B.0 |
 | P0 | Engine version in the plan document, persona bank with golden plans | built (S27) | A.1, A.5 |
 | P0 | Diet gaps (window of 21 days, past Studio rows) | built (S29) | A.4 |
-| P0 | Lighter-week bridge for Studio plans | spec | A.4 |
+| P0 | Lighter-week bridge for Studio plans | built (S35) | A.4 |
 | P0 | Nutrition card in the builder | built (S32) | A.3, C.P3.4.1 |
 | P5 | Completion screen with effort and feeling, warm words | built (S30), the rest-day line on the board built (S34); "Tell me more" and the strength logger's path stay spec | B.4.1, B.2.1, B.4.5 |
 | P1 | "Your week" with the weekly question, 80 % counts as a good week | built (S33); the benefit line stays spec | B.4.2, B.2.3 |

@@ -3204,6 +3204,13 @@ The owner wants the best training planner of all time as the app's showcase, in 
   A free day on the board reads "Recovery. Tomorrow: …". A timed step of a guided session fills an 8 pt ring in its
   kind's colour. Session cards lose their coloured left stripe (the symbol tile and the wash carry the kind), and
   "Your week" has its title beside the figure instead of a label above it. Agent decision, owner checks.
+- **S35** A Studio plan gets the old planner's lighter-week offer (Q75): when the first exercise of each strength
+  session of a week fell three sessions in a row below its usual spread, the plan card offers that week at the
+  phase's lighter share. It reads the current week through its third day and the next week after that, so taking it
+  never rewrites days already behind; never during a weight-loss diet, a taper or a week already lighter. Either
+  answer holds it back until a newer session. The review fixes of the same day: "Too much" never trims a session's
+  main lift (only its first exercise counts as main) and shortens easy endurance only; a guided session's workout
+  keeps its wall-clock window. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

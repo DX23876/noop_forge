@@ -315,6 +315,45 @@ final class StudioController: ObservableObject {
         weekBehind = behind
     }
 
+    // MARK: The lighter week (round-2 plan A.4)
+
+    /// A lighter week offered when the plan's main lifts fall three sessions in a row (`LighterWeekReading.studioOffer`,
+    /// the old planner's Q75 signal), or nil.
+    struct LighterWeek: Equatable {
+        let offer: StudioOffer
+        let throughDay: String
+    }
+    @Published private(set) var lighterWeek: LighterWeek?
+
+    /// Reads the signal for the week still ahead: the current week through its third day, else the next one, so taking
+    /// it never rewrites days already behind (agent, owner checks: S35).
+    func loadLighterWeek(_ plan: StudioPlan, repo: Repository) async {
+        guard let current = currentWeekIndex(of: plan) else { lighterWeek = nil; return }
+        let dayInWeek = StudioDay.days(from: plan.weekStart(current), to: today) ?? 0
+        let week = dayInWeek <= 2 ? current : current + 1
+        guard week < plan.totalWeeks else { lighterWeek = nil; return }
+        let history = await repo.resolvedStrengthHistory(days: 120)
+        let answered = UserDefaults.standard.string(forKey: Self.lighterAnsweredKey(plan))
+        guard let signal = LighterWeekReading.studioOffer(
+            plan: plan, weekIndex: week, library: exercises, workouts: history.workouts, templates: history.templates,
+            dietPlanJSON: UserDefaults.standard.string(forKey: DietPlan.storageKey), today: today,
+            tzOffsetSeconds: TimeZone.current.secondsFromGMT(), answeredThrough: answered),
+              let offer = PlanAdaptation.weeklyOffer(plan: plan, weekIndex: week, lighterWeek: signal)
+                .first(where: { $0.kind == .lighterWeek }),
+              !StudioOfferMemory.answered(offer.id) else { lighterWeek = nil; return }
+        lighterWeek = LighterWeek(offer: offer, throughDay: signal.throughDay)
+    }
+
+    /// Either answer holds the signal back until a session newer than the ones it read.
+    func answerLighter(_ lighter: LighterWeek, take: Bool, plan: StudioPlan, limits: PlanLimits,
+                       repo: Repository) async {
+        UserDefaults.standard.set(lighter.throughDay, forKey: Self.lighterAnsweredKey(plan))
+        lighterWeek = nil
+        if take { await self.take(lighter.offer, plan: plan, limits: limits, repo: repo) } else { keep(lighter.offer) }
+    }
+
+    private static func lighterAnsweredKey(_ plan: StudioPlan) -> String { "studio.lighterWeekAnswered.\(plan.id)" }
+
     /// Closes the card; with `take`, its smaller week replaces the coming one.
     func answer(_ behind: WeekBehind, take: Bool, plan: StudioPlan, limits: PlanLimits, repo: Repository) async {
         StudioOfferMemory.answer(behind.id)
