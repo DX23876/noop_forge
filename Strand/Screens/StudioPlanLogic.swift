@@ -168,7 +168,13 @@ enum StudioAuditLogic {
 
     static func hardSets(_ audit: StudioAudit, week: Int, level: TrainingExperience) -> HardSets {
         let sets = audit.hardSets.indices.contains(week) ? audit.hardSets[week] : [:]
-        let rows = sets.sorted { $0.value > $1.value }
+        // Equal counts fall back to the regions' own order: a dictionary has none, and two readouts of one week (or two
+        // platforms) must not list tied regions differently.
+        let order = TrainingBodyRegion.allCases
+        let rows = sets.sorted {
+            $0.value != $1.value ? $0.value > $1.value
+                : (order.firstIndex(of: $0.key) ?? 0) < (order.firstIndex(of: $1.key) ?? 0)
+        }
         let top = max(rows.first?.value ?? 1,
                       Double(rows.map { StudioConstants.regionHardSets($0.key, level).upperBound }.max() ?? 20))
         return HardSets(rows: rows.map { ($0.key, $0.value, StudioConstants.regionHardSets($0.key, level)) }, top: top)

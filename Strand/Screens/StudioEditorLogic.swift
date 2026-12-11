@@ -171,7 +171,7 @@ enum StudioSetEdit {
     }
 
     static func rir(_ set: StudioSet) -> Double { set.rir ?? 2 }
-    static func rirText(_ set: StudioSet) -> String { rir(set).formatted(.number.precision(.fractionLength(0))) }
+    static func rirText(_ set: StudioSet) -> String { rir(set).formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.activeLocale)) }
 
     static func percent(_ set: StudioSet) -> Double { set.percent1RM ?? 0.75 }
     static func percentText(_ set: StudioSet) -> String {

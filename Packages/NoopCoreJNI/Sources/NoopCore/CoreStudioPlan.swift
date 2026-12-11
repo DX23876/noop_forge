@@ -356,7 +356,7 @@ enum CoreStudioPlan {
             "hardSets": [
                 "rows": hard.rows.map { row -> [String: Any] in
                     ["name": StudioRegionText.name(row.region), "count": row.count,
-                     "countText": row.count.formatted(.number.precision(.fractionLength(0...1))),
+                     "countText": row.count.formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale)),
                      "low": row.range.lowerBound, "high": row.range.upperBound]
                 },
                 "top": hard.top, "tint": StudioKind.tint(.strength).token,

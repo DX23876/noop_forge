@@ -948,7 +948,7 @@ enum StudioOutlookText {
         case .criticalSpeed:
             return StudioStepText.pace(Int((1000 / max(x, 0.1)).rounded())) + " /km"
         case .hardSetsPerWeek:
-            return String(localized: "\(x.formatted(.number.precision(.fractionLength(0...1)))) hard sets a week")
+            return String(localized: "\(x.formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale))) hard sets a week")
         case .activeMinutesPerWeek:
             return String(localized: "\(Int(x.rounded())) active minutes a week")
         }
@@ -1569,6 +1569,7 @@ enum StudioDateText {
         guard let date = date(day) else { return day }
         let f = DateFormatter()
         f.timeZone = TimeZone(identifier: "UTC")
+        f.locale = AppLanguage.activeLocale
         f.setLocalizedDateFormatFromTemplate(template)
         return f.string(from: date)
     }
@@ -1590,16 +1591,23 @@ enum StudioDateText {
 }
 
 enum StudioWeekdayText {
+    /// The wearer's calendar in the app language, so the names follow the language picked in NOOP, not the device's.
+    private static var calendar: Calendar {
+        var c = Calendar.current
+        c.locale = AppLanguage.activeLocale
+        return c
+    }
+
     static func name(_ weekday: TrainingWeekday) -> String {
         // Calendar weekday numbers start at Sunday = 1; TrainingWeekday at Monday = 1.
-        let symbols = Calendar.current.weekdaySymbols
+        let symbols = calendar.weekdaySymbols
         let index = weekday == .sunday ? 0 : weekday.rawValue
         return symbols.indices.contains(index) ? symbols[index] : "\(weekday)"
     }
 
     /// The short name ("Mo", "Mon") for narrow columns.
     static func short(_ weekday: TrainingWeekday) -> String {
-        let symbols = Calendar.current.shortWeekdaySymbols
+        let symbols = calendar.shortWeekdaySymbols
         let index = weekday == .sunday ? 0 : weekday.rawValue
         return symbols.indices.contains(index) ? symbols[index] : "\(weekday)"
     }
@@ -1701,6 +1709,7 @@ enum StudioUnitText {
     #if os(Android) || os(Linux)
     private static func number(_ value: Double, maxFraction: Int) -> String {
         let f = NumberFormatter()
+        f.locale = AppLanguage.activeLocale
         f.numberStyle = .decimal
         f.minimumFractionDigits = 0
         f.maximumFractionDigits = maxFraction

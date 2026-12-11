@@ -505,6 +505,7 @@ enum StudioGoalDetailLogic {
         #if os(Android) || os(Linux)
         // swift-corelibs-foundation has no `Measurement.formatted`; the same words from the catalogue.
         let f = NumberFormatter()
+        f.locale = AppLanguage.activeLocale
         f.numberStyle = .decimal
         f.minimumFractionDigits = imperial ? 0 : 1
         f.maximumFractionDigits = imperial ? 0 : 1
