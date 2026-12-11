@@ -261,7 +261,17 @@ public enum DemoDataset {
         var fitness = 0.0
         // The training is decided first and drawn from a generator of its own, so the day's recovery and
         // effort follow the sessions, and the sessions' sets and splits never shift the physiology's figures.
-        let week = schedule(start: start, calendar: calendar)
+        var week = schedule(start: start, calendar: calendar)
+        // Today keeps only what is already over: a session at six this evening must not stand as done at four in
+        // the afternoon (seen 2026-12-11: today's Pull and legs was logged, so the plan pointed at Monday).
+        if let last = week.indices.last {
+            let lastDate = start.addingTimeInterval(Double(last) * 86_400)
+            let weekday = calendar.component(.weekday, from: lastDate)
+            let weekend = weekday == 1 || weekday == 7
+            let hourNow = calendar.component(.hour, from: today)
+            week[last] = Array(week[last].enumerated()
+                .prefix { sessionHour(slot: $0.offset, weekend: weekend) + 2 <= hourNow }.map(\.element))
+        }
         var training = Generator(seed: 0x5EED_2026)
 
         for i in 0..<days {
@@ -511,11 +521,14 @@ public enum DemoDataset {
         let recorded: RecordedRun?
     }
 
+    /// When a day's sessions start: the first after work (in the morning at the weekend), a second at noon.
+    static func sessionHour(slot: Int, weekend: Bool) -> Int { slot > 0 ? 12 : (weekend ? 9 : 18) }
+
     static func workout(_ session: Session, date: Date, slot: Int, weekend: Bool, dayIndex: Int, progress: Double,
                         dayStrain: Double, weightKg: Double, calendar: Calendar,
                         rng: inout Generator) -> MadeWorkout {
         let daysAgo = days - 1 - dayIndex
-        let hour = slot > 0 ? 12 : (weekend ? 9 : 18)
+        let hour = sessionHour(slot: slot, weekend: weekend)
         let begin = Int((calendar.date(bySettingHour: hour, minute: Int(rng.next() * 40), second: 0, of: date)
                          ?? date).timeIntervalSince1970)
         let strain = round1(clamp(dayStrain * rng.gauss(0.6, 0.1), 4 * strainScale, 100))

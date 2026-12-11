@@ -308,4 +308,14 @@ final class DemoDatasetTests: XCTestCase {
         XCTAssertEqual(week.coveredDays, HealthspanWindow.ageWindowDays)
         XCTAssertNotNil(week.pace)
     }
+
+    /// Nothing is logged in the future: seeded in the afternoon, the evening's session is not yet done.
+    func testNothingStartsAfterTheSeedingMoment() {
+        let now = day.addingTimeInterval(15 * 3_600)
+        let plan = DemoDataset.build(today: now)
+        let rows = plan.whoopWorkouts + plan.appleWorkouts + plan.recordedRuns.map(\.row)
+        let nowTs = Int(now.timeIntervalSince1970)
+        XCTAssertTrue(rows.allSatisfy { $0.endTs <= nowTs })
+        XCTAssertTrue(plan.lifts.allSatisfy { $0.endedAt <= nowTs })
+    }
 }
