@@ -20,6 +20,8 @@ final class StudioController: ObservableObject {
     @Published private(set) var drafts: [StudioPlan] = []
     @Published private(set) var profile = AthleteProfile(computedFor: "")
     @Published private(set) var exercises: [TrainingExercise] = []
+    /// The catalogue name of each lift the profile keys by `ExerciseIdentity` key, resolved once per load.
+    private var liftNames: [String: String] = [:]
     @Published private(set) var candidates: [StudioCandidate] = []
     @Published private(set) var solving = false
     @Published private(set) var forecast: StudioForecast?
@@ -52,6 +54,12 @@ final class StudioController: ObservableObject {
         let rows = (try? await store.studioPlans()) ?? []
         self.exercises = await exercises
         self.profile = await profile ?? AthleteProfile(computedFor: today)
+        liftNames = [:]
+        for key in self.profile.oneRepMax.keys where !self.exercises.contains(where: { $0.id == key }) {
+            if let exercise = ExerciseIdentity.exercise(forKey: key, in: self.exercises) {
+                liftNames[key] = ExerciseNameText.title(exercise)
+            }
+        }
         active = rows.first { $0.status == .active }?.plan
         drafts = rows.filter { $0.status == .draft }.compactMap(\.plan)
         // The cardio lane's own load, the unit `PlanSimulation` prices the plan in (never the day strain).
@@ -132,7 +140,7 @@ final class StudioController: ObservableObject {
 
     /// The plan run forward on the cardio lane from today, from the wearer's own load history.
     func simulate(_ plan: StudioPlan) {
-        forecast = PlanSimulation.run(plan: plan, profile: profile, history: history, from: today)
+        forecast = PlanSimulation.run(plan: plan, profile: profile, history: history, from: today, catalog: exercises)
     }
 
     // MARK: Storing
@@ -219,7 +227,7 @@ final class StudioController: ObservableObject {
     // MARK: Readouts
 
     func exerciseName(_ id: String) -> String {
-        exercises.first { $0.id == id }.map { ExerciseNameText.title($0) } ?? StudioDrillText.keyName(id) ?? id
+        exercises.first { $0.id == id }.map { ExerciseNameText.title($0) } ?? liftNames[id] ?? StudioDrillText.keyName(id) ?? id
     }
 
     // MARK: A finished guided session

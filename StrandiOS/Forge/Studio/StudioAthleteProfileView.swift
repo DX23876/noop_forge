@@ -19,7 +19,7 @@ struct StudioAthleteProfileView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 if !story.isEmpty { storyCard }
-                if !profile.oneRepMax.isEmpty || profile.strengthGainPerWeek != nil { strength }
+                if !lifts.isEmpty || profile.strengthGainPerWeek != nil { strength }
                 if hasEndurance { endurance }
                 if !profile.recoveryHours.isEmpty { recovery }
                 if !profile.adherenceByWeekday.isEmpty || profile.durationKept != nil { habits }
@@ -58,6 +58,12 @@ struct StudioAthleteProfileView: View {
         .forgeCard()
     }
 
+    /// The lifts with a catalogue name, heaviest first. A lift whose key names no catalogue exercise (an imported
+    /// title the catalogue lacks) is left out rather than shown by its internal key.
+    private var lifts: [(key: String, value: StudioEstimate)] {
+        profile.oneRepMax.sorted { $0.value.value > $1.value.value }.filter { exerciseName($0.key) != $0.key }
+    }
+
     /// Running paces, the wearer's stated cycling power or swim test, or a pulse: any of them shows the section.
     private var hasEndurance: Bool {
         profile.criticalSpeed != nil || profile.criticalPower != nil || profile.criticalSwimSpeed != nil
@@ -65,7 +71,7 @@ struct StudioAthleteProfileView: View {
     }
 
     private var isEmpty: Bool {
-        profile.oneRepMax.isEmpty && profile.strengthGainPerWeek == nil && !hasEndurance && profile.recoveryHours.isEmpty && profile.adherenceByWeekday.isEmpty
+        lifts.isEmpty && profile.strengthGainPerWeek == nil && !hasEndurance && profile.recoveryHours.isEmpty && profile.adherenceByWeekday.isEmpty
             && profile.durationKept == nil
     }
 
@@ -95,7 +101,7 @@ struct StudioAthleteProfileView: View {
 
     private var strength: some View {
         section(String(localized: "Strength"), photo: "goalPhoto_strength", symbol: "dumbbell.fill", tint: StudioKind.tint(.strength)) {
-            ForEach(profile.oneRepMax.sorted { $0.value.value > $1.value.value }, id: \.key) { id, estimate in
+            ForEach(lifts, id: \.key) { id, estimate in
                 valueRow(exerciseName(id), StudioProfileText.kg(estimate), estimate)
             }
             if let gain = profile.strengthGainPerWeek {

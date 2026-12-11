@@ -58,6 +58,14 @@ public struct StudioEstimate: Codable, Equatable, Hashable, Sendable {
 /// What the engine knows about the wearer as an athlete (plan point 1). Built daily in the analysis pass and stored;
 /// screens and the solver read the stored profile.
 public struct AthleteProfile: Codable, Equatable, Sendable {
+    /// The estimated 1RM of a catalogue exercise: stored under its id, else under its `ExerciseIdentity` key, the
+    /// form the athlete model writes. A goal lift names a catalogue id, so a lookup by id alone never finds the
+    /// wearer's logged lifts.
+    public func oneRepMax(ofExercise id: String, catalog: [TrainingExercise]) -> StudioEstimate? {
+        if let direct = oneRepMax[id] { return direct }
+        return catalog.first { $0.id == id }.flatMap { oneRepMax[ExerciseIdentity.key($0)] }
+    }
+
     // Strength
     /// Estimated 1RM by lift (`ExerciseIdentity` key), kilograms.
     public var oneRepMax: [String: StudioEstimate]

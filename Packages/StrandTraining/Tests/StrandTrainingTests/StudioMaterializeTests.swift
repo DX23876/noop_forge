@@ -168,4 +168,17 @@ final class StudioMaterializeTests: XCTestCase {
         XCTAssertNil(StudioMaterialize.routine(of: strength(), planId: planId, week: 2, among: routines),
                      "another week's routine is missing, so nothing starts")
     }
+    func testAGoalLiftFindsTheWearersOneRepMaxByIdentity() throws {
+        let catalog = PlanSolverTests.library
+        let bench = try XCTUnwrap(catalog.first { $0.id == "noop:barbell-bench-press" })
+        let estimate = StudioEstimate(value: 82, basis: .personal, observations: 1)
+        let keyed = AthleteProfile(oneRepMax: [ExerciseIdentity.key(bench): estimate], computedFor: "2026-12-07")
+        XCTAssertEqual(keyed.oneRepMax(ofExercise: bench.id, catalog: catalog), estimate)
+        XCTAssertNil(keyed.oneRepMax(ofExercise: bench.id, catalog: []))
+        let byId = AthleteProfile(oneRepMax: [bench.id: estimate], computedFor: "2026-12-07")
+        XCTAssertEqual(byId.oneRepMax(ofExercise: bench.id, catalog: []), estimate, "an id key still reads directly")
+        XCTAssertEqual(ExerciseIdentity.exercise(forKey: ExerciseIdentity.key(bench), in: catalog)
+            .map(ExerciseIdentity.key), ExerciseIdentity.key(bench), "a key names a catalogue exercise for the screen")
+        XCTAssertNil(ExerciseIdentity.exercise(forKey: "title:nosuchlift", in: catalog))
+    }
 }

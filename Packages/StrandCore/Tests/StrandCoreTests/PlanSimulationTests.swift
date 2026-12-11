@@ -231,6 +231,23 @@ final class PlanSimulationTests: XCTestCase {
         XCTAssertEqual(band.observations, 8)
     }
 
+    /// The athlete model keys a lift by its `ExerciseIdentity` key while a goal names the catalogue id; the outlook
+    /// finds the wearer's 1RM through the catalogue (found on the owner's data, 2026-12-11).
+    func testStrengthOutlookFindsALiftKeyedByIdentity() throws {
+        let catalog = TrainingStarterCatalog.exercises
+        let bench = try XCTUnwrap(catalog.first { $0.id == "noop:barbell-bench-press" })
+        let key = ExerciseIdentity.key(bench)
+        XCTAssertNotEqual(key, bench.id)
+        let goal = StudioGoal(id: "s", kind: .strength, lifts: [.init(exerciseId: bench.id)])
+        let p = plan([StudioPhase(kind: .accumulation, weeks: 4, template: [lift(.monday, sets: [StudioSet(repsMin: 5, rir: 2)])])],
+                     goals: [goal])
+        let oneRM = [key: StudioEstimate(value: 82, low: 75, high: 89, basis: .personal, observations: 1)]
+        XCTAssertNil(PlanSimulation.outlooks(plan: p, profile: profile(oneRM: oneRM), from: start).first!.now,
+                     "without the catalogue the id cannot reach the key")
+        XCTAssertEqual(PlanSimulation.outlooks(plan: p, profile: profile(oneRM: oneRM), from: start, catalog: catalog)
+            .first!.now, 82)
+    }
+
     func testHealthOutlookCountsWHOMinutesAndUsesOwnAdherence() {
         let goal = StudioGoal(id: "h", kind: .health)
         let p = plan([StudioPhase(kind: .maintenance, weeks: 2, template: [run(.monday, 50, .easy), run(.wednesday, 50, .easy),

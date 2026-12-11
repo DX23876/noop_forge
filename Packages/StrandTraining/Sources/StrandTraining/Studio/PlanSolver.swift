@@ -88,7 +88,7 @@ public enum PlanSolver {
             SolverMeter.count { $0.auditRuns += 1 }
             let audited = PlanAudit.audit(plan, context: context).goalCoverage
             let outlooks = self.outlooks(request, demands: demands, stats: stats, weeks: plan.totalWeeks,
-                                         audited: audited)
+                                         audited: audited, catalog: catalog)
             out.append(StudioCandidate(strategy: strategy, plan: plan, outlooks: outlooks,
                                        weeklyMinutes: weeklyMinutes(plan),
                                        sacrifices: outlooks.filter { $0.coverage < sacrificeBelow }.map(\.goalId),
@@ -156,7 +156,8 @@ public enum PlanSolver {
     // MARK: Outlooks
 
     static func outlooks(_ request: StudioRequest, demands: [SolverDemand], stats: SolverStats,
-                         weeks: Int, audited: [String: Double] = [:]) -> [StudioGoalOutlook] {
+                         weeks: Int, audited: [String: Double] = [:],
+                         catalog: [TrainingExercise] = []) -> [StudioGoalOutlook] {
         demands.compactMap { d -> StudioGoalOutlook? in
             guard let id = d.goalId, let goal = request.goals.goals.first(where: { $0.id == id }) else { return nil }
             let coverage = audited[id] ?? stats.coverage(d.full, family: d.family)
@@ -186,7 +187,7 @@ public enum PlanSolver {
                 return StudioGoalOutlook(goalId: id, measure: .criticalSpeed, now: profile.criticalSpeed?.value,
                                          expected: nil, coverage: coverage)
             case .strength:
-                let lifts = goal.lifts.compactMap { profile.oneRepMax[$0.exerciseId]?.value }
+                let lifts = goal.lifts.compactMap { profile.oneRepMax(ofExercise: $0.exerciseId, catalog: catalog)?.value }
                 let now = !goal.lifts.isEmpty && lifts.count == goal.lifts.count ? lifts.reduce(0, +) : nil
                 var expected: StudioEstimate?
                 // The wearer's own weekly gain carried forward, only when the plan gives the goal what it could use

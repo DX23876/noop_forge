@@ -83,8 +83,9 @@ public enum PlanSimulation {
     /// up to the day before `from`; later rows are ignored. Days of the simulation before the plan starts, and a short
     /// gap between the history and `from`, carry the wearer's usual daily load. The outlooks do not depend on the lane.
     public static func run(plan: StudioPlan, profile: AthleteProfile, history: [DailyLoad], from: String,
-                           lane: TrainingLaneKind = .cardio, strengthRPEHistory: [Double] = []) -> StudioForecast {
-        let goalOutlooks = outlooks(plan: plan, profile: profile, from: from)
+                           lane: TrainingLaneKind = .cardio, strengthRPEHistory: [Double] = [],
+                           catalog: [TrainingExercise] = []) -> StudioForecast {
+        let goalOutlooks = outlooks(plan: plan, profile: profile, from: from, catalog: catalog)
         let end = StudioDay.add(plan.startDay, plan.totalWeeks * 7 - 1)
         guard plan.totalWeeks > 0, let span = StudioDay.days(from: from, to: end), span >= 0 else {
             return StudioForecast(days: [], outlooks: goalOutlooks, valleys: [])
@@ -306,11 +307,13 @@ public enum PlanSimulation {
 
     /// What the plan is expected to do for each goal, from `from` on. Goals without a model here (muscle, mobility,
     /// sport, weight loss, maintain) are left out; a modelled goal without the data it needs has `expected` nil.
-    public static func outlooks(plan: StudioPlan, profile: AthleteProfile, from: String) -> [StudioGoalOutlook] {
+    /// `catalog` resolves a goal lift's id to the key the wearer's 1RM is stored under.
+    public static func outlooks(plan: StudioPlan, profile: AthleteProfile, from: String,
+                                catalog: [TrainingExercise] = []) -> [StudioGoalOutlook] {
         plan.goals.goals.compactMap { goal in
             switch goal.kind {
             case .race: return raceOutlook(goal, plan: plan, profile: profile, from: from)
-            case .strength: return strengthOutlook(goal, plan: plan, profile: profile, from: from)
+            case .strength: return strengthOutlook(goal, plan: plan, profile: profile, from: from, catalog: catalog)
             case .health: return healthOutlook(goal, plan: plan, profile: profile, from: from)
             default: return nil
             }
@@ -364,7 +367,7 @@ public enum PlanSimulation {
     }
 
     static func strengthOutlook(_ goal: StudioGoal, plan: StudioPlan, profile: AthleteProfile,
-                                from: String) -> StudioGoalOutlook {
+                                from: String, catalog: [TrainingExercise] = []) -> StudioGoalOutlook {
         let span = weeks(plan, from: from, through: goal.dueDay).filter { !plan.isLighterWeek($0.index) }
         let strengthCount = span.map { $0.sessions.filter { s in
             if case .strength = s.content { return true }
@@ -373,7 +376,7 @@ public enum PlanSimulation {
         let strengthWeeks = strengthCount.filter { $0 > 0 }.count
         let served = strengthCount.filter { $0 >= StudioConstants.strengthFrequencyPerPattern.lowerBound }.count
         let coverage = span.isEmpty ? 0 : Double(served) / Double(span.count)
-        let maxima = goal.lifts.map { profile.oneRepMax[$0.exerciseId] }
+        let maxima = goal.lifts.map { profile.oneRepMax(ofExercise: $0.exerciseId, catalog: catalog) }
         guard !maxima.isEmpty, maxima.allSatisfy({ $0 != nil }) else {
             return StudioGoalOutlook(goalId: goal.id, measure: .oneRepMaxKg, now: nil, expected: nil, coverage: coverage)
         }
