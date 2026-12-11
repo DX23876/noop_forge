@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 late (Training Studio round 2 closed out: open nits fixed, all builds, real-data check, full local run)
+Last updated: 2026-12-11 late (Training Studio round 2 closed out, decisions S35 to S61 approved)
 
 ## Release
 
@@ -26,8 +26,8 @@ takes v119.
     threshold (/100 m) as the wearer's own values.
   - `3f4c728f1` strength logger (owner order via the watch session): Not now and a swipe down after a logged plan
     routine mark its row done; a strength session of today starts from its plan-page sheet; two strength sessions
-    on one day each start their own routine (`StudioMaterialize.routine(of:planId:week:among:)`). Decision S61
-    (agent, owner checks): the sheet's start covers today's sessions only.
+    on one day each start their own routine (`StudioMaterialize.routine(of:planId:week:among:)`). Decision S61:
+    the sheet's start covers today's sessions only.
   - `7a6b79b3f` the three new strings in all nine languages.
   - `f13b2e004` (real data) a key session squeezed below its warm-up and cool-down turns easy instead of one cold
     block at threshold (a 13-minute "threshold ride" failed its own easy-share audit every build week).
@@ -45,8 +45,11 @@ takes v119.
   "NOOP Goals Demo" simulator, both Android flavours; Xcode 27.2, not the pinned 26.6); NOOPiOS simulator, macOS
   Strand and NOOPWatch builds; StrandAnalytics 3809, StrandTraining 642, StrandCore 1097 tests; Tools Python 746;
   i18n gate and doc lint pass. Not checked: a real iPhone or strap, the new strength start and Not now by tapping in
-  the simulator, the profile page with real data on screen. Still open owner question: learn critical power and
-  swim threshold from recorded workouts, or keep stated values only?
+  the simulator, the profile page with real data on screen.
+- `404e5e390` replaced the real lift value in two 1RM tests with a neutral one (test only); `Tools/local-tests.sh`
+  has not run on that tree, so it runs again before any push.
+- Decisions S35 to S61 approved by the owner on 2026-12-11 ("Ich nicke alles ab"). The one open owner question:
+  should critical power and the swim threshold learn from recorded workouts, or stay on stated values only?
 
 ## Checkpoint 2026-12-11 night (Training Studio round 2 rest, branch `feature/training-studio`, local only)
 
@@ -73,8 +76,6 @@ takes v119.
 - Left open from the review (nits): a balance step-up also rewrites past weeks; the profile bar draws swim bars
   by running pace; the stated critical power and swim threshold are not yet shown on the profile page; the golfer
   persona's short strength sessions predate the round.
-- Owner checks: decisions S47 to S60 in `decisions.md`. Open owner question: should critical power and the swim
-  threshold learn from recorded workouts (power from Health, fitted CP and CSS), or stay on stated values only?
 - Last commit `712a9002e`; working tree clean apart from the untracked `artifacts/` and a strap log, never
   committed. Second check by the main session on 2026-12-12: commits all as DX23876 without AI trailer, each
   with "Analysis migration required"; StrandTraining 638 and Tools Python 746 green again, i18n gate and doc lint
@@ -104,7 +105,6 @@ takes v119.
   quick start through to the first week on demo data. Compiled under Xcode 27.2, not the pinned Xcode.
   Not checked: `Tools/local-tests.sh`, the macOS `Strand` build (shared `Profile.swift`, exercise library files),
   Android (follow-ups on every Studio commit), a real strap, a full photo round of every changed page.
-- Owner checks: decisions S35 to S46 in `decisions.md`.
 
 ## Checkpoint 2026-12-11 afternoon (Training Studio, branch `feature/training-studio`, local only)
 

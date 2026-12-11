@@ -3468,5 +3468,9 @@ The owner wants the best training planner of all time as the app's showcase, in 
   routine of the plan marks its planned row done whatever the wearer answers on the completion screen (Save, Not
   now or a swipe down), with no answers and no feedback rows unless given. Agent decision, owner checks.
 
+- **Approved:** the owner approved every agent decision S35 to S61 above on 2026-12-11 ("Ich nicke alles ab", by
+  voice through the Apple Watch session). Each "Agent decision, owner checks" stays as written, as history. Not
+  covered: whether critical power and the swim threshold learn from recorded workouts or stay on stated values.
+
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

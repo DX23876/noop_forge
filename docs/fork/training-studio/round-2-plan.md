@@ -34,6 +34,9 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 
 ## Decisions taken overnight (agent, owner checks)
 
+Approved by the owner on 2026-12-11 ("Ich nicke alles ab"), together with decisions S35 to S61 in
+`docs/fork/decisions.md`. The list below stays as it was decided.
+
 1. Effort after a session uses the existing session-RPE store (`trainingSessionRating`, 1 to 10); no second store.
    Feeling and the other answers get one small table when they are built.
 2. AgeLess for new wearers asks two questions (weekly training, share out of breath), not three: sleep cannot
