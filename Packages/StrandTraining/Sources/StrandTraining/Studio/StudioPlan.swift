@@ -125,6 +125,9 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     /// last offered; nil reads as level 1 from the plan's start. Optional, so older setups decode.
     public var balanceLevel: Int?
     public var balanceLevelSince: String?
+    /// Critical power (or FTP) in watts the wearer states for cycling (round-2 plan E slice 1); a measured value
+    /// would win once the athlete model fits one. Optional, so older setups decode.
+    public var statedCriticalPowerW: Int?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],
@@ -189,6 +192,9 @@ public struct StudioSetup: Codable, Equatable, Sendable {
         }
         if p.longestRecentMinutes[.running] == nil, let longest = statedLongestRunMinutes, longest > 0 {
             p.longestRecentMinutes[.running] = longest
+        }
+        if p.criticalPower == nil, let cp = statedCriticalPowerW, StudioConstants.criticalPowerRangeW.contains(cp) {
+            p.criticalPower = StudioEstimate(value: Double(cp), basis: .personal)
         }
         return p
     }

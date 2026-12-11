@@ -71,6 +71,9 @@ public struct AthleteProfile: Codable, Equatable, Sendable {
     /// Critical speed in metres per second (running), and the distance reserve above it (D′, metres).
     public var criticalSpeed: StudioEstimate?
     public var dPrime: StudioEstimate?
+    /// Critical power in watts (cycling), round-2 plan E slice 1. Only a value the wearer states for now
+    /// (`StudioSetup.statedCriticalPowerW`, read as `.personal`); nil in every stored profile from before.
+    public var criticalPower: StudioEstimate?
     /// Maximal and resting heart rate, bpm.
     public var maxHeartRate: StudioEstimate?
     public var restingHeartRate: StudioEstimate?
@@ -108,7 +111,7 @@ public struct AthleteProfile: Codable, Equatable, Sendable {
                 recoveryHours: [StudioRecoveryKind: StudioEstimate] = [:],
                 adherenceByWeekday: [TrainingWeekday: StudioEstimate] = [:],
                 usualStartByWeekday: [TrainingWeekday: Int] = [:], durationKept: StudioEstimate? = nil,
-                computedFor: String, sex: StudioSex = .unspecified) {
+                computedFor: String, sex: StudioSex = .unspecified, criticalPower: StudioEstimate? = nil) {
         self.oneRepMax = oneRepMax; self.strengthGainPerWeek = strengthGainPerWeek
         self.volumeTolerance = volumeTolerance; self.experience = experience
         self.criticalSpeed = criticalSpeed; self.dPrime = dPrime; self.maxHeartRate = maxHeartRate
@@ -116,7 +119,7 @@ public struct AthleteProfile: Codable, Equatable, Sendable {
         self.recentRunMinutesPerWeek = recentRunMinutesPerWeek; self.longestRecentMinutes = longestRecentMinutes
         self.recoveryHours = recoveryHours; self.adherenceByWeekday = adherenceByWeekday
         self.usualStartByWeekday = usualStartByWeekday; self.durationKept = durationKept
-        self.computedFor = computedFor; self.sex = sex
+        self.computedFor = computedFor; self.sex = sex; self.criticalPower = criticalPower
     }
 }
 

@@ -536,7 +536,10 @@ enum StudioDuration {
     /// role (warm-up, recovery and cool-down very easy, strides all out, the rest the session's effort).
     static func effort(_ step: StudioStep, session s: StudioSession, profile: AthleteProfile?) -> StudioEffort {
         switch step.target {
-        case .effort?, .zone?, .criticalSpeedShare?: return step.target!.effort
+        case .effort?, .zone?, .criticalSpeedShare?, .criticalPowerShare?: return step.target!.effort
+        case .power?:
+            if s.family == .cycling,
+               let e = StudioTargetResolver.effort(of: step.target!, profile: profile, family: .cycling) { return e }
         case .pace(let fast, let slow)?:
             if s.family == .running, let cs = profile?.criticalSpeed?.value, cs > 0, fast + slow > 0 {
                 let share = 2000 / Double(fast + slow) / cs

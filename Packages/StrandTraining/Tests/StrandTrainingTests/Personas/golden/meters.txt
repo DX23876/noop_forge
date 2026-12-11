@@ -34,3 +34,6 @@ climber minimal: placements 3 memo 0 nodes 12 capped 0 objectives 4 season 2 aud
 hiker primaryFirst: placements 95 memo 21 nodes 4432 capped 0 objectives 101 season 2 audits 1
 hiker balanced: placements 75 memo 11 nodes 3477 capped 0 objectives 76 season 4 audits 1
 hiker minimal: placements 95 memo 16 nodes 3254 capped 0 objectives 105 season 4 audits 1
+riderPower primaryFirst: placements 16 memo 10 nodes 277 capped 0 objectives 21 season 3 audits 1
+riderPower balanced: placements 17 memo 10 nodes 281 capped 0 objectives 22 season 2 audits 1
+riderPower minimal: placements 15 memo 4 nodes 126 capped 0 objectives 18 season 9 audits 1

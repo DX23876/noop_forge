@@ -190,6 +190,15 @@ public enum StudioConstants {
     public static let balanceDays = 3
     public static let balanceMinutes = 15...20
 
+    // MARK: Cycling power (round-2 plan E slice 1)
+
+    /// Critical power a wearer may state, watts (the spec's fit gate, 50 to 600 W).
+    public static let criticalPowerRangeW = 50...600
+    /// Easy riding ends at this share of critical power: the Coggan "endurance" zone ends at 75 % of FTP, read on CP
+    /// (CP sits close to FTP for most riders; Jones 2019 places CP at the maximal metabolic steady state). NOOP
+    /// mapping, labelled so.
+    public static let easyCeilingFractionOfCP = 0.75
+
     // MARK: Match days (round-2 plan E slice 4a)
 
     /// The day before and the day after a match hold at most easy work of this length, or mobility, and no strength.

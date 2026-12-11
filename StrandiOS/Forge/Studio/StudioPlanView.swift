@@ -138,7 +138,7 @@ struct StudioPlanView: View {
                                nutrition: nutritionLine(item.session, week: item.week))
         }
         .fullScreenCover(item: $guided) { session in
-            StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm },
+            StudioGuidedSessionView(session: session, profile: plan.setup.effectiveProfile(studio.profile), heartRate: { appModel.bpm },
                                     recap: { player in
                                         await studio.recap(session, plan: plan, week: guidedWeek, player: player, repo: repo)
                                     },

@@ -3415,6 +3415,19 @@ The owner wants the best training planner of all time as the app's showcase, in 
   up rebuilds only the balance blocks at their own length (`StudioBalanceLevel.steppedUp`), so no other session and
   no validator repair is touched. Feedback-led steps still wait for P1's answers. The guided session shows the
   drill's name but not yet its cue. Never a promise of fewer falls. Agent decision, owner checks.
+- **S57** P7 slice 1, cycling power: only 1c, on a value the wearer states. The builder asks a cycling goal for "Your
+  power (CP or FTP)" (`StudioSetup.statedCriticalPowerW`, 50 to 600 W, read as `.personal` into
+  `AthleteProfile.criticalPower`; a measured value would always win). Rides then aim at shares of critical power
+  (`StudioTarget.criticalPowerShare`, Coggan's levels read on CP: easy to 0.75, threshold 0.95 to 1.02, hard 1.06 to
+  1.20; cut points 0.56, 0.76, 0.88, 0.95, 1.03, 1.21, every band's edges and middle reading back as its own effort,
+  `easyCeilingFractionOfCP` 0.75). The guided session says "Hold 238 to 255 watts", a watts target reads as an effort
+  once a power is known, the audit reads both, and the coach can read and write `cp_share`. Not built, because each
+  needs the owner first: 1a (power in the workout recording and the Health `cyclingPower` read, which adds a
+  permission prompt, an open point of the spec) and 1b (fitting CP and W′ from recorded rides, an analysis migration
+  on AI-40); the CP field test, the outlook's `criticalPower` measure and the "From what you told us" row on the
+  athlete profile wait with them. The mapping of Coggan's levels onto CP is NOOP's and wants a science.md entry, as
+  the spec's open points say. Persona `riderPower` is new; every stored plan, profile and setup encodes as before.
+  Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

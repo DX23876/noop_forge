@@ -86,7 +86,7 @@ struct StudioActiveCard: View {
             await studio.loadWeekBehind(plan, repo: repo)
         }
         .fullScreenCover(item: $guided) { session in
-            StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm },
+            StudioGuidedSessionView(session: session, profile: plan.setup.effectiveProfile(studio.profile), heartRate: { appModel.bpm },
                                     recap: { player in await studio.recap(session, plan: plan, player: player, repo: repo) },
                                     onFinish: { finish in
                                         Task { await studio.recordGuided(session, plan: plan, finish: finish, repo: repo) }

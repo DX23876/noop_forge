@@ -100,6 +100,7 @@ enum SolverContent {
                           profile: AthleteProfile, serves: [String], primaryId: String?) -> StudioSession {
         let walking = family == .walking || family == .hiking
         let cs = family == .running ? profile.criticalSpeed : nil
+        let cp = family == .cycling ? profile.criticalPower : nil
         let recover = recovery(profile)
         var step: LadderStep
         var effort = StudioEffort.easy
@@ -137,7 +138,7 @@ enum SolverContent {
                 if phase == .taper { base.append(.taper) }
             }
         }
-        var steps = convert(step, id: id, cs: cs, recover: recover)
+        var steps = convert(step, id: id, cs: cs, cp: cp, recover: recover)
         if withStrides, let last = steps.last, case .seconds(let s) = last.length, s > (strides.fastS + strides.easyS) * strides.count {
             let cut = (strides.fastS + strides.easyS) * strides.count
             steps[steps.count - 1].length = .seconds(s - cut)
@@ -170,7 +171,16 @@ enum SolverContent {
         }
     }
 
-    static func target(_ effort: StudioEffort, cs: StudioEstimate?) -> StudioTarget {
+    static func target(_ effort: StudioEffort, cs: StudioEstimate?, cp: StudioEstimate? = nil) -> StudioTarget {
+        if cp != nil, cs == nil {
+            // Cycling with a critical power: the same efforts as shares of CP (`StudioTargetResolver`).
+            switch effort {
+            case .recovery, .easy, .threshold, .hard:
+                let band = StudioTargetResolver.criticalPowerShare[effort == .recovery ? .easy : effort]!
+                return .criticalPowerShare(low: band.lowerBound, high: band.upperBound)
+            default: return .effort(effort)
+            }
+        }
         guard cs != nil else { return .effort(effort) }
         switch effort {
         case .recovery, .easy: return .criticalSpeedShare(low: easyCS.lowerBound, high: easyCS.upperBound)
@@ -182,7 +192,8 @@ enum SolverContent {
 
     /// A ladder step as Studio steps: an easy first block is the warm-up, an easy last block the cool-down, a pair of
     /// blocks with the same repeats a repeated group of work and recovery.
-    static func convert(_ step: LadderStep, id: String, cs: StudioEstimate?, recover: StudioStepLength) -> [StudioStep] {
+    static func convert(_ step: LadderStep, id: String, cs: StudioEstimate?, cp: StudioEstimate? = nil,
+                        recover: StudioStepLength) -> [StudioStep] {
         let blocks = step.blocks
         var out: [StudioStep] = []
         var i = 0
@@ -195,10 +206,10 @@ enum SolverContent {
                 out.append(StudioStep(id: "\(id)-g\(i)", role: .work, length: .seconds(0),
                                       children: [StudioStep(id: "\(id)-w\(i)", role: .work,
                                                             length: .seconds(Int(b.minutes * 60)),
-                                                            target: target(e, cs: cs),
+                                                            target: target(e, cs: cs, cp: cp),
                                                             cue: b.kind == .incline ? "incline" : nil),
                                                  StudioStep(id: "\(id)-r\(i)", role: .recover, length: restLength,
-                                                            target: target(effort(rest.kind), cs: cs))],
+                                                            target: target(effort(rest.kind), cs: cs, cp: cp))],
                                       repeats: b.repeats))
                 i += 2
                 continue
@@ -208,7 +219,7 @@ enum SolverContent {
             else if blocks.count > 1 && i == blocks.count - 1 && e.isEasy { role = .cooldown }
             else { role = e > .easy ? .work : .steady }
             out.append(StudioStep(id: "\(id)-b\(i)", role: role, length: .seconds(Int(b.minutes * 60)),
-                                  target: target(e, cs: cs), cue: b.kind == .incline ? "incline" : nil))
+                                  target: target(e, cs: cs, cp: cp), cue: b.kind == .incline ? "incline" : nil))
             i += 1
         }
         return out

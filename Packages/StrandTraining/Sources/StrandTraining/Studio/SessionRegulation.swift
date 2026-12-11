@@ -48,6 +48,14 @@ public enum StudioTargetResolver {
         .threshold: 0.95...1.00, .hard: 1.05...1.15, .sprint: 1.15...1.30,
     ]
 
+    /// Share of critical power per effort (cycling): the Coggan power levels read on CP instead of FTP (Allen and
+    /// Coggan; CP and FTP agree within a few percent for most riders, Jones 2019). Every middle reads back as its own
+    /// effort through `effort(ofCriticalPowerShare:)`. NOOP mapping, labelled so.
+    public static let criticalPowerShare: [StudioEffort: ClosedRange<Double>] = [
+        .recovery: 0.45...0.55, .easy: 0.56...StudioConstants.easyCeilingFractionOfCP, .steady: 0.76...0.87,
+        .tempo: 0.88...0.94, .threshold: 0.95...1.02, .hard: 1.06...1.20, .sprint: 1.21...1.50,
+    ]
+
     /// Share of heart-rate reserve (Karvonen: rest + share x (max - rest)) per effort, used when the resting heart
     /// rate is known. Anchored on the ACSM intensity classes (Garber 2011, Med Sci Sports Exerc 43:1334-59: moderate
     /// 40 to 59 % HRR, vigorous 60 to 89 %, near-maximal from 90 %); the split points inside them are NOOP choices and
@@ -73,9 +81,16 @@ public enum StudioTargetResolver {
         switch target {
         case .effort(let e):
             let pace = a.cs.flatMap { cs in criticalSpeedShare[e].map { paceBand(share: $0, cs: cs.value) } }
+            let power = a.cp.flatMap { cp in criticalPowerShare[e].map { powerBand(share: $0, cp: cp.value) } }
             let hr = heartRateBand(effort: e, athlete: a, edges: edges)
-            return StudioResolvedTarget(effort: e, paceBand: pace, heartRateBand: hr.band,
-                                        basis: weakest([pace == nil ? nil : a.cs?.basis] + hr.bases))
+            return StudioResolvedTarget(effort: e, paceBand: pace, heartRateBand: hr.band, powerBand: power,
+                                        basis: weakest([pace == nil ? nil : a.cs?.basis,
+                                                        power == nil ? nil : a.cp?.basis] + hr.bases))
+        case .criticalPowerShare(let low, let high):
+            let e = effort(ofCriticalPowerShare: (low + high) / 2)
+            guard let cp = a.cp, low > 0, high >= low else { return StudioResolvedTarget(effort: e) }
+            return StudioResolvedTarget(effort: e, powerBand: powerBand(share: low...high, cp: cp.value),
+                                        basis: cp.basis)
         case .zone(let z):
             let zone = min(max(z, 1), 5)
             guard let top = a.maxHR else { return StudioResolvedTarget(effort: target.effort) }
@@ -101,14 +116,19 @@ public enum StudioTargetResolver {
             }
             return StudioResolvedTarget(effort: read.effort, heartRateBand: band, basis: weakest(read.bases))
         case .power(let low, let high):
-            // The profile holds no critical power yet, so a power band carries no effort of its own.
-            return StudioResolvedTarget(effort: target.effort, effortKnown: false,
-                                        powerBand: min(low, high)...max(low, high))
+            let band = min(low, high)...max(low, high)
+            // Without a critical power a band of watts carries no effort of its own.
+            guard let cp = a.cp, band.lowerBound > 0 else {
+                return StudioResolvedTarget(effort: target.effort, effortKnown: false, powerBand: band)
+            }
+            let middle = Double(band.lowerBound + band.upperBound) / 2
+            return StudioResolvedTarget(effort: effort(ofCriticalPowerShare: middle / cp.value), powerBand: band,
+                                        basis: cp.basis)
         }
     }
 
     /// The effort of `target` for this athlete, or nil when an absolute target cannot be read (no critical speed for
-    /// a pace, no maximal heart rate for a heart rate, any power target).
+    /// a pace, no maximal heart rate for a heart rate, no critical power for watts).
     public static func effort(of target: StudioTarget, profile: AthleteProfile?, family: PlannedDay.Family = .running,
                               populationMaxHeartRate: Double? = nil) -> StudioEffort? {
         let r = resolve(target, profile: profile, family: family, populationMaxHeartRate: populationMaxHeartRate)
@@ -131,6 +151,20 @@ public enum StudioTargetResolver {
         }
     }
 
+    /// The effort a share of critical power stands for: the lower edges of `criticalPowerShare`, the gap between
+    /// threshold and hard split at 1.03 (cut points 0.56, 0.76, 0.88, 0.95, 1.03, 1.21).
+    public static func effort(ofCriticalPowerShare share: Double) -> StudioEffort {
+        switch share {
+        case ..<0.56: return .recovery
+        case ..<0.76: return .easy
+        case ..<0.88: return .steady
+        case ..<0.95: return .tempo
+        case ..<1.03: return .threshold
+        case ..<1.21: return .hard
+        default: return .sprint
+        }
+    }
+
     /// The effort a share of heart-rate reserve stands for (lower edges of `heartRateReserveShare`). Heart rate never
     /// reads as a sprint: it lags too far behind efforts of a few seconds to show one.
     public static func effort(ofHeartRateReserveShare share: Double) -> StudioEffort {
@@ -149,11 +183,13 @@ public enum StudioTargetResolver {
     /// The athlete values the resolver reads, each with its provenance.
     private struct Athlete {
         var cs: StudioEstimate?
+        var cp: StudioEstimate?
         var maxHR: StudioEstimate?
         var rest: StudioEstimate?
 
         init(profile: AthleteProfile?, family: PlannedDay.Family, populationMax: Double?) {
             cs = family == .running ? profile?.criticalSpeed.flatMap { $0.value > 0 ? $0 : nil } : nil
+            cp = family == .cycling ? profile?.criticalPower.flatMap { $0.value > 0 ? $0 : nil } : nil
             if let m = profile?.maxHeartRate, m.value > 0 { maxHR = m }
             else if let p = populationMax, p > 0 { maxHR = StudioEstimate(value: p, basis: .population) }
             if let r = profile?.restingHeartRate, let m = maxHR, r.value > 0, r.value < m.value { rest = r }
@@ -164,6 +200,10 @@ public enum StudioTargetResolver {
         let fast = Int((1000 / (cs * share.upperBound)).rounded())
         let slow = Int((1000 / (cs * share.lowerBound)).rounded())
         return min(fast, slow)...max(fast, slow)
+    }
+
+    private static func powerBand(share: ClosedRange<Double>, cp: Double) -> ClosedRange<Int> {
+        Int((cp * share.lowerBound).rounded())...Int((cp * share.upperBound).rounded())
     }
 
     private static func heartRateBand(effort: StudioEffort, athlete a: Athlete,

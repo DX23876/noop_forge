@@ -302,7 +302,7 @@ enum StudioStepText {
         case .pace(let fast, let slow): return String(localized: "\(pace(fast))–\(pace(slow)) /km")
         case .heartRate(let low, let high): return String(localized: "\(low)–\(high) bpm")
         case .power(let low, let high): return String(localized: "\(low)–\(high) W")
-        case .criticalSpeedShare: return StudioKind.effortWord(target.effort)
+        case .criticalSpeedShare, .criticalPowerShare: return StudioKind.effortWord(target.effort)
         }
     }
 

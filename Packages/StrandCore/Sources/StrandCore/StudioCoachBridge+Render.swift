@@ -496,6 +496,7 @@ extension StudioCoachBridge {
         case .heartRate(let lo, let hi): return "\(lo)-\(hi) bpm"
         case .power(let lo, let hi): return "\(lo)-\(hi) W"
         case .criticalSpeedShare(let lo, let hi): return "\(Int((lo * 100).rounded()))-\(Int((hi * 100).rounded()))% CS"
+        case .criticalPowerShare(let lo, let hi): return "\(Int((lo * 100).rounded()))-\(Int((hi * 100).rounded()))% CP"
         }
     }
 

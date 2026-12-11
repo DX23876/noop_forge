@@ -332,6 +332,9 @@ enum StudioGuidedText {
         if let band = step.paceBand {
             return String(localized: "Pace \(StudioStepText.pace(band.lowerBound))–\(StudioStepText.pace(band.upperBound)) /km")
         }
+        if let band = step.powerBand {
+            return String(localized: "Hold \(band.lowerBound) to \(band.upperBound) watts")
+        }
         if let band = step.heartRateBand { return String(localized: "Pulse \(band.lowerBound)–\(band.upperBound)") }
         if let kg = step.suggestedKg {
             return Measurement(value: kg, unit: UnitMass.kilograms).formatted(.measurement(width: .abbreviated, usage: .asProvided))

@@ -106,6 +106,17 @@ final class StudioPersonaBankTests: XCTestCase {
                                              StudioGoal(id: "health", kind: .health)],
                                             days([(.tuesday, 45), (.thursday, 45), (.saturday, 60), (.sunday, 180)]),
                                             StudioSetup(experience: .beginner, addsStrength: true), empty)))
+        // Round-2 plan E slice 1: a rider who states a critical power.
+        out.append(Persona(id: "riderPower", note: "Rides four days with a stated critical power of 250 W, strength declined.",
+                           request: request([StudioGoal(id: "ride", kind: .endurance, family: .cycling)],
+                                            days([(.tuesday, 60), (.thursday, 60), (.saturday, 150), (.sunday, 90)]),
+                                            {
+                                                var s = StudioSetup(experience: .intermediate, addsStrength: false)
+                                                s.statedCriticalPowerW = 250
+                                                return s
+                                            }(),
+                                            AthleteProfile(experience: .intermediate,
+                                                           longestRecentMinutes: [.cycling: 120], computedFor: start))))
         return out
     }()
 

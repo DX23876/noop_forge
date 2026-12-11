@@ -224,7 +224,8 @@ enum StudioToolSchema {
     static let step: [String: Any] = ["type": "object", "description":
         "role: \(words(StudioStep.Role.allCases)); length: seconds, minutes, meters or km, or until_hr_below with max_s, "
         + "or open; target: {effort | zone 1-5 | pace [\"m:ss\",\"m:ss\"] per km | hr [low,high] | power [low,high] | "
-        + "cs_share [low,high]}; cue. A repeat is {repeats, steps: [...]}."]
+        + "cs_share [low,high] (running) | cp_share [low,high] (cycling, share of critical power)}; cue. "
+        + "A repeat is {repeats, steps: [...]}."]
 
     static let session: [String: Any] = ["type": "object", "required": ["weekday"], "properties": [
         "weekday": weekday,

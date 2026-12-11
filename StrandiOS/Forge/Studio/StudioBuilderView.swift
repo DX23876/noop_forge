@@ -236,6 +236,35 @@ struct StudioBuilderView: View {
         .forgeCard()
     }
 
+    /// A cycling goal: the wearer may state a critical power or FTP, so rides carry watts (round-2 plan E slice 1).
+    private var ridesInPlan: Bool {
+        goals.goals.contains { $0.isEndurance && $0.family == .cycling }
+    }
+
+    private var cyclingPower: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(String(localized: "Cycling power")).font(ForgeFont.section)
+            Text(String(localized: "The power you can hold for a long time, about an hour. With it, rides show watts; without it, they show effort."))
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4).padding(.bottom, 8)
+            HStack {
+                Text(String(localized: "Your power (CP or FTP)"))
+                Spacer()
+                Picker(String(localized: "Your power (CP or FTP)"), selection: $setup.statedCriticalPowerW) {
+                    Text(String(localized: "Not sure")).tag(Int?.none)
+                    ForEach(Array(stride(from: 100, through: 400, by: 10)), id: \.self) { w in
+                        Text(String(localized: "\(w) W")).tag(Int?.some(w))
+                    }
+                }
+                .pickerStyle(.menu)
+                .tint(ForgeColor.tabTint(.training))
+            }
+            .padding(.vertical, 4)
+        }
+        .forgeCard()
+    }
+
     private var bodyCard: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
@@ -263,6 +292,7 @@ struct StudioBuilderView: View {
                 }
             }
             if needsRunningStart { runningStart }
+            if ridesInPlan { cyclingPower }
             VStack(alignment: .leading, spacing: 0) {
                 Text(String(localized: "Spare these")).font(ForgeFont.section).padding(.bottom, 8)
                 ForEach(BodyCare.Part.allCases, id: \.self) { part in

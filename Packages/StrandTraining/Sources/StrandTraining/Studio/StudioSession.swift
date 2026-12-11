@@ -62,6 +62,9 @@ public enum StudioTarget: Codable, Equatable, Hashable, Sendable {
     /// Pace as a share of the athlete's critical speed (1.0 = critical speed). Resolved to a pace when the session
     /// is guided, so a plan keeps fitting as the athlete gets fitter.
     case criticalSpeedShare(low: Double, high: Double)
+    /// Power as a share of the athlete's critical power (1.0 = critical power), cycling only (round-2 plan E slice
+    /// 1). Resolved to watts when the session is guided.
+    case criticalPowerShare(low: Double, high: Double)
 
     /// The effort the target stands for, for spacing and distribution rules that must read every kind of target.
     public var effort: StudioEffort {
@@ -73,6 +76,8 @@ public enum StudioTarget: Codable, Equatable, Hashable, Sendable {
         case .criticalSpeedShare(let low, let high):
             // The one table: the band reads as the effort of its middle (`StudioTargetResolver`).
             return StudioTargetResolver.effort(ofCriticalSpeedShare: (low + high) / 2)
+        case .criticalPowerShare(let low, let high):
+            return StudioTargetResolver.effort(ofCriticalPowerShare: (low + high) / 2)
         case .pace, .heartRate, .power:
             // Absolute numbers carry no effort without the athlete; `StudioTargetResolver` reads them with the profile.
             return .steady
