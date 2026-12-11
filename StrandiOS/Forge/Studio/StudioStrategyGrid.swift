@@ -116,6 +116,92 @@ enum StudioStrategyText {
         case .minimal: return String(localized: "studio.strategy.minimal", defaultValue: "Short on time")
         }
     }
+
+    /// Weekly minutes as hours, one decimal at most.
+    static func hours(_ minutes: Int) -> String {
+        (Double(minutes) / 60).formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale)) + " h"
+    }
+
+    /// Why this way, in one sentence; nil when the bars say it better.
+    static func reason(_ candidate: StudioCandidate) -> String? {
+        let h = hours(candidate.weeklyMinutes)
+        if PlanSolver.coversEveryGoal(candidate) {
+            return String(localized: "Every goal gets most of what it needs in \(h) a week.")
+        }
+        if candidate.strategy == .primaryFirst, candidate.outlooks.count > 1 {
+            return String(localized: "Your first goal gets the most in \(h) a week; the others keep going.")
+        }
+        return nil
+    }
+}
+
+/// The chosen way first (round-2 plan B.4.4): the suggestion as one card with the week's hours as its figure, why in a
+/// sentence and each goal's share as a bar. The three ways side by side stay one tap away, under it.
+struct StudioStrategyHero: View {
+    let goals: [StudioGoal]
+    let candidate: StudioCandidate
+    let recommended: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(recommended ? String(localized: "We suggest: \(StudioStrategyText.name(candidate.strategy))")
+                                 : StudioStrategyText.name(candidate.strategy))
+                    .font(ForgeFont.cardTitle)
+                    .foregroundStyle(ForgeColor.text)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(StudioStrategyText.hours(candidate.weeklyMinutes))
+                        .font(.system(.largeTitle, design: .rounded, weight: .light))
+                        .monospacedDigit()
+                        .foregroundStyle(ForgeColor.text)
+                        .contentTransition(.numericText())
+                    Text(String(localized: "\(candidate.plan.week(0).count) sessions"))
+                        .font(ForgeFont.body)
+                        .foregroundStyle(ForgeColor.secondary)
+                }
+                if let reason = StudioStrategyText.reason(candidate) {
+                    Text(reason)
+                        .font(ForgeFont.body)
+                        .foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(goals, id: \.id) { goal in
+                    let coverage = candidate.outlooks.first { $0.goalId == goal.id }?.coverage ?? 0
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 8) {
+                            Image(systemName: StudioGoalText.symbol(goal))
+                                .font(.system(.caption, weight: .semibold))
+                                .foregroundStyle(StudioGoalText.tint(goal))
+                                .frame(width: 16)
+                                .accessibilityHidden(true)
+                            Text(StudioGoalText.title(goal))
+                                .font(ForgeFont.body)
+                                .foregroundStyle(ForgeColor.text)
+                            Spacer(minLength: 8)
+                            Text(StudioGoalText.coverageWord(coverage))
+                                .font(.system(.footnote, weight: .semibold))
+                                .foregroundStyle(ForgeColor.secondary)
+                        }
+                        GeometryReader { proxy in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(ForgeColor.fill)
+                                Capsule().fill(StudioGoalText.tint(goal))
+                                    .frame(width: max(proxy.size.width * min(max(coverage, 0), 1), 8))
+                            }
+                        }
+                        .frame(height: 8)
+                        .accessibilityHidden(true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard()
+    }
 }
 
 /// What a plan does to AgeLess, in words (round-2 plan C.P2.2). The years always say "by the numbers": AgeLess is a
@@ -334,10 +420,7 @@ struct StudioStrategyGrid: View {
         .padding(.top, 12)
     }
 
-    private func hours(_ minutes: Int) -> String {
-        let h = Double(minutes) / 60
-        return h.formatted(.number.precision(.fractionLength(0...1))) + " h"
-    }
+    private func hours(_ minutes: Int) -> String { StudioStrategyText.hours(minutes) }
 
     /// Sessions in the plan's first full week.
     private func sessionCount(_ candidate: StudioCandidate) -> Int { candidate.plan.week(0).count }

@@ -35,6 +35,9 @@ struct ForgeTrainingFlagship: View {
     /// The Studio builder to open, with the system it starts from. An item, not a flag: a flag's sheet can read the
     /// system from before it was set.
     @State private var buildingStudio: StudioBuildRequest?
+    #if DEBUG
+    @State private var demoPage: StudioDemoPage?
+    #endif
     private var limits: PlanLimits { PlanSafety.limits(guidance?.safety ?? TrainingSafety.Constraints()) }
 
     private var stopped: Bool { guidance?.safety.stop ?? false }
@@ -157,6 +160,11 @@ struct ForgeTrainingFlagship: View {
                 }
             }
         }
+        #if DEBUG
+        .fullScreenCover(item: $demoPage) { page in
+            StudioDemoPageView(page: page, studio: studio, limits: limits)
+        }
+        #endif
         .sheet(item: $buildingStudio) { request in
             StudioBuilderView(studio: studio, limits: limits, system: request.system) { reload() }
                 .environmentObject(repo)
@@ -237,6 +245,11 @@ struct ForgeTrainingFlagship: View {
         run = await TrainingLadderState.read(repo: repo, kind: .run, hold: hold)
         await studio.load(repo: repo)
         await studio.loadAgeLess(repo: repo, age: profileStore.age, sexValue: profileStore.sex)
+        #if DEBUG
+        if let page = StudioDemoPage.requested {
+            if page == .builder { buildingStudio = StudioBuildRequest(system: nil) } else { demoPage = page }
+        }
+        #endif
     }
 
     private func sectionTitle(_ title: String) -> some View {

@@ -80,6 +80,7 @@ struct StudioGuidedSessionView: View {
     var onFinish: (StudioGuidedFinish) -> Void = { _ in }
     @State private var finishedRecap: StudioSessionRecap?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(session: StudioSession, profile: AthleteProfile?, heartRate: @escaping () -> Int?,
          recap: @escaping (GuidedPlayer) async -> StudioSessionRecap? = { _ in nil },
@@ -180,7 +181,11 @@ struct StudioGuidedSessionView: View {
                     .lineLimit(1)
                     .foregroundStyle(.white)
                     .contentTransition(.numericText(countsDown: true))
-                    .animation(.snappy, value: player.stepSeconds)
+                    .animation(reduceMotion ? nil : .snappy, value: player.stepSeconds)
+                    .padding(.horizontal, 24)
+                    .frame(width: ringSize, height: ringSize)
+                    // A timed step fills its ring as it runs (round-2 plan B.4.8), so the time left reads at a glance.
+                    .background { ring(progress(player)).id(player.current) }
                 if let line = StudioGuidedText.aim(step) {
                     Text(line).font(.system(.body)).foregroundStyle(.white.opacity(0.78))
                 }
@@ -193,6 +198,31 @@ struct StudioGuidedSessionView: View {
                 }
             }
             .accessibilityElement(children: .combine)
+        }
+    }
+
+    private let ringSize: CGFloat = 248
+
+    /// The share of a timed step that has run; nil for a step that ends by distance or by hand.
+    private func progress(_ player: GuidedPlayer) -> Double? {
+        switch player.step?.length {
+        case .seconds(let n) where n > 0: return min(1, Double(player.stepSeconds) / Double(n))
+        case .untilHeartRateBelow(_, let cap) where cap > 0: return min(1, Double(player.stepSeconds) / Double(cap))
+        default: return nil
+        }
+    }
+
+    @ViewBuilder private func ring(_ share: Double?) -> some View {
+        if let share {
+            ZStack {
+                Circle().stroke(.white.opacity(0.12), lineWidth: 8)
+                Circle().trim(from: 0, to: share)
+                    .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(reduceMotion ? nil : .linear(duration: 1), value: share)
+            }
+            .padding(4)
+            .accessibilityHidden(true)
         }
     }
 
@@ -228,6 +258,8 @@ struct StudioGuidedSessionView: View {
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.bordered)
+            // White on the dark stage: the kind's colour stays for the one forward action.
+            .tint(.white)
             Button { model.next() } label: {
                 Label(String(localized: "Skip"), systemImage: "forward.end.fill")
                     .frame(maxWidth: .infinity, minHeight: 50)

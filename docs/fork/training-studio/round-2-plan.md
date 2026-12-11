@@ -17,16 +17,16 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
 | P0 | Engine version in the plan document, persona bank with golden plans | built (S27) | A.1, A.5 |
 | P0 | Diet gaps (window of 21 days, past Studio rows) | built (S29) | A.4 |
 | P0 | Lighter-week bridge for Studio plans | spec | A.4 |
-| P0 | Nutrition card in the builder | not reached, spec | A.3, C.P3.4.1 |
-| P5 | Completion screen with effort and feeling, warm words | built (S30); "Tell me more", the strength logger's path and the rest-day line stay spec | B.4.1, B.2.1, B.4.5 |
-| P1 | "Your week" with the weekly question, 80 % counts as a good week | not reached, spec | B.4.2, B.2.3 |
+| P0 | Nutrition card in the builder | built (S32) | A.3, C.P3.4.1 |
+| P5 | Completion screen with effort and feeling, warm words | built (S30), the rest-day line on the board built (S34); "Tell me more" and the strength logger's path stay spec | B.4.1, B.2.1, B.4.5 |
+| P1 | "Your week" with the weekly question, 80 % counts as a good week | built (S33); the benefit line stays spec | B.4.2, B.2.3 |
 | P2 | AgeLess per strategy and on the plan page | built (S31); answers and countdown for new wearers stay spec | C.P2.1, C.P2.2, C.P2.4 |
 | P3 | Weight loss: three strength sessions with ample time | tried, withdrawn (see decisions) | C.P3.2 |
 | P1 | Choose today's session, spare a painful spot, like or dislike an exercise | spec | B.2.4 to B.2.7 |
 | P2 | Lever "Into my plan", weekly ageing pace, reasons with rotation | spec | C.P2.3, C.P2.5, C.P2.6 |
 | P3 | One target weight, weight picture, benefits, nutrition per goal | spec | C.P3.1 to C.P3.4 |
 | P4 | Strength for experienced lifters | spec | D |
-| P5 | Quick start and reveal, recommendation first, profile story, small joys | spec | B.4.3 to B.4.8 |
+| P5 | Quick start and reveal, recommendation first, profile story, small joys | recommendation first, profile story and the rest ring built (S34); quick start, reveal and the other small joys stay spec | B.4.3 to B.4.8 |
 | P6 | App links (goals, sleep, journal, WhatWorks, load, Journey, cycle, coach) | spec | C.P6 |
 | P0 | Reminders as if-then plans, solver meter | spec | A.6, A.7 |
 | P7 | Watts, swimming, triathlon, team-sport seasons, climbing and more, balance for older wearers | spec later | (not yet specced) |
@@ -52,6 +52,12 @@ best recommendation". Everything not built tonight stays here as a spec, not hal
    footballer's plan read as less training than today. Found by the code review.
 9. A plan day kept without its leg lifts before a match is titled "Upper body" (S28); a second such day in the same
    week carries the same name, without a letter.
+10. "Your week" counts days with any recorded session against the planned training days (as the week review did),
+    not the plan's done rows: only a guided session marks a row done, so rows would undercount a week logged elsewhere.
+11. The weekly answer "too much" leaves key endurance sessions as they are and keeps every session's main lift; the
+    lighter week then lowers the growth caps' reference, so the weeks after it may be eased too (S33).
+12. "Too little" adds one set to one accessory per strength session and relies on the validator to hold each
+    region at its ceiling, as for every taken offer, instead of a second region check in the offer.
 
 
 ## What the persona bank found on its first run (2026-12-10 night)

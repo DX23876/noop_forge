@@ -38,7 +38,7 @@ struct StudioActiveCard: View {
             StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: current,
                              eventWeek: plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:)),
                              selected: $selected, compact: true)
-            if let behind = studio.weekBehind { weekBehindCard(behind) }
+            if let behind = studio.weekBehind { yourWeek(behind) }
             if let offer = studio.morningOffer(for: plan, advice: advice,
                                                illness: TrainingGuidancePrefs.illnessRaised) {
                 StudioOfferCard(offer: offer, before: today.first { offer.changes[offer.day]?.contains($0) != true },
@@ -65,35 +65,24 @@ struct StudioActiveCard: View {
         }
     }
 
-    /// Last week in two sentences (`WeekReview`), with the smaller week to take when the review offers it.
-    private func weekBehindCard(_ behind: StudioController.WeekBehind) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(WeekReviewText.title, systemImage: "calendar")
-                .font(.system(.subheadline, weight: .semibold))
-                .foregroundStyle(ForgeColor.secondary)
-            ForEach(WeekReviewText.lines(behind.review), id: \.self) { line in
-                Text(line).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack(spacing: 12) {
-                if behind.offer != nil {
-                    Button { Task { await studio.answer(behind, take: true, plan: plan, limits: limits, repo: repo) } } label: {
-                        Text(String(localized: "Take the smaller week"))
-                            .font(.system(.callout, weight: .semibold)).frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(ForgeColor.tabTint(.training))
-                    .modifier(StudioProminentText())
+    /// "Your week", with the weekly question and the review's smaller week (`StudioYourWeekCard`).
+    private func yourWeek(_ behind: StudioController.WeekBehind) -> some View {
+        StudioYourWeekCard(
+            behind: behind, answered: studio.weekAnswered,
+            onAnswer: { answer in Task { await studio.answerWeek(behind, answer, plan: plan, repo: repo) } },
+            onTakeAnswer: { offer in
+                Task {
+                    await studio.take(offer, plan: plan, limits: limits, repo: repo)
+                    await studio.answer(behind, take: false, plan: plan, limits: limits, repo: repo)
                 }
-                Button { Task { await studio.answer(behind, take: false, plan: plan, limits: limits, repo: repo) } } label: {
-                    Text(behind.offer == nil ? String(localized: "Got it") : String(localized: "Keep my plan"))
-                        .font(.system(.callout)).frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
-            }
-        }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.raised))
+            },
+            onKeepAnswer: { offer in
+                studio.keep(offer)
+                Task { await studio.answer(behind, take: false, plan: plan, limits: limits, repo: repo) }
+            },
+            onTakeSmaller: { Task { await studio.answer(behind, take: true, plan: plan, limits: limits, repo: repo) } },
+            onClose: { Task { await studio.answer(behind, take: false, plan: plan, limits: limits, repo: repo) } })
+        .transition(.opacity)
     }
 
     private var header: some View {

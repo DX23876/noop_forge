@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandDesign
 import StrandTraining
+import StrandCore
 
 // "Build it yourself" (ui-brief.md §2): five cards, one question each, a progress line on top. Goals in order, the
 // week, place and body, then the three strategies side by side with the forecast of the chosen one, and last the
@@ -31,12 +32,19 @@ struct StudioBuilderView: View {
     @State private var editing: StudioGoal?
     @State private var editingFixed = false
     @State private var chosen = StudioStrategy.Kind.balanced
+    /// Set once the wearer picks a way in the comparison; until then a new solve starts on the suggestion.
+    @State private var pickedByHand = false
+    @State private var comparing = false
     @State private var checked: (plan: StudioPlan, findings: [StudioFinding])?
     @State private var saving = false
     @State private var periodization = StudioPeriodization.automatic
     @State private var openEndedWeeks = 12
     /// Busy times from the device calendar, read only while the week card's switch is on.
     @State private var busy: [String: [ClosedRange<Int>]] = [:]
+    /// Read once when the builder opens: the nutrition card shows only while no eating plan exists, and says when a
+    /// weight is missing for one.
+    @State private var hasEatingPlan = true
+    @State private var hasWeight = false
 
     var body: some View {
         NavigationStack {
@@ -110,6 +118,10 @@ struct StudioBuilderView: View {
                     }
                     card = .week
                 }
+            }
+            .task {
+                hasEatingPlan = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)) != nil
+                hasWeight = await repo.latestWeightKg() != nil
             }
             .onChange(of: chosen) { _, kind in
                 if let plan = studio.candidates.first(where: { $0.strategy == kind })?.plan { studio.simulate(plan) }
@@ -229,6 +241,9 @@ struct StudioBuilderView: View {
             }
             .forgeCard()
             healthAndFood
+            if !hasEatingPlan {
+                StudioEatingCard(eating: $setup.eating, suggested: StudioSetup.suggestedEating(goals), hasWeight: hasWeight)
+            }
             Toggle(isOn: $setup.detailed) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Detailed sessions"))
@@ -351,13 +366,39 @@ struct StudioBuilderView: View {
                  : String(localized: "No plan fits yet. Add a goal or a day."))
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
         } else {
-            StudioStrategyGrid(goals: goals.goals, candidates: studio.candidates, chosen: $chosen,
-                               ageLess: Dictionary(studio.candidates.compactMap { c in
-                                   studio.ageLess(c.plan).map { (c.strategy, $0) } }, uniquingKeysWith: { a, _ in a }))
-            if studio.ageLessStart != nil {
-                Text(StudioAgeLessText.footnote)
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let candidate = studio.candidates.first(where: { $0.strategy == chosen }) {
+                StudioStrategyHero(goals: goals.goals, candidate: candidate,
+                                   recommended: chosen == PlanSolver.recommended(studio.candidates, goals: goals))
+            }
+            if studio.candidates.count > 1 {
+                Button {
+                    withAnimation(reduceMotion ? nil : .snappy) { comparing.toggle() }
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(String(localized: "Compare three ways"))
+                            .font(.system(.subheadline, weight: .semibold))
+                        Spacer()
+                        Image(systemName: "chevron.down")
+                            .font(.system(.footnote, weight: .semibold))
+                            .rotationEffect(.degrees(comparing ? 180 : 0))
+                    }
+                    .foregroundStyle(ForgeColor.text)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(comparing ? .isSelected : [])
+            }
+            if comparing {
+                StudioStrategyGrid(goals: goals.goals, candidates: studio.candidates,
+                                   chosen: Binding(get: { chosen }, set: { chosen = $0; pickedByHand = true }),
+                                   ageLess: Dictionary(studio.candidates.compactMap { c in
+                                       studio.ageLess(c.plan).map { (c.strategy, $0) } }, uniquingKeysWith: { a, _ in a }))
+                if studio.ageLessStart != nil {
+                    Text(StudioAgeLessText.footnote)
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             if let candidate = studio.candidates.first(where: { $0.strategy == chosen }) {
                 ForEach(candidate.conflicts, id: \.self) { conflict in
@@ -499,7 +540,9 @@ struct StudioBuilderView: View {
             }
         }
         await studio.solve(request)
-        if !studio.candidates.contains(where: { $0.strategy == chosen }), let first = studio.candidates.first {
+        if !pickedByHand, let suggested = PlanSolver.recommended(studio.candidates, goals: goals) {
+            chosen = suggested
+        } else if !studio.candidates.contains(where: { $0.strategy == chosen }), let first = studio.candidates.first {
             chosen = first.strategy
         }
         if let plan = studio.candidates.first(where: { $0.strategy == chosen })?.plan { studio.simulate(plan) }

@@ -3182,5 +3182,28 @@ The owner wants the best training planner of all time as the app's showcase, in 
   one as moderate minutes, a hard or key one with a quarter of its minutes hard (`StudioAgeLess.fixedHardShare`,
   after Stølen 2005 for team sports). Agent decision from the code review, owner checks the quarter.
 
+- **S32** The Studio builder has the nutrition card of the old planner: four eating goals and "Not now" (the
+  default), the goal stack's suggestion one tap away (weight loss anywhere gives "Lose weight", a leading muscle
+  goal "Build up", everything else "Keep my weight"). It shows only while no eating plan exists. The choice is kept
+  in the plan's setup; starting the plan writes the eating plan, never a saved draft, and only when no eating plan
+  exists at that moment. A plan without strength sessions does not count strength days in the protein target.
+- **S33** "Your week": from 17:00 on the plan week's last day through the first three days of the next, the plan
+  card shows the days done of the days planned, "A good week." when the week reached its range (every key day, four
+  in five of the planned days, at least one) and otherwise "Every session counts. Next week starts fresh.", the
+  review's sentence, the weekly question and the next week's first session. "Too much" offers the coming days about
+  a tenth lighter (easy endurance shorter, accessory sets off, key sessions and main lifts kept); "too little" offers
+  easy endurance a tenth longer within the growth caps and the day's minutes, and one more set on one accessory per
+  strength session. Not asked before a taper, a race or easy-weeks phase, a lighter week or a comeback week. Each
+  answer is stored (one per week) and only ever becomes an offer. After a lighter week the growth caps measure from
+  it, so the following weeks may be eased too instead of jumping straight back. Agent decision, owner checks.
+- **S34** Design round on the Studio pages. The strategy step leads with one way, picked by the best coverage over
+  the goals weighted by their rank (near ties to the shorter week, the same effect for less time, then Balanced): "We suggest: …", the week's hours
+  as the figure, why in one sentence and each goal's share as a bar; the three ways side by side open under "Compare
+  three ways". Once the wearer picks a way there, a new solve keeps it. The athlete profile opens with up to three
+  sentences from the wearer's own values only (recovery by kind of session, best weekdays, share of a session done).
+  A free day on the board reads "Recovery. Tomorrow: …". A timed step of a guided session fills an 8 pt ring in its
+  kind's colour. Session cards lose their coloured left stripe (the symbol tile and the wash carry the kind), and
+  "Your week" has its title beside the figure instead of a label above it. Agent decision, owner checks.
+
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

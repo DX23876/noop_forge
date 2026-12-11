@@ -226,15 +226,13 @@ struct StudioSessionCard: View {
             if !compact { preview }
         }
         .padding(12)
-        .padding(.leading, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The kind shows as an edge and a faint wash, so a week reads by colour before a word is read.
+        // The kind shows as the symbol tile and a faint wash over the whole card, so a week reads by colour before a
+        // word is read, without a stripe down one side.
         .background {
             let shape = RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous)
             shape.fill(ForgeColor.raised)
                 .overlay(shape.fill(tint.opacity(ForgeOpacity.veil)))
-                .overlay(alignment: .leading) { Rectangle().fill(tint).frame(width: 4) }
-                .clipShape(shape)
         }
         .contentShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
         .accessibilityElement(children: .ignore)

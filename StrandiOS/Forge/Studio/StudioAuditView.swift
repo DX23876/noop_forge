@@ -45,6 +45,8 @@ struct StudioAuditView: View {
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(StudioWarmText.auditTitle)
+        // Inline: the title is a sentence that a large title cuts off in German and French.
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: Week

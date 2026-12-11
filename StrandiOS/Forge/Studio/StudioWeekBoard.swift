@@ -30,7 +30,8 @@ struct StudioWeekBoard: View {
         VStack(spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.element.day) { index, entry in
                 if index > 0 { ForgeRowDivider(inset: 16) }
-                row(day: entry.day, sessions: entry.sessions)
+                row(day: entry.day, sessions: entry.sessions,
+                    tomorrow: days.indices.contains(index + 1) ? days[index + 1].sessions.first : nil)
             }
         }
         .forgeCard(radius: ForgeRadius.card, padding: 0)
@@ -38,7 +39,7 @@ struct StudioWeekBoard: View {
         .sensoryFeedback(.success, trigger: moves)
     }
 
-    private func row(day: String, sessions: [StudioSession]) -> some View {
+    private func row(day: String, sessions: [StudioSession], tomorrow: StudioSession?) -> some View {
         // Only while a lifted session is over the board: a drag cancelled elsewhere leaves no dimmed rows behind.
         let refused = target != nil && (lifted.map { !canMove($0, day) && !sessions.contains($0) } ?? false)
         return HStack(alignment: .top, spacing: 12) {
@@ -56,10 +57,19 @@ struct StudioWeekBoard: View {
             .accessibilityElement(children: .combine)
 
             if sessions.isEmpty {
-                Text(String(localized: "Rest day"))
-                    .font(.system(.subheadline))
-                    .foregroundStyle(ForgeColor.tertiary)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                // A free day says what it is for and what comes next (round-2 plan B.4.5), not only that it is empty.
+                HStack(spacing: 8) {
+                    Image(systemName: "moon.zzz.fill")
+                        .font(.system(.caption, weight: .semibold))
+                        .foregroundStyle(ForgeColor.rest)
+                        .accessibilityHidden(true)
+                    Text(tomorrow.map { String(localized: "Recovery. Tomorrow: \(StudioSessionText.title($0)).") }
+                         ?? String(localized: "Rest day"))
+                        .font(.system(.subheadline))
+                        .foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 8) { cards(sessions) }

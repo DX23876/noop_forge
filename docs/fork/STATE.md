@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 morning (Training Studio round 2 overnight, S25 to S31, code review fixed)
+Last updated: 2026-12-11 afternoon (Training Studio: nutrition card, "Your week", design round S32 to S34)
 
 ## Release
 
@@ -19,6 +19,21 @@ None open. On 2026-12-09 every open branch was merged through `feature/merge-202
 `journal-entries` and `opt-dbsize2`), `feature/strength-planner`, `claude/practical-allen-32lq19` (Stress v2
 plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
 feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
+
+## Checkpoint 2026-12-11 afternoon (Training Studio, branch `feature/training-studio`, local only)
+
+- Built after the morning: the nutrition card in the builder (S32), "Your week" with the weekly question (S33) and
+  a design round over the Studio pages (S34): the suggested way first with "Compare three ways" under it, the
+  athlete profile in sentences, warm rest days on the board, a ring for timed steps of a guided session, session
+  cards without the coloured stripe, the audit title inline. Agent decisions for the owner to check are in
+  `decisions.md` (S32 to S34) and the round-2 plan.
+- DEBUG photo hooks: `--demo-studio plan|audit|forecast|profile|guided|builder` opens a Studio page,
+  `--demo-your-week` shows "Your week" on any day.
+- Checked: StrandTraining (all tests), StrandCore eating tests, `swift build` in NoopCoreJNI, Tools Python 740 OK,
+  `i18n_audit.py --ci` PASS, `doc_comment_lint` clean, the NOOPiOS build for the simulator, every Studio page
+  photographed light, dark and at a large text size on demo data. Compiled under Xcode 27.2, not the pinned Xcode.
+  Not checked: `Tools/local-tests.sh`, Android (follow-ups on every Studio commit), the athlete-profile sentences
+  with real data (the demo has no own values), a real strap.
 
 ## Checkpoint 2026-12-11 morning (Training Studio round 2, branch `feature/training-studio`, local only)
 

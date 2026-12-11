@@ -18,6 +18,7 @@ struct StudioAthleteProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
+                if !story.isEmpty { storyCard }
                 if !profile.oneRepMax.isEmpty || profile.strengthGainPerWeek != nil { strength }
                 if profile.criticalSpeed != nil || profile.maxHeartRate != nil { endurance }
                 if !profile.recoveryHours.isEmpty { recovery }
@@ -34,6 +35,29 @@ struct StudioAthleteProfileView: View {
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(String(localized: "What your training shows"))
+    }
+
+    private var story: [StudioProfileStory.Sentence] { StudioProfileStory.sentences(profile) }
+
+    /// What the numbers below say, in up to three sentences (round-2 plan B.4.7): the page's one lead, read first.
+    private var storyCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(story.enumerated()), id: \.offset) { _, sentence in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Image(systemName: StudioProfileText.storySymbol(sentence))
+                        .font(.system(.body, weight: .semibold))
+                        .foregroundStyle(StudioProfileText.storyTint(sentence))
+                        .frame(width: 24)
+                        .accessibilityHidden(true)
+                    Text(StudioProfileText.story(sentence))
+                        .font(.system(.title3, design: .rounded, weight: .regular))
+                        .foregroundStyle(ForgeColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard()
     }
 
     private var isEmpty: Bool {
@@ -192,6 +216,45 @@ enum StudioProfileText {
         guard cs.value > 0 else { return "–" }
         let seconds = Int((1000 / (cs.value * share)).rounded())
         return StudioStepText.pace(seconds) + " /km"
+    }
+
+    static func story(_ sentence: StudioProfileStory.Sentence) -> String {
+        switch sentence {
+        case let .recovers(fast, fastHours, slow, slowHours):
+            return String(localized: "You recover faster after \(storyKind(fast)) than after \(storyKind(slow)) (\(fastHours) h against \(slowHours) h).")
+        case let .bestDays(days):
+            let names = days.map { StudioWeekdayText.name($0) }.formatted(.list(type: .and))
+            return String(localized: "Your best days are \(names).")
+        case let .keepsLength(percent):
+            return String(localized: "You usually do \(percent) % of a planned session.")
+        }
+    }
+
+    static func storySymbol(_ sentence: StudioProfileStory.Sentence) -> String {
+        switch sentence {
+        case .recovers: return "leaf.fill"
+        case .bestDays: return "calendar"
+        case .keepsLength: return "timer"
+        }
+    }
+
+    static func storyTint(_ sentence: StudioProfileStory.Sentence) -> Color {
+        switch sentence {
+        case .recovers: return ForgeColor.charge
+        case .bestDays: return ForgeColor.rest
+        case .keepsLength: return ForgeColor.tabTint(.training)
+        }
+    }
+
+    /// A kind of session inside the recovery sentence ("after …").
+    private static func storyKind(_ kind: StudioRecoveryKind) -> String {
+        switch kind {
+        case .heavyLowerBody: return String(localized: "studio.story.kind.heavyLowerBody", defaultValue: "heavy leg days")
+        case .heavyUpperBody: return String(localized: "studio.story.kind.heavyUpperBody", defaultValue: "heavy upper-body days")
+        case .intervals: return String(localized: "studio.story.kind.intervals", defaultValue: "intervals")
+        case .longEndurance: return String(localized: "studio.story.kind.longEndurance", defaultValue: "long sessions")
+        case .easyEndurance: return String(localized: "studio.story.kind.easyEndurance", defaultValue: "easy sessions")
+        }
     }
 
     static func recoveryKind(_ kind: StudioRecoveryKind) -> String {

@@ -131,11 +131,25 @@ final class StudioController: ObservableObject {
             let activation = try await StudioPlanSync.activate(store: store, planId: plan.id, today: today,
                                                                stored: { UserDefaults.standard.string(forKey: $0) })
             for key in activation?.ladderSettingKeysToClear ?? [] { UserDefaults.standard.removeObject(forKey: key) }
+            await applyEating(of: plan, repo: repo)
             await repo.refreshTrainingGuidance()
             await load(repo: repo)
         } catch {
             lastError = error.localizedDescription
         }
+    }
+
+    /// The nutrition card's goal becomes the eating plan when the plan is started (round 2 A.3), only while no eating
+    /// plan exists: an existing one is changed on the food page, never behind the wearer's back. "Not now" writes
+    /// nothing, and so does a missing weight (the card said so).
+    private func applyEating(of plan: StudioPlan, repo: Repository) async {
+        guard let eating = plan.setup.eating,
+              DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)) == nil,
+              let diet = PlanEatingGoal.apply(eating, to: nil, today: today, weightKg: await repo.latestWeightKg(),
+                                              now: Int(Date().timeIntervalSince1970),
+                                              strength: plan.setup.trainsStrength(plan.goals)),
+              let raw = diet.encoded() else { return }
+        UserDefaults.standard.set(raw, forKey: DietPlan.storageKey)
     }
 
     /// Saves an edit to the plan being followed and writes its coming weeks again.
@@ -244,43 +258,81 @@ final class StudioController: ObservableObject {
         return offer
     }
 
-    /// Last week of the plan, read in the first three days of a new week until answered.
+    /// "Your week" (round 2 B.4.2): the week just ending or just ended, from Sunday 17:00 through the first three days
+    /// of the next week, until answered.
     struct WeekBehind: Equatable {
         let id: String
-        let review: WeekReview.Review
+        let recap: StudioWeekRecap
         /// The smaller next week, offered only when the review says to fit the plan to the week.
+        let offer: StudioOffer?
+        var review: WeekReview.Review { recap.review }
+        /// The week the weekly answer changes: the one after the recap's.
+        var nextWeek: Int { recap.weekIndex + 1 }
+    }
+
+    /// The weekly answer given on the card and what it would change; nil offer means the plan stays as it is.
+    struct WeekAnswered: Equatable {
+        let answer: PlanFeedback.WeekAnswer
         let offer: StudioOffer?
     }
 
     @Published private(set) var weekBehind: WeekBehind?
+    @Published private(set) var weekAnswered: WeekAnswered?
 
-    /// Reads last week through the one core reader (`PlanAdaptation.weekReview`): days with any recorded session
-    /// against the days the plan had sessions on.
-    func loadWeekBehind(_ plan: StudioPlan, repo: Repository) async {
-        guard let current = currentWeekIndex(of: plan), current >= 1,
-              let into = StudioDay.days(from: plan.weekStart(current), to: today), into < 3 else {
+    /// Reads the week through the one core reader (`StudioWeekRecap`, over `PlanAdaptation.weekReview`): days with any
+    /// recorded session against the days the plan had sessions on.
+    func loadWeekBehind(_ plan: StudioPlan, repo: Repository, now: Date = Date()) async {
+        let minute = Calendar.current.component(.hour, from: now) * 60 + Calendar.current.component(.minute, from: now)
+        var showing = StudioWeekRecap.showing(plan: plan, today: today, minuteOfDay: minute)
+        #if DEBUG
+        // `--demo-your-week` shows the card on any day for screenshots: the week before, or the first week.
+        if CommandLine.arguments.contains("--demo-your-week"), showing == nil {
+            showing = max(0, (currentWeekIndex(of: plan) ?? 0) - 1)
+        }
+        #endif
+        guard let week = showing else {
             weekBehind = nil
             return
         }
-        let id = "weekReview:\(plan.id):\(current - 1)"
+        let id = "weekReview:\(plan.id):\(week)"
         guard !StudioOfferMemory.answered(id) else { weekBehind = nil; return }
-        let from = plan.weekStart(current - 1), to = StudioDay.add(from, 6)
+        let from = plan.weekStart(week), to = StudioDay.add(from, 6)
         let days = Set(await repo.workoutRows(days: 21).map {
             Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs)))
         }.filter { $0 >= from && $0 <= to })
-        guard let review = PlanAdaptation.weekReview(plan: plan, weekIndex: current - 1, doneDays: days.count,
-                                                     today: today) else { weekBehind = nil; return }
-        let offer = review.second == .fitToWeek
-            ? PlanAdaptation.weeklyOffer(plan: plan, weekIndex: current, review: review).first { $0.kind == .nextWeek }
+        guard let recap = StudioWeekRecap.make(plan: plan, weekIndex: week, doneDays: days.count, today: today) else {
+            weekBehind = nil
+            return
+        }
+        // The smaller week answers a week with nothing done; it replaces the week the wearer is in or about to start.
+        let target = min(week + 1, plan.totalWeeks - 1)
+        let offer = recap.review.second == .fitToWeek && target > week
+            ? PlanAdaptation.weeklyOffer(plan: plan, weekIndex: target, review: recap.review).first { $0.kind == .nextWeek }
             : nil
-        weekBehind = WeekBehind(id: id, review: review, offer: offer)
+        let behind = WeekBehind(id: id, recap: recap, offer: offer)
+        if behind != weekBehind { weekAnswered = nil }
+        weekBehind = behind
     }
 
-    /// Closes the review; with `take`, its smaller week replaces this one.
+    /// Closes the card; with `take`, its smaller week replaces the coming one.
     func answer(_ behind: WeekBehind, take: Bool, plan: StudioPlan, limits: PlanLimits, repo: Repository) async {
         StudioOfferMemory.answer(behind.id)
         weekBehind = nil
+        weekAnswered = nil
         if take, let offer = behind.offer { await self.take(offer, plan: plan, limits: limits, repo: repo) }
+    }
+
+    /// The weekly question answered: the answer is stored (one per week, answering again replaces it) and what it
+    /// would change is shown as an offer under the question, never applied without the wearer's tap.
+    func answerWeek(_ behind: WeekBehind, _ answer: PlanFeedback.WeekAnswer, plan: StudioPlan, repo: Repository) async {
+        let now = Int(Date().timeIntervalSince1970)
+        if let store = await repo.storeHandle() {
+            try? await store.upsertStudioFeedback(.week(planId: plan.id, week: behind.recap.weekIndex, day: today,
+                                                        answer: answer, createdAt: now))
+        }
+        let offer = PlanFeedback.weekAnswerOffer(plan: plan, week: behind.nextWeek, answer: answer,
+                                                 today: max(today, plan.weekStart(behind.nextWeek)), profile: profile)
+        weekAnswered = WeekAnswered(answer: answer, offer: offer)
     }
 
     /// Takes an offer: the plan with the offer applied, checked by the validator, stored.
