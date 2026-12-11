@@ -50,7 +50,7 @@ public struct StudioCoachEnvironment: Sendable {
                           profile: profile, age: age, today: defaults.today)
     }
 
-    var titles: [String: String] { StudioCoachBridge.titles(catalog) }
+    public var titles: [String: String] { StudioCoachBridge.titles(catalog) }
 }
 
 public enum StudioCoachDesk {

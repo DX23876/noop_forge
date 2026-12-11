@@ -1,6 +1,8 @@
 import Foundation
 import StrandTraining
 
+// i18n: prompt: the instruction and context block go to the coach's model, never onto a screen.
+
 // StudioCoachReview.swift — the coach's weekly look at a followed Studio plan (round-2 plan C.P6, S52). It rides on
 // the coach's existing weekly review (once in seven days, only with proactive messages at their normal level, only
 // with a provider and data consent): with a plan being followed and the switch on (recommended, on by default), the

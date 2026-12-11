@@ -1764,7 +1764,15 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Tennis", "lang": ["de", "fr", "it"], "kind": "name", "reason": "the sport has this name in these languages"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "studio.title.endurance", "lang": ["fr"], "kind": "cognate", "reason": "the same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "studio.title.muscle", "lang": ["fr"], "kind": "cognate", "reason": "the same word in French"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "studio.title.sport", "lang": ["de", "fr", "it", "pl"], "kind": "cognate", "reason": "the same word in these languages"}
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "studio.title.sport", "lang": ["de", "fr", "it", "pl"], "kind": "cognate", "reason": "the same word in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld W", "lang": ["de", "es", "fr", "it", "pl", "pt-PT"], "kind": "unit", "reason": "W is the international symbol for watts"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "25 m", "lang": ["de", "es", "fr", "it", "pl", "pt-PT"], "kind": "unit", "reason": "m is the international symbol for metres"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "50 m", "lang": ["de", "es", "fr", "it", "pl", "pt-PT"], "kind": "unit", "reason": "m is the international symbol for metres"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Handball", "lang": ["de", "fr"], "kind": "cognate", "reason": "the sport is called handball in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Hockey", "lang": ["de", "es", "fr", "it"], "kind": "cognate", "reason": "the sport is called hockey in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Rugby", "lang": ["de", "es", "fr", "it", "pl"], "kind": "cognate", "reason": "the sport is called rugby in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Volleyball", "lang": ["de"], "kind": "cognate", "reason": "the sport is called volleyball in German"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Sculling", "lang": ["it"], "kind": "term", "reason": "sculling is the swimming term used in Italian coaching"}
   ],
   "stale": [
     {"catalog": "NOOPWatch/Localizable.xcstrings", "key": "Presence", "reason": "a single word, which may be built at run time (an enum case or a raw value spelled differently)"},

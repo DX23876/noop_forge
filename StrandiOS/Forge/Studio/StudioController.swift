@@ -446,8 +446,11 @@ final class StudioController: ObservableObject {
         if behind != weekBehind { weekAnswered = nil }
         weekBehind = behind
         let shown = motivePick(plan, week: from, trained: !days.isEmpty)
-        weekMotive = await shown.map { await motiveLine($0.motive, ownWhy: $0.ownWhy, plan: plan, from: from, to: to,
-                                                        repo: repo) }
+        if let shown {
+            weekMotive = await motiveLine(shown.motive, ownWhy: shown.ownWhy, plan: plan, from: from, to: to, repo: repo)
+        } else {
+            weekMotive = nil
+        }
         await loadWeekPace(from: from, to: to, repo: repo)
     }
 

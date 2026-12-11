@@ -182,10 +182,12 @@ struct StudioPlanView: View {
         let veg = Int(week.vegetablesPerDay.rounded())
         let goal = StudioNutrition.vegetablePortionsGoal
         let text: String
+        let vegetables = String(localized: "This week: vegetables \(veg) of \(goal) portions a day.")
         if let grains = week.wholeGrainDays {
-            text = String(localized: "This week: vegetables \(veg) of \(goal) portions a day, whole grains on \(grains) days.")
+            // Its own sentence, so the count of days takes its plural form in every language.
+            text = vegetables + " " + String(localized: "Whole grains on \(grains) days.")
         } else {
-            text = String(localized: "This week: vegetables \(veg) of \(goal) portions a day.")
+            text = vegetables
         }
         return Label {
             Text(text).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
