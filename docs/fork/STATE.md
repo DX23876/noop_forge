@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 evening (Training Studio round 2 built through P7 slice 6, review done)
+Last updated: 2026-12-11 night (Training Studio round 2 finished except P7 slice 3, review done)
 
 ## Release
 
@@ -16,6 +16,27 @@ Last updated: 2026-12-11 evening (Training Studio round 2 built through P7 slice
 
 `feature/training-studio` from `origin/main`, local only: not pushed, not merged. The next Studio migration
 takes v119.
+
+## Checkpoint 2026-12-11 night (Training Studio round 2 rest, branch `feature/training-studio`, local only)
+
+- Built since the evening (decisions S47 to S60): review fixes (S47); P2 measured reasons and "Plan it in the
+  Studio" (S48); P3 one target weight, weight picture, low-energy rule and food week (S49, S50); P5 the strength
+  logger ends on the completion screen (S51); P6 the coach's weekly review of a followed plan (S52); P8 beginner
+  steps from the catalogue generator (S53); P7 slices 4 and 5, match days, seasons, more sports and what each
+  sport leans on (S54, S55), balance levels with a step-up (S56), slice 1 rides on a stated critical power (S57),
+  slice 2 pool swims with drills and a stated swim test (S58); the redesign of the session sheet, both editors,
+  the guided session and the athlete profile ("big photos, bold", S60).
+- Open: P7 slice 3 (triathlon and duathlon) moves to round 3 (S59); slice 1a/1b (recording power, the Health
+  power read, fitting CP) and fitting CSS from recorded swims wait for the owner; home strength plans stay thin
+  because most catalogue exercises carry no movement pattern (the hiker persona was moved to a gym for it).
+- New personas: footballSeason, climber, hiker, riderPower, swimmer. Every round-2 commit carries an Android
+  follow-up.
+- Owner checks: decisions S47 to S60 in `decisions.md`.
+- Checked: NOOPiOS built for the iPhone simulator under Xcode 27.2 (not the pinned Xcode 26.6); plan, guided
+  session and profile pages opened in the demo simulator; `swift test` StrandTraining (638) and StrandCore (1096)
+  green; `swift build` NoopCoreJNI; Tools Python tests (746) green; `i18n_audit.py --ci origin/main` and
+  `doc_comment_lint.py` pass. Not checked: `Tools/local-tests.sh`, the macOS Strand build, the watch app build,
+  Android, a real strap or iPhone.
 
 ## Checkpoint 2026-12-11 evening (Training Studio round 2, branch `feature/training-studio`, local only)
 
