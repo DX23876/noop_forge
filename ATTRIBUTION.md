@@ -90,10 +90,24 @@ NOOP's Oura code is **original clean-room** work. The local BLE source
 `OuraProtocol` package (`Packages/OuraProtocol/`, `android/.../com/noop/oura/`) were written from
 **documented protocol facts only**, cited tersely in `docs/OURA_PROTOCOL.md`. The community
 reverse-engineering resources below were consulted as **facts-only references** (byte layouts,
-service/characteristic UUIDs, framing and auth shapes); **no RE source code is copied** into NOOP.
+service/characteristic UUIDs, framing and auth shapes); **no RE source code is copied** into NOOP,
+except the MIT-licensed `open_oura` parts named below.
 - **`open_ring`**: consulted for protocol facts only. Licensed **GPL-3.0**; NOOP copies none of
   its code and is not a derivative work of it.
-- **`open_oura`**, **`ringverse`**, **`relue`**: consulted for protocol facts only. These carry
+- **`open_oura`** (Th0rgal/open_oura): licensed **MIT** since 2026 (it carried no license when
+  NOOP first cited it). Since 2026-12-10 NOOP adapts parts of it: the Oura hardware-family prefix
+  table behind `OuraRingGen.from(hardwareId:)` (Swift) / `OuraRingGen.fromHardwareId` (Kotlin), from
+  `crates/oura-protocol/src/device.rs`. Its MIT notice: "Copyright (c) 2026 Thomas Marchand.
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+  associated documentation files (the "Software"), to deal in the Software without restriction,
+  including without limitation the rights to use, copy, modify, merge, publish, distribute,
+  sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions: The above copyright notice and this
+  permission notice shall be included in all copies or substantial portions of the Software. THE
+  SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED." NOOP takes none
+  of the Oura models or trained classifiers that repository holds: those are Oura's material, which
+  its MIT license cannot grant.
+- **`ringverse`**, **`relue`**, **`oura-ring4-ble`**: consulted for protocol facts only. These carry
   **no license**, so NOOP treats them as reference documentation of observed behaviour only and
   copies no code from them.
 
