@@ -18,6 +18,7 @@ struct StudioActiveCard: View {
     /// Today's open strength routines, read by the plans card from the one week the core wrote.
     let todayRoutines: [TrainingRoutine]
     var onStartRoutine: (TrainingRoutine) -> Void = { _ in }
+    var onStartRoutineFromSheet: ((TrainingRoutine) -> Void)? = nil
     /// Today's morning advice, for the living plan's offer.
     var advice: MorningAdviceReading? = nil
     @EnvironmentObject private var appModel: AppModel
@@ -32,7 +33,8 @@ struct StudioActiveCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             NavigationLink {
-                StudioPlanView(studio: studio, plan: plan, limits: limits)
+                StudioPlanView(studio: studio, plan: plan, limits: limits, todayRoutines: todayRoutines,
+                               onStartRoutine: onStartRoutineFromSheet)
             } label: { header }
             .buttonStyle(.plain)
             StudioSeasonBand(weeks: StudioSeasonWeek.weeks(of: plan), currentWeek: current,
@@ -213,7 +215,11 @@ struct StudioActiveCard: View {
         switch session.content {
         case .endurance: return { guided = session }
         case .strength:
-            guard let routine = todayRoutines.first else { return nil }
+            // This session's own routine of this week, never the day's first: two strength sessions on one day each
+            // start theirs, and a missing routine shows no start rather than a wrong one.
+            guard let week = current,
+                  let routine = StudioMaterialize.routine(of: session, planId: plan.id, week: week,
+                                                          among: todayRoutines) else { return nil }
             return { onStartRoutine(routine) }
         default: return nil
         }

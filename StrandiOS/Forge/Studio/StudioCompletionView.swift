@@ -390,6 +390,11 @@ struct StudioLoggedCompletionGate<Summary: View>: View {
             }
             if let match {
                 recap = await studio.recap(match.session, plan: match.plan, week: match.week, player: nil, repo: repo)
+                // The workout is stored, so its planned row is done whatever the wearer answers: Not now and a swipe
+                // down leave it done like Save does, with no answers and no feedback rows. After the recap, which
+                // counts this session itself.
+                await studio.recordAnswers(StudioCompletionAnswers(), session: match.session, plan: match.plan,
+                                           week: match.week, repo: repo)
             }
             loaded = true
         }

@@ -16,6 +16,11 @@ struct StudioPlanView: View {
     @ObservedObject var studio: StudioController
     let plan: StudioPlan
     let limits: PlanLimits
+    /// Today's open logger routines and the logger's start from a closing sheet: a strength session of today starts
+    /// its own routine from its sheet, like the active card's start (agent decision 2026-12-11: today's sessions only,
+    /// since only today's routines are open in the logger).
+    var todayRoutines: [TrainingRoutine] = []
+    var onStartRoutine: ((TrainingRoutine) -> Void)? = nil
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var appModel: AppModel
 
@@ -129,6 +134,7 @@ struct StudioPlanView: View {
                                },
                                onRemove: { save(plan.removing(sessionId: item.session.id, inWeek: item.week, now: now)) },
                                onStart: { guidedWeek = item.week; guided = $0 },
+                               onStartStrength: strengthStart(item),
                                setup: plan.setup,
                                onSwapWholePlan: { entry, choice in pendingSwaps.append((entry.id, choice)) },
                                onRate: { id, likes in
@@ -355,6 +361,15 @@ struct StudioPlanView: View {
             notice = repaired.first.map { StudioFindingText.sentence($0, goals: plan.goals.goals) }
         }
         Task { await studio.update(checked, repo: repo) }
+    }
+
+    /// The start of a strength session from its sheet: its own routine among today's open ones, nil (no button) for any
+    /// other day or a routine the logger does not hold.
+    private func strengthStart(_ item: Opened) -> (() -> Void)? {
+        guard let onStartRoutine,
+              let routine = StudioMaterialize.routine(of: item.session, planId: plan.id, week: item.week,
+                                                      among: todayRoutines) else { return nil }
+        return { onStartRoutine(routine) }
     }
 }
 

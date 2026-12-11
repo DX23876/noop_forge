@@ -3460,6 +3460,13 @@ The owner wants the best training planner of all time as the app's showcase, in 
   its place in the session; the guided session's photo melts into the dark stage, the step's name sits on a deep
   chip and the aim is set large; each part of the athlete profile ("What your training shows") has its own photo
   head, and its symbols are white on deep tiles. Agent decision, owner checks on the simulator photos.
+- **S61** A strength session starts from its sheet on the plan page only on its own day: the sheet's Start opens
+  that session's routine of that week among today's open logger routines, found by its id
+  (`StudioMaterialize.routine(of:planId:week:among:)`), the lookup the active card now uses too, so two strength
+  sessions on one day each start their own. Another day's session has no Start, because the logger holds only
+  today's routines open and a session done ahead would bypass the week's done-marking by day. Ending a logged
+  routine of the plan marks its planned row done whatever the wearer answers on the completion screen (Save, Not
+  now or a swipe down), with no answers and no feedback rows unless given. Agent decision, owner checks.
 
 **Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
 AI-40 as a new rebuild step, no second bump.

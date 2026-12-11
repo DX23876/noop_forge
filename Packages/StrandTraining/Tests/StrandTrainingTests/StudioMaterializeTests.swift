@@ -152,4 +152,20 @@ final class StudioMaterializeTests: XCTestCase {
         XCTAssertEqual(StudioMaterialize.routines(for: rows, planId: planId, now: 7).map(\.id),
                        [0, 1, 2].map { StudioMaterialize.routineId(planId: planId, week: $0, sessionId: "s1") })
     }
+    func testEachStrengthSessionStartsItsOwnRoutine() throws {
+        var second = strength(title: "Upper body")
+        second = StudioSession(id: "s2", family: .strength, effort: second.effort, title: second.title,
+                               weekday: .monday, minutes: second.minutes, content: second.content)
+        let routines = [second, strength()].compactMap {
+            StudioMaterialize.routine(for: $0, planId: planId, week: 1, now: 10)
+        }
+        XCTAssertEqual(routines.count, 2)
+        let first = try XCTUnwrap(StudioMaterialize.routine(of: strength(), planId: planId, week: 1, among: routines))
+        XCTAssertEqual(first.id, StudioMaterialize.routineId(planId: planId, week: 1, sessionId: "s1"),
+                       "the first session finds its own routine though the other one comes first in the list")
+        XCTAssertEqual(StudioMaterialize.routine(of: second, planId: planId, week: 1, among: routines)?.id,
+                       StudioMaterialize.routineId(planId: planId, week: 1, sessionId: "s2"))
+        XCTAssertNil(StudioMaterialize.routine(of: strength(), planId: planId, week: 2, among: routines),
+                     "another week's routine is missing, so nothing starts")
+    }
 }

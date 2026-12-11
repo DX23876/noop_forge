@@ -18,6 +18,8 @@ struct ForgeTrainingFlagship: View {
     /// The strength side of "Your plans": the followed plan and today's open routines (design round 2026-12-02).
     @ObservedObject var hub: TrainingHubModel
     var onStartRoutine: (TrainingRoutine) -> Void = { _ in }
+    /// The same start from a sheet that closes itself first (the Studio plan page's session sheet).
+    var onStartRoutineFromSheet: ((TrainingRoutine) -> Void)? = nil
     var onAsk: ((String) -> Void)? = nil
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profileStore: ProfileStore
@@ -88,7 +90,8 @@ struct ForgeTrainingFlagship: View {
             }
             if let plan = studio.active {
                 StudioActiveCard(studio: studio, plan: plan, limits: limits, todayRoutines: todayRoutines,
-                                 onStartRoutine: onStartRoutine, advice: guidance?.advice)
+                                 onStartRoutine: onStartRoutine, onStartRoutineFromSheet: onStartRoutineFromSheet,
+                                 advice: guidance?.advice)
             }
             ForEach(studio.drafts) { draft in
                 NavigationLink {

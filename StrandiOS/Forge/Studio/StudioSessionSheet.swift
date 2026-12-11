@@ -17,6 +17,8 @@ struct StudioSessionSheet: View {
     var onSave: (StudioSession) -> Void
     var onRemove: () -> Void
     var onStart: ((StudioSession) -> Void)? = nil
+    /// Starts this strength session's routine in the logger; nil when it has none open today.
+    var onStartStrength: (() -> Void)? = nil
     /// The plan's setup, for swaps; nil offers none.
     var setup: StudioSetup? = nil
     /// A swap for every week of the plan.
@@ -172,6 +174,13 @@ struct StudioSessionSheet: View {
             if let onStart, isEndurance {
                 Button { onStart(session); dismiss() } label: {
                     Label(String(localized: "Start guided"), systemImage: "play.fill")
+                        .frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(StudioKind.tint(session.family))
+            } else if let onStartStrength, case .strength = session.content {
+                Button { dismiss(); onStartStrength() } label: {
+                    Label(String(localized: "Start"), systemImage: "play.fill")
                         .frame(maxWidth: .infinity).padding(.vertical, 12)
                 }
                 .buttonStyle(.borderedProminent)

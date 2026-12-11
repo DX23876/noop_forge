@@ -322,6 +322,7 @@ struct ForgeTrainingView: View {
         case .plans:
             ForgeTrainingFlagship(guidance: repo.trainingGuidance, hub: hub,
                                   onStartRoutine: { session.requestStrength(routines: [$0]) },
+                                  onStartRoutineFromSheet: { session.requestStrength(routines: [$0], closingSheet: true) },
                                   onAsk: coachFeatureEnabled ? onAsk : nil)
         case .library: routines
         case .muscles: bodyCard

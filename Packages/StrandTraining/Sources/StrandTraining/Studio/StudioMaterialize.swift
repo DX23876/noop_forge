@@ -56,6 +56,14 @@ public enum StudioMaterialize {
         return nil
     }
 
+    /// The routine a session of week `week` is logged with, found among `routines` by its own id. Nil when it is not
+    /// there, never another session's routine: two strength sessions on one day each start their own.
+    public static func routine(of session: StudioSession, planId: String, week: Int,
+                               among routines: [TrainingRoutine]) -> TrainingRoutine? {
+        let id = routineId(planId: planId, week: week, sessionId: session.id)
+        return routines.first { $0.id == id }
+    }
+
     // MARK: Routine
 
     /// The routine the logger runs for a strength session, nil for any other content.
