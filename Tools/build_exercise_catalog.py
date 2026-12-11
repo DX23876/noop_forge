@@ -295,6 +295,40 @@ EQUIPMENT_ADDITIONS = {
 # NOOP's own beginner instructions (round-2 plan A.8) for the exercises the planner reaches, by upstream id: three
 # to six plain steps, no "repeat for the desired number", no anatomy words, the implement named as the app names it.
 BEGINNER_STEPS = {
+    # Round-2 plan E slice 5: the sport support work the planner now reaches.
+    "0276": [
+        "Lie on your back, arms pointing at the ceiling, knees bent over your hips.",
+        "Press your lower back gently into the floor and keep it there.",
+        "Slowly reach one arm back and the opposite leg out until both hover just above the floor.",
+        "Bring them back and do the same with the other arm and leg.",
+        "Too hard for now: move only the legs, one at a time.",
+    ],
+    "0431": [
+        "Stand in front of a sturdy step with a dumbbell in each hand.",
+        "Put your whole right foot on the step.",
+        "Push through that foot and stand up tall on the step.",
+        "Step down with the left foot first, then the right.",
+        "Do all your steps on one leg, then the other.",
+    ],
+    "0651": [
+        "Hang from the pull-up bar with your palms facing each other and your arms straight.",
+        "Pull yourself up until your chin is over the bar, elbows going down to your sides.",
+        "Lower yourself slowly until your arms are straight.",
+        "Too hard for now: step up to the top and only lower yourself slowly.",
+    ],
+    "1410": [
+        "Stand tall with the barbell resting across your upper back, feet together.",
+        "Take a wide step to the right and sit back over that foot, the left leg straight.",
+        "Push off the right foot and come back to standing.",
+        "Do the same to the left.",
+        "Too hard for now: do it without the bar.",
+    ],
+    "2133": [
+        "Stand tall with a heavy dumbbell in each hand at your sides.",
+        "Keep your shoulders back and your chest up.",
+        "Walk with short, steady steps for the time or distance set.",
+        "Stop, then bend your knees to set the dumbbells down.",
+    ],
     "0017": [
         "Set the assist weight on the machine: more weight makes it easier.",
         "Kneel or stand on the pad and take the handles a little wider than your shoulders.",

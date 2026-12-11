@@ -1,8 +1,8 @@
 {
   "all": {
     "advanced_pattern": 134,
-    "boilerplate_step": 1092,
-    "equipment_named_not_listed": 479,
+    "boilerplate_step": 1090,
+    "equipment_named_not_listed": 478,
     "instructions_over_120_words": 24,
     "jargon": 19,
     "no_media": 0,
@@ -13,7 +13,7 @@
     "title_non_ascii": 6,
     "title_over_30": 414,
     "title_over_40": 132,
-    "title_translated": 7,
+    "title_translated": 12,
     "titles": 1324
   },
   "reachable": {
@@ -30,7 +30,7 @@
     "title_non_ascii": 0,
     "title_over_30": 0,
     "title_over_40": 0,
-    "title_translated": 32,
-    "titles": 32
+    "title_translated": 37,
+    "titles": 37
   }
 }

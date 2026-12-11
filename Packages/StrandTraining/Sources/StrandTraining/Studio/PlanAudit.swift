@@ -499,7 +499,7 @@ private struct AuditFindings {
 // MARK: - Durations and times, read the same way by the validator and the audit
 
 /// How long a session and its steps take. One reader, so the validator's cuts and the audit's minutes agree.
-enum StudioDuration {
+public enum StudioDuration {
 
     /// Default paces in seconds per kilometre for distance steps when no critical speed applies: an easy runner's
     /// 6:00/km, a brisk walk 10:00/km, hiking 12:00/km, cycling 30 km/h, swimming 2:00/100 m, rowing 2:30/500 m.
@@ -511,7 +511,7 @@ enum StudioDuration {
 
     /// Planned minutes: endurance from its steps (the declared length when the steps hold no time), strength and
     /// mobility the longer of the declared length and what their sets or drills take, anything else as declared.
-    static func minutes(_ s: StudioSession, profile: AthleteProfile?) -> Double {
+    public static func minutes(_ s: StudioSession, profile: AthleteProfile?) -> Double {
         switch s.content {
         case .endurance: return effortSeconds(s, profile: profile).values.reduce(0, +) / 60
         case .strength: return max(Double(s.minutes), (strengthSeconds(s) ?? 0) / 60)

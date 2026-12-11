@@ -31,7 +31,8 @@ struct StudioEnduranceEditor: View {
 
     private func setSteps(_ steps: [StudioStep]) {
         session.content = .endurance(StudioEndurance(steps: steps))
-        session.minutes = max(1, Int((Self.totalSeconds(steps) / 60).rounded()))
+        // Measured as the validator measures (`StudioDuration`): a swim's lengths at a swim's pace, not a run's.
+        session.minutes = max(1, Int(StudioDuration.minutes(session, profile: nil).rounded()))
     }
 
     private var tint: Color { StudioKind.tint(session.family) }

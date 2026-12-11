@@ -237,6 +237,7 @@ enum WatchGuidedText {
         case .race: return String(localized: "studio.session.race", defaultValue: "Race")
         case .fieldTest: return String(localized: "Field test")
         case .balance: return String(localized: "studio.session.balance", defaultValue: "Balance")
+        case .technique: return String(localized: "Technique swim")
         }
     }
 
@@ -260,6 +261,7 @@ enum WatchGuidedText {
         case .cooldown: return String(localized: "Cool down")
         case .steady: return String(localized: "studio.step.steady", defaultValue: "Steady")
         case .strides: return String(localized: "Strides")
+        case .drill: return String(localized: "studio.step.drill", defaultValue: "Drill")
         case nil: return String(localized: "studio.step.next", defaultValue: "Next")
         }
     }
