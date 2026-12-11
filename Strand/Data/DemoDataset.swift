@@ -199,17 +199,17 @@ public enum DemoDataset {
         let push = TrainingRoutine(
             id: UUID(uuidString: "D0000000-0000-4000-A000-000000000001")!, title: "Push",
             exercises: [
-                RoutineExercise(exerciseId: "exdb:0025", sets: sets(4, 5, 8, kg: 72.5), restSeconds: 180),
-                RoutineExercise(exerciseId: "exdb:0091", sets: sets(3, 8, 10, kg: 42.5), restSeconds: 150),
-                RoutineExercise(exerciseId: "exdb:0334", sets: sets(3, 12, 15, kg: 12), restSeconds: 90),
-                RoutineExercise(exerciseId: "exdb:0201", sets: sets(3, 10, 12, kg: 30), restSeconds: 90),
+                RoutineExercise(exerciseId: "noop:barbell-bench-press", sets: sets(4, 5, 8, kg: 72.5), restSeconds: 180),
+                RoutineExercise(exerciseId: "noop:overhead-press", sets: sets(3, 8, 10, kg: 42.5), restSeconds: 150),
+                RoutineExercise(exerciseId: "noop:lateral-raise", sets: sets(3, 12, 15, kg: 12), restSeconds: 90),
+                RoutineExercise(exerciseId: "noop:triceps-pushdown", sets: sets(3, 10, 12, kg: 30), restSeconds: 90),
             ])
         let pull = TrainingRoutine(
             id: UUID(uuidString: "D0000000-0000-4000-A000-000000000002")!, title: "Pull and legs",
             exercises: [
-                RoutineExercise(exerciseId: "exdb:0043", sets: sets(4, 5, 8, kg: 95), restSeconds: 210),
-                RoutineExercise(exerciseId: "exdb:0085", sets: sets(3, 6, 8, kg: 85), restSeconds: 180),
-                RoutineExercise(exerciseId: "exdb:0027", sets: sets(3, 8, 10, kg: 60), restSeconds: 150),
+                RoutineExercise(exerciseId: "noop:back-squat", sets: sets(4, 5, 8, kg: 95), restSeconds: 210),
+                RoutineExercise(exerciseId: "noop:romanian-deadlift", sets: sets(3, 6, 8, kg: 85), restSeconds: 180),
+                RoutineExercise(exerciseId: "noop:barbell-row", sets: sets(3, 8, 10, kg: 60), restSeconds: 150),
                 RoutineExercise(exerciseId: "exdb:0017", sets: sets(3, 6, 10, kg: 0), restSeconds: 120),
             ])
         let program = TrainingProgram(
@@ -493,17 +493,20 @@ public enum DemoDataset {
     }
 
     /// The plan's two routines (`program`), each lift ending at the routine's target load. The assisted
-    /// pull-up is logged by reps alone, from six to ten over the window.
+    /// pull-up is logged by reps alone, from six to ten over the window. The other lifts are NOOP's own entries,
+    /// the ones a Studio strength goal names and the profile shows by a translated name: an ExerciseDB squat is
+    /// known to the athlete model by its title, so a goal on the squat found no 1RM and the forecast said "too
+    /// little of your own data" over half a year of squats (seen in the simulator 2026-12-11).
     static let pushLifts = [
-        Lift(exerciseId: "exdb:0025", fromKg: 62.5, toKg: 75, stepKg: 2.5, sets: 4, reps: 5...8, rest: 180),
-        Lift(exerciseId: "exdb:0091", fromKg: 35, toKg: 45, stepKg: 2.5, sets: 3, reps: 8...10, rest: 150),
-        Lift(exerciseId: "exdb:0334", fromKg: 9, toKg: 12, stepKg: 1, sets: 3, reps: 12...15, rest: 90),
-        Lift(exerciseId: "exdb:0201", fromKg: 25, toKg: 32.5, stepKg: 2.5, sets: 3, reps: 10...12, rest: 90),
+        Lift(exerciseId: "noop:barbell-bench-press", fromKg: 62.5, toKg: 75, stepKg: 2.5, sets: 4, reps: 5...8, rest: 180),
+        Lift(exerciseId: "noop:overhead-press", fromKg: 35, toKg: 45, stepKg: 2.5, sets: 3, reps: 8...10, rest: 150),
+        Lift(exerciseId: "noop:lateral-raise", fromKg: 9, toKg: 12, stepKg: 1, sets: 3, reps: 12...15, rest: 90),
+        Lift(exerciseId: "noop:triceps-pushdown", fromKg: 25, toKg: 32.5, stepKg: 2.5, sets: 3, reps: 10...12, rest: 90),
     ]
     static let pullLifts = [
-        Lift(exerciseId: "exdb:0043", fromKg: 80, toKg: 97.5, stepKg: 2.5, sets: 4, reps: 5...8, rest: 210),
-        Lift(exerciseId: "exdb:0085", fromKg: 70, toKg: 87.5, stepKg: 2.5, sets: 3, reps: 6...8, rest: 180),
-        Lift(exerciseId: "exdb:0027", fromKg: 50, toKg: 62.5, stepKg: 2.5, sets: 3, reps: 8...10, rest: 150),
+        Lift(exerciseId: "noop:back-squat", fromKg: 80, toKg: 97.5, stepKg: 2.5, sets: 4, reps: 5...8, rest: 210),
+        Lift(exerciseId: "noop:romanian-deadlift", fromKg: 70, toKg: 87.5, stepKg: 2.5, sets: 3, reps: 6...8, rest: 180),
+        Lift(exerciseId: "noop:barbell-row", fromKg: 50, toKg: 62.5, stepKg: 2.5, sets: 3, reps: 8...10, rest: 150),
         Lift(exerciseId: "exdb:0017", fromKg: nil, toKg: nil, stepKg: 1, sets: 3, reps: 6...10, rest: 120),
     ]
 

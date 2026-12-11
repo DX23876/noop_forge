@@ -132,10 +132,10 @@ final class DemoDatasetTests: XCTestCase {
         XCTAssertTrue(plan.cycle.contains { $0.key.hasPrefix(CycleLog.moodPrefix) })
     }
 
-    /// Every exercise the demo plan names must exist in the shipped catalogue. Without this the plan would
+    /// Every exercise the demo plan names must exist in a shipped catalogue (ExerciseDB or NOOP's own starters). Without this the plan would
     /// still write and its days would simply be blank, which reads as a broken screen rather than a demo.
     func testTheDemoPlansExercisesAreInTheShippedCatalogue() throws {
-        let catalogue = Set(BundledExerciseCatalog.archive.exercises.map(\.id))
+        let catalogue = Set((BundledExerciseCatalog.archive.exercises + TrainingStarterCatalog.exercises).map(\.id))
         XCTAssertFalse(catalogue.isEmpty, "the catalogue is shipped with the package")
         let p = DemoDataset.program(today: day)
         let named = p.routines.flatMap { $0.exercises.map(\.exerciseId) }
@@ -184,7 +184,7 @@ final class DemoDatasetTests: XCTestCase {
     /// working set with reps and an effort rating, the inputs of 1RM, strength trend and volume tolerance.
     func testTheLiftsFollowThePlanAndProgress() throws {
         let plan = DemoDataset.build(today: day)
-        let catalogue = Set(BundledExerciseCatalog.archive.exercises.map(\.id))
+        let catalogue = Set((BundledExerciseCatalog.archive.exercises + TrainingStarterCatalog.exercises).map(\.id))
         let routines = Set(DemoDataset.program(today: day).routines.map(\.id))
         XCTAssertGreaterThan(plan.lifts.count, 80, "about four sessions a week for half a year")
         XCTAssertEqual(Set(plan.lifts.map(\.id)).count, plan.lifts.count)
@@ -202,7 +202,7 @@ final class DemoDatasetTests: XCTestCase {
             }
         }
         func bench(_ lift: NativeWorkout) -> Double? {
-            lift.exercises.first { $0.exerciseId == "exdb:0025" }?.sets.filter { $0.phase == .work }
+            lift.exercises.first { $0.exerciseId == "noop:barbell-bench-press" }?.sets.filter { $0.phase == .work }
                 .compactMap(\.weightKg).max()
         }
         let first = try XCTUnwrap(plan.lifts.lazy.compactMap(bench).first)
@@ -260,6 +260,12 @@ final class DemoDatasetTests: XCTestCase {
         XCTAssertEqual(cs.value, DemoDataset.criticalSpeed, accuracy: 0.1)
         XCTAssertGreaterThan(profile.recentRunMinutesPerWeek ?? 0, 0)
         XCTAssertNotNil(profile.aerobicDecoupling)
+        // A Studio strength goal names NOOP's own lifts; the forecast finds the demo's 1RM for each of them.
+        let catalog = TrainingStarterCatalog.exercises
+        for lift in ["noop:back-squat", "noop:barbell-bench-press", "noop:overhead-press", "noop:romanian-deadlift",
+                     "noop:barbell-row"] {
+            XCTAssertNotNil(profile.oneRepMax(ofExercise: lift, catalog: catalog), lift)
+        }
     }
 
     /// The trials sit inside the model's duration buckets, so the fit holds on whichever weekday the demo is
