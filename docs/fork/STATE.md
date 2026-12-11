@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 night (Training Studio round 2 finished except P7 slice 3, review done)
+Last updated: 2026-12-12 (Training Studio round 2 finished except P7 slice 3, checked a second time)
 
 ## Release
 
@@ -31,7 +31,15 @@ takes v119.
   because most catalogue exercises carry no movement pattern (the hiker persona was moved to a gym for it).
 - New personas: footballSeason, climber, hiker, riderPower, swimmer. Every round-2 commit carries an Android
   follow-up.
-- Owner checks: decisions S47 to S60 in `decisions.md`.
+- Left open from the review (nits): a balance step-up also rewrites past weeks; the profile bar draws swim bars
+  by running pace; the stated critical power and swim threshold are not yet shown on the profile page; the golfer
+  persona's short strength sessions predate the round.
+- Owner checks: decisions S47 to S60 in `decisions.md`. Open owner question: should critical power and the swim
+  threshold learn from recorded workouts (power from Health, fitted CP and CSS), or stay on stated values only?
+- Last commit `712a9002e`; working tree clean apart from the untracked `artifacts/` and a strap log, never
+  committed. Second check by the main session on 2026-12-12: commits all as DX23876 without AI trailer, each
+  with "Analysis migration required"; StrandTraining 638 and Tools Python 746 green again, i18n gate and doc lint
+  pass.
 - Checked: NOOPiOS built for the iPhone simulator under Xcode 27.2 (not the pinned Xcode 26.6); plan, guided
   session and profile pages opened in the demo simulator; `swift test` StrandTraining (638) and StrandCore (1096)
   green; `swift build` NoopCoreJNI; Tools Python tests (746) green; `i18n_audit.py --ci origin/main` and
@@ -45,10 +53,7 @@ takes v119.
   P1 participation (S42), P2 AgeLess answers, levers and reasons (S43), P3 first part (S44), P5 quick start, reveal
   and "Tell me more", P6 app signals and P8 exercise names (S45), P7 slice 6 age and balance from 65 (S46).
   Last commits: `d23be4f24` (core), `1c9bfe760` (review fixes), `a127cbbfe` (iOS screens, strings).
-- Still spec (rows in `docs/fork/training-studio/round-2-plan.md`): P2 measured reason lines and "Plan it in the
-  Studio"; P3 target-weight resolver, forecast picture, food-quality line, low-energy rule; P5 the strength
-  logger's path into the completion screen; P6 the coach's weekly review; P8 instruction rewrites; P7 slices 1 to
-  5 (watts, swimming, triathlon, team-sport seasons, climbing) and balance levels with a step-up.
+- What was still spec here is built in the night checkpoint above, except P7 slice 3 (round 3).
 - Review over `09b3ba258..HEAD` (high): fixed a render loop that froze the app on the quick start (a throwaway
   `ProfileStore()` in a view body writes UserDefaults; `ProfileStore.persistedAge` reads without writing), a
   doubled add-dose session id, a mobility goal losing its stretches beside balance, English exercise names in the
