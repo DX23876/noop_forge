@@ -460,4 +460,25 @@ final class PlanSolverTests: XCTestCase {
         XCTAssertLessThanOrEqual(long.max() ?? 0, 60, "never past the day")
     }
 
+    /// A key session squeezed below its warm-up and cool-down becomes easy, never one cold block at threshold (found on
+    /// the owner's data, 2026-12-11: a 13-minute "threshold ride" in a small week).
+    func testASqueezedKeySessionTurnsEasy() throws {
+        let profile = AthleteProfile(computedFor: Self.start,
+                                     criticalPower: StudioEstimate(value: 230, basis: .personal))
+        let ride = SolverContent.endurance(id: "q", kind: .quality, family: .cycling, minutes: 40, weekday: .thursday,
+                                           phase: .build, nth: 0, model: .pyramidal, profile: profile, serves: [],
+                                           primaryId: nil)
+        XCTAssertTrue(ride.effort.isHard, "the unsqueezed session is the threshold ride")
+        let short = SolverContent.fitted(ride, to: 13, profile: profile)
+        guard case .endurance(let e) = short.content else { return XCTFail("not endurance") }
+        XCTAssertEqual(e.flattened.count, 1)
+        XCTAssertEqual(e.flattened.first?.target?.effort, .easy)
+        XCTAssertEqual(short.effort, .easy)
+        XCTAssertFalse(short.isKey)
+        XCTAssertFalse(short.reasons.contains(.keyIntervals))
+        XCTAssertEqual(short.title, StudioSessionTitle.easy.english(.cycling))
+        // Room for the warm-up keeps the work hard.
+        let room = SolverContent.fitted(ride, to: 35, profile: profile)
+        XCTAssertTrue(room.effort.isHard)
+    }
 }

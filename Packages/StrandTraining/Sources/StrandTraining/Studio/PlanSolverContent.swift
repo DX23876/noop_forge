@@ -326,9 +326,24 @@ enum SolverContent {
                 out.content = .endurance(e)
             }
             if StudioDuration.minutes(out, profile: profile) > cap {
-                let target = e.flattened.first(where: PlanRepair.isMain)?.target ?? .effort(s.effort)
+                var main = e.flattened.first(where: PlanRepair.isMain)?.target ?? .effort(s.effort)
+                if main.effort > .steady {
+                    // No room for a warm-up and a cool-down leaves no room for hard work either: a key session this
+                    // short becomes an easy one instead of one cold block at threshold (found on the owner's data,
+                    // 2026-12-11: a 13-minute "threshold ride").
+                    main = target(.easy, cs: s.family == .running ? profile.criticalSpeed : nil,
+                                  cp: s.family == .cycling ? profile.criticalPower : nil)
+                    out.effort = .easy
+                    out.isKey = false
+                    out.title = StudioSessionTitle.easy.english(s.family)
+                    var reasons: [StudioReason] = []
+                    for r in out.reasons.map({ $0 == .keyIntervals ? .easyVolume : $0 }) where !reasons.contains(r) {
+                        reasons.append(r)
+                    }
+                    out.reasons = reasons
+                }
                 out.content = .endurance(StudioEndurance(steps: [
-                    StudioStep(id: "\(s.id)-steady", role: .steady, length: .seconds(limit * 60), target: target),
+                    StudioStep(id: "\(s.id)-steady", role: .steady, length: .seconds(limit * 60), target: main),
                 ]))
             }
         case .strength(var st):
