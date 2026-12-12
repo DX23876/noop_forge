@@ -249,8 +249,9 @@ public enum JournalObservations {
     ///   - native: old-table rows NOOP's own journal wrote.
     ///   - sleepOnsetByDay: the onset (unix seconds) of the main sleep that ended each day's evening, keyed by
     ///     the day the evening belongs to; feeds late caffeine and late meal.
-    ///   - autoMissingIsNo: behaviours the wearer always records through a source, with the first day that
-    ///     holds; a day in `range` from then on with nothing recorded is a no.
+    ///   - autoMissingIsNo: behaviours set to "Usually no", with the first day that holds. From then on a day in
+    ///     `range` with nothing recorded is a no: for a behaviour a source records, always; for one only the wearer
+    ///     answers, only on a day they answered something in the journal (`fillMissing`).
     public static func build(imported: [JournalEntry], native: [JournalEntry], events: [JournalEvent],
                              resolver: JournalWordingResolver, sleepOnsetByDay: [String: Int] = [:],
                              autoMissingIsNo: [String: String] = [:],
@@ -536,10 +537,16 @@ public enum JournalObservations {
     static func fillMissing(into out: inout [String: JournalObservation], autoMissingIsNo: [String: String],
                             range: (from: String, to: String)) {
         guard !autoMissingIsNo.isEmpty, var date = StoreReader.localDay(fromKey: range.from) else { return }
+        // A behaviour no source records is answered only by the wearer, so its silence means no only on a day they
+        // kept the journal: a day with no answer at all stays unknown, or a week without the journal would read as a
+        // week of "no" for everything set to "Usually no" and show a direction that does not exist.
+        let askedOnly = Set(autoMissingIsNo.keys.filter { (JournalBehaviourCatalog.behaviour($0)?.autoSources ?? []).isEmpty })
+        let keptDays = Set(out.values.filter { [.wearer, .legacyNative, .imported].contains($0.provenance) }.map(\.day))
         let calendar = Calendar(identifier: .gregorian)
         var day = range.from
         while day <= range.to {
-            for (id, since) in autoMissingIsNo where day >= since && out[bucket(day, id)] == nil {
+            for (id, since) in autoMissingIsNo where day >= since && out[bucket(day, id)] == nil
+                && (!askedOnly.contains(id) || keptDays.contains(day)) {
                 out[bucket(day, id)] = JournalObservation(day: day, behaviourId: id, answer: false, provenance: .measured)
             }
             guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { break }

@@ -8535,7 +8535,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="jb_yes">Yes</string>
     <string name="jb_no">No</string>
     <string name="jb_like_yesterday">like yesterday</string>
-    <string name="jb_by_default">as usual</string>
+    <string name="jb_by_default">Default</string>
     <string name="jb_from_your_data">from your data</string>
     <string name="jb_from_the_times">from the times</string>
     <string name="jb_confirm_all">Confirm all</string>
@@ -8597,8 +8597,9 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="jb_keep_from_coach">Keep from the coach</string>
     <string name="jb_ask_when_no_data">Ask when no data comes</string>
     <string name="jb_always_recorded">Always recorded by a source</string>
-    <string name="jb_default_no">Usually no</string>
-    <string name="jb_stop_default_no">Stop assuming no</string>
+    <string name="jb_default_no">No by default</string>
+    <string name="jb_stop_default_no">Leave empty days open</string>
+    <string name="jb_default_no_note">An empty day counts as no on days you answer something else in the journal.</string>
     <string name="jb_check_then_add">Check the fields, then add.</string>
     <string name="jb_already_has">The journal already has this: %1$s. It is now asked.</string>
     <string name="jb_coach_could_not_fill">The coach could not fill this in. Fill in the fields yourself.</string>

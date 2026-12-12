@@ -6198,6 +6198,7 @@
   "Drag a card onto another to move it. The minus hides it.": "Arrastra una tarjeta sobre otra para moverla. El signo menos la oculta.",
   "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.": "Mantén pulsada una sección en Sueño, Entrenamiento o Salud. La página se convierte en tarjetas: arrastra una sobre otra para moverla, el signo menos la oculta y Listo termina. Las secciones ocultas esperan abajo con un signo más.",
   "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "Mantén pulsada cualquier tarjeta para moverla u ocultarla. Funciona en Hoy, Sueño, Entrenamiento y Salud.",
-  "Usually no": "Casi siempre no",
-  "Stop assuming no": "Dejar de suponer que no"
+  "No by default": "No por defecto",
+  "Leave empty days open": "Dejar abiertos los días vacíos",
+  "An empty day counts as no on days you answer something else in the journal.": "Un día vacío cuenta como no si ese día respondes otra cosa en el diario."
 }

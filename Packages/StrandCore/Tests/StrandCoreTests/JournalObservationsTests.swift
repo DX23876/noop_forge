@@ -233,6 +233,17 @@ final class JournalObservationsTests: XCTestCase {
         XCTAssertEqual(meditation.map(\.answer), [true, false, false])
     }
 
+    func testUsuallyNoOnAnAskedEntryCountsOnlyOnDaysTheJournalWasKept() {
+        // shared_bed has no source: an empty day is a no only when the wearer answered something else that day.
+        let all = JournalObservations.build(imported: [], native: [], events: [
+            event("shared_bed", day: "2026-12-02"),
+            event("alcohol", day: "2026-12-03"),
+        ], resolver: resolver, autoMissingIsNo: ["shared_bed": "2026-12-01"], range: ("2026-12-01", "2026-12-04"))
+        let bed = all.filter { $0.behaviourId == "shared_bed" }
+        XCTAssertEqual(bed.map(\.day), ["2026-12-02", "2026-12-03"], "the 1st and 4th had no answer at all: unknown")
+        XCTAssertEqual(bed.map(\.answer), [true, false])
+    }
+
     // MARK: - Day attribution
 
     func testAfterMidnightBeforeSleepBelongsToTheEveningBefore() {

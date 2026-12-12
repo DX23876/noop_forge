@@ -6299,6 +6299,7 @@
   "Drag a card onto another to move it. The minus hides it.": "将卡片拖到另一张卡片上即可移动。减号可将其隐藏。",
   "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.": "在睡眠、训练或健康页面按住某个部分片刻，页面会变成卡片：将一张拖到另一张上即可移动，减号可隐藏，点“完成”结束。隐藏的部分会带着加号留在底部。",
   "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "按住任意卡片即可移动或隐藏它。适用于今天、睡眠、训练和健康页面。",
-  "Usually no": "通常为否",
-  "Stop assuming no": "不再默认为否"
+  "No by default": "默认为否",
+  "Leave empty days open": "空白日保持未知",
+  "An empty day counts as no on days you answer something else in the journal.": "如果当天你在日记中回答了其他问题，空白即视为否。"
 }

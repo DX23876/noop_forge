@@ -8521,7 +8521,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="jb_yes">Sim</string>
     <string name="jb_no">Não</string>
     <string name="jb_like_yesterday">como ontem</string>
-    <string name="jb_by_default">como de costume</string>
+    <string name="jb_by_default">Predefinição</string>
     <string name="jb_from_your_data">dos teus dados</string>
     <string name="jb_from_the_times">das horas</string>
     <string name="jb_confirm_all">Confirmar tudo</string>
@@ -8583,8 +8583,9 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="jb_keep_from_coach">Esconder do coach</string>
     <string name="jb_ask_when_no_data">Perguntar se não chegarem dados</string>
     <string name="jb_always_recorded">Sempre registado por uma fonte</string>
-    <string name="jb_default_no">Quase sempre não</string>
-    <string name="jb_stop_default_no">Deixar de assumir não</string>
+    <string name="jb_default_no">Não por omissão</string>
+    <string name="jb_stop_default_no">Deixar os dias vazios em aberto</string>
+    <string name="jb_default_no_note">Um dia vazio conta como não se nesse dia responderes a outra coisa no diário.</string>
     <string name="jb_check_then_add">Verifica os campos e depois adiciona.</string>
     <string name="jb_already_has">O diário já tem isto: %1$s. Agora é perguntado.</string>
     <string name="jb_coach_could_not_fill">O coach não conseguiu preencher isto. Preenche tu os campos.</string>

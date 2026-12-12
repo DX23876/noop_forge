@@ -808,7 +808,7 @@ struct JournalEntryRow: View, Equatable {
         if isSuggested {
             switch row.basis {
             case "yesterday": parts.append(String(localized: "like yesterday"))
-            case "usual": parts.append(String(localized: "as usual"))
+            case "usual": parts.append(String(localized: "Default"))
             case "measured": parts.append(String(localized: "from your data"))
             case "derived": parts.append(String(localized: "from the times"))
             default: break

@@ -822960,118 +822960,176 @@
         }
       }
     },
-    "Usually no" : {
+    "No by default" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meistens Nein"
+            "value" : "Standardmäßig Nein"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Casi siempre no"
+            "value" : "No por defecto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plus souvent non"
+            "value" : "Non par défaut"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di solito no"
+            "value" : "No come predefinito"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zwykle nie"
+            "value" : "Domyślnie nie"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quase sempre não"
+            "value" : "Não por omissão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обычно нет"
+            "value" : "По умолчанию «нет»"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通常为否"
+            "value" : "默认为否"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通常為否"
+            "value" : "預設為否"
           }
         }
       }
     },
-    "Stop assuming no" : {
+    "Leave empty days open" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht mehr von Nein ausgehen"
+            "value" : "Leere Tage offen lassen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dejar de suponer que no"
+            "value" : "Dejar abiertos los días vacíos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne plus supposer non"
+            "value" : "Laisser les jours vides ouverts"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non dare più il no per scontato"
+            "value" : "Lasciare aperti i giorni vuoti"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie zakładaj już, że nie"
+            "value" : "Zostaw puste dni otwarte"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deixar de assumir não"
+            "value" : "Deixar os dias vazios em aberto"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Больше не считать ответом «нет»"
+            "value" : "Оставлять пустые дни открытыми"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不再默认为否"
+            "value" : "空白日保持未知"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不再預設為否"
+            "value" : "空白日保持未知"
+          }
+        }
+      }
+    },
+    "An empty day counts as no on days you answer something else in the journal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein leerer Tag gilt als Nein, wenn du an dem Tag etwas anderes im Journal einträgst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día vacío cuenta como no si ese día respondes otra cosa en el diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un jour vide compte comme non si ce jour-là vous répondez à autre chose dans le journal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un giorno vuoto conta come no se quel giorno rispondi ad altro nel diario."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pusty dzień liczy się jako nie, jeśli tego dnia odpowiesz na coś innego w dzienniku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dia vazio conta como não se nesse dia responderes a outra coisa no diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пустой день считается ответом «нет», если в этот день вы ответили на что-то другое в дневнике."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果当天你在日记中回答了其他问题，空白即视为否。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果當天你在日記中回答了其他問題，空白即視為否。"
           }
         }
       }

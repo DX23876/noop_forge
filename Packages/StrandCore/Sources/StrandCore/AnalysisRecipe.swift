@@ -404,6 +404,10 @@ public enum AnalysisRecipe {
     // AgeLess page does) instead of whole years; the rebuild's `.healthspanReset` step re-derives every week. A testing
     // build that already ran AI-40 keeps its older weeks in whole years until the next recipe; the daily pass prices
     // the current weeks exactly. Accepted, like the gated Effort days above: only testers ran AI-40 before this.
+    // AI-40 also carries (2026-12-12, fork, after #121): "Usually no" on a journal entry no source records makes an
+    // empty day a no only on a day the wearer answered something in the journal; a day without any answer stays
+    // unknown. Entries a source records keep reading every empty day as no. The rebuild's journal effects and hidden
+    // patterns steps read the observations again, so no step is added.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
