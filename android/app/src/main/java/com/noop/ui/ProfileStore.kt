@@ -169,6 +169,13 @@ class ProfileStore(private val prefs: SharedPreferences) {
         get() = yearsFromDob(dateOfBirthMillis).coerceIn(AGE_MIN, AGE_MAX)
 
     /**
+     * The actual age to the fraction of a year (for example 20.5), from the same date of birth as [age].
+     * Used by the AgeLess page, which passes it to the shared core; every other reader keeps [age].
+     */
+    val exactAge: Double
+        get() = exactYearsFromDob(dateOfBirthMillis).coerceIn(AGE_MIN.toDouble(), AGE_MAX.toDouble())
+
+    /**
      * Date of birth as epoch millis — the canonical source of truth for [age] (#146). The getter
      * lazily migrates a pre-#146 stored age (or a restored legacy `age`, see [applyBackup]) into an
      * anchored DOB the first time it's read, then persists it so the derivation is stable. The setter
@@ -633,6 +640,20 @@ class ProfileStore(private val prefs: SharedPreferences) {
             val zone = java.time.ZoneId.systemDefault()
             val dob = java.time.Instant.ofEpochMilli(dobMillis).atZone(zone).toLocalDate()
             return java.time.temporal.ChronoUnit.YEARS.between(dob, java.time.LocalDate.now(zone)).toInt()
+        }
+
+        /** The age in years to the fraction of a year: the whole years of [yearsFromDob] plus the share of the
+         *  year since the last birthday (days elapsed over days in that year). Same zone and rollover as
+         *  [yearsFromDob]. [today] is a parameter so the fraction can be tested on fixed dates. */
+        fun exactYearsFromDob(dobMillis: Long, today: java.time.LocalDate = java.time.LocalDate.now(java.time.ZoneId.systemDefault())): Double {
+            val zone = java.time.ZoneId.systemDefault()
+            val dob = java.time.Instant.ofEpochMilli(dobMillis).atZone(zone).toLocalDate()
+            val whole = java.time.temporal.ChronoUnit.YEARS.between(dob, today).toInt()
+            val lastBirthday = dob.plusYears(whole.toLong())
+            val nextBirthday = lastBirthday.plusYears(1)
+            val span = java.time.temporal.ChronoUnit.DAYS.between(lastBirthday, nextBirthday).toDouble()
+            val elapsed = java.time.temporal.ChronoUnit.DAYS.between(lastBirthday, today).toDouble()
+            return whole + (elapsed / span).coerceIn(0.0, 1.0)
         }
 
         /** A date of birth `age` whole years before today (anchored to today's month/day, so the

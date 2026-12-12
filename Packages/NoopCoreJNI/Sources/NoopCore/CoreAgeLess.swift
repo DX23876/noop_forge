@@ -66,7 +66,7 @@ enum CoreAgeLess {
     }
 
     @MainActor
-    static func snapshot(reader: StoreReader, age: Int, sex: String, now: Date = Date()) async -> Output {
+    static func snapshot(reader: StoreReader, age: Double, sex: String, now: Date = Date()) async -> Output {
         let source = Reader(reader: reader, now: now)
         let gap = await HealthspanSnapshot.gap(repo: source)
         let today = StoreReader.localDayKey(now)
@@ -80,7 +80,7 @@ enum CoreAgeLess {
     /// The newest week only (`HealthspanSnapshot.latestWeek`), for a surface that shows one, such as the Today
     /// tile: the same week `snapshot` ends on, without reading or pricing every stored week.
     @MainActor
-    static func latest(reader: StoreReader, age: Int, sex: String, now: Date = Date()) async -> Output {
+    static func latest(reader: StoreReader, age: Double, sex: String, now: Date = Date()) async -> Output {
         let source = Reader(reader: reader, now: now)
         let gap = await HealthspanSnapshot.gap(repo: source)
         let today = StoreReader.localDayKey(now)

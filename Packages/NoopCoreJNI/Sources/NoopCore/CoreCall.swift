@@ -193,6 +193,7 @@ public enum CoreCall {
         }
         func string(_ k: String) -> String { args[k] as? String ?? "" }
         func int(_ k: String, _ fallback: Int) -> Int { (args[k] as? NSNumber)?.intValue ?? fallback }
+        func double(_ k: String, _ fallback: Double) -> Double { (args[k] as? NSNumber)?.doubleValue ?? fallback }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
         switch op {
         case "device.deleteData":
@@ -969,9 +970,9 @@ public enum CoreCall {
             try? await DailyAnalysis.deleteHealthspanWeeks(store: store, deviceId: reader.activeDeviceId)
             return ok(true)
         case "ageless.snapshot":
-            return CoreRead.json(await CoreAgeLess.snapshot(reader: reader, age: int("age", 0), sex: string("sex")))
+            return CoreRead.json(await CoreAgeLess.snapshot(reader: reader, age: double("age", 0), sex: string("sex")))
         case "ageless.latest":
-            return CoreRead.json(await CoreAgeLess.latest(reader: reader, age: int("age", 0), sex: string("sex")))
+            return CoreRead.json(await CoreAgeLess.latest(reader: reader, age: double("age", 0), sex: string("sex")))
         case "momentum.feed":
             let settings = CoreGoalEnergy.settings(args)
             do {
