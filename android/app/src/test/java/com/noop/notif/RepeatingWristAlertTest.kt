@@ -19,17 +19,17 @@ import org.robolectric.annotation.LooperMode
 @LooperMode(LooperMode.Mode.PAUSED)
 class RepeatingWristAlertTest {
     private val main = Looper.getMainLooper()
-    private var pulses = 0
-    private val alert = RepeatingWristAlert(Handler(main)) { pulses++ }
+    private val bursts = mutableListOf<Int>()
+    private val alert = RepeatingWristAlert(Handler(main)) { bursts.add(it) }
 
     @Test
     fun customCountBeyondTheStrapLimitStopsOnTheRequestedPulse() {
         alert.start(count = 12) { true }
-        assertEquals(1, pulses)
+        assertEquals(1, bursts.sum())
         shadowOf(main).idleFor(Duration.ofSeconds(10))
-        assertEquals(11, pulses)
+        assertEquals(11, bursts.sum())
         shadowOf(main).idleFor(Duration.ofSeconds(5))
-        assertEquals(12, pulses)
+        assertEquals(List(12) { 1 }, bursts)
         assertFalse(alert.stop())
     }
 
@@ -38,7 +38,7 @@ class RepeatingWristAlertTest {
         alert.start { true }
         alert.start(count = 9) { true }
         shadowOf(main).idleFor(Duration.ofSeconds(10))
-        assertEquals(11, pulses)
+        assertEquals(List(6) { 2 }, bursts)
         assertTrue(alert.stop())
     }
 
@@ -47,32 +47,32 @@ class RepeatingWristAlertTest {
         assertFalse(alert.stop())
         alert.start { true }
         alert.start { true }
-        assertEquals(1, pulses)
-        shadowOf(main).idleFor(Duration.ofMillis(999))
-        assertEquals(1, pulses)
+        assertEquals(listOf(2), bursts)
+        shadowOf(main).idleFor(Duration.ofMillis(1_999))
+        assertEquals(listOf(2), bursts)
         shadowOf(main).idleFor(Duration.ofMillis(1))
-        assertEquals(2, pulses)
-        shadowOf(main).idleFor(Duration.ofSeconds(1))
-        assertEquals(3, pulses)
+        assertEquals(listOf(2, 2), bursts)
+        shadowOf(main).idleFor(Duration.ofSeconds(2))
+        assertEquals(listOf(2, 2, 2), bursts)
         assertTrue(alert.stop())
         assertFalse(alert.stop())
         shadowOf(main).idleFor(Duration.ofSeconds(12))
-        assertEquals(3, pulses)
+        assertEquals(listOf(2, 2, 2), bursts)
     }
 
     @Test
     fun losingEligibilityStopsPulsesAndDoesNotRestartOnReconnect() {
         var allowed = false
         alert.start { allowed }
-        assertEquals(0, pulses)
+        assertTrue(bursts.isEmpty())
         allowed = true
         alert.start { allowed }
-        assertEquals(1, pulses)
+        assertEquals(listOf(2), bursts)
         allowed = false
-        shadowOf(main).idleFor(Duration.ofSeconds(1))
+        shadowOf(main).idleFor(Duration.ofSeconds(2))
         allowed = true
         shadowOf(main).idleFor(Duration.ofSeconds(6))
-        assertEquals(1, pulses)
+        assertEquals(listOf(2), bursts)
         assertFalse(alert.stop())
     }
 }

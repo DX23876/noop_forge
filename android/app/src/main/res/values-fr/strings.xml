@@ -9052,7 +9052,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
         <item quantity="other">%1$d vibrations</item>
     </plurals>
     <string name="notif_until_tapped">Jusqu’au double tapotement</string>
-    <string name="notif_until_tapped_help">Vibre chaque seconde. Tapotez deux fois le bracelet pour arrêter la vibration à la place de l’action habituelle.</string>
+    <string name="notif_until_tapped_help">Vibre deux fois toutes les deux secondes. Tapotez deux fois le bracelet pour arrêter la vibration à la place de l’action habituelle.</string>
     <string name="notif_app_channels">Canaux de notification</string>
     <string name="notif_app_channels_empty">Les canaux apparaissent quand cette application envoie une notification.</string>
     <string name="notif_apps_discovery">Les autres applications apparaissent ici après avoir envoyé une notification.</string>

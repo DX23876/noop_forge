@@ -8975,7 +8975,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
         <item quantity="other">%1$d Vibrationen</item>
     </plurals>
     <string name="notif_until_tapped">Bis zum Doppeltippen</string>
-    <string name="notif_until_tapped_help">Vibriert jede Sekunde. Doppeltes Tippen auf das Band stoppt die Vibration anstelle der üblichen Aktion.</string>
+    <string name="notif_until_tapped_help">Vibriert alle zwei Sekunden zweimal. Doppeltes Tippen auf das Band stoppt die Vibration anstelle der üblichen Aktion.</string>
     <string name="notif_app_channels">Benachrichtigungskanäle</string>
     <string name="notif_app_channels_empty">Die Kanäle erscheinen, sobald diese App eine Benachrichtigung sendet.</string>
     <string name="notif_apps_discovery">Andere Apps erscheinen hier, sobald sie eine Benachrichtigung senden.</string>

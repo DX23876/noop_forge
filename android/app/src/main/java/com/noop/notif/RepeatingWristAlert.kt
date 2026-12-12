@@ -2,8 +2,8 @@ package com.noop.notif
 
 import android.os.Handler
 
-/** One phone-timed pulse at a time, so a lost connection cannot leave a strap looping. */
-internal class RepeatingWristAlert(private val handler: Handler, private val pulse: () -> Unit) : Runnable {
+/** One phone-timed pattern at a time, so a lost connection cannot leave a strap looping. */
+internal class RepeatingWristAlert(private val handler: Handler, private val buzz: (Int) -> Unit) : Runnable {
     private var remaining: Int? = null
 
     private var allowed: (() -> Boolean)? = null
@@ -27,9 +27,16 @@ internal class RepeatingWristAlert(private val handler: Handler, private val pul
             allowed = null
             return
         }
-        pulse()
-        remaining = remaining?.minus(1)
-        if (remaining == 0) allowed = null else handler.postDelayed(this, 1_000L)
+        val count = remaining
+        if (count == null) {
+            // Until Tapped uses the strap's double buzz so each pair needs only one write.
+            buzz(2)
+            handler.postDelayed(this, 2_000L)
+        } else {
+            buzz(1)
+            remaining = count - 1
+            if (count == 1) allowed = null else handler.postDelayed(this, 1_000L)
+        }
     }
 
     @Synchronized

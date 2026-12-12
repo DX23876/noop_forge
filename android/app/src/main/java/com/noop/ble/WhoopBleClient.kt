@@ -3214,7 +3214,7 @@ class WhoopBleClient(
 
     /** All BLE work hops onto the main looper, matching CBCentralManager(queue: .main). */
     private val handler = Handler(Looper.getMainLooper())
-    private val repeatingAlert = RepeatingWristAlert(handler) { buzzWristAlert(1) }
+    private val repeatingAlert = RepeatingWristAlert(handler, ::buzzWristAlert)
 
     /**
      * Mirror the strap log to logcat (`Log.d`). Default OFF — a normal user has no reason to write the

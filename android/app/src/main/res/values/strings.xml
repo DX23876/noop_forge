@@ -9035,7 +9035,7 @@ Plotting each series as change from its own first reading puts them on one scale
         <item quantity="other">%1$d buzzes</item>
     </plurals>
     <string name="notif_until_tapped">Until Tapped</string>
-    <string name="notif_until_tapped_help">Buzzes every second. Double-tap the strap to stop instead of running your usual tap action.</string>
+    <string name="notif_until_tapped_help">Buzzes twice every two seconds. Double-tap the strap to stop instead of running your usual tap action.</string>
     <string name="notif_app_channels">Notification channels</string>
     <string name="notif_app_channels_empty">Channels appear after this app sends a notification.</string>
     <string name="notif_apps_discovery">Other apps appear here after they send a notification.</string>
