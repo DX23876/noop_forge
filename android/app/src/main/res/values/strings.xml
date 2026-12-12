@@ -7572,7 +7572,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp3_dt_moments">Recent moments</string>
     <string name="fsp3_hc_blurb">Train by feel. The strap buzzes so you don\'t have to watch a screen.</string>
     <string name="fsp3_hc_ceiling">Heart-rate ceiling</string>
-    <string name="fsp3_hc_ceiling_help">Buzz as soon as your smoothed heart rate reaches or exceeds the ceiling, continue at your selected frequency, and confirm when it recovers.</string>
+    <string name="fsp3_hc_ceiling_help">Buzz when your smoothed heart rate reaches the limit.</string>
     <string name="fsp3_hc_source">Ceiling source</string>
     <string name="fsp3_hc_source_help">Use your profile zones or an independent fixed heart rate.</string>
     <string name="fsp3_hc_source_zone">Profile zone</string>
@@ -7595,7 +7595,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp3_hc_nudge">Auto-nudge</string>
     <string name="fsp3_hc_nudge_help">Send a phone notification and show a breathing prompt in the app.</string>
     <string name="fsp3_hc_resonance">Use my resonance pace</string>
-    <string name="fsp3_hc_resonance_help">Breathe at the pace your last “find my pace” sweep locked in, if you have one. Otherwise a calm 5.5 breaths/min.</string>
+    <string name="fsp3_hc_resonance_help">Use your last measured pace or 5.5 breaths/min if unavailable.</string>
     <string name="fsp3_nap_detail">Spots a likely daytime nap from the strap\'s motion and asks you to confirm it.</string>
     <string name="fsp3_wrist_blurb">Let NOOP tap your wrist for the things you turn on below, so you can leave your phone and still feel what matters.</string>
     <string name="fsp3_wrist_master_help">Control vibrations for app notifications, session cues and coaching.</string>
@@ -7609,7 +7609,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp3_in_start_a11y">Active hours start</string>
     <string name="fsp3_in_end_a11y">Active hours end</string>
     <string name="fsp3_il_blurb">Watches your resting HR, HRV, skin temperature and respiration against your own 28-day baseline. On-device and approximate: informational only, not a diagnosis.</string>
-    <string name="fsp3_il_toggle_help">Needs at least 14 days of history. When two or more signals drift together you get a banner on the dashboard and a notification, at most once a day.</string>
+    <string name="fsp3_il_toggle_help">After 14 days of history, show a banner and notify at most once a day if two or more signals shift together.</string>
     <string name="fsp3_hi_blurb">Health insights use your data on this device. They are for awareness only.</string>
     <string name="fsp3_hi_show_help">Shows the cycle-awareness card on Today and in Health. Turn off to hide it entirely — a private choice, never based on your age. You can turn it back on here any time.</string>
     <string name="fsp3_hi_cycle_help">Reads a coarse menstrual-cycle phase from your nightly skin temperature, entirely on this phone. Awareness only: not contraception, not a fertility predictor, not a medical service. The card appears in Health.</string>
@@ -7617,8 +7617,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp3_hi_rhythm_help">An experimental picture of your beat-to-beat heart timing. Not an ECG and not a diagnosis. You\'ll read and accept an experimental note before it shows anything.</string>
     <string name="fsp3_hi_open">Open Rhythm</string>
     <string name="fsp3_ba_blurb">Get a notification when the strap battery runs low (15%) so you can top it up before tonight, and when it finishes charging.</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">A reminder to recharge before bed when the strap drops to 15%, and a heads-up when it reaches 100%, each at most once per charge cycle.</string>
-    <string name="fsp3_ba_predictive_help">An early \"recharge tonight\" heads-up when the strap has about a day of estimated runtime left, at most once per discharge cycle. Turn off to keep only the 15% warning.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">Notify at 15% and 100%, once each per charge cycle.</string>
+    <string name="fsp3_ba_predictive_help">Warn once per cycle when about a day of battery remains.</string>
     <string name="fsp3_st_title">Strain target</string>
     <string name="fsp3_st_blurb">A once-a-day nudge when your Strain reaches the low end of today\'s optimal strain range, worked out from your recovery.</string>
     <string name="fsp3_st_toggle">Notify when optimal strain is reached</string>
@@ -9038,6 +9038,9 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="notif_until_tapped_help">Buzzes twice every two seconds. Double-tap the strap to stop instead of running your usual tap action.</string>
     <string name="notif_app_channels">Notification channels</string>
     <string name="notif_app_channels_empty">Channels appear after this app sends a notification.</string>
+    <string name="notif_manage_app_alerts">Manage app alerts</string>
+    <string name="notif_search_apps">Search apps</string>
+    <string name="notif_test_off">You can test the strap even when wrist alerts are off.</string>
     <string name="notif_apps_discovery">Other apps appear here after they send a notification.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alert on</item>

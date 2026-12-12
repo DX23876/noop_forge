@@ -7545,7 +7545,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp3_dt_moments">Moments récents</string>
     <string name="fsp3_hc_blurb">Entraînez-vous au ressenti. Le bracelet vibre pour que vous n\'ayez pas à regarder un écran.</string>
     <string name="fsp3_hc_ceiling">Limite de fréquence cardiaque</string>
-    <string name="fsp3_hc_ceiling_help">Vibre dès que votre fréquence cardiaque lissée atteint ou dépasse le seuil, continue à la fréquence choisie et confirme la récupération.</string>
+    <string name="fsp3_hc_ceiling_help">Vibrer lorsque la fréquence cardiaque lissée atteint la limite.</string>
     <string name="fsp3_hc_source">Source de la limite</string>
     <string name="fsp3_hc_source_help">Utilisez les zones de votre profil ou une fréquence cardiaque fixe indépendante.</string>
     <string name="fsp3_hc_source_zone">Zone du profil</string>
@@ -7568,7 +7568,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp3_hc_nudge">Rappel automatique</string>
     <string name="fsp3_hc_nudge_help">Envoyer une notification sur le téléphone et proposer une pause respiratoire dans l’application.</string>
     <string name="fsp3_hc_resonance">Utiliser mon rythme de résonance</string>
-    <string name="fsp3_hc_resonance_help">Respirez au rythme fixé par votre dernier passage « trouver mon rythme », si vous en avez un. Sinon, un calme 5,5 respirations/min.</string>
+    <string name="fsp3_hc_resonance_help">Utiliser le dernier rythme mesuré ou, à défaut, 5,5 respirations/min.</string>
     <string name="fsp3_nap_detail">Repère une sieste probable dans la journée grâce aux mouvements du bracelet et vous demande de la confirmer.</string>
     <string name="fsp3_wrist_blurb">Laissez NOOP tapoter votre poignet pour ce que vous activez ci-dessous, afin de pouvoir laisser votre téléphone tout en ressentant ce qui compte.</string>
     <string name="fsp3_wrist_master_help">Gérez les vibrations des notifications d’applications, des séances et du coaching.</string>
@@ -7582,7 +7582,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp3_in_start_a11y">Début des heures actives</string>
     <string name="fsp3_in_end_a11y">Fin des heures actives</string>
     <string name="fsp3_il_blurb">Surveille votre FC au repos, votre VFC, votre température cutanée et votre respiration par rapport à votre propre référence sur 28 jours. Sur l\'appareil et approximatif : à titre informatif uniquement, pas un diagnostic.</string>
-    <string name="fsp3_il_toggle_help">Nécessite au moins 14 jours d\'historique. Quand deux signaux ou plus dérivent ensemble, vous obtenez une bannière sur le tableau de bord et une notification, au plus une fois par jour.</string>
+    <string name="fsp3_il_toggle_help">Après 14 jours d’historique, afficher une bannière et envoyer une notification au plus une fois par jour si plusieurs signaux évoluent ensemble.</string>
     <string name="fsp3_hi_blurb">Les informations de santé sont calculées sur cet appareil et données à titre indicatif.</string>
     <string name="fsp3_hi_show_help">Affiche la carte de suivi du cycle dans Aujourd’hui et Santé. Désactivez-la pour la masquer entièrement — un choix privé, jamais basé sur votre âge. Vous pouvez la réactiver ici à tout moment.</string>
     <string name="fsp3_hi_cycle_help">Lit une phase approximative du cycle menstruel à partir de votre température cutanée nocturne, entièrement sur ce téléphone. À titre informatif uniquement : ce n\'est pas une contraception, ni un prédicteur de fertilité, ni un service médical. La carte apparaît dans Santé.</string>
@@ -7590,8 +7590,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp3_hi_rhythm_help">Une image expérimentale du rythme battement par battement de votre cœur. Ce n\'est ni un ECG ni un diagnostic. Vous lirez et accepterez une remarque expérimentale avant qu\'elle n\'affiche quoi que ce soit.</string>
     <string name="fsp3_hi_open">Ouvrir Rhythm</string>
     <string name="fsp3_ba_blurb">Recevez une notification lorsque la batterie du bracelet est faible (15 %) afin de pouvoir la recharger avant ce soir, et lorsqu\'elle a fini de charger.</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">Un rappel de recharger avant de dormir quand le bracelet descend à 15%, et un avertissement quand il atteint 100%, chacun au maximum une fois par cycle de charge.</string>
-    <string name="fsp3_ba_predictive_help">Un avertissement précoce de « recharge ce soir » lorsqu\'il reste environ une journée d\'autonomie estimée à la sangle, au plus une fois par cycle de décharge. Désactivez-le pour conserver uniquement l\'avertissement 15% w.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">Avertir à 15% et à 100%, une fois par seuil et par cycle de charge.</string>
+    <string name="fsp3_ba_predictive_help">Avertir une fois par cycle quand il reste environ un jour d’autonomie.</string>
     <string name="fsp3_st_title">Objectif d\'effort</string>
     <string name="fsp3_st_blurb">Un rappel une fois par jour lorsque votre effort atteint le bas de la plage optimale du jour, calculée à partir de votre récupération.</string>
     <string name="fsp3_st_toggle">Notifier lorsque l\'effort optimal est atteint</string>
@@ -9055,6 +9055,9 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_until_tapped_help">Vibre deux fois toutes les deux secondes. Tapotez deux fois le bracelet pour arrêter la vibration à la place de l’action habituelle.</string>
     <string name="notif_app_channels">Canaux de notification</string>
     <string name="notif_app_channels_empty">Les canaux apparaissent quand cette application envoie une notification.</string>
+    <string name="notif_manage_app_alerts">Gérer les alertes des apps</string>
+    <string name="notif_search_apps">Rechercher une app</string>
+    <string name="notif_test_off">Vous pouvez tester le bracelet même si les alertes au poignet sont désactivées.</string>
     <string name="notif_apps_discovery">Les autres applications apparaissent ici après avoir envoyé une notification.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerte active</item>

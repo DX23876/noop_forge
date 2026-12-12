@@ -7506,7 +7506,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp3_dt_moments">Aktuelle Momente</string>
     <string name="fsp3_hc_blurb">Trainiere nach Gefühl. Der Strap vibriert, damit du nicht auf einen Bildschirm schauen musst.</string>
     <string name="fsp3_hc_ceiling">Herzfrequenz-Obergrenze</string>
-    <string name="fsp3_hc_ceiling_help">Vibriert, sobald deine geglättete Herzfrequenz den Grenzwert erreicht oder überschreitet, warnt dann in der gewählten Häufigkeit weiter und bestätigt die Erholung.</string>
+    <string name="fsp3_hc_ceiling_help">Vibrieren, wenn deine geglättete Herzfrequenz den Grenzwert erreicht.</string>
     <string name="fsp3_hc_source">Quelle der Obergrenze</string>
     <string name="fsp3_hc_source_help">Verwende deine Profilzonen oder eine unabhängige feste Herzfrequenz.</string>
     <string name="fsp3_hc_source_zone">Profilzone</string>
@@ -7529,7 +7529,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp3_hc_nudge">Auto-Anstoß</string>
     <string name="fsp3_hc_nudge_help">Eine Benachrichtigung auf dem Smartphone und eine Atemübung in der App anzeigen.</string>
     <string name="fsp3_hc_resonance">Mein Resonanztempo verwenden</string>
-    <string name="fsp3_hc_resonance_help">Atme im Tempo, das dein letzter „Mein Tempo finden“-Durchlauf festgelegt hat, falls vorhanden. Sonst ruhige 5,5 Atemzüge/min.</string>
+    <string name="fsp3_hc_resonance_help">Nutze dein zuletzt gemessenes Tempo oder 5,5 Atemzüge/Min., falls keines vorliegt.</string>
     <string name="fsp3_nap_detail">Erkennt ein wahrscheinliches Nickerchen am Tag anhand der Bewegung des Straps und bittet dich um Bestätigung.</string>
     <string name="fsp3_wrist_blurb">Lass NOOP dein Handgelenk für die Dinge antippen, die du unten einschaltest, damit du dein Telefon liegen lassen kannst und trotzdem spürst, was zählt.</string>
     <string name="fsp3_wrist_master_help">Vibrationen für App-Benachrichtigungen, Trainingshinweise und Coaching steuern.</string>
@@ -7543,7 +7543,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp3_in_start_a11y">Beginn der aktiven Stunden</string>
     <string name="fsp3_in_end_a11y">Ende der aktiven Stunden</string>
     <string name="fsp3_il_blurb">Beobachtet deine Ruhe-HF, HRV, Hauttemperatur und Atmung gegen deine eigene 28-Tage-Basislinie. Auf dem Gerät und ungefähr: nur zur Information, keine Diagnose.</string>
-    <string name="fsp3_il_toggle_help">Braucht mindestens 14 Tage Verlauf. Wenn zwei oder mehr Signale gemeinsam driften, bekommst du ein Banner auf dem Dashboard und eine Mitteilung, höchstens einmal am Tag.</string>
+    <string name="fsp3_il_toggle_help">Nach 14 Tagen mit Daten höchstens einmal täglich ein Banner und eine Mitteilung anzeigen, wenn sich mindestens zwei Signale gemeinsam verändern.</string>
     <string name="fsp3_hi_blurb">Gesundheitshinweise beruhen auf deinen Daten auf diesem Gerät und dienen der Orientierung.</string>
     <string name="fsp3_hi_show_help">Zeigt die Zyklus-Karte auf „Heute“ und in „Gesundheit“. Schalte sie aus, um sie ganz auszublenden – eine private Entscheidung, nie auf Basis deines Alters. Du kannst sie hier jederzeit wieder einschalten.</string>
     <string name="fsp3_hi_cycle_help">Liest eine grobe Menstruationszyklus-Phase aus deiner nächtlichen Hauttemperatur, komplett auf diesem Telefon. Nur zum Bewusstsein: keine Verhütung, kein Fruchtbarkeits-Vorhersager, kein medizinischer Dienst. Die Karte erscheint unter „Gesundheit“.</string>
@@ -7551,8 +7551,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp3_hi_rhythm_help">Ein experimentelles Bild deines Herzschlag-Timings. Kein EKG und keine Diagnose. Du liest und akzeptierst einen Experimentell-Hinweis, bevor es etwas anzeigt.</string>
     <string name="fsp3_hi_open">Rhythmus öffnen</string>
     <string name="fsp3_ba_blurb">Erhalte eine Mitteilung, wenn der Strap-Akku knapp wird (15 %), damit du ihn vor heute Nacht aufladen kannst, und wenn er fertig geladen ist.</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">Eine Erinnerung, vor dem Schlafengehen zu laden, wenn der Strap auf 15 % fällt, und ein Hinweis, wenn er 100 % erreicht – jeweils höchstens einmal pro Ladezyklus.</string>
-    <string name="fsp3_ba_predictive_help">Ein früher Hinweis „Heute Abend aufladen“, wenn der Strap noch etwa einen Tag Laufzeit hat, höchstens einmal pro Ladezyklus. Ausschalten, um nur die Warnung bei 15 % zu behalten.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">Bei 15% und 100% jeweils einmal pro Ladezyklus benachrichtigen.</string>
+    <string name="fsp3_ba_predictive_help">Einmal pro Zyklus warnen, wenn der Akku noch etwa einen Tag hält.</string>
     <string name="fsp3_st_title">Belastungsziel</string>
     <string name="fsp3_st_blurb">Einmal täglich ein Hinweis, wenn dein Strain das untere Ende des heutigen optimalen Bereichs erreicht, berechnet aus deiner Erholung.</string>
     <string name="fsp3_st_toggle">Benachrichtigen, wenn die optimale Belastung erreicht ist</string>
@@ -8978,6 +8978,9 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_until_tapped_help">Vibriert alle zwei Sekunden zweimal. Doppeltes Tippen auf das Band stoppt die Vibration anstelle der üblichen Aktion.</string>
     <string name="notif_app_channels">Benachrichtigungskanäle</string>
     <string name="notif_app_channels_empty">Die Kanäle erscheinen, sobald diese App eine Benachrichtigung sendet.</string>
+    <string name="notif_manage_app_alerts">App-Hinweise verwalten</string>
+    <string name="notif_search_apps">Apps suchen</string>
+    <string name="notif_test_off">Du kannst das Band auch bei deaktivierten Vibrationshinweisen testen.</string>
     <string name="notif_apps_discovery">Andere Apps erscheinen hier, sobald sie eine Benachrichtigung senden.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d Hinweis aktiv</item>

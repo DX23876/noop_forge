@@ -7538,7 +7538,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fsp3_dt_moments">Momentos recentes</string>
     <string name="fsp3_hc_blurb">Treine pelo sentimento. A bracelete vibra para que não tenha de assistir a um ecrã.</string>
     <string name="fsp3_hc_ceiling">Limite de frequência cardíaca</string>
-    <string name="fsp3_hc_ceiling_help">Vibra assim que a frequência cardíaca suavizada atinge ou excede o limite, continua na frequência escolhida e confirma a recuperação.</string>
+    <string name="fsp3_hc_ceiling_help">Vibrar quando a frequência cardíaca suavizada atingir o limite.</string>
     <string name="fsp3_hc_source">Origem do limite</string>
     <string name="fsp3_hc_source_help">Utilize as zonas do perfil ou uma frequência cardíaca fixa independente.</string>
     <string name="fsp3_hc_source_zone">Zona do perfil</string>
@@ -7561,7 +7561,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fsp3_hc_nudge">Deslocamento automático</string>
     <string name="fsp3_hc_nudge_help">Enviar uma notificação para o telemóvel e sugerir uma pausa para respirar na aplicação.</string>
     <string name="fsp3_hc_resonance">Use o meu ritmo de ressonância</string>
-    <string name="fsp3_hc_resonance_help">Respire ao ritmo que a tua última varredura “encontra o meu ritmo” bloqueada, se tiver uma. Caso contrário, calmamente 5,5 respirações/min.</string>
+    <string name="fsp3_hc_resonance_help">Usar o último ritmo medido ou, se indisponível, 5,5 respirações/min.</string>
     <string name="fsp3_nap_detail">Deteta uma provável sesta durante o dia a partir do movimento da correia e pede-te que a confirmes.</string>
     <string name="fsp3_wrist_blurb">Deixe o NOOP tocar no teu pulso para ver o que ativa abaixo, para que possa deixar o teu telemóvel e ainda sentir o que importa.</string>
     <string name="fsp3_wrist_master_help">Controle as vibrações das notificações de aplicações, dos avisos de sessão e da orientação.</string>
@@ -7575,7 +7575,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fsp3_in_start_a11y">Início do horário ativo</string>
     <string name="fsp3_in_end_a11y">Fim do horário ativo</string>
     <string name="fsp3_il_blurb">Observa a tua FC em repouso, VFC, temperatura da pele e respiração em relação ao teu valor inicial de 28 dias. No dispositivo e aproximado: apenas informativo, não um diagnóstico.</string>
-    <string name="fsp3_il_toggle_help">Necessita de pelo menos 14 dias de histórico. Quando dois ou mais sinais se juntam, recebe um banner no painel e uma notificação, no máximo uma vez por dia.</string>
+    <string name="fsp3_il_toggle_help">Após 14 dias de histórico, mostrar uma faixa e enviar uma notificação no máximo uma vez por dia se dois ou mais sinais mudarem em conjunto.</string>
     <string name="fsp3_hi_blurb">As informações de saúde são calculadas neste dispositivo e são apenas indicativas.</string>
     <string name="fsp3_hi_show_help">Mostra o cartão do ciclo em Hoje e na Saúde. Desativa para o ocultar por completo — uma escolha privada, nunca com base na tua idade. Podes voltar a ativá-lo aqui quando quiseres.</string>
     <string name="fsp3_hi_cycle_help">Lê uma fase aproximada do ciclo menstrual a partir da temperatura noturna da tua pele, inteiramente neste telemóvel. Apenas sensibilização: não é contraceção, não é um preditor de fertilidade, não é um serviço médico. O cartão aparece em Saúde.</string>
@@ -7583,8 +7583,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fsp3_hi_rhythm_help">Uma imagem experimental do ritmo do teu coração batimento a batimento. Não é um ECG e também não é um diagnóstico. Irá ler e aceitar uma nota experimental antes que ela mostre alguma coisa.</string>
     <string name="fsp3_hi_open">Ritmo aberto</string>
     <string name="fsp3_ba_blurb">Receba uma notificação quando a bateria da bracelete estiver fraca (15%) para que possa recarregá-la antes desta noite e quando terminar de carregar.</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">Um lembrete para recarregar antes de dormir quando o dispositivo cair para 15%, e um aviso quando atingir 100%, cada um, no máximo, uma vez por ciclo de carregamento.</string>
-    <string name="fsp3_ba_predictive_help">Um aviso antecipado de “recarga hoje à noite” quando a pulseira ainda tiver cerca de um dia de tempo de execução estimado, no máximo uma vez por ciclo de descarga. Desligue para manter apenas o aviso 15% w.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">Avisar aos 15% e aos 100%, uma vez por nível em cada ciclo de carga.</string>
+    <string name="fsp3_ba_predictive_help">Avisar uma vez por ciclo quando restar cerca de um dia de bateria.</string>
     <string name="fsp3_st_title">Alvo de tensão</string>
     <string name="fsp3_st_blurb">Um pequeno empurrão diário quando o teu Strain atinge o limite inferior da gama de tensão ideal atual, calculado a partir da tua recuperação.</string>
     <string name="fsp3_st_toggle">Notificar quando a tensão ideal for atingida</string>
@@ -9048,6 +9048,9 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="notif_until_tapped_help">Vibra duas vezes a cada dois segundos. Toque duas vezes na pulseira para parar a vibração em vez de executar a ação habitual.</string>
     <string name="notif_app_channels">Canais de notificação</string>
     <string name="notif_app_channels_empty">Os canais aparecem quando esta app envia uma notificação.</string>
+    <string name="notif_manage_app_alerts">Gerir alertas de aplicações</string>
+    <string name="notif_search_apps">Pesquisar aplicações</string>
+    <string name="notif_test_off">Pode testar a pulseira mesmo com os alertas no pulso desativados.</string>
     <string name="notif_apps_discovery">As outras aplicações aparecem aqui depois de enviarem uma notificação.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerta ativo</item>

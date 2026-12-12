@@ -97,27 +97,22 @@ internal fun StrapActionsSection(viewModel: AppViewModel, onOpen: (ForgeSettings
 }
 
 @Composable
-private fun HapticsCard(master: Boolean) {
+private fun TrainingWristCard(master: Boolean) {
     val context = LocalContext.current
-    var breathing by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.BREATHING)) }
     var intervals by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.INTERVALS)) }
     var live by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.LIVE_SESSION)) }
     var workout by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.WORKOUT)) }
-    SettingsCard(stringResource(R.string.forge_training), stringResource(R.string.fsp3_haptics_blurb),
-                 active = master && (breathing || intervals || live || workout)) {
-        ToggleRow(stringResource(R.string.haptics_breathing_label), stringResource(R.string.fsp3_haptics_breathing_help), master && breathing, enabled = master) {
-            breathing = it; HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, it)
-        }
-        RowDivider()
-        ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), master && intervals, enabled = master) {
+    SettingsCard(stringResource(R.string.forge_training), null,
+                 active = master && (intervals || live || workout)) {
+        ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), intervals, enabled = master) {
             intervals = it; HapticPrefs.setEnabled(context, HapticPrefs.INTERVALS, it)
         }
         RowDivider()
-        ToggleRow(stringResource(R.string.haptics_live_session_label), stringResource(R.string.fsp3_haptics_live_help), master && live, enabled = master) {
+        ToggleRow(stringResource(R.string.haptics_live_session_label), stringResource(R.string.fsp3_haptics_live_help), live, enabled = master) {
             live = it; HapticPrefs.setEnabled(context, HapticPrefs.LIVE_SESSION, it)
         }
         RowDivider()
-        ToggleRow(stringResource(R.string.haptics_workout_label), stringResource(R.string.fsp3_haptics_workout_help), master && workout, enabled = master) {
+        ToggleRow(stringResource(R.string.haptics_workout_label), stringResource(R.string.fsp3_haptics_workout_help), workout, enabled = master) {
             workout = it; HapticPrefs.setEnabled(context, HapticPrefs.WORKOUT, it)
         }
     }
@@ -177,26 +172,31 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
 }
 
 @Composable
-private fun HapticCoachingCard(viewModel: AppViewModel, master: Boolean) {
+private fun HealthWristCard(viewModel: AppViewModel, master: Boolean) {
     val context = LocalContext.current
     val profile = remember { ProfileStore.from(context.applicationContext) }
+    var breathing by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.BREATHING)) }
     val ceilingOn by viewModel.zoneCoaching.collectAsStateWithLifecycle()
     val confirmRecovery by viewModel.zoneCoachRecovery.collectAsStateWithLifecycle()
     // The ceiling settings are plain preferences; one counter re-reads them after a change.
     var revision by remember { mutableIntStateOf(0) }
     fun change(block: () -> Unit) { block(); revision++ }
-    SettingsCard(stringResource(R.string.nav_health), stringResource(R.string.fsp3_hc_blurb),
-                 active = master && ceilingOn) {
-        ToggleRow(stringResource(R.string.fsp3_hc_ceiling), stringResource(R.string.fsp3_hc_ceiling_help), master && ceilingOn, enabled = master) {
+    SettingsCard(stringResource(R.string.nav_health), null,
+                 active = master && (breathing || ceilingOn)) {
+        ToggleRow(stringResource(R.string.haptics_breathing_label), stringResource(R.string.fsp3_haptics_breathing_help), breathing, enabled = master) {
+            breathing = it; HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, it)
+        }
+        RowDivider()
+        ToggleRow(stringResource(R.string.fsp3_hc_ceiling), stringResource(R.string.fsp3_hc_ceiling_help), ceilingOn, enabled = master) {
             viewModel.setZoneCoaching(it)
         }
-        if (master && ceilingOn) {
-            val mode = HrCeilingPrefs.mode(context)
-            val zone = HrCeilingPrefs.allowedZone(context)
-            val fixed = HrCeilingPrefs.fixedBpm(context)
+        if (ceilingOn) DependentSettings(enabled = master) {
+            val mode = remember(context, revision) { HrCeilingPrefs.mode(context) }
+            val zone = remember(context, revision) { HrCeilingPrefs.allowedZone(context) }
+            val fixed = remember(context, revision) { HrCeilingPrefs.fixedBpm(context) }
             RowDivider()
             SettingRow(stringResource(R.string.fsp3_hc_source)) {
-                MenuPicker(stringResource(if (mode == HrCeilingPrefs.BPM) R.string.fsp3_hc_source_bpm else R.string.fsp3_hc_source_zone),
+                MenuPicker(master, stringResource(if (mode == HrCeilingPrefs.BPM) R.string.fsp3_hc_source_bpm else R.string.fsp3_hc_source_zone),
                            listOf(HrCeilingPrefs.ZONE, HrCeilingPrefs.BPM),
                            label = { stringResource(if (it == HrCeilingPrefs.BPM) R.string.fsp3_hc_source_bpm else R.string.fsp3_hc_source_zone) },
                            onSelect = { m -> change { HrCeilingPrefs.setMode(context, m) } })
@@ -205,32 +205,32 @@ private fun HapticCoachingCard(viewModel: AppViewModel, master: Boolean) {
             RowDivider()
             if (mode == HrCeilingPrefs.ZONE) {
                 SettingRow(stringResource(R.string.fsp3_hc_max_zone)) {
-                    MenuPicker(stringResource(R.string.fsp1_hz_zone, zone), (1..4).toList(),
+                    MenuPicker(master, stringResource(R.string.fsp1_hz_zone, zone), (1..4).toList(),
                                label = { stringResource(R.string.fsp1_hz_zone, it) },
                                onSelect = { z -> change { HrCeilingPrefs.setAllowedZone(context, z) } })
                 }
                 Help(stringResource(R.string.fsp3_hc_max_zone_help))
             } else {
                 SettingRow(stringResource(R.string.fsp3_hc_ceiling)) {
-                    Stepper("$fixed ${stringResource(R.string.fsp3_hc_bpm)}",
+                    Stepper("$fixed ${stringResource(R.string.fsp3_hc_bpm)}", enabled = master,
                             onMinus = { change { HrCeilingPrefs.setFixedBpm(context, fixed - 1) } },
                             onPlus = { change { HrCeilingPrefs.setFixedBpm(context, fixed + 1) } })
                 }
                 Help(stringResource(R.string.fsp3_hc_fixed_help))
             }
             RowDivider()
-            val reminder = HrCeilingPrefs.reminderMode(context)
+            val reminder = remember(context, revision) { HrCeilingPrefs.reminderMode(context) }
             SettingRow(stringResource(R.string.fsp3_hc_frequency)) {
-                MenuPicker(stringResource(if (reminder == HrCeilingPrefs.EVERY_TWO_SECONDS) R.string.fsp3_hc_frequency_two else R.string.fsp1_hz_standard),
+                MenuPicker(master, stringResource(if (reminder == HrCeilingPrefs.EVERY_TWO_SECONDS) R.string.fsp3_hc_frequency_two else R.string.fsp1_hz_standard),
                            listOf(HrCeilingPrefs.STANDARD, HrCeilingPrefs.EVERY_TWO_SECONDS),
                            label = { stringResource(if (it == HrCeilingPrefs.EVERY_TWO_SECONDS) R.string.fsp3_hc_frequency_two else R.string.fsp1_hz_standard) },
                            onSelect = { m -> change { HrCeilingPrefs.setReminderMode(context, m) } })
             }
             Help(stringResource(R.string.fsp3_hc_frequency_help))
             RowDivider()
-            val scope = HrCeilingPrefs.scope(context)
+            val scope = remember(context, revision) { HrCeilingPrefs.scope(context) }
             SettingRow(stringResource(R.string.fsp3_hc_monitor)) {
-                MenuPicker(stringResource(if (scope == HrCeilingPrefs.WORKOUT) R.string.fsp3_hc_monitor_workout else R.string.forge_rating_reminder_always),
+                MenuPicker(master, stringResource(if (scope == HrCeilingPrefs.WORKOUT) R.string.fsp3_hc_monitor_workout else R.string.forge_rating_reminder_always),
                            listOf(HrCeilingPrefs.ALWAYS, HrCeilingPrefs.WORKOUT),
                            label = { stringResource(if (it == HrCeilingPrefs.WORKOUT) R.string.fsp3_hc_monitor_workout else R.string.forge_rating_reminder_always) },
                            onSelect = { m -> change { HrCeilingPrefs.setScope(context, m) } })
@@ -239,7 +239,7 @@ private fun HapticCoachingCard(viewModel: AppViewModel, master: Boolean) {
             RowDivider()
             // Android only (A-22): the switch that used to read "Recovery buzz" keeps the wearer's choice. The iPhone
             // always confirms a recovery.
-            ToggleRow(stringResource(R.string.fsp3_hc_recovery), stringResource(R.string.fsp3_hc_recovery_help), confirmRecovery) {
+            ToggleRow(stringResource(R.string.fsp3_hc_recovery), stringResource(R.string.fsp3_hc_recovery_help), confirmRecovery, enabled = master) {
                 viewModel.setZoneCoachRecovery(it)
             }
             RowDivider()
@@ -257,6 +257,12 @@ private fun HapticCoachingCard(viewModel: AppViewModel, master: Boolean) {
                  modifier = Modifier.padding(vertical = ForgeMetrics.space1))
         }
     }
+}
+
+@Composable
+private fun DependentSettings(enabled: Boolean = true, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(start = ForgeMetrics.space4)
+        .alpha(if (enabled) 1f else Palette.disabledOpacity)) { content() }
 }
 
 /** The explaining line under a picker or stepper row, as iOS prints it beneath the row's label. */
@@ -302,13 +308,13 @@ internal fun WristAlertsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsS
     SettingsCard(stringResource(R.string.fsp3_wrist_apps), stringResource(R.string.notif_apps_discovery),
                  active = master && count > 0) {
         LinkRow(
-            stringResource(R.string.notif_app_channels),
+            stringResource(R.string.notif_manage_app_alerts),
             pluralStringResource(R.plurals.notif_channels_enabled, count, count),
             enabled = master,
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
     }
-    HapticsCard(master)
-    HapticCoachingCard(viewModel, master)
+    TrainingWristCard(master)
+    HealthWristCard(viewModel, master)
 }
 
 @Composable
@@ -326,11 +332,11 @@ private fun WristAlertsCard(
     master: Boolean,
     onMasterChange: (Boolean) -> Unit,
 ) {
-    SettingsCard(stringResource(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51), stringResource(R.string.fsp3_wrist_blurb),
+    SettingsCard(stringResource(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51), null,
                  active = master) {
         ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_enable_wrist_alerts_462b9e0f),
                   stringResource(R.string.fsp3_wrist_master_help), master, onChange = onMasterChange)
-        com.noop.ui.WristAlertStatus(viewModel)
+        com.noop.ui.WristAlertStatus(viewModel, master)
         RowDivider()
         WristAlertBehaviour(enabled = master)
     }
@@ -353,7 +359,7 @@ private fun WristAlertBehaviour(enabled: Boolean) {
         quiet = it
         NotifPrefs.setBool(context, NotifPrefs.QUIET, it)
     }
-    if (quiet) QuietHoursRows(enabled)
+    if (quiet) DependentSettings { QuietHoursRows(enabled) }
 }
 
 @Composable
@@ -492,7 +498,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
     }
     SettingsCard(
         stringResource(R.string.nav_health),
-        stringResource(R.string.fsp3_hi_blurb),
+        null,
         active = illnessWatch || stress || tracking || rhythm,
     ) {
         ToggleRow(
@@ -501,14 +507,14 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
             illnessWatch,
             onChange = viewModel::setIllnessWatchEnabled,
         )
-        if (illnessWatch) Help(stringResource(R.string.fsp3_il_blurb))
+        if (illnessWatch) DependentSettings { Help(stringResource(R.string.fsp3_il_blurb)) }
         RowDivider()
         ToggleRow(stringResource(R.string.notif_stress_check_ins), stringResource(R.string.fsp3_hc_stress_help), stress) {
             stress = it
             BiofeedbackPrefs.setCheckInEnabled(context, it)
             if (!it) nudge = false
         }
-        if (stress) {
+        if (stress) DependentSettings {
             RowDivider()
             ToggleRow(stringResource(R.string.fsp3_hc_nudge), stringResource(R.string.fsp3_hc_nudge_help), nudge) {
                 if (it && needsNotificationPermission(context)) {
@@ -530,12 +536,12 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
                 viewModel.setCycleAwarenessHidden(!show)
             }
             RowDivider()
-            if (!hidden) {
+            if (!hidden) DependentSettings {
                 ToggleRow(stringResource(R.string.l10n_settings_screen_cycle_awareness_ffb94783), stringResource(R.string.fsp3_hi_cycle_help), tracking) {
                     viewModel.setCycleTrackingEnabled(it)
                 }
                 RowDivider()
-                if (tracking) {
+                if (tracking) DependentSettings {
                     // The same switches as on the cycle page (same keys), so a reminder can be found where every
                     // other reminder lives.
                     FertileReminderToggles()
@@ -548,7 +554,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
             rhythm = it
             NoopPrefs.of(context).edit().putBoolean(RhythmConsent.KEY_ENABLED, it).apply()
         }
-        if (rhythm) {
+        if (rhythm) DependentSettings {
             RowDivider()
             SettingRow(stringResource(R.string.fsp3_hi_open)) {
                 TextButton(onClick = { onOpen(ForgeSettingsSub.Rhythm) }) {
@@ -563,10 +569,10 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
 private fun BatteryCard(viewModel: AppViewModel) {
     val alerts by viewModel.batteryAlertsEnabled.collectAsStateWithLifecycle()
     val predictive by viewModel.predictiveBatteryAlertsEnabled.collectAsStateWithLifecycle()
-    SettingsCard(stringResource(R.string.l10n_automations_screen_battery_alerts_f3679d60), stringResource(R.string.fsp3_ba_blurb), active = alerts) {
+    SettingsCard(stringResource(R.string.l10n_devices_screen_battery_4a9be042), null, active = alerts) {
         ToggleRow(stringResource(R.string.l10n_automations_screen_notify_on_low_and_full_battery_d1903bb8),
                   stringResource(R.string.fsp3_ba_toggle_help), alerts) { viewModel.setBatteryAlertsEnabled(it) }
-        if (alerts) {
+        if (alerts) DependentSettings {
             RowDivider()
             ToggleRow(stringResource(R.string.l10n_automations_screen_predictive_runtime_warning_4d85f5a6),
                       stringResource(R.string.fsp3_ba_predictive_help), predictive) { viewModel.setPredictiveBatteryAlertsEnabled(it) }
@@ -607,7 +613,7 @@ private fun ReportNotificationsCard() {
         on = value
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { save(it) }
-    SettingsCard(stringResource(R.string.report_notice_card), null, active = on) {
+    SettingsCard(stringResource(R.string.nav_support), null, active = on) {
         ToggleRow(stringResource(R.string.report_notice_switch), stringResource(R.string.report_notice_switch_detail), on) {
             if (it && needsNotificationPermission(context)) {
                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -639,7 +645,7 @@ private fun TrainingAlertsCard(viewModel: AppViewModel) {
         ToggleRow(stringResource(R.string.fsp3_tl_title), stringResource(R.string.fsp3_tl_blurb), load) { value ->
             if (value && needsNotificationPermission(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else setLoad(value)
         }
-        if (load) Help(stringResource(R.string.fsp3_tl_toggle_help))
+        if (load) DependentSettings { Help(stringResource(R.string.fsp3_tl_toggle_help)) }
         RowDivider()
         ToggleRow(
             stringResource(R.string.l10n_notifications_settings_screen_post_workout_summary_13e488f5),
@@ -666,7 +672,7 @@ private fun TrainingAlertsCard(viewModel: AppViewModel) {
             inactivity = it
             InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, it)
         }
-        if (inactivity) InactivityOptions()
+        if (inactivity) DependentSettings { InactivityOptions() }
     }
 }
 

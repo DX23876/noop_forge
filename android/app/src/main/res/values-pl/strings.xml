@@ -7577,7 +7577,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp3_dt_moments">Ostatnie chwile</string>
     <string name="fsp3_hc_blurb">Trenuj na wyczucie. Pasek brzęczy, więc nie musisz patrzeć na ekran.</string>
     <string name="fsp3_hc_ceiling">Limit tętna</string>
-    <string name="fsp3_hc_ceiling_help">Wibruje, gdy tylko wygładzone tętno osiągnie lub przekroczy limit, kontynuuje z wybraną częstotliwością i potwierdza powrót do normy.</string>
+    <string name="fsp3_hc_ceiling_help">Wibruj, gdy wygładzone tętno osiągnie próg.</string>
     <string name="fsp3_hc_source">Źródło limitu</string>
     <string name="fsp3_hc_source_help">Użyj stref profilu lub niezależnej stałej wartości tętna.</string>
     <string name="fsp3_hc_source_zone">Strefa profilu</string>
@@ -7600,7 +7600,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp3_hc_nudge">Automatyczne przesuwanie</string>
     <string name="fsp3_hc_nudge_help">Wyślij powiadomienie na telefon i zaproponuj ćwiczenie oddechowe w aplikacji.</string>
     <string name="fsp3_hc_resonance">Użyj mojego tempa rezonansowego</string>
-    <string name="fsp3_hc_resonance_help">Oddychaj w tempie, w którym ostatnio pracowałeś w trybie „znajdź swoje tempo”, jeśli takowe posiadasz. W przeciwnym razie spokojne 5,5 oddechów/min.</string>
+    <string name="fsp3_hc_resonance_help">Użyj ostatnio zmierzonego tempa lub 5,5 oddechu/min, jeśli brak pomiaru.</string>
     <string name="fsp3_nap_detail">Wykrywa prawdopodobną drzemkę w ciągu dnia na podstawie ruchu paska i prosi o potwierdzenie.</string>
     <string name="fsp3_wrist_blurb">Pozwól NOOP dotknąć nadgarstka, aby włączyć poniższe funkcje, dzięki czemu możesz zostawić telefon i nadal czuć to, co ważne.</string>
     <string name="fsp3_wrist_master_help">Steruj wibracjami powiadomień aplikacji, sygnałów sesji i wskazówek treningowych.</string>
@@ -7614,7 +7614,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp3_in_start_a11y">Rozpoczynają się aktywne godziny</string>
     <string name="fsp3_in_end_a11y">Kończą się godziny aktywności</string>
     <string name="fsp3_il_blurb">Monitoruje tętno spoczynkowe, HRV, temperaturę skóry i oddychanie w porównaniu z wartością bazową z 28 dni. Na urządzeniu i w przybliżeniu: tylko informacje, a nie diagnoza.</string>
-    <string name="fsp3_il_toggle_help">Potrzebuje co najmniej 14 dni historii. Kiedy dwa lub więcej sygnałów dryfuje razem, na desce rozdzielczej pojawia się baner i powiadomienie, najwyżej raz dziennie.</string>
+    <string name="fsp3_il_toggle_help">Po 14 dniach zbierania danych wyświetlaj baner i powiadomienie najwyżej raz dziennie, gdy co najmniej dwa sygnały zmieniają się jednocześnie.</string>
     <string name="fsp3_hi_blurb">Informacje o zdrowiu powstają na tym urządzeniu i mają charakter orientacyjny.</string>
     <string name="fsp3_hi_show_help">Pokazuje kartę cyklu na ekranie Dziś i w sekcji Zdrowie. Wyłącz, aby ukryć ją całkowicie — to prywatny wybór, nigdy oparty na wieku. Możesz włączyć ją tu z powrotem w każdej chwili.</string>
     <string name="fsp3_hi_cycle_help">Odczytuje zgrubną fazę cyklu miesiączkowego na podstawie nocnej temperatury skóry, w całości na tym telefonie. Tylko świadomość: nie antykoncepcja, nie wskaźnik płodności, nie usługa medyczna. Karta pojawia się w Zdrowie.</string>
@@ -7622,8 +7622,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp3_hi_rhythm_help">Eksperymentalny obraz rytmu serca z uderzenia na uderzenie. Nie ECG i nie diagnoza. Przeczytasz i zaakceptujesz notatkę eksperymentalną, zanim cokolwiek pokaże.</string>
     <string name="fsp3_hi_open">Otwórz rytm</string>
     <string name="fsp3_ba_blurb">Otrzymuj powiadomienia, gdy poziom naładowania paska będzie niski (15%), dzięki czemu będziesz mógł go doładować przed wieczorem i po zakończeniu ładowania.</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">Przypomnienie o doładowaniu przed snem, gdy pasek spadnie do 15%, a i ostrzeżenie, gdy osiągnie 100%, each najwyżej raz na cykl ładowania.</string>
-    <string name="fsp3_ba_predictive_help">Wczesne przypomnienie „naładuj dziś wieczorem”, gdy opasce zostaje około doby szacowanego czasu pracy, najwyżej raz na cykl rozładowania. Wyłącz, by zostawić tylko ostrzeżenie przy 15%.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">Powiadamiaj przy 15% i 100%, raz dla każdego progu w cyklu ładowania.</string>
+    <string name="fsp3_ba_predictive_help">Ostrzegaj raz na cykl, gdy bateria wystarczy na około jeden dzień.</string>
     <string name="fsp3_st_title">Cel Obciążenie</string>
     <string name="fsp3_st_blurb">Szturchnięcie raz dziennie, gdy Twój Strain osiągnie dolną granicę dzisiejszego optymalnego zakresu obciążenia, obliczonego na podstawie Twojego powrotu do zdrowia.</string>
     <string name="fsp3_st_toggle">Powiadamiaj, kiedy zostanie osiągnięte optymalne napięcie</string>
@@ -9127,6 +9127,9 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_until_tapped_help">Wibruje dwa razy co dwie sekundy. Dwukrotne stuknięcie w opaskę zatrzymuje wibracje zamiast wykonywać zwykłą czynność.</string>
     <string name="notif_app_channels">Kanały powiadomień</string>
     <string name="notif_app_channels_empty">Kanały pojawią się, gdy ta aplikacja wyśle powiadomienie.</string>
+    <string name="notif_manage_app_alerts">Zarządzaj alertami aplikacji</string>
+    <string name="notif_search_apps">Szukaj aplikacji</string>
+    <string name="notif_test_off">Możesz przetestować opaskę nawet przy wyłączonych alertach na nadgarstku.</string>
     <string name="notif_apps_discovery">Pozostałe aplikacje pojawią się tutaj po wysłaniu powiadomienia.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d aktywny alert</item>

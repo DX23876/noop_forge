@@ -4,6 +4,7 @@ import com.noop.R
 import com.noop.notif.NoopWristChannels
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.resolve
+import com.noop.ui.forge.forgeFieldColors
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,6 +33,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PlayArrow
@@ -41,6 +44,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -55,6 +59,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -407,9 +412,9 @@ internal fun rememberEnabledChannels(): Map<String, Int> {
 // MARK: - Strap status
 
 @Composable
-internal fun WristAlertStatus(vm: AppViewModel) {
+internal fun WristAlertStatus(vm: AppViewModel, master: Boolean) {
     val live by vm.live.collectAsStateWithLifecycle()
-    Box(Modifier.padding(vertical = Metrics.space8)) {
+    Column(Modifier.padding(vertical = Metrics.space8)) {
         if (live.connected) {
             PillButton(
                 label = uiString(R.string.l10n_notifications_settings_screen_test_buzz_deeab5ae),
@@ -417,6 +422,10 @@ internal fun WristAlertStatus(vm: AppViewModel) {
                 enabled = live.bonded,
                 onClick = { vm.buzzWristAlert(2) },
             )
+            if (!master && live.bonded) {
+                Text(stringResource(R.string.notif_test_off), style = NoopType.footnote,
+                     color = Palette.textSecondary, modifier = Modifier.padding(top = Metrics.space4))
+            }
         } else {
             StatePill(stringResource(R.string.forge_w_strap_not_connected), tone = StrandTone.Critical)
         }
@@ -425,6 +434,12 @@ internal fun WristAlertStatus(vm: AppViewModel) {
 
 // MARK: - App notifications
 
+internal fun filterNotificationApps(apps: List<NotifApp>, query: String): List<NotifApp> {
+    val term = query.trim()
+    if (term.isEmpty()) return apps
+    return apps.filter { it.name.contains(term, ignoreCase = true) || it.id.contains(term, ignoreCase = true) }
+}
+
 @Composable
 private fun AppNotificationsCard(
     apps: List<NotifApp>,
@@ -432,17 +447,41 @@ private fun AppNotificationsCard(
     masterEnabled: Boolean,
     onTest: ((String, String) -> Unit)?,
 ) {
-    val contentAlpha = if (masterEnabled) 1f else Palette.disabledOpacity
-    AlertSection(
-        icon = Icons.Filled.NotificationsActive,
-        title = stringResource(R.string.fsp3_wrist_apps),
-        blurb = stringResource(if (apps.size <= 1) R.string.notif_discovered_apps_empty else R.string.notif_app_gestures),
-    ) {
-        Column(modifier = Modifier.alphaIf(contentAlpha)) {
-            apps.forEachIndexed { idx, app ->
-                key(app.id) {
-                    AppRow(app, app.id in activeApps, masterEnabled, onTest)
-                    if (idx < apps.size - 1) RowDivider()
+    var query by rememberSaveable { mutableStateOf("") }
+    val matches = remember(apps, query) { filterNotificationApps(apps, query) }
+    val rowState = rememberSaveableStateHolder()
+    OutlinedTextField(
+        value = query,
+        onValueChange = { query = it },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.notif_search_apps)) },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { query = "" }) {
+                    Icon(Icons.Filled.Clear, stringResource(R.string.l10n_workouts_screen_clear_search_67300d0f))
+                }
+            }
+        },
+        colors = forgeFieldColors(),
+        singleLine = true,
+    )
+    NoopCard(padding = Metrics.space16, tint = Palette.accent) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+            val help = when {
+                matches.isEmpty() -> R.string.forge_more_no_results
+                apps.size <= 1 -> R.string.notif_discovered_apps_empty
+                else -> R.string.notif_app_gestures
+            }
+            Text(stringResource(help), style = NoopType.subhead, color = Palette.textSecondary)
+            Column(Modifier.alphaIf(if (masterEnabled) 1f else Palette.disabledOpacity)) {
+                matches.forEachIndexed { idx, app ->
+                    key(app.id) {
+                        rowState.SaveableStateProvider(app.id) {
+                            AppRow(app, app.id in activeApps, masterEnabled, onTest)
+                        }
+                        if (idx < matches.lastIndex) RowDivider()
+                    }
                 }
             }
         }
@@ -795,33 +834,6 @@ internal fun TimeChip(
                     )
                 }
             }
-        }
-    }
-}
-
-// MARK: - Section card (icon + title header, optional blurb, content)
-
-@Composable
-private fun AlertSection(
-    icon: ImageVector,
-    title: String,
-    blurb: String? = null,
-    overline: String = "Alerts",
-    content: @Composable () -> Unit,
-) {
-    NoopCard(padding = 20.dp, tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Overline(overline)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(18.dp))
-                    Text(title, style = NoopType.title2, color = Palette.textPrimary)
-                }
-            }
-            if (blurb != null) {
-                Text(blurb, style = NoopType.subhead, color = Palette.textSecondary)
-            }
-            content()
         }
     }
 }

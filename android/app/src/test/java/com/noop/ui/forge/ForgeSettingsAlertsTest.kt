@@ -1,6 +1,8 @@
 package com.noop.ui.forge
 
 import com.noop.R
+import com.noop.ui.NotifApp
+import com.noop.ui.filterNotificationApps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,6 +32,24 @@ class ForgeSettingsAlertsTest {
             it.page == ForgeSettingsPage.WristAlerts && it.titleRes == R.string.forge_training
         })
         assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.nav_health))
+    }
+
+    @Test
+    fun breathingPacerAndSupportAreSearchableInTheirNewGroups() {
+        val pacer = matchingSettingsEntries("breathing pacer") { "" }.single { it.page == ForgeSettingsPage.WristAlerts }
+        assertEquals(R.string.nav_health, pacer.titleRes)
+        assertTrue(matchingSettingsEntries("support") { "" }.any { it.page == ForgeSettingsPage.Notifications })
+    }
+
+    @Test
+    fun appSearchMatchesNamesAndPackagesWithoutChangingDisplayOrder() {
+        val own = NotifApp("io.noop", "NOOP Forge")
+        val tracker = NotifApp("com.example.simpletimetracker", "Simple Time Tracker")
+        val apps = listOf(own, tracker, NotifApp("io.other", "Time"))
+        assertEquals(apps, filterNotificationApps(apps, "  "))
+        assertEquals(apps.drop(1), filterNotificationApps(apps, " TiMe "))
+        assertEquals(listOf(tracker), filterNotificationApps(apps, "simpletimetracker"))
+        assertTrue(filterNotificationApps(apps, "unlisted").isEmpty())
     }
 
     @Test

@@ -7514,7 +7514,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp3_dt_moments">Momenti recenti</string>
     <string name="fsp3_hc_blurb">Allenati a sensazione. La fascia vibra così non devi guardare uno schermo.</string>
     <string name="fsp3_hc_ceiling">Limite di frequenza cardiaca</string>
-    <string name="fsp3_hc_ceiling_help">Vibra non appena la frequenza cardiaca filtrata raggiunge o supera il limite, continua con la frequenza scelta e conferma il recupero.</string>
+    <string name="fsp3_hc_ceiling_help">Vibra quando la frequenza cardiaca filtrata raggiunge il limite.</string>
     <string name="fsp3_hc_source">Origine del limite</string>
     <string name="fsp3_hc_source_help">Usa le zone del profilo o una frequenza cardiaca fissa indipendente.</string>
     <string name="fsp3_hc_source_zone">Zona del profilo</string>
@@ -7537,7 +7537,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp3_hc_nudge">Promemoria automatico</string>
     <string name="fsp3_hc_nudge_help">Invia una notifica sul telefono e proponi una pausa di respirazione nell’app.</string>
     <string name="fsp3_hc_resonance">Usa il mio ritmo di risonanza</string>
-    <string name="fsp3_hc_resonance_help">Respira al ritmo fissato dalla tua ultima sequenza “trova il mio ritmo”, se ne hai una. Altrimenti un tranquillo 5,5 respiri/min.</string>
+    <string name="fsp3_hc_resonance_help">Usa l’ultimo ritmo misurato o, se assente, 5,5 respiri/min.</string>
     <string name="fsp3_nap_detail">Rileva un probabile sonnellino diurno dai movimenti della fascia e ti chiede di confermarlo.</string>
     <string name="fsp3_wrist_blurb">Lascia che NOOP ti tocchi il polso per le cose che attivi qui sotto, così puoi lasciare il telefono e sentire comunque ciò che conta.</string>
     <string name="fsp3_wrist_master_help">Gestisci le vibrazioni per le notifiche delle app, le sessioni e il coaching.</string>
@@ -7551,7 +7551,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp3_in_start_a11y">Inizio delle ore attive</string>
     <string name="fsp3_in_end_a11y">Fine delle ore attive</string>
     <string name="fsp3_il_blurb">Monitora la tua FC a riposo, HRV, temperatura cutanea e respirazione rispetto alla tua linea di base di 28 giorni. Sul dispositivo e approssimativo: solo a scopo informativo, non è una diagnosi.</string>
-    <string name="fsp3_il_toggle_help">Richiede almeno 14 giorni di cronologia. Quando due o più segnali deviano insieme ricevi un banner sulla dashboard e una notifica, al massimo una volta al giorno.</string>
+    <string name="fsp3_il_toggle_help">Dopo 14 giorni di dati, mostra un banner e invia una notifica al massimo una volta al giorno se due o più segnali cambiano insieme.</string>
     <string name="fsp3_hi_blurb">Le informazioni sulla salute usano i dati su questo dispositivo e sono solo indicative.</string>
     <string name="fsp3_hi_show_help">Mostra la scheda del ciclo in Oggi e in Salute. Disattivala per nasconderla del tutto: una scelta privata, mai basata sulla tua età. Puoi riattivarla qui in qualsiasi momento.</string>
     <string name="fsp3_hi_cycle_help">Legge una fase approssimativa del ciclo mestruale dalla temperatura cutanea notturna, interamente su questo telefono. Solo a scopo informativo: non è un contraccettivo, non predice la fertilità, non è un servizio medico. La scheda appare in Salute.</string>
@@ -7559,8 +7559,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp3_hi_rhythm_help">Un quadro sperimentale del ritmo battito per battito del tuo cuore. Non è un ECG e non è una diagnosi. Leggerai e accetterai una nota sperimentale prima che mostri qualcosa.</string>
     <string name="fsp3_hi_open">Apri Rhythm</string>
     <string name="fsp3_ba_blurb">Ricevi una notifica quando la batteria della fascia è quasi scarica (15%) così puoi ricaricarla prima di stanotte, e quando finisce di caricarsi.</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">Un promemoria per ricaricare prima di dormire quando la fascia scende al 15% e un avviso quando raggiunge il 100%, ciascuno al massimo una volta per ciclo di carica.</string>
-    <string name="fsp3_ba_predictive_help">Un avviso di \"ricarica stasera\" anticipato quando al cinturino rimane circa un giorno di autonomia stimata, al massimo una volta per ciclo di scarica. Disattiva per mantenere solo il 15% warning.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">Avvisa al 15% e al 100%, una volta per soglia a ogni ciclo di carica.</string>
+    <string name="fsp3_ba_predictive_help">Avvisa una volta per ciclo quando resta circa un giorno di autonomia.</string>
     <string name="fsp3_st_title">Obiettivo di carico</string>
     <string name="fsp3_st_blurb">Un avviso una volta al giorno quando il tuo Strain raggiunge il limite inferiore dell\'intervallo di carico ottimale di oggi, calcolato in base al tuo recupero.</string>
     <string name="fsp3_st_toggle">Notifica quando viene raggiunto il carico ottimale</string>
@@ -9024,6 +9024,9 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_until_tapped_help">Vibra due volte ogni due secondi. Tocca due volte il cinturino per interrompere la vibrazione al posto della solita azione.</string>
     <string name="notif_app_channels">Canali di notifica</string>
     <string name="notif_app_channels_empty">I canali appaiono quando questa app invia una notifica.</string>
+    <string name="notif_manage_app_alerts">Gestisci avvisi delle app</string>
+    <string name="notif_search_apps">Cerca app</string>
+    <string name="notif_test_off">Puoi provare il cinturino anche con gli avvisi al polso disattivati.</string>
     <string name="notif_apps_discovery">Le altre app compaiono qui dopo aver inviato una notifica.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d avviso attivo</item>

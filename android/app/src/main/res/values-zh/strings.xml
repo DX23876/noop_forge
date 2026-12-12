@@ -7424,7 +7424,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp3_dt_moments">近期时刻</string>
     <string name="fsp3_hc_blurb">凭感觉训练。手环会震动提醒，你无需盯着屏幕。</string>
     <string name="fsp3_hc_ceiling">心率上限</string>
-    <string name="fsp3_hc_ceiling_help">当平滑后的心率达到或超过上限时立即振动，随后按所选频率继续提醒，并在恢复后确认。</string>
+    <string name="fsp3_hc_ceiling_help">平滑后的心率达到上限时振动。</string>
     <string name="fsp3_hc_source">上限来源</string>
     <string name="fsp3_hc_source_help">使用个人资料中的心率区间，或独立的固定心率值。</string>
     <string name="fsp3_hc_source_zone">个人资料区间</string>
@@ -7447,7 +7447,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp3_hc_nudge">自动提醒</string>
     <string name="fsp3_hc_nudge_help">向手机发送通知，并在应用内提示你做呼吸练习。</string>
     <string name="fsp3_hc_resonance">使用我的共振节奏</string>
-    <string name="fsp3_hc_resonance_help">如果你做过「找到我的节奏」测试，就按上次锁定的节奏呼吸；否则用平静的每分钟 5.5 次。</string>
+    <string name="fsp3_hc_resonance_help">使用上次测得的呼吸节奏，若无记录则每分钟呼吸 5.5 次。</string>
     <string name="fsp3_nap_detail">根据手环的运动识别可能的白天小睡，并请你确认。</string>
     <string name="fsp3_wrist_blurb">让 NOOP 为你在下方开启的事项轻拍手腕，这样你可以放下手机，依然感知重要的事。</string>
     <string name="fsp3_wrist_master_help">控制应用通知、训练提示和指导的手环振动。</string>
@@ -7461,7 +7461,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp3_in_start_a11y">活跃时段开始</string>
     <string name="fsp3_in_end_a11y">活跃时段结束</string>
     <string name="fsp3_il_blurb">将你的静息心率、HRV、皮肤温度和呼吸与你自己的 28 天基线进行比对。在设备本地运行且为近似值：仅供参考，并非诊断。</string>
-    <string name="fsp3_il_toggle_help">需要至少 14 天的历史数据。当两项或以上信号一起偏移时，你会在仪表盘看到横幅并收到通知，每天最多一次。</string>
+    <string name="fsp3_il_toggle_help">有 14 天的历史数据后，若至少两项指标同时发生变化，每天最多显示一次横幅并发送一次通知。</string>
     <string name="fsp3_hi_blurb">健康信息根据本机数据计算，仅供参考。</string>
     <string name="fsp3_hi_show_help">在“今天”和“健康”中显示周期卡片。关闭即可完全隐藏——这是个人选择，绝不基于年龄。你可以随时在此重新开启。</string>
     <string name="fsp3_hi_cycle_help">根据你每晚的皮肤温度粗略读取月经周期阶段，完全在这部手机上完成。仅供了解：不是避孕手段，不是生育预测，也不是医疗服务。该卡片显示在「健康」中。</string>
@@ -7469,8 +7469,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp3_hi_rhythm_help">一幅实验性的逐拍心跳节律图。它不是心电图，也不是诊断。在显示任何内容之前，你需要先阅读并接受一份实验性说明。</string>
     <string name="fsp3_hi_open">打开「节律」</string>
     <string name="fsp3_ba_blurb">手环电量低（15%）时收到通知，好在今晚前充上电；充满时也会通知。</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">手环电量降到 15% 时提醒你睡前充电，充到 100% 时再提醒一次，每个充电周期各最多一次。</string>
-    <string name="fsp3_ba_predictive_help">当表带还剩大约一天的预计运行时间时，会提前发出“今晚充电”提示，每个放电周期最多充电一次。关闭以仅保留 15% warning。</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">每个充电周期在电量达到 15% 和 100% 时各通知一次。</string>
+    <string name="fsp3_ba_predictive_help">电池续航还剩约一天时提醒，每个周期一次。</string>
     <string name="fsp3_st_title">疲劳目标</string>
     <string name="fsp3_st_blurb">当你的努力值处于今天最佳负荷范围的低端时，一天一次的提醒正在帮助你恢复。</string>
     <string name="fsp3_st_toggle">当最佳负荷达到时通知。</string>
@@ -8861,6 +8861,9 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="notif_until_tapped_help">每两秒振动两次。轻点手环两下即可停止振动，此时不会执行平时的轻点操作。</string>
     <string name="notif_app_channels">通知渠道</string>
     <string name="notif_app_channels_empty">此应用发送通知后，相关渠道会显示在这里。</string>
+    <string name="notif_manage_app_alerts">管理应用提醒</string>
+    <string name="notif_search_apps">搜索应用</string>
+    <string name="notif_test_off">即使关闭了手腕提醒，也可以测试手环。</string>
     <string name="notif_apps_discovery">其他应用发送通知后才会出现在列表中。</string>
     <plurals name="notif_channels_enabled">
         <item quantity="other">%1$d 个提醒已开启</item>

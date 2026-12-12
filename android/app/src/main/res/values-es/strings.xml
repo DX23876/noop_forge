@@ -7546,7 +7546,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp3_dt_moments">Momentos recientes</string>
     <string name="fsp3_hc_blurb">Entrena por sensaciones. La pulsera vibra para que no tengas que mirar una pantalla.</string>
     <string name="fsp3_hc_ceiling">Límite de frecuencia cardíaca</string>
-    <string name="fsp3_hc_ceiling_help">Vibra en cuanto la frecuencia cardíaca suavizada alcanza o supera el límite, continúa con la frecuencia elegida y confirma la recuperación.</string>
+    <string name="fsp3_hc_ceiling_help">Vibrar cuando la frecuencia cardíaca suavizada alcance el límite.</string>
     <string name="fsp3_hc_source">Origen del límite</string>
     <string name="fsp3_hc_source_help">Usa las zonas de tu perfil o una frecuencia cardíaca fija independiente.</string>
     <string name="fsp3_hc_source_zone">Zona del perfil</string>
@@ -7569,7 +7569,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp3_hc_nudge">Recordatorio automático</string>
     <string name="fsp3_hc_nudge_help">Enviar una notificación al teléfono y ofrecer una pausa de respiración en la aplicación.</string>
     <string name="fsp3_hc_resonance">Usar mi ritmo de resonancia</string>
-    <string name="fsp3_hc_resonance_help">Respira al ritmo que fijó tu último barrido de “encontrar mi ritmo”, si tienes uno. Si no, unas tranquilas 5,5 respiraciones/min.</string>
+    <string name="fsp3_hc_resonance_help">Usa el último ritmo medido o, si no está disponible, 5,5 respiraciones/min.</string>
     <string name="fsp3_nap_detail">Detecta una probable siesta diurna a partir del movimiento de la pulsera y te pide confirmarla.</string>
     <string name="fsp3_wrist_blurb">Deja que NOOP toque tu muñeca para las cosas que actives abajo, así puedes dejar el teléfono y aun así sentir lo que importa.</string>
     <string name="fsp3_wrist_master_help">Controla las vibraciones de las notificaciones de aplicaciones, los avisos de sesión y el entrenamiento guiado.</string>
@@ -7583,7 +7583,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp3_in_start_a11y">Inicio de horas activas</string>
     <string name="fsp3_in_end_a11y">Fin de horas activas</string>
     <string name="fsp3_il_blurb">Vigila tu FC en reposo, VFC, temperatura de la piel y respiración frente a tu propia línea base de 28 días. En el dispositivo y aproximado: solo informativo, no un diagnóstico.</string>
-    <string name="fsp3_il_toggle_help">Necesita al menos 14 días de historial. Cuando dos o más señales se desvían a la vez, verás un aviso en el panel y una notificación, como máximo una vez al día.</string>
+    <string name="fsp3_il_toggle_help">Con 14 días de historial, mostrar un aviso y enviar una notificación como máximo una vez al día si cambian dos o más señales a la vez.</string>
     <string name="fsp3_hi_blurb">La información de salud se calcula en este dispositivo y es solo orientativa.</string>
     <string name="fsp3_hi_show_help">Muestra la tarjeta del ciclo en Hoy y en Salud. Desactívala para ocultarla por completo: una decisión privada, nunca basada en tu edad. Puedes volver a activarla aquí cuando quieras.</string>
     <string name="fsp3_hi_cycle_help">Lee una fase aproximada del ciclo menstrual a partir de tu temperatura cutánea nocturna, todo en este teléfono. Solo informativo: no es anticoncepción, ni un predictor de fertilidad, ni un servicio médico. La tarjeta aparece en Salud.</string>
@@ -7591,8 +7591,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp3_hi_rhythm_help">Una imagen experimental del intervalo entre tus latidos. No es un ECG ni un diagnóstico. Leerás y aceptarás una nota experimental antes de que muestre nada.</string>
     <string name="fsp3_hi_open">Abrir Ritmo</string>
     <string name="fsp3_ba_blurb">Recibe una notificación cuando la batería de la pulsera esté baja (15%) para que puedas cargarla antes de esta noche, y cuando termine de cargarse.</string>
-    <string name="fsp3_ba_toggle_help" formatted="false">Un recordatorio para recargar antes de dormir cuando la pulsera baja al 15%, y un aviso cuando llega al 100%, cada uno como máximo una vez por ciclo de carga.</string>
-    <string name="fsp3_ba_predictive_help">Un aviso temprano de \"recarga esta noche\" cuando a la correa le queda aproximadamente un día de tiempo de ejecución estimado, como máximo una vez por ciclo de descarga. Apague para mantener solo la 15% wadvertencia.</string>
+    <string name="fsp3_ba_toggle_help" formatted="false">Avisar al 15% y al 100%, una vez por nivel y ciclo de carga.</string>
+    <string name="fsp3_ba_predictive_help">Avisar una vez por ciclo cuando quede aproximadamente un día de batería.</string>
     <string name="fsp3_st_title">Objetivo de esfuerzo</string>
     <string name="fsp3_st_blurb">Un aviso una vez al día cuando tu esfuerzo alcanza el extremo inferior del rango óptimo de hoy, calculado a partir de tu recuperación.</string>
     <string name="fsp3_st_toggle">Notificar cuando se alcance el esfuerzo óptimo</string>
@@ -9056,6 +9056,9 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_until_tapped_help">Vibra dos veces cada dos segundos. Toca dos veces la pulsera para detener la vibración en lugar de ejecutar la acción habitual.</string>
     <string name="notif_app_channels">Canales de notificación</string>
     <string name="notif_app_channels_empty">Los canales aparecen cuando esta app envía una notificación.</string>
+    <string name="notif_manage_app_alerts">Gestionar alertas de apps</string>
+    <string name="notif_search_apps">Buscar apps</string>
+    <string name="notif_test_off">Puedes probar la pulsera aunque las alertas de muñeca estén desactivadas.</string>
     <string name="notif_apps_discovery">Las demás aplicaciones aparecen aquí cuando envían una notificación.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerta activa</item>
