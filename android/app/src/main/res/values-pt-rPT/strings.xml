@@ -7628,8 +7628,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fsp4_preset_midnight">Meia-noite</string>
     <string name="fsp4_preset_frosted">Fosco</string>
     <string name="fsp4_custom_colour">Cor personalizada</string>
-    <string name="fsp4_today_transparency">Transparência em Hoje</string>
-    <string name="fsp4_today_transparency_note">Quanto da imagem do dia transparece pelos mosaicos e notas em Hoje. Esquerda = opaco, direita = transparente.</string>
     <string name="fsp4_bg_fill">Preenchido</string>
     <string name="fsp4_bg_fit">Ajustar</string>
     <string name="fsp4_bg_stretch">Esticar</string>

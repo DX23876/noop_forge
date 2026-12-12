@@ -65,7 +65,8 @@ struct ForgeTodayView: View {
     /// The rings card has reached the clock: the top edge fades in from then on, not only once the card is
     /// gone, so the card never runs through the status bar on its way out.
     @State private var cardUnderClock = false
-    @AppStorage(ForgeDesignPrefs.todaySurfaceKey) private var surfacePercent = ForgeDesignPrefs.todaySurfaceDefault
+    /// Card transparency, which Today follows like every other page (one slider since 2026-12-12).
+    @AppStorage(CardAppearancePrefs.opacityKey) private var surfacePercent = ForgeCardModifier.defaultGlassPercent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var editingWidgets = false
     // The tour (`HelpTour`), onboarding round 7. Observed through the stored keys so a step done in the bell or the

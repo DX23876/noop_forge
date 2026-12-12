@@ -420,13 +420,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     val previousLabel = stringResource(R.string.forge_previous_day)
     val nextLabel = stringResource(R.string.forge_next_day)
     var drag by remember { mutableStateOf(0f) }
-    // iOS's `forgeSurfaceOpacity`: Today's tiles and notes follow their own "Transparency on Today" setting.
-    val todaySurface = TodaySurfacePrefs.percent(context) / 100f
     val scrollState = rememberScrollState()
     val topScope = rememberCoroutineScope()
     // The three scores for the bar that stays when the rings have scrolled away (iOS `pinnedBar`).
     var pinnedScores by remember { mutableStateOf<List<Double?>?>(null) }
-    androidx.compose.runtime.CompositionLocalProvider(LocalTodaySurface provides if (ForgeDesign.preview) todaySurface else null) {
     Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize()
@@ -630,7 +627,6 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     }
     if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = scrollState.value > 900,
                                                onTop = { topScope.launch { scrollState.animateScrollTo(0) } })
-    }
     }
 }
 

@@ -7667,8 +7667,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp4_preset_midnight">Północ</string>
     <string name="fsp4_preset_frosted">Matowe</string>
     <string name="fsp4_custom_colour">Własny kolor</string>
-    <string name="fsp4_today_transparency">Przezroczystość na ekranie Dziś</string>
-    <string name="fsp4_today_transparency_note">Jak bardzo obraz dnia prześwituje przez kafelki i notatki na ekranie Dziś. Lewo = pełne, prawo = przezroczyste.</string>
     <string name="fsp4_bg_fill">Wypełnić</string>
     <string name="fsp4_bg_fit">Dopasuj</string>
     <string name="fsp4_bg_stretch">Rozciągnij</string>

@@ -7514,8 +7514,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp4_preset_midnight">午夜</string>
     <string name="fsp4_preset_frosted">磨砂</string>
     <string name="fsp4_custom_colour">自定义颜色</string>
-    <string name="fsp4_today_transparency">“今日”页透明度</string>
-    <string name="fsp4_today_transparency_note">“今日”页上当日图片透过卡片和笔记显现的程度。左 = 不透明，右 = 透明。</string>
     <string name="fsp4_bg_fill">填充</string>
     <string name="fsp4_bg_fit">适应</string>
     <string name="fsp4_bg_stretch">拉伸</string>

@@ -1,7 +1,6 @@
 package com.noop.ui.forge
 
 import android.content.Context
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -31,28 +30,25 @@ object WeekStartPrefs {
 }
 
 /**
- * How solid Today's tiles and notes are over the day's picture, in percent: iOS's `ForgeDesignPrefs.todaySurfaceKey`
- * (`forge.today.surfacePercent`, 75 by default). Today provides it as [LocalTodaySurface] and [ForgeCard] reads it
- * there, so only Today follows it; every other page keeps the Card transparency setting.
+ * Today's own transparency until 2026-12-12 (`forge.today.surfacePercent`), as iOS's `ForgeDesignPrefs.todaySurfaceKey`.
+ * Today now follows Card transparency like every other page (owner 2026-12-12, one slider); this is only read once.
  */
 object TodaySurfacePrefs {
-    const val KEY = "forge.today.surfacePercent"
-    const val DEFAULT = 75
-    private var version by mutableIntStateOf(0)
+    private const val KEY = "forge.today.surfacePercent"
 
-    fun percent(context: Context): Int {
-        version
-        return NoopPrefs.of(context).getInt(KEY, DEFAULT).coerceIn(0, 100)
-    }
-
-    fun set(context: Context, percent: Int) {
-        NoopPrefs.of(context).edit().putInt(KEY, percent.coerceIn(0, 100)).apply()
-        version++
+    /**
+     * iOS's `mergeTodaySurfaceOnce`: a wearer who moved only Today's slider keeps that look, since its value becomes
+     * Card transparency; where Card transparency was set too it stands. Either way Today's own key goes.
+     */
+    fun mergeOnce(context: Context) {
+        val prefs = NoopPrefs.of(context)
+        if (!prefs.contains(KEY)) return
+        if (!NoopPrefs.cardOpacityChosen(context)) {
+            NoopPrefs.setCardOpacityPercent(context, prefs.getInt(KEY, 75).coerceIn(0, 100))
+        }
+        prefs.edit().remove(KEY).apply()
     }
 }
-
-/** The opacity Today gives its cards, or null where the Card transparency setting rules. */
-val LocalTodaySurface = compositionLocalOf<Float?> { null }
 
 /**
  * The coach button's slow pulse, iOS's `CoachTilePrefs.breathingKey` (`noop.coachTileBreathing`, on by default).

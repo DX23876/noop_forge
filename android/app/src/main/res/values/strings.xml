@@ -7662,8 +7662,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp4_preset_midnight">Midnight</string>
     <string name="fsp4_preset_frosted">Frosted</string>
     <string name="fsp4_custom_colour">Custom colour</string>
-    <string name="fsp4_today_transparency">Transparency on Today</string>
-    <string name="fsp4_today_transparency_note">How much of the day\'s picture shows through the tiles and notes on Today. Left = solid, right = clear.</string>
     <string name="fsp4_bg_fill">Fill</string>
     <string name="fsp4_bg_fit">Fit</string>
     <string name="fsp4_bg_stretch">Stretch</string>

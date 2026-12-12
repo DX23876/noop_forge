@@ -571,18 +571,6 @@ private fun BackgroundCard() {
                    colors = SliderDefaults.colors(thumbColor = Forge.colors.accent, activeTrackColor = Forge.colors.accent))
         }
     }
-    // Today's own surfaces over the day's picture, shown as transparency like the slider above (iOS, new design).
-    if (ForgeDesign.preview) {
-        SettingsCard(title = null, blurb = stringResource(R.string.fsp4_today_transparency_note)) {
-            val todayTransparency = 100 - TodaySurfacePrefs.percent(context)
-            SettingRow(stringResource(R.string.fsp4_today_transparency)) {
-                Text(stringResource(R.string.forge_percent, todayTransparency), style = Forge.type.bodyNumber, color = Forge.colors.accent)
-            }
-            Slider(value = todayTransparency.toFloat(), valueRange = 0f..100f, steps = 19,
-                   onValueChange = { TodaySurfacePrefs.set(context, 100 - it.roundToInt()) },
-                   colors = SliderDefaults.colors(thumbColor = Forge.colors.accent, activeTrackColor = Forge.colors.accent))
-        }
-    }
     SettingsCard(title = null, blurb = null) {
         BackgroundPhotoControls()
     }

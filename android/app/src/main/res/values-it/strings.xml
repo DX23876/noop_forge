@@ -7604,8 +7604,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp4_preset_midnight">Mezzanotte</string>
     <string name="fsp4_preset_frosted">Frosted</string>
     <string name="fsp4_custom_colour">Colore personalizzato</string>
-    <string name="fsp4_today_transparency">Trasparenza su Oggi</string>
-    <string name="fsp4_today_transparency_note">Quanto dell\'immagine del giorno traspare da riquadri e note su Oggi. Sinistra = opaco, destra = trasparente.</string>
     <string name="fsp4_bg_fill">Pieno</string>
     <string name="fsp4_bg_fit">Adatta</string>
     <string name="fsp4_bg_stretch">Estendi</string>

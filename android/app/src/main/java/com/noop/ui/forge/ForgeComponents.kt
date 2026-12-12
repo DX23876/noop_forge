@@ -177,15 +177,13 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
 private val CARD_SHADOW = Color.Black.copy(alpha = 0.06f)
 
 /**
- * How solid a card's surface is: Today's own over its picture ([LocalTodaySurface]), the new design's glass until a
- * Card transparency is chosen, else the chosen one. The one reading [ForgeCard] and [forgeCardSurface] share, as iOS's
+ * How solid a card's surface is, on every page, Today included (one slider since 2026-12-12): the new design's glass
+ * until a Card transparency is chosen, else the chosen one. The one reading [ForgeCard] and [forgeCardSurface] share, as iOS's
  * `ForgeCardModifier` and `ForgeCardSurface` share theirs.
  */
 @Composable
 internal fun forgeCardOpacity(): Float {
-    val todaySurface = LocalTodaySurface.current
     return when {
-        todaySurface != null -> todaySurface
         ForgeDesign.preview && !CardAppearance.chosen -> NEW_DESIGN_GLASS
         else -> CardAppearance.opacity
     }

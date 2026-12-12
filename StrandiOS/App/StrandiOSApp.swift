@@ -92,6 +92,7 @@ struct StrandiOSApp: App {
         // below, so the first frame is already the one the wearer will keep.
         ForgeDesignPrefs.flipOnce()
         ForgeDesignPrefs.retireTheOldDesign()
+        ForgeDesignPrefs.mergeTodaySurfaceOnce()
 
         // The shared chrome follows the "New design" switch from the first frame, so every screen pushed
         // from the redesigned tabs wears its colours. RootTabView keeps it in step when the switch changes.

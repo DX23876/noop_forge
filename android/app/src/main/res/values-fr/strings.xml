@@ -7635,8 +7635,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp4_preset_midnight">Minuit</string>
     <string name="fsp4_preset_frosted">Givré</string>
     <string name="fsp4_custom_colour">Couleur personnalisée</string>
-    <string name="fsp4_today_transparency">Transparence sur Aujourd\'hui</string>
-    <string name="fsp4_today_transparency_note">Quelle part de l\'image du jour transparaît à travers les tuiles et les notes sur Aujourd\'hui. Gauche = opaque, droite = transparent.</string>
     <string name="fsp4_bg_fill">Rempli</string>
     <string name="fsp4_bg_fit">Ajuster</string>
     <string name="fsp4_bg_stretch">Étirer</string>

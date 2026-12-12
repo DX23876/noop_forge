@@ -7661,8 +7661,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp4_preset_midnight">Полночь</string>
     <string name="fsp4_preset_frosted">Матовый</string>
     <string name="fsp4_custom_colour">Свой цвет</string>
-    <string name="fsp4_today_transparency">Прозрачность на экране «Сегодня»</string>
-    <string name="fsp4_today_transparency_note">Насколько картинка дня просвечивает сквозь плитки и заметки на экране «Сегодня». Слева — непрозрачно, справа — прозрачно.</string>
     <string name="fsp4_bg_fill">Заливка</string>
     <string name="fsp4_bg_fit">Вписать</string>
     <string name="fsp4_bg_stretch">Растянуть</string>

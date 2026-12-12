@@ -264,7 +264,6 @@ private struct SettingsPageContent: View, Equatable {
     // Effort display scale (#268). Display-only — Effort stays stored 0–100, this only chooses whether
     // it's shown on NOOP's 0–100 axis or WHOOP's 0–21 Day Strain axis.
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
-    @AppStorage(ForgeDesignPrefs.previewKey) private var forgeDesignPreview = ForgeDesignPrefs.defaultPreview
     @AppStorage(UnitPrefs.trendChartStyleKey) private var trendChartStyleRaw = TrendChartStyle.line.rawValue
     @AppStorage(TrainingPreferences.effortKey) private var trainingEffortRaw = TrainingEffortPreference.rpe.rawValue
     @AppStorage(TrainingPreferences.sessionRatingPromptKey) private var sessionRatingPromptRaw =
@@ -320,7 +319,6 @@ private struct SettingsPageContent: View, Equatable {
     @AppStorage(CoachTilePrefs.breathingKey) private var coachTileBreathing = true
     // Card-surface opacity percent (100 = solid). Reactive — moving the slider live-updates every card.
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
-    @AppStorage(ForgeDesignPrefs.todaySurfaceKey) private var todaySurfacePercent = ForgeDesignPrefs.todaySurfaceDefault
     // "Reduce motion in NOOP" (default OFF): pose every looping animation still and stop the decorative
     // tilt sensor, without needing system Low Power Mode or system Reduce Motion. Apple-only so far —
     // Android has no such toggle yet and its gate reads two signals, not three (#941).
@@ -2564,29 +2562,6 @@ private struct SettingsPageContent: View, Equatable {
         }
     }
 
-    /// The transparency of Today's surfaces over the day's picture (new design), shown like the slider above.
-    private var todayTransparencySlider: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            HStack {
-                Text("Transparency on Today")
-                    .font(SettingsRowFont.value)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Spacer()
-                Text("\(100 - todaySurfacePercent)%")
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.accent)
-            }
-            Slider(
-                value: Binding(
-                    get: { Double(100 - todaySurfacePercent) },
-                    set: { todaySurfacePercent = 100 - Int($0.rounded()) }
-                ),
-                in: 0...100, step: 5
-            )
-            .appleInspiredTint("settings.controls")
-        }
-    }
-
     /// The new design's background page: one group per setting, its control on the card and what it does as
     /// the footer under it. A sub-option (the motif, the transparency slider) stays on its parent's card.
     private var backgroundGroups: some View {
@@ -2600,9 +2575,6 @@ private struct SettingsPageContent: View, Equatable {
                 skyBehindCardsToggle
                 transparentCardsToggle
                 cardTransparencySlider
-                if forgeDesignPreview {
-                    todayTransparencySlider
-                }
             }
             SettingsList {
                 backgroundImageControls
@@ -2641,13 +2613,6 @@ private struct SettingsPageContent: View, Equatable {
                 Text("How see-through the cards (Heart Rate, Key Metrics, Recovery Vitals, …) are. Left = solid, right = clear.")
                     .settingsCaption()
                     .frame(maxWidth: .infinity, alignment: .leading)
-
-                if forgeDesignPreview {
-                    todayTransparencySlider
-                    Text("How much of the day's picture shows through the tiles and notes on Today. Left = solid, right = clear.")
-                        .settingsCaption()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
 
                 rowDivider
                 backgroundImageControls

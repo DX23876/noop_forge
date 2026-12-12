@@ -124,6 +124,7 @@ object CardAppearance {
     /** Whether a transparency was ever chosen; the Forge new design draws its own glass until then (iOS 78 %). */
     var chosen by mutableStateOf(false)
     fun init(context: Context) {
+        com.noop.ui.forge.TodaySurfacePrefs.mergeOnce(context)
         opacity = (NoopPrefs.cardOpacityPercent(context) / 100f).coerceIn(0f, 1f)
         chosen = NoopPrefs.cardOpacityChosen(context)
     }

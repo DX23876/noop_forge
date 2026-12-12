@@ -7596,8 +7596,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp4_preset_midnight">Mitternacht</string>
     <string name="fsp4_preset_frosted">Mattglas</string>
     <string name="fsp4_custom_colour">Eigene Farbe</string>
-    <string name="fsp4_today_transparency">Transparenz auf Heute</string>
-    <string name="fsp4_today_transparency_note">Wie viel vom Tagesbild auf Heute durch Kacheln und Notizen scheint. Links = deckend, rechts = klar.</string>
     <string name="fsp4_bg_fill">Gefüllt</string>
     <string name="fsp4_bg_fit">Einpassen</string>
     <string name="fsp4_bg_stretch">Strecken</string>
