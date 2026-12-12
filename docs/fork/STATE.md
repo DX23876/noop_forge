@@ -45,6 +45,13 @@ transparency setting and Today lost its own slider (`1cb0cf99e`, `83fd03ad8`); j
 (`62a0b437f`); yellow smileys on the feeling scales (`287af005b`); Crown steps on the watch (`a3757f69b`).
 Package 2's APK and emulator check and the model upload (halt 1) stay open.
 
+Review round 2026-12-12 (four review agents, 47 findings; list in the session, not in the repository): all 34 open
+findings fixed in `8a69680f2` (page arranging, journal, watch, transparency) and `d68a40622` (memory, letters,
+moments). Checked: `swift test` for the touched StrandCore and NoopCoreJNI suites, `compileFullDebugKotlin`, the
+Tools Python tests (757), the i18n gate, the doc lint and the NOOPiOS simulator build (Xcode 27.2, not the pinned
+26.6). Still to do: a full `Tools/local-tests.sh` on the final tree, then the push question. Open release debt: 58 Android follow-ups since `v13.0.0-dx`
+(`check_platform_parity.py --debt`), about 35 of them Studio items probably ported in `924f3f7ce` but never closed.
+
 Not verifiable here: a real night run on the owner's iPhone and an Android device, the coach with a real key.
 
 ## Checkpoint 2026-12-12 morning (open issues, branch `fix/open-issues-2026-12-12`)
