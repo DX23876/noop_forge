@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-12 night (Training Studio on `main`, testing build)
+Last updated: 2026-12-12 morning (open-issues branch `fix/open-issues-2026-12-12`, local, not pushed)
 
 ## Release
 
@@ -16,6 +16,25 @@ Last updated: 2026-12-12 night (Training Studio on `main`, testing build)
 
 `main`. The Training Studio (`feature/training-studio`) is merged and pushed; `feature/strapless-devices` stays
 local and unmerged. The next Studio migration takes v119.
+
+## Checkpoint 2026-12-12 morning (open issues, branch `fix/open-issues-2026-12-12`)
+
+- Branch from `origin/main` `d8b77a8a6`, local only. Pushing to `origin/main` waits for the owner's yes.
+- Discussion #111: the WHOOP 4.0 beat gate (#84) is off by default (`HRBeatSupport.isEnabled`); it took the
+  exercise out of day Effort. Rides on AI-40; the day scan's `scoringVersion` is 2 so testing builds re-derive their
+  window once. No Lab switch yet.
+- #91: killed Android backups no longer leave database copies in `cache/core-backup` (core clears export and restore
+  staging, one lock in `CoreBackup.kt`, folder document created after verification, empty snapshots do not count).
+- #114: Android widgets show the same 0-21 Effort decimal as Today.
+- App suggestions can become public `enhancement` issues (`Tools/publish_reports.py`); the feed workflow checks out the
+  current default branch and keeps its own generated file on a rebase conflict.
+- Not done: #113/#99 (workout import into Training, several files at once), a feature that needs the import logic in
+  the core and a photo round; PR #110 and PR #112 (outside PRs, merging needs the owner).
+- Checked: swift test for the touched suites (StrandAnalytics, StrandCore, NoopCoreJNI), Android compile plus widget
+  and backup unit tests, Tools Python tests (752), i18n gate, code review (high) with its findings fixed or answered.
+  `Tools/local-tests.sh` runs on this tree after this commit.
+- Owner's part for suggestions: the secret `NOOP_MODERATION_KEY` is still unset, so no proposal is drafted and no
+  suggestion is released automatically.
 
 ## Checkpoint 2026-12-12 night (testing build of the Training Studio)
 
