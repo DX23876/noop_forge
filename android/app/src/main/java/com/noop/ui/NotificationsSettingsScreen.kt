@@ -395,8 +395,13 @@ internal object NotifPrefs {
     }
 
     /** Read at delivery time so queued cues follow changes to wrist settings and wear state. */
-    fun canBuzz(ctx: Context, worn: Boolean, at: Calendar? = null): Boolean =
-        getBool(ctx, MASTER, false) && (worn || !getBool(ctx, WORN, true)) && !inQuietHours(ctx, at)
+    fun canBuzz(ctx: Context, worn: Boolean, at: Calendar? = null, gate: String? = null): Boolean {
+        if (!getBool(ctx, MASTER, false) || (!worn && getBool(ctx, WORN, true))) return false
+        return when (gate) {
+            HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION, HapticPrefs.WORKOUT -> true
+            else -> !inQuietHours(ctx, at)
+        }
+    }
 
     /** Whether a wrist buzz is muted at [at] (now by default). */
     fun inQuietHours(ctx: Context, at: Calendar? = null): Boolean {

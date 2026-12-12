@@ -8980,7 +8980,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_app_channels">Benachrichtigungskanäle</string>
     <string name="notif_app_channels_empty">Die Kanäle erscheinen, sobald diese App eine Benachrichtigung sendet.</string>
     <string name="training_wrist_alerts">Vibrationshinweise beim Training</string>
-    <string name="training_wrist_quiet">Während der Ruhezeiten bleiben diese Trainingshinweise am Handgelenk stumm.</string>
+    <string name="training_wrist_quiet">Diese Trainingshinweise vibrieren auch während der Ruhezeiten.</string>
     <string name="training_wrist_disabled">Aktiviere die Handgelenk-Hinweise in den Einstellungen, um diese Signale zu nutzen.</string>
     <string name="notif_manage_app_alerts">Hinweise für App-Benachrichtigungen verwalten</string>
     <string name="notif_search_apps">Apps suchen</string>
@@ -9000,7 +9000,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_access_title">Benachrichtigungszugriff erlauben?</string>
     <string name="notif_access_explanation">Erlaube NOOP in den Android-Einstellungen den Zugriff auf Benachrichtigungen. Anhand der App- und Kanalnamen kannst du auswählen, was am Handgelenk vibriert. NOOP liest keine Nachrichtentexte.</string>
     <string name="notif_access_unavailable">Die Android-Einstellungen für den Benachrichtigungszugriff lassen sich nicht öffnen. Handgelenkalarme sind aus.</string>
-    <string name="notif_quiet_detail">In dieser Zeit vibriert das Armband nicht. Benachrichtigungen auf dem Smartphone bleiben unverändert.</string>
+    <string name="notif_quiet_detail">Alle Hinweise am Handgelenk außer Trainingshinweisen stummschalten. Benachrichtigungen auf dem Smartphone bleiben unverändert.</string>
     <string name="notif_own_activity">Aktivitätserkennung</string>
     <string name="notif_own_coach">Coach-Erinnerungen</string>
     <string name="notif_own_studio">Studio-Erinnerungen</string>

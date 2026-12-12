@@ -5075,8 +5075,8 @@ class WhoopBleClient(
         }
     }
 
-    internal fun buzzCue(loops: Int) {
-        if (NotifPrefs.canBuzz(context, _state.value.worn)) buzz(loops)
+    internal fun buzzCue(loops: Int, gate: String? = null) {
+        if (NotifPrefs.canBuzz(context, _state.value.worn, gate = gate)) buzz(loops)
     }
 
     fun buzzWristAlert(pulses: Int) {

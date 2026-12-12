@@ -9050,7 +9050,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="notif_app_channels">Canais de notificação</string>
     <string name="notif_app_channels_empty">Os canais aparecem quando esta app envia uma notificação.</string>
     <string name="training_wrist_alerts">Alertas de pulso durante o treino</string>
-    <string name="training_wrist_quiet">Durante as horas de silêncio, estes alertas de treino não fazem vibrar a pulseira.</string>
+    <string name="training_wrist_quiet">Estes alertas de treino fazem vibrar a pulseira mesmo durante as horas de silêncio.</string>
     <string name="training_wrist_disabled">Ative os alertas de pulso nas definições para usar estes avisos.</string>
     <string name="notif_manage_app_alerts">Gerir alertas para notificações de aplicações</string>
     <string name="notif_search_apps">Pesquisar aplicações</string>
@@ -9070,7 +9070,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="notif_access_title">Permitir acesso às notificações?</string>
     <string name="notif_access_explanation">Nas definições do Android, permita que o NOOP aceda às notificações. O NOOP usa os nomes das aplicações e dos canais para que possa escolher os alertas que fazem vibrar a pulseira. Não lê o texto das mensagens.</string>
     <string name="notif_access_unavailable">Não foi possível abrir as definições de acesso às notificações do Android. Os alertas no pulso estão desativados.</string>
-    <string name="notif_quiet_detail">Silencie as vibrações da pulseira durante estas horas. As notificações do telemóvel mantêm o horário habitual.</string>
+    <string name="notif_quiet_detail">Silencie os alertas da pulseira exceto os de treino. As notificações do telemóvel mantêm o horário habitual.</string>
     <string name="notif_own_activity">Deteção de atividade</string>
     <string name="notif_own_coach">Lembretes do treinador</string>
     <string name="notif_own_studio">Lembretes do Studio</string>

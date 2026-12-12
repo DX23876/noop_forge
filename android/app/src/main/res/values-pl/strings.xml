@@ -9129,7 +9129,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_app_channels">Kanały powiadomień</string>
     <string name="notif_app_channels_empty">Kanały pojawią się, gdy ta aplikacja wyśle powiadomienie.</string>
     <string name="training_wrist_alerts">Alerty na nadgarstku podczas treningu</string>
-    <string name="training_wrist_quiet">W godzinach ciszy te alerty treningowe nie powodują wibracji opaski.</string>
+    <string name="training_wrist_quiet">Te alerty treningowe powodują wibracje opaski również w godzinach ciszy.</string>
     <string name="training_wrist_disabled">Aby korzystać z tych sygnałów, włącz alerty na nadgarstku w ustawieniach.</string>
     <string name="notif_manage_app_alerts">Zarządzaj alertami dla powiadomień z aplikacji</string>
     <string name="notif_search_apps">Szukaj aplikacji</string>
@@ -9151,7 +9151,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_access_title">Zezwolić na dostęp do powiadomień?</string>
     <string name="notif_access_explanation">W ustawieniach Androida zezwól NOOP na dostęp do powiadomień. NOOP używa nazw aplikacji i kanałów, aby umożliwić wybór alertów wywołujących wibracje opaski. Nie odczytuje treści wiadomości.</string>
     <string name="notif_access_unavailable">Nie można otworzyć ustawień dostępu do powiadomień Androida. Alerty na nadgarstku są wyłączone.</string>
-    <string name="notif_quiet_detail">W tych godzinach opaska nie wibruje. Powiadomienia na telefonie zachowują zwykły harmonogram.</string>
+    <string name="notif_quiet_detail">Wycisz alerty opaski z wyjątkiem alertów treningowych. Powiadomienia na telefonie zachowują zwykły harmonogram.</string>
     <string name="notif_own_activity">Wykrywanie aktywności</string>
     <string name="notif_own_coach">Przypomnienia trenera</string>
     <string name="notif_own_studio">Przypomnienia ze Studia</string>

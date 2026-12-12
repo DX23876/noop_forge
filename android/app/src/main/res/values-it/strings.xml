@@ -9026,7 +9026,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_app_channels">Canali di notifica</string>
     <string name="notif_app_channels_empty">I canali appaiono quando questa app invia una notifica.</string>
     <string name="training_wrist_alerts">Avvisi al polso durante l’allenamento</string>
-    <string name="training_wrist_quiet">Durante le ore di silenzio, questi avvisi di allenamento non fanno vibrare il cinturino.</string>
+    <string name="training_wrist_quiet">Questi avvisi di allenamento fanno vibrare il cinturino anche nelle ore di silenzio.</string>
     <string name="training_wrist_disabled">Attiva gli avvisi al polso nelle impostazioni per usare questi segnali.</string>
     <string name="notif_manage_app_alerts">Gestisci gli avvisi per le notifiche delle app</string>
     <string name="notif_search_apps">Cerca app</string>
@@ -9046,7 +9046,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_access_title">Consentire l’accesso alle notifiche?</string>
     <string name="notif_access_explanation">Nelle impostazioni di Android, consenti a NOOP di accedere alle notifiche. NOOP usa i nomi delle app e dei canali per farti scegliere quali avvisi fanno vibrare il cinturino. Non legge il testo dei messaggi.</string>
     <string name="notif_access_unavailable">Impossibile aprire le impostazioni di accesso alle notifiche di Android. Gli avvisi al polso sono disattivati.</string>
-    <string name="notif_quiet_detail">Disattiva le vibrazioni del cinturino in queste ore. Le notifiche del telefono mantengono gli orari abituali.</string>
+    <string name="notif_quiet_detail">Disattiva le vibrazioni del cinturino tranne quelle per gli allenamenti. Le notifiche del telefono mantengono gli orari abituali.</string>
     <string name="notif_own_activity">Rilevamento attività</string>
     <string name="notif_own_coach">Promemoria del coach</string>
     <string name="notif_own_studio">Promemoria di Studio</string>

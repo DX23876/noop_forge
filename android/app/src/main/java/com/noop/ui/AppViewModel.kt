@@ -4127,7 +4127,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Session-specific choices survive disabling wrist alerts. */
     fun buzz(loops: Int, gate: String) {
-        if (HapticPrefs.enabled(appContext, gate)) ble.buzzCue(loops)
+        if (HapticPrefs.enabled(appContext, gate)) ble.buzzCue(loops, gate)
     }
 
     /** One-shot user buzz (#921): the confirmed pattern + RUN_ALARM sequence, written acknowledged
