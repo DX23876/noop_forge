@@ -978,10 +978,15 @@ public enum CoreCall {
             UserDefaults.standard.set(source.rawValue, forKey: StepsSource.defaultsKey)
             try? await DailyAnalysis.deleteHealthspanWeeks(store: store, deviceId: reader.activeDeviceId)
             return ok(true)
-        case "ageless.snapshot":
-            return CoreRead.json(await CoreAgeLess.snapshot(reader: reader, age: double("age", 0), sex: string("sex")))
-        case "ageless.latest":
-            return CoreRead.json(await CoreAgeLess.latest(reader: reader, age: double("age", 0), sex: string("sex")))
+        case "ageless.snapshot", "ageless.latest":
+            // The age to the fraction of a year from the date of birth when the host sends one (`ExactAge`, as the
+            // iPhone computes it), else the age it sent.
+            let dob = (args["dobMillis"] as? NSNumber)?.doubleValue
+            let age = dob.map { ExactAge.years(dateOfBirth: Date(timeIntervalSince1970: $0 / 1000), now: Date()) }
+                ?? double("age", 0)
+            return CoreRead.json(op == "ageless.snapshot"
+                ? await CoreAgeLess.snapshot(reader: reader, age: age, sex: string("sex"))
+                : await CoreAgeLess.latest(reader: reader, age: age, sex: string("sex")))
         case "momentum.feed":
             let settings = CoreGoalEnergy.settings(args)
             do {

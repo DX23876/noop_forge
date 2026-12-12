@@ -2,6 +2,7 @@ import Foundation
 import Combine
 import SwiftUI
 import StrandAnalytics
+import StrandCore
 
 /// User profile (age/sex/body metrics/HR-max) persisted in UserDefaults.
 /// Powers HR zones, calories and recovery baselines.
@@ -307,6 +308,9 @@ final class ProfileStore: ObservableObject {
     /// to remember to update. Every existing caller (HR zones, calories, Fitness/Body Age) reads this
     /// unchanged.
     var age: Int { Self.years(from: dateOfBirth, to: Date()) }
+
+    /// The age to the fraction of a year (#115), for healthspan only (`ExactAge`), so both phones compare 20.5 as 20.5.
+    var exactAge: Double { ExactAge.years(dateOfBirth: dateOfBirth, now: Date()) }
 
     /// Whole years elapsed `from`→`to` (floor — a birthday not yet reached this year doesn't count).
     nonisolated static func years(from: Date, to: Date) -> Int {
