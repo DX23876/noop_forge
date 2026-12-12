@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -794,6 +795,27 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 break
             }
             delay(if (paced) STREAM_POLL_MS / 4 else STREAM_POLL_MS)
+        }
+    }
+
+    /**
+     * On opening the chat (iOS `CoachView`): the shared coach's morning brief, proactive nudge, goal look-back or
+     * weekly review, at most one, each behind its own lock. The chat follows a turn that starts as it does a reply.
+     */
+    fun runOpeningTurns(ctx: Context) {
+        val appCtx = ctx.applicationContext
+        if (_sending.value || !NoopPrefs.coachEnabled(appCtx)) return
+        viewModelScope.launch {
+            val ready = withContext(Dispatchers.IO) {
+                CoreCoach.configure(appCtx, coreSettings(appCtx), com.noop.ui.forge.dismissedTrainingWorkouts(appCtx))
+            }
+            if (!ready) return@launch
+            val turn = async(Dispatchers.IO) { CoreCoach.openingTurns() }
+            while (turn.isActive) {
+                delay(STREAM_POLL_MS)
+                if (withContext(Dispatchers.IO) { CoreCoach.state() }?.sending == true) followReply()
+            }
+            if (turn.await()) withContext(Dispatchers.IO) { CoreCoach.state() }?.let(::apply)
         }
     }
 

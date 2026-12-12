@@ -326,15 +326,25 @@ public enum CorePlans {
     public struct CoachBrief: Encodable {
         public var brief: PlanCoachBrief
         public var suggestedHealth: String?
+        /// Each critique's id (`PlanCoachBrief.Critique.id`), in the brief's order: the board keeps the chosen ones.
+        public var critiqueIds: [String] = []
+        /// The warning signs the coach heard that the safety record does not hold yet, and them in words for the
+        /// health card's question (`coachSigns`, `PlanBoardText.coachHeard`).
+        public var heardSigns: [String] = []
+        public var heardWords: String = ""
     }
 
     public static func coachBrief(safetyJSON: String?, today: String) -> CoachBrief? {
         guard let brief = PlanCoachBrief.decode(UserDefaults.standard.string(forKey: PlanCoachBrief.storageKey))
         else { return nil }
         let settings = TrainingSafety.Settings.decode(safetyJSON)
-        let suggested = brief.healthSuggestion(over: settings, today: today)
+        let suggestion = brief.healthSuggestion(over: settings, today: today)
+        let suggested = suggestion
             .flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) }
-        return CoachBrief(brief: brief, suggestedHealth: suggested)
+        let heard = (suggestion?.warningSigns ?? []).filter { !settings.warningSigns.contains($0) }
+        return CoachBrief(brief: brief, suggestedHealth: suggested, critiqueIds: brief.critiques.map(\.id),
+                          heardSigns: heard.map(\.rawValue),
+                          heardWords: heard.map(TrainingFlagshipText.warningSign).joined(separator: ", "))
     }
 
     public static func reopen(store: WhoopStore, id: String, weightStepKg: Double) async -> Reopened? {

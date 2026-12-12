@@ -305,6 +305,18 @@ enum CoreCoach {
             // A tap on a coach message: a new chat opening with it and what it rests on; `accepted` takes a plan offer.
             return CoreRead.json(["ok": coach.openCoachMessage(id: args["messageId"] as? String ?? "",
                                                                accepted: args["accepted"] as? Bool ?? false)])
+        case "coach.toolsActive":
+            // Whether the provider takes tools (`toolCallingActive`): the planner's "Tell the coach about you" waits on it,
+            // since only a tool call (`propose_strength_plan`) can fill the cards.
+            return CoreRead.json(["ok": coach.toolCallingActive])
+        case "coach.openingTurns":
+            // On opening the chat, as iOS's CoachView does: the morning brief, then a proactive nudge, a goal look-back
+            // and the weekly review, each with its own lock and real-signal gate, and at most one speaks per open.
+            guard coach.isConfigured, coach.dataConsent, !coach.sending else { return CoreRead.json(["spoke": false]) }
+            if await coach.startBriefIfNeeded() { return CoreRead.json(["spoke": true]) }
+            if await coach.runProactiveNudgeIfNeeded() { return CoreRead.json(["spoke": true]) }
+            if await coach.runGoalReviewIfNeeded() { return CoreRead.json(["spoke": true]) }
+            return CoreRead.json(["spoke": await coach.runWeeklyReviewIfNeeded()])
         case "coach.letter.canWrite":
             return CoreRead.json(["ok": coach.canWriteLetter])
         case "coach.letter.write":
@@ -381,6 +393,7 @@ enum CoreCoach {
             if let v = args["memoryModel"] as? String { coach.memoryModel = v }
             if let v = args["cardModel"] as? String { coach.cardModel = v }
             if let v = args["deepModel"] as? String { coach.deepModel = v }
+            if let v = args["studioReview"] as? Bool { UserDefaults.standard.set(v, forKey: StudioCoachReview.settingKey) }
             // A quick preset writes its bundle where each control reads it (`CoachPreset.apply`); the voice
             // lives in the identity the core stores.
             if let raw = args["preset"] as? String, let preset = CoachPreset(rawValue: raw) {
@@ -1071,6 +1084,8 @@ struct SettingsState: Encodable {
     /// pages hold them. The master switch is Android's own (`NoopPrefs.coachEnabled`), handed in by `configure`.
     var presets: [Choice]
     var memoryModel: String, cardModel: String, deepModel: String
+    /// The weekly look at a followed Training Studio plan (S52), on unless switched off; shown with normal check-ins.
+    var studioReview = StudioCoachReview.isOn(UserDefaults.standard.object(forKey: StudioCoachReview.settingKey) as? Bool)
     var usage: [Usage] = []
     struct Usage: Encodable { var title: String, line: String, detail: String? }
     /// The words of those cards, from the iOS catalogue.
@@ -1109,6 +1124,8 @@ struct SettingsState: Encodable {
             "dragged": "Dragged freely — tap a corner to pin it. Corners stay clear of the tab bar and header.",
             "lock": "Lock position", "lockDetail": "Stops the button moving if you brush it. Tapping still opens Coach.",
             "askCoach": "Ask your Coach",
+            "studio": "Weekly Training Studio review",
+            "studioDetail": "Once a week the coach looks at your plan and may suggest one change as a draft. Recommended.",
         ]
         labels = words.mapValues { $0.localizedCatalogValue }
         // The floating button's corners (`CoachButtonCorner`) and the line naming the pinned one.

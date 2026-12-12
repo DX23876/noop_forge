@@ -41,6 +41,12 @@ object CoachHandoff {
 
     fun consumeCard(): Pair<String, String>? = pendingCard.also { pendingCard = null }
 
+    /** A sentence for the composer to finish, not to send (the planner's "Tell the coach about you"), read once. */
+    @Volatile
+    var pendingComposer: String? = null
+
+    fun consumeComposer(): String? = pendingComposer.also { pendingComposer = null }
+
     /** Take the pending question and clear it, so a recomposition cannot send it twice. */
     fun consume(): String? {
         val p = pendingPrompt

@@ -72,6 +72,10 @@ internal fun CoachSharedSettingsCards(vm: CoachViewModel, part: CoachSharedPart 
     if (coaching) ChoiceCard(uiString(R.string.coach_settings_style), s.personas, s.persona) { set("persona", it) }
     if (coaching) ChoiceCard(uiString(R.string.coach_settings_length), s.verbosities, s.verbosity) { set("verbosity", it) }
     if (contact) ChoiceCard(uiString(R.string.coach_settings_proactive), s.proactives, s.proactive) { set("proactive", it) }
+    // The weekly look at a followed Training Studio plan, offered with normal check-ins as on the iPhone.
+    if (contact && s.proactive == "normal") NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+        ToggleRow(l["studio"].orEmpty(), l["studioDetail"], s.studioReview) { set("studioReview", it) }
+    }
     if (coaching) NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ToggleRow(uiString(R.string.coach_settings_emoji), null, s.emoji) { set("emoji", it) }

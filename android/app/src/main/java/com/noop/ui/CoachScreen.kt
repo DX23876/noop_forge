@@ -142,6 +142,8 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
         if (handed != null && configured) vm.send(context, handed)
         val card = CoachHandoff.consumeCard()
         if (card != null && configured) vm.askAboutCard(context, card.first, card.second)
+        // Nothing handed over: the coach may open with what is due today, as on the iPhone.
+        if (handed == null && card == null && configured) vm.runOpeningTurns(context)
     }
     // Same day-cycle gate as the liquid Today: the time-of-day sky settles behind the top content when the
     // user hasn't opted out; otherwise the scaffold paints the plain dark canvas.
@@ -383,7 +385,8 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
     // K15: the composer draft is persisted to SharedPreferences so it survives an app relaunch.
     // Restored on first composition, saved on every change. Keyed identically to the iOS twin.
     val draftPrefs = remember { context.getSharedPreferences("noop_coach_draft", android.content.Context.MODE_PRIVATE) }
-    var input by remember { mutableStateOf(draftPrefs.getString("draft", "") ?: "") }
+    // A sentence handed over to finish (the planner's "Tell the coach about you") replaces the stored draft.
+    var input by remember { mutableStateOf(CoachHandoff.consumeComposer() ?: draftPrefs.getString("draft", "") ?: "") }
     // K2: confirmation gate for the destructive "Clear conversation" action.
     var showClearConfirm by remember { mutableStateOf(false) }
     // The corrected key, typed into the editor the rejection message opens. Separate from `input` so a

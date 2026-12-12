@@ -329,6 +329,8 @@ object CoreCoach {
         val presets: List<Choice> = emptyList(), val memoryModel: String = "", val cardModel: String = "",
         val deepModel: String = "", val usage: List<Usage> = emptyList(),
         val labels: Map<String, String> = emptyMap(),
+        /** The weekly look at a followed Training Studio plan, on unless switched off. */
+        val studioReview: Boolean = true,
     )
     /** One usage line of the settings (`tokenUsageBar`, `cumulativeUsageBar`). */
     data class Usage(val title: String, val line: String, val detail: String?)
@@ -375,6 +377,7 @@ object CoreCoach {
             o.optJSONArray("usage").let { a -> (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it).let { u ->
                 Usage(u.getString("title"), u.getString("line"), if (u.isNull("detail") || !u.has("detail")) null else u.getString("detail")) } } },
             o.optJSONObject("labels")?.let { j -> j.keys().asSequence().associateWith { j.getString(it) } }.orEmpty(),
+            studioReview = o.optBoolean("studioReview", true),
         )
     }
 
@@ -391,6 +394,15 @@ object CoreCoach {
 
     /** Whether the coach may write a letter now (`AICoachEngine.canWriteLetter`): on, proactive, connected, allowed. */
     fun canWriteLetter(): Boolean = call("coach.letter.canWrite", "{}")?.optBoolean("ok") ?: false
+
+    /** Whether the provider takes tools (`toolCallingActive`), which the planner's coach entry waits on. */
+    fun toolsActive(): Boolean = call("coach.toolsActive", "{}")?.optBoolean("ok") ?: false
+
+    /**
+     * On opening the chat, as iOS does: the morning brief, a proactive nudge, a goal look-back or the weekly review,
+     * at most one, each behind its own lock. Long-running (it may wait for a reply); off the main thread.
+     */
+    fun openingTurns(): Boolean = call("coach.openingTurns", "{}")?.optBoolean("spoke") ?: false
 
     /** The coach's own words for a letter, or null (no key, no consent, or the words did not pass). Blocking. */
     fun writeLetter(kind: String, id: String, body: String): String? =

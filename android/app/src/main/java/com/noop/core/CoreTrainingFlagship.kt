@@ -155,10 +155,13 @@ object CoreTrainingFlagship {
      * The stored record with the planner's health answers laid over it, without storing anything: each answer goes
      * through `safety.update` on a copy, so the board is built with what saving would store.
      */
-    fun safetyWith(context: Context, knownCondition: Boolean?, pulseMedication: Boolean?, lifeState: String?): String {
+    fun safetyWith(context: Context, knownCondition: Boolean?, pulseMedication: Boolean?, lifeState: String?,
+                   signs: List<String> = emptyList()): String {
         var s = safety(context)
         if (!SwiftCore.available) return s
         fun step(args: JSONObject) { SwiftCore.call("safety.update", args.put("settings", s).toString())?.let { s = it } }
+        // Warning signs the coach heard, once the wearer confirmed them on the health card.
+        if (signs.isNotEmpty()) step(JSONObject().put("action", "report").put("signs", org.json.JSONArray(signs)))
         knownCondition?.let { step(JSONObject().put("action", "knownCondition").put("value", it)) }
         pulseMedication?.let { step(JSONObject().put("action", "pulseMedication").put("value", it)) }
         if (lifeState != null && lifeState != safetyAnswers(context).lifeState) {
