@@ -9050,7 +9050,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="notif_app_channels_empty">Os canais aparecem quando esta app envia uma notificação.</string>
     <string name="notif_manage_app_alerts">Gerir alertas de aplicações</string>
     <string name="notif_search_apps">Pesquisar aplicações</string>
-    <string name="notif_test_off">Pode testar a pulseira mesmo com os alertas no pulso desativados.</string>
     <string name="notif_apps_discovery">Falta uma aplicação ou um canal? Deverá aparecer aqui quando receber uma notificação dessa aplicação ou desse canal.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerta ativo</item>

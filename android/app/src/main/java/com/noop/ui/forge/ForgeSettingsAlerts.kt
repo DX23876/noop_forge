@@ -336,7 +336,7 @@ private fun WristAlertsCard(
                  active = master) {
         ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_enable_wrist_alerts_462b9e0f),
                   stringResource(R.string.fsp3_wrist_master_help), master, onChange = onMasterChange)
-        com.noop.ui.WristAlertStatus(viewModel, master)
+        com.noop.ui.WristAlertStatus(viewModel)
         RowDivider()
         WristAlertBehaviour(enabled = master)
     }

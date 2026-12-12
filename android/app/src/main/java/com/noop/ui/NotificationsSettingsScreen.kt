@@ -412,7 +412,7 @@ internal fun rememberEnabledChannels(): Map<String, Int> {
 // MARK: - Strap status
 
 @Composable
-internal fun WristAlertStatus(vm: AppViewModel, master: Boolean) {
+internal fun WristAlertStatus(vm: AppViewModel) {
     val live by vm.live.collectAsStateWithLifecycle()
     Column(Modifier.padding(vertical = Metrics.space8)) {
         if (live.connected) {
@@ -422,10 +422,6 @@ internal fun WristAlertStatus(vm: AppViewModel, master: Boolean) {
                 enabled = live.bonded,
                 onClick = { vm.buzzWristAlert(2) },
             )
-            if (!master && live.bonded) {
-                Text(stringResource(R.string.notif_test_off), style = NoopType.footnote,
-                     color = Palette.textSecondary, modifier = Modifier.padding(top = Metrics.space4))
-            }
         } else {
             StatePill(stringResource(R.string.forge_w_strap_not_connected), tone = StrandTone.Critical)
         }

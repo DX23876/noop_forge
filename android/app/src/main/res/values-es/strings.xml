@@ -9058,7 +9058,6 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_app_channels_empty">Los canales aparecen cuando esta app envía una notificación.</string>
     <string name="notif_manage_app_alerts">Gestionar alertas de apps</string>
     <string name="notif_search_apps">Buscar apps</string>
-    <string name="notif_test_off">Puedes probar la pulsera aunque las alertas de muñeca estén desactivadas.</string>
     <string name="notif_apps_discovery">¿Falta una app o un canal? Debería aparecer aquí cuando recibas una notificación de esa app o canal.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerta activa</item>

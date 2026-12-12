@@ -8980,7 +8980,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_app_channels_empty">Die Kanäle erscheinen, sobald diese App eine Benachrichtigung sendet.</string>
     <string name="notif_manage_app_alerts">App-Hinweise verwalten</string>
     <string name="notif_search_apps">Apps suchen</string>
-    <string name="notif_test_off">Du kannst das Band auch bei deaktivierten Vibrationshinweisen testen.</string>
     <string name="notif_apps_discovery">Fehlt eine App oder ein Kanal? Sobald du eine Benachrichtigung davon erhältst, sollte der Eintrag hier erscheinen.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d Hinweis aktiv</item>

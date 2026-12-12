@@ -9130,7 +9130,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_app_channels_empty">Каналы появляются, когда это приложение отправляет уведомление.</string>
     <string name="notif_manage_app_alerts">Управление оповещениями приложений</string>
     <string name="notif_search_apps">Поиск приложений</string>
-    <string name="notif_test_off">Браслет можно проверить, даже если оповещения на запястье отключены.</string>
     <string name="notif_apps_discovery">Не видите приложение или канал? Они должны появиться в списке, как только вы получите от них уведомление.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d оповещение включено</item>

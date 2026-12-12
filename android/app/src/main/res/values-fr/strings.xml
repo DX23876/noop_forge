@@ -9057,7 +9057,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_app_channels_empty">Les canaux apparaissent quand cette application envoie une notification.</string>
     <string name="notif_manage_app_alerts">Gérer les alertes des apps</string>
     <string name="notif_search_apps">Rechercher une app</string>
-    <string name="notif_test_off">Vous pouvez tester le bracelet même si les alertes au poignet sont désactivées.</string>
     <string name="notif_apps_discovery">Une appli ou un canal manque à la liste ? Il devrait apparaître ici dès que vous recevez une notification de cette appli ou de ce canal.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerte active</item>

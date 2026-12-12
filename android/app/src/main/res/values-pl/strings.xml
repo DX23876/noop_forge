@@ -9129,7 +9129,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_app_channels_empty">Kanały pojawią się, gdy ta aplikacja wyśle powiadomienie.</string>
     <string name="notif_manage_app_alerts">Zarządzaj alertami aplikacji</string>
     <string name="notif_search_apps">Szukaj aplikacji</string>
-    <string name="notif_test_off">Możesz przetestować opaskę nawet przy wyłączonych alertach na nadgarstku.</string>
     <string name="notif_apps_discovery">Brakuje aplikacji lub kanału? Po otrzymaniu powiadomienia z tej aplikacji lub tego kanału wpis powinien pojawić się na liście.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d aktywny alert</item>
