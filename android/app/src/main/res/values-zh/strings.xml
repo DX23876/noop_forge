@@ -8853,7 +8853,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">更安静，跟随手机闹钟</string>
     <string name="notif_app_gestures">轻点应用查看通知渠道。长按可移除应用。</string>
     <string name="notif_discovered_apps_empty">轻点 NOOP Forge 查看通知渠道。其他应用发送通知后会显示在这里。</string>
-    <string name="notif_custom_buzz_count">振动次数</string>
+    <string name="notif_custom_buzz_count">振动次数 (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="other">%1$d 次振动</item>
     </plurals>

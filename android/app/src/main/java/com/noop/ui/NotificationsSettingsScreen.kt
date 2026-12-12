@@ -85,19 +85,21 @@ internal sealed class BuzzPattern(val name: String, val loops: Int) {
     object Double : BuzzPattern("Double", 2)
     object Triple : BuzzPattern("Triple", 3)
     data class Custom(val count: Int) : BuzzPattern("Custom:$count", count) {
-        init { require(count > 0) }
+        init { require(count in 1..MAX_PULSES) }
     }
     object UntilTapped : BuzzPattern("UntilTapped", 1)
 
     companion object {
+        const val MAX_PULSES = 8
         val entries get() = listOf(Single, Double, Triple, Custom(5), UntilTapped)
 
-        fun parseCount(input: String): Int? = input.toIntOrNull()?.takeIf { it > 0 }
+        fun parseCount(input: String): Int? = input.toIntOrNull()?.takeIf { it in 1..MAX_PULSES }
 
         fun fromStored(name: String?): BuzzPattern = when {
             name == "Long" -> Custom(5)
             name != null && name.startsWith("Custom:") ->
-                parseCount(name.substringAfter(':'))?.let { Custom(it) } ?: Double
+                name.substringAfter(':').toIntOrNull()?.takeIf { it > 0 }
+                    ?.let { Custom(it.coerceAtMost(MAX_PULSES)) } ?: Double
             else -> entries.firstOrNull { it.name == name } ?: Double
         }
     }
@@ -591,7 +593,7 @@ private fun CustomBuzzDialog(current: Int?, onDismiss: () -> Unit, onConfirm: (B
             OutlinedTextField(
                 value = input,
                 onValueChange = { if (it.all(Char::isDigit)) input = it },
-                label = { Text(stringResource(R.string.notif_custom_buzz_count)) },
+                label = { Text(stringResource(R.string.notif_custom_buzz_count, BuzzPattern.MAX_PULSES)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 isError = input.isNotEmpty() && count == null,
                 singleLine = true,

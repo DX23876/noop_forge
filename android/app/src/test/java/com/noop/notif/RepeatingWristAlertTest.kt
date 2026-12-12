@@ -23,26 +23,6 @@ class RepeatingWristAlertTest {
     private val alert = RepeatingWristAlert(Handler(main)) { bursts.add(it) }
 
     @Test
-    fun customCountBeyondTheStrapLimitStopsOnTheRequestedPulse() {
-        alert.start(count = 12) { true }
-        assertEquals(1, bursts.sum())
-        shadowOf(main).idleFor(Duration.ofSeconds(10))
-        assertEquals(11, bursts.sum())
-        shadowOf(main).idleFor(Duration.ofSeconds(5))
-        assertEquals(List(12) { 1 }, bursts)
-        assertFalse(alert.stop())
-    }
-
-    @Test
-    fun finiteAlertCannotShortenUntilTapped() {
-        alert.start { true }
-        alert.start(count = 9) { true }
-        shadowOf(main).idleFor(Duration.ofSeconds(10))
-        assertEquals(List(6) { 2 }, bursts)
-        assertTrue(alert.stop())
-    }
-
-    @Test
     fun updatesShareOneTimerAndOnlyTheFirstTapIsConsumed() {
         assertFalse(alert.stop())
         alert.start { true }

@@ -9116,7 +9116,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Spokojniej, z budzikiem z telefonu</string>
     <string name="notif_app_gestures">Dotknij aplikacji, aby zobaczyć jej kanały. Przytrzymaj, aby ją usunąć.</string>
     <string name="notif_discovered_apps_empty">Dotknij NOOP Forge, aby zobaczyć kanały. Inne aplikacje pojawią się po wysłaniu powiadomienia.</string>
-    <string name="notif_custom_buzz_count">Liczba wibracji</string>
+    <string name="notif_custom_buzz_count">Liczba wibracji (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d wibracja</item>
         <item quantity="few">%1$d wibracje</item>

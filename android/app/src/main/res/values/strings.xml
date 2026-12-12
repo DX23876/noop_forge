@@ -9029,7 +9029,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Calmer, with your phone\'s alarm</string>
     <string name="notif_app_gestures">Tap an app to see its channels. Touch and hold to remove it.</string>
     <string name="notif_discovered_apps_empty">Tap NOOP Forge to see its channels. Other apps appear when they send a notification.</string>
-    <string name="notif_custom_buzz_count">Number of buzzes</string>
+    <string name="notif_custom_buzz_count">Number of buzzes (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d buzz</item>
         <item quantity="other">%1$d buzzes</item>

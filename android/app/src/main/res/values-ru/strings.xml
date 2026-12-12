@@ -9117,7 +9117,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Спокойнее, с будильником телефона</string>
     <string name="notif_app_gestures">Нажмите на приложение, чтобы увидеть его каналы. Удерживайте, чтобы убрать из списка.</string>
     <string name="notif_discovered_apps_empty">Нажмите на NOOP Forge, чтобы увидеть каналы. Другие приложения появятся после отправки уведомления.</string>
-    <string name="notif_custom_buzz_count">Количество вибраций</string>
+    <string name="notif_custom_buzz_count">Количество вибраций (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d вибрация</item>
         <item quantity="few">%1$d вибрации</item>

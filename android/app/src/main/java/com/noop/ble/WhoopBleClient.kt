@@ -654,7 +654,7 @@ class WhoopBleClient(
          * falls back to a single pulse rather than indexing out of bounds.
          */
         internal fun maverickHapticBody(payload: ByteArray): ByteArray {
-            val loops = if (payload.size >= 2) (payload[1].toInt() and 0xFF).coerceIn(1, 8) else 1
+            val loops = if (payload.size >= 2) (payload[1].toInt() and 0xFF).coerceIn(1, BuzzPattern.MAX_PULSES) else 1
             return byteArrayOf(
                 0x01,                                   // [0]     REVISION_1
                 47, 152.toByte(), 0, 0, 0, 0, 0, 0,     // [1..8]  effects x8 ("notify" preset)
@@ -669,7 +669,6 @@ class WhoopBleClient(
             val loops = if (family == DeviceFamily.WHOOP4) pulses - 1 else pulses
             return byteArrayOf(2, loops.toByte(), 0, 0, 0)
         }
-        private const val MAX_WRIST_PULSES = 8
 
         // MARK: GATT UUIDs (authoritative, from BLEManager.swift / FINDINGS.md).
         //
@@ -5073,12 +5072,11 @@ class WhoopBleClient(
 
     internal fun playChannelAlert(appId: String, channelId: String, test: Boolean = false) {
         val pattern = NotifPrefs.channelPattern(context, appId, channelId)
-        if (pattern != BuzzPattern.UntilTapped && pattern.loops <= MAX_WRIST_PULSES) {
+        if (pattern != BuzzPattern.UntilTapped) {
             buzzWristAlert(pattern.loops)
             return
         }
-        // Longer custom counts use the same interruptible phone timer as Until Tapped.
-        repeatingAlert.start(count = (pattern as? BuzzPattern.Custom)?.count) {
+        repeatingAlert.start {
             val live = _state.value
             live.connected && live.bonded &&
                 (if (test) NotifPrefs.getBool(context, NotifPrefs.MASTER, false) else NotifPrefs.canBuzz(context, live.worn)) &&
@@ -5093,7 +5091,7 @@ class WhoopBleClient(
     }
 
     fun buzzWristAlert(pulses: Int) {
-        buzz(pulses.coerceIn(1, MAX_WRIST_PULSES))
+        buzz(pulses.coerceIn(1, BuzzPattern.MAX_PULSES))
     }
 
     /**

@@ -18,6 +18,7 @@ import com.noop.ui.notificationAppLabel
 import com.noop.ui.notificationApps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,7 +38,13 @@ class WristAlertAppsTest {
         assertEquals(BuzzPattern.Custom(5), BuzzPattern.fromStored("Long"))
         assertEquals(BuzzPattern.Double, BuzzPattern.fromStored("Custom:0"))
         assertEquals(BuzzPattern.Double, BuzzPattern.fromStored("Custom:2147483648"))
-        for (value in listOf(1, 8, 9, 123, Int.MAX_VALUE)) {
+        assertNull(BuzzPattern.parseCount("0"))
+        for (value in listOf(9, 123, Int.MAX_VALUE)) {
+            assertNull(BuzzPattern.parseCount(value.toString()))
+            assertEquals(BuzzPattern.Custom(8), BuzzPattern.fromStored("Custom:$value"))
+        }
+        for (value in 1..8) {
+            assertEquals(value, BuzzPattern.parseCount(value.toString()))
             val pattern = BuzzPattern.Custom(value)
             NotifPrefs.setChannelPattern(context, APP, "messages", pattern)
             assertEquals(pattern, NotifPrefs.channelPattern(context, APP, "messages"))

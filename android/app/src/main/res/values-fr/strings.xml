@@ -9046,7 +9046,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Plus calme, avec le réveil de votre téléphone</string>
     <string name="notif_app_gestures">Touchez une appli pour voir ses canaux. Appuyez longuement pour la retirer.</string>
     <string name="notif_discovered_apps_empty">Touchez NOOP Forge pour voir ses canaux. Les autres applis apparaissent après leur première notification.</string>
-    <string name="notif_custom_buzz_count">Nombre de vibrations</string>
+    <string name="notif_custom_buzz_count">Nombre de vibrations (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d vibration</item>
         <item quantity="other">%1$d vibrations</item>
