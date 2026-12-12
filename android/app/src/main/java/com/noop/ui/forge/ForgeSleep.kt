@@ -179,6 +179,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     var shippedProblem by remember { mutableStateOf<String?>(null) }
     // The summary tiles open the Rest page and the night's sleep over time, as iOS's tiles push `rest` and the metric.
     var restPage by remember { mutableStateOf(false) }
+    // The debt card opens its own page: the running estimate over a chosen span (iOS `ForgeSleepDebtView`).
+    var debtPage by remember { mutableStateOf(false) }
     var restValue by remember { mutableStateOf<Double?>(null) }
     var durationPage by remember { mutableStateOf<CoreRead.Metric?>(null) }
     val v5 by viewModel.v5Signals.collectAsState()
@@ -211,6 +213,12 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                 androidx.activity.compose.BackHandler { alarms = false }
                 Hosted(stringResource(R.string.nav_alarms), onBack = { alarms = false }) { com.noop.ui.SmartAlarmScreen(viewModel) }
             }
+        }
+    }
+    if (debtPage) ForgeOverlayPage(onDismiss = { debtPage = false }) {
+        ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+            androidx.activity.compose.BackHandler { debtPage = false }
+            ForgeSleepDebtPage(onBack = { debtPage = false })
         }
     }
     if (restPage) ForgeOverlayPage(onDismiss = { restPage = false }) {
@@ -312,7 +320,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (ForgeDesign.preview) {
             NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need,
                            changes = changes,
-                           onAlarms = { alarms = true }, bodyClock = v5?.bodyClock,
+                           onAlarms = { alarms = true }, onDebt = { debtPage = true }, bodyClock = v5?.bodyClock,
                            // An add refused for lying on top of a stored sleep offers THAT sleep. Only this
                            // level knows how the nights are paged, so it moves to the one holding the onset.
                            onShowNightAt = { onset ->
@@ -376,7 +384,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         sections.forEach { section ->
             when (section) {
                 SleepSection.STAGES -> if (night != null) Breakdown(night, zone, model?.days.orEmpty())
-                SleepSection.SLEEP_DEBT -> SleepDebtLedger()
+                SleepSection.SLEEP_DEBT -> SleepDebtLedger { debtPage = true }
                 SleepSection.STAGES_VS_TYPICAL -> if (night != null) {
                     val m = SleepSummary.of(night).minutesByStage
                     StagesVsTypicalCard((m["deep"] ?: 0).toDouble(), (m["rem"] ?: 0).toDouble(),
@@ -404,6 +412,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         }
         // The wearer's own most similar nights (iOS `ForgeSimilarNightsCard`).
         if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
+        // How steady the bedtime is, under the similar nights as on iOS.
+        ForgeBedtimeRegularityCard()
         Spacer(Modifier.height(ForgeMetrics.space2))
         }
     }
@@ -692,19 +702,22 @@ private fun StageLane(night: CoreRead.Night, stage: String, minutes: Int, pct: I
 
 /** The sleep-debt ledger after `SleepDebtLedgerCard`: the balance over the last 14 nights and each night's delta. */
 @Composable
-private fun SleepDebtLedger() {
+private fun SleepDebtLedger(onOpen: () -> Unit) {
     val ledger by produceState<com.noop.core.CoreSleepDebt.Ledger?>(null) {
         value = withContext(Dispatchers.IO) { com.noop.core.CoreSleepDebt.read() }
     }
     val l = ledger ?: return
     val rest = Forge.colors.rest
     val line = Forge.colors.border
-    ForgeCard(Modifier.fillMaxWidth()) {
+    // The whole card opens the debt page, a chevron at its top corner as on iOS.
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
         androidx.compose.foundation.layout.Row(Modifier.padding(bottom = ForgeMetrics.space3),
                                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             // The balance alone: the footer counts the nights, and a fixed "Last 14 nights" was wrong with fewer.
             Text(stringResource(R.string.forge_sd_title), style = Forge.type.headline, color = Forge.colors.text,
                  modifier = Modifier.weight(1f))
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.ChevronRight, contentDescription = null,
+                                            tint = Forge.colors.textTertiary)
         }
         if (l.nightCount == 0) {
             Text(stringResource(R.string.forge_sd_empty), style = Forge.type.subhead, color = Forge.colors.textTertiary)
@@ -797,7 +810,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
                            tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double,
                            changes: SleepChangeHost,
-                           onAlarms: () -> Unit, bodyClock: com.noop.analytics.CircadianEngine.PhaseEstimate?,
+                           onAlarms: () -> Unit, onDebt: () -> Unit,
+                           bodyClock: com.noop.analytics.CircadianEngine.PhaseEstimate?,
                            onShowNightAt: (Long) -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var editing by remember { mutableStateOf<CoreRead.Night?>(null) }
@@ -917,7 +931,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                             SleepSectionTitle(stringResource(R.string.forge_sl_tonight))
                             SleepTonightCard(viewModel, need, onAlarms)
                         }
-                        SleepDebtLedger()
+                        SleepDebtLedger(onDebt)
                         SleepAlarms(viewModel, onAlarms)
                         ForgeSleepMarkCard(viewModel)
                     }
@@ -935,6 +949,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         }
                         // The wearer's own most similar nights (iOS `ForgeSimilarNightsCard`), under the body clock as there.
                         if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
+                        // How steady the bedtime is, under the similar nights as on iOS.
+                        ForgeBedtimeRegularityCard()
                         ForgeGoalsContextCard("sleep")
                     }
                 }

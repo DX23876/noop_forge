@@ -47,6 +47,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
@@ -714,6 +716,33 @@ internal fun ForgeHostedTrend(metric: CoreRead.Metric) {
               LocalDate.now(), tint as Color, better as Boolean?, tall = false)
 }
 
+/** The worn view of the Trends calendar from the core (`trends.wearCalendar`), words included. */
+internal object CoreWearCalendar {
+    /** How strongly a worn but quiet day is filled (iOS `ForgeWearStrip.wornOpacity`). */
+    const val WORN_ALPHA = 0.38f
+
+    data class Calendar(val states: String, val firstDay: LocalDate?, val title: String, val caption: String,
+                        val summary: String, val chargeLabel: String, val wornLabel: String, val viewLabel: String,
+                        val legendNotWorn: String, val legendWorn: String, val legendActive: String) {
+        /** 'n', 'w' or 'a' for a day in the calendar, null before its first day or after its last. */
+        fun state(day: LocalDate): Char? {
+            val first = firstDay ?: return null
+            val i = (day.toEpochDay() - first.toEpochDay()).toInt()
+            return states.getOrNull(i)
+        }
+    }
+
+    fun read(span: Int): Calendar? {
+        val o = com.noop.core.SwiftCore.call("trends.wearCalendar", org.json.JSONObject().put("span", span).toString())
+            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return null
+        return Calendar(o.optString("states"),
+                        if (o.isNull("firstDay") || !o.has("firstDay")) null else runCatching { LocalDate.parse(o.getString("firstDay")) }.getOrNull(),
+                        o.optString("title"), o.optString("caption"), o.optString("summary"), o.optString("chargeLabel"),
+                        o.optString("wornLabel"), o.optString("viewLabel"), o.optString("legendNotWorn"),
+                        o.optString("legendWorn"), o.optString("legendActive"))
+    }
+}
+
 /**
  * The year calendar of Charge as iOS draws it (`YearHeatStrip` in `TrendsView.yearStrip`): weeks as columns, Monday
  * first, each day tinted by its Charge on the recovery scale, days without one as a faint square; at least a year,
@@ -729,16 +758,31 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
     val monday = start.minusDays((start.dayOfWeek.value - 1).toLong())
     val weeks = ((today.toEpochDay() - monday.toEpochDay()) / 7 + 1).toInt()
     val scored = (0 until span).count { byDay.containsKey(start.plusDays(it.toLong()).toString()) }
-    val title = if (range == TrendRange.All && span > 365) stringResource(R.string.forge_tr_charge_all)
-                else stringResource(R.string.forge_tr_charge_year)
+    val chargeTitle = if (range == TrendRange.All && span > 365) stringResource(R.string.forge_tr_charge_all)
+                      else stringResource(R.string.forge_tr_charge_year)
     val locale = Locale.getDefault()
+    // The second view: which days the strap was worn and which of those were active (iOS `ForgeWearStrip`), from the
+    // core's `WearCalendar`. Read once the view is chosen.
+    var worn by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val wear by produceState<CoreWearCalendar.Calendar?>(null, span, revision) {
+        value = withContext(Dispatchers.IO) { runCatching { CoreWearCalendar.read(span) }.getOrNull() }
+    }
+    val wc = wear
+    val title = if (worn && wc != null) wc.title else chargeTitle
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.forge_tr_calendar).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
                 Text(title, style = Forge.type.headline, color = colors.text)
             }
-            Text(stringResource(R.string.forge_tr_n_days, scored), style = Forge.type.footnote, color = colors.textTertiary)
+            Text(if (worn && wc != null) wc.caption else stringResource(R.string.forge_tr_n_days, scored),
+                 style = Forge.type.footnote, color = colors.textTertiary)
+        }
+        if (wc != null) {
+            Spacer(Modifier.height(ForgeMetrics.space2))
+            ForgeSegmented(listOf(wc.chargeLabel, wc.wornLabel), if (worn) 1 else 0,
+                           Modifier.fillMaxWidth().semantics { contentDescription = wc.viewLabel }) { worn = it == 1 }
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
         val cell = 12.dp; val gap = 3.dp; val label = 12.dp
@@ -760,8 +804,17 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
                     for (d in 0 until 7) {
                         val day = weekStart.plusDays(d.toLong())
                         if (day.isBefore(start) || day.isAfter(today)) continue
-                        val v = byDay[day.toString()]
-                        drawRoundRect(if (v != null) colors.chargeRing(v) else inset,
+                        val fill = if (worn && wc != null) {
+                            // Worn days in the page's accent, never traffic-light colours: wearing is not good or bad.
+                            when (wc.state(day)) {
+                                'a' -> colors.accent
+                                'w' -> colors.accent.copy(alpha = CoreWearCalendar.WORN_ALPHA)
+                                'n' -> inset
+                                else -> null
+                            }
+                        } else byDay[day.toString()]?.let { colors.chargeRing(it) } ?: inset
+                        fill ?: continue
+                        drawRoundRect(fill,
                                       topLeft = Offset(w * (c + g), top + d * (c + g)), size = Size(c, c),
                                       cornerRadius = androidx.compose.ui.geometry.CornerRadius(c * 0.25f, c * 0.25f))
                     }
@@ -769,6 +822,20 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
             }
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
+        if (worn && wc != null) {
+            Row(Modifier.semantics(mergeDescendants = true) { contentDescription = wc.summary },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                listOf(inset to wc.legendNotWorn, colors.accent.copy(alpha = CoreWearCalendar.WORN_ALPHA) to wc.legendWorn,
+                       colors.accent to wc.legendActive).forEach { (fill, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(10.dp).background(fill, RoundedCornerShape(2.5.dp)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+                    }
+                }
+            }
+            return@ForgeCard
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_tr_depleted), style = Forge.type.footnote, color = colors.textTertiary)
             Spacer(Modifier.width(ForgeMetrics.space2))

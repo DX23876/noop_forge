@@ -471,6 +471,9 @@ public enum CoreCall {
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
         if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck" || op == "messages.streakCheck" || op == "messages.weekRecap",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
+        if op == "sleep.debtHistory" || op == "sleep.bedtimeRegularity" {
+            return await CoreSleepReadouts.run(op, args: args, reader: reader) ?? "null"
+        }
         if op == "sleep.similarNights" { return await CoreSimilarDays.run(op, args: args, store: store, reader: reader) ?? "null" }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }
@@ -694,6 +697,9 @@ public enum CoreCall {
             let placed = DriverUsualRange.place(value, low: q.low, high: q.high)
             return CoreRead.json(["low": q.low, "high": q.high, "position": placed.position,
                                   "bandLow": placed.band.lowerBound, "bandHigh": placed.band.upperBound])
+        case "trends.wearCalendar":
+            // The Trends calendar's worn view (`WearCalendar`), at least a year back or the span asked for.
+            return CoreRead.json(await CoreWearCalendar.read(reader: reader, span: int("span", 365), now: Date()))
         case "trends.changeSummary":
             // Trends' "What changed" (`CoreTrendsChange`): the measures, their verdicts and order, the lead and
             // the headline the iPhone shows, from the store, for a span in days.
