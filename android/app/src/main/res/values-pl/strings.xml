@@ -9035,4 +9035,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_goals_ramp_line">Twój plan długoterminowy sugeruje w tym tygodniu %1$s zamiast %2$s.</string>
     <string name="forge_goals_ramp_take">Przyjmij %s</string>
     <string name="forge_goals_ramp_stay">Zostań przy %s</string>
+    <string name="stress_last_reading">Ostatni odczyt %s</string>
 </resources>

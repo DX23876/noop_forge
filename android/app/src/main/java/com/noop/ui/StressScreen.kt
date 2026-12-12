@@ -340,7 +340,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
             modifier = Modifier.staggeredAppear(1),
             verticalArrangement = Arrangement.spacedBy(Metrics.gap),
         ) {
-            SectionHeader(stringResource(R.string.forge_st_today), overline = stringResource(R.string.forge_st_markers), trailing = stringResource(R.string.forge_st_vs_baseline))
+            // The markers' day: today, or the older reading's date (iOS shows it instead of "this morning").
+            SectionHeader(model.staleDateText ?: stringResource(R.string.forge_st_today), overline = stringResource(R.string.forge_st_markers), trailing = stringResource(R.string.forge_st_vs_baseline))
             StressTiles(model)
         }
     }
@@ -479,6 +480,11 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                 }
             }
 
+            // An older reading names its date, so it never reads as today's (photo round 2026-12-08, iOS `staleDateText`).
+            model.staleDateText?.let {
+                Text(stringResource(R.string.stress_last_reading, it),
+                     style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold), color = Palette.statusWarning)
+            }
             // One plain-English line, full width under the vessel row.
             Text(
                 model.explanation,
@@ -1707,6 +1713,8 @@ internal class StressModel private constructor(
     val calmTimeValue: String,
     val calmTimeCaption: String,
     val usingStored: Boolean,     // true when today's value came from the stored series
+    /** The reading's date when it is not today's (iOS `StressModel.staleDateText`), null for today's. */
+    val staleDateText: String? = null,
 ) {
     data class TrendPoint(val day: String, val value: Double)
 
@@ -1776,6 +1784,12 @@ internal class StressModel private constructor(
                 calmTimeValue = calmValue,
                 calmTimeCaption = calmCaption,
                 usingStored = daily.usingStored,
+                staleDateText = daily.day.takeIf { it != java.time.LocalDate.now().toString() }?.let { day ->
+                    runCatching {
+                        java.time.LocalDate.parse(day).format(java.time.format.DateTimeFormatter
+                            .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(Locale.getDefault()))
+                    }.getOrNull()
+                },
             )
         }
 

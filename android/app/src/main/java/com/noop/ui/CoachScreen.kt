@@ -139,7 +139,12 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.markSeen() } }
     LaunchedEffect(configured) {
         val handed = CoachHandoff.consume()
-        if (handed != null && configured) vm.send(context, handed)
+        // A page's question opens a chat of its own; appended to the last thread it read as part of an older talk
+        // (photo round 2026-12-08).
+        if (handed != null && configured) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.noop.core.CoreCoach.newConversation() }
+            vm.send(context, handed)
+        }
         val card = CoachHandoff.consumeCard()
         if (card != null && configured) vm.askAboutCard(context, card.first, card.second)
         // Nothing handed over: the coach may open with what is due today, as on the iPhone.
@@ -629,7 +634,10 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                               drafts = drafts, onReview = onReviewDraft)
                     Spacer(Modifier.height(10.dp))
                     if (chrome.showSuggestions) {
-                        SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { vm.followUpSuggestions }, onPick = { input = it })
+                        // Never offer what this chat already asked (photo round 2026-12-08).
+                        val asked = messages.filter { it.role == "user" }.map { it.text.trim() }.toSet()
+                        SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { vm.followUpSuggestions }.filterNot { it.trim() in asked },
+                                         onPick = { input = it })
                     }
                 }
             }

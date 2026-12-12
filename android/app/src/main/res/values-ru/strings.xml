@@ -9036,4 +9036,5 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_goals_ramp_line">Ваш долгосрочный план предлагает на этой неделе %1$s вместо %2$s.</string>
     <string name="forge_goals_ramp_take">Принять %s</string>
     <string name="forge_goals_ramp_stay">Оставить %s</string>
+    <string name="stress_last_reading">Последнее измерение %s</string>
 </resources>

@@ -8958,4 +8958,5 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_goals_ramp_line">O teu plano a longo prazo sugere %1$s esta semana em vez de %2$s.</string>
     <string name="forge_goals_ramp_take">Aceitar %s</string>
     <string name="forge_goals_ramp_stay">Manter %s</string>
+    <string name="stress_last_reading">Última leitura %s</string>
 </resources>

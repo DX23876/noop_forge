@@ -8888,4 +8888,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_goals_ramp_line">Dein Langzeitplan schlägt diese Woche %1$s statt %2$s vor.</string>
     <string name="forge_goals_ramp_take">%s übernehmen</string>
     <string name="forge_goals_ramp_stay">Bei %s bleiben</string>
+    <string name="stress_last_reading">Letzte Messung %s</string>
 </resources>

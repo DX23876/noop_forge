@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.TextSnippet
 import androidx.compose.material3.AlertDialog
@@ -536,7 +537,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         SettingsColumn(pageScroll) {
             val foodButtons: @Composable () -> Unit = {
                 IconButton(onClick = { settings = true }) {
-                    Icon(Icons.Rounded.Settings, stringResource(R.string.food_data_title), tint = Forge.sceneInk.text)
+                    Icon(Icons.Rounded.Tune, stringResource(R.string.food_data_title), tint = Forge.sceneInk.text)
                 }
             }
             if (asTab) {
@@ -545,9 +546,10 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 val openSettings = LocalForgeOpenSettings.current ?: LocalForgeOpenMore.current
                 TabHeader(stringResource(R.string.food_title), onProfile = { openSettings?.invoke() },
                           onSearch = rememberOpenSearch(), coach = CoachPage("nutrition", day.toString()), subtitle = dayTitle(day),
-                          viewModel = viewModel)
-                // The food data is the row at the end of the Day view, as iOS: a second icon row here made three
-                // header rows before the plate (design critique 2026-11-28).
+                          viewModel = viewModel,
+                          // The page's own settings in the header, as on Training: sliders, not a second gear beside the
+                          // app's (photo round 2026-12-08). The row at the end of the Day view stays.
+                          onTune = stringResource(R.string.food_data_title) to { settings = true })
             } else {
                 PageTitle(stringResource(R.string.food_title), onBack) { foodButtons() }
                 Text(dayTitle(day).uppercase(Locale.getDefault()), style = Forge.type.overline, color = Forge.sceneInk.secondary)

@@ -8965,4 +8965,5 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_goals_ramp_line">Ton plan à long terme suggère %1$s cette semaine au lieu de %2$s.</string>
     <string name="forge_goals_ramp_take">Passer à %s</string>
     <string name="forge_goals_ramp_stay">Rester à %s</string>
+    <string name="stress_last_reading">Dernière mesure %s</string>
 </resources>
