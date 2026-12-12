@@ -717,5 +717,18 @@ calendar, data basis lines (51135c7e3, 2d30e464e), Compare runs, shared days, da
 strap battery status for the battery page, the strap pill and the hub row (9d06e08bf, `battery.status`).
 VitalReadout and SleepNeedGap were already on Android. `check_platform_parity.py --debt` reports no open
 follow-ups. Passed on this tree: Tools Python tests (757), i18n gate, doc lint, `swift test` for the new core
-tests, `compileFullDebugKotlin`. Full `Tools/local-tests.sh` running on e4cf61dbf. Not photographed on a
-device yet: the Android pages of this round.
+tests, `compileFullDebugKotlin`. Full `Tools/local-tests.sh` stopped at the owner's wish and not run on
+this tree; it must pass before the push.
+
+PR #121 (rome6) merged and reworded: the switch reads "No by default" with a line saying what it does, and an
+empty day counts as no only on a day the wearer answered something in the journal (0c7586747, rides on AI-40).
+PR #120 reviewed, waiting for the owner's yes.
+
+Photo round 2026-12-13 (iPhone simulator beside the Android demo emulator), fixed in 094d99da9: Compare and
+Stress in the phone's language, the sleep debt chart's curve, marks and dates, the calendar's weekday labels
+and title, the Your data routes, and a `battery` start route. Rephotographed and matching: Compare, Stress,
+the strap battery page, the sleep debt page. Larger gaps left for their own rounds: the Android Trends page
+(iPhone: Charge/Effort/Rest chips, weekly averages, "More values" list, metric explorer; Android: daily points,
+English weekly digest sentences, PDF card), the Settings hub (intro, search, row subtitles), the Stress
+header (info, ask the coach, gauge, 14-day bars, "STRESS MONITOR"), the Sleep tab's weekly sleep goal card and
+"Edit sleep stages" link, and English text on the Android Alarms page.
