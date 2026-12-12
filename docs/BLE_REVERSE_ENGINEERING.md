@@ -315,7 +315,7 @@ record's **version is the `seq` byte** (`frame[5]`); the schema resolves it via 
 | 40/44/48 | `gravity_x/y/z` (f32) | Accel-derived gravity vector (g). |
 | 55 | `skin_contact` (u8) | **Not** a contact flag on a WHOOP 4.0: the top byte of the f32 at 52. Name kept for `ReTools`. |
 | 56/60/64 | `gravity2_x/y/z` (f32) | Byte-identical copy of 40/44/48 (120,145 / 120,145 WHOOP 4.0 records). |
-| 68 / 70 | `spo2_red` / `spo2_ir` (u16) | Raw ADC; no calibrated SpO₂ % is established by these fields. |
+| 68 / 70 | `spo2_red` / `spo2_ir` (u16) | Misnamed: not red/IR ADC samples on a WHOOP 4.0 (41.17.6.0). Two slow words (470–623 and 558–634; they change in 3.3 % and 0.9 % of records, no more often in the SpO₂ windows) that barely track any R11 optical lane. @68 is the reference of the @18 bit-2 comparator. The names are kept for stored rows; the nightly `spo2Red`/`spo2Ir` means and the timeline ratio built from them are not an SpO₂ signal. |
 | 72 | `unknown_72` (u16) | Unidentified; not a temperature (read as skin temp before). |
 | 74 | `unknown_74` (u16; was `ambient`) | Not ambient light on a WHOOP 4.0. |
 | 76 | `skin_temp_raw` (u16) | Skin temperature in decidegrees (°C = raw/10); was labelled `led_drive_1`. Absolute accuracy unchecked. |

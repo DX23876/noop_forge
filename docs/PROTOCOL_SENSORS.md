@@ -130,7 +130,7 @@ in the complete WHOOP 4 frame; version is byte 5.
 | 40/44/48 | 4/f32 | gravity vector | capture cross-check near 1 g |
 | 55 | 1/u8 | skin-contact state | zero is the retained off-wrist interpretation |
 | 56/60/64 | 4/f32 | second gravity vector | physical distinction from first vector unresolved |
-| 68/70 | 2/u16 | raw red/IR SpO2-adjacent scalars | not an SpO2 percentage |
+| 68/70 | 2/u16 | named `spo2_red`/`spo2_ir`, but not red/IR samples on a WHOOP 4.0 | slow reference words (see BLE_REVERSE_ENGINEERING.md); not an SpO2 signal or percentage |
 | 72 | 2/u16 | skin-temperature raw ADC | not centidegrees; family-specific provisional conversion only |
 | 74 | 2/u16 | ambient-light raw | uncalibrated |
 | 76/78 | 2/u16 | LED-drive words | units and channel assignment unresolved |
