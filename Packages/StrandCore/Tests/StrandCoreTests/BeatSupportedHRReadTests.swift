@@ -14,9 +14,14 @@ final class BeatSupportedHRReadTests: XCTestCase {
     override func setUpWithError() throws {
         dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        // The gate is off by default (#111); these tests describe what it does once switched on.
+        HRBeatSupport.setEnabled(true)
     }
 
-    override func tearDownWithError() throws { try? FileManager.default.removeItem(at: dir) }
+    override func tearDownWithError() throws {
+        HRBeatSupport.setEnabled(false)
+        try? FileManager.default.removeItem(at: dir)
+    }
 
     func testImportedHRWithoutBeatsSurvivesNextToAWhoop4() async throws {
         let store = try await WhoopStore(path: dir.appendingPathComponent("s.sqlite").path)

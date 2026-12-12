@@ -6,6 +6,10 @@ import WhoopProtocol
 /// issue describes (1 Hz HR, R-R timestamped to the record that carried them).
 final class HRBeatSupportTests: XCTestCase {
 
+    // The gate is off by default (#111); these tests describe the rule itself, so they switch it on.
+    override func setUp() { super.setUp(); HRBeatSupport.setEnabled(true) }
+    override func tearDown() { HRBeatSupport.setEnabled(false); super.tearDown() }
+
     // MARK: - helpers
 
     private func hr(_ range: Range<Int>, _ bpm: (Int) -> Int) -> [HRSample] {
@@ -247,5 +251,35 @@ final class HRBeatSupportTests: XCTestCase {
         XCTAssertEqual(HRBeatSupport.gate(hr: h, rr: [], family: .whoop4, beatsRecorded: false).hr.count, 600)
         XCTAssertEqual(HRBeatSupport.gateUnion([HRBeatSupport.Source(hr: h, rr: [], family: .whoop4,
                                                                      beatsRecorded: true)]).count, 0)
+    }
+}
+
+/// #111: a WHOOP 4.0 records no R-R while the wearer exercises, so the gate removed the training itself. It is
+/// off by default; a WHOOP 4.0 day whose exercise carries no beats keeps its heart rate, its workout and its
+/// Effort.
+final class HRBeatSupportDefaultOffTests: XCTestCase {
+
+    func testTheGateIsOffByDefault() {
+        XCTAssertFalse(HRBeatSupport.isEnabled)
+        XCTAssertFalse(HRBeatSupport.applies(to: .whoop4))
+    }
+
+    func testABeatlessWorkoutOnAWhoop4KeepsItsEffort() {
+        // Resting 52 with one beat a second, two hours at 140 with the wrist moving and no beats at all, then rest.
+        let effort = 3600..<10_800
+        let h = (0..<14_400).map { HRSample(ts: $0, bpm: effort.contains($0) ? 140 : 52) }
+        let r = (Array(0..<3600) + Array(10_800..<14_400)).map { RRInterval(ts: $0, rrMs: 1150) }
+        let grav = (0..<14_400).map { t in
+            GravitySample(ts: t, x: effort.contains(t) ? Double(t % 2) * 0.5 : 0.0, y: 0, z: 1)
+        }
+        let g = HRBeatSupport.gate(hr: h, rr: r, family: .whoop4)
+        XCTAssertEqual(g.hr, h)
+        XCTAssertTrue(g.breaks.isEmpty)
+        XCTAssertEqual(g.unsupportedCount, 0)
+        XCTAssertEqual(HRBeatSupport.gateUnion([HRBeatSupport.Source(hr: h, rr: r, family: .whoop4)]), h)
+        XCTAssertEqual(WorkoutDetector.detect(hr: g.hr, gravity: grav, restingHR: 52, age: 30, hrBreaks: g.breaks).count, 1)
+        let strain = StrainScorer.strain(g.hr, maxHR: 190, restingHR: 52) ?? 0
+        XCTAssertGreaterThan(strain, 0, "the day's Effort fell to zero")
+        XCTAssertEqual(strain, StrainScorer.strain(h, maxHR: 190, restingHR: 52) ?? 0)
     }
 }

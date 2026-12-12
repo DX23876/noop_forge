@@ -381,6 +381,12 @@ public enum AnalysisRecipe {
     // R-R beats around them (`HRBeatSupport`) are left out of Effort and workout detection, and a long run of them
     // closes a detected workout instead of being bridged. The rebuild scores every 4.0 day again; days without
     // stored beats, and every 5/MG, ring or imported day, stay identical. Daytime stress reads today live.
+    // Superseded (2026-12-12, DX23876/noop_forge discussion #111): a WHOOP 4.0 records no R-R while the wearer
+    // moves, so the gate removed the exercise itself and a day with two hours of training scored an Effort near
+    // zero. The gate is off by default (`HRBeatSupport.isEnabled`) until it is validated on rest and exercise of
+    // more than one wearer; AI-40's rebuild therefore scores every day ungated, as before #84. A testing build
+    // that already ran AI-40 with the gate re-derives its daily window once (`DailyAnalysis` scoringVersion 2);
+    // older days it scored gated keep that value until the next recipe.
     // AI-40 also carries (2026-12-10, fork, Training Studio plan point 1): a new derived table, `athleteProfile`
     // (GRDB v117), holds the personal athlete model the Studio plans with (`AthleteModel`: estimated 1RM, strength
     // trend, volume tolerance, critical speed from GPS efforts, recovery hours, adherence), one row per day. The

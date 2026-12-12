@@ -39,9 +39,30 @@ public enum HRBeatSupport {
     /// the case to gate, so "no beats in the read" cannot by itself mean "this source keeps its HR".
     public static let beatContextS = 86_400
 
-    /// Only WHOOP 4.0 is gated. WHOOP 5.0/MG beat reporting was not measured, and an Oura ring or Polar strap
-    /// reports R-R on a different cadence altogether.
-    public static func applies(to family: DeviceFamily?) -> Bool { family == .whoop4 }
+    /// Only WHOOP 4.0 is gated, and only once the gate is switched on (`isEnabled`). WHOOP 5.0/MG beat reporting
+    /// was not measured, and an Oura ring or Polar strap reports R-R on a different cadence altogether.
+    public static func applies(to family: DeviceFamily?) -> Bool { isEnabled && family == .whoop4 }
+
+    /// Off by default (#111). A WHOOP 4.0 stops reporting R-R as soon as the wearer moves, so the gate removed
+    /// exactly the seconds that carry a workout's load: a wearer's day Effort fell from 15.2 to about 0 on a
+    /// day with two hours of exercise while the workouts kept theirs. "No beats" cannot tell a loose strap at
+    /// rest from a strap in motion, and the constants come from one strap, one wearer and one afternoon, so by
+    /// the rule for signals derived from raw sensor data the gate stays out of Effort, stress and workout
+    /// detection until it is validated on rest and exercise of more than one wearer. Code that opts in
+    /// (tests, a future Lab switch) sets it with `setEnabled(_:)`.
+    public static var isEnabled: Bool { enabledFlag.value }
+
+    /// Switch the gate on or off for the whole process.
+    public static func setEnabled(_ on: Bool) { enabledFlag.set(on) }
+
+    private static let enabledFlag = Flag()
+
+    private final class Flag: @unchecked Sendable {
+        private let lock = NSLock()
+        private var on = false
+        var value: Bool { lock.lock(); defer { lock.unlock() }; return on }
+        func set(_ v: Bool) { lock.lock(); on = v; lock.unlock() }
+    }
 
     /// True for each sample of `hr` (sorted by `ts`) that lacks beat support. All false when the source records
     /// no beats: a source or a day without stored beats keeps all of its HR rather than losing it.
@@ -75,7 +96,7 @@ public enum HRBeatSupport {
         public let unsupportedCount: Int
     }
 
-    /// Gate `hr` for `family`. Not WHOOP 4.0, or no stored beats: `hr` unchanged and no breaks.
+    /// Gate `hr` for `family`. Gate off, not WHOOP 4.0, or no stored beats: `hr` unchanged and no breaks.
     /// Two unsupported seconds belong to the same run when no supported second lies between them and they are
     /// at most `maxRunGapS` apart.
     public static func gate(hr: [HRSample], rr: [RRInterval], family: DeviceFamily?,

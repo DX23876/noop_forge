@@ -2036,7 +2036,9 @@ public final class DailyAnalysis {
         let spo2CandidateDisplayOn = settings.spo2CandidateDisplay
         // Deliberate semantic invalidation seam. Bump only when unchanged inputs intentionally produce a
         // different score. Profile/toggle values are stored separately in a stable textual signature.
-        let scoringVersion = 1
+        // 2 (#111): the WHOOP 4.0 beat gate is off by default. A testing build scored 4.0 days with it, which
+        // left days with exercise at an Effort near zero from unchanged inputs; this re-derives the window once.
+        let scoringVersion = 2
         // Every day this pass will walk, in the same derivation the loop below uses, so the per-day
         // weight map is keyed identically to the days it is looked up by.
         let scanDayKeys = (0..<maxDays).map {
