@@ -90,7 +90,7 @@ struct HealthspanSection: View {
 
     private func load() async {
         if let sex {
-            snapshot = await HealthspanSnapshot.load(repo: repo, age: profile.age, sex: sex)
+            snapshot = await HealthspanSnapshot.load(repo: repo, age: Double(profile.age), sex: sex)
             emptyReason = snapshot == nil ? HealthspanEmptyReason(await HealthspanSnapshot.gap(repo: repo)) : .unknown
         }
         loaded = true

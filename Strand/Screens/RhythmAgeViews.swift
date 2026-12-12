@@ -614,7 +614,7 @@ struct AgeLessScreen: View {
         }
         .task(id: repo.refreshSeq) {
             guard let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { snapshot = nil; return }
-            snapshot = await HealthspanSnapshot.load(repo: repo, age: profile.age, sex: sex)
+            snapshot = await HealthspanSnapshot.load(repo: repo, age: Double(profile.age), sex: sex)
         }
     }
 }

@@ -33,7 +33,7 @@ object CoreAgeLess {
         if (!SwiftCore.available) return null
         CoreUserInputs.ensure(context)
         val profile = ProfileStore.from(context)
-        val json = SwiftCore.call(op, JSONObject().put("age", profile.age).put("sex", profile.sex).toString())
+        val json = SwiftCore.call(op, JSONObject().put("age", profile.exactAge).put("sex", profile.sex).toString())
             ?: return null
         return parse(json)
     }

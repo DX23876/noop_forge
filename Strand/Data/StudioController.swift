@@ -76,7 +76,7 @@ final class StudioController: ObservableObject {
     /// Reads the AgeLess start once per screen: nil without an age or a sex in the profile.
     func loadAgeLess(repo: any StudioRepository, age: Int, sexValue: String) async {
         guard age > 0, let sex = HealthspanEngine.Sex(profileValue: sexValue) else { ageLessStart = nil; return }
-        let week = await HealthspanSnapshot.latestWeek(repo: repo, age: age, sex: sex)
+        let week = await HealthspanSnapshot.latestWeek(repo: repo, age: Double(age), sex: sex)
         let gap = week == nil ? await HealthspanSnapshot.gap(repo: repo) : nil
         let answers = StudioAgeLess.Answers.decode(UserDefaults.standard.string(forKey: StudioAgeLess.Answers.settingsKey))
         let start = AgeLessStart(age: Double(age), sex: sex, measured: week?.inputs, answers: answers,
@@ -539,7 +539,7 @@ final class StudioController: ObservableObject {
 
     private func loadWeekPace(from: String, to: String, repo: any StudioRepository) async {
         guard let start = ageLessStart,
-              let latest = await HealthspanSnapshot.latestWeek(repo: repo, age: Int(start.age), sex: start.sex),
+              let latest = await HealthspanSnapshot.latestWeek(repo: repo, age: start.age, sex: start.sex),
               let recent = latest.recentInputs else { weekPace = nil; return }
         let keys = [DailyAnalysis.healthspanZone13Key, DailyAnalysis.healthspanZone45Key]
         let series = await repo.healthspanSeries(keys: keys, days: 21)
