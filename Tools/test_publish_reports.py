@@ -153,6 +153,42 @@ class PublishReportsTest(unittest.TestCase):
         self.assertIn("would publish", result)
         self.assertEqual(gh.calls, [])
 
+    # MARK: Suggestions take the same path
+
+    def test_a_suggestion_is_proposed_with_its_own_prompt(self):
+        gh = Recorder()
+        prompts = []
+
+        def ask(prompt):
+            prompts.append(prompt)
+            return '{"title": "Import workouts from Garmin Connect", "summary": "Runs would arrive."}'
+        wish = issue(body="Garmin sync please\n\nCode: 46HG-TGYN-F8UZ-DRT4", labels=("suggestion", "from-app"))
+        self.assertIn("proposed", pub.propose("owner/private", wish, ask, apply=True, run=gh))
+        self.assertIn("feature suggestion", prompts[0])
+        self.assertNotIn("46HG-TGYN-F8UZ-DRT4", prompts[0], "the code never reaches the model")
+
+    def test_a_published_suggestion_is_an_enhancement(self):
+        comment = pub.proposal_comment("Import workouts from Garmin Connect", "Runs would arrive in NOOP.")
+        gh = Recorder(answers=["https://github.com/owner/noop/issues/124"])
+        wish = issue(labels=("suggestion", "from-app", "publish"), comments=[{"body": comment}])
+        self.assertEqual(pub.publish("owner/private", "owner/noop", wish, apply=True, run=gh), "published as #124")
+        created = gh.calls[0]
+        self.assertEqual(created[created.index("--label") + 1], "enhancement")
+        self.assertIn("Suggested from inside the app", " ".join(created))
+
+    def test_a_report_is_still_a_bug(self):
+        comment = pub.proposal_comment("T", "S.")
+        gh = Recorder(answers=["https://github.com/owner/noop/issues/125"])
+        pub.publish("owner/private", "owner/noop", issue(comments=[{"body": comment}]), apply=True, run=gh)
+        created = gh.calls[0]
+        self.assertEqual(created[created.index("--label") + 1], "bug")
+
+    def test_only_issues_sent_from_the_app_are_seen(self):
+        self.assertEqual(pub.kind_of(issue(labels=("bug", "from-app"))), "bug")
+        self.assertEqual(pub.kind_of(issue(labels=("suggestion", "from-app"))), "suggestion")
+        self.assertIsNone(pub.kind_of(issue(labels=("suggestion",))))
+        self.assertIsNone(pub.kind_of(issue(labels=("from-app",))))
+
     # MARK: PRODUCT source: the workflow has to carry this, or it never runs
 
     def test_the_workflow_runs_this_script(self):

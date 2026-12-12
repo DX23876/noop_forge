@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn a reported problem into a public issue, on the owner's press and never before.
+"""Turn a reported problem or a suggestion into a public issue, on the owner's press and never before.
 
 A report sent from the app lands as an issue in the PRIVATE suggestions repository, and stops there.
 Publishing is the one point in the whole path where something a stranger wrote becomes public, so it
@@ -17,6 +17,11 @@ What it does, in two passes over the private repository:
 
 What never crosses: the reporter's raw text, their code, their language, the log. A title and two
 sentences do, and the owner has read them first.
+
+Suggestions take the same path (labels `suggestion` and `from-app`) and become `enhancement` issues, so a
+wish sent from the app can reach the public tracker like a bug does. Their release into the app's own
+Roadmap list is a separate decision (`moderate_suggestions.py`, label `public`) and is not touched here.
+A suggestion the filter marked as a duplicate is never proposed.
 
 It fails closed in both passes. No key, no answer, an unreadable answer: nothing is proposed and
 nothing is published, which leaves exactly the state that was there before.
@@ -42,7 +47,10 @@ from moderate_suggestions import Held, ask_openai  # noqa: E402
 
 PUBLISH_LABEL = "publish"
 PUBLISHED_LABEL = "published"
-REPORT_LABELS = {"bug", "from-app"}
+FROM_APP_LABEL = "from-app"
+#: The private label of each kind, and the label its public issue gets.
+KIND_LABELS = {"bug": "bug", "suggestion": "enhancement"}
+DUPLICATE_LABEL = "duplicate"
 # The same marker the relay puts on its own notes, so a proposal stays out of the reporter's thread.
 RELAY_MARKER = "<!--relay-->"
 PROPOSAL_HEADER = "Proposal for the public issue"
@@ -69,6 +77,39 @@ The report:
 %s
 ---
 """
+
+SUGGESTION_PROMPT = """You rewrite a feature suggestion for a public issue tracker.
+
+The app is NOOP, an offline companion for a fitness strap. The suggestion below was sent from inside the
+app by somebody who is not a developer, in whatever language they speak. Write a public issue for it.
+
+Answer with STRICT JSON and nothing else:
+{"title": "...", "summary": "..."}
+
+Rules:
+- English, both fields, whatever language the suggestion is in.
+- The title is one line, at most 100 characters, naming the change that is wished for. Not a question.
+- The summary is at most two sentences: what should change, and what it would make possible.
+- Never copy a name, a mail address, a URL, a device identifier or a code out of the suggestion.
+- If the suggestion says nothing usable, answer {"title": "", "summary": ""}.
+
+The suggestion:
+---
+%s
+---
+"""
+
+
+def kind_of(issue: dict) -> str | None:
+    """`bug` or `suggestion` for an issue sent from the app, else None. A bug label wins over a
+    suggestion label, since a bug is what the owner has to see first."""
+    labels = labels_of(issue)
+    if FROM_APP_LABEL not in labels:
+        return None
+    for kind in KIND_LABELS:
+        if kind in labels:
+            return kind
+    return None
 
 
 def proposal_comment(title: str, summary: str) -> str:
@@ -135,8 +176,11 @@ def already_public(body: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def public_body(summary: str, number: int) -> str:
+def public_body(summary: str, number: int, kind: str = "bug") -> str:
     """What the public issue says. The summary, and where it came from. Never the raw report."""
+    if kind == "suggestion":
+        return (f"{summary}\n\n"
+                f"_Suggested from inside the app. The full suggestion stays private._")
     return (f"{summary}\n\n"
             f"_Reported from inside the app. The full report and its log stay private._")
 
@@ -150,8 +194,9 @@ def propose(repo: str, issue: dict, ask: Callable[[str], str], apply: bool, run=
     text = reported_text(issue.get("body", ""))
     if not text:
         return "skipped: nothing written"
+    prompt = SUGGESTION_PROMPT if kind_of(issue) == "suggestion" else PROMPT
     try:
-        title, summary = parse_draft(ask(PROMPT % text[:2000]))
+        title, summary = parse_draft(ask(prompt % text[:2000]))
     except Held as error:
         return f"held: {error}"
     if apply:
@@ -167,10 +212,12 @@ def publish(repo: str, public: str, issue: dict, apply: bool, run=subprocess.run
     if proposal is None:
         return "held: no readable proposal to publish"
     title, summary = proposal
+    kind = kind_of(issue) or "bug"
     if not apply:
         return f"would publish: {title}"
     number = int(run_gh(["issue", "create", "-R", public, "--title", title,
-                         "--body", public_body(summary, issue["number"]), "--label", "bug"],
+                         "--body", public_body(summary, issue["number"], kind),
+                         "--label", KIND_LABELS[kind]],
                         run=run).rstrip("/").rsplit("/", 1)[-1])
     body = (issue.get("body", "") or "").rstrip() + f"\nPublic: #{number}"
     run_gh(["issue", "edit", str(issue["number"]), "-R", repo, "--body", body], run=run)
@@ -207,11 +254,13 @@ def main() -> int:
             raise Held("no model key configured")
         return ask_openai(prompt, url=url, key=key, model=model)
 
-    reports = [i for i in issues if REPORT_LABELS <= labels_of(i)]
+    reports = [i for i in issues if kind_of(i) is not None]
     for issue in reports:
         labels = labels_of(issue)
         if PUBLISH_LABEL in labels:
             print(f"#{issue['number']}: {publish(args.repo, args.public, issue, args.apply)}")
+        elif DUPLICATE_LABEL in labels:
+            continue
         elif not has_proposal(issue.get("comments", [])):
             print(f"#{issue['number']}: {propose(args.repo, issue, ask, args.apply)}")
     print(f"OK {len(reports)} report(s) seen")
