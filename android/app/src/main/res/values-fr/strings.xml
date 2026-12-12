@@ -8959,4 +8959,10 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_arrange_hidden">Masquées</string>
     <string name="forge_arrange_hint">Maintiens une carte pour la déplacer ou la masquer. Cela marche sur Aujourd’hui, Sommeil, Entraînement et Santé.</string>
     <string name="forge_startup_opening">Ouverture de NOOP…</string>
+    <string name="forge_goals_height_caption">La hauteur indique la durée de chaque séance.</string>
+    <string name="forge_goals_projected">Projeté</string>
+    <string name="forge_goals_next_step">Étape suivante</string>
+    <string name="forge_goals_ramp_line">Ton plan à long terme suggère %1$s cette semaine au lieu de %2$s.</string>
+    <string name="forge_goals_ramp_take">Passer à %s</string>
+    <string name="forge_goals_ramp_stay">Rester à %s</string>
 </resources>

@@ -8882,4 +8882,10 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_arrange_hidden">Ausgeblendet</string>
     <string name="forge_arrange_hint">Halte eine Karte gedrückt, um sie zu verschieben oder auszublenden. Das geht auf Heute, Schlaf, Training und Gesundheit.</string>
     <string name="forge_startup_opening">NOOP wird geöffnet…</string>
+    <string name="forge_goals_height_caption">Die Höhe zeigt, wie lange jede Einheit lief.</string>
+    <string name="forge_goals_projected">Prognose</string>
+    <string name="forge_goals_next_step">Nächster Schritt</string>
+    <string name="forge_goals_ramp_line">Dein Langzeitplan schlägt diese Woche %1$s statt %2$s vor.</string>
+    <string name="forge_goals_ramp_take">%s übernehmen</string>
+    <string name="forge_goals_ramp_stay">Bei %s bleiben</string>
 </resources>

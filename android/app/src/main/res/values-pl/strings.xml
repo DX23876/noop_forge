@@ -9029,4 +9029,10 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_arrange_hidden">Ukryte</string>
     <string name="forge_arrange_hint">Przytrzymaj dowolną kartę, aby ją przenieść lub ukryć. Działa to na stronach Dziś, Sen, Trening i Zdrowie.</string>
     <string name="forge_startup_opening">Otwieranie NOOP…</string>
+    <string name="forge_goals_height_caption">Wysokość pokazuje, jak długo trwała każda sesja.</string>
+    <string name="forge_goals_projected">Szacowany</string>
+    <string name="forge_goals_next_step">Następny krok</string>
+    <string name="forge_goals_ramp_line">Twój plan długoterminowy sugeruje w tym tygodniu %1$s zamiast %2$s.</string>
+    <string name="forge_goals_ramp_take">Przyjmij %s</string>
+    <string name="forge_goals_ramp_stay">Zostań przy %s</string>
 </resources>

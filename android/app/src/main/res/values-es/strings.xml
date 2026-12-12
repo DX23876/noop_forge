@@ -8960,4 +8960,10 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_arrange_hidden">Ocultas</string>
     <string name="forge_arrange_hint">Mantén pulsada cualquier tarjeta para moverla u ocultarla. Funciona en Hoy, Sueño, Entrenamiento y Salud.</string>
     <string name="forge_startup_opening">Abriendo NOOP…</string>
+    <string name="forge_goals_height_caption">La altura muestra cuánto duró cada sesión.</string>
+    <string name="forge_goals_projected">Estimado</string>
+    <string name="forge_goals_next_step">Siguiente paso</string>
+    <string name="forge_goals_ramp_line">Tu plan a largo plazo sugiere %1$s esta semana en lugar de %2$s.</string>
+    <string name="forge_goals_ramp_take">Tomar %s</string>
+    <string name="forge_goals_ramp_stay">Quedarse en %s</string>
 </resources>

@@ -543,7 +543,8 @@ public enum CoreCall {
                 habitWantsYes: args["habitWantsYes"] as? Bool ?? true))
         case "goals.changePeriod":
             return CoreRead.json(await CoreGoals.changePeriodGoal(store: store, id: string("id"), action: string("action"),
-                target: (args["target"] as? NSNumber)?.doubleValue, reason: args["reason"] as? String))
+                target: (args["target"] as? NSNumber)?.doubleValue, reason: args["reason"] as? String,
+                periodStart: args["periodStart"] as? String))
         case "goals.saveDaily":
             return CoreRead.json(await CoreGoals.saveDaily(store: store, slot: string("slot"),
                 value: (args["value"] as? NSNumber)?.doubleValue ?? 0, runs: string("runs"),

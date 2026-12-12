@@ -40,6 +40,10 @@ public enum CoreGoals {
 
     public struct Contribution: Encodable {
         public var id: String, day: String, title: String, value: Double, isManual: Bool, reason: String?
+        /// A workout's start and length, so the week's columns stack sessions in order and by how long they ran.
+        public var startTs: Int? = nil, minutes: Double? = nil
+        /// The session's kind as the Training Load page colours it (`EnergyWorkoutKind`): strength, cardio or other.
+        public var kind: String = "other"
     }
 
     public struct HistoryEntry: Encodable {
@@ -63,6 +67,16 @@ public enum CoreGoals {
         public var contexts: [String] = []
         /// The period's target is scaled to the days left when the goal began mid-period (`PeriodPaceResult`).
         public var isProrated = false
+        /// The day's own reading behind a day-based goal (sleep hours, steps), nil without data or ahead.
+        public var dayReadings: [Double?] = []
+        /// Today's value is already final (last night is recorded), so the open days start tomorrow.
+        public var todayClosed = false
+        /// A step-up the parent's plan suggests for this period, not answered yet.
+        public var rampSuggestion: Double? = nil
+        /// Where the period ends at the current pace (`PeriodPaceResult.projected`).
+        public var projected: Double? = nil
+        /// The line a days goal's readings are drawn against: its own threshold or the tracker's default.
+        public var weekLine: Double? = nil
     }
 
     /// A long-term goal as `GoalTrackingSnapshot` reads it.
@@ -351,7 +365,8 @@ public enum CoreGoals {
     /// The detail page's actions on a weekly or monthly goal.
     @MainActor
     public static func changePeriodGoal(store: WhoopStore, id: String, action: String, target: Double?,
-                                        reason: String?, now: Date = Date()) async -> Change {
+                                        reason: String?, periodStart: String? = nil,
+                                        now: Date = Date()) async -> Change {
         guard let uuid = UUID(uuidString: id) else { return Change(ok: false, error: "invalid") }
         do {
             return try await CoreGoalState.change(store: store) { context in
@@ -365,6 +380,14 @@ public enum CoreGoals {
                 case "resume": context.periods.resume(uuid, on: now)
                 case "end": context.periods.end(uuid, on: now)
                 case "remove": context.periods.remove(uuid)
+                // The plan's next step (`rampCard`): taking it sets the period's target, both answers close it.
+                case "takeRamp":
+                    guard let target, let periodStart else { return Change(ok: false, error: "invalid") }
+                    context.periods.setTarget(uuid, target, today: periodStart)
+                    context.periods.markRampAnswered(uuid, periodStart: periodStart)
+                case "stayRamp":
+                    guard let periodStart else { return Change(ok: false, error: "invalid") }
+                    context.periods.markRampAnswered(uuid, periodStart: periodStart)
                 default: return Change(ok: false, error: "invalid")
                 }
                 return Change(ok: true, error: nil)
@@ -433,7 +456,14 @@ public enum CoreGoals {
         let goal = s.goal
         let range = goal.metric.range(for: goal.period, days: s.periodDays.count)
         func contribution(_ c: PeriodGoalSnapshot.Contribution) -> Contribution {
-            Contribution(id: c.id, day: c.day, title: c.title, value: c.value, isManual: c.isManual, reason: c.reason)
+            let kind: String
+            switch EnergyWorkoutKind.forSport(c.title) {
+            case .resistance: kind = "strength"
+            case .endurance: kind = "cardio"
+            case .other: kind = "other"
+            }
+            return Contribution(id: c.id, day: c.day, title: c.title, value: c.value, isManual: c.isManual,
+                                reason: c.reason, startTs: c.startTs, minutes: c.minutes, kind: kind)
         }
         return Period(id: goal.id.uuidString, metric: goal.metric.rawValue, period: goal.period.rawValue,
             status: goal.status.rawValue, target: goal.target, threshold: goal.threshold,
@@ -450,7 +480,10 @@ public enum CoreGoals {
             suggestedDays: s.suggestedDays, aggregation: "\(goal.metric.aggregation)",
             step: goal.metric.step(for: goal.period), rangeLow: range.lowerBound, rangeHigh: range.upperBound,
             habitKey: goal.habitKey, habitWantsYes: goal.habitWantsYes,
-            contexts: GoalContext.contexts(of: goal).map(\.rawValue), isProrated: s.result.isProrated)
+            contexts: GoalContext.contexts(of: goal).map(\.rawValue), isProrated: s.result.isProrated,
+            dayReadings: s.dayReadings, todayClosed: s.todayClosed, rampSuggestion: s.rampSuggestion,
+            projected: s.result.projected,
+            weekLine: goal.metric.aggregation == .hitDays ? goal.threshold ?? goal.metric.defaultThreshold : nil)
     }
 
     @MainActor

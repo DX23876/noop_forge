@@ -23,6 +23,11 @@ class CoreGoalsTest {
         assertEquals(goal.periodDays.size, goal.dayValues.size)
         assertEquals(1, goal.counted.size)
         assertEquals("Running", goal.counted.single().title)
+        // The week's columns stack a session by its own length and colour it by its kind.
+        assertEquals("cardio", goal.counted.single().kind)
+        assertEquals(60.0, goal.counted.single().minutes!!, 0.0)
+        assertNotNull(goal.counted.single().startTs)
+        assertEquals(goal.periodDays.size, goal.dayReadings.size)
         assertNotNull(goal.paceFraction)
         assertTrue(output.longTerm.isEmpty())
         assertTrue(output.periodLimit > 0)

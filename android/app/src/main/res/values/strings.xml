@@ -8942,4 +8942,10 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_arrange_hidden">Hidden</string>
     <string name="forge_arrange_hint">Hold any card to move or hide it. This works on Today, Sleep, Training and Health.</string>
     <string name="forge_startup_opening">Opening NOOP…</string>
+    <string name="forge_goals_height_caption">Height shows how long each session ran.</string>
+    <string name="forge_goals_projected">Projected</string>
+    <string name="forge_goals_next_step">Next step</string>
+    <string name="forge_goals_ramp_line">Your long-term plan suggests %1$s this week instead of %2$s.</string>
+    <string name="forge_goals_ramp_take">Take %s</string>
+    <string name="forge_goals_ramp_stay">Stay at %s</string>
 </resources>

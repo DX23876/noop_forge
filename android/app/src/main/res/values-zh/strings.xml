@@ -8766,4 +8766,10 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_arrange_hidden">已隐藏</string>
     <string name="forge_arrange_hint">按住任意卡片即可移动或隐藏它。适用于今天、睡眠、训练和健康页面。</string>
     <string name="forge_startup_opening">正在打开 NOOP…</string>
+    <string name="forge_goals_height_caption">高度表示每次训练的时长。</string>
+    <string name="forge_goals_projected">估算值</string>
+    <string name="forge_goals_next_step">下一步</string>
+    <string name="forge_goals_ramp_line">你的长期计划建议本周 %1$s，而不是 %2$s。</string>
+    <string name="forge_goals_ramp_take">采用 %s</string>
+    <string name="forge_goals_ramp_stay">保持 %s</string>
 </resources>

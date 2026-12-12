@@ -14,7 +14,11 @@ import org.json.JSONObject
  */
 object CoreGoals {
     data class Contribution(val id: String, val day: String, val title: String, val value: Double,
-                            val isManual: Boolean, val reason: String?)
+                            val isManual: Boolean, val reason: String?,
+                            /** A workout's start and length, so the week's columns stack sessions by how long they ran. */
+                            val startTs: Long? = null, val minutes: Double? = null,
+                            /** "strength", "cardio" or "other", as the Training Load page colours a session. */
+                            val kind: String = "other")
     data class HistoryEntry(val periodStart: String, val target: Double, val value: Double, val outcome: String)
     data class Period(
         val id: String, val metric: String, val period: String, val status: String,
@@ -31,6 +35,16 @@ object CoreGoals {
         val contexts: List<String> = emptyList(),
         /** The target is scaled to the days left because the goal began mid-period. */
         val isProrated: Boolean = false,
+        /** The day's own reading behind a days goal (sleep hours, steps), null without data or ahead. */
+        val dayReadings: List<Double?> = emptyList(),
+        /** Today's value is already final (last night is recorded), so the open days start tomorrow. */
+        val todayClosed: Boolean = false,
+        /** A step-up the parent's plan suggests for this period, not answered yet. */
+        val rampSuggestion: Double? = null,
+        /** Where the period ends at the current pace. */
+        val projected: Double? = null,
+        /** The line a days goal's readings are drawn against. */
+        val weekLine: Double? = null,
     )
     data class LongTerm(
         val id: String, val title: String, val status: String, val targetDate: String?, val health: String,
@@ -153,10 +167,17 @@ object CoreGoals {
             .put("habitWantsYes", habitWantsYes)
             .apply { if (threshold != null) put("threshold", threshold); if (habitKey != null) put("habitKey", habitKey) })
 
-    /** "setTarget", "pause", "resume", "end" or "remove", as the Apple detail page offers them. */
-    fun changePeriodGoal(id: String, action: String, target: Double? = null, reason: String? = null): Change =
+    /**
+     * "setTarget", "pause", "resume", "end" or "remove", as the Apple detail page offers them; "takeRamp" and
+     * "stayRamp" answer the plan's next step for [periodStart].
+     */
+    fun changePeriodGoal(id: String, action: String, target: Double? = null, reason: String? = null,
+                         periodStart: String? = null): Change =
         change("goals.changePeriod", JSONObject().put("id", id).put("action", action)
-            .apply { if (target != null) put("target", target); if (reason != null) put("reason", reason) })
+            .apply {
+                if (target != null) put("target", target); if (reason != null) put("reason", reason)
+                if (periodStart != null) put("periodStart", periodStart)
+            })
 
     /** Saves a measured daily goal ("steps", "activeCalories", "sleep") as the iOS editor's Done does. */
     fun saveDaily(slot: String, value: Double, runs: String, endsOn: String?, weekdays: List<Int>,
@@ -252,7 +273,9 @@ object CoreGoals {
         if (json == "null" || json.contains("\"error\"")) return null
         val o = JSONObject(json)
         fun contribution(x: JSONObject) = Contribution(x.getString("id"), x.getString("day"), x.getString("title"),
-            x.getDouble("value"), x.optBoolean("isManual"), x.str("reason"))
+            x.getDouble("value"), x.optBoolean("isManual"), x.str("reason"),
+            startTs = if (x.isNull("startTs")) null else x.getLong("startTs"),
+            minutes = x.dbl("minutes"), kind = x.optString("kind", "other"))
         fun action(x: JSONObject) = Action(x.getString("id"), x.getString("actionId"), x.getString("title"),
             x.getString("kind"), x.getString("day"), x.optBoolean("isCompleted"), x.optBoolean("isAutomatic"),
             x.dbl("measured"), x.dbl("measuredTarget"))
@@ -285,6 +308,11 @@ object CoreGoals {
                     habitKey = p.str("habitKey"), habitWantsYes = p.optBoolean("habitWantsYes", true),
                     contexts = p.optJSONArray("contexts").strings(),
                     isProrated = p.optBoolean("isProrated"),
+                    dayReadings = p.optJSONArray("dayReadings").let { a ->
+                        if (a == null) emptyList() else (0 until a.length()).map { if (a.isNull(it)) null else a.getDouble(it) }
+                    },
+                    todayClosed = p.optBoolean("todayClosed"), rampSuggestion = p.dbl("rampSuggestion"),
+                    projected = p.dbl("projected"), weekLine = p.dbl("weekLine"),
                 )
             },
             longTerm = o.optJSONArray("longTerm").objects().map { g ->

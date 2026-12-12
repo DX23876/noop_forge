@@ -515,8 +515,9 @@ private fun PeriodGoalPage(goal: CoreGoals.Period?, onBack: () -> Unit, onChange
     var choosingPause by remember { mutableStateOf(false) }
     fun change(action: String, target: Double? = null, reason: String? = null, after: () -> Unit = onChanged) {
         val id = goal?.id ?: return
+        val periodStart = goal.periodStart
         scope.launch {
-            withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(id, action, target, reason) }
+            withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(id, action, target, reason, periodStart) }
             after()
         }
     }
@@ -530,6 +531,7 @@ private fun PeriodGoalPage(goal: CoreGoals.Period?, onBack: () -> Unit, onChange
         val colors = Forge.colors
         PeriodStageCard(goal)
         PeriodFiguresCard(goal)
+        PeriodRampCard(goal, onTake = { change("takeRamp", it) }, onStay = { change("stayRamp") })
         PeriodPlanCard(goal)
 
         PeriodHistoryCard(goal)

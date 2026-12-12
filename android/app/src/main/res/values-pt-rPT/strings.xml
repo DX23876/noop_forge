@@ -8952,4 +8952,10 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_arrange_hidden">Ocultos</string>
     <string name="forge_arrange_hint">Mantém premido qualquer cartão para o mover ou ocultar. Funciona em Hoje, Sono, Treino e Saúde.</string>
     <string name="forge_startup_opening">A abrir o NOOP…</string>
+    <string name="forge_goals_height_caption">A altura mostra quanto tempo durou cada sessão.</string>
+    <string name="forge_goals_projected">Projetado</string>
+    <string name="forge_goals_next_step">Próximo passo</string>
+    <string name="forge_goals_ramp_line">O teu plano a longo prazo sugere %1$s esta semana em vez de %2$s.</string>
+    <string name="forge_goals_ramp_take">Aceitar %s</string>
+    <string name="forge_goals_ramp_stay">Manter %s</string>
 </resources>
