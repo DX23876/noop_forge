@@ -11,7 +11,7 @@ import Foundation
 /// Analysis migration required: no. Presentation only.
 enum HelpTopic: String, CaseIterable, Codable, Sendable {
     // Today
-    case editTiles, rings, todayAdvice, momentum, bell, status, logEntry
+    case editTiles, arrangePages, rings, todayAdvice, momentum, bell, status, logEntry
     // Strap
     case strapWearCharge, strapNotConnecting, whoopApp
     // Values
@@ -40,7 +40,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
 
     var section: Section {
         switch self {
-        case .editTiles, .rings, .todayAdvice, .momentum, .bell, .status, .logEntry: return .today
+        case .editTiles, .arrangePages, .rings, .todayAdvice, .momentum, .bell, .status, .logEntry: return .today
         case .strapWearCharge, .strapNotConnecting, .whoopApp: return .strap
         case .firstDays, .fixNight, .hrvRestingHR: return .values
         case .startWorkout, .importWorkouts: return .training
@@ -52,6 +52,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
     var title: String {
         switch self {
         case .editTiles: return String(localized: "Change your Today tiles")
+        case .arrangePages: return String(localized: "Arrange Sleep, Training and Health")
         case .rings: return String(localized: "What Charge, Rest and Effort tell you")
         case .todayAdvice: return String(localized: "The advice for today")
         case .momentum: return String(localized: "What Momentum shows")
@@ -79,6 +80,8 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         switch self {
         case .editTiles:
             return String(localized: "Hold any tile on Today until the page switches to editing. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget.")
+        case .arrangePages:
+            return String(localized: "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.")
         case .rings:
             return String(localized: "Charge says how ready your body is today, Rest how well you slept and Effort how much you have done so far. Tap a ring to see what shaped it.")
         case .todayAdvice:
@@ -124,6 +127,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
     var symbol: String {
         switch self {
         case .editTiles: return "square.grid.2x2"
+        case .arrangePages: return "hand.tap"
         case .rings: return "circle.circle"
         case .todayAdvice: return "lightbulb"
         case .momentum: return "sparkle"
@@ -157,7 +161,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .logEntry, .startWorkout: return .add
         case .strapWearCharge, .strapNotConnecting: return .devices
         case .whoopApp: return nil
-        case .fixNight: return .sleep
+        case .fixNight, .arrangePages: return .sleep
         case .hrvRestingHR: return .metricHRV
         case .importWorkouts, .importHistory: return .dataSources
         case .setGoal: return .goals

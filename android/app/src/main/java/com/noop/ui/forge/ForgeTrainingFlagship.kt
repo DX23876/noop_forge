@@ -120,7 +120,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                                   onWeek: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null,
                                   onStartRoutine: ((String) -> Unit)? = null, heartRate: () -> Int? = { null },
                                   showPlans: Boolean = true, showBody: Boolean = true, showSafety: Boolean = showPlans) {
-    // The Training tab places "Your plans" and "Your body" as sections of their own (#96, `training.layout.*`), so it
+    // The Training tab places "Your plans" and "Your body" as sections of their own (#96, `page.layout.*`), so it
     // draws this twice, each with one part; the safety notes ride with the plans, or with the body while those are hidden.
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

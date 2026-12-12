@@ -8974,11 +8974,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="other">%d устройства читают</item>
     </plurals>
     <string name="forge_tr_arrange_page">Упорядочить страницу</string>
-    <string name="forge_tr_arrange_footer">Меняйте порядок стрелками. «Начать тренировку» всегда остаётся сверху.</string>
     <string name="forge_tr_arrange_hide">Скрыть</string>
     <string name="forge_tr_arrange_show">Показать</string>
-    <string name="forge_tr_arrange_up">Переместить вверх</string>
-    <string name="forge_tr_arrange_down">Переместить вниз</string>
     <string name="forge_tr_arrange_reset">Сбросить</string>
     <string name="forge_tr_section_body">Твоё тело</string>
     <string name="forge_tc_recal_hint">Сначала спросит. Сохранённые дни не удаляются.</string>
@@ -9030,4 +9027,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="letter_mode_note">Итоги недели приходят письмом от коуча. С ключом коуч пишет его своими словами.</string>
     <string name="coach_semantic_model_ready">Модель памяти есть на этом телефоне</string>
     <string name="coach_semantic_model_delete">Удалить</string>
+    <string name="forge_arrange_drag">Перетащите карточку на другую, чтобы переместить её. Минус скрывает её.</string>
+    <string name="forge_arrange_hidden">Скрытые</string>
+    <string name="forge_arrange_hint">Удерживайте любую карточку, чтобы переместить или скрыть её. Это работает на страницах «Сегодня», «Сон», «Тренировки» и «Здоровье».</string>
 </resources>

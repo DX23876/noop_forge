@@ -33,6 +33,7 @@ struct ForgeSleepView: View {
     @State private var shownNight: Night?
     @State private var restByDay: [String: Double] = [:]
     @State private var historyRange: HistoryRange = .month
+    @ObservedObject private var layoutStore = ForgePageLayoutStore.sleep
     @State private var loaded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -103,15 +104,15 @@ struct ForgeSleepView: View {
                             addSleepRow(endTs: Int(Date().timeIntervalSince1970))
                         }
                         SleepUndoStrip(editor: editor)
-                        if let model, let night {
-                            nightCard(night)
-                            naps(night)
-                            addSleepRow(endTs: night.session.endTs)
-                            if night.stages.total > 0 { ForgeNightBreakdown(model: model, night: night) }
-                            nightFacts(model)
+                        // The sections under the head in the wearer's order, arranged by holding one (package 9).
+                        if layoutStore.arranging {
+                            ForgeArrangeBoard(store: layoutStore, tint: ForgeColor.rest)
+                        } else {
+                            ForgeArrangeHint()
+                            ForEach(layoutStore.layout.visible, id: \.self) { section in
+                                sleepSection(section).forgeArrangeHold(layoutStore)
+                            }
                         }
-                        tonight
-                        history
                         // Upkeep sits at the foot behind one quiet link, only while there is something to look after.
                         if !repo.dismissedSleepManagementWindows().isEmpty {
                             ForgeSleepPeriodsLink(appModel: appModel)
@@ -436,6 +437,32 @@ struct ForgeSleepView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Delete nap"))
+        }
+    }
+
+    // MARK: Sections
+
+    /// One arrangeable section of the page, by the name `PageSectionLayout` stores.
+    @ViewBuilder private func sleepSection(_ section: String) -> some View {
+        switch section {
+        case "night":
+            if let night {
+                VStack(alignment: .leading, spacing: 14) {
+                    nightCard(night)
+                    naps(night)
+                    addSleepRow(endTs: night.session.endTs)
+                }
+            }
+        case "details":
+            if let model, let night {
+                VStack(alignment: .leading, spacing: 14) {
+                    if night.stages.total > 0 { ForgeNightBreakdown(model: model, night: night) }
+                    nightFacts(model)
+                }
+            }
+        case "tonight": tonight
+        case "history": history
+        default: EmptyView()
         }
     }
 

@@ -8904,11 +8904,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
         <item quantity="other">%d appareils en lecture</item>
     </plurals>
     <string name="forge_tr_arrange_page">Organiser la page</string>
-    <string name="forge_tr_arrange_footer">Utilisez les flèches pour changer l’ordre. « Démarrer l’entraînement » reste toujours en haut.</string>
     <string name="forge_tr_arrange_hide">Masquer</string>
     <string name="forge_tr_arrange_show">Afficher</string>
-    <string name="forge_tr_arrange_up">Monter</string>
-    <string name="forge_tr_arrange_down">Descendre</string>
     <string name="forge_tr_arrange_reset">Réinitialiser</string>
     <string name="forge_tr_section_body">Ton corps</string>
     <string name="forge_tc_recal_hint">Demande d\'abord. Aucun jour enregistré n\'est supprimé.</string>
@@ -8959,4 +8956,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="letter_mode_note">Le bilan de la semaine arrive comme une lettre du coach. Avec une clé, le coach l\'écrit avec ses propres mots.</string>
     <string name="coach_semantic_model_ready">Le modèle de mémoire est sur ce téléphone</string>
     <string name="coach_semantic_model_delete">Supprimer</string>
+    <string name="forge_arrange_drag">Fais glisser une carte sur une autre pour la déplacer. Le moins la masque.</string>
+    <string name="forge_arrange_hidden">Masquées</string>
+    <string name="forge_arrange_hint">Maintiens une carte pour la déplacer ou la masquer. Cela marche sur Aujourd’hui, Sommeil, Entraînement et Santé.</string>
 </resources>

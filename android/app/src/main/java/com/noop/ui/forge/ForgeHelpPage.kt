@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.BedtimeOff
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.DirectionsRun
@@ -161,6 +162,7 @@ private fun helpTint(section: String): Color = when (section) {
 /** The topic's SF Symbol name (`HelpTopic.symbol`) as a Material icon. */
 private fun helpIcon(symbol: String): ImageVector = when (symbol) {
     "square.grid.2x2" -> Icons.Rounded.GridView
+    "hand.tap" -> Icons.Rounded.TouchApp
     "circle.circle" -> Icons.Rounded.RadioButtonChecked
     "lightbulb" -> Icons.Rounded.Lightbulb
     "sparkle" -> Icons.Rounded.Bolt

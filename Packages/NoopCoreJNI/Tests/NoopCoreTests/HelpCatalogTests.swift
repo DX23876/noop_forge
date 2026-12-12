@@ -6,7 +6,7 @@ import WhoopStore
 /// "Show me" marker never reaches the screen.
 final class HelpCatalogTests: XCTestCase {
     func testEveryTopicHasTextASectionAndMostATarget() {
-        XCTAssertEqual(HelpTopic.allCases.count, 20)
+        XCTAssertEqual(HelpTopic.allCases.count, 21)
         for topic in HelpTopic.allCases {
             XCTAssertFalse(topic.title.isEmpty, topic.rawValue)
             XCTAssertFalse(topic.body.isEmpty, topic.rawValue)

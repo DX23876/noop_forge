@@ -8897,11 +8897,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
         <item quantity="other">%d dispositivos a ler</item>
     </plurals>
     <string name="forge_tr_arrange_page">Organizar página</string>
-    <string name="forge_tr_arrange_footer">Usa as setas para mudar a ordem. «Iniciar treino» fica sempre no topo.</string>
     <string name="forge_tr_arrange_hide">Ocultar</string>
     <string name="forge_tr_arrange_show">Mostrar</string>
-    <string name="forge_tr_arrange_up">Mover para cima</string>
-    <string name="forge_tr_arrange_down">Mover para baixo</string>
     <string name="forge_tr_arrange_reset">Repor</string>
     <string name="forge_tr_section_body">O teu corpo</string>
     <string name="forge_tc_recal_hint">Pergunta antes. Nenhum dia guardado é apagado.</string>
@@ -8952,4 +8949,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="letter_mode_note">O resumo da semana chega como carta do coach. Com uma chave, o coach escreve-a com as suas palavras.</string>
     <string name="coach_semantic_model_ready">O modelo de memória está neste telemóvel</string>
     <string name="coach_semantic_model_delete">Eliminar</string>
+    <string name="forge_arrange_drag">Arrasta um cartão para cima de outro para o mover. O menos oculta-o.</string>
+    <string name="forge_arrange_hidden">Ocultos</string>
+    <string name="forge_arrange_hint">Mantém premido qualquer cartão para o mover ou ocultar. Funciona em Hoje, Sono, Treino e Saúde.</string>
 </resources>

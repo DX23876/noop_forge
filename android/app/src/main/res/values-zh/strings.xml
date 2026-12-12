@@ -8713,11 +8713,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
         <item quantity="other">%d 台设备正在读取</item>
     </plurals>
     <string name="forge_tr_arrange_page">排列页面</string>
-    <string name="forge_tr_arrange_footer">用箭头更改顺序。“开始训练”始终在最上方。</string>
     <string name="forge_tr_arrange_hide">隐藏</string>
     <string name="forge_tr_arrange_show">显示</string>
-    <string name="forge_tr_arrange_up">上移</string>
-    <string name="forge_tr_arrange_down">下移</string>
     <string name="forge_tr_arrange_reset">重置</string>
     <string name="forge_tr_section_body">你的身体</string>
     <string name="forge_tc_recal_hint">会先询问。不会删除已存储的日期。</string>
@@ -8766,4 +8763,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="letter_mode_note">每周回顾会以教练来信的形式送达。有密钥时，教练会用自己的话来写。</string>
     <string name="coach_semantic_model_ready">记忆模型已在这部手机上</string>
     <string name="coach_semantic_model_delete">删除</string>
+    <string name="forge_arrange_drag">将卡片拖到另一张卡片上即可移动。减号可将其隐藏。</string>
+    <string name="forge_arrange_hidden">已隐藏</string>
+    <string name="forge_arrange_hint">按住任意卡片即可移动或隐藏它。适用于今天、睡眠、训练和健康页面。</string>
 </resources>

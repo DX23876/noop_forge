@@ -813814,70 +813814,6 @@
         }
       }
     },
-    "%lld of your earlier nights looked much like this one." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld of your earlier nights looked much like this one."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld deiner früheren Nächte sahen dieser sehr ähnlich."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld de tus noches anteriores se parecían mucho a esta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld de tes nuits passées ressemblaient beaucoup à celle-ci."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld das tuas noites anteriores eram muito parecidas com esta."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liczba Twoich wcześniejszych nocy bardzo podobnych do tej: %lld."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld delle tue notti passate erano molto simili a questa."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Твоих прежних ночей, очень похожих на эту: %lld."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你以前有 %lld 个夜晚和这一晚很相似。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你以前有 %lld 個夜晚和這一晚很相似。"
-          }
-        }
-      }
-    },
     "A download of its own" : {
       "localizations" : {
         "en" : {
@@ -822642,6 +822578,262 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的兩週結束了"
+          }
+        }
+      }
+    },
+    "Arrange Sleep, Training and Health" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrange Sleep, Training and Health"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf, Training und Gesundheit anordnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordenar Sueño, Entrenamiento y Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organiser Sommeil, Entraînement et Santé"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizar Sono, Treino e Saúde"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ułóż Sen, Trening i Zdrowie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordina Sonno, Allenamento e Salute"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Упорядочить «Сон», «Тренировки» и «Здоровье»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整理睡眠、训练和健康页面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整理睡眠、訓練和健康頁面"
+          }
+        }
+      }
+    },
+    "Drag a card onto another to move it. The minus hides it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag a card onto another to move it. The minus hides it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh eine Karte auf eine andere, um sie zu verschieben. Das Minus blendet sie aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra una tarjeta sobre otra para moverla. El signo menos la oculta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fais glisser une carte sur une autre pour la déplacer. Le moins la masque."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrasta um cartão para cima de outro para o mover. O menos oculta-o."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciągnij kartę na inną, aby ją przenieść. Minus ją ukrywa."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascina una scheda su un’altra per spostarla. Il meno la nasconde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетащите карточку на другую, чтобы переместить её. Минус скрывает её."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将卡片拖到另一张卡片上即可移动。减号可将其隐藏。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將卡片拖到另一張卡片上即可移動。減號可將其隱藏。"
+          }
+        }
+      }
+    },
+    "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte auf Schlaf, Training oder Gesundheit einen Abschnitt kurz gedrückt. Die Seite wird zu Karten: Zieh eine auf eine andere, um sie zu verschieben, das Minus blendet sie aus und Fertig beendet. Ausgeblendete Abschnitte warten unten mit einem Plus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada una sección en Sueño, Entrenamiento o Salud. La página se convierte en tarjetas: arrastra una sobre otra para moverla, el signo menos la oculta y Listo termina. Las secciones ocultas esperan abajo con un signo más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintiens une section sur Sommeil, Entraînement ou Santé. La page devient des cartes : fais-en glisser une sur une autre pour la déplacer, le moins la masque et OK termine. Les sections masquées attendent en bas avec un plus."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantém premida uma secção em Sono, Treino ou Saúde. A página passa a cartões: arrasta um para cima de outro para o mover, o menos oculta-o e Concluído termina. As secções ocultas esperam em baixo com um mais."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj sekcję na stronie Sen, Trening lub Zdrowie. Strona zmienia się w karty: przeciągnij jedną na inną, aby ją przenieść, minus ją ukrywa, a Gotowe kończy. Ukryte sekcje czekają na dole z plusem."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuta una sezione in Sonno, Allenamento o Salute. La pagina diventa schede: trascinane una su un’altra per spostarla, il meno la nasconde e Fine conclude. Le sezioni nascoste aspettano in fondo con un più."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте раздел на странице «Сон», «Тренировки» или «Здоровье». Страница превратится в карточки: перетащите одну на другую, чтобы переместить, минус скрывает её, а «Готово» завершает. Скрытые разделы ждут внизу с плюсом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在睡眠、训练或健康页面按住某个部分片刻，页面会变成卡片：将一张拖到另一张上即可移动，减号可隐藏，点“完成”结束。隐藏的部分会带着加号留在底部。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在睡眠、訓練或健康頁面按住某個部分片刻，頁面會變成卡片：將一張拖到另一張上即可移動，減號可隱藏，點「完成」結束。隱藏的部分會帶著加號留在底部。"
+          }
+        }
+      }
+    },
+    "Hold any card to move or hide it. This works on Today, Sleep, Training and Health." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold any card to move or hide it. This works on Today, Sleep, Training and Health."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte eine Karte gedrückt, um sie zu verschieben oder auszublenden. Das geht auf Heute, Schlaf, Training und Gesundheit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada cualquier tarjeta para moverla u ocultarla. Funciona en Hoy, Sueño, Entrenamiento y Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintiens une carte pour la déplacer ou la masquer. Cela marche sur Aujourd’hui, Sommeil, Entraînement et Santé."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantém premido qualquer cartão para o mover ou ocultar. Funciona em Hoje, Sono, Treino e Saúde."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj dowolną kartę, aby ją przenieść lub ukryć. Działa to na stronach Dziś, Sen, Trening i Zdrowie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuta una scheda per spostarla o nasconderla. Funziona in Oggi, Sonno, Allenamento e Salute."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте любую карточку, чтобы переместить или скрыть её. Это работает на страницах «Сегодня», «Сон», «Тренировки» и «Здоровье»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住任意卡片即可移动或隐藏它。适用于今天、睡眠、训练和健康页面。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住任意卡片即可移動或隱藏它。適用於今天、睡眠、訓練和健康頁面。"
           }
         }
       }

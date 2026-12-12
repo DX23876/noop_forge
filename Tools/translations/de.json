@@ -6074,7 +6074,6 @@
   "You can also do this later in the coach's settings under Memory.": "Das geht auch später in den Coach-Einstellungen unter Gedächtnis.",
   "Nights like this one": "Nächte wie diese",
   "Of your %lld most similar nights, Charge the next morning was %lld on average.": "Nach deinen %lld ähnlichsten Nächten lag die Charge am Morgen im Schnitt bei %lld.",
-  "%lld of your earlier nights looked much like this one.": "%lld deiner früheren Nächte sahen dieser sehr ähnlich.",
   "%@ (%lld of %lld)": "%@ (%lld von %lld)",
   "Similar nights show what came with them, not what caused them.": "Ähnliche Nächte zeigen, was mit ihnen kam, nicht was sie verursacht hat.",
   "Like on %@: %@?": "Wie am %@: %@?",
@@ -6195,5 +6194,9 @@
   "A suggestion from your coach": "Ein Vorschlag von deinem Coach",
   "Keep it as a habit or let it go, on the coach's memory page.": "Behalte es als Gewohnheit oder lass es sein, auf der Gedächtnis-Seite des Coaches.",
   "Your two weeks are over": "Deine zwei Wochen sind um",
-  "Experiment": "Experiment"
+  "Experiment": "Experiment",
+  "Arrange Sleep, Training and Health": "Schlaf, Training und Gesundheit anordnen",
+  "Drag a card onto another to move it. The minus hides it.": "Zieh eine Karte auf eine andere, um sie zu verschieben. Das Minus blendet sie aus.",
+  "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.": "Halte auf Schlaf, Training oder Gesundheit einen Abschnitt kurz gedrückt. Die Seite wird zu Karten: Zieh eine auf eine andere, um sie zu verschieben, das Minus blendet sie aus und Fertig beendet. Ausgeblendete Abschnitte warten unten mit einem Plus.",
+  "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "Halte eine Karte gedrückt, um sie zu verschieben oder auszublenden. Das geht auf Heute, Schlaf, Training und Gesundheit."
 }

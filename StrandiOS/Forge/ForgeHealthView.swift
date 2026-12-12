@@ -35,6 +35,7 @@ struct ForgeHealthView: View {
     @ObservedObject private var tileStore = ForgeVitalTileStore.shared
     @AppStorage(ForgeVitalTileStore.columnsKey) private var tileColumnsRaw = 2
     @State private var editingTiles = false
+    @ObservedObject private var layoutStore = ForgePageLayoutStore.health
     @State private var tilePick: ForgeVitalTilePick?
     /// Every vital the shared snapshot knows, empty ones included: a chosen tile shows "–" rather than vanishing.
     private var allReadings: [BodyVitalReading] { vitals.snapshot?.readings ?? [] }
@@ -85,34 +86,14 @@ struct ForgeHealthView: View {
                     }
                     .id("forge-health-top")
                     VStack(alignment: .leading, spacing: 14) {
-                        // One head for the vitals (owner, 2026-12-05): how many sit in the wearer's range, and the
-                        // tiles straight under it. The chip list that named each vital a second time is gone, as
-                        // is "last night": the tiles carry their own state, and the night itself lives on Sleep.
-                        vitalsHead
-
-                        if let off = scored.first(where: { $0.banding.band == .outOfRange }) {
-                            offRangeCard(off)
-                        }
-
-                        vitalTiles(readings, all: all)
-
-                        // The cycle at a glance, only while cycle tracking is on.
-                        ForgeCycleSummaryCard()
-
-                        // Where the body stands over months: AgeLess when it is on, then the last week as rings
-                        // (the way into Trends), then the read-backs.
-                        ForgeSectionTitle(title: "Long term")
-                        if healthspanEnabled { ForgeAgeLessHero(week: healthspan) }
-                        weekInRings
-                        longTermLinks
-
-                        // The three areas that have no tab of their own. Fitness, Sleep and the old "More" tile are
-                        // gone: Training and Sleep are tabs, and Explore and Compare live on the profile page.
-                        ForgeSectionTitle(title: "Areas")
-                        HStack(alignment: .top, spacing: 10) {
-                            ForEach([ForgeFocusArea.vitals, .body, .mind]) { area in
-                                NavigationLink(value: ForgeRoute.focus(area)) { ForgeAreaTile(area: area) }
-                                    .buttonStyle(LiquidPressStyle())
+                        // The sections in the wearer's order, arranged by holding one (package 9). The vitals' tiles keep
+                        // their own hold, which edits the tiles; the vitals' head arranges the page.
+                        if layoutStore.arranging {
+                            ForgeArrangeBoard(store: layoutStore)
+                        } else {
+                            ForgeArrangeHint()
+                            ForEach(layoutStore.layout.visible, id: \.self) { section in
+                                healthSection(section, readings: readings, scored: scored, all: all)
                             }
                         }
                     }
@@ -137,6 +118,52 @@ struct ForgeHealthView: View {
         .task(id: "\(repo.refreshSeq)|\(healthspanEnabled)") {
             guard healthspanEnabled, let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { healthspan = nil; return }
             healthspan = await HealthspanSnapshot.latestWeek(repo: repo, age: profile.age, sex: sex)
+        }
+    }
+
+    /// One arrangeable section of the page, by the name `PageSectionLayout` stores.
+    @ViewBuilder private func healthSection(_ section: String, readings: [BodyVitalReading], scored: [BodyVitalReading],
+                                            all: [BodyVitalReading]) -> some View {
+        switch section {
+        case "vitals":
+            // One head for the vitals (owner, 2026-12-05): how many sit in the wearer's range, and the tiles straight
+            // under it. The chip list that named each vital a second time is gone, as is "last night": the tiles
+            // carry their own state, and the night itself lives on Sleep.
+            VStack(alignment: .leading, spacing: 14) {
+                vitalsHead.forgeArrangeHold(layoutStore)
+                if let off = scored.first(where: { $0.banding.band == .outOfRange }) {
+                    offRangeCard(off).forgeArrangeHold(layoutStore)
+                }
+                vitalTiles(readings, all: all)
+            }
+        case "cycle":
+            // The cycle at a glance, only while cycle tracking is on.
+            ForgeCycleSummaryCard().forgeArrangeHold(layoutStore)
+        case "longTerm":
+            // Where the body stands over months: AgeLess when it is on, then the last week as rings (the way into
+            // Trends), then the read-backs.
+            VStack(alignment: .leading, spacing: 14) {
+                ForgeSectionTitle(title: "Long term")
+                if healthspanEnabled { ForgeAgeLessHero(week: healthspan) }
+                weekInRings
+                longTermLinks
+            }
+            .forgeArrangeHold(layoutStore)
+        case "areas":
+            // The three areas that have no tab of their own. Fitness, Sleep and the old "More" tile are gone:
+            // Training and Sleep are tabs, and Explore and Compare live on the profile page.
+            VStack(alignment: .leading, spacing: 14) {
+                ForgeSectionTitle(title: "Areas")
+                HStack(alignment: .top, spacing: 10) {
+                    ForEach([ForgeFocusArea.vitals, .body, .mind]) { area in
+                        NavigationLink(value: ForgeRoute.focus(area)) { ForgeAreaTile(area: area) }
+                            .buttonStyle(LiquidPressStyle())
+                    }
+                }
+            }
+            .forgeArrangeHold(layoutStore)
+        default:
+            EmptyView()
         }
     }
 

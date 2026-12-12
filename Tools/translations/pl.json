@@ -7289,7 +7289,6 @@
   "You can also do this later in the coach's settings under Memory.": "Możesz to zrobić też później w ustawieniach coacha, w sekcji Pamięć.",
   "Nights like this one": "Noce takie jak ta",
   "Of your %lld most similar nights, Charge the next morning was %lld on average.": "Po Twoich %lld najbardziej podobnych nocach Charge rano wynosił średnio %lld.",
-  "%lld of your earlier nights looked much like this one.": "Liczba Twoich wcześniejszych nocy bardzo podobnych do tej: %lld.",
   "%@ (%lld of %lld)": "%@ (%lld z %lld)",
   "Similar nights show what came with them, not what caused them.": "Podobne noce pokazują, co im towarzyszyło, a nie co je spowodowało.",
   "Like on %@: %@?": "Jak w dniu %@: %@?",
@@ -7409,5 +7408,9 @@
   "A suggestion from your coach": "Sugestia od twojego coacha",
   "Keep it as a habit or let it go, on the coach's memory page.": "Zachowaj to jako nawyk lub odpuść, na stronie pamięci coacha.",
   "Your two weeks are over": "Twoje dwa tygodnie minęły",
-  "Experiment": "Eksperyment"
+  "Experiment": "Eksperyment",
+  "Arrange Sleep, Training and Health": "Ułóż Sen, Trening i Zdrowie",
+  "Drag a card onto another to move it. The minus hides it.": "Przeciągnij kartę na inną, aby ją przenieść. Minus ją ukrywa.",
+  "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.": "Przytrzymaj sekcję na stronie Sen, Trening lub Zdrowie. Strona zmienia się w karty: przeciągnij jedną na inną, aby ją przenieść, minus ją ukrywa, a Gotowe kończy. Ukryte sekcje czekają na dole z plusem.",
+  "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "Przytrzymaj dowolną kartę, aby ją przenieść lub ukryć. Działa to na stronach Dziś, Sen, Trening i Zdrowie."
 }

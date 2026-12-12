@@ -156,126 +156,148 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                   coach = CoachPage("health", LocalDate.now().toString()), viewModel = viewModel,
                   onSearch = rememberOpenSearch())
 
-        // One head for the vitals, as iOS's `vitalsHead`: how many sit in the wearer's own range, with Edit beside it, so
-        // the tiles under it need no title of their own (the chip list naming each vital a second time is gone).
-        Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
-                     color = Forge.sceneInk.secondary)
-                Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
-                     else stringResource(R.string.forge_health_in_range, inRange, scored.size),
-                     style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text)
-            }
-            if (!editingTiles) Text(stringResource(R.string.forge_hv_edit),
-                                    style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
-                                    modifier = Modifier.heightIn(min = 34.dp)
-                                        .background(colors.surface.copy(alpha = 0.72f), CircleShape)
-                                        .clickable(role = Role.Button) { editingTiles = true }
-                                        .padding(horizontal = 14.dp).wrapContentHeight(Alignment.CenterVertically))
-        }
-        // The first vital outside the range, told in a card of its own, as iOS's `offRangeCard`.
-        scored.firstOrNull { it.banding.band == VitalBands.Band.OUT_OF_RANGE }?.let { OffRangeCard(it) }
-
-        val columns = tileColumns.coerceIn(2, 3)
-        if (editingTiles) VitalsEditHeader(columns, onColumns = { tileColumns = it; VitalTilePrefs.setColumns(context, it) },
-                                           onDone = { editingTiles = false })
-        // The wearer's tiles in their order (iOS `ForgeVitalTileStore`): until edited, the night's vitals as before.
-        val placed = (chosenTiles ?: vitals.map { it.key }).take(VitalTilePrefs.MAX)
-        fun save(list: List<String>) { chosenTiles = list.distinct().take(VitalTilePrefs.MAX); VitalTilePrefs.setChosen(context, chosenTiles!!) }
-        // Reordering by drag while editing, as iOS's `.draggable` tiles: hold a tile, carry it over another, and the two
-        // trade places at once. Bounds are measured in the window, unclipped, as on Today.
-        val tileBounds = remember { androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.geometry.Rect>() }
-        var carried by remember { mutableStateOf<String?>(null) }
-        var carryOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-        fun swapUnderCarried() {
-            val key = carried ?: return
-            val from = tileBounds[key] ?: return
-            val centre = from.center + carryOffset
-            val target = tileBounds.entries.firstOrNull { it.key != key && it.value.contains(centre) }?.key ?: return
-            val list = placed.toMutableList()
-            val a = list.indexOf(key); val b = list.indexOf(target)
-            if (a < 0 || b < 0) return
-            list[a] = target; list[b] = key
-            val to = tileBounds[target] ?: return
-            carryOffset -= (to.topLeft - from.topLeft)
-            save(list)
-        }
-        placed.chunked(columns).forEachIndexed { rowIndex, row ->
-            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max).zIndex(if (carried in row) 1f else 0f), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                row.forEachIndexed { col, key ->
-                    val index = rowIndex * columns + col
-                    androidx.compose.runtime.key(key) {
-                    val lifted = carried == key
-                    Box(Modifier.weight(1f).then(Modifier.fillMaxHeight())
-                            .onGloballyPositioned { tileBounds[key] = androidx.compose.ui.geometry.Rect(it.positionInWindow(), it.size.toSize()) }
-                            .zIndex(if (lifted) 1f else 0f)
-                            .graphicsLayer { if (lifted) { translationX = carryOffset.x; translationY = carryOffset.y; scaleX = 1.04f; scaleY = 1.04f } }
-                            .then(if (!editingTiles) Modifier else Modifier.pointerInput(key, placed) {
-                                detectDragGesturesAfterLongPress(
-                                    onDragStart = { carried = key; carryOffset = androidx.compose.ui.geometry.Offset.Zero },
-                                    onDragEnd = { carried = null; carryOffset = androidx.compose.ui.geometry.Offset.Zero },
-                                    onDragCancel = { carried = null; carryOffset = androidx.compose.ui.geometry.Offset.Zero },
-                                    onDrag = { change, amount -> change.consume(); carryOffset += amount; swapUnderCarried() })
-                            })) {
-                        val vital = vitals.firstOrNull { it.key == key }
-                        val tap = { if (editingTiles) tilePick = key else openMeasure(key) }
-                        if (vital != null) VitalTile(vital, Modifier.fillMaxSize()) { tap() }
-                        else MeasureTile(viewModel, key, Modifier.fillMaxSize()) { tap() }
-                        if (editingTiles) {
-                            RemoveBadge(Modifier.align(Alignment.TopEnd)) { save(placed - key) }
-                            Row(Modifier.align(Alignment.BottomEnd).padding(4.dp)) {
-                                if (index > 0) MoveButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.forge_vt_earlier)) {
-                                    save(placed.toMutableList().apply { add(index - 1, removeAt(index)) })
-                                }
-                                if (index < placed.lastIndex) MoveButton(Icons.AutoMirrored.Rounded.ArrowForward, stringResource(R.string.forge_vt_later)) {
-                                    save(placed.toMutableList().apply { add(index + 1, removeAt(index)) })
-                                }
-                            }
-                        }
-                    }
-                    }
-                }
-                // Outside the editor a last tile takes the rest of its row, as on iOS (design review 2026-11-28);
-                // while editing the grid keeps its columns so a tile can be carried into the gap.
-                if (editingTiles) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-        if (editingTiles && placed.size < VitalTilePrefs.MAX) {
-            Row(Modifier.fillMaxWidth().background(colors.surface, androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
-                    .clickable(role = Role.Button) { tilePick = "" }.padding(vertical = 16.dp),
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
-                Text(stringResource(R.string.forge_hv_add), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
-            }
-        }
-        tilePick?.let { replacing ->
-            VitalTilePicker(replacing.ifEmpty { null }, placed, vitals, onPick = { picked ->
-                save(if (replacing.isEmpty()) placed + picked else placed.map { if (it == replacing) picked else it })
-                tilePick = null
-            }, onDismiss = { tilePick = null })
-        }
-
-        // The cycle at a glance, only while cycle tracking is on and a period is logged (iOS `ForgeCycleSummaryCard`).
         val cycleOn by viewModel.cycleTrackingEnabled.collectAsStateWithLifecycle()
         val periodStarts by viewModel.periodStarts.collectAsStateWithLifecycle()
-        if (cycleOn && periodStarts.isNotEmpty()) {
-            if (ForgeDesign.preview) ForgeCycleSummaryCard(viewModel, onOpen = { cycleOpen = true }, onLog = { cycleLogFirst = true; cycleOpen = true })
-            else TodayCycleForge(viewModel)
+        // The sections in the wearer's order, arranged by holding one (package 9), as iOS's `healthSection`. The vitals'
+        // tiles keep their own hold, which edits the tiles; the vitals' head arranges the page.
+        val arrange = rememberPageArrange(com.noop.core.CorePageLayout.HEALTH)
+        if (arrange.arranging) {
+            ForgeArrangeBoard(arrange)
+        } else {
+            ForgeArrangeHint()
+            // The cycle leaves no gap behind its hold while it has nothing to show.
+            arrange.layout.visible.filter { it != "cycle" || (cycleOn && periodStarts.isNotEmpty()) }.forEach { section ->
+                when (section) {
+                    "vitals" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                        // One head for the vitals, as iOS's `vitalsHead`: how many sit in the wearer's own range, with Edit beside it, so
+                        // the tiles under it need no title of their own (the chip list naming each vital a second time is gone).
+                        Row(Modifier.arrangeHold(arrange), verticalAlignment = Alignment.Bottom) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
+                                     color = Forge.sceneInk.secondary)
+                                Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
+                                     else stringResource(R.string.forge_health_in_range, inRange, scored.size),
+                                     style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text)
+                            }
+                            if (!editingTiles) Text(stringResource(R.string.forge_hv_edit),
+                                                    style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
+                                                    modifier = Modifier.heightIn(min = 34.dp)
+                                                        .background(colors.surface.copy(alpha = 0.72f), CircleShape)
+                                                        .clickable(role = Role.Button) { editingTiles = true }
+                                                        .padding(horizontal = 14.dp).wrapContentHeight(Alignment.CenterVertically))
+                        }
+                        // The first vital outside the range, told in a card of its own, as iOS's `offRangeCard`.
+                        scored.firstOrNull { it.banding.band == VitalBands.Band.OUT_OF_RANGE }?.let {
+                            Box(Modifier.arrangeHold(arrange)) { OffRangeCard(it) }
+                        }
+
+                        val columns = tileColumns.coerceIn(2, 3)
+                        if (editingTiles) VitalsEditHeader(columns, onColumns = { tileColumns = it; VitalTilePrefs.setColumns(context, it) },
+                                                           onDone = { editingTiles = false })
+                        // The wearer's tiles in their order (iOS `ForgeVitalTileStore`): until edited, the night's vitals as before.
+                        val placed = (chosenTiles ?: vitals.map { it.key }).take(VitalTilePrefs.MAX)
+                        fun save(list: List<String>) { chosenTiles = list.distinct().take(VitalTilePrefs.MAX); VitalTilePrefs.setChosen(context, chosenTiles!!) }
+                        // Reordering by drag while editing, as iOS's `.draggable` tiles: hold a tile, carry it over another, and the two
+                        // trade places at once. Bounds are measured in the window, unclipped, as on Today.
+                        val tileBounds = remember { androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.geometry.Rect>() }
+                        var carried by remember { mutableStateOf<String?>(null) }
+                        var carryOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+                        fun swapUnderCarried() {
+                            val key = carried ?: return
+                            val from = tileBounds[key] ?: return
+                            val centre = from.center + carryOffset
+                            val target = tileBounds.entries.firstOrNull { it.key != key && it.value.contains(centre) }?.key ?: return
+                            val list = placed.toMutableList()
+                            val a = list.indexOf(key); val b = list.indexOf(target)
+                            if (a < 0 || b < 0) return
+                            list[a] = target; list[b] = key
+                            val to = tileBounds[target] ?: return
+                            carryOffset -= (to.topLeft - from.topLeft)
+                            save(list)
+                        }
+                        placed.chunked(columns).forEachIndexed { rowIndex, row ->
+                            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max).zIndex(if (carried in row) 1f else 0f), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                                row.forEachIndexed { col, key ->
+                                    val index = rowIndex * columns + col
+                                    androidx.compose.runtime.key(key) {
+                                    val lifted = carried == key
+                                    Box(Modifier.weight(1f).then(Modifier.fillMaxHeight())
+                                            .onGloballyPositioned { tileBounds[key] = androidx.compose.ui.geometry.Rect(it.positionInWindow(), it.size.toSize()) }
+                                            .zIndex(if (lifted) 1f else 0f)
+                                            .graphicsLayer { if (lifted) { translationX = carryOffset.x; translationY = carryOffset.y; scaleX = 1.04f; scaleY = 1.04f } }
+                                            .then(if (!editingTiles) Modifier else Modifier.pointerInput(key, placed) {
+                                                detectDragGesturesAfterLongPress(
+                                                    onDragStart = { carried = key; carryOffset = androidx.compose.ui.geometry.Offset.Zero },
+                                                    onDragEnd = { carried = null; carryOffset = androidx.compose.ui.geometry.Offset.Zero },
+                                                    onDragCancel = { carried = null; carryOffset = androidx.compose.ui.geometry.Offset.Zero },
+                                                    onDrag = { change, amount -> change.consume(); carryOffset += amount; swapUnderCarried() })
+                                            })) {
+                                        val vital = vitals.firstOrNull { it.key == key }
+                                        val tap = { if (editingTiles) tilePick = key else openMeasure(key) }
+                                        if (vital != null) VitalTile(vital, Modifier.fillMaxSize()) { tap() }
+                                        else MeasureTile(viewModel, key, Modifier.fillMaxSize()) { tap() }
+                                        if (editingTiles) {
+                                            RemoveBadge(Modifier.align(Alignment.TopEnd)) { save(placed - key) }
+                                            Row(Modifier.align(Alignment.BottomEnd).padding(4.dp)) {
+                                                if (index > 0) MoveButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.forge_vt_earlier)) {
+                                                    save(placed.toMutableList().apply { add(index - 1, removeAt(index)) })
+                                                }
+                                                if (index < placed.lastIndex) MoveButton(Icons.AutoMirrored.Rounded.ArrowForward, stringResource(R.string.forge_vt_later)) {
+                                                    save(placed.toMutableList().apply { add(index + 1, removeAt(index)) })
+                                                }
+                                            }
+                                        }
+                                    }
+                                    }
+                                }
+                                // Outside the editor a last tile takes the rest of its row, as on iOS (design review 2026-11-28);
+                                // while editing the grid keeps its columns so a tile can be carried into the gap.
+                                if (editingTiles) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                        }
+                        if (editingTiles && placed.size < VitalTilePrefs.MAX) {
+                            Row(Modifier.fillMaxWidth().background(colors.surface, androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+                                    .clickable(role = Role.Button) { tilePick = "" }.padding(vertical = 16.dp),
+                                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.size(6.dp))
+                                Text(stringResource(R.string.forge_hv_add), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+                            }
+                        }
+                        tilePick?.let { replacing ->
+                            VitalTilePicker(replacing.ifEmpty { null }, placed, vitals, onPick = { picked ->
+                                save(if (replacing.isEmpty()) placed + picked else placed.map { if (it == replacing) picked else it })
+                                tilePick = null
+                            }, onDismiss = { tilePick = null })
+                        }
+                    }
+                    "cycle" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
+                        // The cycle at a glance, only while cycle tracking is on and a period is logged (iOS `ForgeCycleSummaryCard`).
+                        run {
+                            if (ForgeDesign.preview) ForgeCycleSummaryCard(viewModel, onOpen = { cycleOpen = true }, onLog = { cycleLogFirst = true; cycleOpen = true })
+                            else TodayCycleForge(viewModel)
+                        }
+                    }
+                    "longTerm" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange),
+                                         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                        // Where the body stands over months, as iOS: AgeLess when it is on, then the last week as rings (the way into
+                        // Trends), then the read-backs.
+                        Heading(stringResource(R.string.forge_health_long_term))
+                        if (MoreDest.AgeLess.shown(context)) AgeLessWideCard { open(MoreDest.AgeLess) }
+                        HealthWeekInRings(days) { trendsOpen = true }
+                        HealthLongTermLinks(rhythm = MoreDest.RhythmAge.shown(context), onWeekly = { weeklyOpen = true },
+                                            onRhythm = { open(MoreDest.RhythmAge) })
+                    }
+                    "areas" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange),
+                                      verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                        // The three areas that have no tab of their own, as iOS: Training and Sleep are tabs, Explore and Compare
+                        // live on the profile page.
+                        Heading(stringResource(R.string.forge_hh_areas))
+                        HealthAreaTiles { area -> focus = area }
+                    }
+                }
+            }
         }
-
-        // Where the body stands over months, as iOS: AgeLess when it is on, then the last week as rings (the way into
-        // Trends), then the read-backs.
-        Heading(stringResource(R.string.forge_health_long_term))
-        if (MoreDest.AgeLess.shown(context)) AgeLessWideCard { open(MoreDest.AgeLess) }
-        HealthWeekInRings(days) { trendsOpen = true }
-        HealthLongTermLinks(rhythm = MoreDest.RhythmAge.shown(context), onWeekly = { weeklyOpen = true },
-                            onRhythm = { open(MoreDest.RhythmAge) })
-
-        // The three areas that have no tab of their own, as iOS: Training and Sleep are tabs, Explore and Compare
-        // live on the profile page.
-        Heading(stringResource(R.string.forge_hh_areas))
-        HealthAreaTiles { area -> focus = area }
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 

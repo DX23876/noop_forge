@@ -50,7 +50,6 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -306,13 +305,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // The new design opens on the week's workouts, then starting, as iOS's `weekHero` over `startRow`.
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
         // goals (Q33), as iOS, so the week is told in one section, not three.
-        // The sections' order and what is hidden (#96), read off the main thread: a core call there can wait on work
-        // that needs that same thread.
-        var trainingLayout by remember { mutableStateOf(com.noop.core.CoreTrainingLayout.standard) }
-        LaunchedEffect(Unit) {
-            trainingLayout = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.noop.core.CoreTrainingLayout.load(context) }
-        }
-        var arranging by remember { mutableStateOf(false) }
+        // The sections' order and what is hidden (#96), arranged by holding one (package 9).
+        val arrange = rememberPageArrange(com.noop.core.CorePageLayout.TRAINING)
         val guidance = rememberTrainingGuidance(flagshipKey)
         // iOS's `TrainingSettingsSheet` behind the header's sliders: focus, view, pulse and health.
         if (tuning) TrainingSettingsSheet(guidance?.detailMode ?: "detailed", onChanged = { flagshipKey++ }) { tuning = false }
@@ -366,33 +360,39 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                 onAll = { showAll = true })
         }
         // The new design's sections in the wearer's order (#96): the same six as iOS's `workoutsSection`, ordered and
-        // hidden by the core's `TrainingTabLayout`, then "Arrange page".
-        if (showW && ForgeDesign.preview) {
-            val layout = trainingLayout
-            val plansHidden = com.noop.core.CoreTrainingLayout.PLANS !in layout.visible
-            layout.visible.forEach { section ->
+        // hidden by the core's `PageSectionLayout` and arranged by holding one (package 9), as iOS.
+        if (showW && ForgeDesign.preview && arrange.arranging) {
+            ForgeArrangeBoard(arrange, ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
+        } else if (showW && ForgeDesign.preview) {
+            ForgeArrangeHint()
+            val layout = arrange.layout
+            val plansHidden = com.noop.core.CorePageLayout.PLANS !in layout.visible
+            // A section with nothing to show today leaves no gap behind its hold.
+            layout.visible.filterNot { (it == com.noop.core.CorePageLayout.ADVICE && guidance == null) ||
+                                       (it == com.noop.core.CorePageLayout.LIBRARY && s.routines.isEmpty()) }.forEach { section ->
+                androidx.compose.foundation.layout.Box(Modifier.arrangeHold(arrange)) {
                 when (section) {
                     // As iOS's `TrainingAdviceCard(showYesterday: false)`: yesterday's check is asked on Today, not here.
-                    com.noop.core.CoreTrainingLayout.ADVICE -> guidance?.let {
+                    com.noop.core.CorePageLayout.ADVICE -> guidance?.let {
                         ForgeAdviceCard(it, showPlanned = false, showAdvice = false, showYesterday = false)
                     }
-                    com.noop.core.CoreTrainingLayout.PLANS -> flagship(true, false, true)
+                    com.noop.core.CorePageLayout.PLANS -> flagship(true, false, true)
                     // "Plan and library" as one row, as iOS: the routines, plans and library sit on that page.
-                    com.noop.core.CoreTrainingLayout.LIBRARY -> if (s.routines.isNotEmpty()) {
+                    com.noop.core.CorePageLayout.LIBRARY -> if (s.routines.isNotEmpty()) {
                         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                             TrainingGroupRow(Icons.AutoMirrored.Rounded.FormatListBulleted, Forge.colors.effort,
                                              stringResource(R.string.forge_tr_plan_library), "", false) { page = TrainingPage.PlanLibrary }
                         }
                     }
                     // The muscles' state as one card, opening on the load each muscle took (owner 2026-12-09), as iOS.
-                    com.noop.core.CoreTrainingLayout.MUSCLES -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                    com.noop.core.CorePageLayout.MUSCLES -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         TrainingSectionHead(stringResource(R.string.forge_report_muscles), null)
                         ForgeCard(Modifier.fillMaxWidth()) {
                             MuscleAnalyticsSurface(s.muscles, compact = true) { _, _ -> page = TrainingPage.Muscles }
                         }
                     }
-                    com.noop.core.CoreTrainingLayout.BODY -> flagship(false, true, plansHidden)
-                    com.noop.core.CoreTrainingLayout.WEEK -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                    com.noop.core.CorePageLayout.BODY -> flagship(false, true, plansHidden)
+                    com.noop.core.CorePageLayout.WEEK -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         TrainingSectionHead(stringResource(R.string.forge_tr_your_week), stringResource(R.string.forge_tr_goals)) {
                             more.push(MoreRoute.Dest(MoreDest.Goals))
                         }
@@ -409,15 +409,10 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         }
                     }
                 }
+                }
             }
             // The safety notes still show while both of their places are hidden.
-            if (plansHidden && com.noop.core.CoreTrainingLayout.BODY !in layout.visible) flagship(false, false, true)
-            androidx.compose.material3.TextButton(onClick = { arranging = true }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Rounded.SwapVert, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.forge_tr_arrange_page), style = Forge.type.subhead, color = Forge.colors.textSecondary)
-            }
-            if (arranging) ForgeTrainingLayoutEditor(trainingLayout, onChange = { trainingLayout = it }, onDismiss = { arranging = false })
+            if (plansHidden && com.noop.core.CorePageLayout.BODY !in layout.visible) flagship(false, false, true)
         }
         if (showW && !ForgeDesign.preview) {
         run {

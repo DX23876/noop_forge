@@ -47,8 +47,7 @@ struct ForgeTrainingView: View {
             }
         }
     }
-    @ObservedObject private var layoutStore = ForgeTrainingLayoutStore.shared
-    @State private var arranging = false
+    @ObservedObject private var layoutStore = ForgePageLayoutStore.training
     @State private var page = Page.workouts
     /// Strength history for the body card's muscle map; nil until read.
     @State private var muscleHistory: ResolvedStrengthHistory?
@@ -106,24 +105,20 @@ struct ForgeTrainingView: View {
                         case .workouts:
                             // Start (with the plans and their library), the body's state, the week.
                             startHero
-                            // The wearer's order and choice of sections (#96); the start button stays on top.
-                            if !layoutStore.layout.visible.contains(.plans), let guidance = repo.trainingGuidance {
-                                // The safety notes ride with the plans; they show even when the plans are hidden.
-                                TrainingSafetyNotes(constraints: guidance.safety)
+                            // The wearer's order and choice of sections (#96), arranged by holding one (package 9); the
+                            // start button stays on top.
+                            if layoutStore.arranging {
+                                ForgeArrangeBoard(store: layoutStore, tint: ForgeColor.trainingAccent)
+                            } else {
+                                ForgeArrangeHint()
+                                if !layoutStore.layout.isVisible("plans"), let guidance = repo.trainingGuidance {
+                                    // The safety notes ride with the plans; they show even when the plans are hidden.
+                                    TrainingSafetyNotes(constraints: guidance.safety)
+                                }
+                                ForEach(layoutStore.layout.visible, id: \.self) { section in
+                                    workoutsSection(section).forgeArrangeHold(layoutStore)
+                                }
                             }
-                            ForEach(layoutStore.layout.visible, id: \.self) { section in
-                                workoutsSection(section)
-                            }
-                            Button { arranging = true } label: {
-                                Label(String(localized: "Arrange page"), systemImage: "arrow.up.arrow.down")
-                                    .font(.system(.subheadline, weight: .semibold))
-                                    .foregroundStyle(ForgeColor.secondary)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                            }
-                            .buttonStyle(.plain)
-                            .padding(.top, 8)
-                            .sheet(isPresented: $arranging) { ForgeTrainingLayoutEditor(store: layoutStore) }
                         case .analysis:
                             analysis
                         case .history:
@@ -313,21 +308,22 @@ struct ForgeTrainingView: View {
 
     // MARK: Sections
 
-    @ViewBuilder private func workoutsSection(_ section: TrainingTabLayout.Section) -> some View {
+    @ViewBuilder private func workoutsSection(_ section: String) -> some View {
         switch section {
-        case .advice:
+        case "advice":
             if let guidance = repo.trainingGuidance {
                 TrainingAdviceCard(guidance: guidance, showPlanned: false, showAdvice: false, showYesterday: false)
             }
-        case .plans:
+        case "plans":
             ForgeTrainingFlagship(guidance: repo.trainingGuidance, hub: hub,
                                   onStartRoutine: { session.requestStrength(routines: [$0]) },
                                   onStartRoutineFromSheet: { session.requestStrength(routines: [$0], closingSheet: true) },
                                   onAsk: coachFeatureEnabled ? onAsk : nil)
-        case .library: routines
-        case .muscles: bodyCard
-        case .body: ForgeTrainingBodySection(guidance: repo.trainingGuidance)
-        case .week: yourWeek
+        case "library": routines
+        case "muscles": bodyCard
+        case "body": ForgeTrainingBodySection(guidance: repo.trainingGuidance)
+        case "week": yourWeek
+        default: EmptyView()
         }
     }
 
@@ -404,8 +400,8 @@ struct ForgeTrainingView: View {
                                     workoutRow(row)
                                 }
                                 .buttonStyle(.plain)
-                                .contextMenu { ForgeWorkoutMenuItems(row: row, edit: { editing = $0 }) }
-                                // Visible, as in the shipped list: the redesign had no way to delete from here.
+                                // Visible, as in the shipped list: the redesign had no way to delete from here. Holding a
+                                // row opens nothing: holding is for arranging pages (package 9), the button is the menu.
                                 ForgeWorkoutActionsButton(row: row).padding(.trailing, 4)
                             }
                         }

@@ -17,7 +17,7 @@ final class SimilarNightsCoreTests: XCTestCase {
     }
 
     func testTheSummaryNamesTheNightsAndTheRoundedCharge() {
-        let w = SimilarNightsText.words(finding(), name: { $0 })
+        let w = try! XCTUnwrap(SimilarNightsText.words(finding(), name: { $0 }))
         XCTAssertTrue(w.summary.contains("10"))
         XCTAssertTrue(w.summary.contains("59"), "58.6 reads as 59: \(w.summary)")
         XCTAssertFalse(w.title.isEmpty)
@@ -25,17 +25,20 @@ final class SimilarNightsCoreTests: XCTestCase {
         XCTAssertNil(w.evening)
     }
 
-    func testWithoutAChargeTheSummarySaysOnlyHowManyNights() {
-        let w = SimilarNightsText.words(finding(charge: nil), name: { $0 })
-        XCTAssertTrue(w.summary.contains("10"))
-        XCTAssertFalse(w.summary.contains("Charge"))
+    func testWithoutAChargeOrAnEveningThereIsNoCardAndAnEveningAloneLeads() throws {
+        // "Ten nights looked alike" alone says nothing (owner, 2026-12-12).
+        XCTAssertNil(SimilarNightsText.words(finding(charge: nil), name: { $0 }))
+        let w = try XCTUnwrap(SimilarNightsText.words(finding(charge: nil, evening: [.init(label: "alcohol", count: 4)]),
+                                                      name: { $0 }))
+        XCTAssertTrue(w.summary.contains("alcohol (4 of 10)"), w.summary)
+        XCTAssertNil(w.evening, "said once, as the summary")
     }
 
     func testTheEveningLineNamesAtMostTwoItemsCountedOutOfTheNights() throws {
         let evening = [SimilarDays.Outcome(label: "alcohol", count: 6), .init(label: "late-meal", count: 4),
                        .init(label: "screens", count: 3)]
         let names = ["alcohol": "Alcohol", "late-meal": "Late meal", "screens": "Screens"]
-        let w = SimilarNightsText.words(finding(evening: evening), name: { names[$0] ?? $0 })
+        let w = try XCTUnwrap(SimilarNightsText.words(finding(evening: evening), name: { names[$0] ?? $0 }))
         let line = try XCTUnwrap(w.evening)
         XCTAssertTrue(line.contains("Alcohol (6 of 10)"), line)
         XCTAssertTrue(line.contains("Late meal (4 of 10)"), line)
@@ -45,13 +48,13 @@ final class SimilarNightsCoreTests: XCTestCase {
 
     func testNoEveningLineFromTooFewJournalNightsOrSingleOccurrences() {
         let evening = [SimilarDays.Outcome(label: "alcohol", count: 2)]
-        XCTAssertNil(SimilarNightsText.words(finding(journalNights: 2, evening: evening), name: { $0 }).evening)
-        XCTAssertNil(SimilarNightsText.words(finding(evening: [.init(label: "alcohol", count: 1)]), name: { $0 }).evening)
-        XCTAssertNotNil(SimilarNightsText.words(finding(journalNights: 3, evening: evening), name: { $0 }).evening)
+        XCTAssertNil(SimilarNightsText.words(finding(journalNights: 2, evening: evening), name: { $0 })?.evening)
+        XCTAssertNil(SimilarNightsText.words(finding(evening: [.init(label: "alcohol", count: 1)]), name: { $0 })?.evening)
+        XCTAssertNotNil(SimilarNightsText.words(finding(journalNights: 3, evening: evening), name: { $0 })?.evening)
     }
 
     func testTheWordsHaveNoDashes() {
-        let w = SimilarNightsText.words(finding(evening: [.init(label: "a", count: 5)]), name: { $0 })
+        let w = try! XCTUnwrap(SimilarNightsText.words(finding(evening: [.init(label: "a", count: 5)]), name: { $0 }))
         for text in [w.title, w.summary, w.evening ?? "", w.footnote] {
             XCTAssertFalse(text.contains("–") || text.contains("—"), text)
         }

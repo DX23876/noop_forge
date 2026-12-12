@@ -273,7 +273,8 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
             val minutes = ((row.durationS ?: (row.endTs - row.startTs).coerceAtLeast(0).toDouble()) / 60).toInt()
             var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             Box {
-            Row(Modifier.fillMaxWidth().combinedClickable(role = Role.Button, onClick = { onOpen(row) }, onLongClick = { menu = true })
+            // Holding a row opens nothing, as iOS: holding is for arranging pages (package 9), the button is the menu.
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = { onOpen(row) })
                     .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp)
                     .semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
                 val tint = forgeSportTint(row.sport)

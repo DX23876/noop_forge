@@ -18,15 +18,10 @@ enum SimilarNightsText {
     static let minimumCount = 2
     static let minimumJournalNights = 3
 
-    static func words(_ finding: SimilarDaysRead.Finding, name: (String) -> String) -> Words {
+    /// The card's words, or nil when it has nothing to say: without a Charge after the similar nights and without an
+    /// evening that stands out, "these nights looked alike" alone tells the wearer nothing (owner, 2026-12-12).
+    static func words(_ finding: SimilarDaysRead.Finding, name: (String) -> String) -> Words? {
         let n = finding.nights.count
-        let summary: String
-        if let after = finding.chargeAfter {
-            let charge = Int(after.mean.rounded())
-            summary = String(localized: "Of your \(n) most similar nights, Charge the next morning was \(charge) on average.")
-        } else {
-            summary = String(localized: "\(n) of your earlier nights looked much like this one.")
-        }
         var evening: String?
         if finding.journalNights >= minimumJournalNights {
             let total = finding.nights.count
@@ -36,6 +31,17 @@ enum SimilarNightsText {
                 let list = items.joined(separator: ", ")  // at most two; no ListFormatter in the Android core
                 evening = String(localized: "The evening before, more often than usual: \(list).")
             }
+        }
+        let summary: String
+        if let after = finding.chargeAfter {
+            let charge = Int(after.mean.rounded())
+            summary = String(localized: "Of your \(n) most similar nights, Charge the next morning was \(charge) on average.")
+        } else if let line = evening {
+            // The evening is then the one thing worth saying, and it leads.
+            summary = line
+            evening = nil
+        } else {
+            return nil
         }
         return Words(title: String(localized: "Nights like this one"), summary: summary, evening: evening,
                      footnote: String(localized: "Similar nights show what came with them, not what caused them."))

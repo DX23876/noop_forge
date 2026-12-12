@@ -6050,7 +6050,6 @@
   "You can also do this later in the coach's settings under Memory.": "Это можно сделать и позже в настройках коуча, в разделе Память.",
   "Nights like this one": "Ночи, похожие на эту",
   "Of your %lld most similar nights, Charge the next morning was %lld on average.": "После твоих %lld самых похожих ночей Charge утром в среднем был %lld.",
-  "%lld of your earlier nights looked much like this one.": "Твоих прежних ночей, очень похожих на эту: %lld.",
   "%@ (%lld of %lld)": "%@ (%lld из %lld)",
   "Similar nights show what came with them, not what caused them.": "Похожие ночи показывают, что было вместе с ними, а не что их вызвало.",
   "Like on %@: %@?": "Как в %@: %@?",
@@ -6171,5 +6170,9 @@
   "A suggestion from your coach": "Предложение от вашего коуча",
   "Keep it as a habit or let it go, on the coach's memory page.": "Оставьте это как привычку или откажитесь, на странице памяти коуча.",
   "Your two weeks are over": "Ваши две недели закончились",
-  "Experiment": "Эксперимент"
+  "Experiment": "Эксперимент",
+  "Arrange Sleep, Training and Health": "Упорядочить «Сон», «Тренировки» и «Здоровье»",
+  "Drag a card onto another to move it. The minus hides it.": "Перетащите карточку на другую, чтобы переместить её. Минус скрывает её.",
+  "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.": "Удерживайте раздел на странице «Сон», «Тренировки» или «Здоровье». Страница превратится в карточки: перетащите одну на другую, чтобы переместить, минус скрывает её, а «Готово» завершает. Скрытые разделы ждут внизу с плюсом.",
+  "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "Удерживайте любую карточку, чтобы переместить или скрыть её. Это работает на страницах «Сегодня», «Сон», «Тренировки» и «Здоровье»."
 }

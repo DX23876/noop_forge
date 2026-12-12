@@ -6228,7 +6228,6 @@
   "You can also do this later in the coach's settings under Memory.": "你也可以稍後在教練設定的「記憶」中完成。",
   "Nights like this one": "和今晚相似的夜晚",
   "Of your %lld most similar nights, Charge the next morning was %lld on average.": "在你最相似的 %lld 個夜晚之後，隔天早上的 Charge 平均為 %lld。",
-  "%lld of your earlier nights looked much like this one.": "你以前有 %lld 個夜晚和這一晚很相似。",
   "%@ (%lld of %lld)": "%@（%lld/%lld）",
   "Similar nights show what came with them, not what caused them.": "相似的夜晚只顯示伴隨出現的情況，不說明原因。",
   "Like on %@: %@?": "和%@那次一樣：%@？",
@@ -6349,5 +6348,9 @@
   "A suggestion from your coach": "來自教練的一則建議",
   "Keep it as a habit or let it go, on the coach's memory page.": "在教練的記憶頁面把它保留為習慣或放下。",
   "Your two weeks are over": "你的兩週結束了",
-  "Experiment": "實驗"
+  "Experiment": "實驗",
+  "Arrange Sleep, Training and Health": "整理睡眠、訓練和健康頁面",
+  "Drag a card onto another to move it. The minus hides it.": "將卡片拖到另一張卡片上即可移動。減號可將其隱藏。",
+  "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.": "在睡眠、訓練或健康頁面按住某個部分片刻，頁面會變成卡片：將一張拖到另一張上即可移動，減號可隱藏，點「完成」結束。隱藏的部分會帶著加號留在底部。",
+  "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "按住任意卡片即可移動或隱藏它。適用於今天、睡眠、訓練和健康頁面。"
 }

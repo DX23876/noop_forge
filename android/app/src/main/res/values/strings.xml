@@ -8888,11 +8888,8 @@ Plotting each series as change from its own first reading puts them on one scale
         <item quantity="other">%d devices reading</item>
     </plurals>
     <string name="forge_tr_arrange_page">Arrange page</string>
-    <string name="forge_tr_arrange_footer">Use the arrows to change the order. Start training always stays on top.</string>
     <string name="forge_tr_arrange_hide">Hide</string>
     <string name="forge_tr_arrange_show">Show</string>
-    <string name="forge_tr_arrange_up">Move up</string>
-    <string name="forge_tr_arrange_down">Move down</string>
     <string name="forge_tr_arrange_reset">Reset</string>
     <string name="forge_tr_section_body">Your body</string>
     <string name="forge_tc_recal_hint">Asks first. No stored day is deleted.</string>
@@ -8942,4 +8939,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="letter_mode_note">The weekly review comes as a letter from the coach. With a key, the coach writes it in its own words.</string>
     <string name="coach_semantic_model_ready">Memory model is on this phone</string>
     <string name="coach_semantic_model_delete">Delete</string>
+    <string name="forge_arrange_drag">Drag a card onto another to move it. The minus hides it.</string>
+    <string name="forge_arrange_hidden">Hidden</string>
+    <string name="forge_arrange_hint">Hold any card to move or hide it. This works on Today, Sleep, Training and Health.</string>
 </resources>

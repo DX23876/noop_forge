@@ -8973,11 +8973,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
         <item quantity="other">%d urządzenia odczytuje</item>
     </plurals>
     <string name="forge_tr_arrange_page">Ułóż stronę</string>
-    <string name="forge_tr_arrange_footer">Zmień kolejność strzałkami. „Rozpocznij trening” zawsze zostaje na górze.</string>
     <string name="forge_tr_arrange_hide">Ukryj</string>
     <string name="forge_tr_arrange_show">Pokaż</string>
-    <string name="forge_tr_arrange_up">Przesuń w górę</string>
-    <string name="forge_tr_arrange_down">Przesuń w dół</string>
     <string name="forge_tr_arrange_reset">Resetuj</string>
     <string name="forge_tr_section_body">Twoje ciało</string>
     <string name="forge_tc_recal_hint">Najpierw pyta. Żaden zapisany dzień nie zostanie usunięty.</string>
@@ -9029,4 +9026,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="letter_mode_note">Podsumowanie tygodnia przychodzi jako list od coacha. Z kluczem coach pisze go własnymi słowami.</string>
     <string name="coach_semantic_model_ready">Model pamięci jest na tym telefonie</string>
     <string name="coach_semantic_model_delete">Usuń</string>
+    <string name="forge_arrange_drag">Przeciągnij kartę na inną, aby ją przenieść. Minus ją ukrywa.</string>
+    <string name="forge_arrange_hidden">Ukryte</string>
+    <string name="forge_arrange_hint">Przytrzymaj dowolną kartę, aby ją przenieść lub ukryć. Działa to na stronach Dziś, Sen, Trening i Zdrowie.</string>
 </resources>
