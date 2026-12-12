@@ -8960,4 +8960,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_arrange_drag">Arrastra una tarjeta sobre otra para moverla. El signo menos la oculta.</string>
     <string name="forge_arrange_hidden">Ocultas</string>
     <string name="forge_arrange_hint">Mantén pulsada cualquier tarjeta para moverla u ocultarla. Funciona en Hoy, Sueño, Entrenamiento y Salud.</string>
+    <string name="forge_startup_opening">Abriendo NOOP…</string>
 </resources>

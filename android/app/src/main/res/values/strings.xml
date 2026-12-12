@@ -8942,4 +8942,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_arrange_drag">Drag a card onto another to move it. The minus hides it.</string>
     <string name="forge_arrange_hidden">Hidden</string>
     <string name="forge_arrange_hint">Hold any card to move or hide it. This works on Today, Sleep, Training and Health.</string>
+    <string name="forge_startup_opening">Opening NOOP…</string>
 </resources>

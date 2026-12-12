@@ -9029,4 +9029,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_arrange_drag">Przeciągnij kartę na inną, aby ją przenieść. Minus ją ukrywa.</string>
     <string name="forge_arrange_hidden">Ukryte</string>
     <string name="forge_arrange_hint">Przytrzymaj dowolną kartę, aby ją przenieść lub ukryć. Działa to na stronach Dziś, Sen, Trening i Zdrowie.</string>
+    <string name="forge_startup_opening">Otwieranie NOOP…</string>
 </resources>

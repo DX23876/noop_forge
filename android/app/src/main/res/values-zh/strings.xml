@@ -8766,4 +8766,5 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_arrange_drag">将卡片拖到另一张卡片上即可移动。减号可将其隐藏。</string>
     <string name="forge_arrange_hidden">已隐藏</string>
     <string name="forge_arrange_hint">按住任意卡片即可移动或隐藏它。适用于今天、睡眠、训练和健康页面。</string>
+    <string name="forge_startup_opening">正在打开 NOOP…</string>
 </resources>

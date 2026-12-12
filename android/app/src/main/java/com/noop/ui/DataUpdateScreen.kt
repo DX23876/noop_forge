@@ -21,7 +21,7 @@ import com.noop.R
  * (`CoreRoomAdoption`); the app restarts when it is done.
  */
 @Composable
-fun DataUpdateScreen() {
+fun DataUpdateScreen(startupOnly: Boolean = false) {
     Column(
         modifier = Modifier.fillMaxSize().background(Palette.surfaceBase).padding(Metrics.screenPadding),
         verticalArrangement = Arrangement.Center,
@@ -29,10 +29,17 @@ fun DataUpdateScreen() {
     ) {
         CircularProgressIndicator(color = Palette.accent)
         Spacer(Modifier.height(Metrics.screenPadding))
-        Text(stringResource(R.string.forge_data_update_title), style = NoopType.headline,
-             color = Palette.textPrimary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(Metrics.gap))
-        Text(stringResource(R.string.forge_data_update_body), style = NoopType.subhead,
-             color = Palette.textSecondary, textAlign = TextAlign.Center)
+        // An ordinary slow start says only that the app is opening: the history move's words ("this happens once")
+        // belong to the one start that moves it.
+        if (startupOnly) {
+            Text(stringResource(R.string.forge_startup_opening), style = NoopType.subhead,
+                 color = Palette.textSecondary, textAlign = TextAlign.Center)
+        } else {
+            Text(stringResource(R.string.forge_data_update_title), style = NoopType.headline,
+                 color = Palette.textPrimary, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(Metrics.gap))
+            Text(stringResource(R.string.forge_data_update_body), style = NoopType.subhead,
+                 color = Palette.textSecondary, textAlign = TextAlign.Center)
+        }
     }
 }

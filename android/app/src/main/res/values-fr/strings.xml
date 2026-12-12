@@ -8959,4 +8959,5 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_arrange_drag">Fais glisser une carte sur une autre pour la déplacer. Le moins la masque.</string>
     <string name="forge_arrange_hidden">Masquées</string>
     <string name="forge_arrange_hint">Maintiens une carte pour la déplacer ou la masquer. Cela marche sur Aujourd’hui, Sommeil, Entraînement et Santé.</string>
+    <string name="forge_startup_opening">Ouverture de NOOP…</string>
 </resources>

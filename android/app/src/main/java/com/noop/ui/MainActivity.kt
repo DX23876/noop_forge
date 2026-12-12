@@ -1890,5 +1890,5 @@ private fun StartupWait() {
         kotlinx.coroutines.delay(400)
         show = true
     }
-    if (show) DataUpdateScreen()
+    if (show) DataUpdateScreen(startupOnly = true)
 }

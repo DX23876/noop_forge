@@ -8952,4 +8952,5 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_arrange_drag">Arrasta um cartão para cima de outro para o mover. O menos oculta-o.</string>
     <string name="forge_arrange_hidden">Ocultos</string>
     <string name="forge_arrange_hint">Mantém premido qualquer cartão para o mover ou ocultar. Funciona em Hoje, Sono, Treino e Saúde.</string>
+    <string name="forge_startup_opening">A abrir o NOOP…</string>
 </resources>

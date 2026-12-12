@@ -9030,4 +9030,5 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_arrange_drag">Перетащите карточку на другую, чтобы переместить её. Минус скрывает её.</string>
     <string name="forge_arrange_hidden">Скрытые</string>
     <string name="forge_arrange_hint">Удерживайте любую карточку, чтобы переместить или скрыть её. Это работает на страницах «Сегодня», «Сон», «Тренировки» и «Здоровье».</string>
+    <string name="forge_startup_opening">Открываем NOOP…</string>
 </resources>

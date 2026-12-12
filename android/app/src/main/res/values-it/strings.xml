@@ -8928,4 +8928,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_arrange_drag">Trascina una scheda su un’altra per spostarla. Il meno la nasconde.</string>
     <string name="forge_arrange_hidden">Nascoste</string>
     <string name="forge_arrange_hint">Tieni premuta una scheda per spostarla o nasconderla. Funziona in Oggi, Sonno, Allenamento e Salute.</string>
+    <string name="forge_startup_opening">Apertura di NOOP…</string>
 </resources>

@@ -8882,4 +8882,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_arrange_drag">Zieh eine Karte auf eine andere, um sie zu verschieben. Das Minus blendet sie aus.</string>
     <string name="forge_arrange_hidden">Ausgeblendet</string>
     <string name="forge_arrange_hint">Halte eine Karte gedrückt, um sie zu verschieben oder auszublenden. Das geht auf Heute, Schlaf, Training und Gesundheit.</string>
+    <string name="forge_startup_opening">NOOP wird geöffnet…</string>
 </resources>
