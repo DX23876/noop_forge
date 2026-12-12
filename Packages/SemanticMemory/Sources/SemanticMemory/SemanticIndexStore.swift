@@ -173,6 +173,17 @@ public actor SemanticIndexStore {
         }
     }
 
+    /// Drops single rows, for a pending row whose source is no longer live. Such a row used to be skipped on every
+    /// pass while it stayed at the head of the queue, so the rows behind it were never reached.
+    public func remove(documentIDs: [String]) throws {
+        guard !documentIDs.isEmpty else { return }
+        try database.write { db in
+            for id in documentIDs {
+                try db.execute(sql: "DELETE FROM semanticDocument WHERE documentId = ?", arguments: [id])
+            }
+        }
+    }
+
     public func remove(scopes: Set<SemanticConsentScope>) throws {
         guard !scopes.isEmpty else { return }
         let values = scopes.map(\.rawValue)
@@ -264,6 +275,24 @@ public actor SemanticIndexStore {
                 sql: "SELECT COUNT(*) FROM semanticDocument WHERE pending = 1"
             ) ?? 0
             return (indexed, pending)
+        }
+    }
+
+    /// Embedded and waiting rows per source kind, for the memory page ("what the coach can recall").
+    public func countsByKind() throws -> [SemanticSourceKind: (indexed: Int, pending: Int)] {
+        try database.read { db in
+            var result: [SemanticSourceKind: (indexed: Int, pending: Int)] = [:]
+            let rows = try Row.fetchAll(db, sql: """
+                SELECT sourceKind,
+                       SUM(CASE WHEN pending = 0 AND vector IS NOT NULL THEN 1 ELSE 0 END) AS indexed,
+                       SUM(CASE WHEN pending = 1 THEN 1 ELSE 0 END) AS waiting
+                FROM semanticDocument GROUP BY sourceKind
+                """)
+            for row in rows {
+                guard let raw: String = row["sourceKind"], let kind = SemanticSourceKind(rawValue: raw) else { continue }
+                result[kind] = (row["indexed"] ?? 0, row["waiting"] ?? 0)
+            }
+            return result
         }
     }
 

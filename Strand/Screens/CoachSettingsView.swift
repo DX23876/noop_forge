@@ -1,6 +1,7 @@
 import SwiftUI
 import StrandDesign
 import StrandCore
+import SemanticMemory
 
 /// Everything that configures Coach, moved out of the chat so the conversation stays clean: provider /
 /// key / model setup, the data-consent opt-ins, coaching persona, daily check-in, persistent memory,
@@ -906,10 +907,46 @@ struct CoachSettingsView: View {
         }
     }
 
+    /// What the memory can recall, per kind of entry, and when it last worked through the night (2026-12-12). The
+    /// entries themselves are edited where they live: facts above, conversations in the coach, answers in the
+    /// journal. Removing one there removes it here at the next reconcile.
+    private var semanticContentsBar: some View {
+        NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("What the memory holds")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                let rows = SemanticSourceKind.allCases.compactMap { kind -> (String, Int, Int)? in
+                    guard let count = semanticMemory.kindCounts[kind], count.indexed + count.pending > 0 else { return nil }
+                    return (CoachSemanticMemory.kindLabel(kind), count.indexed, count.pending)
+                }
+                ForEach(rows, id: \.0) { row in
+                    HStack {
+                        Text(row.0).font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
+                        Spacer(minLength: 8)
+                        Text(row.2 > 0 ? "\(row.1) of \(row.1 + row.2)" : "\(row.1)")
+                            .font(StrandFont.footnote).monospacedDigit()
+                            .foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if let night = semanticMemory.lastNightRunAt {
+                    Text("Last night run: \(night.formatted(date: .abbreviated, time: .shortened))")
+                        .settingsCaption()
+                } else {
+                    Text("No night run yet. It runs while the phone charges overnight.")
+                        .settingsCaption()
+                }
+                Text("To remove something, delete it where it lives: a fact above, a conversation in the coach, an answer in the journal.")
+                    .settingsCaption()
+            }
+        }
+    }
+
     private var memorySubpage: some View {
         subpageScaffold {
             memoryBar
             semanticMemoryBar
+            if semanticMemory.isEnabled, !semanticMemory.kindCounts.isEmpty { semanticContentsBar }
             if coach.dataConsent { memoryMaintenanceBar }
         }
         .navigationTitle("Memory")
@@ -949,6 +986,27 @@ struct CoachSettingsView: View {
                     .toggleStyle(.switch)
                     .appleInspiredTint("coach")
                     .accessibilityLabel("Semantic memory")
+                }
+
+                // "Memory always ready" (2026-12-12): the model loads when the app opens and stays while it is open,
+                // so the first question never waits. Off by default: it holds about 330 MB while the app runs.
+                if semanticMemory.isEnabled {
+                    Toggle(isOn: Binding(
+                        get: { semanticMemory.keepReady },
+                        set: { semanticMemory.keepReady = $0 }
+                    )) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Memory always ready")
+                                .font(SettingsRowFont.value)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            Text("Keeps the memory loaded while NOOP is open, so the coach answers from it straight away. Uses about 330 MB of memory and a little more battery.")
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .toggleStyle(.switch)
+                    .appleInspiredTint("coach")
                 }
 
                 // The engine's own numbers are for testing; they show while a Test Centre domain is on.
@@ -1000,6 +1058,13 @@ struct CoachSettingsView: View {
                         .appleInspiredTint("coach")
                         .accessibilityLabel("Semantic memory indexing progress")
                         .accessibilityValue("\(semanticMemory.status.completionPercentage) percent")
+                    if let paused = semanticMemory.pausedReason {
+                        Text(CoachSemanticMemory.pauseText(paused))
+                            .settingsCaption()
+                    } else if semanticMemory.status.pendingDocuments > 0, !semanticMemory.isIndexing {
+                        Text("The rest is built at night while the phone charges, and a little at a time while NOOP is open.")
+                            .settingsCaption()
+                    }
                 }
 
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 8)],
@@ -1012,6 +1077,10 @@ struct CoachSettingsView: View {
                         .buttonStyle(.bordered)
                     } else {
                         Button("Continue indexing") {
+                            #if os(iOS)
+                            // iOS 26: the build may continue behind the app with a progress display.
+                            if SemanticMemoryBackgroundTask.startContinuedBuild(coach: coach) { return }
+                            #endif
                             Task { await coach.startManualSemanticIndexing() }
                         }
                         .buttonStyle(.noopProminent)

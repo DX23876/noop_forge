@@ -8931,4 +8931,21 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_tg_own_caption">Ton objectif remplace la recommandation dans cette carte. Ton objectif principal guide toujours le conseil.</string>
     <string name="forge_tg_own_minutes">Minutes actives par semaine : %1$d</string>
     <string name="forge_tg_own_days">Jours de force par semaine : %1$d</string>
+    <string name="coach_semantic_memory">Mémoire sémantique</string>
+    <string name="coach_semantic_memory_body">Retrouve ce qui est lié à ce que tu as dit au coach, sur ce téléphone, sans rien envoyer.</string>
+    <string name="coach_semantic_model_needed">La mémoire a besoin une fois d\'un fichier de modèle (environ 344 Mo). Il est vérifié et reste sur ce téléphone.</string>
+    <string name="coach_semantic_model_loading">Chargement du modèle… %1$d %%</string>
+    <string name="coach_semantic_model_failed">Le téléchargement n\'a pas abouti. Réessaie en Wi-Fi.</string>
+    <string name="coach_semantic_model_download">Charger le modèle (344 Mo)</string>
+    <string name="coach_semantic_building">Construction de la mémoire…</string>
+    <string name="coach_semantic_progress">Mémoire construite</string>
+    <string name="coach_semantic_rest_at_night">Le reste se construit la nuit pendant la charge, et peu à peu tant que NOOP est ouvert.</string>
+    <string name="coach_semantic_build_now">Construire maintenant</string>
+    <string name="coach_semantic_keep_ready">Mémoire toujours prête</string>
+    <string name="coach_semantic_keep_ready_body">Garde la mémoire chargée tant que NOOP est ouvert, pour que le coach s\'en serve tout de suite. Utilise environ 330 Mo de mémoire et un peu plus de batterie.</string>
+    <string name="coach_semantic_holds">Ce que contient la mémoire</string>
+    <string name="coach_semantic_of">%1$d sur %2$d</string>
+    <string name="coach_semantic_last_night">Dernière passe de nuit : %1$s</string>
+    <string name="coach_semantic_no_night">Pas encore de passe de nuit. Elle se fait pendant la charge de nuit.</string>
+    <string name="coach_semantic_remove_where">Pour retirer quelque chose, supprime-le là où il se trouve : un fait ci-dessus, une conversation dans le coach, une réponse dans le journal.</string>
 </resources>

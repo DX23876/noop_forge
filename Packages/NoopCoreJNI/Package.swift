@@ -23,6 +23,8 @@ let package = Package(
     targets: [
         // jni.h and the looper come from the NDK sysroot on Android; elsewhere the header is empty and unused.
         .target(name: "CJNI", linkerSettings: [.linkedLibrary("android", .when(platforms: [.android]))]),
+        // llama.cpp for the coach memory's embedding model on Android; headers and library from build-llama.sh.
+        .systemLibrary(name: "llama", path: "Sources/llama"),
         .target(
             name: "NoopCore",
             dependencies: [.product(name: "StrandCore", package: "StrandCore"),
@@ -32,7 +34,8 @@ let package = Package(
                            .product(name: "StrandTraining", package: "StrandTraining"),
                            .product(name: "StrandImport", package: "StrandImport"),
                            .product(name: "SemanticMemory", package: "SemanticMemory"),
-                           .target(name: "CJNI", condition: .when(platforms: [.android]))],
+                           .target(name: "CJNI", condition: .when(platforms: [.android])),
+                           .target(name: "llama", condition: .when(platforms: [.android]))],
             // Set for the app sources the core compiles (`Sources/NoopCore/Shared`), where a few Apple-only
             // pieces are left out: the core has no resource bundle for `String(localized:bundle:)`.
             swiftSettings: [.define("NOOP_CORE")]),

@@ -127,6 +127,7 @@ struct CoachView: View {
     @ObservedObject private var hevyWorkoutStore = HevyWorkoutProposalStore.shared
     /// The coach's identity (#R9) — avatar + name shown in the header, updated live from settings.
     @ObservedObject private var identityStore = CoachIdentityStore.shared
+    @ObservedObject private var semanticMemory = CoachSemanticMemory.shared
     /// Drives the per-reply memory receipt: what a turn saved, and the controls to confirm, correct or
     /// undo it. Observed so confirming a fact here updates the row without leaving the chat.
     @ObservedObject private var memory = CoachMemory.shared
@@ -1483,9 +1484,18 @@ struct CoachView: View {
     /// What the coach is doing while a reply is on its way, in words beside its portrait: the data it is
     /// reading right now, or that it is writing. Dots in a bubble said only "busy"; the line says what for.
     private var typingIndicator: some View {
-        CoachThinkingLine(name: identityStore.identity.name, tool: coach.activeTool,
-                          transcribing: coach.transcribingVoice, avatarSize: Self.assistantAvatarSize)
-            .accessibilityLabel("Coach is thinking")
+        VStack(alignment: .leading, spacing: 6) {
+            CoachThinkingLine(name: identityStore.identity.name, tool: coach.activeTool,
+                              transcribing: coach.transcribingVoice, avatarSize: Self.assistantAvatarSize)
+                .accessibilityLabel("Coach is thinking")
+            // Whether this answer draws on the memory: loading (it waits up to 15 seconds) or still being built.
+            if let line = semanticMemory.chatStatusLine {
+                Label(line, systemImage: "brain")
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .padding(.leading, Self.assistantAvatarSize + 10)
+            }
+        }
     }
 
     /// Retry, optionally gated behind the provider's own `Retry-After`. When a 429 says "wait 30

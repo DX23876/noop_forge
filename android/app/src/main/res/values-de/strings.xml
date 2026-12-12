@@ -8854,4 +8854,21 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_tg_own_caption">Dein eigenes Ziel ersetzt die Empfehlung in dieser Karte. Dein Schwerpunkt bestimmt weiter den Rat.</string>
     <string name="forge_tg_own_minutes">Aktive Minuten pro Woche: %1$d</string>
     <string name="forge_tg_own_days">Krafttage pro Woche: %1$d</string>
+    <string name="coach_semantic_memory">Semantisches Gedächtnis</string>
+    <string name="coach_semantic_memory_body">Findet Verwandtes aus dem, was du dem Coach erzählt hast, auf diesem Telefon und ohne Upload.</string>
+    <string name="coach_semantic_model_needed">Das Gedächtnis braucht einmal eine Modelldatei (etwa 344 MB). Sie wird geprüft und bleibt auf diesem Telefon.</string>
+    <string name="coach_semantic_model_loading">Modell wird geladen… %1$d %%</string>
+    <string name="coach_semantic_model_failed">Der Download ist nicht fertig geworden. Versuch es im WLAN noch einmal.</string>
+    <string name="coach_semantic_model_download">Modell laden (344 MB)</string>
+    <string name="coach_semantic_building">Gedächtnis wird aufgebaut…</string>
+    <string name="coach_semantic_progress">Gedächtnis aufgebaut</string>
+    <string name="coach_semantic_rest_at_night">Der Rest wird nachts beim Laden aufgebaut und tagsüber nach und nach, solange NOOP offen ist.</string>
+    <string name="coach_semantic_build_now">Jetzt aufbauen</string>
+    <string name="coach_semantic_keep_ready">Gedächtnis immer bereit</string>
+    <string name="coach_semantic_keep_ready_body">Hält das Gedächtnis geladen, solange NOOP offen ist. So antwortet der Coach sofort daraus. Braucht etwa 330 MB Arbeitsspeicher und etwas mehr Akku.</string>
+    <string name="coach_semantic_holds">Was das Gedächtnis kennt</string>
+    <string name="coach_semantic_of">%1$d von %2$d</string>
+    <string name="coach_semantic_last_night">Letzter Nachtlauf: %1$s</string>
+    <string name="coach_semantic_no_night">Noch kein Nachtlauf. Er läuft, während das Telefon über Nacht lädt.</string>
+    <string name="coach_semantic_remove_where">Zum Entfernen lösch es dort, wo es steht: einen Fakt oben, ein Gespräch im Coach, eine Antwort im Journal.</string>
 </resources>

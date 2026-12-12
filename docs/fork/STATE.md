@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-12 morning (open-issues branch `fix/open-issues-2026-12-12`, local, not pushed)
+Last updated: 2026-12-12 midday (memory coach branch `feature/gedaechtnis-coach` on top of `fix/open-issues-2026-12-12`, local, not pushed)
 
 ## Release
 
@@ -16,6 +16,26 @@ Last updated: 2026-12-12 morning (open-issues branch `fix/open-issues-2026-12-12
 
 `main`. The Training Studio (`feature/training-studio`) is merged and pushed; `feature/strapless-devices` stays
 local and unmerged. The next Studio migration takes v119.
+
+## Gedächtnis-Coach: Fortschritt (branch `feature/gedaechtnis-coach`, local only)
+
+Plan approved 2026-12-12, nine packages in one go, one push at the end (owner's yes). Ideas and decisions:
+`backlog/ideas/gesamtplan-gedaechtnis-coach-2026-12-12.md` (git-ignored, on this Mac).
+
+| Package | Share | State |
+|---|---|---|
+| 1 Memory repaired, visible, in the core | 18 % | done: `CoachSemanticMemory` shared with the Android core, old journal answers folded per question and month, no row limit at night, `IndexingPace` throttle, 15 s wait for a cold model, "Memory always ready", contents card, iOS 26 continued build |
+| 2 Memory on Android | 34 % | code written (llama.cpp b9623 for arm64, model download with SHA-256, WorkManager night run, memory card, chat line); APK and emulator check open; model upload to a release waits for the owner (halt 1) |
+| 6 Letters, inbox, tips | 42 % | open |
+| 4 Days like these | 54 % | open |
+| 3 Memory learns data and every language | 63 % | open |
+| 5 Hidden patterns (owner only) | 75 % | open |
+| 7 Lively moments | 84 % | open |
+| 8 Suggestions and experiments | 92 % | open |
+| 9 Arrange pages by holding | 97 % | open |
+| Close-out: photos, notes, full tests, push question | 100 % | open |
+
+Not verifiable here: a real night run on the owner's iPhone and an Android device, the coach with a real key.
 
 ## Checkpoint 2026-12-12 morning (open issues, branch `fix/open-issues-2026-12-12`)
 

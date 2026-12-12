@@ -681,8 +681,9 @@ final class AICoachEngine: ObservableObject {
         )
     }
 
-    /// Entry point for the iOS background task and its 24-hour foreground catch-up.
-    func performSemanticMemoryMaintenance(limit: Int = 240) async {
+    /// Entry point for the nightly task on the charger: works the whole backlog unless `limit` caps it.
+    func performSemanticMemoryMaintenance(limit: Int? = nil,
+                                          context: IndexingConditions.Context = .chargingWindow) async {
         let entries = semanticAllowedScopes.contains(.personalLogs)
             || semanticAllowedScopes.contains(.sensitiveLogs)
             ? await repo.coachJournalEntries()
@@ -691,8 +692,26 @@ final class AICoachEngine: ObservableObject {
             conversations: conversations,
             journalEntries: entries,
             allowedScopes: semanticAllowedScopes,
-            limit: limit
+            limit: limit,
+            context: context
         )
+    }
+
+    /// The app came to the front: reconcile, then let the memory load ("always ready") and work its backlog at the
+    /// daily-use pace while the app stays open.
+    func semanticMemoryAppBecameActive() async {
+        guard dataConsent else { return }
+        let entries = semanticAllowedScopes.contains(.personalLogs)
+            || semanticAllowedScopes.contains(.sensitiveLogs)
+            ? await repo.coachJournalEntries()
+            : []
+        await memory.reconcile(conversations: conversations, journalEntries: entries,
+                               allowedScopes: semanticAllowedScopes)
+        memory.appBecameActive()
+    }
+
+    func semanticMemoryAppWentToBackground() async {
+        await memory.appWentToBackground()
     }
 
     /// User-triggered foreground catch-up from Memory settings. Reconcile first so the manual worker

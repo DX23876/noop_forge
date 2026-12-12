@@ -9001,4 +9001,21 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_tg_own_caption">Twój cel zastępuje zalecenie na tej karcie. Twój priorytet nadal kieruje poradą.</string>
     <string name="forge_tg_own_minutes">Aktywne minuty w tygodniu: %1$d</string>
     <string name="forge_tg_own_days">Dni siłowe w tygodniu: %1$d</string>
+    <string name="coach_semantic_memory">Pamięć semantyczna</string>
+    <string name="coach_semantic_memory_body">Znajduje to, co wiąże się z tym, co mówiłeś coachowi, na tym telefonie i bez wysyłania.</string>
+    <string name="coach_semantic_model_needed">Pamięć potrzebuje raz pliku modelu (około 344 MB). Jest sprawdzany i zostaje na tym telefonie.</string>
+    <string name="coach_semantic_model_loading">Ładowanie modelu… %1$d %%</string>
+    <string name="coach_semantic_model_failed">Pobieranie się nie skończyło. Spróbuj ponownie przez Wi-Fi.</string>
+    <string name="coach_semantic_model_download">Pobierz model (344 MB)</string>
+    <string name="coach_semantic_building">Budowanie pamięci…</string>
+    <string name="coach_semantic_progress">Pamięć zbudowana</string>
+    <string name="coach_semantic_rest_at_night">Reszta buduje się w nocy podczas ładowania i po trochu, gdy NOOP jest otwarty.</string>
+    <string name="coach_semantic_build_now">Zbuduj teraz</string>
+    <string name="coach_semantic_keep_ready">Pamięć zawsze gotowa</string>
+    <string name="coach_semantic_keep_ready_body">Trzyma pamięć załadowaną, gdy NOOP jest otwarty, więc coach od razu z niej odpowiada. Zajmuje około 330 MB pamięci i trochę więcej baterii.</string>
+    <string name="coach_semantic_holds">Co zawiera pamięć</string>
+    <string name="coach_semantic_of">%1$d z %2$d</string>
+    <string name="coach_semantic_last_night">Ostatni przebieg nocny: %1$s</string>
+    <string name="coach_semantic_no_night">Jeszcze nie było przebiegu nocnego. Odbywa się podczas nocnego ładowania.</string>
+    <string name="coach_semantic_remove_where">Aby coś usunąć, skasuj to tam, gdzie jest: fakt powyżej, rozmowę w coachu, odpowiedź w dzienniku.</string>
 </resources>

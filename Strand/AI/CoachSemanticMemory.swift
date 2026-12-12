@@ -2,7 +2,9 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
+#if canImport(Combine)
 import Combine
+#endif
 import SemanticMemory
 import WhoopStore
 
@@ -51,8 +53,27 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
     /// measurements and for why the value sits above the measured crossing point instead of on it.
     nonisolated static let minimumEmbeddedShareForSemanticSearch = 0.60
 
+    /// What the coach screen says about its memory while a reply is on its way, or nil when there is nothing to say.
+    /// One resolver for the one fact, so the line never disagrees with the gate `retrieve` applies.
+    var chatStatusLine: String? {
+        guard provider != nil, isEnabled, CoachFeaturePrefs.isEnabled else { return nil }
+        if isPreparingModel { return String(localized: "Memory is loading…") }
+        let indexed = status.indexedDocuments, pending = status.pendingDocuments
+        guard indexed + pending > 0,
+              !Self.shouldSearchSemantically(indexed: indexed, pending: pending) else { return nil }
+        // A formatted percent goes in as text: a literal percent sign in a catalogue key is a format trap.
+        let share = (Double(indexed) / Double(indexed + pending)).formatted(.percent.precision(.fractionLength(0)))
+        return String(localized: "Memory is still being built (\(share)). This answer uses keywords.")
+    }
+
     static let enabledKey = "coach.semanticMemory.enabled"
-    private static let lastForegroundCatchUpKey = "coach.semanticMemory.lastForegroundCatchUp"
+    /// "Memory always ready": the model loads when the app opens and stays while it is open.
+    static let keepReadyKey = "coach.semanticMemory.keepReady"
+    /// How long a question waits for a model that is still loading before it is answered without memory. A loaded
+    /// model keeps the old 2.5-second budget; a cold one used to lose that race by construction, so the coach
+    /// answered from keywords exactly when it mattered most.
+    nonisolated static let coldModelBudgetMilliseconds = 15_000
+    nonisolated static let warmModelBudgetMilliseconds = 2_500
     private static let lastRunStateKey = "lastRunAt"
     private static let lastErrorStateKey = "lastError"
     private static let indexedKinds = Set(SemanticSourceKind.allCases)
@@ -73,6 +94,48 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
     @Published private(set) var selfTestSummary: String?
     @Published private(set) var isIndexing = false
     @Published private(set) var isManualIndexing = false
+    /// Why indexing is paused right now (low power mode, low battery, too warm), or nil when it is not.
+    @Published private(set) var pausedReason: IndexingPace.Reason?
+    /// True while a question waits for the model to load, so the coach can say "memory is loading".
+    @Published private(set) var isPreparingModel = false
+    /// What the memory holds, per source kind, for the memory page.
+    @Published private(set) var kindCounts: [SemanticSourceKind: (indexed: Int, pending: Int)] = [:]
+    /// When the last run on the charger (the nightly task) ended, if one ever did.
+    @Published private(set) var lastNightRunAt: Date?
+    static let lastNightRunStateKey = "lastNightRun"
+
+    /// The device state the pace rule reads. Each platform installs its own reader (iOS: battery, low power mode,
+    /// thermal state; Android: what Kotlin hands the core); the default knows only the thermal state.
+    static var deviceConditions: @MainActor (IndexingConditions.Context) -> IndexingConditions = { context in
+        IndexingConditions(context: context, isCharging: context == .chargingWindow, batteryLevel: nil,
+                           isLowPowerMode: false, thermal: CoachSemanticMemory.currentThermal())
+    }
+
+    nonisolated static func currentThermal() -> IndexingConditions.Thermal {
+        #if canImport(Darwin)
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: return .nominal
+        case .fair: return .fair
+        case .serious: return .serious
+        case .critical: return .critical
+        @unknown default: return .serious
+        }
+        #else
+        return .nominal
+        #endif
+    }
+
+    /// Whether an embedding model is installed (always on iPhone; on Android once its file is downloaded).
+    var hasModel: Bool { provider != nil }
+
+    var keepReady: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.keepReadyKey) }
+        set {
+            UserDefaults.standard.set(newValue, forKey: Self.keepReadyKey)
+            objectWillChange.send()
+            Task { await applyKeepReady() }
+        }
+    }
 
     var semanticIndexStatus: SemanticIndexStatus { status }
 
@@ -90,7 +153,7 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
     }
 
     private let store: SemanticIndexStore?
-    private let provider: (any TextEmbeddingProvider)?
+    private var provider: (any TextEmbeddingProvider)?
     private var liveDocuments: [String: SemanticDocument] = [:]
     /// Meaningful words per live document, for the keyword arm of retrieval. Held beside the documents
     /// because `lexicalHits` used to tokenise every document on every question — the same text, the same
@@ -118,12 +181,53 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         store = try? SemanticIndexStore(path: directory
             .appendingPathComponent("coach-semantic.sqlite").path)
 
-        #if os(iOS)
+        #if os(iOS) && !NOOP_CORE
         provider = NomicTextEmbeddingProvider()
         #else
         provider = nil
         #endif
         Task { await refreshStatus() }
+    }
+
+    /// Installs the embedding model where the platform supplies it later than launch (Android, once the model file
+    /// is on the device). Rows already embedded with another model are marked pending by the store.
+    func install(provider newProvider: any TextEmbeddingProvider) async {
+        // Android installs on every return to the app; the same model stays as it is, loaded or not.
+        if let provider, provider.modelID == newProvider.modelID { return }
+        activeWork?.cancel()
+        activeWork = nil
+        await provider?.unload()
+        provider = newProvider
+        if let store { try? await store.invalidate(modelID: newProvider.modelID, dimensions: newProvider.dimensions) }
+        await applyKeepReady()
+        await refreshStatus()
+    }
+
+    /// The app came to the front: with "always ready" the model loads now, and the backlog is worked at the
+    /// daily-use pace while the app stays open.
+    func appBecameActive() {
+        guard provider != nil, isEnabled, CoachFeaturePrefs.isEnabled else { return }
+        Task { await applyKeepReady() }
+        startBacklogWork(context: .foreground)
+    }
+
+    /// The app left the front: work stops and the model is released, whatever "always ready" says. A phone frees a
+    /// 330 MB process first, and the nightly window on the charger is where the big work belongs.
+    func appWentToBackground() async {
+        activeWork?.cancel()
+        activeWork = nil
+        await provider?.unload()
+        await refreshStatus()
+    }
+
+    private func applyKeepReady() async {
+        guard let control = provider as? EmbeddingRuntimeControl else { return }
+        let keep = keepReady && isEnabled && CoachFeaturePrefs.isEnabled
+        await control.setKeepLoaded(keep)
+        if keep {
+            try? await provider?.prepare()
+            await refreshStatus()
+        }
     }
 
     func enqueueSemanticDocuments(_ documents: [SemanticDocument]) async {
@@ -369,11 +473,7 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                         journalEntries: journalEntries,
                         allowedScopes: allowedScopes)
         guard provider != nil, isEnabled, CoachFeaturePrefs.isEnabled else { return }
-        activeWork?.cancel()
-        activeWork = Task { [weak self] in
-            guard let self else { return }
-            await self.processPending(limit: 48)
-        }
+        startBacklogWork(context: .foreground)
     }
 
     /// Embeds the question, searches, and fuses semantic with exact keyword ranking. If the model misses
@@ -433,6 +533,10 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         }
 
         let race = SemanticSearchRace()
+        let warm = await (provider as? EmbeddingRuntimeControl)?.isLoaded() ?? true
+        let budget = warm ? Self.warmModelBudgetMilliseconds : Self.coldModelBudgetMilliseconds
+        if !warm { isPreparingModel = true }
+        defer { isPreparingModel = false }
         Task { [weak self] in
                 do {
                     // Timed around the embedding alone, not the search: the embedding is what the 2.5-second
@@ -454,17 +558,13 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                 }
         }
         Task {
-            try? await Task.sleep(for: .milliseconds(2_500))
+            try? await Task.sleep(for: .milliseconds(budget))
             await race.resolve(nil)
         }
         let semantic = await race.wait()
         // Whichever way the race went, the backlog still needs working — after the answer is under way,
         // never in front of it.
-        activeWork?.cancel()
-        activeWork = Task { [weak self] in
-            guard let self else { return }
-            await self.processPending(limit: 64)
-        }
+        startBacklogWork(context: .foreground)
 
         guard let semantic else {
             await refreshStatus()
@@ -504,31 +604,40 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                       startedAt: startedAt)
     }
 
-    /// Used by a delivered BGProcessingTask and the foreground 24-hour catch-up. Each row is committed
-    /// independently, so expiration can cancel between rows without leaving a half-written batch.
+    /// The nightly task on the charger and every other long run: reconciles, then works the backlog until it is
+    /// empty, the window closes or the pace rule says stop. `limit` nil means no limit; each row is committed on its
+    /// own, so expiration can cancel between rows without leaving a half-written batch.
     func performMaintenance(conversations: [CoachConversation],
                             journalEntries: [JournalEntry],
                             allowedScopes: Set<SemanticConsentScope>,
-                            limit: Int) async {
+                            limit: Int?,
+                            context: IndexingConditions.Context) async {
         await reconcile(conversations: conversations,
                         journalEntries: journalEntries,
                         allowedScopes: allowedScopes)
-        await processPending(limit: limit)
-    }
-
-    func foregroundCatchUpIsDue(now: Date = Date()) -> Bool {
-        let last = UserDefaults.standard.object(forKey: Self.lastForegroundCatchUpKey) as? Date
-        guard let last else {
-            // A fresh install must not load Nomic during ordinary startup. Start the 24-hour clock now;
-            // Coach-open indexing remains available immediately.
-            UserDefaults.standard.set(now, forKey: Self.lastForegroundCatchUpKey)
-            return false
+        guard provider != nil, isEnabled, CoachFeaturePrefs.isEnabled else { return }
+        activeWork?.cancel()
+        let work = Task { [weak self] in
+            guard let self else { return }
+            _ = await self.workBacklog(context: context, maxRows: limit)
         }
-        return now.timeIntervalSince(last) >= 86_400
+        activeWork = work
+        await withTaskCancellationHandler {
+            await work.value
+        } onCancel: {
+            work.cancel()
+        }
     }
 
-    func markForegroundCatchUp(now: Date = Date()) {
-        UserDefaults.standard.set(now, forKey: Self.lastForegroundCatchUpKey)
+    /// Starts working the backlog in the background unless a run is already going.
+    private func startBacklogWork(context: IndexingConditions.Context) {
+        guard provider != nil, isEnabled, CoachFeaturePrefs.isEnabled else { return }
+        if let activeWork, !activeWork.isCancelled, isIndexing { return }
+        activeWork?.cancel()
+        activeWork = Task { [weak self] in
+            guard let self else { return }
+            _ = await self.workBacklog(context: context, maxRows: nil)
+        }
     }
 
     /// Starts a user-requested foreground build that keeps taking small, cancellable batches until the
@@ -567,7 +676,7 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
     }
 
     func runModelSelfTest() async {
-        #if os(iOS)
+        #if os(iOS) && !NOOP_CORE
         guard isEnabled, CoachFeaturePrefs.isEnabled,
               let provider = provider as? NomicTextEmbeddingProvider else {
             selfTestSummary = "Model check unavailable while semantic memory is disabled."
@@ -595,9 +704,15 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         await refreshStatus()
     }
 
+    /// Works the queue in batches at the pace `IndexingPace` allows, until it is empty, `maxRows` rows are done,
+    /// the task is cancelled or the device says stop. A pending row whose source is no longer live is dropped and a
+    /// row whose text changed is queued again, instead of being skipped on every pass: a skipped row at the head of
+    /// the queue used to stop every run before it reached the rows behind it.
     @discardableResult
-    private func processPending(limit: Int) async -> Int {
-        guard let provider, let store, isEnabled, CoachFeaturePrefs.isEnabled else { return 0 }
+    private func workBacklog(context: IndexingConditions.Context, maxRows: Int?) async -> Int {
+        // Only after a reconcile in this process: before it `liveDocuments` is empty, and every pending row would
+        // read as an orphan and be dropped.
+        guard let provider, let store, isEnabled, CoachFeaturePrefs.isEnabled, lastAllowedScopes != nil else { return 0 }
         indexingActivityCount += 1
         isIndexing = true
         defer {
@@ -606,28 +721,53 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         }
         var processed = 0
         do {
-            try await provider.prepare()
-            await refreshStatus()
-            let pending = try await store.pending(limit: limit)
-            for item in pending {
-                try Task.checkCancellation()
-                guard let document = liveDocuments[item.documentID],
-                      document.contentHash == item.contentHash else { continue }
-                let vectors = try await provider.embedDocuments([document.text])
-                guard let vector = vectors.first else { continue }
-                // llama.cpp cannot observe Swift cancellation while it is inside the C encode call.
-                // Re-check before committing so an expired BGProcessingTask never writes after expiry.
-                try Task.checkCancellation()
-                try await store.storeEmbedding(documentID: item.documentID,
-                                               contentHash: item.contentHash,
-                                               modelID: provider.modelID,
-                                               vector: vector)
-                processed += 1
+            while !Task.isCancelled {
+                if let maxRows, processed >= maxRows { break }
+                let pace = IndexingPace.decide(Self.deviceConditions(context),
+                                               processorCount: ProcessInfo.processInfo.activeProcessorCount)
+                guard case let .run(threads, batchSize, pause) = pace else {
+                    if case let .stop(reason) = pace { pausedReason = reason }
+                    break
+                }
+                pausedReason = nil
+                await (provider as? EmbeddingRuntimeControl)?.setThreadBudget(threads)
+                let take = maxRows.map { min(batchSize, $0 - processed) } ?? batchSize
+                let pending = try await store.pending(limit: take)
+                if pending.isEmpty { break }
+                try await provider.prepare()
+                var orphans: [String] = []
+                var changed: [SemanticDocument] = []
+                for item in pending {
+                    try Task.checkCancellation()
+                    guard let document = liveDocuments[item.documentID] else {
+                        orphans.append(item.documentID)
+                        continue
+                    }
+                    guard document.contentHash == item.contentHash else {
+                        changed.append(document)
+                        continue
+                    }
+                    let vectors = try await provider.embedDocuments([document.text])
+                    guard let vector = vectors.first else { continue }
+                    // llama.cpp cannot observe Swift cancellation while it is inside the C encode call.
+                    // Re-check before committing so an expired background task never writes after expiry.
+                    try Task.checkCancellation()
+                    try await store.storeEmbedding(documentID: item.documentID,
+                                                   contentHash: item.contentHash,
+                                                   modelID: provider.modelID,
+                                                   vector: vector)
+                    processed += 1
+                }
+                if !orphans.isEmpty { try await store.remove(documentIDs: orphans) }
+                if !changed.isEmpty { try await store.enqueue(changed) }
                 await refreshProgressCounts()
+                try await store.setState(String(Date().timeIntervalSince1970), for: Self.lastRunStateKey)
+                if context == .chargingWindow {
+                    try await store.setState(String(Date().timeIntervalSince1970), for: Self.lastNightRunStateKey)
+                }
+                try await store.setState(nil, for: Self.lastErrorStateKey)
+                if pause > 0 { try await Task.sleep(for: .milliseconds(pause)) } else { await Task.yield() }
             }
-            try await store.setState(String(Date().timeIntervalSince1970),
-                                     for: Self.lastRunStateKey)
-            try await store.setState(nil, for: Self.lastErrorStateKey)
         } catch is CancellationError {
             // A committed row remains valid; the remaining rows stay pending.
         } catch {
@@ -643,11 +783,7 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
             isManualIndexing = false
             activeWork = nil
         }
-        while !Task.isCancelled, status.pendingDocuments > 0 {
-            let processed = await processPending(limit: min(32, status.pendingDocuments))
-            guard processed > 0 else { break }
-            await Task.yield()
-        }
+        _ = await workBacklog(context: .userStarted, maxRows: nil)
     }
 
     /// Counts are cheap indexed SQLite reads; publishing only these fields after each committed row
@@ -672,16 +808,13 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         let stamp = try? await store.state(for: Self.lastRunStateKey)
         let lastRun = stamp.flatMap(Double.init).map(Date.init(timeIntervalSince1970:))
         let error = try? await store.state(for: Self.lastErrorStateKey)
-        #if os(iOS)
-        let loaded = await (provider as? NomicTextEmbeddingProvider)?.isLoaded() ?? false
-        // Only this type knows when the load began and ended, so the duration is read back rather than timed
-        // out here. Same iOS-only cast as `isLoaded()` above: macOS has no provider at all.
-        if let load = await (provider as? NomicTextEmbeddingProvider)?.lastLoadMilliseconds {
+        let control = provider as? EmbeddingRuntimeControl
+        let loaded = await control?.isLoaded() ?? false
+        // Only the provider knows when the load began and ended, so the duration is read back rather than timed
+        // out here.
+        if let load = await control?.lastLoadDuration() {
             telemetry.recordModelLoad(milliseconds: load)
         }
-        #else
-        let loaded = false
-        #endif
         status = SemanticIndexStatus(
             modelID: provider?.modelID ?? "keyword-only",
             indexedDocuments: counts.0,
@@ -691,6 +824,22 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
             lastError: error ?? nil,
             isModelLoaded: loaded
         )
+        kindCounts = (try? await store.countsByKind()) ?? [:]
+        let night = try? await store.state(for: Self.lastNightRunStateKey)
+        lastNightRunAt = night.flatMap { $0 }.flatMap(Double.init).map(Date.init(timeIntervalSince1970:))
+    }
+
+    /// The memory page's rows: what each kind of entry is called for the wearer, in a fixed order.
+    nonisolated static func kindLabel(_ kind: SemanticSourceKind) -> String {
+        switch kind {
+        case .memoryFact: return String(localized: "Things you asked it to remember")
+        case .conversationTitle, .conversationSummary: return String(localized: "Past conversations")
+        case .userMessage: return String(localized: "Your messages")
+        case .journalQuestion: return String(localized: "Journal answers")
+        case .journalNote: return String(localized: "Journal notes")
+        case .recommendationFeedback: return String(localized: "Your answers to suggestions")
+        case .habitHypothesis: return String(localized: "Patterns it is checking")
+        }
     }
 
     /// The single funnel every retrieval outcome passes through, which is why the whole-turn measurements are
@@ -705,10 +854,12 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         // Sampled at the end of the turn, which is where the peak of a retrieval turn sits: the model is loaded,
         // the vectors have been decoded and the context has been built. Reuses the app's existing reader rather
         // than a second copy of the same mach call.
+        #if !NOOP_CORE
         if let footprint = DisplayPerformanceMonitor.residentFootprintMB() {
             telemetry.recordFootprint(megabytes: footprint)
         }
         telemetry.recordThermalState(ProcessInfo.processInfo.thermalState)
+        #endif
         return CoachSemanticRetrieval(context: context, mode: mode)
     }
 
@@ -790,23 +941,42 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         // entry of one pass.
         let dayFormatter = Self.makeDayFormatter()
         let recentCutoff = Date().addingTimeInterval(-30 * 86_400)
+        // Answers before the previous calendar month are folded into one document per question and month
+        // (2026-12-12). Every single yes/no answer used to be its own document: 6,224 of the 6,342 rows on the
+        // owner's phone, almost all imported history, each a date and a "Yes" or "No" that a meaning search has
+        // little to find in. They kept the queue weeks long, so the coach answered from keywords. A month folds into
+        // a document only once it is over, so a folded document changes once, not every day.
+        let groupedBefore = Self.groupingCutoffMonth(now: Date())
+        var monthGroups: [String: (month: String, question: String, yes: [String], no: Int,
+                                   sensitive: Bool, updatedAt: Date)] = [:]
         for entry in journalEntries {
             let isSensitive = CoachSensitiveJournalPolicy.isSensitive(
                 label: entry.question + " " + (entry.notes ?? "")
             )
             let scope: SemanticConsentScope = isSensitive ? .sensitiveLogs : .personalLogs
-            guard allowedScopes.contains(scope) else { continue }
             let answer = entry.answeredYes ? Self.yesLabel : Self.noLabel
             let baseID = "\(entry.day)|\(SemanticHash.fnv1a64Hex(entry.question))"
             let entryDate = Self.dayDate(entry.day, formatter: dayFormatter)
             let isRecent = entryDate >= recentCutoff
-            result += chunks(kind: .journalQuestion,
-                             sourceID: baseID,
-                             text: "\(entry.day): \(entry.question) — \(answer)",
-                             updatedAt: entryDate,
-                             scope: scope,
-                             priority: isRecent ? 80 : 20)
-            if let note = entry.notes?.trimmingCharacters(in: .whitespacesAndNewlines),
+            let month = String(entry.day.prefix(7))
+            if month.count == 7, month < groupedBefore {
+                // Folded: the scope is decided for the whole group below, from every answer in it.
+                let key = month + "|" + entry.question
+                var group = monthGroups[key] ?? (month, entry.question, [], 0, false, entryDate)
+                if entry.answeredYes { group.yes.append(String(entry.day.suffix(2))) } else { group.no += 1 }
+                group.sensitive = group.sensitive || isSensitive
+                group.updatedAt = max(group.updatedAt, entryDate)
+                monthGroups[key] = group
+            } else if allowedScopes.contains(scope) {
+                result += chunks(kind: .journalQuestion,
+                                 sourceID: baseID,
+                                 text: "\(entry.day): \(entry.question) — \(answer)",
+                                 updatedAt: entryDate,
+                                 scope: scope,
+                                 priority: isRecent ? 80 : 20)
+            }
+            if allowedScopes.contains(scope),
+               let note = entry.notes?.trimmingCharacters(in: .whitespacesAndNewlines),
                !note.isEmpty {
                 result += chunks(kind: .journalNote,
                                  sourceID: baseID + "|note",
@@ -815,6 +985,18 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                                  scope: scope,
                                  priority: isRecent ? 85 : 25)
             }
+        }
+        for key in monthGroups.keys.sorted() {
+            guard let group = monthGroups[key] else { continue }
+            let scope: SemanticConsentScope = group.sensitive ? .sensitiveLogs : .personalLogs
+            guard allowedScopes.contains(scope) else { continue }
+            result += chunks(kind: .journalQuestion,
+                             sourceID: group.month + "|" + SemanticHash.fnv1a64Hex(group.question),
+                             text: Self.monthText(month: group.month, question: group.question,
+                                                  yesDays: group.yes.sorted(), noCount: group.no),
+                             updatedAt: group.updatedAt,
+                             scope: scope,
+                             priority: 20)
         }
 
         if allowedScopes.contains(.patterns) {
@@ -1037,6 +1219,32 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
     /// Created by the caller and passed in rather than held in a `static`: a `DateFormatter` is not safe
     /// to share across the detached builds this file runs, and configuring one per build is already
     /// three orders of magnitude cheaper than the per-CALL construction this replaces.
+    /// The first month that still keeps one document per answer: the previous calendar month. Everything before it is
+    /// folded per question and month.
+    nonisolated static func groupingCutoffMonth(now: Date, calendar: Calendar = .current) -> String {
+        let previous = calendar.date(byAdding: .month, value: -1, to: now) ?? now
+        let parts = calendar.dateComponents([.year, .month], from: previous)
+        return String(format: "%04d-%02d", parts.year ?? 1970, parts.month ?? 1)
+    }
+
+    /// One month of one question as text: "2025-05: Alcohol — Yes (3: 03, 09, 24); No (20)". The answer labels follow
+    /// the app's language like the single answers; the days of a yes stay, so a date in a question still finds it.
+    nonisolated static func monthText(month: String, question: String, yesDays: [String], noCount: Int) -> String {
+        var parts: [String] = []
+        if !yesDays.isEmpty { parts.append("\(yesLabel) (\(yesDays.count): \(yesDays.joined(separator: ", ")))") }
+        if noCount > 0 { parts.append("\(noLabel) (\(noCount))") }
+        return "\(month): \(question) — " + parts.joined(separator: "; ")
+    }
+
+    /// Why building pauses, in words for the wearer.
+    nonisolated static func pauseText(_ reason: IndexingPace.Reason) -> String {
+        switch reason {
+        case .lowPowerMode: return String(localized: "Paused while Low Power Mode is on.")
+        case .lowBattery: return String(localized: "Paused until the phone is charging or has more battery.")
+        case .tooWarm: return String(localized: "Paused while the phone is warm.")
+        }
+    }
+
     nonisolated static func makeDayFormatter() -> DateFormatter {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
@@ -1053,17 +1261,9 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
     }
 }
 
-/// The Apple host of the coach's memory seam: this coordinator, with the bundled embedding model.
+/// The coach's memory seam, answered by this coordinator on every platform. The embedding model is installed per
+/// platform (`install(provider:)`); without one the keyword arm answers.
 extension CoachSemanticMemory: CoachMemoryIndex {
     func allowedScopes(for consent: ToolConsent) -> Set<SemanticConsentScope> { Self.allowedScopes(for: consent) }
 }
 
-@MainActor
-func coachMemoryIndex() -> any CoachMemoryIndex { CoachSemanticMemory.shared }
-
-extension AICoachEngine {
-    /// The app's engine: the Repository's reads and the semantic memory with its embedding model.
-    convenience init(repo: Repository, session: URLSession = .shared) {
-        self.init(repo: repo, memory: coachMemoryIndex(), session: session)
-    }
-}

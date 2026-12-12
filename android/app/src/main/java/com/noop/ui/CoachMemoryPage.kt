@@ -28,6 +28,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreCoach
+import com.noop.core.CoreCoachMemory
+import com.noop.ai.CoachMemoryModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -86,6 +88,7 @@ fun CoachMemoryPage() {
                     Text(stringResource(R.string.coach_memory_forget_all), color = Palette.statusCritical)
                 }
             }
+            SemanticMemoryCard()
         }
     }
     editing?.let { f ->
@@ -129,6 +132,116 @@ private fun FactRow(f: CoreCoach.Fact, onEdit: () -> Unit, onExpire: () -> Unit,
                 DropdownMenuItem(text = { Text(stringResource(R.string.coach_memory_delete), color = Palette.statusCritical) },
                                  onClick = { menu = false; onDelete() })
             }
+        }
+    }
+}
+
+/**
+ * The semantic memory, as the iOS Memory page's `semanticMemoryBar` and `semanticContentsBar` (2026-12-12): on or off,
+ * the one-time model download, how far the memory is built and why it pauses, "Memory always ready", what it holds per
+ * kind and when it last ran at night. The work itself runs in the shared core.
+ */
+@Composable
+private fun SemanticMemoryCard() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf<CoreCoachMemory.Status?>(null) }
+    var downloaded by remember { mutableStateOf(CoachMemoryModel.isDownloaded(context)) }
+    var downloading by remember { mutableStateOf<Float?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var building by remember { mutableStateOf(false) }
+    fun refresh() { scope.launch { status = withContext(Dispatchers.IO) { CoreCoachMemory.status() } } }
+    LaunchedEffect(Unit) {
+        while (true) {
+            status = withContext(Dispatchers.IO) { CoreCoachMemory.status() }
+            kotlinx.coroutines.delay(if (status?.indexing == true || building) 2_000 else 10_000)
+        }
+    }
+    val st = status ?: return
+    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.coach_semantic_memory), style = NoopType.body, color = Palette.textPrimary)
+                    Text(stringResource(R.string.coach_semantic_memory_body), style = NoopType.caption, color = Palette.textSecondary)
+                }
+                androidx.compose.material3.Switch(st.enabled, { on ->
+                    scope.launch { withContext(Dispatchers.IO) { CoreCoachMemory.setEnabled(on) }?.let { status = it } }
+                })
+            }
+            if (!st.enabled) return@Column
+            if (!downloaded) {
+                Text(stringResource(R.string.coach_semantic_model_needed), style = NoopType.caption, color = Palette.textSecondary)
+                val p = downloading
+                if (p != null) {
+                    androidx.compose.material3.LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
+                    Text(stringResource(R.string.coach_semantic_model_loading, (p * 100).toInt()), style = NoopType.caption,
+                         color = Palette.textSecondary)
+                } else {
+                    if (failed) Text(stringResource(R.string.coach_semantic_model_failed), style = NoopType.caption,
+                                     color = Palette.statusCritical)
+                    TextButton(onClick = {
+                        failed = false
+                        downloading = 0f
+                        scope.launch {
+                            val error = withContext(Dispatchers.IO) {
+                                CoachMemoryModel.download(context) { f -> scope.launch { downloading = f } }
+                            }
+                            downloading = null
+                            downloaded = error == null
+                            failed = error != null
+                            refresh()
+                        }
+                    }) { Text(stringResource(R.string.coach_semantic_model_download)) }
+                }
+                return@Column
+            }
+            Row {
+                Text(stringResource(if (st.indexing) R.string.coach_semantic_building else R.string.coach_semantic_progress),
+                     style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f))
+                Text(java.text.NumberFormat.getPercentInstance().format(st.percent / 100.0), style = NoopType.caption,
+                     color = Palette.textSecondary)
+            }
+            androidx.compose.material3.LinearProgressIndicator(progress = { st.percent / 100f }, modifier = Modifier.fillMaxWidth())
+            when {
+                st.pausedText != null -> Text(st.pausedText, style = NoopType.caption, color = Palette.textSecondary)
+                st.pending > 0 && !st.indexing -> Text(stringResource(R.string.coach_semantic_rest_at_night),
+                                                       style = NoopType.caption, color = Palette.textSecondary)
+            }
+            if (st.pending > 0) {
+                TextButton(enabled = !building, onClick = {
+                    building = true
+                    scope.launch {
+                        withContext(Dispatchers.IO) { CoreCoachMemory.run(context, "user") }?.let { status = it }
+                        building = false
+                    }
+                }) { Text(stringResource(R.string.coach_semantic_build_now)) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.coach_semantic_keep_ready), style = NoopType.body, color = Palette.textPrimary)
+                    Text(stringResource(R.string.coach_semantic_keep_ready_body), style = NoopType.caption, color = Palette.textSecondary)
+                }
+                androidx.compose.material3.Switch(st.keepReady, { on ->
+                    scope.launch { withContext(Dispatchers.IO) { CoreCoachMemory.setKeepReady(on) }?.let { status = it } }
+                })
+            }
+            if (st.kinds.isNotEmpty()) {
+                Overline(stringResource(R.string.coach_semantic_holds))
+                st.kinds.forEach { k ->
+                    Row {
+                        Text(k.label, style = NoopType.caption, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                        Text(if (k.pending > 0) stringResource(R.string.coach_semantic_of, k.indexed, k.indexed + k.pending)
+                             else java.text.NumberFormat.getIntegerInstance().format(k.indexed), style = NoopType.caption, color = Palette.textSecondary)
+                    }
+                }
+            }
+            val night = st.lastNightRunMs
+            Text(if (night != null) stringResource(R.string.coach_semantic_last_night,
+                     java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                         .format(java.util.Date(night)))
+                 else stringResource(R.string.coach_semantic_no_night), style = NoopType.caption, color = Palette.textSecondary)
+            Text(stringResource(R.string.coach_semantic_remove_where), style = NoopType.caption, color = Palette.textTertiary)
         }
     }
 }

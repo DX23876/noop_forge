@@ -8900,4 +8900,21 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_tg_own_caption">Il tuo obiettivo sostituisce la raccomandazione in questa scheda. Il tuo focus guida ancora il consiglio.</string>
     <string name="forge_tg_own_minutes">Minuti attivi a settimana: %1$d</string>
     <string name="forge_tg_own_days">Giorni di forza a settimana: %1$d</string>
+    <string name="coach_semantic_memory">Memoria semantica</string>
+    <string name="coach_semantic_memory_body">Trova ciò che è collegato a quanto hai detto al coach, su questo telefono e senza caricarlo.</string>
+    <string name="coach_semantic_model_needed">La memoria ha bisogno una volta di un file di modello (circa 344 MB). Viene verificato e resta su questo telefono.</string>
+    <string name="coach_semantic_model_loading">Caricamento del modello… %1$d %%</string>
+    <string name="coach_semantic_model_failed">Il download non è terminato. Riprova con il Wi-Fi.</string>
+    <string name="coach_semantic_model_download">Carica il modello (344 MB)</string>
+    <string name="coach_semantic_building">Costruzione della memoria…</string>
+    <string name="coach_semantic_progress">Memoria costruita</string>
+    <string name="coach_semantic_rest_at_night">Il resto viene costruito di notte mentre il telefono si ricarica, e un po\' alla volta mentre NOOP è aperta.</string>
+    <string name="coach_semantic_build_now">Costruisci ora</string>
+    <string name="coach_semantic_keep_ready">Memoria sempre pronta</string>
+    <string name="coach_semantic_keep_ready_body">Tiene la memoria caricata mentre NOOP è aperta, così il coach risponde subito usandola. Usa circa 330 MB di memoria e un po\' più di batteria.</string>
+    <string name="coach_semantic_holds">Cosa contiene la memoria</string>
+    <string name="coach_semantic_of">%1$d di %2$d</string>
+    <string name="coach_semantic_last_night">Ultima esecuzione notturna: %1$s</string>
+    <string name="coach_semantic_no_night">Nessuna esecuzione notturna ancora. Avviene mentre il telefono si ricarica di notte.</string>
+    <string name="coach_semantic_remove_where">Per togliere qualcosa, eliminalo dove si trova: un fatto qui sopra, una conversazione nel coach, una risposta nel diario.</string>
 </resources>

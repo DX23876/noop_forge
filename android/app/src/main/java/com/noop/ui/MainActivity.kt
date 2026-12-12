@@ -94,6 +94,20 @@ class MainActivity : ComponentActivity() {
         // The Studio's session notes are planned again: the plan's rows may have moved while the app was away
         // (iOS `StrandiOSApp` foreground, `StudioReminderScheduler.replan`).
         lifecycleScope.launch { runCatching { com.noop.ui.forge.studio.StudioReminderScheduler.replan(applicationContext) } }
+        // The coach memory works its backlog at the daily-use pace while the app is open and, with "always ready",
+        // loads its model now (iOS `semanticMemoryAppBecameActive`).
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching {
+                com.noop.ai.CoachMemoryModel.installIfPresent(applicationContext)
+                com.noop.core.CoreCoachMemory.appBecameActive(applicationContext)
+            }
+        }
+    }
+
+    /** Leaving the app stops the memory's work and releases its model, as iOS does on background. */
+    override fun onStop() {
+        super.onStop()
+        Thread { runCatching { com.noop.core.CoreCoachMemory.appWentToBackground() } }.start()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -191,6 +205,9 @@ class MainActivity : ComponentActivity() {
 
         // K5: self-heal the scheduled Coach morning-brief job (no-op when off / already scheduled).
         runCatching { CoachBriefScheduler.reschedule(applicationContext) }
+
+        // The coach memory's night run while charging (iOS `SemanticMemoryBackgroundTask`).
+        runCatching { com.noop.ai.CoachMemoryScheduler.reschedule(applicationContext) }
 
         // The coach's daily check-in and plan reminders (`CoachCheckIn`, `PlanReminder`): re-armed after a reboot
         // or update, and in "When I wake up" mode the wake time is learned again on every launch, as iOS does.

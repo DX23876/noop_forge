@@ -1,0 +1,71 @@
+package com.noop.ai
+
+import android.content.Context
+import com.noop.core.CoreCoachMemory
+import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
+
+/**
+ * The coach memory's embedding model on Android (2026-12-12): the same Nomic Embed v2 file the iPhone bundles, loaded
+ * once from the fork's own release and checked against the pinned SHA-256 (Tools/bootstrap-nomic.sh) before the core
+ * may use it. Kept in app storage; nothing about the wearer is sent.
+ */
+object CoachMemoryModel {
+    const val FILE_NAME = "nomic-embed-text-v2-moe.Q4_K_M.gguf"
+    const val SHA256 = "b5fb2811647b8ef461519a68a3bf67014a84a66a130c8a2af9413ff9f06d3f22"
+    const val SIZE_BYTES = 344_000_000L
+    private const val URL = "https://github.com/DX23876/noop_forge/releases/download/coach-memory-model/$FILE_NAME"
+
+    fun file(context: Context): File = File(File(context.filesDir, "coach-memory"), FILE_NAME)
+
+    fun isDownloaded(context: Context): Boolean = file(context).length() > 0
+
+    /** Hands the model to the core when its file is here. Cheap: the core loads the file only when it needs it. */
+    fun installIfPresent(context: Context): Boolean =
+        isDownloaded(context) && CoreCoachMemory.installModel(file(context).absolutePath)
+
+    /** Downloads, checks and installs the model; [progress] gets 0..1. Returns null on success, else a reason. */
+    fun download(context: Context, progress: (Float) -> Unit): String? {
+        val target = file(context)
+        target.parentFile?.mkdirs()
+        val part = File(target.parentFile, "$FILE_NAME.part")
+        return try {
+            val request = okhttp3.Request.Builder().url(URL)
+                .header("User-Agent", "NOOP-Forge/1 (offline-first health app; coach memory model)").build()
+            val digest = MessageDigest.getInstance("SHA-256")
+            okhttp3.OkHttpClient.Builder().readTimeout(120, TimeUnit.SECONDS).build()
+                .newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) return "download"
+                    val body = response.body ?: return "download"
+                    val total = body.contentLength().takeIf { it > 0 } ?: SIZE_BYTES
+                    body.byteStream().use { input ->
+                        part.outputStream().use { output ->
+                            val buffer = ByteArray(1 shl 16)
+                            var done = 0L
+                            while (true) {
+                                val n = input.read(buffer)
+                                if (n < 0) break
+                                output.write(buffer, 0, n)
+                                digest.update(buffer, 0, n)
+                                done += n
+                                progress((done.toFloat() / total).coerceIn(0f, 1f))
+                            }
+                        }
+                    }
+                }
+            val hex = digest.digest().joinToString("") { "%02x".format(it) }
+            if (hex != SHA256) return "checksum"
+            if (!part.renameTo(target)) return "storage"
+            if (!CoreCoachMemory.installModel(target.absolutePath)) return "install"
+            null
+        } catch (e: Exception) {
+            "download"
+        } finally {
+            part.delete()
+        }
+    }
+
+    /** Removes the model file (the index stays and waits for a model again). */
+    fun delete(context: Context) { file(context).delete() }
+}

@@ -23,7 +23,10 @@ protocol CoachMemoryIndex: AnyObject {
     func prewarm(conversations: [CoachConversation], journalEntries: [JournalEntry],
                  allowedScopes: Set<SemanticConsentScope>) async
     func performMaintenance(conversations: [CoachConversation], journalEntries: [JournalEntry],
-                            allowedScopes: Set<SemanticConsentScope>, limit: Int) async
+                            allowedScopes: Set<SemanticConsentScope>, limit: Int?,
+                            context: IndexingConditions.Context) async
+    func appBecameActive()
+    func appWentToBackground() async
     func reconcile(conversations: [CoachConversation], journalEntries: [JournalEntry],
                    allowedScopes: Set<SemanticConsentScope>) async
     func startManualIndexing()
@@ -41,7 +44,10 @@ final class NoCoachMemoryIndex: CoachMemoryIndex {
     func prewarm(conversations: [CoachConversation], journalEntries: [JournalEntry],
                  allowedScopes: Set<SemanticConsentScope>) async {}
     func performMaintenance(conversations: [CoachConversation], journalEntries: [JournalEntry],
-                            allowedScopes: Set<SemanticConsentScope>, limit: Int) async {}
+                            allowedScopes: Set<SemanticConsentScope>, limit: Int?,
+                            context: IndexingConditions.Context) async {}
+    func appBecameActive() {}
+    func appWentToBackground() async {}
     func reconcile(conversations: [CoachConversation], journalEntries: [JournalEntry],
                    allowedScopes: Set<SemanticConsentScope>) async {}
     func startManualIndexing() {}

@@ -8738,4 +8738,21 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_tg_own_caption">你的目标会替代此卡片中的建议。建议仍以你的重点为准。</string>
     <string name="forge_tg_own_minutes">每周活动分钟数：%1$d</string>
     <string name="forge_tg_own_days">每周力量日：%1$d</string>
+    <string name="coach_semantic_memory">语义记忆</string>
+    <string name="coach_semantic_memory_body">在这部手机上查找与你告诉教练的内容相关的信息，不会上传。</string>
+    <string name="coach_semantic_model_needed">记忆需要一次性下载模型文件（约 344 MB）。文件会经过校验并保存在这部手机上。</string>
+    <string name="coach_semantic_model_loading">正在加载模型… %1$d %%</string>
+    <string name="coach_semantic_model_failed">下载未完成。请连接 Wi-Fi 后重试。</string>
+    <string name="coach_semantic_model_download">加载模型（344 MB）</string>
+    <string name="coach_semantic_building">正在建立记忆…</string>
+    <string name="coach_semantic_progress">记忆已建立</string>
+    <string name="coach_semantic_rest_at_night">其余部分会在夜间充电时建立，NOOP 打开时也会一点点建立。</string>
+    <string name="coach_semantic_build_now">立即建立</string>
+    <string name="coach_semantic_keep_ready">记忆始终就绪</string>
+    <string name="coach_semantic_keep_ready_body">NOOP 打开期间保持记忆加载，教练可以立即用它回答。约占用 330 MB 内存，耗电略多。</string>
+    <string name="coach_semantic_holds">记忆包含的内容</string>
+    <string name="coach_semantic_of">%1$d / %2$d</string>
+    <string name="coach_semantic_last_night">上次夜间运行：%1$s</string>
+    <string name="coach_semantic_no_night">还没有夜间运行。它会在手机夜间充电时运行。</string>
+    <string name="coach_semantic_remove_where">要删除某项内容，请在它所在的位置删除：上方的事实、教练中的对话、日志中的回答。</string>
 </resources>

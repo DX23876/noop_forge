@@ -3,7 +3,7 @@
 # every shared library it needs at runtime, into the jniLibs directory given as the only argument
 # (<out>/arm64-v8a/*.so). Gradle's buildSwiftCore task runs it.
 #
-# Needs a swift.org toolchain matching the Swift SDK for Android (6.4.1), that SDK installed with
+# Needs cmake for llama.cpp, a swift.org toolchain matching the Swift SDK for Android (6.4.1), that SDK installed with
 # `swift sdk install`, and NDK r30 (ANDROID_NDK_HOME, or $ANDROID_HOME/ndk/30.0.16248370). NOOP_SWIFT points at
 # the swift binary; by default the toolchain under ~/Library/Developer/Toolchains on macOS, `swift` on Linux.
 set -euo pipefail
@@ -41,6 +41,9 @@ if [ ! -f "$SQLITE/libsqlite3.so" ]; then
     -Wl,-z,max-page-size=16384 -o "$SQLITE/libsqlite3.so" "$SQLITE/sqlite3.c"
 fi
 
+# llama.cpp for the coach memory's embedding model, the same release the iPhone ships (build-llama.sh).
+LLAMA="$("$HERE/build-llama.sh" "$NDK" "$BUILD" | tail -1)"
+
 PKG="$ROOT/Packages/NoopCoreJNI"
 SCRATCH="$BUILD/swiftpm"
 "$SWIFT" package resolve --package-path "$PKG" --scratch-path "$SCRATCH" >/dev/null
@@ -59,7 +62,7 @@ printf 'Name: zlib\nDescription: zlib from the NDK sysroot\nVersion: 1.3\nLibs: 
 export PKG_CONFIG_PATH="$PKGCONFIG"
 FLAGS=(--package-path "$PKG" --scratch-path "$SCRATCH" -c release --swift-sdk "$SDK_ID" --triple "$TRIPLE"
        --pkg-config-path "$PKGCONFIG"
-       -Xcc "-I$SQLITE" -Xlinker "-L$SQLITE" -Xlinker -z -Xlinker max-page-size=16384 "${EXTRA[@]}")
+       -Xcc "-I$SQLITE" -Xlinker "-L$SQLITE" -Xcc "-I$LLAMA/include" -Xlinker "-L$LLAMA/lib" -Xlinker -z -Xlinker max-page-size=16384 "${EXTRA[@]}")
 "$SWIFT" build "${FLAGS[@]}" --product NoopCore
 BIN="$("$SWIFT" build "${FLAGS[@]}" --show-bin-path)"
 
@@ -81,7 +84,7 @@ while [ ${#queue[@]} -gt 0 ]; do
   done_list="$done_list$lib "
   case "$SYSTEM" in *" $lib "*) continue ;; esac
   src=""
-  for dir in "$BIN" "$RUNTIME" "$CXX" "$SQLITE"; do [ -f "$dir/$lib" ] && { src="$dir/$lib"; break; }; done
+  for dir in "$BIN" "$RUNTIME" "$CXX" "$SQLITE" "$LLAMA/lib"; do [ -f "$dir/$lib" ] && { src="$dir/$lib"; break; }; done
   [ -n "$src" ] || { echo "build-swift-core: $lib is needed but was not found" >&2; exit 1; }
   cp "$src" "$DEST/"
   # Debug sections would make the APK several times larger; crashes are read from the Swift error, not symbols.

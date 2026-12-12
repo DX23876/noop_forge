@@ -579,7 +579,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                      textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 CoachTopicChipsAndroid(chrome) { vm.setTopic(it) }
             }
-            if (sending) CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c))
+            if (sending) CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c), chrome.memoryLine)
             // A page's own questions (its header's coach button) come before the general starters, as on iOS.
             if (chrome.showSuggestions) SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { suggestions }, onPick = { input = it })
             if (onOpenHistory != null && !chrome.isPrivate) {
@@ -616,7 +616,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                 // A5: what the coach is doing until the reply's first words arrive; then the reply itself streams.
                 if ((sending || chrome.transcribing) && messages.lastOrNull()?.role != "assistant") {
                     Spacer(Modifier.height(16.dp))
-                    CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c))
+                    CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c), chrome.memoryLine)
                 }
                 Spacer(Modifier.height(10.dp))
                 // K7: follow-up suggestion chips after each assistant reply (when not mid-send); right after a

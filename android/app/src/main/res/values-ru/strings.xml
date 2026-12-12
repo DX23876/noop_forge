@@ -9002,4 +9002,21 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tg_own_caption">Ваша цель заменяет рекомендацию в этой карточке. Совет по-прежнему учитывает ваш фокус.</string>
     <string name="forge_tg_own_minutes">Активных минут в неделю: %1$d</string>
     <string name="forge_tg_own_days">Силовых дней в неделю: %1$d</string>
+    <string name="coach_semantic_memory">Смысловая память</string>
+    <string name="coach_semantic_memory_body">Находит связанное с тем, что ты рассказывал коучу, на этом телефоне и без отправки.</string>
+    <string name="coach_semantic_model_needed">Памяти один раз нужен файл модели (около 344 МБ). Он проверяется и остаётся на этом телефоне.</string>
+    <string name="coach_semantic_model_loading">Загрузка модели… %1$d %%</string>
+    <string name="coach_semantic_model_failed">Загрузка не завершилась. Попробуй ещё раз по Wi-Fi.</string>
+    <string name="coach_semantic_model_download">Загрузить модель (344 МБ)</string>
+    <string name="coach_semantic_building">Память строится…</string>
+    <string name="coach_semantic_progress">Память построена</string>
+    <string name="coach_semantic_rest_at_night">Остальное строится ночью во время зарядки и понемногу, пока NOOP открыт.</string>
+    <string name="coach_semantic_build_now">Построить сейчас</string>
+    <string name="coach_semantic_keep_ready">Память всегда готова</string>
+    <string name="coach_semantic_keep_ready_body">Держит память загруженной, пока NOOP открыт, чтобы коуч сразу отвечал с её помощью. Занимает около 330 МБ памяти и немного больше заряда.</string>
+    <string name="coach_semantic_holds">Что содержит память</string>
+    <string name="coach_semantic_of">%1$d из %2$d</string>
+    <string name="coach_semantic_last_night">Последний ночной проход: %1$s</string>
+    <string name="coach_semantic_no_night">Ночного прохода ещё не было. Он идёт, пока телефон заряжается ночью.</string>
+    <string name="coach_semantic_remove_where">Чтобы что-то убрать, удали это там, где оно хранится: факт выше, разговор в коуче, ответ в дневнике.</string>
 </resources>

@@ -365,6 +365,8 @@ targets:
           # Best-effort local semantic-memory indexing. No network access; iOS decides whether and when
           # the processing lease is granted.
           - $(PRODUCT_BUNDLE_IDENTIFIER).semanticmemory
+          # iOS 26: "Build memory now" may continue behind the app with a progress display.
+          - $(PRODUCT_BUNDLE_IDENTIFIER).semanticmemory.build.*
           # Best-effort fallback that writes already-banked WHOOP data to HealthKit when iOS grants
           # background time. Fresh offloads also write immediately from their completion hook.
           - $(PRODUCT_BUNDLE_IDENTIFIER).healthwriteback

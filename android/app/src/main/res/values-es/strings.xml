@@ -8932,4 +8932,21 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_tg_own_caption">Tu propio objetivo sustituye la recomendación en esta tarjeta. Tu enfoque sigue guiando el consejo.</string>
     <string name="forge_tg_own_minutes">Minutos activos por semana: %1$d</string>
     <string name="forge_tg_own_days">Días de fuerza por semana: %1$d</string>
+    <string name="coach_semantic_memory">Memoria semántica</string>
+    <string name="coach_semantic_memory_body">Encuentra lo relacionado con lo que le contaste al coach, en este teléfono y sin subirlo.</string>
+    <string name="coach_semantic_model_needed">La memoria necesita un archivo de modelo una vez (unos 344 MB). Se comprueba y se queda en este teléfono.</string>
+    <string name="coach_semantic_model_loading">Cargando el modelo… %1$d %%</string>
+    <string name="coach_semantic_model_failed">La descarga no terminó. Vuelve a intentarlo con wifi.</string>
+    <string name="coach_semantic_model_download">Cargar el modelo (344 MB)</string>
+    <string name="coach_semantic_building">Construyendo la memoria…</string>
+    <string name="coach_semantic_progress">Memoria construida</string>
+    <string name="coach_semantic_rest_at_night">El resto se construye por la noche mientras el teléfono carga, y poco a poco mientras NOOP está abierta.</string>
+    <string name="coach_semantic_build_now">Construir ahora</string>
+    <string name="coach_semantic_keep_ready">Memoria siempre lista</string>
+    <string name="coach_semantic_keep_ready_body">Mantiene la memoria cargada mientras NOOP está abierta, así el coach responde con ella al momento. Usa unos 330 MB de memoria y algo más de batería.</string>
+    <string name="coach_semantic_holds">Lo que contiene la memoria</string>
+    <string name="coach_semantic_of">%1$d de %2$d</string>
+    <string name="coach_semantic_last_night">Última ejecución nocturna: %1$s</string>
+    <string name="coach_semantic_no_night">Aún no hay ejecución nocturna. Se hace mientras el teléfono carga por la noche.</string>
+    <string name="coach_semantic_remove_where">Para quitar algo, bórralo donde está: un dato arriba, una conversación en el coach, una respuesta en el diario.</string>
 </resources>

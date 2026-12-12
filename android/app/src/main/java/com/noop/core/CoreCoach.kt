@@ -29,6 +29,8 @@ object CoreCoach {
         /** The new chat parts' words from the iOS catalogue (`chatWords` in the core), and the empty chat's greeting. */
         val words: Map<String, String> = emptyMap(), val greeting: String = "",
         val showSuggestions: Boolean = true,
+        /** Under the thinking line: the memory is loading or still being built (iOS `chatStatusLine`). */
+        val memoryLine: String? = null,
     ) {
         /** One of [words], or the English fallback while the core has not answered yet. */
         fun w(key: String, fallback: String = ""): String = words[key] ?: fallback
@@ -630,7 +632,7 @@ object CoreCoach {
                       strings("queued"), o.optBoolean("transcribing"), opt("thinkingLine"), o.optBoolean("isPrivate"),
                       opt("topic"), opt("chatVerbosity"), o.optBoolean("acceptsPhotos"), o.optBoolean("voiceMessages"),
                       choices("topics"), choices("verbosities"), labels("chatLabels"), o.optString("greeting"),
-                      o.optBoolean("showSuggestions", true))
+                      o.optBoolean("showSuggestions", true), memoryLine = opt("memoryLine"))
     }
 
     private fun call(op: String, args: String): JSONObject? {

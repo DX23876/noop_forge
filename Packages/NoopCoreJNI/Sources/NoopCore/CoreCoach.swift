@@ -134,6 +134,8 @@ enum CoreCoach {
             struct Wire: Encodable { var lines: [Line]; var unmatched: [CoachFoodLogging.Guess] }
             return CoreRead.json(Wire(lines: result.lines.map { Line(item: $0.item, grams: $0.grams) }, unmatched: result.unmatched))
         }
+        // The coach memory (2026-12-12): status, model install and the runs WorkManager starts.
+        if op.hasPrefix("coach.memory.") { return await CoreCoachMemory.run(op, args: args, coach: coach) }
         let id = (args["id"] as? String).flatMap(UUID.init(uuidString:))
         switch op {
         case "coach.configure":
@@ -711,6 +713,8 @@ enum CoreCoach {
             } else {
                 thinkingLine = String(localized: "\(coachName) is writing…")
             }
+            // Whether this answer draws on the memory, the line iOS shows under its thinking line (2026-12-12).
+            memoryLine = CoachSemanticMemory.shared.chatStatusLine
             let convo = coach.activeConversation
             isPrivate = convo?.isPrivate ?? false
             topic = convo?.topic?.rawValue
@@ -726,6 +730,7 @@ enum CoreCoach {
         var queued: [String] = []
         var transcribing = false
         var thinkingLine: String?
+        var memoryLine: String?
         var isPrivate = false
         var topic: String?
         var chatVerbosity: String?

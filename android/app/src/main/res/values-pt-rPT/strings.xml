@@ -8924,4 +8924,21 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_tg_own_caption">O teu objetivo substitui a recomendação neste cartão. O teu foco continua a orientar o conselho.</string>
     <string name="forge_tg_own_minutes">Minutos ativos por semana: %1$d</string>
     <string name="forge_tg_own_days">Dias de força por semana: %1$d</string>
+    <string name="coach_semantic_memory">Memória semântica</string>
+    <string name="coach_semantic_memory_body">Encontra o que está relacionado com o que disseste ao coach, neste telemóvel e sem enviar nada.</string>
+    <string name="coach_semantic_model_needed">A memória precisa uma vez de um ficheiro de modelo (cerca de 344 MB). É verificado e fica neste telemóvel.</string>
+    <string name="coach_semantic_model_loading">A carregar o modelo… %1$d %%</string>
+    <string name="coach_semantic_model_failed">A transferência não terminou. Tenta de novo com Wi-Fi.</string>
+    <string name="coach_semantic_model_download">Carregar o modelo (344 MB)</string>
+    <string name="coach_semantic_building">A construir a memória…</string>
+    <string name="coach_semantic_progress">Memória construída</string>
+    <string name="coach_semantic_rest_at_night">O resto é construído à noite enquanto o telemóvel carrega, e aos poucos enquanto a NOOP está aberta.</string>
+    <string name="coach_semantic_build_now">Construir agora</string>
+    <string name="coach_semantic_keep_ready">Memória sempre pronta</string>
+    <string name="coach_semantic_keep_ready_body">Mantém a memória carregada enquanto a NOOP está aberta, para o coach responder logo com ela. Usa cerca de 330 MB de memória e um pouco mais de bateria.</string>
+    <string name="coach_semantic_holds">O que a memória contém</string>
+    <string name="coach_semantic_of">%1$d de %2$d</string>
+    <string name="coach_semantic_last_night">Última execução noturna: %1$s</string>
+    <string name="coach_semantic_no_night">Ainda sem execução noturna. Acontece enquanto o telemóvel carrega durante a noite.</string>
+    <string name="coach_semantic_remove_where">Para remover algo, apaga-o onde está: um facto acima, uma conversa no coach, uma resposta no diário.</string>
 </resources>

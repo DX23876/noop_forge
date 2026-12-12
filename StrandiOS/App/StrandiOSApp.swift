@@ -120,6 +120,7 @@ struct StrandiOSApp: App {
         // never fires; the macOS timer, foreground catch-up, and "Run now" already work without it.
         ScheduledDebugExport.register()
         SemanticMemoryBackgroundTask.register()
+        CoachSemanticMemory.installAppleDeviceConditions()
         // Foreground presentation: without a delegate, iOS suppresses a notification's banner while the app
         // is open, so a user testing the wind-down reminder with NOOP foregrounded sees nothing. Register
         // before the first scene so any early-fired notification is presented.
@@ -475,7 +476,7 @@ struct StrandiOSApp: App {
                 .onReceive(NotificationCenter.default.publisher(
                     for: UIApplication.didReceiveMemoryWarningNotification
                 )) { _ in
-                    Task { await model.coach.unloadSemanticMemory() }
+                    Task { await model.coach.semanticMemoryAppWentToBackground() }
                 }
                 .onReceive(NotificationCenter.default.publisher(
                     for: ProcessInfo.thermalStateDidChangeNotification
@@ -612,10 +613,9 @@ struct StrandiOSApp: App {
                 Task { await FoodReminders.replan(repo: model.repo, profile: Repository.analyticsProfile(model.profile)) }
                 // The Studio's session notes likewise: the plan's rows may have moved while the app was away.
                 Task { await StudioReminderScheduler.replan(repo: model.repo) }
-                if CoachSemanticMemory.shared.foregroundCatchUpIsDue() {
-                    CoachSemanticMemory.shared.markForegroundCatchUp()
-                    Task { await model.coach.performSemanticMemoryMaintenance(limit: 64) }
-                }
+                // The coach memory works its backlog at the daily-use pace while the app is open (IndexingPace), and
+                // with "always ready" loads its model now; the nightly task on the charger does the bulk.
+                Task { await model.coach.semanticMemoryAppBecameActive() }
                 // #1538: settle a re-score an earlier background attempt could not finish, rather than
                 // waiting on the 15-minute idle tick now that there is a foreground with no suspension
                 // deadline. A no-op unless one is genuinely outstanding.

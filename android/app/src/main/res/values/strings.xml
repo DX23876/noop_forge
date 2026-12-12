@@ -8914,4 +8914,21 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_tg_own_caption">Your own goal replaces the recommendation in this card. Your focus still guides the advice.</string>
     <string name="forge_tg_own_minutes">Active minutes a week: %1$d</string>
     <string name="forge_tg_own_days">Strength days a week: %1$d</string>
+    <string name="coach_semantic_memory">Semantic memory</string>
+    <string name="coach_semantic_memory_body">Finds related things you told the coach, on this phone, without uploading them.</string>
+    <string name="coach_semantic_model_needed">The memory needs a model file once (about 344 MB). It is checked and stays on this phone.</string>
+    <string name="coach_semantic_model_loading">Loading the model… %1$d %%</string>
+    <string name="coach_semantic_model_failed">The download did not finish. Try again on Wi-Fi.</string>
+    <string name="coach_semantic_model_download">Load the model (344 MB)</string>
+    <string name="coach_semantic_building">Building memory…</string>
+    <string name="coach_semantic_progress">Memory built</string>
+    <string name="coach_semantic_rest_at_night">The rest is built at night while the phone charges, and a little at a time while NOOP is open.</string>
+    <string name="coach_semantic_build_now">Build now</string>
+    <string name="coach_semantic_keep_ready">Memory always ready</string>
+    <string name="coach_semantic_keep_ready_body">Keeps the memory loaded while NOOP is open, so the coach answers from it straight away. Uses about 330 MB of memory and a little more battery.</string>
+    <string name="coach_semantic_holds">What the memory holds</string>
+    <string name="coach_semantic_of">%1$d of %2$d</string>
+    <string name="coach_semantic_last_night">Last night run: %1$s</string>
+    <string name="coach_semantic_no_night">No night run yet. It runs while the phone charges overnight.</string>
+    <string name="coach_semantic_remove_where">To remove something, delete it where it lives: a fact above, a conversation in the coach, an answer in the journal.</string>
 </resources>

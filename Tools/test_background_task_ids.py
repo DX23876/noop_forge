@@ -37,11 +37,13 @@ REGISTER = re.compile(
 # How every scheduler builds its identifier, so it tracks BUNDLE_ID_PREFIX at runtime:
 #   static let taskIdentifier = (Bundle.main.bundleIdentifier ?? "com.noopapp.noop") + ".rescore"
 # Only the suffix is comparable with `project.yml`, where the prefix is $(PRODUCT_BUNDLE_IDENTIFIER).
+# A continued-processing task (iOS 26) appends a unique tail to a prefix ending in a dot; `project.yml` permits it as
+# `<prefix>.*`, so a declared prefix with a trailing dot is compared as that wildcard.
 DECLARED_SUFFIX = re.compile(
-    r"Bundle\.main\.bundleIdentifier\s*\?\?\s*\"[^\"]*\"\s*\)\s*\+\s*\"\.([A-Za-z0-9]+)\"")
+    r"Bundle\.main\.bundleIdentifier\s*\?\?\s*\"[^\"]*\"\s*\)\s*\+\s*\"\.([A-Za-z0-9.]+)\"")
 
 # One permitted entry: `- $(PRODUCT_BUNDLE_IDENTIFIER).rescore`
-PERMITTED_ENTRY = re.compile(r"^\s*-\s*\$\(PRODUCT_BUNDLE_IDENTIFIER\)\.([A-Za-z0-9]+)\s*$")
+PERMITTED_ENTRY = re.compile(r"^\s*-\s*\$\(PRODUCT_BUNDLE_IDENTIFIER\)\.([A-Za-z0-9.]+\*?)\s*$")
 
 PERMITTED_KEY = "BGTaskSchedulerPermittedIdentifiers:"
 
@@ -61,7 +63,7 @@ def registered_suffixes() -> tuple[set[str], list[str]]:
         text = path.read_text(encoding="utf-8")
         if not REGISTER.search(text):
             continue
-        found = set(DECLARED_SUFFIX.findall(text))
+        found = {suffix + "*" if suffix.endswith(".") else suffix for suffix in DECLARED_SUFFIX.findall(text)}
         if found:
             suffixes |= found
         else:
