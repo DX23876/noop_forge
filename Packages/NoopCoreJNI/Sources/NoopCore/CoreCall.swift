@@ -442,6 +442,10 @@ public enum CoreCall {
         if op.hasPrefix("studio.") { return await CoreStudio.run(op, args, reader: reader) }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }
         if op.hasPrefix("journal.") { return await CoreJournal.run(op, args: args, json: argsJSON, reader: reader) }
+        // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
+        if op.hasPrefix("coach.patterns"), let handled = await CoreHiddenPatterns.run(op, args: args, store: store) {
+            return handled
+        }
         // The coach and the goal screens built on its stores run over the persisted goals (`CoreGoalHost`).
         if op.hasPrefix("coach.") || op.hasPrefix("goals.onboarding") || op.hasPrefix("goals.editor") {
             return await CoreGoalHost.with(store) {

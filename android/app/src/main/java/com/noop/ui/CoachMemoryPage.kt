@@ -90,6 +90,7 @@ fun CoachMemoryPage() {
                 }
             }
             SemanticMemoryCard()
+            HiddenPatternsCard()
         }
     }
     editing?.let { f ->
@@ -262,4 +263,78 @@ internal fun CoachMemoryModelRow(allowsDelete: Boolean = true, onChanged: () -> 
             }
         }
     }
+}
+
+/**
+ * The owner's hidden pattern list, as iOS `HiddenPatternsCard` (memory coach package 5): off until switched on; each
+ * find in the core's words with how the days since judged it, and "Did you know that already?".
+ */
+@Composable
+private fun HiddenPatternsCard() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val prefs = remember { context.getSharedPreferences("noop_coach_patterns", android.content.Context.MODE_PRIVATE) }
+    var show by remember { mutableStateOf(prefs.getBoolean("coach.patterns.show", false)) }
+    var words by remember { mutableStateOf<com.noop.core.CoreHiddenPatterns.Words?>(null) }
+    fun reload() { scope.launch { words = withContext(Dispatchers.IO) { com.noop.core.CoreHiddenPatterns.words(context) } } }
+    LaunchedEffect(Unit) { reload() }
+    val w = words ?: return
+    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(w.toggle, style = NoopType.body, color = Palette.textPrimary)
+                    Text(w.toggleCaption, style = NoopType.caption, color = Palette.textSecondary)
+                }
+                androidx.compose.material3.Switch(show, { on ->
+                    show = on
+                    prefs.edit().putBoolean("coach.patterns.show", on).apply()
+                })
+            }
+            if (!show) return@Column
+            Text(w.intro, style = NoopType.caption, color = Palette.textSecondary)
+            if (w.rows.isEmpty()) Text(w.empty, style = NoopType.subhead, color = Palette.textSecondary)
+            w.rows.forEach { row ->
+                HiddenPatternRow(row, w) { knew ->
+                    scope.launch {
+                        withContext(Dispatchers.IO) { com.noop.core.CoreHiddenPatterns.react(row.id, knew) }
+                        reload()
+                    }
+                }
+            }
+            Text(w.footnote, style = NoopType.caption, color = Palette.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun HiddenPatternRow(row: com.noop.core.CoreHiddenPatterns.Row, w: com.noop.core.CoreHiddenPatterns.Words,
+                             answer: (Boolean) -> Unit) {
+    val stateColor = when (row.state) {
+        "confirmed" -> Palette.statusPositive
+        "rejected" -> Palette.textTertiary
+        else -> Palette.accent
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+        Text(row.stateLabel.uppercase(), style = NoopType.overline, color = stateColor)
+        Text(row.sentence, style = NoopType.subhead, color = Palette.textPrimary)
+        Text(row.detail, style = NoopType.caption, color = Palette.textSecondary)
+        row.note?.let { Text(it, style = NoopType.caption, color = Palette.textSecondary) }
+        if (row.state != "rejected") {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(w.question, style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f))
+                PatternChoice(w.knew, row.reaction == "knew") { answer(true) }
+                PatternChoice(w.new, row.reaction == "new") { answer(false) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PatternChoice(title: String, selected: Boolean, onClick: () -> Unit) {
+    Text(title, style = NoopType.caption, color = if (selected) Palette.surfaceBase else Palette.accent,
+         modifier = Modifier.clip(RoundedCornerShape(50))
+             .background(if (selected) Palette.accent else Palette.accent.copy(alpha = 0.12f))
+             .clickable(onClick = onClick)
+             .padding(horizontal = 10.dp, vertical = 5.dp))
 }

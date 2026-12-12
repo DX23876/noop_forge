@@ -3132,6 +3132,24 @@ final class Repository: ObservableObject {
         }
     }
 
+    /// The owner's hidden pattern list (memory coach package 5): what the weekly pass stored, worded as on Android.
+    func hiddenPatternWords() async -> HiddenPatternsText.Words? {
+        guard let store = await ensureStore() else { return nil }
+        let rows = (try? await store.hiddenPatterns()) ?? []
+        let reactions = await HiddenPatternsPass.reactions(store: store, ids: rows.map(\.id))
+        let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        return HiddenPatternsText.words(rows, reactions: reactions) {
+            JournalAnswers.displayName($0, languageTag: Self.journalLanguageTag, settings: settings)
+        }
+    }
+
+    /// The owner's answer to one find: knew it, or new to them.
+    func setHiddenPatternReaction(id: String, knew: Bool) async {
+        guard let store = await ensureStore() else { return }
+        await HiddenPatternsPass.setReaction(knew ? .knew : .new, id: id, store: store)
+    }
+
     /// The shown name of a journal key (a behaviour id, a feeling end, an own entry or an unsorted wording).
     func journalName(_ key: String) async -> String {
         let settings = Dictionary(((try? await ensureStore()?.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },

@@ -993,6 +993,13 @@ public final class DailyAnalysis {
             await JournalEffectsPass.run(reader: reader, now: now, force: true)
         case .athleteModel:
             try await runAthleteModelPass(store: store, now: now, force: true)
+        case .hiddenPatterns:
+            let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+            let reader = StoreReader(store: store, activeDeviceId: (try? registry.activeDeviceId()) ?? deviceId,
+                                     registeredWhoopIds: ((try? registry.all()) ?? []).compactMap {
+                                         $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
+                                     })
+            await HiddenPatternsPass.run(reader: reader, now: now, force: true)
         case .publish:
             await repo.refresh(days: 120)
         }
@@ -4538,6 +4545,8 @@ public final class DailyAnalysis {
                                      })
             await JournalSources.run(reader: reader)
             await JournalEffectsPass.run(reader: reader)
+            // Memory coach (package 5): hidden patterns, once a week, after the journal step folded the answers.
+            await HiddenPatternsPass.run(reader: reader)
         }
         markPostLoopPhase("journal-effects")
 

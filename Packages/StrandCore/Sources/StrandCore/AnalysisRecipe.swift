@@ -396,6 +396,10 @@ public enum AnalysisRecipe {
     // instead of the first single elevated night after the period, and the cycle length comes only from logged
     // period starts. Nothing of it is stored: the cycle page, the phase, the fertile-days history, the training
     // pattern and the illness reading compute it on read from the stored nights, so no rebuild step is added.
+    // AI-40 also carries (2026-12-12, fork, memory coach package 5): a new derived table, `hiddenPattern` (GRDB v119),
+    // holds what the weekly search for hidden patterns found in the wearer's own history and how the days after each
+    // find judged it (`HiddenPatternsPass`). The rebuild's `.hiddenPatterns` step runs it once over the rebuilt
+    // series; the daily pass runs it again every seven days. No stored input is rewritten.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
@@ -434,6 +438,8 @@ public enum AnalysisRecipe {
         /// The Training Studio's personal athlete model (`AthleteModelPass`), computed again from the stored
         /// history after every series it reads (Charge, resting heart rate, sessions) was rebuilt.
         case athleteModel
+        /// Hidden patterns over the whole rebuilt history (`HiddenPatternsPass`), after the series it compares.
+        case hiddenPatterns
         /// The screens' snapshot, refreshed before the recipe cursor moves.
         case publish
     }

@@ -67,7 +67,7 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSettings*.kt", "android/app/src/main/java/com/noop/ui/Settings*.kt", "android/app/src/main/java/com/noop/ui/DataSourcesScreen.kt", "android/app/src/main/java/com/noop/ui/DevicesScreen.kt", "android/app/src/main/java/com/noop/ui/TestCentreScreen.kt", "android/app/src/main/java/com/noop/ui/BackupSyncScreen.kt", "android/app/src/main/java/com/noop/ui/AppleHealthScreen.kt"]
     },
     "coach": {
-      "ios": ["StrandiOS/Forge/ForgeCoach*.swift", "Strand/Screens/Coach*.swift"],
+      "ios": ["StrandiOS/Forge/ForgeCoach*.swift", "Strand/Screens/Coach*.swift", "Strand/Screens/HiddenPatternsCard.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeCoach*.kt", "android/app/src/main/java/com/noop/ui/Coach*.kt", "android/app/src/main/java/com/noop/ui/ChatGpt*.kt"]
     },
     "scores": {

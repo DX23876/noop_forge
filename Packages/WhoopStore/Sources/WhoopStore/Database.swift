@@ -2545,6 +2545,31 @@ extension WhoopStore {
                 """)
             try db.execute(sql: "CREATE INDEX studioFeedback_plan_day ON studioFeedback(planId, day)")
         }
+
+        // Memory coach (fork, 2026-12-12, package 5): hidden patterns, what the weekly search over the wearer's own
+        // history found and how the days after each find judged it (`HiddenPatternsPass`). Derived, replaced whole on
+        // every run, nothing existing touched; Android runs it through the shared core. Analysis migration required:
+        // yes, rides on AI-40 (`AnalysisRecipe.RebuildStep.hiddenPatterns`).
+        migrator.registerMigration("v119-hidden-pattern") { db in
+            try db.execute(sql: """
+                CREATE TABLE hiddenPattern (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  feature TEXT NOT NULL,
+                  outcome TEXT NOT NULL,
+                  lag INTEGER NOT NULL,
+                  condition TEXT,
+                  effect REAL NOT NULL,
+                  standardized REAL NOT NULL,
+                  pairs INTEGER NOT NULL,
+                  p REAL NOT NULL,
+                  foundDay TEXT NOT NULL,
+                  forward TEXT NOT NULL,
+                  state TEXT NOT NULL,
+                  suggestable INTEGER NOT NULL,
+                  computedDay TEXT NOT NULL
+                )
+                """)
+        }
         return migrator
     }
 }

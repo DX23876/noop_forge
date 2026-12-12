@@ -948,6 +948,8 @@ struct CoachSettingsView: View {
             semanticMemoryBar
             if semanticMemory.isEnabled, !semanticMemory.kindCounts.isEmpty { semanticContentsBar }
             if coach.dataConsent { memoryMaintenanceBar }
+            // Memory coach package 5: hidden patterns, for the owner only until they are trusted.
+            HiddenPatternsCard()
         }
         .navigationTitle("Memory")
         .coachSubpageHead("Memory")
