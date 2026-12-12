@@ -383,7 +383,10 @@ private fun TrainingWristCard() {
     var live by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.LIVE_SESSION)) }
     var workout by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.WORKOUT)) }
     SettingsCard(stringResource(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51),
-                 if (master) null else stringResource(R.string.training_wrist_disabled),
+                 listOfNotNull(
+                     if (master) null else stringResource(R.string.training_wrist_disabled),
+                     stringResource(R.string.training_wrist_quiet),
+                 ).joinToString(" "),
                  active = master && (intervals || live || workout)) {
         ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), intervals, enabled = master) {
             intervals = it; HapticPrefs.setEnabled(context, HapticPrefs.INTERVALS, it)

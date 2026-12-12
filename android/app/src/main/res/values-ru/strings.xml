@@ -9130,6 +9130,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_app_channels">Каналы уведомлений</string>
     <string name="notif_app_channels_empty">Каналы появляются, когда это приложение отправляет уведомление.</string>
     <string name="training_wrist_alerts">Оповещения на запястье во время тренировки</string>
+    <string name="training_wrist_quiet">В тихие часы эти оповещения о тренировках не вызывают вибрацию браслета.</string>
     <string name="training_wrist_disabled">Чтобы получать эти сигналы, включите уведомления на запястье в настройках.</string>
     <string name="notif_manage_app_alerts">Управление оповещениями приложений</string>
     <string name="notif_search_apps">Поиск приложений</string>

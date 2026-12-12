@@ -9058,6 +9058,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_app_channels">Canales de notificación</string>
     <string name="notif_app_channels_empty">Los canales aparecen cuando esta app envía una notificación.</string>
     <string name="training_wrist_alerts">Alertas de muñeca durante el entrenamiento</string>
+    <string name="training_wrist_quiet">Durante las horas de silencio, estas alertas de entrenamiento no hacen vibrar la pulsera.</string>
     <string name="training_wrist_disabled">Activa las alertas de muñeca en Ajustes para usar estos avisos.</string>
     <string name="notif_manage_app_alerts">Gestionar alertas de apps</string>
     <string name="notif_search_apps">Buscar apps</string>
