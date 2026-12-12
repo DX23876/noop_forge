@@ -43,9 +43,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
@@ -383,7 +385,16 @@ class WhoopConnectionService : Service() {
                         restTraits = restTraits,
                     ),
                 )
-            }.catch { /* belt-and-braces: a frozen notification beats a dead process */ }
+            }
+                // The projection asks the Swift core for the illness reading (`CoreIllness.alertMessage`, which
+                // blocks until the core answers). This scope is Main.immediate, so without this the combine ran
+                // that call on the UI thread: while the core was busy (an analysis pass, a screen's reads, or a
+                // job hopping onto the core's main actor, which drains on this same thread) every touch waited
+                // behind it and Android killed the app with "Input dispatching timed out" (field ANR trace
+                // 2026-12-12: main thread in SwiftCore.nativeCall under this combine). The cache is touched by
+                // this one upstream coroutine only, so moving it to Default keeps it single-threaded.
+                .flowOn(Dispatchers.Default)
+                .catch { /* belt-and-braces: a frozen notification beats a dead process */ }
                 // conflate + collect, NOT collectLatest (#82): the widget push suspends in Glance
                 // machinery longer than the live-HR emission interval, so collectLatest cancelled
                 // every push mid-flight and the widget starved on stale data the moment HR started
@@ -398,11 +409,13 @@ class WhoopConnectionService : Service() {
                 // service restart re-armed the edge and the day gate let a fresh notification through
                 // for an alert that never transitioned. Reporting the clear ones is what lets the next
                 // genuine transition be recognised.
+                // `onEvaluated` blocks when it notifies (the messages list and the core's budget), so it runs off
+                // the main thread, as AppViewModel already does.
                 if (dayState.days.size >= 14) {
-                    IllnessAlertNotifier.onEvaluated(this@WhoopConnectionService,
-                        dayState.illness?.let {
-                            IllnessAlertNotifier.withWindow(this@WhoopConnectionService, it, dayState.days)
-                        })
+                    val alert = dayState.illness?.let {
+                        IllnessAlertNotifier.withWindow(this@WhoopConnectionService, it, dayState.days)
+                    }
+                    withContext(Dispatchers.IO) { IllnessAlertNotifier.onEvaluated(this@WhoopConnectionService, alert) }
                 }
                 // Evaluated only when (SoC, charging) actually MOVES — see [lastBatteryAlertKey]. Both policies
                 // are once-per-crossing and persisted, so re-running them on an unchanged pair can only repeat
