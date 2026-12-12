@@ -35,6 +35,7 @@
     <string name="nav_devices">Устройства</string>
     <string name="nav_noop_limitations">Ограничения NOOP</string>
     <string name="nav_data_sources">Источники данных</string>
+    <string name="forge_settings_group_notifications_alerts">Уведомления и оповещения</string>
     <string name="nav_notifications">Уведомления</string>
     <string name="nav_support">Поддержка</string>
     <string name="nav_settings">Настройки</string>

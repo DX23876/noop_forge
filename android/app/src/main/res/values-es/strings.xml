@@ -1464,6 +1464,7 @@
     <string name="nav_devices">Dispositivos</string>
     <string name="nav_noop_limitations">Limitaciones de NOOP</string>
     <string name="nav_data_sources">Fuentes de datos</string>
+    <string name="forge_settings_group_notifications_alerts">Notificaciones y alertas</string>
     <string name="nav_notifications">Notificaciones</string>
     <string name="nav_support">Soporte</string>
     <string name="nav_settings">Ajustes</string>

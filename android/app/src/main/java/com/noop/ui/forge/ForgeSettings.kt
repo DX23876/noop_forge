@@ -261,7 +261,7 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     ProjectProblems(R.string.project_card_problems_title),
     ProjectWishes(R.string.project_card_wishes_title),
     RawDonation(R.string.donation_title, closes = false),
-    // Settings parity, package 3: the screens the Strap Actions, Notifications and Wrist alerts pages open one level down.
+    // Settings parity, package 3: the screens the Strap Actions, Notifications and Wrist Alerts pages open one level down.
     WristAlerts(R.string.fsp3_wrist_apps, closes = false),
     NapDetection(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
     Rhythm(R.string.forge_more_heart_rhythm),
@@ -457,7 +457,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
             page(ForgeSettingsPage.TodayTrends),
             page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }),
         ))
-        group(R.string.nav_notifications, listOf(page(ForgeSettingsPage.Notifications), page(ForgeSettingsPage.WristAlerts)))
+        group(R.string.forge_settings_group_notifications_alerts, listOf(page(ForgeSettingsPage.Notifications), page(ForgeSettingsPage.WristAlerts)))
         // As iOS's hub: data and calculations only; how the scores work sits under Help ("How your scores work").
         group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup), page(ForgeSettingsPage.Calculations)))
         group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),

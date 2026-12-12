@@ -240,7 +240,7 @@
     },
     {
       "id": "page-wristalerts",
-      "title": "Wrist alerts",
+      "title": "Wrist Alerts",
       "group": "settings",
       "tier": "core",
       "scrolls": true,

@@ -41,6 +41,7 @@
     <string name="nav_devices">Devices</string>
     <string name="nav_noop_limitations">NOOP Limitations</string>
     <string name="nav_data_sources">Data Sources</string>
+    <string name="forge_settings_group_notifications_alerts">Notifications and Alerts</string>
     <string name="nav_notifications">Notifications</string>
     <string name="nav_support">Support</string>
     <string name="nav_settings">Settings</string>
@@ -830,7 +831,7 @@
     <string name="l10n_notifications_settings_screen_set_448ab73b">Set</string>
     <string name="l10n_notifications_settings_screen_test_appname_buzz_dbae5be3">Test %1$s buzz</string>
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Test buzz</string>
-    <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Wrist alerts</string>
+    <string name="l10n_notifications_settings_screen_wrist_alerts_75581d51">Wrist Alerts</string>
     <string name="l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2">Your strap measures, NOOP Forge shows what to do with it. Everything stays on this phone.</string>
     <string name="l10n_onboarding_screen_a_quick_word_before_you_connect_5a29015a">Before we connect</string>
     <string name="l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44">A quiet, ongoing status</string>
@@ -6777,7 +6778,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="live_sync_history">Syncing your strap history…</string>
     <string name="live_sync_history_chunks">Syncing your strap history… %1$d chunks pulled</string>
     <string name="live_recent_intervals">Recent intervals: %1$s ms</string>
-    <string name="live_zone5_on">Strap buzzes when you climb into Zone 5 (≥ %1$d bpm). Manage it in Wrist alerts → Health.</string>
+    <string name="live_zone5_on">Strap buzzes when you climb into Zone 5 (≥ %1$d bpm). Manage it in Wrist Alerts → Health.</string>
     <string name="live_zone5_off">Turn on HR-zone coaching in Automations for a wrist buzz when you reach Zone 5 (≥ %1$d bpm).</string>
     <string name="journal_help_editing">Rename, regroup, or remove an item to tidy your list. Renaming keeps the original question behind the scenes, so a WHOOP import still lines up. Custom items are deleted; built-in ones are hidden and can be restored below.</string>
     <string name="journal_help_tomorrow">Logging ahead for tomorrow: today\'s activities inform tomorrow\'s recovery, just as yesterday\'s are reflected in today\'s. Tomorrow\'s answers line up with tomorrow\'s morning.</string>

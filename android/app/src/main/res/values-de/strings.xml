@@ -34,6 +34,7 @@
     <string name="nav_devices">Geräte</string>
     <string name="nav_noop_limitations">NOOP-Grenzen</string>
     <string name="nav_data_sources">Datenquellen</string>
+    <string name="forge_settings_group_notifications_alerts">Mitteilungen und Hinweise</string>
     <string name="nav_notifications">Mitteilungen</string>
     <string name="nav_support">Support</string>
     <string name="nav_settings">Einstellungen</string>
