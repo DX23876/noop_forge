@@ -187,7 +187,6 @@
       "ExerciseDB v1 exercise data",
       "Gaps in an ECG placed by the strap's clock, beats on the strip and the comparison of readings (ideas)",
       "German wording corrected across both catalogues",
-      "Health Connect import runner, steps without swims and rides, Effort of confirmed activities, food search fallback, AgeLess with Health Connect workouts",
       "Health Connect permissions",
       "Italian WHOOP exports",
       "Liquid clocks stand down when still, a short last sleep stretch is kept",
@@ -199,7 +198,6 @@
       "Offload data-loss fixes, Bluetooth power-off teardown, deep-sleep onset hold, delete versus re-score, trained sleep-stage model (Lab)",
       "On-device inference for the coach's memory index (iPhone). Copyright (c) 2023-2026 The ggml authors.",
       "On-device text embedding model for the coach's memory index (iPhone). Nomic AI.",
-      "One HRV value per night when the history is rebuilt in Apple Health",
       "Reads export archives during import. Copyright (c) 2017-2025 Thomas Zoechling.",
       "Renders the coach's replies. Copyright (c) 2020 Guillermo Gonzalez.",
       "Respiratory-rate grid, off-wrist sleep cut, an offload data-loss path",
@@ -209,12 +207,10 @@
       "Sleep marks through Shortcuts, DST tests, gravity witness, workout edits shown before the rescore",
       "Strap model stamped only after a scan accepts it",
       "The WHOOP MG ECG reading flow, ported from release v0.10.0. Copyright (c) 2026 OpenStrap.",
-      "The whole day's heart rate as a Today card",
       "Trends report on the phone",
       "Used for the Exercise Library's muscle picker. melihcolpan / repository contributors, MIT licence.",
       "Used for the Strength screen's muscle load map. Copyright (c) 2022 ELABBASSI Hicham, MIT licence.",
-      "Weekly sets per muscle (idea), recent naps for the coach",
-      "Widgets that show today's Rest and Effort"
+      "Weekly sets per muscle (idea), recent naps for the coach"
     ],
     "Packages/StrandCore/Sources/StrandCore/Backfiller.swift": [
       "Backfill: #1007 \\(…)/\\(…) sampled frame(s) all-zero (empty payload) - hex dump skipped",
