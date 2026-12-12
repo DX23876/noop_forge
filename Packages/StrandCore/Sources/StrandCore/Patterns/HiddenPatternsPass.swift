@@ -61,7 +61,8 @@ public enum HiddenPatternsPass {
     public static func run(reader: StoreReader, now: Date = Date(), force: Bool = false,
                            calendar: Calendar = .current) async -> Bool {
         let today = StoreReader.localDayKey(now)
-        let dayNumber = Int(now.timeIntervalSince1970 / 86_400)
+        // Counted from the local day key, like every other day here, so the week does not slip a day near midnight.
+        let dayNumber = PatternSuggestions.days(from: "1970-01-01", to: today)
         if !force, let last = try? await reader.store.cursor(cursor), dayNumber - last < intervalDays { return false }
 
         let input = await self.input(reader: reader, now: now, calendar: calendar)
@@ -122,9 +123,23 @@ public enum HiddenPatternsPass {
            JournalBehaviourCatalog.behaviour(String(feature[..<dot]))?.isFeeling == true {
             id = String(feature[..<dot])
         }
-        guard let def = JournalBehaviourCatalog.behaviour(id) else { return true }
+        guard let def = JournalBehaviourCatalog.behaviour(id) else { return !namesAMedicine(feature) }
         if def.isFeeling { return false }
         return def.category != .medication && def.category != .cycle
+    }
+
+    /// Word stems that mark an unsorted wording as a medicine in the app's languages, so "took ibuprofen" stays a
+    /// factor and is never offered as something to try. A safety net for wordings outside the catalog, not a
+    /// classification: a miss only means the wearer can still answer "not for me".
+    static let medicineStems = [
+        "medic", "medik", "medy", "médic", "farmac", "pharma", "pill", "pille", "pilul", "tablet", "comprim",
+        "capsul", "kapsel", "kapsuł", "dose", "dosis", "insulin", "antibio", "ibuprofen", "paracetamol", "aspirin",
+        "melatonin", "elvanse", "ritalin", "лекарств", "таблет", "препарат", "药", "藥", "錠", "片剂",
+    ]
+
+    static func namesAMedicine(_ wording: String) -> Bool {
+        let text = wording.lowercased()
+        return medicineStems.contains { text.contains($0) }
     }
 
     // MARK: - The owner's answer

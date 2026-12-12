@@ -765,6 +765,7 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
             isIndexing = indexingActivityCount > 0
         }
         var processed = 0
+        var stalledPasses = 0
         do {
             while !Task.isCancelled {
                 if let maxRows, processed >= maxRows { break }
@@ -779,6 +780,7 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                 let take = maxRows.map { min(batchSize, $0 - processed) } ?? batchSize
                 let pending = try await store.pending(limit: take)
                 if pending.isEmpty { break }
+                let processedBeforePass = processed
                 try await provider.prepare()
                 var orphans: [String] = []
                 var changed: [SemanticDocument] = []
@@ -806,11 +808,16 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                 if !orphans.isEmpty { try await store.remove(documentIDs: orphans) }
                 if !changed.isEmpty { try await store.enqueue(changed) }
                 await refreshProgressCounts()
+                // A pass that stores and drops nothing fetches the same rows again (a model that returns no vector
+                // for a row): after two such passes in a row the run stops, as the manual build did before the pace
+                // rule. One is allowed, since a pass that only re-queued changed rows embeds them on the next.
+                stalledPasses = (processed > processedBeforePass || !orphans.isEmpty) ? 0 : stalledPasses + 1
                 try await store.setState(String(Date().timeIntervalSince1970), for: Self.lastRunStateKey)
                 if context == .chargingWindow {
                     try await store.setState(String(Date().timeIntervalSince1970), for: Self.lastNightRunStateKey)
                 }
                 try await store.setState(nil, for: Self.lastErrorStateKey)
+                if stalledPasses >= 2 { break }
                 if pause > 0 { try await Task.sleep(for: .milliseconds(pause)) } else { await Task.yield() }
             }
         } catch is CancellationError {

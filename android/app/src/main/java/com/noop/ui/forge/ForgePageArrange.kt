@@ -143,19 +143,19 @@ internal fun ForgeArrangeBoard(state: PageArrangeState, tint: Color = Forge.colo
         scope.launch { state.layout = withContext(Dispatchers.IO) { change() } }
     }
     val layout = state.layout
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.rowSpacing)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_tr_arrange_page), style = Forge.type.headline, color = colors.text,
                  modifier = Modifier.weight(1f))
             if (!layout.isDefault) {
                 Text(stringResource(R.string.forge_tr_arrange_reset), style = Forge.type.body, color = colors.textSecondary,
                      modifier = Modifier.clickable(role = Role.Button) { apply { CorePageLayout.reset(context, page) } }
-                         .padding(horizontal = 8.dp, vertical = 10.dp))
+                         .padding(horizontal = ForgeMetrics.space2, vertical = ForgeMetrics.rowSpacing))
             }
             Text(stringResource(R.string.l10n_today_screen_done_e9b450d1),
                  style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = tint,
                  modifier = Modifier.clickable(role = Role.Button) { state.arranging = false }
-                     .padding(start = 8.dp, top = 10.dp, bottom = 10.dp))
+                     .padding(start = ForgeMetrics.space2, top = ForgeMetrics.rowSpacing, bottom = ForgeMetrics.rowSpacing))
         }
         Text(stringResource(R.string.forge_arrange_drag), style = Forge.type.caption, color = colors.textSecondary)
         val visible = layout.visible
@@ -206,7 +206,7 @@ internal fun ForgeArrangeBoard(state: PageArrangeState, tint: Color = Forge.colo
         }
         if (layout.hiddenInOrder.isNotEmpty()) {
             Text(stringResource(R.string.forge_arrange_hidden), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
+                 color = colors.textSecondary, modifier = Modifier.padding(top = ForgeMetrics.space2))
             layout.hiddenInOrder.forEach { id ->
                 ArrangeRow(page, id, hidden = true, tint = tint, modifier = Modifier, handle = Modifier,
                            onToggle = { apply { CorePageLayout.setHidden(context, page, id, false) } })
@@ -222,8 +222,8 @@ private fun ArrangeRow(page: String, id: String, hidden: Boolean, tint: Color, m
     val (title, icon) = sectionLabel(page, id)
     val hiddenWord = stringResource(R.string.forge_arrange_hidden)
     val toggleWord = stringResource(if (hidden) R.string.forge_tr_arrange_show else R.string.forge_tr_arrange_hide)
-    ForgeCard(modifier.fillMaxWidth().semantics { if (hidden) stateDescription = hiddenWord }, contentPadding = 4.dp) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    ForgeCard(modifier.fillMaxWidth().semantics { if (hidden) stateDescription = hiddenWord }, contentPadding = ForgeMetrics.space1) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clickable(role = Role.Button, onClickLabel = toggleWord, onClick = onToggle),
                 contentAlignment = Alignment.Center) {
                 Icon(if (hidden) Icons.Rounded.AddCircle else Icons.Rounded.RemoveCircle, contentDescription = toggleWord,
@@ -231,7 +231,7 @@ private fun ArrangeRow(page: String, id: String, hidden: Boolean, tint: Color, m
             }
             Icon(icon, contentDescription = null, tint = if (hidden) colors.textTertiary else tint,
                  modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(ForgeMetrics.space3))
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
                  color = if (hidden) colors.textSecondary else colors.text, modifier = Modifier.weight(1f))
             if (!hidden) {
@@ -272,10 +272,10 @@ internal fun ForgeArrangeHint() {
     var seen by remember { mutableStateOf(prefs.getBoolean(CorePageLayout.HINT_SEEN_KEY, false)) }
     if (seen) return
     val colors = Forge.colors
-    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 12.dp) {
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space3) {
         Row(verticalAlignment = Alignment.Top) {
             Icon(Icons.Rounded.TouchApp, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(ForgeMetrics.space3))
             Text(stringResource(R.string.forge_arrange_hint), style = Forge.type.caption, color = colors.textSecondary,
                  modifier = Modifier.weight(1f))
             Box(Modifier.size(32.dp).clickable(role = Role.Button) {

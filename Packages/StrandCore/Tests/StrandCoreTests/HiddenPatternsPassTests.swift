@@ -124,6 +124,14 @@ final class HiddenPatternsPassTests: XCTestCase {
         XCTAssertTrue(HiddenPatternsPass.isSuggestable("Gassi mit dem Hund"), "an unsorted wording")
     }
 
+    func testAnUnsortedWordingThatNamesAMedicineIsNeverSuggested() {
+        for wording in ["Took ibuprofen", "Medikament genommen", "Schmerztablette", "pilule", "Melatonin vor dem Schlaf",
+                        "приняла таблетку"] {
+            XCTAssertFalse(HiddenPatternsPass.isSuggestable(wording), wording)
+        }
+        XCTAssertTrue(HiddenPatternsPass.isSuggestable("Spaziergang nach dem Essen"))
+    }
+
     func testRowsLeaveOutWhatTheWhatWorksPageAlreadyShows() {
         func finding(_ feature: String, lag: Int = 1, condition: String? = nil) -> HiddenPatterns.Finding {
             HiddenPatterns.Finding(test: .init(feature: feature, outcome: "recovery", lag: lag, condition: condition,

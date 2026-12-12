@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import UniformTypeIdentifiers
 
 // Arranging Sleep, Training and Health by holding a card (memory coach plan 2026-12-12, package 9; Training since #96).
@@ -95,7 +96,7 @@ struct ForgeArrangeBoard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
             HStack {
                 Text("Arrange page").font(.headline).foregroundStyle(ForgeColor.text)
                 Spacer()
@@ -104,7 +105,7 @@ struct ForgeArrangeBoard: View {
                         store.update { $0 = .standard(store.page) }
                     }
                     .buttonStyle(.plain).foregroundStyle(ForgeColor.secondary)
-                    .padding(.trailing, 8)
+                    .padding(.trailing, NoopMetrics.space2)
                 }
                 Button(String(localized: "Done")) { store.finish() }
                     .buttonStyle(.plain).font(.system(.body, weight: .semibold)).foregroundStyle(tint)
@@ -125,7 +126,7 @@ struct ForgeArrangeBoard: View {
             }
             if !store.layout.hiddenInOrder.isEmpty {
                 Text("Hidden").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
-                    .padding(.top, 6)
+                    .padding(.top, NoopMetrics.space2)
                 ForEach(store.layout.hiddenInOrder, id: \.self) { id in row(id, hidden: true) }
             }
         }
@@ -138,7 +139,7 @@ struct ForgeArrangeBoard: View {
 
     private func row(_ id: String, hidden: Bool) -> some View {
         let section = ForgePageSection.of(store.page, id)
-        return HStack(spacing: 12) {
+        return HStack(spacing: NoopMetrics.space3) {
             Button {
                 withAnimation(.snappy) { store.update { $0.setHidden(id, !hidden) } }
             } label: {
@@ -159,8 +160,8 @@ struct ForgeArrangeBoard: View {
                 Image(systemName: "line.3.horizontal").foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
             }
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 10)
+        .padding(.vertical, NoopMetrics.space2)
+        .padding(.horizontal, NoopMetrics.rowSpacing)
         .forgeCard(padding: 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -197,7 +198,7 @@ struct ForgeArrangeHint: View {
 
     var body: some View {
         if !seen {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
                 Image(systemName: "hand.tap").foregroundStyle(ForgeColor.accent).accessibilityHidden(true)
                 Text("Hold any card to move or hide it. This works on Today, Sleep, Training and Health.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

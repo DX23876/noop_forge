@@ -82,6 +82,11 @@ final class CoachMemoryModelDownload: ObservableObject {
     }
 
     private func finish(_ file: URL?) async {
+        // `cancel()` already cleared the task: the wearer stopped it, which is no failure to report.
+        guard task != nil else {
+            if let file { try? FileManager.default.removeItem(at: file) }
+            return
+        }
         defer { reset() }
         guard let file else { failure = .download; return }
         let matches = await Task.detached(priority: .utility) { Self.hash(of: file) == Self.sha256 }.value
