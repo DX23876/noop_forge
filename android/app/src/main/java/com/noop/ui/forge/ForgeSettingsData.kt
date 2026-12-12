@@ -67,6 +67,7 @@ import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.PanTool
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CloudSync
@@ -251,6 +252,11 @@ internal fun DataBackupSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSu
         val (texts, failed) = withContext(Dispatchers.IO) { CoreBackupChecks.texts() to CoreBackupChecks.failing() }
         words = texts
         failing = failed
+    }
+    // "Your data" leads the page: what is recorded, where it is kept and every way it can leave (iOS `yourDataEntry`).
+    SettingsCard(title = null, blurb = null) {
+        TileLinkRow(Icons.Rounded.PanTool, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_your_data),
+                    stringResource(R.string.forge_your_data_sub)) { onOpen(ForgeSettingsSub.YourData) }
     }
     SettingsCard(title = stringResource(R.string.fsw4_backup_group), blurb = words["subtitle"]) {
         TileLinkRow(Icons.Rounded.CloudSync, ForgeTokens.Color.systemIndigo.resolve(),

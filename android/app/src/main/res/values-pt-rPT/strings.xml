@@ -8959,4 +8959,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_goals_ramp_take">Aceitar %s</string>
     <string name="forge_goals_ramp_stay">Manter %s</string>
     <string name="stress_last_reading">Última leitura %s</string>
+    <string name="forge_your_data">Os seus dados</string>
+    <string name="forge_your_data_sub">O que é registado, onde fica guardado e o que pode sair.</string>
+    <string name="forge_your_data_on_phone">Neste telemóvel</string>
+    <string name="forge_your_data_ecg">Num MG, uma leitura que inicias tu. Fica neste telemóvel.</string>
 </resources>

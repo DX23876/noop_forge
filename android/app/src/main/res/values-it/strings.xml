@@ -8935,4 +8935,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_goals_ramp_take">Prendi %s</string>
     <string name="forge_goals_ramp_stay">Resta a %s</string>
     <string name="stress_last_reading">Ultima lettura %s</string>
+    <string name="forge_your_data">I tuoi dati</string>
+    <string name="forge_your_data_sub">Cosa viene registrato, dove è conservato e cosa può uscire.</string>
+    <string name="forge_your_data_on_phone">Su questo telefono</string>
+    <string name="forge_your_data_ecg">Su un MG, una misurazione che avvii tu. Resta su questo telefono.</string>
 </resources>

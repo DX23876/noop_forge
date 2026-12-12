@@ -305,6 +305,9 @@ enum CoreCoach {
             // A tap on a coach message: a new chat opening with it and what it rests on; `accepted` takes a plan offer.
             return CoreRead.json(["ok": coach.openCoachMessage(id: args["messageId"] as? String ?? "",
                                                                accepted: args["accepted"] as? Bool ?? false)])
+        case "coach.yourData":
+            // "Your data" (`YourDataView`): every way data can leave, from `DataExits`, with the coach's own state.
+            return CoreRead.json(CoreYourData.output(args, coach: coach))
         case "coach.toolsActive":
             // Whether the provider takes tools (`toolCallingActive`): the planner's "Tell the coach about you" waits on it,
             // since only a tool call (`propose_strength_plan`) can fill the cards.

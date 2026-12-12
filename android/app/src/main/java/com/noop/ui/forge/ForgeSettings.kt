@@ -232,6 +232,7 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     AppleHealth(R.string.nav_apple_health),
     SelfHostedPush(R.string.nav_self_hosted_push),
     Storage(R.string.fsp5_storage_title),
+    YourData(R.string.forge_your_data),
     HowNoopWorks(R.string.l10n_settings_screen_how_noop_works_3396b27a, closes = true),
     ScoringGuide(R.string.l10n_settings_screen_how_your_scores_work_21a0e2be, closes = true),
     HowScores(R.string.forge_set_how_scores),
@@ -752,6 +753,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.HrZones -> HrZonesSettingsPage(onBack)
         ForgeSettingsSub.Equipment -> EquipmentSettingsPage(onBack)
         ForgeSettingsSub.Storage -> StorageSettingsPage(onBack)
+        ForgeSettingsSub.YourData -> YourDataPage(onBack, onOpen)
         ForgeSettingsSub.ProjectRoadmap -> SettingsColumn {
             PageTitle(stringResource(R.string.forge_roadmap_title), onBack)
             RoadmapPlanSection()

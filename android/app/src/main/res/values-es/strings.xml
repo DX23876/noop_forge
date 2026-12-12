@@ -8967,4 +8967,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_goals_ramp_take">Tomar %s</string>
     <string name="forge_goals_ramp_stay">Quedarse en %s</string>
     <string name="stress_last_reading">Última lectura %s</string>
+    <string name="forge_your_data">Tus datos</string>
+    <string name="forge_your_data_sub">Qué se registra, dónde se guarda y qué puede salir.</string>
+    <string name="forge_your_data_on_phone">En este teléfono</string>
+    <string name="forge_your_data_ecg">En un MG, una lectura que inicias tú. Se queda en este teléfono.</string>
 </resources>

@@ -8966,4 +8966,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_goals_ramp_take">Passer à %s</string>
     <string name="forge_goals_ramp_stay">Rester à %s</string>
     <string name="stress_last_reading">Dernière mesure %s</string>
+    <string name="forge_your_data">Vos données</string>
+    <string name="forge_your_data_sub">Ce qui est enregistré, où c\'est conservé et ce qui peut en sortir.</string>
+    <string name="forge_your_data_on_phone">Sur ce téléphone</string>
+    <string name="forge_your_data_ecg">Sur un MG, une mesure que vous lancez vous-même. Elle reste sur ce téléphone.</string>
 </resources>

@@ -9037,4 +9037,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_goals_ramp_take">Принять %s</string>
     <string name="forge_goals_ramp_stay">Оставить %s</string>
     <string name="stress_last_reading">Последнее измерение %s</string>
+    <string name="forge_your_data">Ваши данные</string>
+    <string name="forge_your_data_sub">Что записывается, где хранится и что может уйти.</string>
+    <string name="forge_your_data_on_phone">На этом телефоне</string>
+    <string name="forge_your_data_ecg">На MG измерение, которое вы запускаете сами. Оно остаётся на этом телефоне.</string>
 </resources>

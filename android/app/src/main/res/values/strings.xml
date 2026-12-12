@@ -8949,4 +8949,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_goals_ramp_take">Take %s</string>
     <string name="forge_goals_ramp_stay">Stay at %s</string>
     <string name="stress_last_reading">Last reading %s</string>
+    <string name="forge_your_data">Your data</string>
+    <string name="forge_your_data_sub">What is recorded, where it is kept and what can leave.</string>
+    <string name="forge_your_data_on_phone">On this phone</string>
+    <string name="forge_your_data_ecg">On an MG, a reading you start yourself. It stays on this phone.</string>
 </resources>
