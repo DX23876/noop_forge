@@ -9028,7 +9028,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="training_wrist_alerts">Avvisi al polso durante l’allenamento</string>
     <string name="training_wrist_quiet">Durante le ore di silenzio, questi avvisi di allenamento non fanno vibrare il cinturino.</string>
     <string name="training_wrist_disabled">Attiva gli avvisi al polso nelle impostazioni per usare questi segnali.</string>
-    <string name="notif_manage_app_alerts">Gestisci avvisi delle app</string>
+    <string name="notif_manage_app_alerts">Gestisci gli avvisi per le notifiche delle app</string>
     <string name="notif_search_apps">Cerca app</string>
     <string name="notif_apps_discovery">Manca un’app o un canale? Dovrebbe apparire qui quando ricevi una notifica da quell’app o da quel canale.</string>
     <plurals name="notif_channels_enabled">

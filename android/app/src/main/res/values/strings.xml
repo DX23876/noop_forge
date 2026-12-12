@@ -9042,7 +9042,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="training_wrist_alerts">Training wrist alerts</string>
     <string name="training_wrist_quiet">Quiet hours silence these training wrist alerts.</string>
     <string name="training_wrist_disabled">Turn on Wrist Alerts in Settings to use these cues.</string>
-    <string name="notif_manage_app_alerts">Manage app alerts</string>
+    <string name="notif_manage_app_alerts">Manage alerts for app notifications</string>
     <string name="notif_search_apps">Search apps</string>
     <string name="notif_apps_discovery">Missing an app or channel? It should appear here once you receive a notification from it.</string>
     <plurals name="notif_channels_enabled">

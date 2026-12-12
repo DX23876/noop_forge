@@ -9060,7 +9060,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="training_wrist_alerts">Alertas de muñeca durante el entrenamiento</string>
     <string name="training_wrist_quiet">Durante las horas de silencio, estas alertas de entrenamiento no hacen vibrar la pulsera.</string>
     <string name="training_wrist_disabled">Activa las alertas de muñeca en Ajustes para usar estos avisos.</string>
-    <string name="notif_manage_app_alerts">Gestionar alertas de apps</string>
+    <string name="notif_manage_app_alerts">Gestionar alertas de notificaciones de apps</string>
     <string name="notif_search_apps">Buscar apps</string>
     <string name="notif_apps_discovery">¿Falta una app o un canal? Debería aparecer aquí cuando recibas una notificación de esa app o canal.</string>
     <plurals name="notif_channels_enabled">

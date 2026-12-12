@@ -285,8 +285,7 @@ internal fun WristAlertsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsS
         )
     }
     val count = rememberEnabledChannels().values.sum()
-    SettingsCard(stringResource(R.string.fsp3_wrist_apps), null,
-                 active = master && count > 0) {
+    SettingsCard(null, null) {
         LinkRow(
             stringResource(R.string.notif_manage_app_alerts),
             pluralStringResource(R.plurals.notif_channels_enabled, count, count),

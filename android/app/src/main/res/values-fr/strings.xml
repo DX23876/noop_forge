@@ -9059,7 +9059,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="training_wrist_alerts">Alertes au poignet pendant l’entraînement</string>
     <string name="training_wrist_quiet">Pendant les heures silencieuses, ces alertes d’entraînement ne font pas vibrer le bracelet.</string>
     <string name="training_wrist_disabled">Activez les alertes au poignet dans les réglages pour utiliser ces signaux.</string>
-    <string name="notif_manage_app_alerts">Gérer les alertes des apps</string>
+    <string name="notif_manage_app_alerts">Gérer les alertes pour les notifications des apps</string>
     <string name="notif_search_apps">Rechercher une app</string>
     <string name="notif_apps_discovery">Une appli ou un canal manque à la liste ? Il devrait apparaître ici dès que vous recevez une notification de cette appli ou de ce canal.</string>
     <plurals name="notif_channels_enabled">

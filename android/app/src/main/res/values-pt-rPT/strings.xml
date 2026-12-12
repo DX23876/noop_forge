@@ -9052,7 +9052,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="training_wrist_alerts">Alertas de pulso durante o treino</string>
     <string name="training_wrist_quiet">Durante as horas de silêncio, estes alertas de treino não fazem vibrar a pulseira.</string>
     <string name="training_wrist_disabled">Ative os alertas de pulso nas definições para usar estes avisos.</string>
-    <string name="notif_manage_app_alerts">Gerir alertas de aplicações</string>
+    <string name="notif_manage_app_alerts">Gerir alertas para notificações de aplicações</string>
     <string name="notif_search_apps">Pesquisar aplicações</string>
     <string name="notif_apps_discovery">Falta uma aplicação ou um canal? Deverá aparecer aqui quando receber uma notificação dessa aplicação ou desse canal.</string>
     <plurals name="notif_channels_enabled">
