@@ -2292,7 +2292,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val saved = runCatching { repository.upsertWorkouts(listOf(row)) }.isSuccess
             // The fixes with their times and heights, beside the row's polyline, for exports and Health Connect.
             if (saved && row.routePolyline != null) {
-                withContext(Dispatchers.IO) { RoutePointStore.save(appContext, row.startTs, row.sport, routePoints) }
+                withContext(Dispatchers.IO) {
+                    // The earlier routes are read before this one is written, so it never compares with itself.
+                    val previous = RoutePointStore.loadSportBefore(appContext, row.sport, row.startTs)
+                    RoutePointStore.save(appContext, row.startTs, row.sport, routePoints)
+                    // A best split beside the earlier recordings of this sport is a note on the messages page, as
+                    // the iPhone raises it when a recording is saved (`AppModel` personal best, plan B4).
+                    runCatching {
+                        com.noop.core.CoreTrainingSession.personalBest(
+                            row.sport, row.startTs, routePoints, previous,
+                            UnitPrefs.distanceSystem(appContext) == UnitSystem.IMPERIAL)?.let { best ->
+                            com.noop.notif.AppMessageNotifier.raise(appContext, best.kind, best.numbers, PERSONAL_BEST_NOTIF_ID, best.id)
+                        }
+                    }
+                }
             }
             // #528: persist the live 1 Hz workout HR into hrSample so it can export to Health Connect
             // at full resolution NOW (the HR export keeps workout-window samples un-decimated), instead
@@ -4142,6 +4155,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private companion object {
+        /** The best split note's notification (the messages notifiers use 4218 to 4222). */
+        const val PERSONAL_BEST_NOTIF_ID = 4223
         /** Grace before the first scoring pass, letting the first BLE offload land. */
         const val FIRST_OFFLOAD_GRACE_MS = 6_000L
         /**

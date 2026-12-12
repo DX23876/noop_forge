@@ -1373,6 +1373,16 @@ public enum CoreCall {
             }
             return CoreRead.json(CoreWorkoutSplits.splits(points: points, heartRate: hr,
                                                           imperial: args["imperial"] as? Bool ?? false))
+        case "workout.personalBest":
+            func route(_ raw: Any?) -> [(ms: Double, lat: Double, lon: Double)] {
+                (raw as? [[NSNumber]] ?? []).compactMap { p in
+                    p.count >= 3 ? (ms: p[0].doubleValue, lat: p[1].doubleValue, lon: p[2].doubleValue) : nil
+                }
+            }
+            return CoreRead.json(CoreWorkoutSplits.personalBest(
+                sport: string("sport"), startTs: (args["startTs"] as? NSNumber)?.intValue ?? 0,
+                points: route(args["points"]), previous: (args["previous"] as? [Any] ?? []).map(route),
+                imperial: args["imperial"] as? Bool ?? false))
         case "workout.repeatBlock":
             return CoreWorkoutGuide.repeatBlock(phases: args["phases"] as? String,
                                                 block: (args["block"] as? NSNumber)?.intValue ?? 2,
