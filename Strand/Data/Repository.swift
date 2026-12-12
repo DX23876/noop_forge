@@ -3161,7 +3161,7 @@ final class Repository: ObservableObject {
     func patternSuggestionWords() async -> PatternSuggestionsText.Words? {
         guard let store = await ensureStore() else { return nil }
         let name = await journalNamer(store: store, languageTag: Self.journalLanguageTag)
-        return await PatternSuggestionsText.card(store: store, reader: storeReader(store), name: name)
+        return await PatternSuggestionsText.card(store: store, name: name)
     }
 
     /// The letters of suggestions and experiments that are due.

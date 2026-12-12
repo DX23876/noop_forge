@@ -250,6 +250,14 @@ final class ProfileStore: ObservableObject {
         return d.object(forKey: K.legacyAge) as? Int ?? 30
     }
 
+    /// `exactAge` read the same way, for healthspan readers outside the store (#115).
+    nonisolated static var persistedExactAge: Double {
+        if let dob = UserDefaults.standard.object(forKey: K.dateOfBirth) as? Date {
+            return ExactAge.years(dateOfBirth: dob, now: Date())
+        }
+        return Double(persistedAge)
+    }
+
     /// The step correction as stored, read the same way and bounded like `stepTicksPerStep`.
     nonisolated static var persistedStepTicksPerStep: Double {
         min(max(UserDefaults.standard.object(forKey: K.stepScale) as? Double ?? 1.0, 0.5), 30.0)

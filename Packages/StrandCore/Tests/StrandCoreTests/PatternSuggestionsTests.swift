@@ -70,6 +70,15 @@ final class PatternSuggestionsTests: XCTestCase {
                        b.id)
     }
 
+    func testTheWeekEndsOnTheSeventhDayExactly() {
+        let a = pattern("alcohol"), b = pattern("caffeine_late", outcome: "hrv")
+        let declined = experiment(a, state: .notForMe, offered: "2026-12-08", decided: "2026-12-08")
+        XCTAssertNil(PatternSuggestions.nextOffer(patterns: [a, b], experiments: [declined], today: "2026-12-14"),
+                     "six days after the last offer")
+        XCTAssertEqual(PatternSuggestions.nextOffer(patterns: [a, b], experiments: [declined], today: "2026-12-15")?.id,
+                       b.id, "seven days after it")
+    }
+
     func testNotNowRestsFourWeeksAndNotForMeNinetyDays() {
         let a = pattern("alcohol")
         let later = experiment(a, state: .notNow, offered: "2026-11-01", decided: "2026-11-01")
@@ -173,6 +182,16 @@ final class PatternSuggestionsTests: XCTestCase {
         XCTAssertNil(missing)
         let after = try await store.patternExperiments()
         XCTAssertEqual(after.first?.state, "running")
+        // The daily run keeps the days kept so far on the row, so the card never reads the history.
+        let tomorrow = now.addingTimeInterval(86_400)
+        let wroteProgress = await PatternSuggestions.run(reader: reader, now: tomorrow)
+        XCTAssertTrue(wroteProgress)
+        let progressed = try await store.patternExperiments().first
+        XCTAssertEqual(progressed?.keptDays, 0)
+        XCTAssertEqual(progressed?.knownDays, 0)
+        XCTAssertEqual(progressed?.state, "running")
+        let wroteAgain = await PatternSuggestions.run(reader: reader, now: tomorrow)
+        XCTAssertFalse(wroteAgain, "unchanged progress is not written")
     }
 
     /// The whole path on a synthetic history: a confirmed pattern is offered, tried for two weeks in which the wearer

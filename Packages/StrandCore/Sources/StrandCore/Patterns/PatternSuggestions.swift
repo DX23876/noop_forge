@@ -165,9 +165,20 @@ public enum PatternSuggestions {
         let due = experiments.contains { e in
             e.state == State.running.rawValue && e.endDay.map { addDays($0, e.lag) < today } == true
         }
-        if due {
+        let running = experiments.filter { $0.state == State.running.rawValue }
+        if !running.isEmpty {
+            // Read once a day here, never when a page opens: the judged verdicts, and for the experiments still
+            // running the days kept so far, stored on their rows for the card to read.
             let input = await HiddenPatternsPass.input(reader: reader, now: now)
-            changed += judging(experiments, input: input, today: today)
+            if due { changed += judging(experiments, input: input, today: today) }
+            for e in running where !changed.contains(where: { $0.id == e.id }) {
+                guard let p = progress(e, input: input, today: today),
+                      p.kept != e.keptDays || p.known != e.knownDays else { continue }
+                var r = e
+                r.keptDays = p.kept
+                r.knownDays = p.known
+                changed.append(r)
+            }
         }
         for c in changed { experiments.removeAll { $0.id == c.id }; experiments.append(c) }
         if let offer = nextOffer(patterns: patterns, experiments: experiments, today: today) {

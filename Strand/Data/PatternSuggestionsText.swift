@@ -211,16 +211,18 @@ enum PatternSuggestionsText {
         return (e.feature, e.intended, 5)
     }
 
-    /// Reads, judges and words the card for one store: the shared read both phones use.
-    static func card(store: WhoopStore, reader: StoreReader?, name: (String) -> String, now: Date = Date()) async -> Words {
+    /// Reads and words the card for one store: the shared read both phones use. Only stored rows: the daily pass
+    /// (`PatternSuggestions.run`) keeps each running experiment's kept and known days on its row, so opening the
+    /// page never reads the history.
+    static func card(store: WhoopStore, name: (String) -> String, now: Date = Date()) async -> Words {
         let experiments = (try? await store.patternExperiments()) ?? []
         let patterns = (try? await store.hiddenPatterns()) ?? []
+        let today = StoreReader.localDayKey(now)
         var progress: [String: (day: Int, kept: Int, known: Int)] = [:]
-        let running = experiments.filter { $0.state == PatternSuggestions.State.running.rawValue }
-        if !running.isEmpty, let reader {
-            let today = StoreReader.localDayKey(now)
-            let input = await HiddenPatternsPass.input(reader: reader, now: now)
-            for e in running { progress[e.id] = PatternSuggestions.progress(e, input: input, today: today) }
+        for e in experiments where e.state == PatternSuggestions.State.running.rawValue {
+            guard let start = e.startDay else { continue }
+            let day = min(PatternExperiment.durationDays, PatternSuggestions.days(from: start, to: today) + 1)
+            progress[e.id] = (max(1, day), e.keptDays ?? 0, e.knownDays ?? 0)
         }
         return words(experiments, patterns: patterns, progress: progress, name: name)
     }

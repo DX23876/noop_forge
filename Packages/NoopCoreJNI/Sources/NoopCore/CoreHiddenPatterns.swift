@@ -26,7 +26,7 @@ enum CoreHiddenPatterns {
         let name = await namer(store: store, lang: lang)
         switch op {
         case "coach.suggestions":
-            return CoreRead.json(await PatternSuggestionsText.card(store: store, reader: reader, name: name))
+            return CoreRead.json(await PatternSuggestionsText.card(store: store, name: name))
         case "coach.suggestions.letters":
             return CoreRead.json(["letters": await PatternSuggestionsText.letters(store: store, name: name)])
         case "coach.suggestions.answer":
