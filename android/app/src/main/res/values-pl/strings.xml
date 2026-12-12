@@ -9124,7 +9124,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
         <item quantity="other">%1$d wibracji</item>
     </plurals>
     <string name="notif_until_tapped">Do dwukrotnego stuknięcia</string>
-    <string name="notif_until_tapped_help">Wibruje dwa razy co dwie sekundy. Dwukrotne stuknięcie w opaskę zatrzymuje wibracje zamiast wykonywać zwykłą czynność.</string>
+    <string name="notif_until_tapped_help">Wibruje raz na dwie sekundy. Dwukrotne stuknięcie w opaskę zatrzymuje wibracje zamiast wykonywać zwykłą czynność.</string>
     <string name="notif_app_channels">Kanały powiadomień</string>
     <string name="notif_app_channels_empty">Kanały pojawią się, gdy ta aplikacja wyśle powiadomienie.</string>
     <string name="notif_manage_app_alerts">Zarządzaj alertami aplikacji</string>

@@ -9021,7 +9021,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
         <item quantity="other">%1$d vibrazioni</item>
     </plurals>
     <string name="notif_until_tapped">Fino al doppio tocco</string>
-    <string name="notif_until_tapped_help">Vibra due volte ogni due secondi. Tocca due volte il cinturino per interrompere la vibrazione al posto della solita azione.</string>
+    <string name="notif_until_tapped_help">Vibra una volta ogni due secondi. Tocca due volte il cinturino per interrompere la vibrazione al posto della solita azione.</string>
     <string name="notif_app_channels">Canali di notifica</string>
     <string name="notif_app_channels_empty">I canali appaiono quando questa app invia una notifica.</string>
     <string name="notif_manage_app_alerts">Gestisci avvisi delle app</string>

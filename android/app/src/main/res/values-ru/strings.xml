@@ -9125,7 +9125,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="other">%1$d вибраций</item>
     </plurals>
     <string name="notif_until_tapped">До двойного касания</string>
-    <string name="notif_until_tapped_help">Две вибрации каждые две секунды. Двойное касание браслета остановит вибрацию вместо обычного действия.</string>
+    <string name="notif_until_tapped_help">Одна вибрация каждые две секунды. Двойное касание браслета остановит вибрацию вместо обычного действия.</string>
     <string name="notif_app_channels">Каналы уведомлений</string>
     <string name="notif_app_channels_empty">Каналы появляются, когда это приложение отправляет уведомление.</string>
     <string name="notif_manage_app_alerts">Управление оповещениями приложений</string>

@@ -9045,7 +9045,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
         <item quantity="other">%1$d vibrações</item>
     </plurals>
     <string name="notif_until_tapped">Até ao toque duplo</string>
-    <string name="notif_until_tapped_help">Vibra duas vezes a cada dois segundos. Toque duas vezes na pulseira para parar a vibração em vez de executar a ação habitual.</string>
+    <string name="notif_until_tapped_help">Vibra uma vez a cada dois segundos. Toque duas vezes na pulseira para parar a vibração em vez de executar a ação habitual.</string>
     <string name="notif_app_channels">Canais de notificação</string>
     <string name="notif_app_channels_empty">Os canais aparecem quando esta app envia uma notificação.</string>
     <string name="notif_manage_app_alerts">Gerir alertas de aplicações</string>

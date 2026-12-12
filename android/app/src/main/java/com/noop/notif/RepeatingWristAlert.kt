@@ -21,8 +21,7 @@ internal class RepeatingWristAlert(private val handler: Handler, private val buz
             allowed = null
             return
         }
-        // Until Tapped uses the strap's double buzz so each pair needs only one write.
-        buzz(2)
+        buzz(1)
         handler.postDelayed(this, 2_000L)
     }
 

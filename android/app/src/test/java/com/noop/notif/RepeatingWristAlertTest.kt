@@ -27,17 +27,17 @@ class RepeatingWristAlertTest {
         assertFalse(alert.stop())
         alert.start { true }
         alert.start { true }
-        assertEquals(listOf(2), bursts)
+        assertEquals(listOf(1), bursts)
         shadowOf(main).idleFor(Duration.ofMillis(1_999))
-        assertEquals(listOf(2), bursts)
+        assertEquals(listOf(1), bursts)
         shadowOf(main).idleFor(Duration.ofMillis(1))
-        assertEquals(listOf(2, 2), bursts)
+        assertEquals(listOf(1, 1), bursts)
         shadowOf(main).idleFor(Duration.ofSeconds(2))
-        assertEquals(listOf(2, 2, 2), bursts)
+        assertEquals(listOf(1, 1, 1), bursts)
         assertTrue(alert.stop())
         assertFalse(alert.stop())
         shadowOf(main).idleFor(Duration.ofSeconds(12))
-        assertEquals(listOf(2, 2, 2), bursts)
+        assertEquals(listOf(1, 1, 1), bursts)
     }
 
     @Test
@@ -47,12 +47,12 @@ class RepeatingWristAlertTest {
         assertTrue(bursts.isEmpty())
         allowed = true
         alert.start { allowed }
-        assertEquals(listOf(2), bursts)
+        assertEquals(listOf(1), bursts)
         allowed = false
         shadowOf(main).idleFor(Duration.ofSeconds(2))
         allowed = true
         shadowOf(main).idleFor(Duration.ofSeconds(6))
-        assertEquals(listOf(2), bursts)
+        assertEquals(listOf(1), bursts)
         assertFalse(alert.stop())
     }
 }
