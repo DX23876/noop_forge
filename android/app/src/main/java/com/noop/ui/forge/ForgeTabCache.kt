@@ -1,5 +1,11 @@
 package com.noop.ui.forge
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -22,4 +28,32 @@ internal object ForgeTabCache {
         if (value != null) values[key] = value else values.remove(key)
         return value
     }
+}
+
+/** What a cached figure is kept as, so a read that legitimately answered nothing is remembered too. */
+private object CachedNone
+
+/**
+ * `produceState` that opens on what [cacheKey] held when the tab was last shown and stores what [producer] reads.
+ *
+ * `produceState` starts from its initial value every time the composition is created, and leaving a tab disposes
+ * it, so the figures Today shows beside its cached day (the rings carried from the latest scored day, the tiles'
+ * latest values and sparklines) went back to "—" and "No data yet" on every return until the core answered, which
+ * queues behind everything else the core is doing. [cacheKey] must name everything the value depends on (the day,
+ * the chosen metrics…); [keys] restart the read, as `produceState`'s keys.
+ */
+@Composable
+@Suppress("UNCHECKED_CAST")
+internal fun <T> produceCachedState(cacheKey: String, initialValue: T, vararg keys: Any?,
+                                    producer: suspend () -> T): State<T> {
+    val result = remember(cacheKey) {
+        val hit = ForgeTabCache.get<Any>(cacheKey)
+        mutableStateOf(if (hit == null) initialValue else if (hit === CachedNone) null as T else hit as T)
+    }
+    LaunchedEffect(cacheKey, *keys) {
+        val value = producer()
+        ForgeTabCache.put(cacheKey, (value as Any?) ?: CachedNone)
+        result.value = value
+    }
+    return result
 }
