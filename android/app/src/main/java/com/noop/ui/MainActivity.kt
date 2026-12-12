@@ -228,9 +228,19 @@ class MainActivity : ComponentActivity() {
         BackgroundImageStore.load(this)
         BottomBarStyleStore.load(this)   // the coach master switch, read before the first screen
 
-        setContent {
-            NoopTheme {
-                NoopRoot()
+        // The first screen reads the active device and builds the BLE client, two blocking registry queries to the
+        // core. Resolved off the main thread first: on Main they waited for the core to open its store and the app
+        // was killed as not responding on the first launch after an update (field ANR, 2026-12-12).
+        val app = application as com.noop.NoopApplication
+        if (app.startupIdsReady) {
+            setContent { NoopTheme { NoopRoot() } }
+        } else {
+            val ready = androidx.compose.runtime.mutableStateOf(false)
+            setContent { NoopTheme { if (ready.value) NoopRoot() else StartupWait() } }
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { app.warmStartupIds() }
+                    .onFailure { android.util.Log.w("MainActivity", "startup ids not warmed; resolving on first read", it) }
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { ready.value = true }
             }
         }
     }
@@ -1850,4 +1860,18 @@ fun NoopRoot() {
             }
         }
     }
+}
+
+/**
+ * While [com.noop.NoopApplication.warmStartupIds] runs: nothing for the usual few milliseconds, then the data-update
+ * screen when the core is still opening its store, so a slow first launch after an update says what it is doing.
+ */
+@androidx.compose.runtime.Composable
+private fun StartupWait() {
+    var show by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(400)
+        show = true
+    }
+    if (show) DataUpdateScreen()
 }
