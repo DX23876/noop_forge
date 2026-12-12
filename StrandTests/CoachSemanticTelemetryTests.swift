@@ -1,4 +1,5 @@
 import XCTest
+import SemanticMemory
 
 @testable import Strand
 

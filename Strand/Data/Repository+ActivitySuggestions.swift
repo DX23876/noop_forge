@@ -19,9 +19,11 @@ extension Repository {
         let workouts = await workoutRows(days: ActivitySuggestions.listDays + 2)
         let dataThrough = await ActivitySuggestions.dataThrough(store: store, deviceId: deviceId)
         let sessions = (try? await store.loggedSessionSpans(from: from, to: now + 1)) ?? []
+        // The wearer's own sessions of the last half year teach which kind a span most likely is (`ActivityLikeBefore`).
+        let history = await workoutRows(days: ActivityLikeBefore.historyDays)
         return ActivitySuggestions.resolve(candidates: candidates, answers: answers, workouts: workouts,
                                            sessions: sessions, legacyDismissed: legacyAutoDetectDismissedWindows,
-                                           settings: settings, dataThrough: dataThrough)
+                                           settings: settings, dataThrough: dataThrough, history: history)
     }
 
     /// One day's suggestions for the logging sheet: the stored ones when there are any, else computed on

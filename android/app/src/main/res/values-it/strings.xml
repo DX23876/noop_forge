@@ -8917,4 +8917,13 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="coach_semantic_last_night">Ultima esecuzione notturna: %1$s</string>
     <string name="coach_semantic_no_night">Nessuna esecuzione notturna ancora. Avviene mentre il telefono si ricarica di notte.</string>
     <string name="coach_semantic_remove_where">Per togliere qualcosa, eliminalo dove si trova: un fatto qui sopra, una conversazione nel coach, una risposta nel diario.</string>
+    <string name="letter_talk">Parliamone</string>
+    <string name="letter_close">Chiudi</string>
+    <string name="letter_mode_title">Lettere dal coach</string>
+    <string name="letter_mode_popup">Si aprono da sole</string>
+    <string name="letter_mode_inbox">Solo nella posta</string>
+    <string name="letter_mode_off">Disattivate</string>
+    <string name="letter_mode_note">Il riepilogo settimanale arriva come lettera dal coach. Con una chiave, il coach la scrive con parole sue.</string>
+    <string name="coach_semantic_model_ready">Il modello di memoria è su questo telefono</string>
+    <string name="coach_semantic_model_delete">Elimina</string>
 </resources>

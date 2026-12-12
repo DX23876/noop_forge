@@ -8948,4 +8948,13 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="coach_semantic_last_night">Dernière passe de nuit : %1$s</string>
     <string name="coach_semantic_no_night">Pas encore de passe de nuit. Elle se fait pendant la charge de nuit.</string>
     <string name="coach_semantic_remove_where">Pour retirer quelque chose, supprime-le là où il se trouve : un fait ci-dessus, une conversation dans le coach, une réponse dans le journal.</string>
+    <string name="letter_talk">En parler</string>
+    <string name="letter_close">Fermer</string>
+    <string name="letter_mode_title">Lettres du coach</string>
+    <string name="letter_mode_popup">S\'ouvrent seules</string>
+    <string name="letter_mode_inbox">Boîte de réception seulement</string>
+    <string name="letter_mode_off">Désactivées</string>
+    <string name="letter_mode_note">Le bilan de la semaine arrive comme une lettre du coach. Avec une clé, le coach l\'écrit avec ses propres mots.</string>
+    <string name="coach_semantic_model_ready">Le modèle de mémoire est sur ce téléphone</string>
+    <string name="coach_semantic_model_delete">Supprimer</string>
 </resources>

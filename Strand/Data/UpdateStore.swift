@@ -215,6 +215,23 @@ final class UpdateStore: ObservableObject {
         return isNew
     }
 
+    /// Stores the coach's own words for a letter (`AppMessage.letter`).
+    func setLetterText(_ id: String, text: String) {
+        var inbox = messageInbox
+        inbox.setLetter(id, text: text)
+        messageInbox = inbox
+    }
+
+    /// The unread letter to open by itself now, marked so it opens once (`CoachLetterMode.popup`).
+    func popupLetter(defaults: UserDefaults = .standard) -> AppMessage? {
+        var inbox = messageInbox
+        guard let id = inbox.popupLetter(mode: CoachLetterMode.current(defaults: defaults), now: Self.nowSeconds) else {
+            return nil
+        }
+        messageInbox = inbox
+        return inbox.messages.first { $0.id == id }
+    }
+
     func markMessageRead(_ id: String) {
         var inbox = messageInbox
         inbox.markRead(id, now: Self.nowSeconds)

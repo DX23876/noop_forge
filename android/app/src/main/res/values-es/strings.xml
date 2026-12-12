@@ -8949,4 +8949,13 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="coach_semantic_last_night">Última ejecución nocturna: %1$s</string>
     <string name="coach_semantic_no_night">Aún no hay ejecución nocturna. Se hace mientras el teléfono carga por la noche.</string>
     <string name="coach_semantic_remove_where">Para quitar algo, bórralo donde está: un dato arriba, una conversación en el coach, una respuesta en el diario.</string>
+    <string name="letter_talk">Hablar de ello</string>
+    <string name="letter_close">Cerrar</string>
+    <string name="letter_mode_title">Cartas del coach</string>
+    <string name="letter_mode_popup">Se abren solas</string>
+    <string name="letter_mode_inbox">Solo en el buzón</string>
+    <string name="letter_mode_off">Desactivadas</string>
+    <string name="letter_mode_note">El resumen semanal llega como carta del coach. Con una clave, el coach la escribe con sus propias palabras.</string>
+    <string name="coach_semantic_model_ready">El modelo de memoria está en este teléfono</string>
+    <string name="coach_semantic_model_delete">Eliminar</string>
 </resources>

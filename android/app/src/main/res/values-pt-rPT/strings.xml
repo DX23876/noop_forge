@@ -8941,4 +8941,13 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="coach_semantic_last_night">Última execução noturna: %1$s</string>
     <string name="coach_semantic_no_night">Ainda sem execução noturna. Acontece enquanto o telemóvel carrega durante a noite.</string>
     <string name="coach_semantic_remove_where">Para remover algo, apaga-o onde está: um facto acima, uma conversa no coach, uma resposta no diário.</string>
+    <string name="letter_talk">Falar sobre isto</string>
+    <string name="letter_close">Fechar</string>
+    <string name="letter_mode_title">Cartas do coach</string>
+    <string name="letter_mode_popup">Abrem sozinhas</string>
+    <string name="letter_mode_inbox">Só na caixa de entrada</string>
+    <string name="letter_mode_off">Desligadas</string>
+    <string name="letter_mode_note">O resumo da semana chega como carta do coach. Com uma chave, o coach escreve-a com as suas palavras.</string>
+    <string name="coach_semantic_model_ready">O modelo de memória está neste telemóvel</string>
+    <string name="coach_semantic_model_delete">Eliminar</string>
 </resources>

@@ -9019,4 +9019,13 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="coach_semantic_last_night">Последний ночной проход: %1$s</string>
     <string name="coach_semantic_no_night">Ночного прохода ещё не было. Он идёт, пока телефон заряжается ночью.</string>
     <string name="coach_semantic_remove_where">Чтобы что-то убрать, удали это там, где оно хранится: факт выше, разговор в коуче, ответ в дневнике.</string>
+    <string name="letter_talk">Обсудить</string>
+    <string name="letter_close">Закрыть</string>
+    <string name="letter_mode_title">Письма от коуча</string>
+    <string name="letter_mode_popup">Открываются сами</string>
+    <string name="letter_mode_inbox">Только во входящих</string>
+    <string name="letter_mode_off">Выключены</string>
+    <string name="letter_mode_note">Итоги недели приходят письмом от коуча. С ключом коуч пишет его своими словами.</string>
+    <string name="coach_semantic_model_ready">Модель памяти есть на этом телефоне</string>
+    <string name="coach_semantic_model_delete">Удалить</string>
 </resources>

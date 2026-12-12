@@ -1,4 +1,5 @@
 import Foundation
+import SemanticMemory
 
 /// Session-local counters for how semantic retrieval is actually behaving on this device.
 ///
@@ -37,7 +38,7 @@ struct CoachSemanticTelemetry: Equatable {
     /// Worst rather than current, for the same reason as the footprint: sustained embedding work heats a phone
     /// and the throttling that follows is the thing that would explain a latency cliff. `nominal` is not stored
     /// as "seen" — it is the absence of a finding, and reporting it would imply a measurement of nothing.
-    private(set) var worstThermalState: ProcessInfo.ThermalState?
+    private(set) var worstThermalState: IndexingConditions.Thermal?
 
     static let sampleLimit = 200
 
@@ -88,7 +89,7 @@ struct CoachSemanticTelemetry: Equatable {
 
     /// Keeps the most severe state, ordered by `rawValue` (nominal 0 → critical 3). `nominal` is ignored so the
     /// field stays `nil` until something actually happened.
-    mutating func recordThermalState(_ state: ProcessInfo.ThermalState) {
+    mutating func recordThermalState(_ state: IndexingConditions.Thermal) {
         guard state != .nominal else { return }
         if state.rawValue > (worstThermalState?.rawValue ?? -1) { worstThermalState = state }
     }
@@ -111,13 +112,12 @@ struct CoachSemanticTelemetry: Equatable {
         return sorted[index]
     }
 
-    private static func name(for state: ProcessInfo.ThermalState) -> String {
+    private static func name(for state: IndexingConditions.Thermal) -> String {
         switch state {
         case .nominal: return "nominal"
         case .fair: return "fair"
         case .serious: return "serious"
         case .critical: return "critical"
-        @unknown default: return "unknown"
         }
     }
 

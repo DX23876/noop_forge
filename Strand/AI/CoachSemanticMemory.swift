@@ -182,7 +182,9 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
             .appendingPathComponent("coach-semantic.sqlite").path)
 
         #if os(iOS) && !NOOP_CORE
-        provider = NomicTextEmbeddingProvider()
+        // The model is a download of its own since 2026-12-12 (`CoachMemoryModelDownload`); without it the memory
+        // answers with keywords until the wearer fetches it.
+        provider = CoachMemoryModelDownload.installedModelURL.map { NomicTextEmbeddingProvider(modelURL: $0) }
         #else
         provider = nil
         #endif
@@ -200,6 +202,16 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         provider = newProvider
         if let store { try? await store.invalidate(modelID: newProvider.modelID, dimensions: newProvider.dimensions) }
         await applyKeepReady()
+        await refreshStatus()
+    }
+
+    /// Takes the model away (the wearer deleted its file): work stops, the model is released and the memory answers
+    /// with keywords. The index stays and waits for a model again.
+    func uninstallModel() async {
+        activeWork?.cancel()
+        activeWork = nil
+        await provider?.unload()
+        provider = nil
         await refreshStatus()
     }
 
@@ -858,8 +870,8 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         if let footprint = DisplayPerformanceMonitor.residentFootprintMB() {
             telemetry.recordFootprint(megabytes: footprint)
         }
-        telemetry.recordThermalState(ProcessInfo.processInfo.thermalState)
         #endif
+        telemetry.recordThermalState(Self.currentThermal())
         return CoachSemanticRetrieval(context: context, mode: mode)
     }
 

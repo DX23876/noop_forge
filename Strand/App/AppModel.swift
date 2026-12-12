@@ -2700,6 +2700,7 @@ final class AppModel: ObservableObject {
         await checkDayStreak(reader: repo.storeReader(store))
         await checkWeekRecap(reader: repo.storeReader(store))
         await checkCoachMessages()
+        checkHelpTip()
         let window = await SleepWindowProvider.refresh(repo: repo)
         let now = Int(Date().timeIntervalSince1970)
         guard let finding = await MissingNightRead.check(reader: repo.storeReader(store), now: now,
@@ -2728,6 +2729,16 @@ final class AppModel: ObservableObject {
                                  numbers: [:], id: draft.id, now: now, mayNotify: draft.mayNotify, notBefore: morning)
     }
 
+    /// A tip for the inbox (2026-12-12): one a day in the first two weeks, then "Did you know?" once a week
+    /// (`HelpTips.inboxTip`); never a notification. Kotlin twin: `HelpTipNotifier` asking `messages.tip`.
+    @MainActor
+    private func checkHelpTip() {
+        guard let tip = HelpTips.inboxTip(dayKey: Repository.logicalDayKey(Date())) else { return }
+        let m = HelpTips.message(for: tip.topic, kind: tip.kind)
+        AppMessageNotifier.raise(tip.kind, words: AppMessageText.Words(title: m.title, body: m.body), id: m.id,
+                                 mayNotify: false)
+    }
+
     /// The weekly review on the first day of the week (`WeekRecapRead`, messages page plan B5): on the page, and as a
     /// notification at 09:00 only when the wearer switched that on. Kotlin twin: `WeekRecapNotifier`.
     @MainActor
@@ -2741,6 +2752,15 @@ final class AppModel: ObservableObject {
         let morning = Calendar.current.startOfDay(for: now).addingTimeInterval(TimeInterval(WeekRecapRule.morningMinute * 60))
         AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id, now: now,
                                  mayNotify: defaults.bool(forKey: WeekRecapRule.notifyKey), notBefore: morning)
+        // The coach writes the week as a letter in its own words, once (2026-12-12); without a key the letter shows
+        // the app's words.
+        // One attempt per week, kept under `CoachLetterWriting.attemptKey`, so the hourly checks never ask twice.
+        guard CoachLetterMode.current(defaults: defaults) != .off,
+              defaults.string(forKey: CoachLetterWriting.attemptKey) != m.id,
+              coach.canWriteLetter else { return }
+        defaults.set(m.id, forKey: CoachLetterWriting.attemptKey)
+        guard let text = await coach.writeLetter(kind: m.kind, id: m.id, body: words.body) else { return }
+        UpdateStore.shared.setLetterText(m.id, text: text)
     }
 
     /// Notes a run of recorded days reaching 7, 14, 30, 60 or 100 on the page (`DayStreakRead`, messages page plan

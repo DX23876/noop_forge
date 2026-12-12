@@ -988,6 +988,11 @@ struct CoachSettingsView: View {
                     .accessibilityLabel("Semantic memory")
                 }
 
+                #if os(iOS)
+                // The model is a download of its own (2026-12-12); without it the memory works with keywords.
+                if semanticMemory.isEnabled { CoachMemoryModelRow() }
+                #endif
+
                 // "Memory always ready" (2026-12-12): the model loads when the app opens and stays while it is open,
                 // so the first question never waits. Off by default: it holds about 330 MB while the app runs.
                 if semanticMemory.isEnabled {

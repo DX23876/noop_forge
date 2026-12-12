@@ -389,6 +389,16 @@ object CoreCoach {
                             o.optBoolean("mayNotify"))
     }
 
+    /** The coach's own words for a letter, or null (no key, no consent, or the words did not pass). Blocking. */
+    fun writeLetter(kind: String, id: String, body: String): String? =
+        call("coach.letter.write", JSONObject().put("kind", kind).put("id", id).put("body", body).toString())
+            ?.optString("text")?.takeIf { it.isNotBlank() }
+
+    /** "Talk about it" under a letter: a new chat that opens with it. */
+    fun openLetter(title: String, text: String) {
+        call("coach.letter.open", JSONObject().put("title", title).put("text", text).toString())
+    }
+
     /** A tap on a coach message: a new chat opening with it and what it rests on; [accepted] takes a plan offer. */
     fun openMessage(id: String, accepted: Boolean = false): Boolean =
         call("coach.messages.open", JSONObject().put("messageId", id).put("accepted", accepted).toString())

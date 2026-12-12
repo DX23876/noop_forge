@@ -145,6 +145,14 @@ struct ActivitySuggestionCard: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
+                // The kind came first because the wearer's own closest sessions were of it (`ActivityLikeBefore`).
+                if let like = suggestion.likeBefore {
+                    Text("Like on \(Self.likeDay(like)): \(ActivitySuggestionCenter.kindName(suggestion.likelyKind))?")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 // A walk the strap has no steps for: its times are the bounds of the stretch the strap
                 // missed, not of the walking inside it, and the card may not show them as if they were
                 // measured. Only ever true of a suggestion the phone's own steps spoke for.
@@ -249,6 +257,14 @@ struct ActivitySuggestionCard: View {
             await center.answer(suggestion, a, origin: .today)
             busy = false
         }
+    }
+
+    /// The day of the example session: its weekday within the last week, else its date.
+    static func likeDay(_ ts: Int, now: Date = Date()) -> String {
+        let date = Date(timeIntervalSince1970: TimeInterval(ts))
+        return now.timeIntervalSince(date) < 6 * 86_400
+            ? date.formatted(.dateTime.weekday(.wide))
+            : date.formatted(.dateTime.day().month(.abbreviated))
     }
 
     static func symbol(_ kind: ActivityDetectionScore.Kind) -> String {

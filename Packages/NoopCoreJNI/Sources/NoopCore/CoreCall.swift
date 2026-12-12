@@ -462,6 +462,7 @@ public enum CoreCall {
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
         if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck" || op == "messages.streakCheck" || op == "messages.weekRecap",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
+        if op == "sleep.similarNights" { return await CoreSimilarDays.run(op, args: args, store: store, reader: reader) ?? "null" }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }
         switch op {
@@ -1031,12 +1032,6 @@ public enum CoreCall {
             HelpTour.start(); return ok(true)
         case "tour.skip":
             HelpTour.skip(); return ok(true)
-        case "tips.next":
-            // One tip a day about a place on screen (`HelpTips`), or null.
-            return CoreRead.json(["tip": CoreHelp.tip(visible: args["visible"] as? [String] ?? [], dayKey: LogicalDay.key(Date()))])
-        case "tips.dismiss":
-            HelpTopic(rawValue: string("topic")).map { HelpTips.dismiss($0) }
-            return ok(true)
         case "tips.enabled":
             if let on = args["set"] as? Bool { HelpTips.setEnabled(on) }
             return CoreRead.json(["enabled": HelpTips.isEnabled()])

@@ -8871,4 +8871,13 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="coach_semantic_last_night">Letzter Nachtlauf: %1$s</string>
     <string name="coach_semantic_no_night">Noch kein Nachtlauf. Er läuft, während das Telefon über Nacht lädt.</string>
     <string name="coach_semantic_remove_where">Zum Entfernen lösch es dort, wo es steht: einen Fakt oben, ein Gespräch im Coach, eine Antwort im Journal.</string>
+    <string name="letter_talk">Darüber reden</string>
+    <string name="letter_close">Schließen</string>
+    <string name="letter_mode_title">Briefe vom Coach</string>
+    <string name="letter_mode_popup">Öffnen sich selbst</string>
+    <string name="letter_mode_inbox">Nur im Postfach</string>
+    <string name="letter_mode_off">Aus</string>
+    <string name="letter_mode_note">Der Wochenrückblick kommt als Brief vom Coach. Mit einem Schlüssel schreibt der Coach ihn in eigenen Worten.</string>
+    <string name="coach_semantic_model_ready">Das Gedächtnis-Modell ist auf diesem Telefon</string>
+    <string name="coach_semantic_model_delete">Löschen</string>
 </resources>

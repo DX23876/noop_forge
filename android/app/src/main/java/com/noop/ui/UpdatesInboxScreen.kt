@@ -106,6 +106,11 @@ fun UpdatesInboxScreen(
 ) {
     val sorted = store.sortedItems
     val unread = sorted.filter { !it.read }
+    // The letter open as a page over the inbox (`CoachLetterPage`).
+    var openLetter by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    openLetter?.let { id ->
+        CoachLetterDialog(store, id, onTalk = { onDeepLink("coach"); onClose() }, onDismiss = { openLetter = null })
+    }
     val read = sorted.filter { it.read }
 
     Column(
@@ -138,7 +143,7 @@ fun UpdatesInboxScreen(
         com.noop.ui.forge.ForgePlanChecksInboxSection()
         // What the app raised by itself (the core's message list): a strap running low, a goal.
         if (store.messages.isNotEmpty()) {
-            MessagesSection(store, onDeepLink, onClose)
+            MessagesSection(store, onDeepLink, onClose, onOpenLetter = { openLetter = it })
         }
         if (store.items.isEmpty() && store.messages.isEmpty()) {
             EmptyInboxState()
@@ -435,7 +440,8 @@ private fun EmptyInboxState() {
 
 /** The app's own messages, newest first, each with a way to put it away. Twin of the Swift `messagesSection`. */
 @Composable
-private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, onClose: () -> Unit) {
+private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, onClose: () -> Unit,
+                            onOpenLetter: (String) -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         Overline(stringResource(R.string.messages_section_title), color = Palette.textTertiary)
@@ -464,7 +470,12 @@ private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, on
                         message = message,
                         onTap = {
                             store.markMessageRead(message.id)
-                            if (message.coach) openCoach(false)
+                            if (message.letter) onOpenLetter(message.id)
+                            else if (message.helpTarget != null) {
+                                com.noop.ui.forge.ForgeHelpRequest.target = message.helpTarget
+                                onClose()
+                            }
+                            else if (message.coach) openCoach(false)
                             else message.destination?.let { onDeepLink(it); onClose() }
                         },
                         onDismiss = { store.dismissMessage(message.id) },
@@ -554,6 +565,31 @@ private fun MessageTopicSwitches() {
                     modifier = Modifier.semantics { contentDescription = weekLabel },
                 )
             }
+            // How the coach's letters arrive (2026-12-12), as the iPhone's picker: by themselves, inbox only, off.
+            var letterMode by remember {
+                androidx.compose.runtime.mutableStateOf(prefs.getString(com.noop.core.CoreMessages.LETTER_MODE_KEY, "popup") ?: "popup")
+            }
+            var modeMenu by remember { androidx.compose.runtime.mutableStateOf(false) }
+            val modes = listOf("popup" to R.string.letter_mode_popup, "inbox" to R.string.letter_mode_inbox,
+                               "off" to R.string.letter_mode_off)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.letter_mode_title), style = NoopType.subhead, color = Palette.textPrimary,
+                     modifier = Modifier.weight(1f))
+                Box {
+                    Text(stringResource(modes.first { it.first == letterMode }.second), style = NoopType.subhead,
+                         color = Palette.accent, modifier = Modifier.clickable { modeMenu = true }.padding(4.dp))
+                    androidx.compose.material3.DropdownMenu(expanded = modeMenu, onDismissRequest = { modeMenu = false }) {
+                        modes.forEach { (mode, label) ->
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = {
+                                letterMode = mode
+                                modeMenu = false
+                                prefs.edit().putString(com.noop.core.CoreMessages.LETTER_MODE_KEY, mode).apply()
+                            })
+                        }
+                    }
+                }
+            }
+            Text(stringResource(R.string.letter_mode_note), style = NoopType.footnote, color = Palette.textTertiary)
             Text(stringResource(R.string.messages_topics_note), style = NoopType.footnote, color = Palette.textTertiary)
         }
     }
@@ -725,4 +761,32 @@ private fun handleRestore(
     item.restorePayload?.let { onRestore(it) }
     store.remove(item.id)
     onClose()
+}
+
+/**
+ * A letter as a full-screen page over whatever opened it: the inbox, or the app on opening (`popup` mode). "Talk about
+ * it" opens a chat that starts with the letter, then [onTalk] leads to the coach.
+ */
+@Composable
+fun CoachLetterDialog(store: UpdateStore, id: String, onTalk: () -> Unit, onDismiss: () -> Unit) {
+    val loaded by androidx.compose.runtime.produceState<Pair<com.noop.core.CoreMessages.Letter, com.noop.core.CoreCoach.Identity?>?>(null, id) {
+        value = withContext(Dispatchers.IO) {
+            val identity = com.noop.core.CoreCoach.identity()
+            store.letter(id, identity?.name ?: "")?.let { it to identity }
+        }
+    }
+    val (shown, identity) = loaded ?: return
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        CoachLetterPage(shown, identity, onTalk = {
+            scope.launch {
+                withContext(Dispatchers.IO) { com.noop.core.CoreCoach.openLetter(shown.title, shown.paragraphs.joinToString("\n\n")) }
+                onDismiss()
+                onTalk()
+            }
+        }, onClose = onDismiss)
+    }
 }

@@ -39,7 +39,7 @@ public struct OnboardingWizard: View {
 
     private enum Step: Int, CaseIterable {
         case welcome, what, expectations, bluetooth, wear, scan, bonded, profile, priorities, tiles, importData, backup,
-             notifications, appearance, done
+             memory, notifications, appearance, done
 
         var isFirst: Bool { self == .welcome }
         var isLast: Bool { self == .done }
@@ -50,7 +50,7 @@ public struct OnboardingWizard: View {
             #if os(iOS)
             return allCases
             #else
-            return allCases.filter { ![.priorities, .tiles, .backup].contains($0) }
+            return allCases.filter { ![.priorities, .tiles, .backup, .memory].contains($0) }
             #endif
         }
 
@@ -113,6 +113,7 @@ public struct OnboardingWizard: View {
                     case .tiles:      TilesStep(tiles: OnboardingPackage.tiles(for: picked), dropped: $droppedTiles)
                     case .importData: ImportStep()
                     case .backup:     BackupStep()
+                    case .memory:     MemoryStep()
                     case .notifications: NotificationsStep()
                     case .appearance: AppearanceStep()
                     case .done:       DoneStep()
@@ -260,6 +261,7 @@ public struct OnboardingWizard: View {
         case .tiles:      return String(localized: "Set up my Today")
         case .importData: return String(localized: "Continue")
         case .backup:     return String(localized: "Continue")
+        case .memory:     return String(localized: "Continue")
         case .notifications: return String(localized: "Continue")
         case .appearance: return String(localized: "Continue")
         case .done:       return String(localized: "Enter NOOP Forge")
@@ -1851,6 +1853,28 @@ private struct BackupStep: View {
             NavigationStack {
                 BackupSyncView()
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { open = false } } }
+            }
+        }
+    }
+}
+
+/// The coach's memory model (owner, 2026-12-12): a download of its own, offered here once so the coach can find
+/// related things the wearer wrote from the first day. Skipping it is fine; the coach settings offer it again.
+private struct MemoryStep: View {
+    var body: some View {
+        StepShell(title: String(localized: "Give the coach a memory"),
+                  subtitle: String(localized: "With its memory model the coach finds what you wrote before, even in other words. It runs on this phone only.")) {
+            VStack(spacing: 18) {
+                InfoCard(icon: "brain.head.profile", role: "purple",
+                         title: String(localized: "A download of its own"),
+                         message: String(localized: "About 330 MB, once. Updates of NOOP keep it."))
+                #if os(iOS)
+                CoachMemoryModelRow(allowsDelete: false)
+                #endif
+                Text("You can also do this later in the coach's settings under Memory.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .multilineTextAlignment(.center)
             }
         }
     }

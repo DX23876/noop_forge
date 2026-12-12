@@ -553,6 +553,9 @@ struct ForgeSleepView: View {
                                               actualWakeHour: SleepView.localClockHour(night.session.endTs), bare: true)
                 if clock.drawsDial { clock.forgeCard(radius: ForgeRadius.card, padding: 16) }
             }
+            if let night {
+                ForgeSimilarNightsCard(day: Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs))))
+            }
             ForgeBedtimeRegularityCard()
             GoalsContextCard(context: .sleep)
         }

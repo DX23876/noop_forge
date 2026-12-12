@@ -62,6 +62,8 @@ struct RootTabView: View {
     @State private var showDevices = false
     /// Yesterday's journal over Today on the first opening of the morning (`JournalMorning`).
     @State private var showMorningJournal = false
+    /// A letter from the coach that opens by itself once (`CoachLetterMode.popup`), after the morning sheet.
+    @State private var poppedLetter: AppMessage?
     @Environment(\.scenePhase) private var shellScenePhase
     /// Live Sessions (silent guardian). Owned by the SHELL now, not by Today: the entry moved off the Today
     /// dashboard into the quick-action menu, and the guardian wants the full screen, so it presents as a
@@ -448,7 +450,19 @@ struct RootTabView: View {
             let args = CommandLine.arguments
             if ["--demo-tab", "--demo-route", "--demo-screen"].contains(where: args.contains) { return }
             #endif
-            if await JournalMorning.due(repo: model.repo) { showMorningJournal = true }
+            if await JournalMorning.due(repo: model.repo) { showMorningJournal = true; return }
+            if poppedLetter == nil, let letter = UpdateStore.shared.popupLetter() {
+                UpdateStore.shared.markMessageRead(letter.id)
+                poppedLetter = letter
+            }
+        }
+        .fullScreenCover(item: $poppedLetter) { letter in
+            CoachLetterView(message: letter, onTalk: {
+                let content = CoachLetter(message: letter, coachName: CoachIdentityStore.shared.identity.name)
+                coach.openLetter(title: content.title, text: content.paragraphs.joined(separator: "\n\n"))
+                poppedLetter = nil
+                router.requestedDestination = .coach
+            }, onClose: { poppedLetter = nil })
         }
         // The redesign's "You" page (journal, goals, records, tools, then Settings), opened from the profile
         // button; its stack is the old More stack, so every deep link into Settings still lands.

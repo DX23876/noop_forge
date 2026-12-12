@@ -697,6 +697,18 @@ final class AICoachEngine: ObservableObject {
         )
     }
 
+    /// What the memory recalls for a question, within the wearer's consents (the coach's letters); empty without
+    /// consent or memory.
+    func semanticRecall(_ question: String) async -> String {
+        guard memoryContextAllowed else { return "" }
+        let scopes = semanticAllowedScopes
+        guard !scopes.isEmpty else { return "" }
+        let entries = scopes.contains(.personalLogs) || scopes.contains(.sensitiveLogs)
+            ? await repo.coachJournalEntries() : []
+        return await memory.retrieve(question: question, conversations: conversations, journalEntries: entries,
+                                     allowedScopes: scopes).context
+    }
+
     /// The app came to the front: reconcile, then let the memory load ("always ready") and work its backlog at the
     /// daily-use pace while the app stays open.
     func semanticMemoryAppBecameActive() async {

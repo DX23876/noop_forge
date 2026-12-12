@@ -279,6 +279,23 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         updateMessages(com.noop.core.CoreMessages.read(messageInbox(), id))
     }
 
+    /** The letter [id] laid out for its page (`CoachLetter`), or null. */
+    fun letter(id: String, coachName: String): com.noop.core.CoreMessages.Letter? =
+        com.noop.core.CoreMessages.letter(messageInbox(), id, coachName)
+
+    /** The unread letter to open by itself now, marked so it opens once (iOS `UpdateStore.popupLetter`). */
+    @Synchronized
+    fun popupLetter(): String? {
+        val mode = prefs.getString(com.noop.core.CoreMessages.LETTER_MODE_KEY, "popup") ?: "popup"
+        val (inbox, id) = com.noop.core.CoreMessages.popupLetter(messageInbox(), mode) ?: return null
+        updateMessages(inbox)
+        return id
+    }
+
+    /** Stores the coach's own words for a letter. */
+    fun setLetterText(id: String, text: String) =
+        updateMessages(com.noop.core.CoreMessages.setLetterText(messageInbox(), id, text))
+
     /** Puts a message away: it leaves the page and a repeat the same day stays away. */
     fun dismissMessage(id: String) = updateMessages(com.noop.core.CoreMessages.dismiss(messageInbox(), id))
 

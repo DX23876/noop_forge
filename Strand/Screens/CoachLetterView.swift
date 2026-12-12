@@ -1,0 +1,158 @@
+import SwiftUI
+import StrandDesign
+
+/// A letter from the coach (2026-12-12, "Briefe"): the weekly review and the coach's longer messages, opened from an
+/// envelope as a full page with the coach's picture, the words and, for a week, its figures beside the week before.
+/// The words are the coach's own when it wrote them (`AppMessage.letter`), the app's otherwise. Twin of the Android
+/// `CoachLetterPage`.
+struct CoachLetterView: View {
+    let message: AppMessage
+    var onTalk: () -> Void = {}
+    var onClose: () -> Void = {}
+
+    @ObservedObject private var identity = CoachIdentityStore.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var opened = false
+
+    private var content: CoachLetter { CoachLetter(message: message, coachName: identity.identity.name) }
+
+    var body: some View {
+        ZStack {
+            StrandPalette.surfaceBase.ignoresSafeArea()
+            if opened {
+                ScrollView {
+                    paper
+                        .padding(.horizontal, NoopMetrics.screenPadding)
+                        .padding(.vertical, 24)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else {
+                envelope
+                    .transition(.scale(scale: 0.9).combined(with: .opacity))
+            }
+        }
+        .onAppear {
+            if reduceMotion { opened = true; return }
+            withAnimation(StrandMotion.interactive.delay(0.35)) { opened = true }
+        }
+    }
+
+    /// The closed letter: an envelope sealed with the coach's picture. Tapping opens it at once.
+    private var envelope: some View {
+        Button {
+            withAnimation(StrandMotion.interactive) { opened = true }
+        } label: {
+            ZStack {
+                RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
+                    .fill(StrandPalette.surfaceRaised)
+                    .frame(width: 260, height: 170)
+                    .shadow(color: .black.opacity(0.12), radius: 16, y: 8)
+                EnvelopeFlap()
+                    .stroke(StrandPalette.textTertiary.opacity(0.5), lineWidth: 1)
+                    .frame(width: 260, height: 170)
+                CoachAvatarView(size: 54)
+                    .offset(y: 4)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Open the letter from \(identity.identity.name)"))
+    }
+
+    private var paper: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 12) {
+                CoachAvatarView(size: 56)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("From \(identity.identity.name)")
+                        .font(StrandFont.headline.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Text(Date(timeIntervalSince1970: TimeInterval(message.createdAt)),
+                         format: .dateTime.weekday(.wide).day().month(.wide))
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+                Spacer(minLength: 0)
+            }
+            Text(content.title)
+                .font(StrandFont.title2.weight(.bold))
+                .foregroundStyle(StrandPalette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(content.paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                Text(paragraph)
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !content.figures.isEmpty { figures }
+            Text(content.signature)
+                .font(StrandFont.headline.italic())
+                .foregroundStyle(StrandPalette.textSecondary)
+            HStack(spacing: 10) {
+                Button(action: onTalk) {
+                    Label("Talk about it", systemImage: "bubble.left.and.bubble.right")
+                }
+                .buttonStyle(.noopProminent)
+                Button("Close", action: onClose)
+                    .buttonStyle(.bordered)
+            }
+            .padding(.top, 4)
+        }
+        .padding(22)
+        .background(
+            RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
+                .fill(StrandPalette.surfaceRaised)
+                .shadow(color: .black.opacity(0.08), radius: 12, y: 6)
+        )
+    }
+
+    /// The week's figures, each beside the week before: a bar for this week and a thin one for the last.
+    private var figures: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(content.figures) { figure in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(figure.label)
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Spacer(minLength: 8)
+                        Text(figure.valueText)
+                            .font(StrandFont.subhead).monospacedDigit()
+                            .foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    GeometryReader { geo in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Capsule().fill(StrandPalette.accent)
+                                .frame(width: max(6, geo.size.width * figure.share), height: 8)
+                            if let before = figure.beforeShare {
+                                Capsule().fill(StrandPalette.textTertiary.opacity(0.5))
+                                    .frame(width: max(6, geo.size.width * before), height: 4)
+                            }
+                        }
+                    }
+                    .frame(height: 15)
+                    .accessibilityHidden(true)
+                    if let change = figure.changeText {
+                        Text(change)
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(StrandPalette.surfaceInset))
+    }
+}
+
+/// The flap of the envelope: a V from the top corners to the middle.
+private struct EnvelopeFlap: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + 6, y: rect.minY + 6))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.midY + 6))
+        path.addLine(to: CGPoint(x: rect.maxX - 6, y: rect.minY + 6))
+        return path
+    }
+}

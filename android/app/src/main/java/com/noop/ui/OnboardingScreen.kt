@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.produceState
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Psychology
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -277,6 +278,7 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                     OnboardingPage.Tiles -> TilesStep(picked, dropped) { dropped = it }
                     OnboardingPage.Import -> ImportStep(viewModel)
                     OnboardingPage.Backup -> BackupStep()
+                    OnboardingPage.Memory -> MemoryStep()
                     OnboardingPage.Notifications -> NotificationsStep()
                     OnboardingPage.Appearance -> AppearanceStep()
                     OnboardingPage.Done -> DoneStep()
@@ -318,6 +320,7 @@ private enum class OnboardingPage(val ctaRes: Int) {
     Tiles(R.string.onboarding_cta_continue),
     Import(R.string.onboarding_cta_continue),
     Backup(R.string.onboarding_cta_continue),
+    Memory(R.string.onboarding_cta_continue),
     Notifications(R.string.onboarding_cta_continue),
     Appearance(R.string.onboarding_cta_continue),
     Done(R.string.onboarding_cta_enter_forge);
@@ -1628,6 +1631,26 @@ private fun BackupStep() {
                 Text(labels["backupChoose"].orEmpty())
             }
             Text(labels["backupLater"].orEmpty(), style = NoopType.footnote, color = Palette.textTertiary, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/**
+ * The coach's memory model (owner, 2026-12-12), as iOS `MemoryStep`: a download of its own, offered once here; the
+ * coach's memory settings offer it again.
+ */
+@Composable
+private fun MemoryStep() {
+    val labels by produceState(emptyMap<String, String>()) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
+    }
+    StepShell(title = labels["memoryTitle"].orEmpty(), subtitle = labels["memorySubtitle"].orEmpty()) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+               verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            InfoCard(icon = Icons.Filled.Psychology, role = "purple",
+                     title = labels["memoryCardTitle"].orEmpty(), message = labels["memoryCardMessage"].orEmpty())
+            CoachMemoryModelRow(allowsDelete = false)
+            Text(labels["memoryLater"].orEmpty(), style = NoopType.footnote, color = Palette.textTertiary, textAlign = TextAlign.Center)
         }
     }
 }

@@ -26,6 +26,9 @@ object CoreCoachMemory {
     fun installModel(path: String): Boolean =
         call("coach.memory.installModel", JSONObject().put("path", path))?.optBoolean("ok") ?: false
 
+    /** The model file was deleted: the memory stops using it and answers with keywords. */
+    fun removeModel(): Boolean = call("coach.memory.removeModel", JSONObject())?.optBoolean("ok") ?: false
+
     fun setEnabled(on: Boolean): Status? = call("coach.memory.setEnabled", JSONObject().put("on", on))?.let(::parse)
 
     fun setKeepReady(on: Boolean): Status? = call("coach.memory.setKeepReady", JSONObject().put("on", on))?.let(::parse)

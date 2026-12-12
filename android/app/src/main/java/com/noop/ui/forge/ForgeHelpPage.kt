@@ -197,69 +197,29 @@ internal fun ForgeFirstWeekLine(text: String, onClose: (() -> Unit)? = null) {
 }
 
 /**
- * The tour step while the tour runs, else today's tip (`HelpTips`): as iOS's `ForgeTourCard` and `ForgeTipCard`,
- * under the first-week line. [revision] moves on when a step was done here.
+ * The tour step while the tour runs, as iOS's `ForgeTourCard`, under the first-week line. [revision] moves on when a
+ * step was done here. Tips go to the inbox since 2026-12-12 (`HelpTipNotifier`).
  */
 @Composable
-internal fun ForgeTourAndTip(coachOn: Boolean, revision: Int, onChanged: () -> Unit,
-                             showTour: Boolean = true, showTip: Boolean = true) {
+internal fun ForgeTourCard(coachOn: Boolean, revision: Int, onChanged: () -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val step by produceState<com.noop.core.CoreHelpTour.Step?>(null, revision, coachOn) {
         value = withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.current(coachOn) }
     }
-    val labels by produceState(emptyMap<String, String>()) {
-        value = withContext(Dispatchers.IO) { CoreHelp.topics("").labels }
-    }
-    val tip by produceState<CoreHelp.Topic?>(null, revision, step == null) {
-        value = if (step != null) null else withContext(Dispatchers.IO) {
-            com.noop.core.CoreHelpTour.tip(listOf("rings", "todayAdvice", "momentum", "status", "whoopApp"))
-        }
-    }
     val colors = Forge.colors
-    val current = step
-    if (current != null) {
-        if (!showTour) return
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(current.progress, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
-                         modifier = Modifier.weight(1f))
-                    Text(current.skip, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary,
-                         modifier = Modifier.clickable(role = Role.Button) {
-                             scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.skip() }; onChanged() }
-                         })
-                }
-                Text(current.topic.title, style = Forge.type.headline, color = colors.text)
-                Text(current.topic.body, style = Forge.type.caption, color = colors.textSecondary)
-            }
-        }
-        return
-    }
-    val t = tip ?: return
-    if (!showTip) return
+    val current = step ?: return
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-        Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.Top) {
-            // iOS's `ForgeTipCard`: the bulb on a 30 pt rounded square in the accent, the figure in its on-accent colour.
-            Box(Modifier.size(30.dp).background(colors.accent, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
-                contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(16.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(current.progress, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
+                     modifier = Modifier.weight(1f))
+                Text(current.skip, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary,
+                     modifier = Modifier.clickable(role = Role.Button) {
+                         scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.skip() }; onChanged() }
+                     })
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                Text(t.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-                Text(t.body, style = Forge.type.caption, color = colors.textSecondary)
-                if (t.target.isNotEmpty()) {
-                    Row(Modifier.clickable(role = Role.Button) { ForgeHelpRequest.target = t.target },
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = colors.onAccent,
-                             modifier = Modifier.size(14.dp).background(colors.accent, androidx.compose.foundation.shape.CircleShape).padding(2.dp))
-                        Text(labels["showMe"].orEmpty(), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
-                    }
-                }
-            }
-            Icon(Icons.Rounded.Close, contentDescription = labels["hideTip"], tint = colors.textTertiary,
-                 modifier = Modifier.size(18.dp).clickable(role = Role.Button) {
-                     scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.dismissTip(t.id) }; onChanged() }
-                 })
+            Text(current.topic.title, style = Forge.type.headline, color = colors.text)
+            Text(current.topic.body, style = Forge.type.caption, color = colors.textSecondary)
         }
     }
 }

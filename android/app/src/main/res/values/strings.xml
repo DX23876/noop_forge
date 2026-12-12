@@ -8931,4 +8931,13 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="coach_semantic_last_night">Last night run: %1$s</string>
     <string name="coach_semantic_no_night">No night run yet. It runs while the phone charges overnight.</string>
     <string name="coach_semantic_remove_where">To remove something, delete it where it lives: a fact above, a conversation in the coach, an answer in the journal.</string>
+    <string name="letter_talk">Talk about it</string>
+    <string name="letter_close">Close</string>
+    <string name="letter_mode_title">Letters from the coach</string>
+    <string name="letter_mode_popup">Open by itself</string>
+    <string name="letter_mode_inbox">Inbox only</string>
+    <string name="letter_mode_off">Off</string>
+    <string name="letter_mode_note">The weekly review comes as a letter from the coach. With a key, the coach writes it in its own words.</string>
+    <string name="coach_semantic_model_ready">Memory model is on this phone</string>
+    <string name="coach_semantic_model_delete">Delete</string>
 </resources>

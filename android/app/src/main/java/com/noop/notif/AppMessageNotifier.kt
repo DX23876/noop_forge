@@ -135,6 +135,7 @@ object MissingNightNotifier {
         DayStreakNotifier.check(context)
         WeekRecapNotifier.check(context)
         CoachMessageNotifier.check(context)
+        HelpTipNotifier.check(context)
         runCatching {
             val (answered, finding) = CoreRhythm.nightCheck(context)
             if (!answered) return
@@ -247,6 +248,33 @@ object WeekRecapNotifier {
             val recap = CoreRhythm.weekRecap(context, firstWeekday) ?: return
             AppMessageNotifier.raise(context, recap.kind, recap.numbers, NOTIF_ID, recap.id,
                                      mayNotify = prefs.getBoolean(KEY_NOTIFY, false), notBeforeSeconds = recap.notBefore)
+            // The coach writes the week as a letter in its own words, one attempt a week (iOS `checkWeekRecap`).
+            if (prefs.getString(com.noop.core.CoreMessages.LETTER_MODE_KEY, "popup") == "off") return
+            if (prefs.getString(KEY_LETTER_ATTEMPT, null) == recap.id) return
+            val store = UpdateStore.from(context)
+            val row = store.messages.firstOrNull { it.id == recap.id } ?: return
+            prefs.edit().putString(KEY_LETTER_ATTEMPT, recap.id).apply()
+            val text = com.noop.core.CoreCoach.writeLetter(recap.kind, recap.id, row.body) ?: return
+            store.setLetterText(recap.id, text)
+        }
+    }
+
+    /** The same key the iPhone keeps the last attempt under (`CoachLetterWriting.attemptKey`). */
+    private const val KEY_LETTER_ATTEMPT = "messages.letters.attempt"
+}
+
+/**
+ * A tip for the inbox (2026-12-12): one a day in the first two weeks, then "Did you know?" once a week, never a
+ * notification. Twin of `AppModel.checkHelpTip`.
+ */
+object HelpTipNotifier {
+    fun check(context: Context) {
+        runCatching {
+            if (!com.noop.core.SwiftCore.available) return
+            val json = com.noop.core.SwiftCore.call("messages.tip", "{}") ?: return
+            val tip = org.json.JSONObject(json).optJSONObject("tip") ?: return
+            UpdateStore.from(context).postMessage(tip.getString("kind"), id = tip.getString("id"),
+                                                  title = tip.getString("title"), body = tip.getString("body"))
         }
     }
 }

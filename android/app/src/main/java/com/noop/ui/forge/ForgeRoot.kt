@@ -128,7 +128,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
         // "How was yesterday?" opens as a sheet from the inbox row, as on iOS.
         ForgeYesterdayCheckHost()
         // Yesterday's journal page on the first opening of the morning, as iOS's shell does.
-        ForgeMorningJournalHost(paused = coachOpen)
+        ForgeMorningJournalHost(paused = coachOpen, onOpenCoach = { coachOpen = true })
     }
 }
 
@@ -139,21 +139,28 @@ fun ForgeRoot(viewModel: AppViewModel) {
  * A debug launch aimed at a tab or route (the screen captures) is left alone.
  */
 @Composable
-private fun ForgeMorningJournalHost(paused: Boolean) {
+private fun ForgeMorningJournalHost(paused: Boolean, onOpenCoach: () -> Unit) {
     val context = LocalContext.current
     var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    // A letter from the coach that opens by itself once (`popup` mode), after the morning page, as iOS `RootTabView`.
+    var letterId by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<String?>(null) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val pausedNow by androidx.compose.runtime.rememberUpdatedState(paused)
     androidx.compose.runtime.DisposableEffect(owner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !open && !pausedNow &&
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !open && letterId == null && !pausedNow &&
                 !ForgeDemoStart.requested(context)) {
                 scope.launch {
                     val due = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         runCatching { com.noop.ui.JournalMorning.due(context.applicationContext) }.getOrDefault(false)
                     }
-                    if (due) open = true
+                    if (due) { open = true; return@launch }
+                    val store = com.noop.ui.UpdateStore.from(context)
+                    val letter = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { store.popupLetter() }.getOrNull()
+                    }
+                    if (letter != null) { store.markMessageRead(letter); letterId = letter }
                 }
             }
         }
@@ -161,4 +168,8 @@ private fun ForgeMorningJournalHost(paused: Boolean) {
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
     if (open) com.noop.ui.JournalMorningSheet(onDismiss = { open = false })
+    letterId?.let { id ->
+        com.noop.ui.CoachLetterDialog(com.noop.ui.UpdateStore.from(context), id,
+                                      onTalk = onOpenCoach, onDismiss = { letterId = null })
+    }
 }

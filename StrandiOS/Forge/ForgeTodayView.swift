@@ -68,11 +68,10 @@ struct ForgeTodayView: View {
     @AppStorage(ForgeDesignPrefs.todaySurfaceKey) private var surfacePercent = ForgeDesignPrefs.todaySurfaceDefault
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var editingWidgets = false
-    // The tour (`HelpTour`) and today's tip (`HelpTips`), onboarding round 7. Observed through the stored keys so a
-    // step done in the bell or the coach button moves the card on at once.
+    // The tour (`HelpTour`), onboarding round 7. Observed through the stored keys so a step done in the bell or the
+    // coach button moves the card on at once. Tips go to the inbox since 2026-12-12 (`HelpTips.inboxTip`).
     @AppStorage(HelpTour.activeKey) private var tourActive = false
     @AppStorage(HelpTour.doneKey) private var tourDone = ""
-    @State private var tip: HelpTopic?
     @ObservedObject private var widgetStore = ForgeTodayWidgetStore.shared
     /// Today's session the morning note proposed, opened from the note itself.
     @ObservedObject private var planStore = CoachPlanStore.shared
@@ -228,14 +227,6 @@ struct ForgeTodayView: View {
                             // twice. A detected activity waiting for an answer follows with its own room.
                             todayCard
                             ActivitySuggestionPrompt(compact: true)
-                            // Today's tip under the day's own cards, not above the rings: on top it pushed the scores
-                            // down on every visit until closed (design review 2026-11-28). The tour keeps the top.
-                            if let tip, !tourActive {
-                                ForgeTipCard(topic: tip, onClose: {
-                                    HelpTips.dismiss(tip)
-                                    withAnimation(.snappy) { self.tip = nil }
-                                }, onShow: tip.target.map { target in { router.open(help: target) } })
-                            }
                         }
                         .padding(.horizontal, 16)
                     }
@@ -297,11 +288,6 @@ struct ForgeTodayView: View {
         }
         .onAppear { seenBefore = seenAt }
         .onDisappear { seenAt = Date().timeIntervalSince1970 }
-        // Today's tip, about something on this page: at most one a day (`HelpTips`).
-        .task(id: tourActive) {
-            tip = HelpTips.next(visible: [.rings, .todayAdvice, .momentum, .status, .whoopApp],
-                                dayKey: Repository.logicalDayKey(Date()))
-        }
         // "Change your Today tiles" from the guide, the coach or the tour: the same editing a held tile starts.
         .onChange(of: router.presentTodayCustomization, initial: true) { _, asked in
             guard asked else { return }
@@ -2489,42 +2475,6 @@ private struct ForgeTourCard: View {
     }
 }
 
-/// Today's tip (`HelpTips`): a topic about something on this page, with "Show me" and a way to put it away.
-private struct ForgeTipCard: View {
-    let topic: HelpTopic
-    let onClose: () -> Void
-    let onShow: (() -> Void)?
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "lightbulb.fill")
-                .font(.system(.footnote, weight: .semibold))
-                .foregroundStyle(ForgeColor.onAccent)
-                .frame(width: 30, height: 30)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(ForgeColor.accent))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(topic.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                Text(topic.body).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let onShow {
-                    Button(action: onShow) { Label("Show me", systemImage: "arrow.right.circle.fill") }
-                        .font(.system(.caption, weight: .semibold))
-                        .foregroundStyle(ForgeColor.accent)
-                        .buttonStyle(.plain)
-                }
-            }
-            Spacer(minLength: 0)
-            Button(action: onClose) { Image(systemName: "xmark") }
-                .font(.system(.caption, weight: .semibold))
-                .foregroundStyle(ForgeColor.tertiary)
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Hide tip"))
-        }
-        .padding(12)
-        .forgeCard(radius: ForgeRadius.card, padding: 0)
-    }
-}
 /// The colour of today's advice, for the parts of the card drawn inside it.
 private struct ForgeAdviceTintKey: EnvironmentKey { static let defaultValue: Color = .gray }
 extension EnvironmentValues {

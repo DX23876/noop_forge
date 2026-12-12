@@ -48,6 +48,9 @@ public enum ActivitySuggestions {
         /// `ActivityCandidates.Candidate.strapStepsMissing`: a walk the strap has no step data for, so its
         /// times are a gap's bounds and a screen showing it must say so.
         public let strapStepsMissing: Bool
+        /// Start of the wearer's own closest confirmed session of the same kind (`ActivityLikeBefore`), when that kind
+        /// was put first because of it: "like on Tuesday".
+        public var likeBefore: Int? = nil
 
         public var id: String { "\(track.rawValue):\(start)" }
         public var durationMinutes: Int { (end - start) / 60 }
@@ -69,7 +72,8 @@ public enum ActivitySuggestions {
     /// to forget; they stay forgotten. Walk suggestions are left out when walks are switched off.
     public static func resolve(candidates: [ActivityCandidateRow], answers: [ActivitySuggestionAnswer],
                                workouts: [WorkoutRow], sessions: [Range<Int>] = [], legacyDismissed: [Range<Int>] = [],
-                               settings: Settings, dataThrough: Int? = nil) -> [Suggestion] {
+                               settings: Settings, dataThrough: Int? = nil,
+                               history: [WorkoutRow] = []) -> [Suggestion] {
         let logged = workouts.filter { WorkoutSource.classify($0.source) != .detected && $0.endTs > $0.startTs }
             .map { $0.startTs..<$0.endTs } + sessions
         let first = candidates.compactMap { row -> Suggestion? in
@@ -90,10 +94,20 @@ public enum ActivitySuggestions {
             let candidate = ActivityCandidates.Candidate(
                 track: track, start: row.startTs, end: row.endTs, avgBpm: row.avgBpm, peakBpm: row.peakBpm,
                 load: row.load, cadence: row.cadence, locomotionShare: row.locomotionShare, kinds: [])
+            var kinds = row.kinds.compactMap(ActivityDetectionScore.Kind.init(rawValue:))
+            var likeBefore: Int?
+            // An open heart-rate span takes the kind of the wearer's own most similar confirmed sessions first; a
+            // walk stays a walk (its own detector already knows).
+            if state == .open, track == .heartRate,
+               let hint = ActivityLikeBefore.hint(start: row.startTs, end: row.endTs, avgBpm: row.avgBpm, history: history) {
+                kinds = [hint.kind] + kinds.filter { $0 != hint.kind }
+                likeBefore = hint.exampleStart
+            }
             return Suggestion(track: track, start: row.startTs, end: row.endTs, avgBpm: row.avgBpm, load: row.load,
-                              kinds: row.kinds.compactMap(ActivityDetectionScore.Kind.init(rawValue:)),
+                              kinds: kinds,
                               ruleVersion: row.ruleVersion, state: state, asks: candidate.asks(at: settings.level),
-                              dataThrough: dataThrough, strapStepsMissing: candidate.strapStepsMissing)
+                              dataThrough: dataThrough, strapStepsMissing: candidate.strapStepsMissing,
+                              likeBefore: likeBefore)
         }
         // A heart-rate span right beside a walk the wearer already settled is that walk's edge, not a second
         // activity: it follows the walk instead of asking again.
@@ -112,7 +126,7 @@ public enum ActivitySuggestions {
             else { return s }
             return Suggestion(track: s.track, start: s.start, end: s.end, avgBpm: s.avgBpm, load: s.load, kinds: s.kinds,
                               ruleVersion: s.ruleVersion, state: .logged, asks: s.asks, dataThrough: s.dataThrough,
-                              strapStepsMissing: s.strapStepsMissing)
+                              strapStepsMissing: s.strapStepsMissing, likeBefore: s.likeBefore)
         }
     }
 

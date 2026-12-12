@@ -297,10 +297,9 @@ targets:
           - "Resources/Info.plist"
           - "Resources/NOOP.entitlements"
       - path: StrandiOSShared
-      # Installed by Tools/bootstrap-nomic.sh before xcodegen. The final app contains the pinned model;
-      # there is no runtime download and no model load during ordinary app launch.
-      - path: Vendor/Nomic/Resources
-        buildPhase: resources
+      # The pinned Nomic model is no longer bundled (owner, 2026-12-12): the app downloads it once, in the setup or
+      # from the coach's settings (`CoachMemoryModelDownload`), and keeps it across updates. Tools/bootstrap-nomic.sh
+      # still provides the llama runtime the target links.
     # Same tracked wrapper as the macOS target (Strand/Oura/ is shared, not per-platform).
     configFiles:
       Debug: Strand/Oura/OuraConfig.xcconfig

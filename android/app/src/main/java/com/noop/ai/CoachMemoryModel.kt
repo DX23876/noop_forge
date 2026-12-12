@@ -3,13 +3,15 @@ package com.noop.ai
 import android.content.Context
 import com.noop.core.CoreCoachMemory
 import java.io.File
+import kotlinx.coroutines.launch
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /**
- * The coach memory's embedding model on Android (2026-12-12): the same Nomic Embed v2 file the iPhone bundles, loaded
- * once from the fork's own release and checked against the pinned SHA-256 (Tools/bootstrap-nomic.sh) before the core
- * may use it. Kept in app storage; nothing about the wearer is sent.
+ * The coach memory's embedding model on Android (2026-12-12): the same Nomic Embed v2 file the iPhone downloads
+ * (`CoachMemoryModelDownload`), loaded once from the fork's own release, in the setup or from the coach's settings, and
+ * checked against the pinned SHA-256 (Tools/bootstrap-nomic.sh) before the core may use it. Kept in app storage, which
+ * an update over the installed app leaves in place, and out of Android's backup. Nothing about the wearer is sent.
  */
 object CoachMemoryModel {
     const val FILE_NAME = "nomic-embed-text-v2-moe.Q4_K_M.gguf"
@@ -66,6 +68,32 @@ object CoachMemoryModel {
         }
     }
 
-    /** Removes the model file (the index stays and waits for a model again). */
-    fun delete(context: Context) { file(context).delete() }
+    /** 0..1 while a download runs (one at a time, for the whole app), else null; it outlives the page that began it. */
+    val progress = kotlinx.coroutines.flow.MutableStateFlow<Float?>(null)
+    /** Why the last download stopped ("download", "checksum", "storage", "install"), or null. */
+    val failure = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    /** Whether the model is here, kept current by [start] and [delete] for the pages that show it. */
+    val present = kotlinx.coroutines.flow.MutableStateFlow<Boolean?>(null)
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
+    /** Starts the download in the app's own scope, unless one runs or the model is here. */
+    fun start(context: Context) {
+        val app = context.applicationContext
+        if (progress.value != null || isDownloaded(app)) return
+        failure.value = null
+        progress.value = 0f
+        scope.launch {
+            val error = download(app) { f -> progress.value = f }
+            progress.value = null
+            failure.value = error
+            present.value = error == null
+        }
+    }
+
+    /** Removes the model file and takes it from the core (the index stays and waits for a model again). */
+    fun delete(context: Context) {
+        CoreCoachMemory.removeModel()
+        file(context).delete()
+        present.value = false
+    }
 }

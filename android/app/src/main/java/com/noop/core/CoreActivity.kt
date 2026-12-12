@@ -24,6 +24,9 @@ object CoreActivity {
          * the core (`ActivityCandidates.Candidate.strapStepsMissing`), never guessed here.
          */
         val strapStepsMissing: Boolean = false,
+        /** Start of the wearer's own closest confirmed session of the first kind, when that kind came first because of
+         *  it (core `ActivityLikeBefore`): "like on Tuesday". */
+        val likeBefore: Long? = null,
     ) {
         val minutes: Long get() = (end - start) / 60
         val likelyKind: String get() = kinds.firstOrNull() ?: "other"
@@ -90,6 +93,7 @@ object CoreActivity {
                     kinds = kinds?.let { k -> (0 until k.length()).map(k::getString) } ?: emptyList(),
                     state = it.getString("state"), asks = it.optBoolean("asks", false),
                     strapStepsMissing = it.optBoolean("strapStepsMissing", false),
+                    likeBefore = if (it.isNull("likeBefore") || !it.has("likeBefore")) null else it.getLong("likeBefore"),
                 )
             }
         }

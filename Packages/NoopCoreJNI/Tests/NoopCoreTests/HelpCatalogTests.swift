@@ -94,17 +94,38 @@ final class HelpCatalogTests: XCTestCase {
         XCTAssertFalse(HelpTour.isActive(defaults: d))
     }
 
-    func testTipsComeOneADayNeverTwiceAndNeverDuringTheTour() {
+    func testInboxTipsComeOneADayThenOneAWeekNeverDuringTheTourAndNeverTwice() {
         let d = freshDefaults()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
         HelpTour.start(defaults: d)
-        XCTAssertNil(HelpTips.next(visible: [.rings], dayKey: "2026-11-28", defaults: d))
+        XCTAssertNil(HelpTips.inboxTip(now: start, dayKey: "d0", defaults: d), "never during the tour")
         HelpTour.skip(defaults: d)
-        XCTAssertEqual(HelpTips.next(visible: [.editTiles, .rings, .status], dayKey: "2026-11-28", defaults: d), .rings,
-                       "a tour step is never a tip")
-        HelpTips.dismiss(.rings, defaults: d)
-        XCTAssertNil(HelpTips.next(visible: [.rings, .status], dayKey: "2026-11-28", defaults: d), "one a day")
-        XCTAssertEqual(HelpTips.next(visible: [.rings, .status], dayKey: "2026-11-29", defaults: d), .status)
+        let first = HelpTips.inboxTip(now: start, dayKey: "d0", defaults: d)
+        XCTAssertEqual(first?.kind, .helpTip)
+        XCTAssertFalse(HelpTour.steps.contains(first!.topic), "a tour step is never a tip")
+        XCTAssertNotNil(first?.topic.target, "every tip leads somewhere")
+        XCTAssertNil(HelpTips.inboxTip(now: start, dayKey: "d0", defaults: d), "one a day")
+        let second = HelpTips.inboxTip(now: start.addingTimeInterval(86_400), dayKey: "d1", defaults: d)
+        XCTAssertNotNil(second)
+        XCTAssertNotEqual(second?.topic, first?.topic, "never twice")
+        // After the first fourteen days: "Did you know?" at most once a week.
+        let later = start.addingTimeInterval(15 * 86_400)
+        XCTAssertEqual(HelpTips.inboxTip(now: later, dayKey: "d15", defaults: d)?.kind, .didYouKnow)
+        XCTAssertNil(HelpTips.inboxTip(now: later.addingTimeInterval(6 * 86_400), dayKey: "d21", defaults: d))
+        XCTAssertEqual(HelpTips.inboxTip(now: later.addingTimeInterval(7 * 86_400), dayKey: "d22", defaults: d)?.kind,
+                       .didYouKnow)
         HelpTips.setEnabled(false, defaults: d)
-        XCTAssertNil(HelpTips.next(visible: [.status], dayKey: "2026-11-29", defaults: d))
+        XCTAssertNil(HelpTips.inboxTip(now: later.addingTimeInterval(30 * 86_400), dayKey: "d45", defaults: d),
+                     "the tips switch covers both")
+    }
+
+    func testATipMessageCarriesItsTopicInItsId() {
+        let m = HelpTips.message(for: .backup, kind: .didYouKnow)
+        XCTAssertEqual(m.id, "did-you-know:backup")
+        XCTAssertEqual(m.body, HelpTopic.backup.body)
+        var inbox = AppMessageInbox()
+        _ = inbox.upsert(kind: .didYouKnow, id: m.id, title: m.title, body: m.body, now: 1_800_000_000)
+        XCTAssertEqual(HelpTips.topic(ofMessage: inbox.messages[0]), .backup)
+        XCTAssertEqual(AppMessageKind.didYouKnow.priority.notificationKind, nil, "a tip never notifies")
     }
 }

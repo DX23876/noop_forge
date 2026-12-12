@@ -9018,4 +9018,13 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="coach_semantic_last_night">Ostatni przebieg nocny: %1$s</string>
     <string name="coach_semantic_no_night">Jeszcze nie było przebiegu nocnego. Odbywa się podczas nocnego ładowania.</string>
     <string name="coach_semantic_remove_where">Aby coś usunąć, skasuj to tam, gdzie jest: fakt powyżej, rozmowę w coachu, odpowiedź w dzienniku.</string>
+    <string name="letter_talk">Porozmawiajmy o tym</string>
+    <string name="letter_close">Zamknij</string>
+    <string name="letter_mode_title">Listy od coacha</string>
+    <string name="letter_mode_popup">Otwierają się same</string>
+    <string name="letter_mode_inbox">Tylko w skrzynce</string>
+    <string name="letter_mode_off">Wyłączone</string>
+    <string name="letter_mode_note">Podsumowanie tygodnia przychodzi jako list od coacha. Z kluczem coach pisze go własnymi słowami.</string>
+    <string name="coach_semantic_model_ready">Model pamięci jest na tym telefonie</string>
+    <string name="coach_semantic_model_delete">Usuń</string>
 </resources>

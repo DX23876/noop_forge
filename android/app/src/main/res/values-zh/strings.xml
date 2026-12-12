@@ -8755,4 +8755,13 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="coach_semantic_last_night">上次夜间运行：%1$s</string>
     <string name="coach_semantic_no_night">还没有夜间运行。它会在手机夜间充电时运行。</string>
     <string name="coach_semantic_remove_where">要删除某项内容，请在它所在的位置删除：上方的事实、教练中的对话、日志中的回答。</string>
+    <string name="letter_talk">聊聊这个</string>
+    <string name="letter_close">关闭</string>
+    <string name="letter_mode_title">教练的来信</string>
+    <string name="letter_mode_popup">自动打开</string>
+    <string name="letter_mode_inbox">仅在收件箱</string>
+    <string name="letter_mode_off">关闭</string>
+    <string name="letter_mode_note">每周回顾会以教练来信的形式送达。有密钥时，教练会用自己的话来写。</string>
+    <string name="coach_semantic_model_ready">记忆模型已在这部手机上</string>
+    <string name="coach_semantic_model_delete">删除</string>
 </resources>

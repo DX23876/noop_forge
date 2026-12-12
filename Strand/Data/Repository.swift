@@ -3120,6 +3120,18 @@ final class Repository: ObservableObject {
     /// The app's language for journal names.
     nonisolated static var journalLanguageTag: String { JournalLanguage.tag }
 
+    /// "Nights like this one" for the night that ended on `day` (`SimilarDaysRead`, plan 2026-12-12 package 4), worded
+    /// for the sleep page; nil before sixty days of history or without eight good neighbours.
+    func similarNights(day: String) async -> SimilarNightsText.Words? {
+        guard let store = await ensureStore(),
+              let finding = await SimilarDaysRead.nights(like: day, reader: storeReader(store)) else { return nil }
+        let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        return SimilarNightsText.words(finding) {
+            JournalAnswers.displayName($0, languageTag: Self.journalLanguageTag, settings: settings)
+        }
+    }
+
     /// The shown name of a journal key (a behaviour id, a feeling end, an own entry or an unsorted wording).
     func journalName(_ key: String) async -> String {
         let settings = Dictionary(((try? await ensureStore()?.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },

@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -146,9 +147,8 @@ private fun SemanticMemoryCard() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<CoreCoachMemory.Status?>(null) }
-    var downloaded by remember { mutableStateOf(CoachMemoryModel.isDownloaded(context)) }
-    var downloading by remember { mutableStateOf<Float?>(null) }
-    var failed by remember { mutableStateOf(false) }
+    val present by CoachMemoryModel.present.collectAsState()
+    val downloaded = present ?: CoachMemoryModel.isDownloaded(context)
     var building by remember { mutableStateOf(false) }
     fun refresh() { scope.launch { status = withContext(Dispatchers.IO) { CoreCoachMemory.status() } } }
     LaunchedEffect(Unit) {
@@ -170,32 +170,9 @@ private fun SemanticMemoryCard() {
                 })
             }
             if (!st.enabled) return@Column
-            if (!downloaded) {
-                Text(stringResource(R.string.coach_semantic_model_needed), style = NoopType.caption, color = Palette.textSecondary)
-                val p = downloading
-                if (p != null) {
-                    androidx.compose.material3.LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
-                    Text(stringResource(R.string.coach_semantic_model_loading, (p * 100).toInt()), style = NoopType.caption,
-                         color = Palette.textSecondary)
-                } else {
-                    if (failed) Text(stringResource(R.string.coach_semantic_model_failed), style = NoopType.caption,
-                                     color = Palette.statusCritical)
-                    TextButton(onClick = {
-                        failed = false
-                        downloading = 0f
-                        scope.launch {
-                            val error = withContext(Dispatchers.IO) {
-                                CoachMemoryModel.download(context) { f -> scope.launch { downloading = f } }
-                            }
-                            downloading = null
-                            downloaded = error == null
-                            failed = error != null
-                            refresh()
-                        }
-                    }) { Text(stringResource(R.string.coach_semantic_model_download)) }
-                }
-                return@Column
-            }
+            // The model is a download of its own (2026-12-12), as iOS: offered here, deletable once it is here.
+            CoachMemoryModelRow(allowsDelete = downloaded, onChanged = ::refresh)
+            if (!downloaded) return@Column
             Row {
                 Text(stringResource(if (st.indexing) R.string.coach_semantic_building else R.string.coach_semantic_progress),
                      style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f))
@@ -242,6 +219,47 @@ private fun SemanticMemoryCard() {
                          .format(java.util.Date(night)))
                  else stringResource(R.string.coach_semantic_no_night), style = NoopType.caption, color = Palette.textSecondary)
             Text(stringResource(R.string.coach_semantic_remove_where), style = NoopType.caption, color = Palette.textTertiary)
+        }
+    }
+}
+
+/**
+ * The download of the coach memory's model (2026-12-12), as iOS `CoachMemoryModelRow`: its size and a button, the
+ * progress while it runs (it goes on when the page closes), why it stopped, then a way to delete it. Used by the setup
+ * and the memory card.
+ */
+@Composable
+internal fun CoachMemoryModelRow(allowsDelete: Boolean = true, onChanged: () -> Unit = {}) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val progress by CoachMemoryModel.progress.collectAsState()
+    val failure by CoachMemoryModel.failure.collectAsState()
+    val present by CoachMemoryModel.present.collectAsState()
+    val downloaded = present ?: CoachMemoryModel.isDownloaded(context)
+    LaunchedEffect(downloaded) { onChanged() }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val p = progress
+        when {
+            downloaded -> Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.coach_semantic_model_ready), style = NoopType.subhead, color = Palette.textPrimary,
+                     modifier = Modifier.weight(1f))
+                if (allowsDelete) TextButton(onClick = {
+                    scope.launch(Dispatchers.IO) { CoachMemoryModel.delete(context) }
+                }) { Text(stringResource(R.string.coach_semantic_model_delete), color = Palette.statusCritical) }
+            }
+            p != null -> {
+                androidx.compose.material3.LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.coach_semantic_model_loading, (p * 100).toInt()), style = NoopType.caption,
+                     color = Palette.textSecondary)
+            }
+            else -> {
+                Text(stringResource(R.string.coach_semantic_model_needed), style = NoopType.caption, color = Palette.textSecondary)
+                if (failure != null) Text(stringResource(R.string.coach_semantic_model_failed), style = NoopType.caption,
+                                          color = Palette.statusCritical)
+                TextButton(onClick = { CoachMemoryModel.start(context) }) {
+                    Text(stringResource(R.string.coach_semantic_model_download))
+                }
+            }
         }
     }
 }

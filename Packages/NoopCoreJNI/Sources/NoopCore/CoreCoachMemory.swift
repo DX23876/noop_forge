@@ -33,6 +33,10 @@ enum CoreCoachMemory {
         switch op {
         case "coach.memory.status":
             return CoreRead.json(status(memory))
+        case "coach.memory.removeModel":
+            // The wearer deleted the model file: the memory stops using it.
+            await memory.uninstallModel()
+            return #"{"ok":true}"#
         case "coach.memory.installModel":
             #if canImport(llama)
             guard let path = args["path"] as? String, FileManager.default.fileExists(atPath: path) else {

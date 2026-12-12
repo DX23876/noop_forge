@@ -64,17 +64,6 @@ object CoreHelpTour {
     fun start() { if (SwiftCore.available) SwiftCore.call("tour.start", "{}") }
     fun skip() { if (SwiftCore.available) SwiftCore.call("tour.skip", "{}") }
 
-    fun tip(visible: List<String>): CoreHelp.Topic? {
-        if (!SwiftCore.available) return null
-        val o = SwiftCore.call("tips.next", JSONObject().put("visible", org.json.JSONArray(visible)).toString())
-            ?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
-        return o.optJSONObject("tip")?.let { CoreHelp.topic(it) }
-    }
-
-    fun dismissTip(topic: String) {
-        if (SwiftCore.available) SwiftCore.call("tips.dismiss", JSONObject().put("topic", topic).toString())
-    }
-
     fun tipsEnabled(set: Boolean? = null): Boolean {
         if (!SwiftCore.available) return true
         val args = JSONObject().apply { if (set != null) put("set", set) }.toString()

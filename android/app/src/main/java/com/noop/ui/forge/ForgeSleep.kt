@@ -402,6 +402,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                 else -> Unit
             }
         }
+        // The wearer's own most similar nights (iOS `ForgeSimilarNightsCard`).
+        if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
         Spacer(Modifier.height(ForgeMetrics.space2))
         }
     }
@@ -916,6 +918,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                                           com.noop.ui.localClockHour(night.endTs), bare = true)
         }
     }
+    // The wearer's own most similar nights (iOS `ForgeSimilarNightsCard`), under the body clock as there.
+    if (wakeDay != null) ForgeSimilarNightsCard(wakeDay.toString())
     ForgeGoalsContextCard("sleep")
     DeletedSleepWindows(viewModel)
 }
