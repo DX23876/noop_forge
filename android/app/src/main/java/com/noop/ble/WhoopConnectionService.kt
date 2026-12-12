@@ -86,6 +86,8 @@ internal data class NotifyDayState(
     val widgetRecovery: Int?,
     val widgetRest: Int?,
     val widgetEffort: Int?,
+    /** [widgetEffort] unrounded, for the widgets' 0–21 readout (#114). */
+    val widgetEffortScore: Double?,
     val illness: String?,
     val days: List<DailyMetric>,
 )
@@ -132,6 +134,7 @@ internal class NotifyDayStateCache(
             widgetRecovery = widgetRows.recoveryRow?.recovery?.roundToInt(),
             widgetRest = widgetRows.metricRow?.let { RestScorer.restFromDaily(it, restTraits)?.roundToInt() },
             widgetEffort = widgetRows.metricRow?.strain?.roundToInt(),
+            widgetEffortScore = widgetRows.metricRow?.strain,
             illness = if (illnessEnabled && todayRow != null && days.lastOrNull()?.day == todayRow.day) {
                 illnessEvaluator(days)
             } else null,
@@ -549,6 +552,7 @@ class WhoopConnectionService : Service() {
                             // strain. Widget-only carry, so it shows the same day as Today. (#516/#911)
                             restPct = if (rings != null) rings.rest?.roundToInt() else dayState.widgetRest,
                             effortPct = if (rings != null) rings.effort?.roundToInt() else dayState.widgetEffort,
+                            effortScore = if (rings != null) rings.effort else dayState.widgetEffortScore,
                             heartRate = state.heartRate,
                             // The ACTIVE device's charge (#2075). This service is the widget's
                             // HEARTBEAT, so publishing the WHOOP's field here would have overwritten the

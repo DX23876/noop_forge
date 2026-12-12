@@ -1340,6 +1340,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             restPct = if (rings != null) rings.rest?.roundToInt()
                                       else rows.metricRow?.let { RestScorer.restFromDaily(it, restTraits.value)?.roundToInt() },
                             effortPct = if (rings != null) rings.effort?.roundToInt() else rows.metricRow?.strain?.roundToInt(),
+                            effortScore = if (rings != null) rings.effort else rows.metricRow?.strain,
                             heartRate = live.heartRate,
                             // The ACTIVE device's charge (#2075): a ring reports its own and does not
                             // funnel into live.batteryPct, so publishing that put the strap's number on

@@ -16,6 +16,7 @@ class PushGateTests {
         recovery: Int? = null,
         rest: Int? = null,
         effort: Int? = null,
+        effortScore: Double? = null,
         hr: Int? = null,
         battery: Int? = null,
         connected: Boolean = true,
@@ -24,6 +25,7 @@ class PushGateTests {
         recoveryPct = recovery,
         restPct = rest,
         effortPct = effort,
+        effortScore = effortScore,
         heartRate = hr,
         batteryPct = battery,
         connected = connected,
@@ -50,6 +52,14 @@ class PushGateTests {
         // update right away rather than sitting on "—" until the 60s refresh.
         PushGate.markPushed(snap(hr = null, at = 1_000))
         assertTrue(PushGate.admit(snap(hr = 72, at = 2_000)))
+    }
+
+    @Test
+    fun aFractionalEffortChangeIsAdmitted() {
+        // #114: 51.3 and 51.4 round to the same ring but read 10.8 and 10.8/10.9 on the 0–21 scale; the
+        // widget must not keep the older decimal while the rounded value stands still.
+        PushGate.markPushed(snap(effort = 51, effortScore = 51.3, at = 1_000))
+        assertTrue(PushGate.admit(snap(effort = 51, effortScore = 51.6, at = 2_000)))
     }
 
     @Test
