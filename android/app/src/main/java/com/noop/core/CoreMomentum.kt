@@ -20,7 +20,20 @@ object CoreMomentum {
         val actionTitle: String?, val destination: String?,
         /** The figure a one-line row shows (core `MomentumMessage.compactDelta`), null where the headline says it. */
         val compactDelta: String? = null,
+        /** A lively moment's answers (core `MomentumMessage.answers`): the morning talk's, a workout's feeling. */
+        val answers: List<Answer> = emptyList(),
+        val answerKey: String? = null,
+        val answered: Int? = null,
     )
+
+    data class Answer(val value: Int, val title: String)
+
+    /** Stores a tapped answer of a lively moment (`LivelyMomentsText.answer` in the core). Blocking. */
+    fun answer(kind: String, key: String, value: Int): Boolean {
+        if (!SwiftCore.available) return false
+        return SwiftCore.call("momentum.answer", JSONObject().put("kind", kind).put("key", key).put("value", value)
+            .toString()) != null
+    }
 
     private const val SNOOZED = "momentum.snoozed"
     private const val TILE_HIDDEN = "noop.momentum.tileHidden"
@@ -110,7 +123,10 @@ object CoreMomentum {
         (0 until a.length()).map { a.getJSONObject(it) }.map { m ->
             Message(m.getString("kind"), m.getString("tone"), m.getString("headline"), m.optString("detail"),
                     m.str("actionLine"), m.dbl("progress"), m.str("progressLabel"), m.str("progressChip"),
-                    m.str("deltaText"), m.str("actionTitle"), m.str("destination"), m.str("compactDelta"))
+                    m.str("deltaText"), m.str("actionTitle"), m.str("destination"), m.str("compactDelta"),
+                    m.optJSONArray("answers")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }
+                        .map { Answer(it.getInt("value"), it.getString("title")) } } ?: emptyList(),
+                    m.str("answerKey"), if (m.has("answered") && !m.isNull("answered")) m.getInt("answered") else null)
         }
     }.getOrNull()
 

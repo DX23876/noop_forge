@@ -6171,6 +6171,7 @@
     <string name="forge_mt_sleep">Sommeil</string>
     <string name="forge_mt_steps">Pas</string>
     <string name="forge_mt_training">Entraînement</string>
+    <string name="forge_mt_morning">Bonjour</string>
     <string name="forge_mt_recovery">Récupération</string>
     <string name="forge_mt_rest_day">Jour de repos</string>
     <string name="forge_mt_weight">Poids</string>

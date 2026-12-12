@@ -74,6 +74,12 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
     /// Short notes about training that are news rather than controls: a moment worth marking, the way back
     /// after a break, the pain check, a week carried or out of balance.
     case trainingNote
+    /// The morning talk (memory coach plan, package 7): the night in one sentence and one real question with three
+    /// answers, once the night is in. It leads the morning until it is answered or put away.
+    case morningTalk
+    /// A finished workout honoured for what makes it special against the wearer's own sessions, with "How did it
+    /// feel?". Only emitted when something is genuinely special.
+    case workoutMoment
 
     /// Ordering tier, lower is more important. The comment above is the contract; this is it in code.
     public var tier: Int {
@@ -82,6 +88,9 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         // Time-critical: something is wrong now, or a window is closing tonight. Both new members earn
         // the tier the same way the existing ones do — the BUILDER only emits them when that is true.
         case .planDeviation, .weeklyTrainingGoal, .healthAlert, .strapBattery: return 1
+        // The app speaking first: a question waiting for an answer, a session just finished. Both are about now
+        // and gone by the evening, so they sit with the other time-critical rows.
+        case .morningTalk, .workoutMoment: return 1
         case .milestone, .weightMilestone, .goalCheckIn: return 2
         case .restDayNeeded, .recoveryRead, .trainingSuggestion, .trainingAdvice, .trainingNote: return 3
         case .stepGoal, .stepsBelowUsual, .sleepCatchUp, .bedtimeTarget:      return 4
@@ -101,7 +110,8 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         // out by 22:40" are nonsense on last Tuesday, and a health alert is a live state, not a record.
         case .statusOverride, .planDeviation, .weeklyTrainingGoal, .restDayNeeded,
              .trainingSuggestion, .stepGoal, .stepsBelowUsual, .sleepCatchUp,
-             .healthAlert, .bedtimeTarget, .strapBattery, .goalCheckIn, .trainingAdvice, .trainingNote:
+             .healthAlert, .bedtimeTarget, .strapBattery, .goalCheckIn, .trainingAdvice, .trainingNote,
+             .morningTalk, .workoutMoment:
             return false
         }
     }
@@ -157,6 +167,17 @@ public struct MomentumProgress: Equatable, Sendable {
     public var percentText: String { "\(Int((fraction * 100).rounded())) %" }
 }
 
+/// One answer under a message that asks something (the morning talk, a workout's "How did it feel?"). `title` arrives
+/// already localized; `value` is what is stored when it is tapped.
+public struct MomentumAnswer: Equatable, Sendable {
+    public let value: Int
+    public let title: String
+    public init(value: Int, title: String) {
+        self.value = value
+        self.title = title
+    }
+}
+
 /// One thing worth saying. Every string is already localized by the builder.
 public struct MomentumMessage: Equatable, Sendable {
     public let kind: MomentumKind
@@ -169,10 +190,20 @@ public struct MomentumMessage: Equatable, Sendable {
     /// A short signed delta chip, e.g. "+5%".
     public let deltaText: String?
     public let action: MomentumAction?
+    /// The answers to the question the message asks, empty for a message that only tells.
+    public let answers: [MomentumAnswer]
+    /// What an answer is stored against: the day of the morning talk, the start of the honoured workout.
+    public let answerKey: String?
+    /// The answer already given, which the card marks.
+    public let answered: Int?
 
     public init(kind: MomentumKind, tone: MomentumTone, headline: String, detail: String,
                 actionLine: String? = nil, progress: MomentumProgress? = nil,
-                deltaText: String? = nil, action: MomentumAction? = nil) {
+                deltaText: String? = nil, action: MomentumAction? = nil,
+                answers: [MomentumAnswer] = [], answerKey: String? = nil, answered: Int? = nil) {
+        self.answers = answers
+        self.answerKey = answerKey
+        self.answered = answered
         self.kind = kind
         self.tone = tone
         self.headline = headline

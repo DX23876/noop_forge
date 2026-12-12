@@ -1137,6 +1137,7 @@ struct ForgeMomentumWidget: View {
             if let delta = m.compactDelta {
                 ForgeStateChip(text: delta, tint: tint)
             }
+            MomentumAnswers(message: m, tint: tint)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

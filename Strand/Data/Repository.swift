@@ -3133,6 +3133,19 @@ final class Repository: ObservableObject {
     }
 
     /// The owner's hidden pattern list (memory coach package 5): what the weekly pass stored, worded as on Android.
+    /// The lively moments for now (`LivelyMomentsText`): the morning talk and an honoured workout, as Momentum rows.
+    func livelyMoments(now: Date = Date()) async -> [MomentumMessage] {
+        guard let store = await ensureStore() else { return [] }
+        return await LivelyMomentsText.messages(reader: storeReader(store), now: now)
+    }
+
+    /// Stores a tapped answer of a lively moment.
+    func answerMoment(kind: MomentumKind, key: String, value: Int) async {
+        guard let store = await ensureStore() else { return }
+        await LivelyMomentsText.answer(store: store, kind: kind, key: key, value: value)
+        if kind == .morningTalk { scheduleJournalIndexRefresh() }
+    }
+
     func hiddenPatternWords() async -> HiddenPatternsText.Words? {
         guard let store = await ensureStore() else { return nil }
         let rows = (try? await store.hiddenPatterns()) ?? []

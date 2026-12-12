@@ -111,6 +111,7 @@ struct MomentumView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
+                        MomentumAnswers(message: m, tint: MomentumTint.color(for: m.tone))
                         if let line = m.actionLine, !line.isEmpty {
                             Text(line)
                                 .font(StrandFont.caption.weight(.medium))
@@ -211,6 +212,7 @@ struct MomentumView: View {
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        MomentumAnswers(message: m, tint: MomentumTint.color(for: m.tone))
                     }
                 }
                 if let line = m.actionLine {
@@ -263,6 +265,7 @@ struct MomentumView: View {
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        MomentumAnswers(message: m, tint: MomentumTint.color(for: m.tone))
                         if let line = m.actionLine {
                             Text(line)
                                 .font(StrandFont.footnote)
@@ -330,7 +333,7 @@ struct MomentumView: View {
         // No series behind these: a battery reading and a cycle phase are states, not trends this screen
         // holds history for. No chart beats a flat placeholder line.
         case .statusOverride, .calibrating, .planDeviation, .trainingSuggestion,
-             .strapBattery, .cyclePhase, .trainingAdvice, .trainingNote:
+             .strapBattery, .cyclePhase, .trainingAdvice, .trainingNote, .morningTalk, .workoutMoment:
             EmptyView()
         }
     }
@@ -528,6 +531,8 @@ enum MomentumSymbol {
         case .goalCheckIn:        return "target"
         case .trainingAdvice:     return "figure.strengthtraining.functional"
         case .trainingNote:       return "sparkles"
+        case .morningTalk:        return "sun.horizon.fill"
+        case .workoutMoment:      return "medal.fill"
         }
     }
 

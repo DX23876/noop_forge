@@ -1046,6 +1046,10 @@ public enum CoreCall {
         case "help.split":
             // A coach reply without its "Show me" marker, and the topic that marker names.
             return CoreRead.json(CoreHelp.split(string("text")))
+        case "momentum.answer":
+            // A tapped answer under the morning talk or an honoured workout (`LivelyMomentsText.answer`).
+            await CoreMomentum.answer(store: store, kind: string("kind"), key: string("key"), value: int("value", 0))
+            return ok(true)
         case "momentum.snooze":
             return CoreRead.json(["snoozed": await CoreMomentum.snooze(kind: string("kind"), snoozedRaw: string("snoozed"))])
         case "momentum.tileHidden":

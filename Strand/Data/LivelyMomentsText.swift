@@ -1,0 +1,139 @@
+import Foundation
+import StrandAnalytics
+import StrandCore
+import WhoopStore
+
+/// The words of the lively moments (memory coach plan 2026-12-12, package 7), one text for both phones: the
+/// Momentum rows of the morning talk and of an honoured workout. Android reaches them through the core's Momentum
+/// feed, which builds the same rows. Each headline comes in two wordings; `LivelyMoments.RepeatGuard` picks the first
+/// one not said in the last three weeks and keeps silent when both were.
+enum LivelyMomentsText {
+    /// The rows for now, read from the store, with the repeat log updated.
+    static func messages(reader: StoreReader, now: Date = Date(), defaults: UserDefaults = .standard) async -> [MomentumMessage] {
+        let facts = await LivelyMoments.read(reader: reader, now: now)
+        let today = StoreReader.localDayKey(now)
+        var log = LivelyMoments.RepeatGuard.load(defaults)
+        var out: [MomentumMessage] = []
+        if let morning = facts.morning,
+           let headline = LivelyMoments.RepeatGuard.choose(morningHeadlines(morning), kind: MomentumKind.morningTalk.rawValue,
+                                                           log: log, today: today) {
+            log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.morningTalk.rawValue, into: log, today: today)
+            out.append(message(morning, headline: headline))
+        }
+        if let workout = facts.workout,
+           let headline = LivelyMoments.RepeatGuard.choose(workoutHeadlines(workout), kind: MomentumKind.workoutMoment.rawValue,
+                                                           log: log, today: today) {
+            log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.workoutMoment.rawValue, into: log, today: today)
+            out.append(message(workout, headline: headline))
+        }
+        LivelyMoments.RepeatGuard.save(log, defaults)
+        return out
+    }
+
+    // MARK: - The morning talk
+
+    static func morningHeadlines(_ m: LivelyMoments.Morning) -> [String] {
+        let slept = MomentumBuilder.durationText(m.asleepMinutes)
+        guard let delta = m.usualDelta else {
+            return [String(localized: "You slept \(slept) last night."),
+                    String(localized: "Last night brought \(slept) of sleep.")]
+        }
+        let difference = MomentumBuilder.durationText(abs(delta))
+        return delta > 0
+            ? [String(localized: "You slept \(slept), \(difference) longer than usual."),
+               String(localized: "Last night: \(slept) of sleep, \(difference) above your usual.")]
+            : [String(localized: "You slept \(slept), \(difference) less than usual."),
+               String(localized: "Last night: \(slept) of sleep, \(difference) under your usual.")]
+    }
+
+    static func morningDetail(_ m: LivelyMoments.Morning) -> String {
+        if m.answer != nil {
+            return String(localized: "Noted in your journal. Over the weeks you see whether how you feel matches the measured night.")
+        }
+        switch m.yesterdayAnswer {
+        case 1: return String(localized: "Yesterday you said you slept poorly. How was this night?")
+        case 3: return String(localized: "Yesterday you woke up rested. And this night?")
+        default: return String(localized: "How did you sleep?")
+        }
+    }
+
+    static func message(_ m: LivelyMoments.Morning, headline: String) -> MomentumMessage {
+        MomentumMessage(kind: .morningTalk, tone: .neutral, headline: headline, detail: morningDetail(m),
+                        answers: [MomentumAnswer(value: 1, title: String(localized: "Poorly")),
+                                  MomentumAnswer(value: 2, title: String(localized: "Okay")),
+                                  MomentumAnswer(value: 3, title: String(localized: "Rested"))],
+                        answerKey: m.day, answered: m.answer)
+    }
+
+    // MARK: - Honouring a workout
+
+    static func workoutHeadlines(_ w: LivelyMoments.Workout) -> [String] {
+        let sport = WorkoutSource.localizedDisplaySport(w.sport)
+        let length = MomentumBuilder.durationText(w.minutes)
+        switch w.highlight {
+        case .farthest(_, let km):
+            let distance = km.formatted(.number.precision(.fractionLength(1)))
+            return [String(localized: "\(sport): your farthest in three months, \(distance) km."),
+                    String(localized: "\(sport), \(distance) km: farther than any in the last three months.")]
+        case .longest:
+            return [String(localized: "\(sport): your longest session in three months, \(length)."),
+                    String(localized: "\(sport) for \(length): none of the last three months lasted this long.")]
+        case .hardest:
+            return [String(localized: "Your hardest session this month: \(sport), \(length)."),
+                    String(localized: "No session of the last 30 days asked more of you: \(sport), \(length).")]
+        case .calmer(let bpm, _):
+            return [String(localized: "\(sport): your heart worked less than in similar sessions."),
+                    String(localized: "\(sport), \(length): your pulse stayed \(bpm) beats a minute lower than in sessions like it.")]
+        case .daysInRow(let days):
+            return [String(localized: "Training days in a row: \(days). Today: \(sport)."),
+                    String(localized: "\(sport) today keeps the run going: training days in a row, \(days).")]
+        }
+    }
+
+    static func workoutDetail(_ w: LivelyMoments.Workout) -> String {
+        if w.feel != nil { return String(localized: "Noted. It stays with this session.") }
+        if case .calmer(let bpm, _) = w.highlight {
+            return String(localized: "On average \(bpm) beats a minute lower than in your similar sessions. How did it feel?")
+        }
+        return String(localized: "How did it feel?")
+    }
+
+    static func message(_ w: LivelyMoments.Workout, headline: String) -> MomentumMessage {
+        MomentumMessage(kind: .workoutMoment, tone: .positive, headline: headline, detail: workoutDetail(w),
+                        answers: [MomentumAnswer(value: 1, title: String(localized: "Easy")),
+                                  MomentumAnswer(value: 2, title: String(localized: "Just right")),
+                                  MomentumAnswer(value: 3, title: String(localized: "Hard"))],
+                        answerKey: String(w.start), answered: w.feel)
+    }
+
+    // MARK: - Answering
+
+    /// The row once answered: the answer marked and the line that says what happens with it.
+    static func answering(_ m: MomentumMessage, value: Int) -> MomentumMessage {
+        let detail: String
+        switch m.kind {
+        case .morningTalk:
+            detail = String(localized: "Noted in your journal. Over the weeks you see whether how you feel matches the measured night.")
+        case .workoutMoment:
+            detail = String(localized: "Noted. It stays with this session.")
+        default:
+            detail = m.detail
+        }
+        return MomentumMessage(kind: m.kind, tone: m.tone, headline: m.headline, detail: detail, actionLine: m.actionLine,
+                               progress: m.progress, deltaText: m.deltaText, action: m.action, answers: m.answers,
+                               answerKey: m.answerKey, answered: value)
+    }
+
+    /// Stores a tapped answer: the morning talk's under its day, a workout's under its start.
+    static func answer(store: WhoopStore, kind: MomentumKind, key: String, value: Int) async {
+        switch kind {
+        case .morningTalk:
+            try? await LivelyMoments.answerMorning(store: store, day: key, answer: value)
+        case .workoutMoment:
+            guard let start = Int(key) else { return }
+            try? await LivelyMoments.answerWorkout(store: store, start: start, feel: value)
+        default:
+            return
+        }
+    }
+}
