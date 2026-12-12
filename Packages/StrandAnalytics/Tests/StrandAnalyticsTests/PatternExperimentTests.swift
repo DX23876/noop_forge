@@ -123,4 +123,21 @@ final class PatternExperimentTests: XCTestCase {
                                                intended: false, start: dayKey(0), end: end, higherIsBetter: true)
         XCTAssertEqual(early.verdict, .tooFewDays)
     }
+
+    func testComparisonDaysComeOnlyFromAfterTheFind() {
+        // The days before the find made it; comparing with them again credits the experiment with the return to the
+        // usual (review B5). A find dated the day before the start leaves no comparison day at all.
+        let input = history(effect: -12)
+        let all = PatternExperiment.evaluate(input: input, feature: "alcohol", outcome: "charge", lag: 1,
+                                             intended: false, start: start, end: end, higherIsBetter: true)
+        let after = PatternExperiment.evaluate(input: input, feature: "alcohol", outcome: "charge", lag: 1,
+                                               intended: false, start: start, end: end, higherIsBetter: true,
+                                               foundDay: dayKey(count - 60))
+        let none = PatternExperiment.evaluate(input: input, feature: "alcohol", outcome: "charge", lag: 1,
+                                              intended: false, start: start, end: end, higherIsBetter: true,
+                                              foundDay: dayKey(count - 16))
+        XCTAssertGreaterThanOrEqual(all.pairs, after.pairs)
+        XCTAssertEqual(none.pairs, 0)
+        XCTAssertEqual(none.verdict, .tooFewDays)
+    }
 }

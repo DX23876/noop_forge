@@ -50,7 +50,7 @@ enum LivelyMomentsText {
         let name: (String) -> String = { JournalAnswers.displayName($0, languageTag: language, settings: settings) }
         let total = PatternExperiment.durationDays
         return running.map { e in
-            let day = min(total, PatternSuggestions.days(from: e.startDay ?? today, to: today) + 1)
+            let day = PatternSuggestions.day(of: e, on: today) ?? 1
             let headline = String(localized: "Experiment, day \(day) of \(total)")
             return MomentumMessage(kind: .experimentReminder, tone: .neutral, headline: headline,
                                    detail: PatternSuggestionsText.proposal(e, name: name),

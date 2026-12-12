@@ -140,9 +140,9 @@ enum PatternSuggestionsText {
             return String(localized: "For two weeks, raise your training load only gradually.")
         case (HiddenPatternsPass.loadSpike, true):
             return String(localized: "For two weeks, allow yourself one harder week.")
-        case (HiddenPatternsPass.lowSteps, _), (HiddenPatternsPass.highSteps, true):
+        case (HiddenPatternsPass.lowSteps, false), (HiddenPatternsPass.highSteps, true):
             return String(localized: "For two weeks, walk at least as much as usual.")
-        case (HiddenPatternsPass.highSteps, false):
+        case (HiddenPatternsPass.highSteps, false), (HiddenPatternsPass.lowSteps, true):
             return String(localized: "For two weeks, take it a little easier on your feet.")
         default:
             let factor = "\u{201C}" + name(e.feature) + "\u{201D}"
@@ -217,12 +217,12 @@ enum PatternSuggestionsText {
     static func card(store: WhoopStore, name: (String) -> String, now: Date = Date()) async -> Words {
         let experiments = (try? await store.patternExperiments()) ?? []
         let patterns = (try? await store.hiddenPatterns()) ?? []
-        let today = StoreReader.localDayKey(now)
+        // The day the stored kept days are as of, so the day and the days kept on the card describe one moment.
+        let asOf = await PatternSuggestions.progressDay(store: store) ?? StoreReader.localDayKey(now)
         var progress: [String: (day: Int, kept: Int, known: Int)] = [:]
         for e in experiments where e.state == PatternSuggestions.State.running.rawValue {
-            guard let start = e.startDay else { continue }
-            let day = min(PatternExperiment.durationDays, PatternSuggestions.days(from: start, to: today) + 1)
-            progress[e.id] = (max(1, day), e.keptDays ?? 0, e.knownDays ?? 0)
+            guard let day = PatternSuggestions.day(of: e, on: asOf) else { continue }
+            progress[e.id] = (day, e.keptDays ?? 0, e.knownDays ?? 0)
         }
         return words(experiments, patterns: patterns, progress: progress, name: name)
     }

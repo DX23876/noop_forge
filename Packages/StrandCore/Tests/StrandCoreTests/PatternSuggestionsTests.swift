@@ -70,6 +70,35 @@ final class PatternSuggestionsTests: XCTestCase {
                        b.id)
     }
 
+    func testAConditionalFindIsNotOffered() {
+        // "On Friday and Saturday evenings" cannot become "every day" (review B2).
+        let c = HiddenPatternRow(id: "alcohol|recovery|1|freeEvening", feature: "alcohol", outcome: "recovery", lag: 1,
+                                 condition: "freeEvening", effect: -8, standardized: -0.9, pairs: 30, p: 0.001,
+                                 foundDay: "2026-10-01", forward: "[-7,-9,-8,-6,-10]", state: "confirmed",
+                                 suggestable: true, computedDay: "2026-12-01")
+        XCTAssertNil(PatternSuggestions.nextOffer(patterns: [c], experiments: [], today: "2026-12-12"))
+    }
+
+    func testTheSameRelationAtAnotherLagIsNotOfferedAgain() {
+        // One experiment per factor and outcome, whatever lag found it (review B3).
+        let one = pattern("alcohol")
+        let two = HiddenPatternRow(id: "alcohol|recovery|2|", feature: "alcohol", outcome: "recovery", lag: 2,
+                                   condition: nil, effect: -8, standardized: -0.9, pairs: 30, p: 0.001,
+                                   foundDay: "2026-11-01", forward: "[-7,-9,-8,-6,-10]", state: "confirmed",
+                                   suggestable: true, computedDay: "2026-12-01")
+        let tried = experiment(one, state: .kept, offered: "2026-10-10", decided: "2026-10-30")
+        XCTAssertNil(PatternSuggestions.nextOffer(patterns: [two], experiments: [tried], today: "2026-12-12"))
+    }
+
+    func testAWayRoundTwoWeeksCannotTestIsNotOffered() {
+        // "One hard day a week" gives two kept days at most (review B4).
+        let hard = pattern(HiddenPatternsPass.hardDay, effect: 6, standardized: 0.9)
+        XCTAssertTrue(PatternSuggestions.intended(for: hard))
+        XCTAssertNil(PatternSuggestions.nextOffer(patterns: [hard], experiments: [], today: "2026-12-12"))
+        XCTAssertFalse(PatternSuggestions.isTestable(HiddenPatternsPass.lowSteps, intended: true))
+        XCTAssertTrue(PatternSuggestions.isTestable(HiddenPatternsPass.lowSteps, intended: false))
+    }
+
     func testTheWeekEndsOnTheSeventhDayExactly() {
         let a = pattern("alcohol"), b = pattern("caffeine_late", outcome: "hrv")
         let declined = experiment(a, state: .notForMe, offered: "2026-12-08", decided: "2026-12-08")

@@ -68,7 +68,8 @@ public enum HiddenPatternsPass {
         let input = await self.input(reader: reader, now: now, calendar: calendar)
         let known = Set(((try? await reader.store.behaviourEffects(window: "all")) ?? [])
             .filter(\.shown).map { $0.behaviourId + "|" + $0.outcome })
-        let rows = self.rows(HiddenPatterns.findingsAndWatchList(input), known: known, computedDay: today)
+        let rows = self.rows(HiddenPatterns.findingsAndWatchList(input), known: known, computedDay: today,
+                             settings: await behaviourSettings(reader.store))
         do {
             try await reader.store.replaceHiddenPatterns(rows)
             try await reader.store.setCursor(cursor, dayNumber)
@@ -101,8 +102,8 @@ public enum HiddenPatternsPass {
 
     /// The stored rows: findings the "What works for you" page already shows (the same factor and outcome, the day
     /// after, under no condition) are left out, being known.
-    public static func rows(_ findings: [HiddenPatterns.Finding], known: Set<String>,
-                            computedDay: String) -> [HiddenPatternRow] {
+    public static func rows(_ findings: [HiddenPatterns.Finding], known: Set<String>, computedDay: String,
+                            settings: [String: JournalBehaviourSetting] = [:]) -> [HiddenPatternRow] {
         findings.compactMap { f -> HiddenPatternRow? in
             let t = f.test
             if t.condition == nil, t.lag == 1, known.contains(t.feature + "|" + t.outcome) { return nil }
@@ -110,22 +111,42 @@ public enum HiddenPatternsPass {
             return HiddenPatternRow(id: t.id, feature: t.feature, outcome: t.outcome, lag: t.lag,
                                     condition: t.condition, effect: t.effect, standardized: t.standardized,
                                     pairs: t.pairs, p: t.pValue, foundDay: f.foundDay, forward: forward,
-                                    state: f.state.rawValue, suggestable: isSuggestable(t.feature),
+                                    state: f.state.rawValue, suggestable: isSuggestable(t.feature, settings: settings),
                                     computedDay: computedDay)
         }
     }
 
-    /// Whether a factor is something to try changing: never a medication, the cycle or a feeling.
-    public static func isSuggestable(_ feature: String) -> Bool {
+    /// Whether a factor is something to try changing: never a medication, the cycle or a feeling. `settings` are the
+    /// wearer's own entries and overrides by id: an own entry filed under Medication, a catalogue one moved there, or
+    /// one whose own name names a medicine is never suggestable (review B1: an own "Elvanse" has an opaque id).
+    public static func isSuggestable(_ feature: String, settings: [String: JournalBehaviourSetting] = [:]) -> Bool {
         if feature.hasPrefix(derivedPrefix) { return true }
         var id = feature
         if let dot = feature.lastIndex(of: "."),
            JournalBehaviourCatalog.behaviour(String(feature[..<dot]))?.isFeeling == true {
             id = String(feature[..<dot])
         }
-        guard let def = JournalBehaviourCatalog.behaviour(id) else { return !namesAMedicine(feature) }
+        let setting = settings[id]
+        if let name = setting?.nameOverride, namesAMedicine(name) { return false }
+        if let category = category(of: setting), category == .medication || category == .cycle { return false }
+        guard let def = JournalBehaviourCatalog.behaviour(id) else {
+            // An own entry without a category is not known to be something one does.
+            if setting?.custom == true, category(of: setting) == nil { return false }
+            return !namesAMedicine(feature)
+        }
         if def.isFeeling { return false }
         return def.category != .medication && def.category != .cycle
+    }
+
+    /// The category the wearer gave an entry, if any.
+    static func category(of setting: JournalBehaviourSetting?) -> JournalBehaviourCategory? {
+        setting?.category.flatMap(JournalBehaviourCategory.init(rawValue:))
+    }
+
+    /// The wearer's entries and overrides by id, for `isSuggestable` and `PatternSuggestions.isSteerable`.
+    public static func behaviourSettings(_ store: WhoopStore) async -> [String: JournalBehaviourSetting] {
+        Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                   uniquingKeysWith: { first, _ in first })
     }
 
     /// Word stems that mark an unsorted wording as a medicine in the app's languages, so "took ibuprofen" stays a
@@ -246,6 +267,15 @@ public enum HiddenPatternsPass {
             if values.contains(where: { $0 != nil }) { input.context[day] = values }
         }
         input.blocked = blocked
+
+        // Sick, travel, jet lag and vaccination days leave the search as they leave the journal's effects: as factor
+        // days, as controls and as outcome days. Rest days and low steps cluster on being ill, which matching on the
+        // morning does not undo (review B6).
+        let excluded = JournalEffectsPass.excludedDays(input.features)
+        if !excluded.isEmpty {
+            for key in input.features.keys { for day in excluded { input.features[key]?[day] = nil } }
+            for key in input.outcomes.keys { for day in excluded { input.outcomes[key]?[day] = nil } }
+        }
         return input
     }
 

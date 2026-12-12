@@ -33,7 +33,8 @@ public enum DayPicture {
     /// One picture per day from `from` to `to` (both "yyyy-MM-dd") that has any data. `journal` holds only what the
     /// caller may show (the consent and sensitivity filters are the caller's).
     public static func pictures(rows: [DailyMetric], workouts: [WorkoutRow], journal: [JournalEntry],
-                                from: String, to: String, calendar: Calendar = .current) -> [Picture] {
+                                from: String, to: String, charge: [String: Double] = [:],
+                                calendar: Calendar = .current) -> [Picture] {
         let sorted = rows.sorted { $0.day < $1.day }
         let byDay = Dictionary(sorted.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
         var sessions: [String: [WorkoutRow]] = [:]
@@ -55,7 +56,8 @@ public enum DayPicture {
             let window = (shift(day, by: -usualDays, formatter: keyFormatter, calendar: calendar) ?? day, day)
             let usual = sorted.filter { $0.day >= window.0 && $0.day < window.1 }
             let usualJournal = journal.filter { $0.day >= window.0 && $0.day < window.1 }
-            if let text = describe(day: day, row: byDay[day], usual: usual, workouts: sessions[day] ?? [],
+            if let text = describe(day: day, row: byDay[day], charge: charge[day], usual: usual,
+                                   workouts: sessions[day] ?? [],
                                    yes: yes[day] ?? [], usualJournal: usualJournal,
                                    formatter: keyFormatter, calendar: calendar) {
                 result.append(Picture(day: day, text: text))
@@ -67,7 +69,8 @@ public enum DayPicture {
     }
 
     /// One day's text, or nil when the day has nothing to say.
-    static func describe(day: String, row: DailyMetric?, usual: [DailyMetric], workouts: [WorkoutRow],
+    static func describe(day: String, row: DailyMetric?, charge resolvedCharge: Double? = nil, usual: [DailyMetric],
+                         workouts: [WorkoutRow],
                          yes: [String], usualJournal: [JournalEntry], formatter: DateFormatter,
                          calendar: Calendar) -> String? {
         var sentences: [String] = []
@@ -94,7 +97,7 @@ public enum DayPicture {
 
         // Charge has its own fixed bands (`RecoveryScorer.bandRedMax`, `bandYellowMax`): a 22 is low whatever the weeks
         // before looked like, which a spread from a run of poor weeks would hide.
-        if let charge = row?.recovery {
+        if let charge = resolvedCharge ?? row?.recovery {
             if charge < RecoveryScorer.bandRedMax {
                 sentences.append("Charge low.")
             } else if charge >= RecoveryScorer.bandYellowMax {
@@ -202,18 +205,26 @@ public enum DayPicture {
         return names[(calendar.component(.weekday, from: date) - 1) % 7]
     }
 
+    /// Day keys are Gregorian whatever the phone's calendar (`StoreReader.localDayKey`): on a Thai or Japanese calendar
+    /// the device's own one wrote a different year (review B8).
     static func formatter(_ calendar: Calendar) -> DateFormatter {
         let f = DateFormatter()
-        f.calendar = calendar
+        f.calendar = gregorian(calendar)
         f.timeZone = calendar.timeZone
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
         return f
     }
 
+    static func gregorian(_ calendar: Calendar) -> Calendar {
+        var g = Calendar(identifier: .gregorian)
+        g.timeZone = calendar.timeZone
+        return g
+    }
+
     static func shift(_ day: String, by days: Int, formatter: DateFormatter, calendar: Calendar) -> String? {
         guard let date = formatter.date(from: day),
-              let moved = calendar.date(byAdding: .day, value: days, to: date) else { return nil }
+              let moved = gregorian(calendar).date(byAdding: .day, value: days, to: date) else { return nil }
         return formatter.string(from: moved)
     }
 
@@ -234,6 +245,8 @@ public enum DayPicture {
         let start = Int(now.timeIntervalSince1970) - (memoryDays + 1) * 86_400
         let workouts = await reader.rawWorkoutRows(from: start, to: Int(now.timeIntervalSince1970),
                                                    dismissedDetectedSpans: [])
-        return pictures(rows: rows, workouts: workouts, journal: journal, from: from, to: to, calendar: calendar)
+        let charge = await SimilarDaysRead.resolvedCharge(reader: reader, from: from, to: to, rows: rows)
+        return pictures(rows: rows, workouts: workouts, journal: journal, from: from, to: to, charge: charge,
+                        calendar: calendar)
     }
 }

@@ -173,19 +173,30 @@ public enum HiddenPatterns {
     public static func findings(_ input: Input) -> [Finding] {
         guard input.days.count > firstCutoffDays else { return [] }
         let index = Indexed(input)
+        // Keyed by factor, outcome and condition, not by the test id that carries the lag: a later cutoff preferring
+        // another lag of the same relation must not make it a second hypothesis with a second chance (review B3).
         var first: [String: (test: Test, cutoff: Int)] = [:]
+        var held: Set<String> = []
         var cutoff = firstCutoffDays - 1
         while true {
-            for test in search(index, cutoff: cutoff) where first[test.id] == nil { first[test.id] = (test, cutoff) }
-            if cutoff == input.days.count - 1 { break }
+            let found = search(index, cutoff: cutoff)
+            for test in found where first[relationKey(test)] == nil { first[relationKey(test)] = (test, cutoff) }
+            if cutoff == input.days.count - 1 { held = Set(found.map(relationKey)); break }
             cutoff = min(cutoff + cutoffStep, input.days.count - 1)
         }
         return first.values.map { found -> Finding in
             let diffs = index.forward(found.test, after: found.cutoff)
-            return Finding(test: found.test, foundDay: input.days[found.cutoff], forward: diffs,
-                           state: judge(found.test, forward: diffs))
+            var state = judge(found.test, forward: diffs)
+            // Many looks, one per cutoff, each corrected only within itself: a find is confirmed only while the search
+            // over the whole history still makes it, so a chance find of one early look cannot stand (review B7).
+            if state == .confirmed, !held.contains(relationKey(found.test)) { state = .hypothesis }
+            return Finding(test: found.test, foundDay: input.days[found.cutoff], forward: diffs, state: state)
         }
         .sorted { ($0.foundDay, $0.test.pValue, $0.test.id) < ($1.foundDay, $1.test.pValue, $1.test.id) }
+    }
+
+    static func relationKey(_ test: Test) -> String {
+        [test.feature, test.outcome, test.condition ?? ""].joined(separator: "|")
     }
 
     /// The hypotheses of `findings` plus the watch list: tests clear at `watchQ` on the whole history that no

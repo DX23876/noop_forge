@@ -49,9 +49,13 @@ public enum PatternExperiment {
         return (kept, known)
     }
 
-    /// The verdict for one experiment. `higherIsBetter` says which way the outcome should move.
+    /// The verdict for one experiment. `higherIsBetter` says which way the outcome should move. `foundDay` is the day
+    /// the pattern was found: comparison days come only from after it, since the days before are the ones whose chance
+    /// lows made the find, and comparing with them again credits the experiment with the return to the usual
+    /// (regression to the mean, review B5).
     public static func evaluate(input: HiddenPatterns.Input, feature: String, outcome outcomeName: String, lag: Int,
-                                intended: Bool, start: String, end: String, higherIsBetter: Bool) -> Result {
+                                intended: Bool, start: String, end: String, higherIsBetter: Bool,
+                                foundDay: String? = nil) -> Result {
         let count = adherence(input: input, feature: feature, intended: intended, start: start, end: end)
         let index = HiddenPatterns.Indexed(input)
         guard let firstDay = input.days.firstIndex(where: { $0 >= start }),
@@ -59,13 +63,15 @@ public enum PatternExperiment {
             return Result(verdict: .tooFewDays, keptDays: count.kept, knownDays: count.known, pairs: 0,
                           difference: nil, pValue: nil)
         }
-        // The kept days, and for each the most similar day before the start that went the old way, used once.
+        // The kept days, and for each the most similar day between the find and the start that went the old way, used
+        // once.
         var used = Set<Int>()
         var diffs: [Double] = []
         for i in input.days.indices where input.days[i] >= start && input.days[i] <= end && factor[i] == intended {
             guard let value = index.outcome(outcome, at: i + lag),
                   let j = index.near[i].first(where: { j in
-                      j + lag < firstDay && factor[j] == !intended && !used.contains(j) && outcome[j + lag] != nil
+                      j + lag < firstDay && foundDay.map { input.days[j] > $0 } != false && factor[j] == !intended
+                          && !used.contains(j) && outcome[j + lag] != nil
                   }),
                   let other = outcome[j + lag] else { continue }
             used.insert(j)

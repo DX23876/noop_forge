@@ -74,7 +74,7 @@ enum HiddenPatternsText {
             detail = String(localized: "Found on \(date), but the five occasions since did not agree.")
         case "watching":
             label = String(localized: "Watching")
-            detail = String(localized: "Not a pattern yet: too few days to be sure, \(p.pairs) so far.")
+            detail = String(localized: "Not a pattern yet: not clear enough so far, from \(p.pairs) of your days.")
         default:
             label = String(localized: "Checking")
             detail = String(localized: "Found on \(date). \(forward) of the five occasions since have come.")

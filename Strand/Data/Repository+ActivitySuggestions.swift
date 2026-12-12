@@ -45,8 +45,11 @@ extension Repository {
         let answers = (try? await store.activitySuggestionAnswers(from: dayStart, to: dayEnd)) ?? []
         let workouts = await workoutRows(days: max(2, Int(Date().timeIntervalSince(day) / 86_400) + 2))
         let sessions = (try? await store.loggedSessionSpans(from: dayStart, to: dayEnd)) ?? []
+        // The same history as the inbox, so both name a span's kind alike (review B9).
+        let history = await workoutRows(days: ActivityLikeBefore.historyDays)
         let all = ActivitySuggestions.resolve(candidates: rows, answers: answers, workouts: workouts,
-                                              sessions: sessions, settings: .init(level: .more, walks: true))
+                                              sessions: sessions, settings: .init(level: .more, walks: true),
+                                              history: history)
         return ActivitySuggestions.forSheet(all, dayStart: dayStart, dayEnd: dayEnd)
     }
 

@@ -400,6 +400,10 @@ public enum AnalysisRecipe {
     // holds what the weekly search for hidden patterns found in the wearer's own history and how the days after each
     // find judged it (`HiddenPatternsPass`). The rebuild's `.hiddenPatterns` step runs it once over the rebuilt
     // series; the daily pass runs it again every seven days. No stored input is rewritten.
+    // AI-40 also carries (2026-12-12, fork): the stored AgeLess weeks price with the exact age (`ExactAge`, as the
+    // AgeLess page does) instead of whole years; the rebuild's `.healthspanReset` step re-derives every week. A testing
+    // build that already ran AI-40 keeps its older weeks in whole years until the next recipe; the daily pass prices
+    // the current weeks exactly. Accepted, like the gated Effort days above: only testers ran AI-40 before this.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

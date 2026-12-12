@@ -42,12 +42,24 @@ public enum PatternSuggestions {
                                                                      .movement, .mind]
 
     /// Whether a factor is something to try changing (never a medication, the cycle, a feeling or what happens to one).
-    public static func isSteerable(_ feature: String) -> Bool {
-        guard HiddenPatternsPass.isSuggestable(feature) else { return false }
+    public static func isSteerable(_ feature: String, settings: [String: JournalBehaviourSetting] = [:]) -> Bool {
+        guard HiddenPatternsPass.isSuggestable(feature, settings: settings) else { return false }
         if feature.hasPrefix(HiddenPatternsPass.derivedPrefix) { return steerableDerived.contains(feature) }
-        // The wearer's own entries are things they chose to note down; "not for me" answers the odd one that is not.
-        guard let def = JournalBehaviourCatalog.behaviour(feature) else { return true }
+        // The category the wearer gave it rules, then the catalogue's; an unsorted wording is something they chose to
+        // note down, and "not for me" answers the odd one that is not.
+        if let category = HiddenPatternsPass.category(of: settings[feature]) { return steerableCategories.contains(category) }
+        guard let def = JournalBehaviourCatalog.behaviour(feature) else { return settings[feature]?.custom != true }
         return steerableCategories.contains(def.category)
+    }
+
+    /// Ways round that two weeks cannot test: "now and then" or "once a week" gives two kept days at most, short of
+    /// `PatternExperiment.minimumPairs`, so the experiment could only end with too few days (review B4).
+    static let untestable: Set<String> = [HiddenPatternsPass.lateBedtime + "|true", HiddenPatternsPass.hardDay + "|true",
+                                          HiddenPatternsPass.loadSpike + "|true", HiddenPatternsPass.lowSteps + "|true"]
+
+    /// Whether `feature` done (`intended` true) or left out can be tried for two weeks.
+    public static func isTestable(_ feature: String, intended: Bool) -> Bool {
+        !untestable.contains(feature + "|" + String(intended))
     }
 
     /// Whether more of the outcome is better: everything but the resting heart rate.
@@ -64,16 +76,22 @@ public enum PatternSuggestions {
     /// experiments run, the strongest confirmed steerable pattern that clashes with no running experiment and is not
     /// resting after "not now" or "not for me".
     public static func nextOffer(patterns: [HiddenPatternRow], experiments: [PatternExperimentRow],
-                                 today: String) -> PatternExperimentRow? {
+                                 today: String, settings: [String: JournalBehaviourSetting] = [:]) -> PatternExperimentRow? {
         if experiments.contains(where: { $0.state == State.offered.rawValue }) { return nil }
         if let last = experiments.map(\.offeredDay).max(), days(from: last, to: today) < offerGapDays { return nil }
         let running = experiments.filter { $0.state == State.running.rawValue }
         if running.count >= PatternExperiment.maximumRunning { return nil }
-        let byId = Dictionary(experiments.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        // The last experiment of each factor and outcome, whatever its lag or id: the same relation found at another
+        // lag is the same suggestion, never offered twice (review B3).
+        let byRelation = Dictionary(experiments.map { ($0.feature + "|" + $0.outcome, $0) },
+                                    uniquingKeysWith: { a, b in a.offeredDay >= b.offeredDay ? a : b })
         let candidates = patterns.filter { p in
-            guard p.state == HiddenPatterns.State.confirmed.rawValue, p.suggestable, isSteerable(p.feature),
+            // A find that holds only under a condition (a free evening, after a short night) is not offered: the
+            // experiment would ask for it every day and judge it on days it never applied to (review B2).
+            guard p.state == HiddenPatterns.State.confirmed.rawValue, p.condition == nil, p.suggestable,
+                  isSteerable(p.feature, settings: settings), isTestable(p.feature, intended: intended(for: p)),
                   !running.contains(where: { $0.feature == p.feature || $0.outcome == p.outcome }) else { return false }
-            guard let earlier = byId[p.id] else { return true }
+            guard let earlier = byRelation[p.feature + "|" + p.outcome] else { return true }
             let since = days(from: earlier.decidedDay ?? earlier.offeredDay, to: today)
             switch State(rawValue: earlier.state) {
             case .notNow?: return since >= notNowDays
@@ -126,13 +144,14 @@ public enum PatternSuggestions {
 
     /// The running experiments whose outcome days have all passed, judged on `input`.
     public static func judging(_ experiments: [PatternExperimentRow], input: HiddenPatterns.Input,
-                               today: String) -> [PatternExperimentRow] {
+                               today: String, foundDays: [String: String] = [:]) -> [PatternExperimentRow] {
         experiments.compactMap { e -> PatternExperimentRow? in
             guard e.state == State.running.rawValue, let start = e.startDay, let end = e.endDay,
                   addDays(end, e.lag) < today else { return nil }
             let result = PatternExperiment.evaluate(input: input, feature: e.feature, outcome: e.outcome, lag: e.lag,
                                                     intended: e.intended, start: start, end: end,
-                                                    higherIsBetter: higherIsBetter(e.outcome))
+                                                    higherIsBetter: higherIsBetter(e.outcome),
+                                                    foundDay: foundDays[e.id])
             var r = e
             r.state = State.finished.rawValue
             r.verdict = result.verdict.rawValue
@@ -149,7 +168,22 @@ public enum PatternSuggestions {
         guard e.state == State.running.rawValue, let start = e.startDay, let end = e.endDay else { return nil }
         let a = PatternExperiment.adherence(input: input, feature: e.feature, intended: e.intended, start: start,
                                             end: min(end, today))
-        return (min(PatternExperiment.durationDays, days(from: start, to: today) + 1), a.kept, a.known)
+        return (day(of: e, on: today) ?? 1, a.kept, a.known)
+    }
+
+    /// Which day of its two weeks a running experiment is on `day`: the one rule the card and the stored progress share.
+    public static func day(of e: PatternExperimentRow, on day: String) -> Int? {
+        guard let start = e.startDay else { return nil }
+        return max(1, min(PatternExperiment.durationDays, days(from: start, to: day) + 1))
+    }
+
+    /// The day (counted from 1970-01-01) the running experiments' kept and known days were last stored for.
+    public static let progressCursor = "patterns.progress.day"
+
+    /// The day key the stored progress is as of, or nil before the first pass stored any.
+    public static func progressDay(store: WhoopStore) async -> String? {
+        guard let n = try? await store.cursor(progressCursor) else { return nil }
+        return addDays("1970-01-01", n)
     }
 
     // MARK: - Running
@@ -166,11 +200,14 @@ public enum PatternSuggestions {
             e.state == State.running.rawValue && e.endDay.map { addDays($0, e.lag) < today } == true
         }
         let running = experiments.filter { $0.state == State.running.rawValue }
-        if !running.isEmpty {
-            // Read once a day here, never when a page opens: the judged verdicts, and for the experiments still
-            // running the days kept so far, stored on their rows for the card to read.
+        let dayNumber = days(from: "1970-01-01", to: today)
+        // Once a day, never on every analysis pass (each sync runs one) and never when a page opens: the judged
+        // verdicts, and for the experiments still running the days kept so far, stored on their rows for the card.
+        let progressStored = try? await store.cursor(progressCursor)
+        if !running.isEmpty, due || progressStored != dayNumber {
             let input = await HiddenPatternsPass.input(reader: reader, now: now)
-            if due { changed += judging(experiments, input: input, today: today) }
+            let foundDays = Dictionary(patterns.map { ($0.id, $0.foundDay) }, uniquingKeysWith: { first, _ in first })
+            if due { changed += judging(experiments, input: input, today: today, foundDays: foundDays) }
             for e in running where !changed.contains(where: { $0.id == e.id }) {
                 guard let p = progress(e, input: input, today: today),
                       p.kept != e.keptDays || p.known != e.knownDays else { continue }
@@ -179,9 +216,11 @@ public enum PatternSuggestions {
                 r.knownDays = p.known
                 changed.append(r)
             }
+            try? await store.setCursor(progressCursor, dayNumber)
         }
         for c in changed { experiments.removeAll { $0.id == c.id }; experiments.append(c) }
-        if let offer = nextOffer(patterns: patterns, experiments: experiments, today: today) {
+        if let offer = nextOffer(patterns: patterns, experiments: experiments, today: today,
+                                 settings: await HiddenPatternsPass.behaviourSettings(store)) {
             changed.append(offer)
         }
         for row in changed { try? await store.upsertPatternExperiment(row) }

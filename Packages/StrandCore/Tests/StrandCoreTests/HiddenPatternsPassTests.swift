@@ -124,6 +124,42 @@ final class HiddenPatternsPassTests: XCTestCase {
         XCTAssertTrue(HiddenPatternsPass.isSuggestable("Gassi mit dem Hund"), "an unsorted wording")
     }
 
+    func testTheWearersOwnMedicationIsNeverSuggested() {
+        // An own entry has an opaque id; its category and its own name decide (review B1).
+        let own = ["custom.9af3": JournalBehaviourSetting(id: "custom.9af3", custom: true, nameOverride: "My tablets",
+                                                           category: JournalBehaviourCategory.medication.rawValue, updatedTs: 0),
+                   "custom.77": JournalBehaviourSetting(id: "custom.77", custom: true, nameOverride: "Elvanse",
+                                                         category: JournalBehaviourCategory.supplements.rawValue, updatedTs: 0),
+                   "custom.12": JournalBehaviourSetting(id: "custom.12", custom: true, nameOverride: "Evening walk",
+                                                         category: JournalBehaviourCategory.movement.rawValue, updatedTs: 0),
+                   "alcohol": JournalBehaviourSetting(id: "alcohol", category: JournalBehaviourCategory.medication.rawValue,
+                                                      updatedTs: 0)]
+        XCTAssertFalse(HiddenPatternsPass.isSuggestable("custom.9af3", settings: own), "filed under Medication")
+        XCTAssertFalse(HiddenPatternsPass.isSuggestable("custom.77", settings: own), "its own name is a medicine")
+        XCTAssertFalse(HiddenPatternsPass.isSuggestable("alcohol", settings: own), "moved into Medication")
+        XCTAssertTrue(HiddenPatternsPass.isSuggestable("custom.12", settings: own))
+        XCTAssertFalse(PatternSuggestions.isSteerable("custom.9af3", settings: own))
+        XCTAssertTrue(PatternSuggestions.isSteerable("custom.12", settings: own))
+        XCTAssertFalse(HiddenPatternsPass.isSuggestable("custom.55",
+                                                        settings: ["custom.55": .init(id: "custom.55", custom: true, updatedTs: 0)]),
+                       "an own entry of no known kind")
+    }
+
+    func testSickAndTravelDaysLeaveTheSearch() {
+        // Being ill brings rest days and low steps with it; those days are no evidence about either (review B6).
+        let entries = [JournalEntry(day: day(30), question: "sick", answeredYes: true, notes: nil),
+                       JournalEntry(day: day(40), question: "travel", answeredYes: true, notes: nil),
+                       JournalEntry(day: day(30), question: "alcohol", answeredYes: true, notes: nil),
+                       JournalEntry(day: day(32), question: "alcohol", answeredYes: true, notes: nil)]
+        let made = input((0..<50).map { row($0) }, entries: entries, through: 49)
+        XCTAssertNil(made.features["alcohol"]?[day(30)], "a sick day is no factor day")
+        XCTAssertEqual(made.features["alcohol"]?[day(32)], true)
+        XCTAssertNil(made.features[HiddenPatternsPass.restDay]?[day(31)], "nor the day after")
+        XCTAssertNil(made.outcomes["recovery"]?[day(30)], "nor an outcome day")
+        XCTAssertNil(made.outcomes["sleep_minutes"]?[day(40)])
+        XCTAssertNotNil(made.outcomes["sleep_minutes"]?[day(41)], "travel leaves only its own day")
+    }
+
     func testAnUnsortedWordingThatNamesAMedicineIsNeverSuggested() {
         for wording in ["Took ibuprofen", "Medikament genommen", "Schmerztablette", "pilule", "Melatonin vor dem Schlaf",
                         "приняла таблетку"] {

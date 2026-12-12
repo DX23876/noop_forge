@@ -74,9 +74,12 @@ public enum SimilarDaysRead {
     }
 
     /// The nights like the one that ended on `day`, from rows and journal answers the caller read. Pure.
+    /// `charge` is the resolved Charge by day (`exploreSeries`), which screens show; a day missing from it falls back to
+    /// the row's own column (review B10).
     public static func nights(like day: String, rows: [DailyMetric], journal: [JournalEntry],
-                              calendar: Calendar = .current) -> Finding? {
+                              charge: [String: Double] = [:], calendar: Calendar = .current) -> Finding? {
         let byDay = Dictionary(rows.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
+        func chargeOf(_ day: String) -> Double? { charge[day] ?? byDay[day]?.recovery }
         guard let target = byDay[day].flatMap(nightRow) else { return nil }
         let history = rows.compactMap(nightRow).filter { $0.key < day || $0.key > day }
         let near = Set((-excludeAroundDays...excludeAroundDays).compactMap { shift(day, by: $0, calendar: calendar) })
@@ -101,9 +104,9 @@ public enum SimilarDaysRead {
         }
         return Finding(
             day: day,
-            nights: found.map { Night(day: $0.key, distance: $0.distance, charge: byDay[$0.key]?.recovery,
+            nights: found.map { Night(day: $0.key, distance: $0.distance, charge: chargeOf($0.key),
                                       eveningBefore: evening($0.key)) },
-            chargeAfter: SimilarDays.mean(of: found) { byDay[$0]?.recovery },
+            chargeAfter: SimilarDays.mean(of: found) { chargeOf($0) },
             eveningBefore: moreOften,
             journalNights: counted.counted)
     }
@@ -125,16 +128,21 @@ public enum SimilarDaysRead {
                                           computed: await reader.unionComputedDailyMetrics(from: from, to: day))
         let journal = await JournalRead.entries(reader: reader, from: from, to: day, aliases: journalAliases,
                                                 aliasOrder: journalAliasOrder)
-        return nights(like: day, rows: rows, journal: journal, calendar: calendar)
+        return nights(like: day, rows: rows, journal: journal,
+                      charge: await resolvedCharge(reader: reader, from: from, to: day, rows: rows), calendar: calendar)
+    }
+
+    /// Charge by day as the screens resolve it (`exploreSeries`, the layers over the daily column).
+    static func resolvedCharge(reader: StoreReader, from: String, to: String, rows: [DailyMetric]) async -> [String: Double] {
+        let series = await reader.exploreSeries(key: "recovery", source: "my-whoop", from: from, to: to,
+                                                dailyRows: rows, suppressedSleepWakeDays: [])
+        return Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
     }
 
     static func shift(_ day: String, by days: Int, calendar: Calendar) -> String? {
-        let f = DateFormatter()
-        f.calendar = calendar
-        f.timeZone = calendar.timeZone
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        guard let date = f.date(from: day), let moved = calendar.date(byAdding: .day, value: days, to: date) else {
+        let f = DayPicture.formatter(calendar)
+        guard let date = f.date(from: day),
+              let moved = DayPicture.gregorian(calendar).date(byAdding: .day, value: days, to: date) else {
             return nil
         }
         return f.string(from: moved)
