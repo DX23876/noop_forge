@@ -350,7 +350,8 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
                     if (top.page.hosted) HostedPage(top.page, viewModel, onBack = ::pop)
                     else Page(top.page, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
                               onOpenPage = { push(Route.Page(it)) })
-                is Route.Sub -> SubScreen(top.sub, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) })
+                is Route.Sub -> SubScreen(top.sub, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
+                                          onOpenPage = { push(Route.Page(it)) })
             }
             }
         }
@@ -698,7 +699,8 @@ private fun HostedPage(page: ForgeSettingsPage, viewModel: AppViewModel, onBack:
 }
 
 @Composable
-private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit) {
+private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit,
+                      onOpenPage: (ForgeSettingsPage) -> Unit = {}) {
     val context = LocalContext.current
     when (sub) {
         ForgeSettingsSub.StepsCalibration -> Hosted(stringResource(sub.titleRes), onBack) {
@@ -752,7 +754,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.HrZones -> HrZonesSettingsPage(onBack)
         ForgeSettingsSub.Equipment -> EquipmentSettingsPage(onBack)
         ForgeSettingsSub.Storage -> StorageSettingsPage(onBack)
-        ForgeSettingsSub.YourData -> YourDataPage(onBack, onOpen)
+        ForgeSettingsSub.YourData -> YourDataPage(onBack, onOpen, onOpenPage)
         ForgeSettingsSub.ProjectRoadmap -> SettingsColumn {
             PageTitle(stringResource(R.string.forge_roadmap_title), onBack)
             RoadmapPlanSection()

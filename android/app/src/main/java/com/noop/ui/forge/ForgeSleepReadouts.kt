@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -200,14 +201,18 @@ private fun DebtChartCard(h: CoreSleepReadouts.DebtHistory) {
             val first = dates.first()
             val last = dates.last()
             val spanDays = (last.toEpochDay() - first.toEpochDay()).coerceAtLeast(1)
+            // iOS: a domain to 1.15 times the peak and about three round hour marks on it (Swift Charts' automatic).
             val top = (h.points.maxOf { it.debtMin } / 60.0).coerceAtLeast(1.0) * 1.15
+            val stepMin = listOf(15, 30, 60, 90, 120, 180, 240, 360, 480, 720).firstOrNull { top * 60 / it <= 3.5 } ?: 1440
+            val ticks = generateSequence(0) { it + stepMin }.takeWhile { it <= top * 60 }.toList()
             val segmentSizes = h.points.groupingBy { it.segment }.eachCount()
             Row {
-                // Three hour marks on the left, as iOS's leading axis.
-                Column(Modifier.height(180.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                    listOf(top, top / 2, 0.0).forEach { v ->
-                        val m = (v * 60).toInt()
-                        Text(stringResource(R.string.forge_axis_hm, m / 60, m % 60), style = axisStyle, color = axisColor)
+                // Round hour marks on the left, each at its own height, worded as iOS's ("1:30 h").
+                Box(Modifier.height(180.dp).width(44.dp)) {
+                    ticks.forEach { m ->
+                        val frac = (m / 60.0 / top).toFloat()
+                        Text(com.noop.core.StudioText.t("%@ h", stringResource(R.string.forge_axis_hm, m / 60, m % 60)), style = axisStyle, color = axisColor, maxLines = 1,
+                             modifier = Modifier.align(Alignment.BottomStart).offset(y = (-180 * frac + 7).dp))
                     }
                 }
                 Spacer(Modifier.width(6.dp))
@@ -216,16 +221,13 @@ private fun DebtChartCard(h: CoreSleepReadouts.DebtHistory) {
                 }) {
                     fun x(d: LocalDate) = ((d.toEpochDay() - first.toEpochDay()).toFloat() / spanDays) * size.width
                     fun y(min: Double) = size.height - (min / 60.0 / top).toFloat() * size.height
-                    listOf(0f, 0.5f, 1f).forEach { f ->
-                        drawLine(grid, Offset(0f, size.height * f), Offset(size.width, size.height * f), 1f)
+                    ticks.forEach { m ->
+                        val gy = y(m.toDouble())
+                        drawLine(grid, Offset(0f, gy), Offset(size.width, gy), 1f)
                     }
                     // One line and wash per run of consecutive nights: a gap is never bridged.
                     h.points.indices.groupBy { h.points[it].segment }.values.forEach { idx ->
-                        val line = Path()
-                        idx.forEachIndexed { n, i ->
-                            val px = x(dates[i]); val py = y(h.points[i].debtMin)
-                            if (n == 0) line.moveTo(px, py) else line.lineTo(px, py)
-                        }
+                        val line = monotonePath(idx.map { Offset(x(dates[it]), y(h.points[it].debtMin)) })
                         if (idx.size > 1) {
                             val wash = Path().apply {
                                 addPath(line)
@@ -244,10 +246,12 @@ private fun DebtChartCard(h: CoreSleepReadouts.DebtHistory) {
                     }
                 }
             }
-            val fmt = DateTimeFormatter.ofPattern("d MMM", locale)
-            Row(Modifier.fillMaxWidth().padding(start = 34.dp)) {
-                Text(first.format(fmt), style = axisStyle, color = axisColor, modifier = Modifier.weight(1f))
-                Text(last.format(fmt), style = axisStyle, color = axisColor)
+            // Four dates along the bottom, day and short month in the language's own order ("30. Nov.").
+            val fmt = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
+            Row(Modifier.fillMaxWidth().padding(start = 50.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                (0..3).map { first.plusDays(spanDays * it / 3) }.forEach { d ->
+                    Text(d.format(fmt), style = axisStyle, color = axisColor)
+                }
             }
             h.gapsNote?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
         }
@@ -256,7 +260,10 @@ private fun DebtChartCard(h: CoreSleepReadouts.DebtHistory) {
 
 @Composable
 private fun DebtFigures(h: CoreSleepReadouts.DebtHistory) {
-    val dateFmt = remember { DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()) }
+    val dateFmt = remember {
+        val locale = Locale.getDefault()
+        DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
+    }
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
         Column {
             h.figures.forEachIndexed { i, f ->
@@ -372,4 +379,39 @@ private fun BedtimeWeekBars(b: CoreSleepReadouts.Bedtime) {
             Text(b.later, style = Forge.type.caption, color = Forge.colors.textTertiary)
         }
     }
+}
+
+/**
+ * A monotone cubic through [points] (Fritsch and Carlson), as Swift Charts draws `.monotone`: smooth, and never above or
+ * below its neighbours between two nights.
+ */
+private fun monotonePath(points: List<Offset>): Path {
+    val path = Path()
+    if (points.isEmpty()) return path
+    path.moveTo(points[0].x, points[0].y)
+    if (points.size == 1) return path
+    val n = points.size
+    val d = DoubleArray(n - 1) { i ->
+        val dx = (points[i + 1].x - points[i].x).toDouble()
+        if (dx == 0.0) 0.0 else (points[i + 1].y - points[i].y) / dx
+    }
+    val m = DoubleArray(n) { i ->
+        when (i) {
+            0 -> d[0]
+            n - 1 -> d[n - 2]
+            else -> if (d[i - 1] * d[i] <= 0) 0.0 else (d[i - 1] + d[i]) / 2
+        }
+    }
+    for (i in 0 until n - 1) {
+        if (d[i] == 0.0) { m[i] = 0.0; m[i + 1] = 0.0; continue }
+        val a = m[i] / d[i]; val b = m[i + 1] / d[i]
+        val h = a * a + b * b
+        if (h > 9) { val t = 3 / kotlin.math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i] }
+    }
+    for (i in 0 until n - 1) {
+        val p0 = points[i]; val p1 = points[i + 1]
+        val dx = (p1.x - p0.x) / 3f
+        path.cubicTo(p0.x + dx, (p0.y + m[i] * dx).toFloat(), p1.x - dx, (p1.y - m[i + 1] * dx).toFloat(), p1.x, p1.y)
+    }
+    return path
 }

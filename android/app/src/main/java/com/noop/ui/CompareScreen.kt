@@ -92,6 +92,7 @@ import kotlin.math.sqrt
 /** One interrogable metric: how to fetch it (key+source), how to label/format it. */
 data class CompareMetric(
     val key: String,
+    /** The iPhone's catalogue key; [shownTitle] is what the screen prints. */
     val title: String,
     val category: String,
     val unit: String,
@@ -229,14 +230,21 @@ private object CompareCatalog {
 
 // MARK: - Range control (shared spec — W / M / 3M / 6M / 1Y / ALL)
 
+/** The metric's name as the iPhone words it (its title is the catalogue key). */
+internal val CompareMetric.shownTitle: String get() = com.noop.core.StudioText.t(title)
+
 /** The canonical Strand range window. [days] == null means ALL of history. */
-private enum class CompareRange(val label: String, val days: Int?, val phrase: String) {
+private enum class CompareRange(private val labelKey: String, val days: Int?, private val phraseKey: String) {
     Week("W", 7, "the last 7 days"),
     Month("M", 30, "30 days"),
     Quarter("3M", 90, "3 months"),
     Half("6M", 180, "6 months"),
     Year("1Y", 365, "1 year"),
     All("ALL", null, "all history");
+
+    /** The picker label and the sentence phrase, in the iPhone's words. */
+    val label: String get() = com.noop.core.StudioText.t(labelKey)
+    val phrase: String get() = com.noop.core.StudioText.t(phraseKey)
 
     /** This range plus every LARGER range, ascending — the auto-expand search order. */
     val widening: List<CompareRange>
@@ -427,7 +435,7 @@ fun CompareScreen(vm: AppViewModel) {
     } + "|shift:$shiftDays|${range.phrase}"
     val reading by androidx.compose.runtime.produceState<CoreCompare.Reading?>(null, readingKey) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            runCatching { CoreCompare.read(activeSeries.map { it.metric.title to it.rows }, shiftDays, range.phrase) }.getOrNull()
+            runCatching { CoreCompare.read(activeSeries.map { it.metric.shownTitle to it.rows }, shiftDays, range.phrase) }.getOrNull()
         }
     }
 
@@ -438,14 +446,18 @@ fun CompareScreen(vm: AppViewModel) {
 
     val rangeCaption: String = run {
         val total = activeSeries.sumOf { it.rows.size }
-        val unit = if (total == 1) "reading" else "readings"
-        val base = "$total $unit across ${activeSeries.size} · ${range.phrase}"
-        if (anyWidened) "$base · sparse widened" else base
+        val t = com.noop.core.StudioText
+        when {
+            total == 1 && anyWidened -> t.t("1 reading across %lld · %@ · sparse widened", activeSeries.size, range.phrase)
+            total == 1 -> t.t("1 reading across %lld · %@", activeSeries.size, range.phrase)
+            anyWidened -> t.t("%lld readings across %lld · %@ · sparse widened", total, activeSeries.size, range.phrase)
+            else -> t.t("%lld readings across %lld · %@", total, activeSeries.size, range.phrase)
+        }
     }
 
     LazyScreenScaffold(
         title = uiString(R.string.l10n_compare_screen_compare_8d105cf4),
-        subtitle = "Overlay signals, draw conclusions.",
+        subtitle = com.noop.core.StudioText.t("Overlay signals, draw conclusions."),
         // Liquid sky backdrop (LiquidScreenSky.kt) in the scaffold's topBackground slot, gated on the
         // day-cycle preference — the same pilot plumbing the liquid Today uses.
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
@@ -528,7 +540,7 @@ fun CompareScreen(vm: AppViewModel) {
 
         if (selected.size < minSelection) {
             item {
-                EmptyNote("Pick at least two metrics above to overlay them and read how they move together.")
+                EmptyNote(com.noop.core.StudioText.t("Compare needs at least two metrics with history. Import your WHOOP export in Data Sources first."))
             }
         } else {
             val nonEmpty = activeSeries.filter { it.rows.isNotEmpty() }
@@ -537,12 +549,11 @@ fun CompareScreen(vm: AppViewModel) {
                     item {
                         DataPendingNote(
                             title = uiString(R.string.l10n_compare_screen_compare_needs_at_least_two_metrics_2bfe1fad),
-                            body = "Compare needs at least two metrics with history. Import your " +
-                                "WHOOP export in Data Sources first.",
+                            body = com.noop.core.StudioText.t("Compare needs at least two metrics with history. Import your WHOOP export in Data Sources first."),
                         )
                     }
                 } else {
-                    item { EmptyNote("Reading your history…") }
+                    item { EmptyNote(com.noop.core.StudioText.t("Reading your history…")) }
                 }
             } else {
                 // The core's runs are per active series; the overlay draws only the non-empty ones.
@@ -647,7 +658,7 @@ private fun AddMetricMenu(
                 val metrics = CompareCatalog.inCategory(category)
                 if (metrics.isNotEmpty()) {
                     Text(
-                        category.uppercase(),
+                        com.noop.core.StudioText.t(category).uppercase(),
                         style = NoopType.overline,
                         color = Palette.textTertiary,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -673,7 +684,7 @@ private fun AddMetricMenu(
                             text = {
                                 Column {
                                     Text(
-                                        metric.title,
+                                        metric.shownTitle,
                                         style = NoopType.body,
                                         color = if (enabled) Palette.textPrimary else Palette.textTertiary,
                                     )
@@ -710,7 +721,7 @@ private fun FlowChips(
                 rowChips.forEach { metric ->
                     MetricChip(
                         modifier = Modifier.weight(1f),
-                        title = metric.title,
+                        title = metric.shownTitle,
                         color = colorFor(metric),
                         onRemove = { onRemove(metric) },
                     )
@@ -815,9 +826,9 @@ private fun OverlaySection(
 
                 // Endpoint axis labels (low / high), mirroring the normalized macOS y-axis.
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    Text("low", style = NoopType.footnote, color = Palette.textTertiary)
+                    Text(com.noop.core.StudioText.t("low"), style = NoopType.footnote, color = Palette.textTertiary)
                     Spacer(Modifier.weight(1f))
-                    Text("high", style = NoopType.footnote, color = Palette.textTertiary)
+                    Text(com.noop.core.StudioText.t("high"), style = NoopType.footnote, color = Palette.textTertiary)
                 }
 
                 HorizontalDivider(color = Palette.hairline)
@@ -1155,7 +1166,7 @@ private fun CompareChartTooltip(
                         .background(preparedSeries.color),
                 )
                 Text(
-                    source.metric.title,
+                    source.metric.shownTitle,
                     style = NoopType.caption,
                     color = Palette.textSecondary,
                     maxLines = 1,
@@ -1207,7 +1218,7 @@ private fun Legend(series: List<CompareSeries>) {
                         .background(s.color),
                 )
                 Text(
-                    s.metric.title,
+                    s.metric.shownTitle,
                     style = NoopType.subhead,
                     color = Palette.textPrimary,
                     maxLines = 1,
@@ -1352,7 +1363,7 @@ private fun PairCard(p: PairResult) {
                     Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(p.b.color))
                 }
                 Text(
-                    uiString(R.string.l10n_compare_screen_p_a_metric_title_p_b_06c36e56, p.a.metric.title, p.b.metric.title),
+                    uiString(R.string.l10n_compare_screen_p_a_metric_title_p_b_06c36e56, p.a.metric.shownTitle, p.b.metric.shownTitle),
                     style = NoopType.headline,
                     color = Palette.textPrimary,
                     maxLines = 2,
@@ -1412,7 +1423,7 @@ private fun insightSentence(p: PairResult): String {
 
 private fun signedR(r: Double): String {
     val sign = if (r >= 0) "+" else "−"
-    return sign + java.lang.String.format(Locale.US, "%.2f", abs(r))
+    return sign + java.lang.String.format(Locale.getDefault(), "%.2f", abs(r))
 }
 
 private fun strengthWord(r: Double): String {

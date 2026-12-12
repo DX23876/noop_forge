@@ -120,7 +120,7 @@ private fun yourDataIcon(id: String): Pair<ImageVector, Color> = when (id) {
  * anything can leave with its current state and a way to its setting, and what NOOP does not do.
  */
 @Composable
-internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit) {
+internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit, onOpenPage: (ForgeSettingsPage) -> Unit = {}) {
     val context = LocalContext.current
     val page by produceState<CoreYourData.Page?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { CoreYourData.read(context) }.getOrNull() }
@@ -141,13 +141,17 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
                         "ecg" -> r.copy(detail = ecg)
                         else -> r
                     }
-                    val target = when (r.id) {
-                        "backupFolder" -> ForgeSettingsSub.BackupSync
-                        "hevy" -> ForgeSettingsSub.DataSources
-                        "projectSharing" -> ForgeSettingsSub.ProjectRoadmap
+                    // Each route opens its own setting, as on the iPhone; the exports by hand sit on the page this one
+                    // was opened from.
+                    val open: (() -> Unit)? = when (r.id) {
+                        "backupFolder" -> { { onOpen(ForgeSettingsSub.BackupSync) } }
+                        "hevy" -> { { onOpen(ForgeSettingsSub.DataSources) } }
+                        "projectSharing" -> { { onOpen(ForgeSettingsSub.ProjectRoadmap) } }
+                        "coach" -> { { onOpenPage(ForgeSettingsPage.Coach) } }
+                        "updateCheck" -> { { onOpenPage(ForgeSettingsPage.About) } }
                         else -> null
                     }
-                    YourDataRow(row, target?.let { t -> { onOpen(t) } })
+                    YourDataRow(row, open)
                 }
             }
         }

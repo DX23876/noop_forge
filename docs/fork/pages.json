@@ -542,7 +542,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:tab-battery"},
-      "android": {"status": "missing", "reason": "no start route; ForgeStrapBattery sits on the You page"}
+      "android": {"status": "opens", "launch": "route:battery"}
     },
     {
       "id": "search",

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -837,11 +838,11 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
     val wc = wear
     val title = if (worn && wc != null) wc.title else chargeTitle
     ForgeCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.forge_tr_calendar).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
-                Text(title, style = Forge.type.headline, color = colors.text)
-            }
+        // The caption under the title, as on the iPhone: beside it, a long worn caption squeezed the title into a
+        // break in the middle of the word.
+        Column {
+            Text(stringResource(R.string.forge_tr_calendar).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+            Text(title, style = Forge.type.headline, color = colors.text, maxLines = 1)
             Text(if (worn && wc != null) wc.caption else stringResource(R.string.forge_tr_n_days, scored),
                  style = Forge.type.footnote, color = colors.textTertiary)
         }
@@ -857,7 +858,16 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
         val inset = colors.inset
         val text = colors.textTertiary
         val textPx = with(androidx.compose.ui.platform.LocalDensity.current) { 9.sp.toPx() }
-        Box(Modifier.fillMaxWidth().horizontalScroll(scroll)) {
+        Row {
+        // Monday, Wednesday, Friday and Sunday on the left, as iOS labels its rows.
+        Box(Modifier.width(22.dp).height(label + (cell + gap) * 7)) {
+            listOf(0, 2, 4, 6).forEach { d ->
+                Text(java.time.DayOfWeek.of(d + 1).getDisplayName(java.time.format.TextStyle.SHORT, locale).trimEnd('.'),
+                     style = Forge.type.caption, color = colors.textTertiary, maxLines = 1,
+                     modifier = Modifier.offset(y = label + (cell + gap) * d - 2.dp))
+            }
+        }
+        Box(Modifier.weight(1f).horizontalScroll(scroll)) {
             Canvas(Modifier.width((cell + gap) * weeks).height(label + (cell + gap) * 7)) {
                 val c = cell.toPx(); val g = gap.toPx(); val top = label.toPx()
                 val paint = android.graphics.Paint().apply { color = text.toArgb(); textSize = textPx; isAntiAlias = true }
@@ -886,6 +896,7 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
                     }
                 }
             }
+        }
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (worn && wc != null) {

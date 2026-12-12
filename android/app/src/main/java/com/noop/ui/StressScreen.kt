@@ -431,7 +431,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                         .semantics {
                             contentDescription = uiString(
                                 R.string.stress_score_accessibility,
-                                String.format(Locale.US, "%.1f", model.score),
+                                String.format(Locale.getDefault(), "%.1f", model.score),
                                 model.band.title,
                             )
                         },
@@ -447,7 +447,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                     // hit-transparent so the tap reaches the vessel (splash). Mirrors HeroScoreVessel.
                     CountUpText(
                         value = model.score,
-                        format = { String.format(Locale.US, "%.1f", it) },
+                        format = { String.format(Locale.getDefault(), "%.1f", it) },
                         style = NoopType.number(30f, weight = FontWeight.Bold)
                             .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
                         color = Color.White,
@@ -640,7 +640,7 @@ private fun StressDaytimeSection(
                         Text(
                             uiString(
                                 R.string.stress_peak_summary,
-                                String.format(Locale.US, "%.1f", peakLevel),
+                                String.format(Locale.getDefault(), "%.1f", peakLevel),
                                 hourLabel(peak.hour),
                             ),
                             style = NoopType.captionNumber,
@@ -1189,7 +1189,7 @@ internal fun DaytimeStressLine(hours: List<DaytimeStress.HourPoint>) {
 private fun daytimeLineDescription(hours: List<DaytimeStress.HourPoint>): String {
     val scored = hours.mapNotNull { p -> p.level?.let { p.hour to it } }
     if (scored.isEmpty()) return "No intraday stress data yet today."
-    val parts = scored.map { "${it.first}:00 ${String.format(Locale.US, "%.1f", it.second)}" }
+    val parts = scored.map { "${it.first}:00 ${String.format(Locale.getDefault(), "%.1f", it.second)}" }
     return "Hourly stress today: " + parts.joinToString(", ")
 }
 
@@ -1274,7 +1274,7 @@ private fun TimeInBandRow(band: StressTotalsBand, hours: Int, total: Double) {
 private fun timelineTrailing(day: DaytimeStress.Result): String {
     val n = day.scored.size
     val mean = day.dayMean ?: return "${n}h"
-    return "avg " + String.format(Locale.US, "%.1f", mean) + " · ${n}h"
+    return "avg " + String.format(Locale.getDefault(), "%.1f", mean) + " · ${n}h"
 }
 
 /**
@@ -1328,8 +1328,8 @@ private fun StressTiles(model: StressModel) {
             StatTile(
                 modifier = m,
                 label = uiString(R.string.l10n_stress_screen_stress_bad33342),
-                value = String.format(Locale.US, "%.1f", model.score),
-                caption = "of 3 · ${model.band.title}",
+                value = String.format(Locale.getDefault(), "%.1f", model.score),
+                caption = com.noop.core.StudioText.t("of 3 · %@", model.band.title),
                 accent = StressRamp.color(model.score),
             )
         },
@@ -1464,7 +1464,7 @@ private fun StressTrendSection(model: StressModel, modifier: Modifier = Modifier
                             )
                         }
                         Text(
-                            uiString(R.string.l10n_stress_screen_avg_complete_9c906427, String.format(Locale.US, "%.1f", avg)),
+                            uiString(R.string.l10n_stress_screen_avg_complete_9c906427, String.format(Locale.getDefault(), "%.1f", avg)),
                             style = NoopType.captionNumber,
                             color = Palette.textSecondary,
                         )
@@ -1482,12 +1482,12 @@ private fun StressTrendSection(model: StressModel, modifier: Modifier = Modifier
                         // #1662: one decimal, matching the Today/Avg/Peak footer below. The default
                         // formatter collapses a value within 0.05 of an integer, so a 2.0 stress day
                         // scrubbed as "2" beside a footer reading "2.0".
-                        formatValue = { String.format(Locale.US, "%.1f", it) },
+                        formatValue = { String.format(Locale.getDefault(), "%.1f", it) },
                     )
                     HorizontalDivider(color = Palette.hairline)
                     Row(modifier = Modifier.fillMaxWidth()) {
-                        TrendFooterItem("Today", String.format(Locale.US, "%.1f", model.score))
-                        TrendFooterItem("Average", String.format(Locale.US, "%.1f", avg))
+                        TrendFooterItem("Today", String.format(Locale.getDefault(), "%.1f", model.score))
+                        TrendFooterItem("Average", String.format(Locale.getDefault(), "%.1f", avg))
                         TrendFooterItem("Days", points.size.toString())
                     }
                 }
@@ -1553,9 +1553,9 @@ private fun StressMethodologyCard(model: StressModel, modifier: Modifier = Modif
             )
             HorizontalDivider(color = Palette.hairline)
             Row(modifier = Modifier.fillMaxWidth()) {
-                BandLegend("0-1", "LOW", StressRamp.CALM)
-                BandLegend("1-2", "MEDIUM", StressRamp.STEADY)
-                BandLegend("2-3", "HIGH", StressRamp.TENSE)
+                BandLegend("0-1", com.noop.core.StudioText.t("LOW"), StressRamp.CALM)
+                BandLegend("1-2", com.noop.core.StudioText.t("MEDIUM"), StressRamp.STEADY)
+                BandLegend("2-3", com.noop.core.StudioText.t("HIGH"), StressRamp.TENSE)
             }
         }
     }
@@ -1645,10 +1645,13 @@ private fun StressEmpty() {
 
 // MARK: - Stress band
 
-internal enum class StressBand(val title: String, val tone: StrandTone) {
-    Low("LOW", StrandTone.Positive),
-    Medium("MEDIUM", StrandTone.Warning),
-    High("HIGH", StrandTone.Critical);
+internal enum class StressBand(private val key: String, val tone: StrandTone) {
+    Low("Low", StrandTone.Positive),
+    Medium("Medium", StrandTone.Warning),
+    High("High", StrandTone.Critical);
+
+    /** The band in the iPhone's words ("Hoch" in German). */
+    val title: String get() = com.noop.core.StudioText.t(key)
 
     companion object {
         fun forScore(score: Double): StressBand = when {
@@ -1760,12 +1763,12 @@ internal class StressModel private constructor(
             val calmCaption: String
             if (recent.isEmpty()) {
                 calmValue = "—"
-                calmCaption = "needs history"
+                calmCaption = com.noop.core.StudioText.t("needs history")
             } else {
                 val calm = recent.count { it.value < 1.0 }
                 val pct = (calm.toDouble() / recent.size * 100).roundToInt()
                 calmValue = "$pct%"
-                calmCaption = "low-stress days · ${recent.size}d"
+                calmCaption = com.noop.core.StudioText.t("low-stress days · %lldd", recent.size)
             }
 
             return StressModel(
