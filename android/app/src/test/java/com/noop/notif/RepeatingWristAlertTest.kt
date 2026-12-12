@@ -41,6 +41,17 @@ class RepeatingWristAlertTest {
     }
 
     @Test
+    fun checksEligibilityOncePerPulse() {
+        var checks = 0
+        alert.start { ++checks <= 2 }
+        assertEquals(1, checks)
+        shadowOf(main).idleFor(Duration.ofSeconds(6))
+        assertEquals(3, checks)
+        assertEquals(listOf(1, 1), bursts)
+        assertFalse(alert.stop())
+    }
+
+    @Test
     fun losingEligibilityStopsPulsesAndDoesNotRestartOnReconnect() {
         var allowed = false
         alert.start { allowed }

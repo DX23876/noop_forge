@@ -79,6 +79,8 @@ class GoalNoticePassTest {
         NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 18 * 60)
         NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 22 * 60)
         val wrist = CoreRhythm.wristArgs(context)
+        assertFalse(wrist.has("ledger"))
+        assertFalse(wrist.has("mode"))
         assertTrue(wrist.getBoolean("quietEnabled"))
         assertEquals(18 * 60, wrist.getInt("quietStart"))
         assertEquals(22 * 60, wrist.getInt("quietEnd"))

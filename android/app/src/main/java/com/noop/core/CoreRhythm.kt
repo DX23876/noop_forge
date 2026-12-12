@@ -36,30 +36,49 @@ object CoreRhythm {
         val holds: Boolean get() = kind == "hold"
     }
 
+    private fun tomorrowWake(context: Context): Int? = runCatching {
+        val tomorrow = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
+        com.noop.alarm.SmartAlarmStore.from(context).targetFor(tomorrow.get(Calendar.DAY_OF_WEEK))
+    }.getOrNull()
+
     /** Phone notifications keep their own sleep, wind-down and budget rules. */
     internal fun notificationArgs(context: Context): JSONObject {
         val noop = NoopPrefs.of(context)
-        val tomorrow = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
-        val wake = runCatching {
-            com.noop.alarm.SmartAlarmStore.from(context).targetFor(tomorrow.get(Calendar.DAY_OF_WEEK))
-        }.getOrNull()
         return JSONObject().apply {
-            wake?.let { put("alarmWakeMinute", it) }
+            tomorrowWake(context)?.let { put("alarmWakeMinute", it) }
             put("sleepNeedMinutes", com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes)
             noop.getString(KEY_MODE, null)?.let { put("mode", it) }
             put("ledger", noop.getString(KEY_LEDGER, "") ?: "")
         }
     }
 
-    /** Only the wrist window resolver receives the Android Quiet hours settings. */
-    internal fun wristArgs(context: Context): JSONObject {
+    // Preserve missing start/end values: the core distinguishes unset times from explicit defaults.
+    private data class QuietKey(
+        val times: String?, val start: Int?, val end: Int?, val wake: Int?, val sleepNeed: Int,
+    )
+
+    private fun quietKey(context: Context): QuietKey {
         val notif = context.applicationContext.getSharedPreferences(NOTIF_FILE, Context.MODE_PRIVATE)
-        return notificationArgs(context).apply {
-            put("quietEnabled", notif.getBoolean(QUIET, false))
-            if (notif.contains(QUIET_START)) put("quietStart", notif.getInt(QUIET_START, 22 * 60))
-            if (notif.contains(QUIET_END)) put("quietEnd", notif.getInt(QUIET_END, 7 * 60))
-            NoopPrefs.of(context).getString(KEY_QUIET_TIMES, null)?.let { put("quietTimes", it) }
-        }
+        return QuietKey(
+            NoopPrefs.of(context).getString(KEY_QUIET_TIMES, null),
+            if (notif.contains(QUIET_START)) notif.getInt(QUIET_START, 22 * 60) else null,
+            if (notif.contains(QUIET_END)) notif.getInt(QUIET_END, 7 * 60) else null,
+            tomorrowWake(context),
+            com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes,
+        )
+    }
+
+    /** Only the wrist window resolver receives the Android Quiet hours settings. */
+    internal fun wristArgs(context: Context): JSONObject = wristArgs(context, quietKey(context))
+
+    private fun wristArgs(context: Context, key: QuietKey): JSONObject = JSONObject().apply {
+        val notif = context.applicationContext.getSharedPreferences(NOTIF_FILE, Context.MODE_PRIVATE)
+        put("quietEnabled", notif.getBoolean(QUIET, false))
+        key.start?.let { put("quietStart", it) }
+        key.end?.let { put("quietEnd", it) }
+        key.times?.let { put("quietTimes", it) }
+        key.wake?.let { put("alarmWakeMinute", it) }
+        put("sleepNeedMinutes", key.sleepNeed)
     }
 
     private fun call(op: String, args: JSONObject): JSONObject? {
@@ -76,16 +95,18 @@ object CoreRhythm {
     }
 
     /** The quiet hours in force, and whether [minute] (of the local day) falls in them. */
-    fun quiet(context: Context, minute: Int? = null): Quiet? {
+    fun quiet(context: Context, minute: Int? = null): Quiet? = quiet(context, minute, quietKey(context))
+
+    private fun quiet(context: Context, minute: Int?, key: QuietKey): Quiet? {
         CoreRead.open(context)
-        val a = wristArgs(context).apply { minute?.let { put("minute", it) } }
+        val a = wristArgs(context, key).apply { minute?.let { put("minute", it) } }
         val o = call("notify.quiet", a) ?: return null
         return Quiet(o.optBoolean("enabled"), o.optInt("start"), o.optInt("end"),
                      if (o.has("quiet") && !o.isNull("quiet")) o.optBoolean("quiet") else null,
                      o.optString("times") == "sleep")
     }
 
-    @Volatile private var cachedTimes: Triple<String, Long, Pair<Int, Int>>? = null
+    @Volatile private var cachedTimes: Triple<QuietKey, Long, Pair<Int, Int>>? = null
 
     /**
      * The quiet hours' start and end (minutes of the day) whether or not they are on: the sleep window's unless the
@@ -93,10 +114,8 @@ object CoreRhythm {
      * core cannot answer.
      */
     fun quietTimes(context: Context): Pair<Int, Int>? {
-        val a = wristArgs(context)
-        val key = listOf("quietTimes", "quietStart", "quietEnd", "alarmWakeMinute", "sleepNeedMinutes")
-            .joinToString("|") { a.opt(it)?.toString() ?: "" }
-        val now = System.currentTimeMillis()
+        val key = quietKey(context)
+        val now = android.os.SystemClock.elapsedRealtime()
         val cached = cachedTimes
         if (cached != null && cached.first == key && now - cached.second < 10 * 60_000L) return cached.third
         // Never a blocking core call on the main thread (the BLE looper and Compose ask from there): the last
@@ -106,19 +125,19 @@ object CoreRhythm {
             refreshQuietTimes(context.applicationContext, key)
             return cached?.takeIf { it.first == key }?.third
         }
-        val q = quiet(context) ?: return null
+        val q = quiet(context, null, key) ?: return null
         val times = q.start to q.end
         cachedTimes = Triple(key, now, times)
         return times
     }
 
-    @Volatile private var refreshingQuietKey: String? = null
+    @Volatile private var refreshingQuietKey: QuietKey? = null
 
-    private fun refreshQuietTimes(context: Context, key: String) {
+    private fun refreshQuietTimes(context: Context, key: QuietKey) {
         if (refreshingQuietKey == key) return
         refreshingQuietKey = key
         Thread {
-            runCatching { quiet(context)?.let { cachedTimes = Triple(key, System.currentTimeMillis(), it.start to it.end) } }
+            runCatching { quiet(context, null, key)?.let { cachedTimes = Triple(key, android.os.SystemClock.elapsedRealtime(), it.start to it.end) } }
             refreshingQuietKey = null
         }.apply { isDaemon = true; name = "noop-quiet-times" }.start()
     }

@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import com.noop.R
+import com.noop.ble.LiveState
 import com.noop.notif.NoopWristChannels
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.resolve
@@ -55,11 +56,21 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalConfiguration
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,7 +107,7 @@ internal sealed class BuzzPattern(val name: String, val loops: Int) {
 
     companion object {
         const val MAX_PULSES = 8
-        val entries get() = listOf(Single, Double, Triple, Custom(5), UntilTapped)
+        val entries: List<BuzzPattern> by lazy { listOf(Single, Double, Triple, Custom(5), UntilTapped) }
 
         fun parseCount(input: String): Int? = input.toIntOrNull()?.takeIf { it in 1..MAX_PULSES }
 
@@ -129,11 +140,17 @@ internal fun notificationAppLabel(manager: PackageManager, id: String): String {
     }
 }
 
-internal fun notificationApps(context: Context, packageIds: Set<String>, ownName: String): List<NotifApp> {
-    val manager = context.packageManager
+internal fun notificationApps(
+    context: Context,
+    packageIds: Set<String>,
+    ownName: String,
+    previous: List<NotifApp> = emptyList(),
+    resolve: (String) -> String = { notificationAppLabel(context.packageManager, it) },
+): List<NotifApp> {
+    val cached = previous.associateBy { it.id }
     val own = NotifApp(context.packageName, ownName)
     return listOf(own) + (packageIds - own.id).map { id ->
-        NotifApp(id, notificationAppLabel(manager, id))
+        cached[id]?.takeIf { it.name != id } ?: NotifApp(id, resolve(id))
     }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { app: NotifApp -> app.name }.thenBy { it.id })
 }
 
@@ -256,23 +273,33 @@ internal object NotifPrefs {
         return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
+    // The parent needs only enabled IDs. Keep the set current without rescanning all preferences per edit.
     fun observeEnabledChannels(ctx: Context, onChanged: (Map<String, Int>) -> Unit): () -> Unit {
         val prefs = prefs(ctx)
         val ownPrefix = "$CHOICES${ctx.packageName}:"
         var hidden = emptySet<String>()
-        // One pass for the parent total and the active bells, including collapsed apps.
+        val enabled = mutableSetOf<String>()
+        fun reload() {
+            enabled.clear()
+            prefs.all.forEach { (key, value) -> if (key.startsWith(CHOICES) && value == true) enabled.add(key) }
+        }
         fun publish() {
-            val counts = prefs.all.asSequence()
-                .filter { (key, value) -> key.startsWith(CHOICES) && value == true }
-                .filterNot { (key, _) -> key.startsWith(ownPrefix) && key.removePrefix(ownPrefix) in hidden }
-                .groupingBy { it.key.removePrefix(CHOICES).substringBefore(':') }
-                .eachCount()
-            onChanged(counts)
+            onChanged(enabled.asSequence()
+                .filterNot { it.startsWith(ownPrefix) && it.removePrefix(ownPrefix) in hidden }
+                .groupingBy { it.removePrefix(CHOICES).substringBefore(':') }
+                .eachCount())
         }
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key.startsWith(CHOICES)) publish()
+            if (key == null) {
+                reload()
+                publish()
+            } else if (key.startsWith(CHOICES)) {
+                val changed = if (prefs.getBoolean(key, false)) enabled.add(key) else enabled.remove(key)
+                if (changed) publish()
+            }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
+        reload()
         val stop = NoopWristChannels.observeHidden(ctx, prefs) { hidden = it; publish() }
         return {
             stop()
@@ -280,42 +307,69 @@ internal object NotifPrefs {
         }
     }
 
-    fun observeChannels(
+    /** One index for the whole app list. Only the changed package needs new rows. */
+    fun observeChannelIndex(
         ctx: Context,
-        appId: String,
-        initialLabels: Map<String, String> = emptyMap(),
-        onChanged: (List<WristAlertChannel>) -> Unit,
+        initialLabels: Map<String, String>,
+        onChanged: (String, List<WristAlertChannel>) -> Unit,
     ): () -> Unit {
         val prefs = prefs(ctx)
-        val labelPrefix = "$NAMES$appId:"
+        val own = ctx.packageName
+        val names = mutableMapOf<String, MutableMap<String, String>>()
         var hidden = emptySet<String>()
-        fun publish() {
-            val labels = initialLabels.toMutableMap()
-            for ((key, value) in prefs.all) {
-                if (key.startsWith(labelPrefix) && value is String) {
-                    labels.putIfAbsent(key.removePrefix(labelPrefix), value)
-                }
-            }
-            labels.keys.removeAll(hidden)
-            val channels = labels.map { (id, label) ->
-                WristAlertChannel(id, label, channelEnabled(ctx, appId, id), channelPattern(ctx, appId, id))
-            }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { channel: WristAlertChannel -> channel.label }.thenBy { it.id })
-            onChanged(channels)
+        val order = compareBy(String.CASE_INSENSITIVE_ORDER) { row: WristAlertChannel -> row.label }.thenBy { it.id }
+        fun publish(app: String) {
+            val rows = names[app].orEmpty().mapNotNull { (id, label) ->
+                if (app == own && id in hidden) return@mapNotNull null
+                val suffix = "$app:$id"
+                WristAlertChannel(id, label, prefs.getBoolean(CHOICES + suffix, false),
+                    BuzzPattern.fromStored(prefs.getString(PATTERNS + suffix, null)))
+            }.sortedWith(order)
+            onChanged(app, rows)
         }
-        val choicePrefix = "$CHOICES$appId:"
-        val patternPrefix = "$PATTERNS$appId:"
+        fun load() {
+            names.clear()
+            names[own] = initialLabels.toMutableMap()
+            for ((key, value) in prefs.all) {
+                if (!key.startsWith(NAMES) || value !is String) continue
+                val suffix = key.removePrefix(NAMES)
+                names.getOrPut(suffix.substringBefore(':')) { mutableMapOf() }
+                    .putIfAbsent(suffix.substringAfter(':'), value)
+            }
+        }
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key.startsWith(labelPrefix) || key.startsWith(choicePrefix) || key.startsWith(patternPrefix)) publish()
+            if (key == null) {
+                val previous = names.keys.toSet()
+                load()
+                (previous + names.keys).forEach(::publish)
+                return@OnSharedPreferenceChangeListener
+            }
+            val prefix = when {
+                key.startsWith(NAMES) -> NAMES
+                key.startsWith(CHOICES) -> CHOICES
+                key.startsWith(PATTERNS) -> PATTERNS
+                else -> return@OnSharedPreferenceChangeListener
+            }
+            val suffix = key.removePrefix(prefix)
+            val app = suffix.substringBefore(':')
+            if (app != own && app !in prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()) {
+                if (names.remove(app) != null) onChanged(app, emptyList())
+                return@OnSharedPreferenceChangeListener
+            }
+            if (prefix == NAMES) {
+                val id = suffix.substringAfter(':')
+                val label = (if (app == own) initialLabels[id] else null) ?: prefs.getString(key, null)
+                if (label == null) names[app]?.remove(id)
+                else names.getOrPut(app) { mutableMapOf() }[id] = label
+            }
+            publish(app)
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
-        val stop = if (appId == ctx.packageName) {
-            NoopWristChannels.observeHidden(ctx, prefs) { hidden = it; publish() }
-        } else {
-            publish()
-            null
-        }
+        load()
+        names.keys.filterNot { it == own }.forEach(::publish)
+        val stop = NoopWristChannels.observeHidden(ctx, prefs) { hidden = it; publish(own) }
         return {
-            stop?.invoke()
+            stop()
             prefs.unregisterOnSharedPreferenceChangeListener(listener)
         }
     }
@@ -333,14 +387,15 @@ internal object NotifPrefs {
     }
 
     /** Read at delivery time so queued cues follow changes to wrist settings and wear state. */
-    fun canBuzz(ctx: Context, worn: Boolean, at: Calendar = Calendar.getInstance()): Boolean =
+    fun canBuzz(ctx: Context, worn: Boolean, at: Calendar? = null): Boolean =
         getBool(ctx, MASTER, false) && (worn || !getBool(ctx, WORN, true)) && !inQuietHours(ctx, at)
 
     /** Whether a wrist buzz is muted at [at] (now by default). */
-    fun inQuietHours(ctx: Context, at: Calendar = Calendar.getInstance()): Boolean {
+    fun inQuietHours(ctx: Context, at: Calendar? = null): Boolean {
         if (!getBool(ctx, QUIET, false)) return false
         val (start, end) = quietWindow(ctx)
-        return quietAt(at.get(Calendar.HOUR_OF_DAY) * 60 + at.get(Calendar.MINUTE), start, end)
+        val time = at ?: Calendar.getInstance()
+        return quietAt(time.get(Calendar.HOUR_OF_DAY) * 60 + time.get(Calendar.MINUTE), start, end)
     }
 
     /**
@@ -369,31 +424,63 @@ internal fun rememberWristAlertsEnabled(): Boolean {
     return enabled
 }
 
+private enum class StrapStatus { Disconnected, Connecting, Ready }
+
+private fun LiveState.strapStatus() = when {
+    !connected -> StrapStatus.Disconnected
+    !bonded -> StrapStatus.Connecting
+    else -> StrapStatus.Ready
+}
+
+@Composable
+private fun rememberStrapStatus(vm: AppViewModel): StrapStatus {
+    val flow = remember(vm) { vm.live.map { it.strapStatus() }.distinctUntilChanged() }
+    val status by flow.collectAsStateWithLifecycle(initialValue = vm.live.value.strapStatus())
+    return status
+}
+
 @Composable
 fun NotificationsSettingsScreen(vm: AppViewModel) {
     val context = LocalContext.current
-    val live by vm.live.collectAsStateWithLifecycle()
-
+    val status = rememberStrapStatus(vm)
     val masterEnabled = rememberWristAlertsEnabled()
-    val enabledChannels = rememberEnabledChannels()
-    var appIds by remember(context) { mutableStateOf<Set<String>?>(null) }
+    var appIds by remember(context) { mutableStateOf<Set<String>>(emptySet()) }
     DisposableEffect(context) {
         val stopObserving = NotifPrefs.observeApps(context) { appIds = it }
         onDispose { stopObserving() }
     }
     val ownName = stringResource(R.string.app_name)
-    val apps = remember(context, appIds, ownName) {
-        appIds?.let { notificationApps(context, it, ownName) }.orEmpty()
+    val locales = LocalConfiguration.current.locales
+    val channels = remember(context, locales) { mutableStateMapOf<String, List<WristAlertChannel>>() }
+    var indexed by remember(context, locales) { mutableStateOf(false) }
+    val ownLabels by key(context, locales) {
+        produceState<Map<String, String>?>(null) {
+            value = withContext(Dispatchers.IO) { NoopWristChannels.labels(context) }
+        }
     }
-
-    ScreenScaffold(title = null, topPadding = Metrics.space8) {
+    DisposableEffect(context, ownLabels, locales) {
+        val stop = ownLabels?.let { labels ->
+            NotifPrefs.observeChannelIndex(context, labels) { app, rows ->
+                if (rows.isEmpty()) channels.remove(app) else channels[app] = rows
+            }
+        }
+        indexed = stop != null
+        onDispose { stop?.invoke() }
+    }
+    // Scope cached names to this page and locale. A new package only needs one extra lookup.
+    val ids = appIds
+    val apps by key(context, locales) {
+        produceState<List<NotifApp>>(emptyList(), ids, ownName) {
+            val previous = value
+            value = withContext(Dispatchers.IO) { notificationApps(context, ids, ownName, previous) }
+        }
+    }
+    if (indexed && apps.isNotEmpty()) {
         AppNotificationsCard(
             apps = apps,
-            activeApps = enabledChannels.keys,
+            channels = channels,
             masterEnabled = masterEnabled,
-            onTest = if (live.connected && live.bonded) {
-                { appId, channelId -> vm.testChannelAlert(appId, channelId) }
-            } else null,
+            onTest = if (status == StrapStatus.Ready) vm::testChannelAlert else null,
         )
     }
 }
@@ -413,13 +500,13 @@ internal fun rememberEnabledChannels(): Map<String, Int> {
 
 @Composable
 internal fun WristAlertStatus(vm: AppViewModel) {
-    val live by vm.live.collectAsStateWithLifecycle()
+    val status = rememberStrapStatus(vm)
     Column(Modifier.padding(vertical = Metrics.space8)) {
-        if (live.connected) {
+        if (status != StrapStatus.Disconnected) {
             PillButton(
                 label = uiString(R.string.l10n_notifications_settings_screen_test_buzz_deeab5ae),
                 icon = Icons.Filled.GraphicEq,
-                enabled = live.bonded,
+                enabled = status == StrapStatus.Ready,
                 onClick = { vm.buzzWristAlert(2) },
             )
         } else {
@@ -439,45 +526,68 @@ internal fun filterNotificationApps(apps: List<NotifApp>, query: String): List<N
 @Composable
 private fun AppNotificationsCard(
     apps: List<NotifApp>,
-    activeApps: Set<String>,
+    channels: Map<String, List<WristAlertChannel>>,
     masterEnabled: Boolean,
     onTest: ((String, String) -> Unit)?,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val matches = remember(apps, query) { filterNotificationApps(apps, query) }
-    val rowState = rememberSaveableStateHolder()
-    Text(stringResource(R.string.notif_apps_discovery), style = NoopType.subhead, color = Palette.textSecondary)
-    OutlinedTextField(
-        value = query,
-        onValueChange = { query = it },
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.notif_search_apps)) },
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { query = "" }) {
-                    Icon(Icons.Filled.Clear, stringResource(R.string.l10n_workouts_screen_clear_search_67300d0f))
+    val chrome = LocalHostedChrome.current
+    val gap = chrome?.rowSpacing ?: Metrics.gap
+    val radius = chrome?.cardRadius ?: Metrics.cardRadius
+    // Expansion belongs to the package, including when filtering or recycling off-screen rows.
+    var expandedApps by rememberSaveable {
+        mutableStateOf(channels.filterValues { rows -> rows.any { it.enabled } }.keys.toSet())
+    }
+    val help = when {
+        matches.isEmpty() -> R.string.forge_more_no_results
+        apps.size <= 1 -> R.string.notif_discovered_apps_empty
+        else -> R.string.notif_app_gestures
+    }
+    val modifier = if (chrome == null) Modifier else Modifier.widthIn(max = chrome.maxContentWidth)
+    LazyColumn(
+        modifier.fillMaxSize().padding(horizontal = chrome?.horizontalPadding ?: Metrics.screenPadding),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Metrics.space24),
+    ) {
+        item(key = "header") {
+            Column(verticalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.padding(bottom = gap)) {
+                chrome?.header?.invoke(null, null, null)
+                Text(stringResource(R.string.notif_apps_discovery), style = NoopType.subhead, color = Palette.textSecondary)
+                AppSearch(query) { query = it }
+            }
+        }
+        item(key = "help") {
+            val shape = if (matches.isEmpty()) RoundedCornerShape(radius)
+                else RoundedCornerShape(topStart = radius, topEnd = radius)
+            Text(stringResource(help), style = NoopType.subhead, color = Palette.textSecondary,
+                 modifier = Modifier.fillMaxWidth().clip(shape).frostedCardSurface(cornerRadius = 0.dp)
+                     .padding(Metrics.space16))
+        }
+        matches.forEachIndexed { index, app ->
+            val rows = channels[app.id].orEmpty()
+            val active = rows.any { it.enabled }
+            val expanded = app.id in expandedApps
+            val last = index == matches.lastIndex
+            item(key = "app:${app.id}", contentType = "app") {
+                AlertListRow(last && (!expanded || rows.isEmpty()), masterEnabled) {
+                    if (index > 0) RowDivider()
+                    AppRow(app, active, expanded) {
+                        expandedApps = if (expanded) expandedApps - app.id else expandedApps + app.id
+                    }
+                    if (expanded) {
+                        Column(Modifier.padding(start = Metrics.space16, top = Metrics.space8)) {
+                            Text(stringResource(R.string.notif_app_channels), style = NoopType.subhead, color = Palette.textSecondary)
+                            if (rows.isEmpty()) {
+                                Text(stringResource(R.string.notif_app_channels_empty), style = NoopType.footnote, color = Palette.textTertiary)
+                            }
+                        }
+                    }
                 }
             }
-        },
-        colors = forgeFieldColors(),
-        singleLine = true,
-    )
-    NoopCard(padding = Metrics.space16, tint = Palette.accent) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
-            val help = when {
-                matches.isEmpty() -> R.string.forge_more_no_results
-                apps.size <= 1 -> R.string.notif_discovered_apps_empty
-                else -> R.string.notif_app_gestures
-            }
-            Text(stringResource(help), style = NoopType.subhead, color = Palette.textSecondary)
-            Column(Modifier.alphaIf(if (masterEnabled) 1f else Palette.disabledOpacity)) {
-                matches.forEachIndexed { idx, app ->
-                    key(app.id) {
-                        rowState.SaveableStateProvider(app.id) {
-                            AppRow(app, app.id in activeApps, masterEnabled, onTest)
-                        }
-                        if (idx < matches.lastIndex) RowDivider()
+            if (expanded) {
+                items(rows, key = { "channel:${app.id}:${it.id}" }, contentType = { "channel" }) { channel ->
+                    AlertListRow(last && channel.id == rows.last().id, masterEnabled) {
+                        AppChannelRow(app.id, channel, masterEnabled, onTest)
                     }
                 }
             }
@@ -485,16 +595,45 @@ private fun AppNotificationsCard(
     }
 }
 
+@Composable
+private fun AlertListRow(last: Boolean, enabled: Boolean, content: @Composable () -> Unit) {
+    val radius = LocalHostedChrome.current?.cardRadius ?: Metrics.cardRadius
+    val edge = if (last) Modifier.clip(RoundedCornerShape(bottomStart = radius, bottomEnd = radius)) else Modifier
+    Column(edge.fillMaxWidth().frostedCardSurface(cornerRadius = 0.dp)
+        .padding(horizontal = Metrics.space16).padding(bottom = if (last) Metrics.space16 else 0.dp)
+        .alpha(if (enabled) 1f else Palette.disabledOpacity)) {
+        content()
+    }
+}
+
+@Composable
+private fun AppSearch(query: String, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.notif_search_apps)) },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onChange("") }) {
+                    Icon(Icons.Filled.Clear, stringResource(R.string.l10n_workouts_screen_clear_search_67300d0f))
+                }
+            }
+        },
+        colors = forgeFieldColors(),
+        singleLine = true,
+    )
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppRow(
     app: NotifApp,
     active: Boolean,
-    interactive: Boolean,
-    onTest: ((String, String) -> Unit)?,
+    channelsExpanded: Boolean,
+    onToggle: () -> Unit,
 ) {
-    // Initialise from the saved channel choices. Subsequent edits leave the row where the user put it.
-    var channelsExpanded by rememberSaveable(app.id) { mutableStateOf(active) }
     val context = LocalContext.current
     var confirmRemoval by rememberSaveable(app.id) { mutableStateOf(false) }
     val removable = app.id != context.packageName
@@ -522,7 +661,7 @@ private fun AppRow(
             .clip(RoundedCornerShape(10.dp))
             .combinedClickable(
                 onClickLabel = stringResource(R.string.notif_app_channels),
-                onClick = { channelsExpanded = !channelsExpanded },
+                onClick = onToggle,
                 onLongClickLabel = if (removable) removeLabel else null,
                 onLongClick = if (removable) ({ confirmRemoval = true }) else null,
             )
@@ -559,50 +698,40 @@ private fun AppRow(
             )
         }
     }
-    if (channelsExpanded) AppChannelSettings(app.id, interactive, onTest)
 }
 
 @Composable
-private fun AppChannelSettings(appId: String, interactive: Boolean, onTest: ((String, String) -> Unit)?) {
+private fun AppChannelRow(
+    appId: String,
+    channel: WristAlertChannel,
+    interactive: Boolean,
+    onTest: ((String, String) -> Unit)?,
+) {
     val context = LocalContext.current
-    var channels by remember(context, appId) { mutableStateOf(emptyList<WristAlertChannel>()) }
-    DisposableEffect(context, appId) {
-        val labels = if (appId == context.packageName) NoopWristChannels.labels(context) else emptyMap()
-        val stopObserving = NotifPrefs.observeChannels(context, appId, labels) { channels = it }
-        onDispose { stopObserving() }
-    }
-    Column(modifier = Modifier.padding(start = Metrics.space16, top = Metrics.space8, bottom = Metrics.space4)) {
-        Text(stringResource(R.string.notif_app_channels), style = NoopType.subhead, color = Palette.textSecondary)
-        if (channels.isEmpty()) {
-            Text(stringResource(R.string.notif_app_channels_empty), style = NoopType.footnote, color = Palette.textTertiary)
-        }
-        channels.forEach { channel ->
-            key(channel.id) {
-                val label = if (channel.label.isBlank()) stringResource(R.string.notif_default_channel) else channel.label
-                FormToggleRow(
-                    label = label,
-                    checked = channel.enabled,
-                    enabled = interactive,
-                    onChange = { NotifPrefs.setChannelEnabled(context, appId, channel.id, it) },
-                )
-                if (channel.enabled) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
-                    ) {
-                        PatternMenu(channel.pattern, interactive, label) {
-                            NotifPrefs.setChannelPattern(context, appId, channel.id, it)
-                        }
-                        if (onTest != null) TestIconButton(interactive, label) { onTest(appId, channel.id) }
-                    }
-                    if (channel.pattern == BuzzPattern.UntilTapped) {
-                        Text(
-                            stringResource(R.string.notif_until_tapped_help),
-                            style = NoopType.footnote,
-                            color = Palette.textTertiary,
-                        )
-                    }
+    Column(Modifier.padding(start = Metrics.space16)) {
+        val label = if (channel.label.isBlank()) stringResource(R.string.notif_default_channel) else channel.label
+        FormToggleRow(
+            label = label,
+            checked = channel.enabled,
+            enabled = interactive,
+            onChange = { NotifPrefs.setChannelEnabled(context, appId, channel.id, it) },
+        )
+        if (channel.enabled) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+            ) {
+                PatternMenu(channel.pattern, interactive, label) {
+                    NotifPrefs.setChannelPattern(context, appId, channel.id, it)
                 }
+                if (onTest != null) TestIconButton(interactive, label) { onTest(appId, channel.id) }
+            }
+            if (channel.pattern == BuzzPattern.UntilTapped) {
+                Text(
+                    stringResource(R.string.notif_until_tapped_help),
+                    style = NoopType.footnote,
+                    color = Palette.textTertiary,
+                )
             }
         }
     }
@@ -895,6 +1024,3 @@ private fun RowDivider() {
             .background(Palette.hairline),
     )
 }
-
-/** Apply a uniform alpha to a subtree (dims disabled app rows). */
-private fun Modifier.alphaIf(value: Float): Modifier = this.alpha(value)

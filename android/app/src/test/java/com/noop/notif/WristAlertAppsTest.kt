@@ -33,6 +33,49 @@ import org.robolectric.annotation.Config
 class WristAlertAppsTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
+    private fun observeChannels(
+        app: String, labels: Map<String, String> = emptyMap(), update: (List<WristAlertChannel>) -> Unit,
+    ) = NotifPrefs.observeChannelIndex(context, labels) { id, rows -> if (id == app) update(rows) }
+
+    @Test
+    fun indexPublishesOnlyTheChangedAppAndStopsAfterDisposal() {
+        val other = "$APP.extra"
+        for (id in listOf(APP, other)) NotifPrefs.rememberApp(context, id, "chat:direct", "Chat")
+        val changes = mutableListOf<Pair<String, List<WristAlertChannel>>>()
+        val stop = NotifPrefs.observeChannelIndex(context, emptyMap()) { id, rows -> changes.add(id to rows) }
+        try {
+            assertEquals(setOf(APP, other, context.packageName), changes.map { it.first }.toSet())
+            changes.clear()
+            NotifPrefs.setChannelEnabled(context, APP, "chat:direct", true)
+            assertEquals(APP, changes.single().first)
+            assertTrue(changes.single().second.single().enabled)
+            changes.clear()
+            NotifPrefs.removeApp(context, APP)
+            assertEquals(APP, changes.single().first)
+            assertTrue(changes.single().second.isEmpty())
+        } finally {
+            stop()
+        }
+        changes.clear()
+        NotifPrefs.setChannelEnabled(context, other, "chat:direct", true)
+        assertTrue(changes.isEmpty())
+    }
+
+    @Test
+    fun addingAnAppOnlyResolvesNewOrPreviouslyMissingLabels() {
+        val first = notificationApps(context, setOf(APP, "unknown"), "NOOP") {
+            if (it == APP) "Known" else it
+        }
+        val lookups = mutableSetOf<String>()
+        val second = notificationApps(context, setOf(APP, "unknown", "new"), "NOOP", first) {
+            lookups.add(it)
+            "Resolved $it"
+        }
+        assertEquals(setOf("unknown", "new"), lookups)
+        assertEquals("Known", second.single { it.id == APP }.name)
+        assertEquals("Resolved unknown", second.single { it.id == "unknown" }.name)
+    }
+
     @Test
     fun customBuzzCountsStayWithTheirChannelAndPreserveOldLongPatterns() {
         assertEquals(BuzzPattern.Custom(5), BuzzPattern.fromStored("Long"))
@@ -80,7 +123,7 @@ class WristAlertAppsTest {
 
         NoopPrefs.setMorningReportEnabled(context, true)
         var rows = emptyList<WristAlertChannel>()
-        val stop = NotifPrefs.observeChannels(context, own, labels) { rows = it }
+        val stop = observeChannels(own, labels) { rows = it }
         try {
             val id = "noop_scheduled_reports"
             val visible = rows.size
@@ -118,7 +161,7 @@ class WristAlertAppsTest {
         var rows = emptyList<WristAlertChannel>()
         var counts = emptyMap<String, Int>()
         val labels = NoopWristChannels.labels(context) { it.toString() }
-        val stopRows = NotifPrefs.observeChannels(context, own, labels) { rows = it }
+        val stopRows = observeChannels(own, labels) { rows = it }
         val stopCounts = NotifPrefs.observeEnabledChannels(context) { counts = it }
         try {
             assertTrue(rows.none { it.id == id })
@@ -179,7 +222,7 @@ class WristAlertAppsTest {
         NoopPrefs.setStrainTargetEnabled(context, true)
         val id = ScheduledReportNotifier.CHANNEL_ID
         var visible = false
-        val stop = NotifPrefs.observeChannels(context, context.packageName, mapOf(id to "Reports")) { rows ->
+        val stop = observeChannels(context.packageName, mapOf(id to "Reports")) { rows ->
             visible = rows.any { it.id == id }
         }
         try {
@@ -247,7 +290,7 @@ class WristAlertAppsTest {
             listener.get().onNotificationPosted(post(Notification.FLAG_FOREGROUND_SERVICE, "service"))
             listener.get().onNotificationPosted(post(Notification.FLAG_GROUP_SUMMARY, "summary"))
             assertEquals(setOf(APP), updates.last())
-            val stopChannels = NotifPrefs.observeChannels(context, APP) { channels ->
+            val stopChannels = observeChannels(APP) { channels ->
                 assertEquals(setOf("ongoing", "service", "summary"), channels.map { it.id }.toSet())
             }
             stopChannels()
@@ -292,7 +335,7 @@ class WristAlertAppsTest {
             for (category in listOf(Notification.CATEGORY_CALL, Notification.CATEGORY_ALARM)) {
                 listener.get().onNotificationPosted(post(channelId = category).apply { notification.category = category })
             }
-            val stop = NotifPrefs.observeChannels(context, APP) { channels ->
+            val stop = observeChannels(APP) { channels ->
                 assertEquals(setOf(Notification.CATEGORY_CALL, Notification.CATEGORY_ALARM), channels.map { it.id }.toSet())
             }
             stop()
@@ -323,7 +366,7 @@ class WristAlertAppsTest {
             assertEquals(setOf(APP, other), apps)
             assertFalse(NotifPrefs.channelEnabled(context, APP, "old"))
             assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, APP, "old"))
-            val stopChannels = NotifPrefs.observeChannels(context, APP) {
+            val stopChannels = observeChannels(APP) {
                 assertEquals(listOf(WristAlertChannel("new", "New", false, BuzzPattern.Double)), it)
             }
             stopChannels()
@@ -335,7 +378,7 @@ class WristAlertAppsTest {
     @Test
     fun channelChangesUpdateTheRowAndSurviveAnotherPost() {
         var channels = emptyList<WristAlertChannel>()
-        val stop = NotifPrefs.observeChannels(context, APP) { channels = it }
+        val stop = observeChannels(APP) { channels = it }
         try {
             NotifPrefs.rememberApp(context, APP, "messages")
             assertEquals(listOf(WristAlertChannel("messages", "messages", false, BuzzPattern.Double)), channels)

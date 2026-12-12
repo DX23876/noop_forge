@@ -12,7 +12,7 @@ internal class RepeatingWristAlert(private val handler: Handler, private val buz
         if (!eligible()) return
         val running = allowed != null
         allowed = eligible
-        if (!running) run()
+        if (!running) emit()
     }
 
     @Synchronized
@@ -21,6 +21,10 @@ internal class RepeatingWristAlert(private val handler: Handler, private val buz
             allowed = null
             return
         }
+        emit()
+    }
+
+    private fun emit() {
         buzz(1)
         handler.postDelayed(this, 2_000L)
     }
