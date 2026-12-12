@@ -1,0 +1,405 @@
+package com.noop.notif
+
+import android.app.Application
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.os.Process
+import android.service.notification.StatusBarNotification
+import com.noop.analytics.SedentaryDetector
+import com.noop.ui.BuzzPattern
+import com.noop.ui.InactivityPrefs
+import com.noop.ui.NoopPrefs
+import com.noop.ui.NotifPrefs
+import com.noop.ui.WristAlertChannel
+import com.noop.ui.notificationAppLabel
+import com.noop.ui.notificationApps
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], manifest = Config.NONE, application = Application::class)
+class WristAlertAppsTest {
+    private val context get() = RuntimeEnvironment.getApplication()
+
+    @Test
+    fun customBuzzCountsStayWithTheirChannelAndPreserveOldLongPatterns() {
+        assertEquals(BuzzPattern.Custom(5), BuzzPattern.fromStored("Long"))
+        assertEquals(BuzzPattern.Double, BuzzPattern.fromStored("Custom:0"))
+        assertEquals(BuzzPattern.Double, BuzzPattern.fromStored("Custom:2147483648"))
+        for (value in listOf(1, 8, 9, 123, Int.MAX_VALUE)) {
+            val pattern = BuzzPattern.Custom(value)
+            NotifPrefs.setChannelPattern(context, APP, "messages", pattern)
+            assertEquals(pattern, NotifPrefs.channelPattern(context, APP, "messages"))
+            assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, APP, "other"))
+        }
+    }
+
+    @Test
+    fun noopIsFirstEvenBeforePostingAndCannotAppearTwice() {
+        val own = context.packageName
+        val initial = notificationApps(context, emptySet(), "NOOP Forge")
+        assertEquals(listOf(own), initial.map { it.id })
+        val later = notificationApps(context, setOf("aaa.app", own, "zzz.app"), "NOOP Forge")
+        assertEquals(listOf(own, "aaa.app", "zzz.app"), later.map { it.id })
+        assertEquals("NOOP Forge", later.first().name)
+    }
+
+    @Test
+    fun builtInChannelsMergeWithSystemAndDiscoveredChannelsWithoutResettingChoices() {
+        val own = context.packageName
+        val manager = context.getSystemService(NotificationManager::class.java)!!
+        val before = manager.notificationChannels.size
+        val initial = NoopWristChannels.labels(context) { it.toString() }
+        assertEquals(before, manager.notificationChannels.size)
+        assertEquals(28, initial.size)
+        assertTrue(StressCheckInNotifier.CHANNEL_ID in initial)
+        assertTrue("noop_report_answer" in initial)
+        assertTrue("noop_battery_alert" in initial)
+        assertEquals(4, initial.keys.count { it.startsWith("training_rest_") })
+        manager.createNotificationChannel(NotificationChannel("extra", "Extra", NotificationManager.IMPORTANCE_LOW))
+        val labels = NoopWristChannels.labels(context) { it.toString() }
+        assertEquals("Extra", labels["extra"])
+
+        NoopPrefs.setMorningReportEnabled(context, true)
+        var rows = emptyList<WristAlertChannel>()
+        val stop = NotifPrefs.observeChannels(context, own, labels) { rows = it }
+        try {
+            val id = "noop_scheduled_reports"
+            val visible = rows.size
+            assertTrue(visible < labels.size)
+            assertTrue(rows.any { it.id == "extra" })
+            assertTrue(rows.none { it.enabled })
+            NotifPrefs.setChannelEnabled(context, own, id, true)
+            NotifPrefs.setChannelPattern(context, own, id, BuzzPattern.Triple)
+            NotifPrefs.rememberApp(context, own, id, "Daily reports")
+            assertEquals(visible, rows.size)
+            val reports = rows.single { it.id == id }
+            assertTrue(reports.enabled)
+            assertEquals(BuzzPattern.Triple, reports.pattern)
+            NotifPrefs.rememberApp(context, own, "future", "Future channel")
+            assertEquals(visible + 1, rows.size)
+            assertFalse(NotifPrefs.channelEnabled(context, APP, id))
+        } finally {
+            stop()
+        }
+    }
+
+    @Test
+    fun disablingIllnessHidesRegisteredAndRememberedChannelAndRestoresItsChoiceOnEnable() {
+        val own = context.packageName
+        val id = IllnessAlertNotifier.CHANNEL_ID
+        NoopPrefs.setIllnessWatch(context, false)
+        context.getSystemService(NotificationManager::class.java)!!.createNotificationChannel(
+            NotificationChannel(id, "Illness", NotificationManager.IMPORTANCE_DEFAULT)
+        )
+        for (app in listOf(own, APP)) {
+            NotifPrefs.rememberApp(context, app, id, "Illness")
+            NotifPrefs.setChannelEnabled(context, app, id, true)
+        }
+        NotifPrefs.setChannelPattern(context, own, id, BuzzPattern.Triple)
+        var rows = emptyList<WristAlertChannel>()
+        var counts = emptyMap<String, Int>()
+        val labels = NoopWristChannels.labels(context) { it.toString() }
+        val stopRows = NotifPrefs.observeChannels(context, own, labels) { rows = it }
+        val stopCounts = NotifPrefs.observeEnabledChannels(context) { counts = it }
+        try {
+            assertTrue(rows.none { it.id == id })
+            assertEquals(mapOf(APP to 1), counts)
+            NoopPrefs.setIllnessWatch(context, true)
+            assertEquals(mapOf(APP to 1, own to 1), counts)
+            assertEquals(BuzzPattern.Triple, rows.single { it.id == id && it.enabled }.pattern)
+            NoopPrefs.setIllnessWatch(context, false)
+            NotifPrefs.rememberApp(context, own, id, "Updated name")
+            assertTrue(rows.none { it.id == id })
+            assertEquals(mapOf(APP to 1), counts)
+            assertTrue(NotifPrefs.channelEnabled(context, own, id))
+        } finally {
+            stopRows()
+            stopCounts()
+        }
+    }
+
+    @Test
+    fun phoneReminderDoesNotRequireWristAlertsOrChannelOptIn() {
+        InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, true)
+        InactivityPrefs.setBool(context, InactivityPrefs.ACTIVE_HOURS_ENABLED, false)
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
+        NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
+        NotifPrefs.setBool(context, NotifPrefs.WORN, false)
+        val config = InactivityPrefs.config(context)
+        assertTrue(SedentaryDetector.mayBuzz(config, worn = true, boutEndEpochSec = 0L, tzOffsetSec = 0L))
+        assertFalse(SedentaryDetector.mayBuzz(config, worn = false, boutEndEpochSec = 0L, tzOffsetSec = 0L))
+        assertFalse(NotifPrefs.channelEnabled(context, context.packageName, InactivityNotifier.CHANNEL_ID))
+    }
+
+    @Test
+    fun parentCountTracksInactivityAndReportReplySwitchesInTheirOwnPreferences() {
+        val own = context.packageName
+        InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, false)
+        ReportAnswerNotifier.setOn(context, false)
+        NotifPrefs.setChannelEnabled(context, own, InactivityNotifier.CHANNEL_ID, true)
+        NotifPrefs.setChannelEnabled(context, own, ReportAnswerNotifier.CHANNEL_ID, true)
+        var counts = emptyMap<String, Int>()
+        val stop = NotifPrefs.observeEnabledChannels(context) { counts = it }
+        try {
+            assertTrue(counts.isEmpty())
+            InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, true)
+            assertEquals(mapOf(own to 1), counts)
+            ReportAnswerNotifier.setOn(context, true)
+            assertEquals(mapOf(own to 2), counts)
+            InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, false)
+            assertEquals(mapOf(own to 1), counts)
+        } finally {
+            stop()
+        }
+    }
+
+    @Test
+    fun sharedReportsChannelRemainsUntilLastSourceIsOff() {
+        NoopPrefs.setMorningReportEnabled(context, true)
+        NoopPrefs.setPostWorkoutReportEnabled(context, true)
+        NoopPrefs.setStrainTargetEnabled(context, true)
+        val id = ScheduledReportNotifier.CHANNEL_ID
+        var visible = false
+        val stop = NotifPrefs.observeChannels(context, context.packageName, mapOf(id to "Reports")) { rows ->
+            visible = rows.any { it.id == id }
+        }
+        try {
+            assertTrue(visible)
+            NoopPrefs.setMorningReportEnabled(context, false)
+            assertTrue(visible)
+            NoopPrefs.setPostWorkoutReportEnabled(context, false)
+            assertTrue(visible)
+            NoopPrefs.setStrainTargetEnabled(context, false)
+            assertFalse(visible)
+            NoopPrefs.setPostWorkoutReportEnabled(context, true)
+            assertTrue(visible)
+        } finally {
+            stop()
+        }
+    }
+
+    @Test
+    fun labelsAreResolvedForAlreadyDiscoveredPackagesWhenTheyBecomeVisible() {
+        val manager = context.packageManager
+        val id = "com.razeeman.util.simpletimetracker"
+        assertEquals(id, notificationAppLabel(manager, id))
+        shadowOf(manager).installPackage(PackageInfo().apply {
+            packageName = id
+            applicationInfo = ApplicationInfo().apply {
+                packageName = id
+                nonLocalizedLabel = "Simple Time Tracker"
+            }
+        })
+        assertEquals("Simple Time Tracker", notificationAppLabel(manager, id))
+    }
+
+    @Test
+    fun firstUserFacingPostAddsAnAppEvenWithoutAStrapOrAppOptIn() {
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+        val listener = Robolectric.buildService(NoopNotificationListener::class.java).create()
+        val updates = mutableListOf<Set<String>>()
+        val stopObserving = NotifPrefs.observeApps(context) { updates.add(it) }
+        try {
+            listener.get().onNotificationPosted(post())
+            listener.get().onNotificationPosted(post())
+            assertEquals(listOf(emptySet<String>(), setOf(APP)), updates)
+            assertFalse(NotifPrefs.channelEnabled(context, APP, ""))
+        } finally {
+            stopObserving()
+            listener.destroy()
+        }
+
+        val stopReopenedObserver = NotifPrefs.observeApps(context) {
+            assertEquals(setOf(APP), it)
+        }
+        stopReopenedObserver()
+    }
+
+    @Test
+    fun masterOffStopsDiscoveryAndAllPostTypesAreListedWhenOn() {
+        val listener = Robolectric.buildService(NoopNotificationListener::class.java).create()
+        val updates = mutableListOf<Set<String>>()
+        val stopObserving = NotifPrefs.observeApps(context) { updates.add(it) }
+        try {
+            listener.get().onNotificationPosted(post())
+            assertEquals(listOf(emptySet<String>()), updates)
+            NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+            listener.get().onNotificationPosted(post(Notification.FLAG_ONGOING_EVENT, "ongoing"))
+            listener.get().onNotificationPosted(post(Notification.FLAG_FOREGROUND_SERVICE, "service"))
+            listener.get().onNotificationPosted(post(Notification.FLAG_GROUP_SUMMARY, "summary"))
+            assertEquals(setOf(APP), updates.last())
+            val stopChannels = NotifPrefs.observeChannels(context, APP) { channels ->
+                assertEquals(setOf("ongoing", "service", "summary"), channels.map { it.id }.toSet())
+            }
+            stopChannels()
+        } finally {
+            stopObserving()
+            listener.destroy()
+        }
+    }
+
+    @Test
+    fun oldAppAndChannelChoicesMigrateOnceWithoutEnablingNewChannels() {
+        context.getSharedPreferences("noop_notif_prefs", 0).edit()
+            .putBoolean("app.$APP.enabled", true)
+            .putString("app.$APP.pattern", "Triple")
+            .putString("notif.channelName.$APP:messages", "Messages")
+            .putString("notif.channelName.$APP:muted", "Muted")
+            .putBoolean("notif.channelEnabled.$APP:muted", false)
+            .putBoolean("app.other.enabled", false)
+            .putString("notif.channelName.other:messages", "Messages")
+            .putBoolean("notif.channelEnabled.other:messages", true)
+            .putBoolean("notif.allOtherApps", true)
+            .apply()
+        val stop = NotifPrefs.observeApps(context) { assertEquals(setOf(APP, "other"), it) }
+        stop()
+        assertTrue(NotifPrefs.channelEnabled(context, APP, "messages"))
+        assertEquals(BuzzPattern.Triple, NotifPrefs.channelPattern(context, APP, "messages"))
+        assertFalse(NotifPrefs.channelEnabled(context, APP, "muted"))
+        assertFalse(NotifPrefs.channelEnabled(context, "other", "messages"))
+        NotifPrefs.rememberApp(context, APP, "new")
+        assertFalse(NotifPrefs.channelEnabled(context, APP, "new"))
+        assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, APP, "new"))
+        NotifPrefs.setChannelEnabled(context, APP, "messages", false)
+        assertFalse(NotifPrefs.channelEnabled(context, APP, "messages"))
+    }
+
+    @Test
+    fun callsAndAlarmsUseIndependentChannelChoicesEvenWithLegacySettings() {
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+        NotifPrefs.setBool(context, "notif.alarmTimer", true)
+        val listener = Robolectric.buildService(NoopNotificationListener::class.java).create()
+        try {
+            for (category in listOf(Notification.CATEGORY_CALL, Notification.CATEGORY_ALARM)) {
+                listener.get().onNotificationPosted(post(channelId = category).apply { notification.category = category })
+            }
+            val stop = NotifPrefs.observeChannels(context, APP) { channels ->
+                assertEquals(setOf(Notification.CATEGORY_CALL, Notification.CATEGORY_ALARM), channels.map { it.id }.toSet())
+            }
+            stop()
+            NotifPrefs.setChannelEnabled(context, APP, Notification.CATEGORY_CALL, true)
+            assertTrue(NotifPrefs.channelEnabled(context, APP, Notification.CATEGORY_CALL))
+            assertFalse(NotifPrefs.channelEnabled(context, APP, Notification.CATEGORY_ALARM))
+        } finally {
+            listener.destroy()
+        }
+    }
+
+    @Test
+    fun removalResetsOnlyThatAppAndRediscoveryStartsDisabled() {
+        val other = "$APP.extra"
+        for (id in listOf(APP, other)) {
+            NotifPrefs.rememberApp(context, id, "old", "Old")
+            NotifPrefs.setChannelEnabled(context, id, "old", true)
+            NotifPrefs.setChannelPattern(context, id, "old", BuzzPattern.Custom(5))
+        }
+        var apps = emptySet<String>()
+        val stop = NotifPrefs.observeApps(context) { apps = it }
+        try {
+            NotifPrefs.removeApp(context, APP)
+            assertEquals(setOf(other), apps)
+            assertTrue(NotifPrefs.channelEnabled(context, other, "old"))
+            assertEquals(BuzzPattern.Custom(5), NotifPrefs.channelPattern(context, other, "old"))
+            NotifPrefs.rememberApp(context, APP, "new", "New")
+            assertEquals(setOf(APP, other), apps)
+            assertFalse(NotifPrefs.channelEnabled(context, APP, "old"))
+            assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, APP, "old"))
+            val stopChannels = NotifPrefs.observeChannels(context, APP) {
+                assertEquals(listOf(WristAlertChannel("new", "New", false, BuzzPattern.Double)), it)
+            }
+            stopChannels()
+        } finally {
+            stop()
+        }
+    }
+
+    @Test
+    fun channelChangesUpdateTheRowAndSurviveAnotherPost() {
+        var channels = emptyList<WristAlertChannel>()
+        val stop = NotifPrefs.observeChannels(context, APP) { channels = it }
+        try {
+            NotifPrefs.rememberApp(context, APP, "messages")
+            assertEquals(listOf(WristAlertChannel("messages", "messages", false, BuzzPattern.Double)), channels)
+            NotifPrefs.rememberApp(context, APP, "messages", "Messages")
+            NotifPrefs.setChannelEnabled(context, APP, "messages", true)
+            NotifPrefs.setChannelPattern(context, APP, "messages", BuzzPattern.Single)
+            NotifPrefs.rememberApp(context, APP, "messages")
+            assertEquals(listOf(WristAlertChannel("messages", "Messages", true, BuzzPattern.Single)), channels)
+        } finally {
+            stop()
+        }
+    }
+
+    @Test
+    fun patternsAndSwitchesAreScopedByBothPackageAndChannel() {
+        var counts = emptyMap<String, Int>()
+        val stop = NotifPrefs.observeEnabledChannels(context) { counts = it }
+        try {
+            assertTrue(counts.isEmpty())
+            for (id in listOf("one", "two")) {
+                NotifPrefs.rememberApp(context, APP, id)
+                NotifPrefs.setChannelEnabled(context, APP, id, true)
+            }
+            assertEquals(mapOf(APP to 2), counts)
+            NotifPrefs.setChannelPattern(context, APP, "one", BuzzPattern.Single)
+            NotifPrefs.setChannelPattern(context, APP, "two", BuzzPattern.Triple)
+            NotifPrefs.setChannelEnabled(context, APP, "one", false)
+            assertEquals(mapOf(APP to 1), counts)
+            assertTrue(NotifPrefs.channelEnabled(context, APP, "two"))
+            assertFalse(NotifPrefs.channelEnabled(context, "other", "two"))
+            assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, "other", "two"))
+            assertEquals(BuzzPattern.Triple, NotifPrefs.channelPattern(context, APP, "two"))
+            assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "one"))
+            NotifPrefs.removeApp(context, APP)
+            assertTrue(counts.isEmpty())
+        } finally {
+            stop()
+        }
+    }
+
+    @Test
+    fun activeAppsAreAvailableOnOpenAndStayActiveUntilTheirLastChannelIsOff() {
+        val other = "$APP.extra"
+        for (app in listOf(APP, other)) {
+            NotifPrefs.rememberApp(context, app, "chat:direct")
+            NotifPrefs.setChannelEnabled(context, app, "chat:direct", true)
+        }
+        NotifPrefs.rememberApp(context, APP, "group")
+        NotifPrefs.setChannelEnabled(context, APP, "group", true)
+        var counts = emptyMap<String, Int>()
+        val stop = NotifPrefs.observeEnabledChannels(context) { counts = it }
+        try {
+            assertEquals(mapOf(APP to 2, other to 1), counts)
+            assertEquals(3, counts.values.sum())
+            NotifPrefs.setChannelEnabled(context, APP, "group", false)
+            assertTrue(APP in counts)
+            NotifPrefs.setChannelEnabled(context, APP, "chat:direct", false)
+            assertEquals(mapOf(other to 1), counts)
+        } finally {
+            stop()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun post(flags: Int = 0, channelId: String? = null): StatusBarNotification {
+        val notification = if (channelId == null) Notification() else Notification.Builder(context, channelId).build()
+        notification.flags = flags
+        return StatusBarNotification(APP, APP, 1, null, 10001, 0, 0, notification, Process.myUserHandle(), 0L)
+    }
+
+    private companion object {
+        const val APP = "com.example.notifying"
+    }
+}

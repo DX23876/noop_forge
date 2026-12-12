@@ -490,7 +490,7 @@ class FoodReminderWorker(context: Context, parameters: WorkerParameters) : Corou
             .setStyle(NotificationCompat.BigTextStyle().bigText(body)).setContentIntent(pending).setAutoCancel(true).build())
     }
 
-    private companion object { const val CHANNEL = "noop_food" }
+    internal companion object { const val CHANNEL = "noop_food" }
 }
 
 /** A part's name outside composition, for a notification. */

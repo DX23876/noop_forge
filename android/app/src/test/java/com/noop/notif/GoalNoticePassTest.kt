@@ -1,6 +1,8 @@
 package com.noop.notif
 
 import android.content.Context
+import com.noop.core.CoreRhythm
+import com.noop.ui.InactivityPrefs
 import com.noop.ui.NotifPrefs
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -18,8 +20,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Two goal passes started by back-to-back data updates must not both post the same notice, and a snoozed evening
- * reminder asks about the quiet hours at the time it would fire, as iOS (`GoalNotifier.isQuiet(fire)`).
+ * Goal notices keep their own schedule and deduplication, independently of wrist quiet hours.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], manifest = Config.NONE, application = android.app.Application::class)
@@ -57,7 +58,7 @@ class GoalNoticePassTest {
         assertEquals(1, posted.get())
     }
 
-    @Test fun snoozeChecksTheQuietHoursAtItsFireTime() {
+    @Test fun snoozeKeepsTheEveningCutoffDuringWristQuietHours() {
         NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
         NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 19 * 60)
         NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 20 * 60)
@@ -68,9 +69,24 @@ class GoalNoticePassTest {
         assertFalse(NotifPrefs.inQuietHours(context, at(18, 30)))
         val fire = at(19, 30)
         assertTrue(NotifPrefs.inQuietHours(context, fire))
-        assertFalse(GoalNoticeNotifier.snoozeMayFire(19 * 60 + 30, NotifPrefs.inQuietHours(context, fire)))
-        assertTrue(GoalNoticeNotifier.snoozeMayFire(20 * 60 + 30, NotifPrefs.inQuietHours(context, at(20, 30))))
-        assertFalse("never past 21:00", GoalNoticeNotifier.snoozeMayFire(21 * 60, false))
+        assertTrue(GoalNoticeNotifier.snoozeMayFire(19 * 60 + 30))
+        assertTrue(GoalNoticeNotifier.snoozeMayFire(20 * 60 + 30))
+        assertFalse("never past 21:00", GoalNoticeNotifier.snoozeMayFire(21 * 60))
+    }
+
+    @Test fun onlyWristDeliveryReceivesTheQuietWindow() {
+        NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
+        NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 18 * 60)
+        NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 22 * 60)
+        val wrist = CoreRhythm.wristArgs(context)
+        assertTrue(wrist.getBoolean("quietEnabled"))
+        assertEquals(18 * 60, wrist.getInt("quietStart"))
+        assertEquals(22 * 60, wrist.getInt("quietEnd"))
+        val phone = CoreRhythm.notificationArgs(context)
+        assertFalse(phone.has("quietEnabled"))
+        assertFalse(phone.has("quietStart"))
+        assertFalse(phone.has("quietEnd"))
+        assertFalse(InactivityPrefs.config(context).quietHoursEnabled)
     }
 
     @Test fun aQuietWindowAcrossMidnightWraps() {

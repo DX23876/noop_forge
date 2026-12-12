@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,6 +17,19 @@ class ForgeSettingsAlertsTest {
     fun strapActionsAndNotificationsAreForgePagesNotHostedClassicScreens() {
         assertFalse(ForgeSettingsPage.StrapActions.hosted)
         assertFalse(ForgeSettingsPage.Notifications.hosted)
+        assertFalse(ForgeSettingsPage.WristAlerts.hosted)
+    }
+
+    @Test
+    fun searchSeparatesPhoneNotificationsFromWristControls() {
+        fun destination(title: Int) = SETTINGS_SEARCH_ENTRIES.single { it.titleRes == title }.page
+        assertEquals(ForgeSettingsPage.Notifications, destination(R.string.nav_notifications))
+        assertEquals(ForgeSettingsPage.Notifications, destination(R.string.notif_stress_check_ins))
+        assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.fsp3_wrist_apps))
+        assertTrue(SETTINGS_SEARCH_ENTRIES.any {
+            it.page == ForgeSettingsPage.WristAlerts && it.titleRes == R.string.forge_training
+        })
+        assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.nav_health))
     }
 
     @Test

@@ -7,10 +7,8 @@ import android.content.Context
  * actively using a feature (Breathing pacer, Interval timer, Live Session coach cues, workout start/end,
  * biofeedback/resonance).
  *
- * These are feedback to something the user explicitly started, so they DEFAULT ON (opt-OUT): a fresh
- * install buzzes exactly as the features always did, and a user can turn any individual cue off. (The
- * AMBIENT cues — inactivity / stress / calls / notifications — stay opt-in via their OWN keys; that's where
- * "off by default" belongs, since those interrupt you unprompted.)
+ * Each cue defaults on within Wrist alerts. Its saved choice is independent of the master,
+ * quiet hours and wear checks applied when the cue is delivered.
  *
  * Byte-parity twin of the Apple `HapticPrefs` (same key strings, same default-on).
  */
@@ -26,8 +24,7 @@ object HapticPrefs {
     const val LIVE_SESSION = "haptics.liveSession"
     const val WORKOUT = "haptics.workout"
 
-    /** Whether an in-session cue may fire. DEFAULT-ON: an unset key reads true, so no migration is needed —
-     *  a fresh install buzzes as the features always did, and turning a cue off is an explicit user choice. */
+    /** Saved choice for this cue, even while wrist alerts are disabled. */
     fun enabled(ctx: Context, key: String): Boolean = p(ctx).getBoolean(key, true)
 
     fun setEnabled(ctx: Context, key: String, value: Boolean) {

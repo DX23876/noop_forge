@@ -124,9 +124,9 @@ class JournalReminderWorker(context: Context, parameters: WorkerParameters) : Co
         }
     }
 
-    private companion object {
+    internal companion object {
         const val CHANNEL = "noop_journal"
-        const val REQUEST = 4310
+        private const val REQUEST = 4310
     }
 }
 

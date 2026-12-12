@@ -1014,14 +1014,17 @@ private fun timeString(total: Int): String =
  * The L3 closed-loop JITAI surface — Kotlin twin of StressCheckInCard.swift. Observes
  * [StressNudgeCenter.pending]; when the shipped [com.noop.analytics.StressOnsetDetector] fires (a fresh,
  * non-metabolic HRV dip while still), the central hook (Wave 3) calls [StressNudgeCenter.present] and this
- * dismissible card appears. NEVER an alarm, NEVER a push, NEVER a diagnosis — "HRV dipped while you were
- * still", with Breathe now / Not now / Turn off.
+ * dismissible card appears. Its phone notification opens this screen.
  */
 @Composable
 private fun StressCheckInCard(onBreatheNow: () -> Unit) {
     val context = LocalContext.current
     val nudge by StressNudgeCenter.pending.collectAsStateWithLifecycle()
     val n = nudge ?: return
+    fun dismissCheckIn() {
+        StressNudgeCenter.dismiss()
+        com.noop.notif.StressCheckInNotifier.cancel(context)
+    }
 
     NoopCard(tint = Palette.restColor) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1041,18 +1044,17 @@ private fun StressCheckInCard(onBreatheNow: () -> Unit) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
-                    onClick = { StressNudgeCenter.dismiss(); onBreatheNow() },
+                    onClick = { dismissCheckIn(); onBreatheNow() },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Palette.accent, contentColor = Palette.surfaceBase),
                     modifier = Modifier.weight(1f),
                 ) { Text(uiString(R.string.l10n_breathe_screen_breathe_now_98d6c341), style = NoopType.headline) }
                 OutlinedButton(
-                    onClick = { StressNudgeCenter.dismiss() },
+                    onClick = { dismissCheckIn() },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.textSecondary),
                 ) { Text(uiString(R.string.l10n_breathe_screen_not_now_e4571490), style = NoopType.body) }
                 TextButton(onClick = {
                     BiofeedbackPrefs.setCheckInEnabled(context, false)
-                    StressNudgeCenter.dismiss()
                 }) { Text(uiString(R.string.l10n_breathe_screen_turn_off_8807c2b3), style = NoopType.body, color = Palette.textSecondary) }
             }
             Text(

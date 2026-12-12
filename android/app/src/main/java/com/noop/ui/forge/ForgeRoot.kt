@@ -67,10 +67,11 @@ fun ForgeRoot(viewModel: AppViewModel) {
             androidx.compose.runtime.LaunchedEffect(openWeight, tab) {
                 if (openWeight && tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
             }
-            // The journal reminder's tap, the same way; whatever covers Today closes first.
+            // Notification taps open destinations through Today. Close covering screens first.
             val openJournal by com.noop.notif.JournalNavigation.open.collectAsState()
-            androidx.compose.runtime.LaunchedEffect(openJournal, tab) {
-                if (!openJournal) return@LaunchedEffect
+            val openBreathe by com.noop.notif.StressCheckInNotifier.openBreathe.collectAsState()
+            androidx.compose.runtime.LaunchedEffect(openJournal, openBreathe, tab) {
+                if (!openJournal && !openBreathe) return@LaunchedEffect
                 moreOpen = false
                 settingsOpen = false
                 coachOpen = false

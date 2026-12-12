@@ -60,10 +60,6 @@
          must be granted at runtime. Requested in MainActivity alongside the BLE permissions. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Optional call alerts. Requested only when the user enables "Phone calls"; NOOP does not
-         request READ_CALL_LOG and never reads incoming numbers, contacts, or call history. -->
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-
     <!-- K4: Coach voice input. The on-device SpeechRecognizer transcribes the user's spoken
          question locally; only the resulting TEXT ever reaches the AI provider (via the same
          channel a typed question uses). Requested at runtime, only when the user taps the mic
@@ -165,6 +161,11 @@
 
     <!-- Resolve the Health Connect provider on Android 14+ (platform) and earlier (app). -->
     <queries>
+        <!-- Resolve labels for launchable apps seen by the wrist notification listener. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <package android:name="com.google.android.apps.healthdata" />
         <!-- So the connection helper can detect the official WHOOP app and deep-link to its
              info screen (a strap only pairs with one app at a time). Android 11+ visibility. -->
@@ -615,17 +616,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/goals_widget_info" />
-        </receiver>
-
-        <!-- Optional native phone-call alerts. The receiver only reacts to ringing/offhook/idle state
-             and never reads the incoming-number extra. Delivery is gated by the Notifications screen
-             settings and by the just-in-time READ_PHONE_STATE runtime permission. -->
-        <receiver
-            android:name="com.noop.notif.PhoneCallReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.PHONE_STATE" />
-            </intent-filter>
         </receiver>
 
         <!-- Smart alarm (#207): the guaranteed wake. AlarmManager fires this receiver at the latest

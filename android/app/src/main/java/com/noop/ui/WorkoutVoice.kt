@@ -196,9 +196,9 @@ class WorkoutVoice(context: Context) {
     /** Clears a warning notification once the workout is over. */
     fun clearWarning() { runCatching { androidx.core.app.NotificationManagerCompat.from(app).cancel(WARNING_ID, 0) } }
 
-    private companion object {
+    internal companion object {
         const val WARNING_CHANNEL = "noop_workout_warnings"
-        const val WARNING_ID = "noop-live-workout-warning"
+        private const val WARNING_ID = "noop-live-workout-warning"
     }
 
     fun shutdown() { tts?.shutdown(); tts = null; ready = false }

@@ -145,7 +145,7 @@ internal object BatteryAlertPolicy {
  * With thanks to @ujix (#368) for the original notification copy and channel.
  */
 object BatteryAlertNotifier {
-    private const val CHANNEL_ID = "noop_battery_alert"
+    internal const val CHANNEL_ID = "noop_battery_alert"
     // #297: each notifier posts under a DISTINCT id (notify() is tagless, so a shared id silently
     // replaces an undismissed notification). Full map: 4201 connection, 4202 illness, 4203 inactivity,
     // 4204 smart alarm, 4205/4206/4207 battery (runtime/low/full), 4208/4209 scheduled report,

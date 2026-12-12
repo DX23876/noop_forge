@@ -1,6 +1,7 @@
 package com.noop.protocol
 
 import com.noop.ble.WhoopBleClient
+import com.noop.ui.BuzzPattern
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -39,7 +40,20 @@ class MaverickHapticBodyTest {
         assertEquals("1 buzz", 0, body(1)[11].toInt())
         assertEquals("2 buzzes", 1, body(2)[11].toInt())
         assertEquals("3 buzzes", 2, body(3)[11].toInt())
-        assertEquals("5 buzzes (BuzzPattern.Long)", 4, body(5)[11].toInt())
+        assertEquals("5 buzzes (Custom)", 4, body(5)[11].toInt())
+    }
+
+    @Test
+    fun wristAlertSettingsEncodeTheRepeatCountOnBothFamilies() {
+        // Until tapped sends one pulse per phone timer tick, with no repeats on the strap.
+        val repeats = listOf(0, 1, 2, 4, 0)
+        assertEquals(repeats, BuzzPattern.entries.map {
+            WhoopBleClient.buzzPayload(it.loops, DeviceFamily.WHOOP4)[1].toInt()
+        })
+        assertEquals(repeats, BuzzPattern.entries.map {
+            val payload = WhoopBleClient.buzzPayload(it.loops, DeviceFamily.WHOOP5)
+            WhoopBleClient.maverickHapticBody(payload)[11].toInt()
+        })
     }
 
     @Test
@@ -57,7 +71,7 @@ class MaverickHapticBodyTest {
 
     @Test
     fun theFourBuzzPatternsAllDiffer() {
-        // The whole point of #926: Single/Double/Triple/Long must not collapse to one value.
+        // The whole point of #926: Single/Double/Triple/Custom(5) must not collapse to one value.
         val wire = listOf(1, 2, 3, 5).map { body(it)[11].toInt() }
         assertEquals(listOf(0, 1, 2, 4), wire)
         assertEquals("no two patterns share a wire value", 4, wire.toSet().size)

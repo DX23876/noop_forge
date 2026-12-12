@@ -13,7 +13,6 @@ import com.noop.R
 import com.noop.core.CoreGoals
 import com.noop.core.CoreRead
 import com.noop.ui.NoopPrefs
-import com.noop.ui.NotifPrefs
 import com.noop.ui.appLaunchIntent
 
 /**
@@ -31,7 +30,7 @@ object GoalNoticeNotifier {
         Review("review", "goals.notify.review"),
     }
 
-    private const val CHANNEL_ID = "noop_goals"
+    internal const val CHANNEL_ID = "noop_goals"
     private const val STATE_KEY = "goals.notify.state"
     private const val NOTICE_ID_BASE = 4230
 
@@ -59,13 +58,10 @@ object GoalNoticeNotifier {
             read = { prefs.getString(STATE_KEY, null) },
             compute = { state ->
                 CoreGoals.notices(
-                    context, dismissedWorkouts, kinds, quiet = NotifPrefs.inQuietHours(context),
+                    context, dismissedWorkouts, kinds,
                     eveningMinute = eveningMinute(context), workoutInProgress = workoutInProgress,
                     appIsActive = appIsActive(), state = state, periodKinds = periodKinds.map { it.key },
                     firstWeekday = if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2,
-                    quietWindow = NotifPrefs.quietWindow(context).let {
-                        Triple(NotifPrefs.getBool(context, NotifPrefs.QUIET, false), it.first, it.second)
-                    },
                 )?.let { planned = it.periodNotices; it.state to it.messages }
             },
             // With no event kind on, nothing is told and the count is left alone: only the weekly notices are planned.
@@ -227,8 +223,7 @@ object GoalNoticeNotifier {
                 NotificationManagerCompat.from(context).cancel(id)
                 val fire = java.util.Calendar.getInstance().apply { add(java.util.Calendar.HOUR_OF_DAY, 1) }
                 val minute = fire.get(java.util.Calendar.HOUR_OF_DAY) * 60 + fire.get(java.util.Calendar.MINUTE)
-                // As iOS (`isQuiet(fire)`): not past 21:00, not in the quiet hours when it would fire.
-                if (!snoozeMayFire(minute, NotifPrefs.inQuietHours(context, fire))) return
+                if (!snoozeMayFire(minute)) return
                 val again = CoreGoals.Notice(intent.getStringExtra("noticeId").orEmpty(), intent.getStringExtra("title").orEmpty(),
                     intent.getStringExtra("body").orEmpty(), evening = true,
                     tickGoalId = intent.getStringExtra("goalId"), tickDay = intent.getStringExtra("day"))
@@ -251,8 +246,8 @@ object GoalNoticeNotifier {
 
     private const val ACTION_SNOOZE_FIRE = "com.noop.goal.SNOOZE_FIRE"
 
-    /** A snoozed reminder fires only before 21:00 and outside the quiet hours at its fire time ([fireMinute]). */
-    internal fun snoozeMayFire(fireMinute: Int, quietAtFire: Boolean): Boolean = fireMinute < LATEST_MINUTE && !quietAtFire
+    /** A snoozed reminder fires only before 21:00. */
+    internal fun snoozeMayFire(fireMinute: Int): Boolean = fireMinute < LATEST_MINUTE
 
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return

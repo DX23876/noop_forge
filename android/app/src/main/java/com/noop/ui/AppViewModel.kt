@@ -1893,7 +1893,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     _fitnessTest.value = test.copy(line = p.line, vo2max = p.vo2max, failed = p.state == "failed")
                     if (p.state != "going") {
                         p.vo2max?.let { v -> withContext(Dispatchers.IO) { CoreFitness.record(appContext, kind, v) } }
-                        buzz(3)
+                        buzz(3, HapticPrefs.WORKOUT)
                         break
                     }
                 }
@@ -2108,7 +2108,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val at = b.optLong("atMs")
                 kotlinx.coroutines.delay((at - waited).coerceAtLeast(0)); waited = at
                 if (hrCeilingMonitor.episodeActive || _activeWorkout.value?.targetZone == null) return@launch
-                ble.buzz(b.optInt("loops", 1))
+                ble.buzzCue(b.optInt("loops", 1))
             }
         }
         for (i in 0 until buzzes.length()) lastMs = maxOf(lastMs, buzzes.optJSONObject(i)?.optLong("atMs") ?: 0L)
@@ -4122,14 +4122,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  user-facing "buzz the strap now" action use [buzzStrapOnce] instead (#921). */
     fun buzz(loops: Int = 2) = ble.buzz(loops)
 
-    /** #haptics (#1115 offshoot): an IN-SESSION cue buzz, GATED by its per-event [HapticPrefs] toggle
-     *  (default-off / opt-in, migrated-on for existing installs). Each in-session cue site passes its
-     *  [gate] key (e.g. [HapticPrefs.BREATHING]) so the enable check lives in ONE place rather than at every
-     *  Compose call site — and can't be forgotten, since the param is required. The ungated [buzz] /
-     *  [buzzStrapOnce] remain for ambient cues (which carry their own existing gates) and explicit user
-     *  buzzes (the Live-screen button, settings test), which are deliberately NOT default-off. */
+    fun testChannelAlert(appId: String, channelId: String) = ble.playChannelAlert(appId, channelId, test = true)
+    fun buzzWristAlert(pulses: Int) = ble.buzzWristAlert(pulses)
+
+    /** Session-specific choices survive disabling wrist alerts. */
     fun buzz(loops: Int, gate: String) {
-        if (HapticPrefs.enabled(appContext, gate)) ble.buzz(loops)
+        if (HapticPrefs.enabled(appContext, gate)) ble.buzzCue(loops)
     }
 
     /** One-shot user buzz (#921): the confirmed pattern + RUN_ALARM sequence, written acknowledged
@@ -4239,7 +4237,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * The heart-rate ceiling (Strap Actions › Haptic coaching): each smoothed live sample goes to the core's
+     * The heart-rate ceiling (Wrist alerts › Health): each smoothed live sample goes to the core's
      * `alerts.hrCeiling`, which decides whether the strap buzzes a warning or confirms the recovery; the buzz itself is
      * the unchanged [ble]`.buzz`. Before the Settings parity work this was a triple buzz on entering Zone 5; the default
      * ceiling (the start of Zone 5) fires at the same place. Unverified without a strap.
@@ -4248,12 +4246,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val hr = _bpm.value?.takeIf { state.bonded && state.worn }
         hrCeilingMonitor.onSample(
             scope = viewModelScope, profile = profileStore, bpm = hr, nowSec = System.currentTimeMillis() / 1000L,
-            switchOn = _zoneCoaching.value, linked = state.bonded && state.worn,
+            switchOn = _zoneCoaching.value && NotifPrefs.getBool(appContext, NotifPrefs.MASTER, false),
+            linked = state.bonded && state.worn,
             // The first LiveState emission can arrive before `_activeWorkout` is declared (the #84 class), so a
             // read that finds it missing counts as no workout.
             workoutRunning = runCatching { _activeWorkout.value != null }.getOrDefault(false) ||
                 LiveSessionRunner.active.value != null,
-            confirmRecovery = _zoneCoachRecovery.value, buzz = { loops -> ble.buzz(loops) },
+            confirmRecovery = _zoneCoachRecovery.value, buzz = { loops -> if (_zoneCoaching.value) ble.buzzCue(loops) },
         )
     }
 

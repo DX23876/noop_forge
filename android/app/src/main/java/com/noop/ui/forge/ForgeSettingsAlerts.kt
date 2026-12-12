@@ -32,21 +32,28 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.analytics.ClockFormat
 import com.noop.notif.CyclePagePrefs
+import com.noop.core.CoreRhythm
+import com.noop.notif.ReportAnswerNotifier
 import com.noop.notif.TrainingLoadNotifier
+import com.noop.notif.WristAlertAccess
 import com.noop.ui.AppViewModel
 import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.ClockPrefs
@@ -56,10 +63,13 @@ import com.noop.ui.HrCeilingPrefs
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.MomentsStore
 import com.noop.ui.NoopPrefs
+import com.noop.ui.Palette
 import com.noop.ui.NotifPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.RhythmConsent
 import com.noop.ui.cycleOptInApplies
+import com.noop.ui.rememberEnabledChannels
+import com.noop.ui.rememberWristAlertsEnabled
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,12 +85,10 @@ import java.util.Locale
 
 // MARK: - Strap Actions
 
-/** Strap Actions: Double-tap, Haptics and Haptic coaching, as iOS orders them, then Android's nap detection. */
+/** Strap gestures and nap detection. */
 @Composable
 internal fun StrapActionsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
     DoubleTapCard(viewModel)
-    HapticsCard()
-    HapticCoachingCard(viewModel)
     // Android only (A-11): the nap review list has no iOS twin, so it keeps its own screen one row away.
     SettingsCard(stringResource(R.string.l10n_automations_screen_nap_detection_ca2dedf5), null) {
         LinkRow(stringResource(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
@@ -89,27 +97,27 @@ internal fun StrapActionsSection(viewModel: AppViewModel, onOpen: (ForgeSettings
 }
 
 @Composable
-private fun HapticsCard() {
+private fun HapticsCard(master: Boolean) {
     val context = LocalContext.current
     var breathing by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.BREATHING)) }
     var intervals by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.INTERVALS)) }
     var live by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.LIVE_SESSION)) }
     var workout by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.WORKOUT)) }
-    SettingsCard(stringResource(R.string.fsw5_haptics), stringResource(R.string.fsp3_haptics_blurb),
-                 active = breathing || intervals || live || workout) {
-        ToggleRow(stringResource(R.string.haptics_breathing_label), stringResource(R.string.fsp3_haptics_breathing_help), breathing) {
+    SettingsCard(stringResource(R.string.forge_training), stringResource(R.string.fsp3_haptics_blurb),
+                 active = master && (breathing || intervals || live || workout)) {
+        ToggleRow(stringResource(R.string.haptics_breathing_label), stringResource(R.string.fsp3_haptics_breathing_help), master && breathing, enabled = master) {
             breathing = it; HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, it)
         }
         RowDivider()
-        ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), intervals) {
+        ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), master && intervals, enabled = master) {
             intervals = it; HapticPrefs.setEnabled(context, HapticPrefs.INTERVALS, it)
         }
         RowDivider()
-        ToggleRow(stringResource(R.string.haptics_live_session_label), stringResource(R.string.fsp3_haptics_live_help), live) {
+        ToggleRow(stringResource(R.string.haptics_live_session_label), stringResource(R.string.fsp3_haptics_live_help), master && live, enabled = master) {
             live = it; HapticPrefs.setEnabled(context, HapticPrefs.LIVE_SESSION, it)
         }
         RowDivider()
-        ToggleRow(stringResource(R.string.haptics_workout_label), stringResource(R.string.fsp3_haptics_workout_help), workout) {
+        ToggleRow(stringResource(R.string.haptics_workout_label), stringResource(R.string.fsp3_haptics_workout_help), master && workout, enabled = master) {
             workout = it; HapticPrefs.setEnabled(context, HapticPrefs.WORKOUT, it)
         }
     }
@@ -169,7 +177,7 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
 }
 
 @Composable
-private fun HapticCoachingCard(viewModel: AppViewModel) {
+private fun HapticCoachingCard(viewModel: AppViewModel, master: Boolean) {
     val context = LocalContext.current
     val profile = remember { ProfileStore.from(context.applicationContext) }
     val ceilingOn by viewModel.zoneCoaching.collectAsStateWithLifecycle()
@@ -177,16 +185,12 @@ private fun HapticCoachingCard(viewModel: AppViewModel) {
     // The ceiling settings are plain preferences; one counter re-reads them after a change.
     var revision by remember { mutableIntStateOf(0) }
     fun change(block: () -> Unit) { block(); revision++ }
-    var stress by remember { mutableStateOf(BiofeedbackPrefs.checkInEnabled(context)) }
-    var nudge by remember { mutableStateOf(BiofeedbackPrefs.autoNudge(context)) }
-    var quiet by remember { mutableStateOf(BiofeedbackPrefs.quietHoursEnabled(context)) }
-    var resonance by remember { mutableStateOf(BiofeedbackPrefs.useResonancePace(context)) }
-    SettingsCard(stringResource(R.string.l10n_automations_screen_haptic_coaching_e2fab286), stringResource(R.string.fsp3_hc_blurb),
-                 active = ceilingOn || stress) {
-        ToggleRow(stringResource(R.string.fsp3_hc_ceiling), stringResource(R.string.fsp3_hc_ceiling_help), ceilingOn) {
+    SettingsCard(stringResource(R.string.nav_health), stringResource(R.string.fsp3_hc_blurb),
+                 active = master && ceilingOn) {
+        ToggleRow(stringResource(R.string.fsp3_hc_ceiling), stringResource(R.string.fsp3_hc_ceiling_help), master && ceilingOn, enabled = master) {
             viewModel.setZoneCoaching(it)
         }
-        if (ceilingOn) {
+        if (master && ceilingOn) {
             val mode = HrCeilingPrefs.mode(context)
             val zone = HrCeilingPrefs.allowedZone(context)
             val fixed = HrCeilingPrefs.fixedBpm(context)
@@ -252,27 +256,6 @@ private fun HapticCoachingCard(viewModel: AppViewModel) {
             Text(stringResource(R.string.fsp3_hc_disclaimer), style = Forge.type.footnote, color = Forge.colors.textSecondary,
                  modifier = Modifier.padding(vertical = ForgeMetrics.space1))
         }
-        RowDivider()
-        ToggleRow(stringResource(R.string.l10n_settings_screen_stress_check_ins_haptic_bf2746ba), stringResource(R.string.fsp3_hc_stress_help), stress) {
-            stress = it
-            BiofeedbackPrefs.setCheckInEnabled(context, it)
-            // Turning the master off also disarms the auto-nudge, so it cannot fire.
-            if (!it) { nudge = false; BiofeedbackPrefs.setAutoNudge(context, false) }
-        }
-        if (stress) {
-            RowDivider()
-            ToggleRow(stringResource(R.string.fsp3_hc_nudge), stringResource(R.string.fsp3_hc_nudge_help), nudge) {
-                nudge = it; BiofeedbackPrefs.setAutoNudge(context, it)
-            }
-            RowDivider()
-            ToggleRow(stringResource(R.string.fsp3_hc_quiet), stringResource(R.string.fsp3_hc_quiet_help), quiet) {
-                quiet = it; BiofeedbackPrefs.setQuietHoursEnabled(context, it)
-            }
-            RowDivider()
-            ToggleRow(stringResource(R.string.fsp3_hc_resonance), stringResource(R.string.fsp3_hc_resonance_help), resonance) {
-                resonance = it; BiofeedbackPrefs.setUseResonancePace(context, it)
-            }
-        }
     }
 }
 
@@ -284,96 +267,180 @@ private fun Help(text: String) {
 
 // MARK: - Notifications
 
-/** Notifications: Wrist alerts, Inactivity, Illness, Health insights, Battery, Strain target and Training load, as iOS orders them. */
 @Composable
-internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
-    WristAlertsCard(onOpen)
-    InactivityCard()
-    IllnessCard(viewModel)
-    HealthInsightsCard(viewModel, onOpen)
-    BatteryCard(viewModel)
-    StrainTargetCard()
-    TrainingLoadCard()
+internal fun WristAlertsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+    val context = LocalContext.current
+    val master = rememberWristAlertsEnabled()
+    var prompt by rememberSaveable { mutableStateOf(false) }
+    val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        // Android Settings does not report the grant in its activity result.
+        WristAlertAccess.setEnabled(context, true)
+    }
+    WristAlertsCard(viewModel, master) { requested ->
+        val enabled = WristAlertAccess.setEnabled(context, requested)
+        prompt = requested && !enabled
+    }
+    if (prompt) {
+        AlertDialog(
+            onDismissRequest = { prompt = false },
+            title = { Text(stringResource(R.string.notif_access_title)) },
+            text = { Text(stringResource(R.string.notif_access_explanation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    prompt = false
+                    if (!WristAlertAccess.openSettings(context) { settings.launch(it) }) {
+                        android.widget.Toast.makeText(context, R.string.notif_access_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(stringResource(R.string.onboarding_cta_continue)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { prompt = false }) { Text(stringResource(R.string.forge_cancel)) }
+            },
+        )
+    }
+    val count = rememberEnabledChannels().values.sum()
+    SettingsCard(stringResource(R.string.fsp3_wrist_apps), stringResource(R.string.notif_apps_discovery),
+                 active = master && count > 0) {
+        LinkRow(
+            stringResource(R.string.notif_app_channels),
+            pluralStringResource(R.plurals.notif_channels_enabled, count, count),
+            enabled = master,
+        ) { onOpen(ForgeSettingsSub.WristAlerts) }
+    }
+    HapticsCard(master)
+    HapticCoachingCard(viewModel, master)
 }
 
 @Composable
-private fun WristAlertsCard(onOpen: (ForgeSettingsSub) -> Unit) {
-    val context = LocalContext.current
-    var master by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.MASTER, false)) }
+internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+    BatteryCard(viewModel)
+    DailyReportsCard()
+    TrainingAlertsCard(viewModel)
+    HealthAlertsCard(viewModel, onOpen)
+    ReportNotificationsCard()
+}
+
+@Composable
+private fun WristAlertsCard(
+    viewModel: AppViewModel,
+    master: Boolean,
+    onMasterChange: (Boolean) -> Unit,
+) {
     SettingsCard(stringResource(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51), stringResource(R.string.fsp3_wrist_blurb),
                  active = master) {
         ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_enable_wrist_alerts_462b9e0f),
-                  stringResource(R.string.fsp3_wrist_master_help), master) {
-            master = it; NotifPrefs.setBool(context, NotifPrefs.MASTER, it)
-        }
-        // Android only (A-09): which apps, calls and timers buzz, quiet hours and the daily reports.
+                  stringResource(R.string.fsp3_wrist_master_help), master, onChange = onMasterChange)
+        com.noop.ui.WristAlertStatus(viewModel)
         RowDivider()
-        LinkRow(stringResource(R.string.fsp3_wrist_apps), stringResource(R.string.fsp3_wrist_apps_detail)) {
-            onOpen(ForgeSettingsSub.WristAlerts)
+        WristAlertBehaviour(enabled = master)
+    }
+}
+
+@Composable
+private fun WristAlertBehaviour(enabled: Boolean) {
+    val context = LocalContext.current
+    var worn by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.WORN, true)) }
+    var quiet by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.QUIET, false)) }
+
+    ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_only_buzz_when_worn_6211cee3),
+              null, worn, enabled = enabled) {
+        worn = it
+        NotifPrefs.setBool(context, NotifPrefs.WORN, it)
+    }
+    RowDivider()
+    ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_quiet_hours_706b24d0),
+              stringResource(R.string.notif_quiet_detail), quiet, enabled = enabled) {
+        quiet = it
+        NotifPrefs.setBool(context, NotifPrefs.QUIET, it)
+    }
+    if (quiet) QuietHoursRows(enabled)
+}
+
+@Composable
+private fun QuietHoursRows(enabled: Boolean) {
+    val context = LocalContext.current
+    var followsSleep by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(context) {
+        followsSleep = withContext(Dispatchers.IO) {
+            runCatching { CoreRhythm.quiet(context)?.followsSleep }.getOrNull() ?: false
+        }
+    }
+    RowDivider()
+    ToggleRow(stringResource(R.string.notif_quiet_follow_sleep), stringResource(R.string.notif_quiet_follow_sleep_help),
+              followsSleep == true, enabled = enabled && followsSleep != null) {
+        followsSleep = it
+        CoreRhythm.setQuietFollowsSleep(context, it)
+    }
+    if (followsSleep == false) {
+        var start by remember { mutableIntStateOf(NotifPrefs.getInt(context, NotifPrefs.QUIET_START, 22 * 60)) }
+        var end by remember { mutableIntStateOf(NotifPrefs.getInt(context, NotifPrefs.QUIET_END, 7 * 60)) }
+        RowDivider()
+        Row(Modifier.fillMaxWidth().alpha(if (enabled) 1f else Palette.disabledOpacity),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.l10n_notifications_settings_screen_from_3f66052a), style = Forge.type.body, color = Forge.colors.text)
+            Spacer(Modifier.weight(1f))
+            TimeChip(start, stringResource(R.string.notif_quiet_start), enabled = enabled) {
+                start = it
+                NotifPrefs.setInt(context, NotifPrefs.QUIET_START, it)
+            }
+            Text(stringResource(R.string.fsp3_in_to), style = Forge.type.body, color = Forge.colors.textSecondary,
+                 modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
+            TimeChip(end, stringResource(R.string.notif_quiet_end), enabled = enabled) {
+                end = it
+                NotifPrefs.setInt(context, NotifPrefs.QUIET_END, it)
+            }
         }
     }
 }
 
 @Composable
-private fun InactivityCard() {
+private fun InactivityIntervalRow(title: String, minutes: Int, onChange: (Int) -> Unit) {
+    val range = InactivityPrefs.intervalMinutes
+    val step = InactivityPrefs.INTERVAL_STEP_MIN
+    SettingRow(title) {
+        Stepper(
+            "$minutes ${stringResource(R.string.forge_unit_min)}",
+            onMinus = { onChange((minutes - step).coerceIn(range)) },
+            onPlus = { onChange((minutes + step).coerceIn(range)) },
+        )
+    }
+}
+
+@Composable
+private fun InactivityOptions() {
     val context = LocalContext.current
-    var enabled by remember { mutableStateOf(InactivityPrefs.enabled(context)) }
     var threshold by remember { mutableIntStateOf(InactivityPrefs.thresholdMinutes(context)) }
     var reNudge by remember { mutableIntStateOf(InactivityPrefs.reNudgeMinutes(context)) }
-    var loops by remember { mutableIntStateOf(InactivityPrefs.buzzLoops(context)) }
     var activeHours by remember { mutableStateOf(InactivityPrefs.activeHoursEnabled(context)) }
     var start by remember { mutableIntStateOf(InactivityPrefs.activeStartMinutes(context)) }
     var end by remember { mutableIntStateOf(InactivityPrefs.activeEndMinutes(context)) }
-    // The reminder also needs the wrist-alerts master; say so rather than leave a switch that does nothing.
-    val masterOn = NotifPrefs.getBool(context, NotifPrefs.MASTER, false)
-    val min = stringResource(R.string.forge_unit_min)
-    SettingsCard(stringResource(R.string.l10n_automations_screen_inactivity_reminder_ca49b1ba), stringResource(R.string.fsp3_in_blurb), active = enabled) {
-        ToggleRow(stringResource(R.string.l10n_automations_screen_enable_inactivity_reminder_468c3017),
-                  stringResource(R.string.fsp3_in_enable_help), enabled) {
-            enabled = it; InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, it)
-        }
-        if (enabled) {
-            if (!masterOn) {
-                Text(stringResource(R.string.fsp3_in_master_off), style = Forge.type.footnote, color = ForgeTokens.Color.systemOrange.resolve(),
-                     modifier = Modifier.padding(vertical = ForgeMetrics.space1))
-            }
-            RowDivider()
-            SettingRow(stringResource(R.string.l10n_automations_screen_sitting_for_e464c472)) {
-                Stepper("$threshold $min",
-                        onMinus = { threshold = (threshold - 15).coerceAtLeast(15); InactivityPrefs.setInt(context, InactivityPrefs.THRESHOLD_MIN, threshold) },
-                        onPlus = { threshold = (threshold + 15).coerceAtMost(120); InactivityPrefs.setInt(context, InactivityPrefs.THRESHOLD_MIN, threshold) })
-            }
-            Help(stringResource(R.string.fsp3_in_sitting_help))
-            RowDivider()
-            SettingRow(stringResource(R.string.l10n_automations_screen_re_nudge_every_646023cd)) {
-                Stepper("$reNudge $min",
-                        onMinus = { reNudge = (reNudge - 15).coerceAtLeast(15); InactivityPrefs.setInt(context, InactivityPrefs.RENUDGE_MIN, reNudge) },
-                        onPlus = { reNudge = (reNudge + 15).coerceAtMost(120); InactivityPrefs.setInt(context, InactivityPrefs.RENUDGE_MIN, reNudge) })
-            }
-            Help(stringResource(R.string.fsp3_in_renudge_help))
-            RowDivider()
-            SettingRow(stringResource(R.string.l10n_automations_screen_buzz_strength_e895f99e)) {
-                Stepper("$loops×",
-                        onMinus = { loops = (loops - 1).coerceAtLeast(1); InactivityPrefs.setInt(context, InactivityPrefs.BUZZ_LOOPS, loops) },
-                        onPlus = { loops = (loops + 1).coerceAtMost(4); InactivityPrefs.setInt(context, InactivityPrefs.BUZZ_LOOPS, loops) })
-            }
-            Help(stringResource(R.string.fsp3_in_strength_help))
-            RowDivider()
-            ToggleRow(stringResource(R.string.l10n_automations_screen_only_during_active_hours_29c53fc9),
-                      stringResource(R.string.fsp3_in_active_help), activeHours) {
-                activeHours = it; InactivityPrefs.setBool(context, InactivityPrefs.ACTIVE_HOURS_ENABLED, it)
-            }
-            if (activeHours) {
-                RowDivider()
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.l10n_automations_screen_from_3f66052a), style = Forge.type.body, color = Forge.colors.text)
-                    Spacer(Modifier.weight(1f))
-                    TimeChip(start, stringResource(R.string.fsp3_in_start_a11y)) { start = it; InactivityPrefs.setInt(context, InactivityPrefs.ACTIVE_START_MIN, it) }
-                    Text(stringResource(R.string.fsp3_in_to), style = Forge.type.body, color = Forge.colors.textSecondary,
-                         modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
-                    TimeChip(end, stringResource(R.string.fsp3_in_end_a11y)) { end = it; InactivityPrefs.setInt(context, InactivityPrefs.ACTIVE_END_MIN, it) }
-                }
-            }
+    Help(stringResource(R.string.fsp3_in_blurb))
+    RowDivider()
+    InactivityIntervalRow(stringResource(R.string.l10n_automations_screen_sitting_for_e464c472), threshold) {
+        threshold = it
+        InactivityPrefs.setInt(context, InactivityPrefs.THRESHOLD_MIN, it)
+    }
+    Help(stringResource(R.string.fsp3_in_sitting_help))
+    RowDivider()
+    InactivityIntervalRow(stringResource(R.string.l10n_automations_screen_re_nudge_every_646023cd), reNudge) {
+        reNudge = it
+        InactivityPrefs.setInt(context, InactivityPrefs.RENUDGE_MIN, it)
+    }
+    Help(stringResource(R.string.fsp3_in_renudge_help))
+    RowDivider()
+    ToggleRow(stringResource(R.string.l10n_automations_screen_only_during_active_hours_29c53fc9),
+              stringResource(R.string.fsp3_in_active_help), activeHours) {
+        activeHours = it; InactivityPrefs.setBool(context, InactivityPrefs.ACTIVE_HOURS_ENABLED, it)
+    }
+    if (activeHours) {
+        RowDivider()
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.l10n_automations_screen_from_3f66052a), style = Forge.type.body, color = Forge.colors.text)
+            Spacer(Modifier.weight(1f))
+            TimeChip(start, stringResource(R.string.fsp3_in_start_a11y)) { start = it; InactivityPrefs.setInt(context, InactivityPrefs.ACTIVE_START_MIN, it) }
+            Text(stringResource(R.string.fsp3_in_to), style = Forge.type.body, color = Forge.colors.textSecondary,
+                 modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
+            TimeChip(end, stringResource(R.string.fsp3_in_end_a11y)) { end = it; InactivityPrefs.setInt(context, InactivityPrefs.ACTIVE_END_MIN, it) }
         }
     }
 }
@@ -381,14 +448,14 @@ private fun InactivityCard() {
 /** A time of day as a chip that opens the clock picker (iOS's compact `DatePicker`), in the wearer's 12 or 24 hour clock. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TimeChip(minutes: Int, description: String, onPicked: (Int) -> Unit) {
+internal fun TimeChip(minutes: Int, description: String, enabled: Boolean = true, onPicked: (Int) -> Unit) {
     val context = LocalContext.current
     val uses24 = ClockPrefs.uses24Hour(context)
-    var open by remember { mutableStateOf(false) }
+    var open by remember(enabled) { mutableStateOf(false) }
     val text = LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(uses24)))
     Text(text, style = Forge.type.bodyNumber, color = Forge.colors.accent,
          modifier = Modifier.background(Forge.colors.inset, RoundedCornerShape(8.dp))
-             .clickable(role = Role.Button) { open = true }
+             .clickable(enabled = enabled, role = Role.Button) { open = true }
              .padding(horizontal = 12.dp, vertical = 8.dp)
              .semantics { contentDescription = description })
     if (open) {
@@ -406,23 +473,56 @@ internal fun TimeChip(minutes: Int, description: String, onPicked: (Int) -> Unit
 }
 
 @Composable
-private fun IllnessCard(viewModel: AppViewModel) {
-    // One preference behind this switch and the classic Health & wellness one: both go through the view model.
-    val watch by viewModel.illnessWatchEnabled.collectAsStateWithLifecycle()
-    SettingsCard(stringResource(R.string.l10n_automations_screen_illness_early_warning_453ab477), stringResource(R.string.fsp3_il_blurb), active = watch) {
-        ToggleRow(stringResource(R.string.l10n_automations_screen_watch_for_early_illness_signs_4c22e127),
-                  stringResource(R.string.fsp3_il_toggle_help), watch) { viewModel.setIllnessWatchEnabled(it) }
-    }
-}
-
-@Composable
-private fun HealthInsightsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
     val context = LocalContext.current
     val profile = remember { ProfileStore.from(context.applicationContext) }
+    val illnessWatch by viewModel.illnessWatchEnabled.collectAsStateWithLifecycle()
     val hidden by viewModel.cycleAwarenessHidden.collectAsStateWithLifecycle()
     val tracking by viewModel.cycleTrackingEnabled.collectAsStateWithLifecycle()
     var rhythm by remember { mutableStateOf(RhythmConsent.isEnabled(context)) }
-    SettingsCard(stringResource(R.string.fsp3_hi_title), stringResource(R.string.fsp3_hi_blurb), active = tracking || rhythm) {
+    var stress by remember { mutableStateOf(BiofeedbackPrefs.checkInEnabled(context)) }
+    var nudge by remember { mutableStateOf(BiofeedbackPrefs.autoNudge(context)) }
+    var resonance by remember { mutableStateOf(BiofeedbackPrefs.useResonancePace(context)) }
+    fun setAutomatic(value: Boolean) {
+        nudge = value
+        BiofeedbackPrefs.setAutoNudge(context, value)
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (stress) setAutomatic(granted)
+    }
+    SettingsCard(
+        stringResource(R.string.nav_health),
+        stringResource(R.string.fsp3_hi_blurb),
+        active = illnessWatch || stress || tracking || rhythm,
+    ) {
+        ToggleRow(
+            stringResource(R.string.l10n_automations_screen_illness_early_warning_453ab477),
+            stringResource(R.string.fsp3_il_toggle_help),
+            illnessWatch,
+            onChange = viewModel::setIllnessWatchEnabled,
+        )
+        if (illnessWatch) Help(stringResource(R.string.fsp3_il_blurb))
+        RowDivider()
+        ToggleRow(stringResource(R.string.notif_stress_check_ins), stringResource(R.string.fsp3_hc_stress_help), stress) {
+            stress = it
+            BiofeedbackPrefs.setCheckInEnabled(context, it)
+            if (!it) nudge = false
+        }
+        if (stress) {
+            RowDivider()
+            ToggleRow(stringResource(R.string.fsp3_hc_nudge), stringResource(R.string.fsp3_hc_nudge_help), nudge) {
+                if (it && needsNotificationPermission(context)) {
+                    permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    setAutomatic(it)
+                }
+            }
+            RowDivider()
+            ToggleRow(stringResource(R.string.fsp3_hc_resonance), stringResource(R.string.fsp3_hc_resonance_help), resonance) {
+                resonance = it; BiofeedbackPrefs.setUseResonancePace(context, it)
+            }
+        }
+        RowDivider()
         // Not offered on a male profile (the cycle awareness reads a menstrual temperature shift); still shown while on,
         // so it can be turned off, as the Health tab gates its own offer.
         if (tracking || cycleOptInApplies(profile.sex)) {
@@ -475,32 +575,98 @@ private fun BatteryCard(viewModel: AppViewModel) {
 }
 
 @Composable
-private fun StrainTargetCard() {
+private fun DailyReportsCard() {
     val context = LocalContext.current
-    // The same preference as the classic wrist-alerts screen's "Optimal strain reached" (daily reports).
-    var on by remember { mutableStateOf(NoopPrefs.strainTargetEnabled(context)) }
-    SettingsCard(stringResource(R.string.fsp3_st_title), stringResource(R.string.fsp3_st_blurb), active = on) {
-        ToggleRow(stringResource(R.string.fsp3_st_toggle), stringResource(R.string.fsp3_st_toggle_help), on) {
-            on = it; NoopPrefs.setStrainTargetEnabled(context, it)
+    var morning by remember { mutableStateOf(NoopPrefs.morningReportEnabled(context)) }
+    SettingsCard(
+        stringResource(R.string.l10n_notifications_settings_screen_daily_reports_c1a22a74),
+        stringResource(R.string.notif_daily_reports_detail),
+        active = morning,
+    ) {
+        ToggleRow(
+            stringResource(R.string.l10n_notifications_settings_screen_morning_recap_45ec05c5),
+            stringResource(R.string.notif_morning_recap_detail), morning,
+        ) {
+            morning = it
+            NoopPrefs.setMorningReportEnabled(context, it)
         }
     }
 }
 
 @Composable
-private fun TrainingLoadCard() {
+private fun ReportNotificationsCard() {
+    val context = LocalContext.current
+    fun enabled() = ReportAnswerNotifier.isOn(context) && !needsNotificationPermission(context)
+    var on by remember { mutableStateOf(enabled()) }
+    LifecycleResumeEffect(context) {
+        on = enabled()
+        onPauseOrDispose { }
+    }
+    fun save(value: Boolean) {
+        ReportAnswerNotifier.setOn(context, value)
+        on = value
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { save(it) }
+    SettingsCard(stringResource(R.string.report_notice_card), null, active = on) {
+        ToggleRow(stringResource(R.string.report_notice_switch), stringResource(R.string.report_notice_switch_detail), on) {
+            if (it && needsNotificationPermission(context)) {
+                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                save(it)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrainingAlertsCard(viewModel: AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var on by remember { mutableStateOf(TrainingLoadNotifier.enabled(context)) }
-    fun turn(value: Boolean) {
-        on = value
+    var workout by remember { mutableStateOf(NoopPrefs.postWorkoutReportEnabled(context)) }
+    var strain by remember { mutableStateOf(NoopPrefs.strainTargetEnabled(context)) }
+    var inactivity by remember { mutableStateOf(InactivityPrefs.enabled(context)) }
+    var load by remember { mutableStateOf(TrainingLoadNotifier.enabled(context)) }
+    fun setLoad(value: Boolean) {
+        load = value
         if (value) scope.launch(Dispatchers.IO) { TrainingLoadNotifier.enable(context) } else TrainingLoadNotifier.disable(context)
     }
-    // Android 13 and later ask before the first notification.
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> turn(granted) }
-    SettingsCard(stringResource(R.string.fsp3_tl_title), stringResource(R.string.fsp3_tl_blurb), active = on) {
-        ToggleRow(stringResource(R.string.fsp3_tl_toggle), stringResource(R.string.fsp3_tl_toggle_help), on) { value ->
-            if (value && needsNotificationPermission(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else turn(value)
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> setLoad(granted) }
+    SettingsCard(
+        stringResource(R.string.forge_training),
+        null,
+        active = load || workout || strain || inactivity,
+    ) {
+        ToggleRow(stringResource(R.string.fsp3_tl_title), stringResource(R.string.fsp3_tl_blurb), load) { value ->
+            if (value && needsNotificationPermission(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else setLoad(value)
         }
+        if (load) Help(stringResource(R.string.fsp3_tl_toggle_help))
+        RowDivider()
+        ToggleRow(
+            stringResource(R.string.l10n_notifications_settings_screen_post_workout_summary_13e488f5),
+            stringResource(R.string.notif_workout_summary_detail), workout,
+        ) {
+            workout = it
+            NoopPrefs.setPostWorkoutReportEnabled(context, it)
+            // Enabling summaries should only notify for future workouts.
+            if (it) viewModel.seedWorkoutReportFrontier()
+        }
+        RowDivider()
+        ToggleRow(
+            stringResource(R.string.l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b),
+            stringResource(R.string.fsp3_st_blurb), strain,
+        ) {
+            strain = it
+            NoopPrefs.setStrainTargetEnabled(context, it)
+        }
+        RowDivider()
+        ToggleRow(
+            stringResource(R.string.l10n_automations_screen_inactivity_reminder_ca49b1ba),
+            stringResource(R.string.fsp3_in_enable_help), inactivity,
+        ) {
+            inactivity = it
+            InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, it)
+        }
+        if (inactivity) InactivityOptions()
     }
 }
 

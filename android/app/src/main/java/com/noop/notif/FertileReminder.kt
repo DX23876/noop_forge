@@ -34,7 +34,7 @@ object CyclePagePrefs {
     private const val DISCREET = "fertileDiscreet"
     private const val WINDOW_START = "fertileWindowStart"
 
-    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    internal fun prefs(c: Context) = c.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
     fun learning(c: Context) = prefs(c).getBoolean(LEARNING, true)
     fun setLearning(c: Context, on: Boolean) = prefs(c).edit().putBoolean(LEARNING, on).apply()
     fun showFertile(c: Context) = prefs(c).getBoolean(SHOW_FERTILE, true)
@@ -67,7 +67,7 @@ class FertileReminderWorker(context: Context, parameters: WorkerParameters) : Co
     }
 
     companion object {
-        private const val CHANNEL = "noop_cycle"
+        internal const val CHANNEL = "noop_cycle"
         private const val KEY_EVE = "eve"
         private const val EVE = "cycle-fertile-eve"
         private const val START = "cycle-fertile-start"

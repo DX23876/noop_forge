@@ -90,7 +90,7 @@ object ImportProgress {
      */
     val problems: StateFlow<List<Problem>> = _problems.asStateFlow()
 
-    private const val CHANNEL_ID = "noop_import_progress"
+    internal const val CHANNEL_ID = "noop_import_progress"
     private const val NOTIF_ID = 4215
 
     /**

@@ -136,7 +136,7 @@ class StudioReminderWorker(context: Context, parameters: WorkerParameters) : Cor
         const val ID = "id"
         const val TITLE = "title"
         const val BODY = "body"
-        private const val CHANNEL = "noop_studio_reminders"
+        internal const val CHANNEL = "noop_studio_reminders"
         private const val REQUEST = 4320
     }
 }

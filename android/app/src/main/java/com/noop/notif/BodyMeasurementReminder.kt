@@ -134,5 +134,5 @@ class BodyReminderWorker(context: Context, parameters: WorkerParameters) : Corou
         }
     }
 
-    private companion object { const val CHANNEL = "noop_body" }
+    internal companion object { const val CHANNEL = "noop_body" }
 }

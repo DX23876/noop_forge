@@ -9,25 +9,20 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.noop.R
-import com.noop.ui.NotifPrefs
+import com.noop.ui.InactivityPrefs
 import com.noop.ui.appLaunchIntent
 
 /**
- * #577 — posts the inactivity (sedentary) wrist nudge as a real system notification, mirroring the iOS
- * `AppModel.postInactivity`. A pocketed phone can't show the strap buzz on screen the way the Mac does,
- * so a wrist buzz the user might miss is ALSO surfaced as a local notification. Called from
- * `WhoopBleClient.maybeBuzzInactivity` right after the buzz fires.
- *
- * Gated on the SAME wrist-alerts master ([NotifPrefs.MASTER]) the SedentaryDetector reads, so turning
- * wrist alerts off silences this too — belt-and-suspenders, since the engine's `mayBuzz` already checks
- * the master before reporting `shouldBuzz`.
+ * Posts the phone reminder when the detector finds an eligible sedentary stretch.
+ * The notification listener independently decides whether to buzz the strap.
  */
 object InactivityNotifier {
-    private const val CHANNEL_ID = "noop_inactivity"
+    internal const val CHANNEL_ID = "noop_inactivity"
     private const val NOTIF_ID = 4203   // 4201 = ongoing connection, 4202 = illness watch
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
     fun onNudged(context: Context, minutes: Int) {
+        if (!InactivityPrefs.enabled(context)) return
         val body = if (minutes > 0) context.getString(R.string.notif_inactivity_body_minutes, minutes)
                    else context.getString(R.string.notif_inactivity_body)
         // On the messages page first, as the iPhone's `AlertInbox` does: a denied notification hides the banner,
@@ -36,8 +31,6 @@ object InactivityNotifier {
             com.noop.ui.UpdateStore.from(context).postMessage("inactivity", title = context.getString(R.string.inactivity_title),
                                                             body = body)
         }
-        // Mirror the iOS master gate: the engine already honours it before buzzing, re-check anyway.
-        if (!NotifPrefs.getBool(context, NotifPrefs.MASTER, false)) return
         // Defensive: never let a notify() throw (revoked POST_NOTIFICATIONS, OEM quirk) crash the offload.
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return

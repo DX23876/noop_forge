@@ -82,6 +82,7 @@ fun AutomationsScreen(viewModel: AppViewModel, scope: AutomationsScope = Automat
     val batteryAlerts by viewModel.batteryAlertsEnabled.collectAsStateWithLifecycle()
     val predictiveBatteryAlerts by viewModel.predictiveBatteryAlertsEnabled.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
+    val wristOn = rememberWristAlertsEnabled()
 
     // HR-zone coaching is real + persisted (zone-based, mirrors macOS): the ViewModel owns the toggle +
     // recovery option and buzzes the strap on entering the top zone (and Zone 1 if recovery is on).
@@ -93,20 +94,14 @@ fun AutomationsScreen(viewModel: AppViewModel, scope: AutomationsScope = Automat
         profile.hrZoneSet.zones.firstOrNull { it.number == 5 }?.lower?.roundToInt() ?: 0
     }
 
-    // Inactivity reminder (#419) — real + persisted via InactivityPrefs (opt-in, default OFF). Seeded
-    // once, written through on change (SharedPreferences isn't reactive). The buzz itself fires from the
-    // BLE offload path (WhoopBleClient.maybeBuzzInactivity → the shipped SedentaryDetector engine); this
-    // screen only edits the prefs the engine reads.
+    // The motion detector schedules phone reminders on history sync.
     var inactivityEnabled by remember { mutableStateOf(InactivityPrefs.enabled(ctx)) }
     var inactivityThreshold by remember { mutableStateOf(InactivityPrefs.thresholdMinutes(ctx)) }
     var inactivityReNudge by remember { mutableStateOf(InactivityPrefs.reNudgeMinutes(ctx)) }
-    var inactivityBuzzLoops by remember { mutableStateOf(InactivityPrefs.buzzLoops(ctx)) }
     var inactivityActiveHours by remember { mutableStateOf(InactivityPrefs.activeHoursEnabled(ctx)) }
     var inactivityActiveStart by remember { mutableStateOf(InactivityPrefs.activeStartMinutes(ctx)) }
     var inactivityActiveEnd by remember { mutableStateOf(InactivityPrefs.activeEndMinutes(ctx)) }
-    // The engine also requires the global notification master (default OFF); surface that dependency so
-    // enabling the reminder while master is off isn't silently inert.
-    val notifMasterOn = NotifPrefs.getBool(ctx, NotifPrefs.MASTER, false)
+
 
     // #haptics (#1115): per-event toggles for NOOP's IN-SESSION strap buzzes. Default ON (opt-out) — these
     // are feedback to a feature you started, so a fresh install buzzes as before and a user turns off any
@@ -138,33 +133,33 @@ fun AutomationsScreen(viewModel: AppViewModel, scope: AutomationsScope = Automat
             icon = Icons.Filled.Vibration,
             title = uiString(R.string.haptics_section_title),
             blurb = "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout.",
-            active = breathingHaptic || intervalsHaptic || liveSessionHaptic || workoutHaptic,
+            active = wristOn && (breathingHaptic || intervalsHaptic || liveSessionHaptic || workoutHaptic),
         ) {
             ToggleRow(
                 label = uiString(R.string.haptics_breathing_label),
                 help = "Buzz each inhale and exhale during a breathing or resonance session.",
-                checked = breathingHaptic,
+                checked = wristOn && breathingHaptic, enabled = wristOn,
                 onChange = { breathingHaptic = it; HapticPrefs.setEnabled(ctx, HapticPrefs.BREATHING, it) },
             )
             RowDivider()
             ToggleRow(
                 label = uiString(R.string.haptics_intervals_label),
                 help = "Buzz on each interval change.",
-                checked = intervalsHaptic,
+                checked = wristOn && intervalsHaptic, enabled = wristOn,
                 onChange = { intervalsHaptic = it; HapticPrefs.setEnabled(ctx, HapticPrefs.INTERVALS, it) },
             )
             RowDivider()
             ToggleRow(
                 label = uiString(R.string.haptics_live_session_label),
                 help = "Coaching buzzes during a live workout session.",
-                checked = liveSessionHaptic,
+                checked = wristOn && liveSessionHaptic, enabled = wristOn,
                 onChange = { liveSessionHaptic = it; HapticPrefs.setEnabled(ctx, HapticPrefs.LIVE_SESSION, it) },
             )
             RowDivider()
             ToggleRow(
                 label = uiString(R.string.haptics_workout_label),
                 help = "A buzz confirms a workout starting and saving.",
-                checked = workoutHaptic,
+                checked = wristOn && workoutHaptic, enabled = wristOn,
                 onChange = { workoutHaptic = it; HapticPrefs.setEnabled(ctx, HapticPrefs.WORKOUT, it) },
             )
         }
@@ -213,15 +208,15 @@ fun AutomationsScreen(viewModel: AppViewModel, scope: AutomationsScope = Automat
             icon = Icons.Filled.Bolt,
             title = uiString(R.string.l10n_automations_screen_haptic_coaching_e2fab286),
             blurb = "Train by feel. The strap buzzes so you don't have to watch a screen.",
-            active = zoneCoaching,
+            active = wristOn && zoneCoaching,
         ) {
             ToggleRow(
                 label = uiString(R.string.l10n_automations_screen_hr_zone_coaching_9306e6e1),
                 help = "A triple-buzz when you climb into your top zone (Zone 5, ≥ $zone5Bpm bpm), a cue to ease off. Max HR comes from Settings.",
-                checked = zoneCoaching,
+                checked = wristOn && zoneCoaching, enabled = wristOn,
                 onChange = { viewModel.setZoneCoaching(it) },
             )
-            if (zoneCoaching) {
+            if (wristOn && zoneCoaching) {
                 RowDivider()
                 ToggleRow(
                     label = uiString(R.string.l10n_automations_screen_recovery_buzz_1abc9a51),
@@ -242,12 +237,12 @@ fun AutomationsScreen(viewModel: AppViewModel, scope: AutomationsScope = Automat
         SettingsSection(
             icon = Icons.Filled.Timer,
             title = uiString(R.string.l10n_automations_screen_inactivity_reminder_ca49b1ba),
-            blurb = "A gentle wrist buzz when you've been sitting too long, a nudge to get up and move. Inferred from the strap's motion on each history sync, so it lags real time by a sync or two.",
+            blurb = uiString(R.string.fsp3_in_blurb),
             active = inactivityEnabled,
         ) {
             ToggleRow(
                 label = uiString(R.string.l10n_automations_screen_enable_inactivity_reminder_468c3017),
-                help = "Buzzes after you've been sitting past your threshold.",
+                help = uiString(R.string.fsp3_in_enable_help),
                 checked = inactivityEnabled,
                 onChange = {
                     inactivityEnabled = it
@@ -255,18 +250,12 @@ fun AutomationsScreen(viewModel: AppViewModel, scope: AutomationsScope = Automat
                 },
             )
             if (inactivityEnabled) {
-                if (!notifMasterOn) {
-                    RowDivider()
-                    Text(
-                        uiString(R.string.l10n_automations_screen_notifications_are_off_so_this_can_b3dba7ee),
-                        style = NoopType.footnote, color = Palette.statusWarning,
-                    )
-                }
                 RowDivider()
                 StepperRow(
                     label = uiString(R.string.l10n_automations_screen_sitting_for_e464c472),
                     help = "Minutes seated before the first nudge.",
-                    value = inactivityThreshold, suffix = "min", range = 15..120, step = 15,
+                    value = inactivityThreshold, suffix = "min",
+                    range = InactivityPrefs.intervalMinutes, step = InactivityPrefs.INTERVAL_STEP_MIN,
                     onChange = {
                         inactivityThreshold = it
                         InactivityPrefs.setInt(ctx, InactivityPrefs.THRESHOLD_MIN, it)
@@ -275,21 +264,12 @@ fun AutomationsScreen(viewModel: AppViewModel, scope: AutomationsScope = Automat
                 RowDivider()
                 StepperRow(
                     label = uiString(R.string.l10n_automations_screen_re_nudge_every_646023cd),
-                    help = "If you're still seated, buzz again this often.",
-                    value = inactivityReNudge, suffix = "min", range = 15..120, step = 15,
+                    help = uiString(R.string.fsp3_in_renudge_help),
+                    value = inactivityReNudge, suffix = "min",
+                    range = InactivityPrefs.intervalMinutes, step = InactivityPrefs.INTERVAL_STEP_MIN,
                     onChange = {
                         inactivityReNudge = it
                         InactivityPrefs.setInt(ctx, InactivityPrefs.RENUDGE_MIN, it)
-                    },
-                )
-                RowDivider()
-                StepperRow(
-                    label = uiString(R.string.l10n_automations_screen_buzz_strength_e895f99e),
-                    help = "How strong the buzz is.",
-                    value = inactivityBuzzLoops, suffix = "×", range = 1..4, step = 1,
-                    onChange = {
-                        inactivityBuzzLoops = it
-                        InactivityPrefs.setInt(ctx, InactivityPrefs.BUZZ_LOOPS, it)
                     },
                 )
                 RowDivider()
@@ -613,6 +593,7 @@ private fun ToggleRow(
     label: String,
     help: String,
     checked: Boolean,
+    enabled: Boolean = true,
     onChange: (Boolean) -> Unit,
 ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -623,6 +604,7 @@ private fun ToggleRow(
         Spacer(Modifier.width(16.dp))
         Switch(
             checked = checked,
+            enabled = enabled,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Palette.surfaceBase,

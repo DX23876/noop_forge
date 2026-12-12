@@ -75,7 +75,7 @@ object AppMessageNotifier {
         runCatching { NotificationManagerCompat.from(context).cancel(notifId) }
     }
 
-    private const val MESSAGES_CHANNEL = "noop_messages"
+    internal const val MESSAGES_CHANNEL = "noop_messages"
 
     /** The channel for messages that are not about the strap battery, named like the page's section. */
     private fun messagesChannel(context: Context): String {

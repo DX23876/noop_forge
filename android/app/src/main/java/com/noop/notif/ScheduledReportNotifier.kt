@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
 // report lands when the next sync + pass completes — NOT the instant you wake or finish a session. The copy
 // is honest about that timing ("after your strap synced"). Everything is on-device.
 //
-// The pure [ScheduledReportPolicy] + the copy builders are JVM-testable (the CallAlertPolicy idiom); the
+// The pure [ScheduledReportPolicy] + the copy builders are JVM-testable; the
 // notifier wires them to a real channel + the persisted dedupe markers in NoopPrefs. Call sites:
 //   - morning recap: the AppViewModel days collector, when a new local-day row with a banked night appears.
 //   - post-workout: after loadWorkouts(), when the newest workout start-ts is newer than the last fired.
@@ -129,7 +129,7 @@ object ScheduledReportPolicy {
 }
 
 object ScheduledReportNotifier {
-    private const val CHANNEL_ID = "noop_scheduled_reports"
+    internal const val CHANNEL_ID = "noop_scheduled_reports"
     // #297: distinct ids so a report never silently replaces another notifier's (tagless notify()).
     // Map: 4201 connection, 4202 illness, 4203 inactivity, 4204 smart alarm, 4205/4206/4207 battery.
     private const val MORNING_NOTIF_ID = 4208

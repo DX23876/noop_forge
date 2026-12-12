@@ -151,7 +151,7 @@ object CoachBriefScheduler {
         return firstLine.take(maxLength).trimEnd() + "…"
     }
 
-    private const val CHANNEL_ID = "noop_coach_brief"
+    internal const val CHANNEL_ID = "noop_coach_brief"
     private const val NOTIF_ID = 4213
     private const val NOTIF_ID_UNAVAILABLE = 4214
 

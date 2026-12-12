@@ -1,17 +1,25 @@
 package com.noop.ui
 
 import com.noop.R
+import com.noop.notif.NoopWristChannels
+import com.noop.ui.forge.ForgeTokens
+import com.noop.ui.forge.resolve
 import androidx.compose.ui.res.stringResource
-import android.Manifest
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material3.OutlinedTextField
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,18 +32,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,15 +46,16 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -64,109 +66,119 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.noop.notif.CallAlertController
-import com.noop.notif.CallAlertSource
 import java.util.Calendar
 
 // MARK: - NotificationsSettingsScreen
 //
 // Android port of NotificationSettingsView.swift. Choose which apps tap your wrist and
-// how (per-app buzz pattern), with a master switch and overnight quiet hours.
+// how (per-channel buzz pattern), with a master switch and overnight quiet hours.
 //
-// macOS resolves real installed apps via LaunchServices/NSWorkspace. Android restricts
-// package visibility (API 30+) and there is no equivalent "notification-capable app"
-// query, so we ship a curated catalog of common notification apps grouped exactly like
-// the Mac screen. Preferences persist in SharedPreferences (the Android counterpart to
-// UserDefaults); when the background bridge ships it reads the same prefs.
-//
-// Delivery requires a NotificationListenerService with Notification Access granted — the
-// behaviour card deep-links to Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS for that.
+// The Android notification listener discovers apps from new posts after the user
+// grants Notification Access.
 
 // MARK: - Domain model (mirrors NotificationSettingsStore.swift)
 
-/** Haptic pattern fired on the strap; only the repeat count varies. */
-internal enum class BuzzPattern(val label: String, val loops: Int) {
-    Single("Single", 1),
-    Double("Double", 2),
-    Triple("Triple", 3),
-    Long("Long", 5),
-}
+/** Keep the pattern and its optional count in one channel preference. */
+internal sealed class BuzzPattern(val name: String, val loops: Int) {
+    object Single : BuzzPattern("Single", 1)
+    object Double : BuzzPattern("Double", 2)
+    object Triple : BuzzPattern("Triple", 3)
+    data class Custom(val count: Int) : BuzzPattern("Custom:$count", count) {
+        init { require(count > 0) }
+    }
+    object UntilTapped : BuzzPattern("UntilTapped", 1)
 
-/** Grouping for the settings screen, with its header icon + default pattern. */
-internal enum class NotifCategory(
-    val title: String,
-    val icon: ImageVector,
-    val defaultPattern: BuzzPattern,
-) {
-    Email("Email", Icons.Filled.Email, BuzzPattern.Double),
-    Messaging("Messaging", Icons.AutoMirrored.Filled.Chat, BuzzPattern.Single),
-    Meetings("Meetings", Icons.Filled.Videocam, BuzzPattern.Triple),
-    Calendar("Calendar & Reminders", Icons.Filled.CalendarMonth, BuzzPattern.Double),
+    companion object {
+        val entries get() = listOf(Single, Double, Triple, Custom(5), UntilTapped)
+
+        fun parseCount(input: String): Int? = input.toIntOrNull()?.takeIf { it > 0 }
+
+        fun fromStored(name: String?): BuzzPattern = when {
+            name == "Long" -> Custom(5)
+            name != null && name.startsWith("Custom:") ->
+                parseCount(name.substringAfter(':'))?.let { Custom(it) } ?: Double
+            else -> entries.firstOrNull { it.name == name } ?: Double
+        }
+    }
 }
 
 /** A notification-capable app NOOP can mirror to the wrist. `id` is the persistence key. */
-internal data class NotifApp(
-    val id: String,
-    val name: String,
-    val category: NotifCategory,
-    val glyph: ImageVector,
-)
+internal data class NotifApp(val id: String, val name: String)
 
-/**
- * Curated catalog of common Android notification apps, grouped to match the Mac screen.
- * Unlike macOS we cannot enumerate which are actually installed (restricted package
- * visibility), so we present the full set as configurable examples.
- */
-private val notifCatalog: List<NotifApp> = listOf(
-    NotifApp("com.google.android.gm", "Gmail", NotifCategory.Email, Icons.Filled.Email),
-    NotifApp("com.microsoft.office.outlook", "Outlook", NotifCategory.Email, Icons.Filled.Email),
-    NotifApp("com.whatsapp", "WhatsApp", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
-    NotifApp("com.google.android.apps.messaging", "Messages", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
-    NotifApp("com.Slack", "Slack", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
-    NotifApp("org.telegram.messenger", "Telegram", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
-    // Teams' ringing-call notifications are handled by the Calls card below (VoIP path). This
-    // per-app row covers everything else Teams sends to the shade (chats, @-mentions, channel
-    // posts), which read as messages, so it lives under Messaging with the chat glyph.
-    NotifApp("com.microsoft.teams", "Microsoft Teams", NotifCategory.Messaging, Icons.AutoMirrored.Filled.Chat),
-    NotifApp("us.zoom.videomeetings", "Zoom", NotifCategory.Meetings, Icons.Filled.Videocam),
-    NotifApp("com.google.android.calendar", "Calendar", NotifCategory.Calendar, Icons.Filled.CalendarMonth),
-)
+internal data class WristAlertChannel(val id: String, val label: String, val enabled: Boolean, val pattern: BuzzPattern)
 
-private fun appsIn(category: NotifCategory): List<NotifApp> =
-    notifCatalog.filter { it.category == category }
+// Some packages put the user-facing name on their launcher activity only.
+@Suppress("DEPRECATION")
+internal fun notificationAppLabel(manager: PackageManager, id: String): String {
+    return try {
+        val label = manager.getApplicationLabel(manager.getApplicationInfo(id, 0)).toString()
+        if (label.isNotBlank() && label != id) return label
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(id)
+        manager.queryIntentActivities(launcher, 0).firstOrNull()?.loadLabel(manager)
+            ?.toString()?.takeIf { it.isNotBlank() } ?: id
+    } catch (_: PackageManager.NameNotFoundException) {
+        id
+    }
+}
 
-private val activeCategories: List<NotifCategory> =
-    NotifCategory.entries.filter { appsIn(it).isNotEmpty() }
+internal fun notificationApps(context: Context, packageIds: Set<String>, ownName: String): List<NotifApp> {
+    val manager = context.packageManager
+    val own = NotifApp(context.packageName, ownName)
+    return listOf(own) + (packageIds - own.id).map { id ->
+        NotifApp(id, notificationAppLabel(manager, id))
+    }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { app: NotifApp -> app.name }.thenBy { it.id })
+}
 
 // MARK: - SharedPreferences store (mirrors the UserDefaults-backed Swift store)
 
-/**
- * Plain-prefs store for wrist-alert settings (the AI key uses encrypted prefs; these are
- * non-secret toggles). Per-app prefs are flattened to `app.<id>.enabled` / `app.<id>.pattern`
- * keys so no JSON dependency is needed.
- */
+/** Local settings keyed by package and the channel ID supplied by Android. */
 internal object NotifPrefs {
     private const val FILE = "noop_notif_prefs"
+    private const val APP_PREFIX = "app."
+    private const val ENABLED_SUFFIX = ".enabled"
     const val MASTER = "notif.masterEnabled"
-    /** Catch-all: buzz for any app NOT in the curated catalog (Android can't enumerate installed
-     *  apps, so this is how a user covers BeReal/etc. that aren't listed). Opt-in, default OFF. (#168) */
-    const val ALL_OTHER = "notif.allOtherApps"
+    private const val SEEN_APPS = "notif.seenApps"
     const val WORN = "notif.onlyWhenWorn"
     const val QUIET = "notif.quietHoursEnabled"
     const val QUIET_START = "notif.quietStartMinutes"
     const val QUIET_END = "notif.quietEndMinutes"
-    const val CALLS_MASTER = "notif.calls.masterEnabled"
-    const val CALLS_PHONE = "notif.calls.phoneEnabled"
-    const val CALLS_VOIP = "notif.calls.voipEnabled"
-    const val CALLS_PATTERN = "notif.calls.pattern"
-    /** Buzz the strap when the phone's native Clock fires a timer/alarm (CATEGORY_ALARM). Android-only
-     *  (iOS can't observe another app's notifications). Default OFF. */
-    const val ALARM_TIMER = "notif.alarmTimer"
+    private const val CHANNELS_MIGRATED = "notif.channelSettingsV1"
+    private const val NAMES = "notif.channelName."
+    private const val CHOICES = "notif.channelEnabled."
+    private const val PATTERNS = "notif.channelPattern."
 
-    private fun prefs(ctx: Context) =
-        ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    private fun prefs(ctx: Context): SharedPreferences {
+        val prefs = ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(CHANNELS_MIGRATED, false)) migrateChannels(prefs)
+        return prefs
+    }
+
+    // Carry forward the effective choices for known channels once. New channels always start off.
+    @Synchronized
+    private fun migrateChannels(prefs: SharedPreferences) {
+        if (prefs.getBoolean(CHANNELS_MIGRATED, false)) return
+        val old = prefs.all
+        val seen = prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty().toMutableSet()
+        val edit = prefs.edit()
+        for (key in old.keys) {
+            when {
+                key.startsWith(NAMES) -> {
+                    val suffix = key.removePrefix(NAMES)
+                    val app = suffix.substringBefore(':')
+                    val enabled = old["app.$app.enabled"] == true && old[CHOICES + suffix] != false
+                    edit.putBoolean(CHOICES + suffix, enabled)
+                    (old["app.$app.pattern"] as? String)?.let { edit.putString(PATTERNS + suffix, it) }
+                }
+                key.startsWith(APP_PREFIX) && key.endsWith(ENABLED_SUFFIX) -> {
+                    seen.add(key.removePrefix(APP_PREFIX).removeSuffix(ENABLED_SUFFIX))
+                    edit.remove(key)
+                }
+                key.startsWith(APP_PREFIX) && key.endsWith(".pattern") -> edit.remove(key)
+            }
+        }
+        edit.putStringSet(SEEN_APPS, seen).remove("notif.allOtherApps").putBoolean(CHANNELS_MIGRATED, true).apply()
+    }
 
     fun getBool(ctx: Context, key: String, default: Boolean) =
         prefs(ctx).getBoolean(key, default)
@@ -186,38 +198,138 @@ internal object NotifPrefs {
     fun setInt(ctx: Context, key: String, value: Int) =
         prefs(ctx).edit().putInt(key, value).apply()
 
-    fun appEnabled(ctx: Context, id: String): Boolean =
-        prefs(ctx).getBoolean("app.$id.enabled", false) // opt-in, default OFF
+    fun channelEnabled(ctx: Context, appId: String, channelId: String) =
+        prefs(ctx).getBoolean("$CHOICES$appId:$channelId", false)
 
-    fun setAppEnabled(ctx: Context, id: String, value: Boolean) =
-        prefs(ctx).edit().putBoolean("app.$id.enabled", value).apply()
+    fun setChannelEnabled(ctx: Context, appId: String, channelId: String, enabled: Boolean) =
+        prefs(ctx).edit().putBoolean("$CHOICES$appId:$channelId", enabled).apply()
 
-    fun appPattern(ctx: Context, app: NotifApp): BuzzPattern {
-        val name = prefs(ctx).getString("app.${app.id}.pattern", null)
-        return BuzzPattern.entries.firstOrNull { it.name == name } ?: app.category.defaultPattern
+    fun channelPattern(ctx: Context, appId: String, channelId: String): BuzzPattern {
+        val name = prefs(ctx).getString("$PATTERNS$appId:$channelId", null)
+        return BuzzPattern.fromStored(name)
     }
 
-    fun setAppPattern(ctx: Context, id: String, pattern: BuzzPattern) =
-        prefs(ctx).edit().putString("app.$id.pattern", pattern.name).apply()
+    fun setChannelPattern(ctx: Context, appId: String, channelId: String, pattern: BuzzPattern) =
+        prefs(ctx).edit().putString("$PATTERNS$appId:$channelId", pattern.name).apply()
 
-    /** Buzz loop-count for [pkg] (for the notification listener; no NotifApp needed). Defaults to
-     *  Double if no per-app pattern was chosen. */
-    fun appLoops(ctx: Context, pkg: String): Int {
-        val name = prefs(ctx).getString("app.$pkg.pattern", null)
-        return BuzzPattern.entries.firstOrNull { it.name == name }?.loops ?: BuzzPattern.Double.loops
+    @Synchronized
+    fun rememberApp(ctx: Context, id: String, channelId: String, channelName: String? = null) {
+        if (id.isBlank()) return
+        val prefs = prefs(ctx)
+        val seen = prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()
+        val nameKey = "$NAMES$id:$channelId"
+        val oldName = prefs.getString(nameKey, null)
+        val name = channelName?.takeIf { it.isNotBlank() } ?: oldName ?: channelId
+        if (id in seen && oldName == name) return
+        val edit = prefs.edit()
+        if (id !in seen) edit.putStringSet(SEEN_APPS, seen + id)
+        if (oldName != name) edit.putString(nameKey, name)
+        edit.apply()
     }
 
-    fun callPattern(ctx: Context): BuzzPattern {
-        val name = prefs(ctx).getString(CALLS_PATTERN, null)
-        return BuzzPattern.entries.firstOrNull { it.name == name } ?: BuzzPattern.Triple
+    fun observeMaster(ctx: Context, onChanged: (Boolean) -> Unit): () -> Unit {
+        val prefs = prefs(ctx)
+        fun publish() = onChanged(prefs.getBoolean(MASTER, false))
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == MASTER) publish()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        publish()
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    fun setCallPattern(ctx: Context, pattern: BuzzPattern) =
-        prefs(ctx).edit().putString(CALLS_PATTERN, pattern.name).apply()
+    fun observeApps(ctx: Context, onChanged: (Set<String>) -> Unit): () -> Unit {
+        val prefs = prefs(ctx)
+        fun publish() = onChanged(prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty())
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == SEEN_APPS) publish()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        publish()
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
-    fun callLoops(ctx: Context): Int = callPattern(ctx).loops
+    fun observeEnabledChannels(ctx: Context, onChanged: (Map<String, Int>) -> Unit): () -> Unit {
+        val prefs = prefs(ctx)
+        val ownPrefix = "$CHOICES${ctx.packageName}:"
+        var hidden = emptySet<String>()
+        // One pass for the parent total and the active bells, including collapsed apps.
+        fun publish() {
+            val counts = prefs.all.asSequence()
+                .filter { (key, value) -> key.startsWith(CHOICES) && value == true }
+                .filterNot { (key, _) -> key.startsWith(ownPrefix) && key.removePrefix(ownPrefix) in hidden }
+                .groupingBy { it.key.removePrefix(CHOICES).substringBefore(':') }
+                .eachCount()
+            onChanged(counts)
+        }
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key.startsWith(CHOICES)) publish()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        val stop = NoopWristChannels.observeHidden(ctx, prefs) { hidden = it; publish() }
+        return {
+            stop()
+            prefs.unregisterOnSharedPreferenceChangeListener(listener)
+        }
+    }
 
-    /** Whether [at] (now by default) falls in the quiet hours; a snoozed notice asks for its fire time. */
+    fun observeChannels(
+        ctx: Context,
+        appId: String,
+        initialLabels: Map<String, String> = emptyMap(),
+        onChanged: (List<WristAlertChannel>) -> Unit,
+    ): () -> Unit {
+        val prefs = prefs(ctx)
+        val labelPrefix = "$NAMES$appId:"
+        var hidden = emptySet<String>()
+        fun publish() {
+            val labels = initialLabels.toMutableMap()
+            for ((key, value) in prefs.all) {
+                if (key.startsWith(labelPrefix) && value is String) {
+                    labels.putIfAbsent(key.removePrefix(labelPrefix), value)
+                }
+            }
+            labels.keys.removeAll(hidden)
+            val channels = labels.map { (id, label) ->
+                WristAlertChannel(id, label, channelEnabled(ctx, appId, id), channelPattern(ctx, appId, id))
+            }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { channel: WristAlertChannel -> channel.label }.thenBy { it.id })
+            onChanged(channels)
+        }
+        val choicePrefix = "$CHOICES$appId:"
+        val patternPrefix = "$PATTERNS$appId:"
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key.startsWith(labelPrefix) || key.startsWith(choicePrefix) || key.startsWith(patternPrefix)) publish()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        val stop = if (appId == ctx.packageName) {
+            NoopWristChannels.observeHidden(ctx, prefs) { hidden = it; publish() }
+        } else {
+            publish()
+            null
+        }
+        return {
+            stop?.invoke()
+            prefs.unregisterOnSharedPreferenceChangeListener(listener)
+        }
+    }
+
+    @Synchronized
+    fun removeApp(ctx: Context, id: String) {
+        val prefs = prefs(ctx)
+        val seen = prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()
+        val edit = prefs.edit().putStringSet(SEEN_APPS, seen - id)
+        val prefixes = listOf("$NAMES$id:", "$CHOICES$id:", "$PATTERNS$id:")
+        for (key in prefs.all.keys) {
+            if (prefixes.any { key.startsWith(it) }) edit.remove(key)
+        }
+        edit.apply()
+    }
+
+    /** Read at delivery time so queued cues follow changes to wrist settings and wear state. */
+    fun canBuzz(ctx: Context, worn: Boolean, at: Calendar = Calendar.getInstance()): Boolean =
+        getBool(ctx, MASTER, false) && (worn || !getBool(ctx, WORN, true)) && !inQuietHours(ctx, at)
+
+    /** Whether a wrist buzz is muted at [at] (now by default). */
     fun inQuietHours(ctx: Context, at: Calendar = Calendar.getInstance()): Boolean {
         if (!getBool(ctx, QUIET, false)) return false
         val (start, end) = quietWindow(ctx)
@@ -240,543 +352,146 @@ internal object NotifPrefs {
 // MARK: - Screen
 
 @Composable
+internal fun rememberWristAlertsEnabled(): Boolean {
+    val context = LocalContext.current
+    var enabled by remember(context) { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.MASTER, false)) }
+    DisposableEffect(context) {
+        val stopObserving = NotifPrefs.observeMaster(context) { enabled = it }
+        onDispose { stopObserving() }
+    }
+    return enabled
+}
+
+@Composable
 fun NotificationsSettingsScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val live by vm.live.collectAsStateWithLifecycle()
 
-    // Header settings, seeded from prefs once and written through on change.
-    var masterEnabled by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.MASTER, false)) }
-    var onlyWhenWorn by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.WORN, true)) }
-    var allOtherApps by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.ALL_OTHER, false)) }
-    var quietHoursEnabled by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.QUIET, false)) }
-    var reportNotices by remember {
-        mutableStateOf(com.noop.notif.ReportAnswerNotifier.isOn(context))
+    val masterEnabled = rememberWristAlertsEnabled()
+    val enabledChannels = rememberEnabledChannels()
+    var appIds by remember(context) { mutableStateOf<Set<String>?>(null) }
+    DisposableEffect(context) {
+        val stopObserving = NotifPrefs.observeApps(context) { appIds = it }
+        onDispose { stopObserving() }
     }
-    var quietStartMinutes by remember { mutableStateOf(NotifPrefs.getInt(context, NotifPrefs.QUIET_START, 22 * 60)) }
-    var quietEndMinutes by remember { mutableStateOf(NotifPrefs.getInt(context, NotifPrefs.QUIET_END, 7 * 60)) }
-    var callsEnabled by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.CALLS_MASTER, false)) }
-    var phoneCallsEnabled by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.CALLS_PHONE, false)) }
-    var voipCallsEnabled by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.CALLS_VOIP, false)) }
-    var alarmTimerEnabled by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.ALARM_TIMER, false)) }
-    var callsPattern by remember { mutableStateOf(NotifPrefs.callPattern(context)) }
-    // Scheduled report notifications (#517) — opt-in, default OFF. SharedPreferences isn't reactive, so
-    // each Switch mirrors into local state and writes straight through to NoopPrefs.
-    var morningReport by remember { mutableStateOf(NoopPrefs.morningReportEnabled(context)) }
-    var postWorkoutReport by remember { mutableStateOf(NoopPrefs.postWorkoutReportEnabled(context)) }
-    var strainTargetReport by remember { mutableStateOf(NoopPrefs.strainTargetEnabled(context)) }
-    var phonePermissionDenied by remember { mutableStateOf(false) }
-    val phonePermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        phoneCallsEnabled = granted
-        phonePermissionDenied = !granted
-        NotifPrefs.setBool(context, NotifPrefs.CALLS_PHONE, granted)
+    val ownName = stringResource(R.string.app_name)
+    val apps = remember(context, appIds, ownName) {
+        appIds?.let { notificationApps(context, it, ownName) }.orEmpty()
     }
 
-    // Per-app enabled state, seeded from prefs so the UI is reactive within the session.
-    val enabledState: SnapshotStateMap<String, Boolean> = remember {
-        mutableStateMapOf<String, Boolean>().apply {
-            notifCatalog.forEach { put(it.id, NotifPrefs.appEnabled(context, it.id)) }
-        }
-    }
-    val patternState: SnapshotStateMap<String, BuzzPattern> = remember {
-        mutableStateMapOf<String, BuzzPattern>().apply {
-            notifCatalog.forEach { put(it.id, NotifPrefs.appPattern(context, it)) }
-        }
-    }
-    val enabledCount = enabledState.values.count { it }
-
-    ScreenScaffold(
-        title = uiString(R.string.l10n_notifications_settings_screen_notifications_753a22b2),
-        subtitle = "Buzz your strap when these apps notify you. Everything runs on this device.",
-    ) {
-        // MARK: Master card
-        AlertSection(
-            icon = Icons.Filled.NotificationsActive,
-            title = uiString(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51),
-            blurb = "When on, NOOP taps your wrist for the apps you pick below, so you can leave " +
-                "your phone and still feel what matters.",
-        ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(uiString(R.string.l10n_notifications_settings_screen_enable_wrist_alerts_462b9e0f), style = NoopType.body, color = Palette.textPrimary)
-                Spacer(Modifier.weight(1f))
-                NoopSwitch(
-                    checked = masterEnabled,
-                    onChange = {
-                        masterEnabled = it
-                        NotifPrefs.setBool(context, NotifPrefs.MASTER, it)
-                    },
-                    label = uiString(R.string.l10n_notifications_settings_screen_enable_wrist_alerts_462b9e0f),
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                StatePill(strapPillTitle(live), tone = strapPillTone(live), pulsing = live.connected)
-                StatePill(
-                    "$enabledCount app${if (enabledCount == 1) "" else "s"} on",
-                    tone = if (enabledCount > 0) StrandTone.Positive else StrandTone.Neutral,
-                    showsDot = false,
-                )
-                Spacer(Modifier.weight(1f))
-                PillButton(
-                    label = uiString(R.string.l10n_notifications_settings_screen_test_buzz_deeab5ae),
-                    icon = Icons.Filled.GraphicEq,
-                    enabled = live.bonded,
-                    onClick = { vm.buzz(loops = 2) },
-                )
-            }
-
-            DeliveryNote()
-        }
-
-        CallsCard(
+    ScreenScaffold(title = null, topPadding = Metrics.space8) {
+        AppNotificationsCard(
+            apps = apps,
+            activeApps = enabledChannels.keys,
             masterEnabled = masterEnabled,
-            callsEnabled = callsEnabled,
-            phoneCallsEnabled = phoneCallsEnabled,
-            voipCallsEnabled = voipCallsEnabled,
-            pattern = callsPattern,
-            bonded = live.bonded,
-            permissionDenied = phonePermissionDenied,
-            onCallsEnabled = {
-                callsEnabled = it
-                NotifPrefs.setBool(context, NotifPrefs.CALLS_MASTER, it)
-                if (!it) CallAlertController.stopAll()
-            },
-            onPhoneCallsEnabled = { value ->
-                if (!value) {
-                    phoneCallsEnabled = false
-                    phonePermissionDenied = false
-                    NotifPrefs.setBool(context, NotifPrefs.CALLS_PHONE, false)
-                    CallAlertController.stopSource(CallAlertSource.PHONE)
-                    return@CallsCard
-                }
-                val granted = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.READ_PHONE_STATE,
-                ) == PackageManager.PERMISSION_GRANTED
-                if (granted) {
-                    phoneCallsEnabled = true
-                    phonePermissionDenied = false
-                    NotifPrefs.setBool(context, NotifPrefs.CALLS_PHONE, true)
-                } else {
-                    phonePermissionLauncher.launch(Manifest.permission.READ_PHONE_STATE)
-                }
-            },
-            onVoipCallsEnabled = {
-                voipCallsEnabled = it
-                NotifPrefs.setBool(context, NotifPrefs.CALLS_VOIP, it)
-                if (!it) CallAlertController.stopSource(CallAlertSource.VOIP)
-            },
-            onPattern = {
-                callsPattern = it
-                NotifPrefs.setCallPattern(context, it)
-            },
-            onTest = { vm.buzz(loops = callsPattern.loops) },
+            onTest = if (live.connected && live.bonded) {
+                { appId, channelId -> vm.testChannelAlert(appId, channelId) }
+            } else null,
         )
-
-        // #1115 follow-up: buzz the strap when the phone's native Clock fires a timer or alarm
-        // (CATEGORY_ALARM, any clock app). Android-only — iOS can't observe another app's notifications.
-        AlertSection(
-            icon = Icons.Filled.Alarm,
-            title = uiString(R.string.notif_timer_alarm_title),
-            blurb = "Buzz your wrist when your phone's Clock app finishes a timer or rings an alarm.",
-        ) {
-            Column(modifier = Modifier.alphaIf(if (masterEnabled) 1f else Palette.disabledOpacity)) {
-                FormToggleRow(
-                    label = uiString(R.string.notif_timer_alarm_title),
-                    help = "Requires wrist alerts (above) to be on. Buzzes once when a timer/alarm notification fires.",
-                    checked = alarmTimerEnabled,
-                    enabled = masterEnabled,
-                    onChange = {
-                        alarmTimerEnabled = it
-                        NotifPrefs.setBool(context, NotifPrefs.ALARM_TIMER, it)
-                    },
-                )
-            }
-        }
-
-        // #926: the "every pattern buzzes the same on a 5/MG" note that used to sit here is GONE — the
-        // limitation it described is fixed. overallLoop (byte 11 of the maverick haptic body) is now
-        // written as `loops - 1` in WhoopBleClient.maverickHapticBody, hardware-confirmed on a real
-        // 5/MG, so all four patterns are distinct on that family too. Leaving the note would be worse
-        // than never having had it: a caption telling the user their setting does nothing, next to a
-        // control that now works.
-
-        // MARK: Category cards
-        activeCategories.forEach { cat ->
-            CategoryCard(
-                category = cat,
-                apps = appsIn(cat),
-                masterEnabled = masterEnabled,
-                bonded = live.bonded,
-                enabledState = enabledState,
-                patternState = patternState,
-                onToggle = { app, value ->
-                    enabledState[app.id] = value
-                    NotifPrefs.setAppEnabled(context, app.id, value)
-                },
-                onPattern = { app, pattern ->
-                    patternState[app.id] = pattern
-                    NotifPrefs.setAppPattern(context, app.id, pattern)
-                },
-                onTest = { app -> vm.buzz(loops = (patternState[app.id] ?: app.category.defaultPattern).loops) },
-            )
-        }
-
-        // MARK: Behaviour card
-        AlertSection(
-            icon = Icons.Filled.Tune,
-            title = uiString(R.string.l10n_notifications_settings_screen_behaviour_171ca038),
-            blurb = "Fine-tune when alerts reach your wrist.",
-        ) {
-            FormToggleRow(
-                label = uiString(R.string.l10n_notifications_settings_screen_only_buzz_when_worn_6211cee3),
-                help = "Skip alerts when the strap is off your wrist.",
-                checked = onlyWhenWorn,
-                onChange = {
-                    onlyWhenWorn = it
-                    NotifPrefs.setBool(context, NotifPrefs.WORN, it)
-                },
-            )
-            RowDivider()
-            // The one carve-out from the project page's no-bell rule, and it is about something the
-            // reader wrote themselves. Never fires for somebody else's report or for a release.
-            FormToggleRow(
-                label = uiString(R.string.report_notice_switch),
-                help = uiString(R.string.report_notice_switch_detail),
-                checked = reportNotices,
-                onChange = {
-                    reportNotices = it
-                    com.noop.notif.ReportAnswerNotifier.setOn(context, it)
-                },
-            )
-            RowDivider()
-            FormToggleRow(
-                label = uiString(R.string.l10n_notifications_settings_screen_all_other_apps_51a8af2c),
-                help = "Also buzz for apps that aren't in the lists above (e.g. BeReal). Android " +
-                    "doesn't let NOOP see every installed app, so this is how you cover the rest. " +
-                    "Can be chatty; quiet hours and \"only when worn\" still apply.",
-                checked = allOtherApps,
-                onChange = {
-                    allOtherApps = it
-                    NotifPrefs.setBool(context, NotifPrefs.ALL_OTHER, it)
-                },
-            )
-            RowDivider()
-            FormToggleRow(
-                label = uiString(R.string.l10n_notifications_settings_screen_quiet_hours_706b24d0),
-                help = "Mute wrist alerts overnight.",
-                checked = quietHoursEnabled,
-                onChange = {
-                    quietHoursEnabled = it
-                    NotifPrefs.setBool(context, NotifPrefs.QUIET, it)
-                },
-            )
-            if (quietHoursEnabled) {
-                // Phase 3 (Q65): the quiet hours follow the measured sleep window unless the wearer sets times.
-                var followsSleep by remember { mutableStateOf<Boolean?>(null) }
-                LaunchedEffect(Unit) {
-                    followsSleep = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        runCatching { com.noop.core.CoreRhythm.quiet(context)?.followsSleep }.getOrNull() ?: false
-                    }
-                }
-                RowDivider()
-                FormToggleRow(
-                    label = uiString(R.string.notif_quiet_follow_sleep),
-                    help = uiString(R.string.notif_quiet_follow_sleep_help),
-                    checked = followsSleep == true,
-                    onChange = {
-                        followsSleep = it
-                        com.noop.core.CoreRhythm.setQuietFollowsSleep(context, it)
-                    },
-                )
-                if (followsSleep == false) {
-                RowDivider()
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(uiString(R.string.l10n_notifications_settings_screen_from_3f66052a), style = NoopType.body, color = Palette.textPrimary)
-                    TimeChip(
-                        minutes = quietStartMinutes,
-                        accessibilityLabel = "Quiet hours start",
-                        onPicked = {
-                            quietStartMinutes = it
-                            NotifPrefs.setInt(context, NotifPrefs.QUIET_START, it)
-                        },
-                    )
-                    Text("to", style = NoopType.body, color = Palette.textSecondary)
-                    TimeChip(
-                        minutes = quietEndMinutes,
-                        accessibilityLabel = "Quiet hours end",
-                        onPicked = {
-                            quietEndMinutes = it
-                            NotifPrefs.setInt(context, NotifPrefs.QUIET_END, it)
-                        },
-                    )
-                    Spacer(Modifier.weight(1f))
-                }
-                }
-            }
-        }
-
-        // MARK: Daily reports (#517) — phone notifications, not wrist buzzes. Opt-in, default OFF, no AI.
-        AlertSection(
-            icon = Icons.Filled.NotificationsActive,
-            title = uiString(R.string.l10n_notifications_settings_screen_daily_reports_c1a22a74),
-            blurb = "Optional phone notifications, off by default. These arrive after your strap syncs " +
-                "and NOOP scores the data, so they land soon after, not the exact second you wake or " +
-                "finish a workout. Everything is worked out on this phone.",
-        ) {
-            FormToggleRow(
-                label = uiString(R.string.l10n_notifications_settings_screen_morning_recap_45ec05c5),
-                help = "After last night is processed, a notification with your Charge and Rest. Posts " +
-                    "once a day, after your strap has synced the night.",
-                checked = morningReport,
-                onChange = {
-                    morningReport = it
-                    NoopPrefs.setMorningReportEnabled(context, it)
-                },
-            )
-            RowDivider()
-            FormToggleRow(
-                label = uiString(R.string.l10n_notifications_settings_screen_post_workout_summary_13e488f5),
-                help = "When a new workout syncs in, a notification with its Effort, duration and average " +
-                    "heart rate. Shows up after the session reaches NOOP on the next sync.",
-                checked = postWorkoutReport,
-                onChange = {
-                    postWorkoutReport = it
-                    NoopPrefs.setPostWorkoutReportEnabled(context, it)
-                    // Seed the frontier to the newest existing workout when turning ON, so enabling it
-                    // doesn't immediately fire a summary for a session already in history.
-                    if (it) vm.seedWorkoutReportFrontier()
-                },
-            )
-            RowDivider()
-            // #593: NOOP's own optimal-strain-reached nudge (not WHOOP's copy).
-            FormToggleRow(
-                label = uiString(R.string.l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b),
-                help = "Once a day, a notification when your Effort reaches the low end of today's optimal " +
-                    "strain range (from your recovery). Posts after your strap syncs and NOOP scores the day.",
-                checked = strainTargetReport,
-                onChange = {
-                    strainTargetReport = it
-                    NoopPrefs.setStrainTargetEnabled(context, it)
-                },
-            )
-        }
     }
-}
-
-// MARK: - Strap status (mirrors the three-state mapping from the Mac screen)
-
-private fun strapPillTitle(live: com.noop.ble.LiveState): String = when {
-    live.connected -> "Strap connected"
-    live.bonded -> "Strap idle"
-    else -> "Strap not connected"
-}
-
-private fun strapPillTone(live: com.noop.ble.LiveState): StrandTone = when {
-    live.connected -> StrandTone.Positive
-    live.bonded -> StrandTone.Warning
-    else -> StrandTone.Critical
 }
 
 @Composable
-private fun CallsCard(
+internal fun rememberEnabledChannels(): Map<String, Int> {
+    val context = LocalContext.current
+    var counts by remember(context) { mutableStateOf(emptyMap<String, Int>()) }
+    DisposableEffect(context) {
+        val stopObserving = NotifPrefs.observeEnabledChannels(context) { counts = it }
+        onDispose { stopObserving() }
+    }
+    return counts
+}
+
+// MARK: - Strap status
+
+@Composable
+internal fun WristAlertStatus(vm: AppViewModel) {
+    val live by vm.live.collectAsStateWithLifecycle()
+    Box(Modifier.padding(vertical = Metrics.space8)) {
+        if (live.connected) {
+            PillButton(
+                label = uiString(R.string.l10n_notifications_settings_screen_test_buzz_deeab5ae),
+                icon = Icons.Filled.GraphicEq,
+                enabled = live.bonded,
+                onClick = { vm.buzzWristAlert(2) },
+            )
+        } else {
+            StatePill(stringResource(R.string.forge_w_strap_not_connected), tone = StrandTone.Critical)
+        }
+    }
+}
+
+// MARK: - App notifications
+
+@Composable
+private fun AppNotificationsCard(
+    apps: List<NotifApp>,
+    activeApps: Set<String>,
     masterEnabled: Boolean,
-    callsEnabled: Boolean,
-    phoneCallsEnabled: Boolean,
-    voipCallsEnabled: Boolean,
-    pattern: BuzzPattern,
-    bonded: Boolean,
-    permissionDenied: Boolean,
-    onCallsEnabled: (Boolean) -> Unit,
-    onPhoneCallsEnabled: (Boolean) -> Unit,
-    onVoipCallsEnabled: (Boolean) -> Unit,
-    onPattern: (BuzzPattern) -> Unit,
-    onTest: () -> Unit,
+    onTest: ((String, String) -> Unit)?,
 ) {
     val contentAlpha = if (masterEnabled) 1f else Palette.disabledOpacity
     AlertSection(
-        icon = Icons.Filled.Call,
-        title = uiString(R.string.l10n_notifications_settings_screen_calls_0a19b7e2),
-        blurb = "Tap your wrist for incoming phone calls and strict best-effort VoIP calls.",
+        icon = Icons.Filled.NotificationsActive,
+        title = stringResource(R.string.fsp3_wrist_apps),
+        blurb = stringResource(if (apps.size <= 1) R.string.notif_discovered_apps_empty else R.string.notif_app_gestures),
     ) {
-        Column(modifier = Modifier.alphaIf(contentAlpha)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(uiString(R.string.l10n_notifications_settings_screen_buzz_on_incoming_calls_625804a1), style = NoopType.body, color = Palette.textPrimary)
-                    Text(
-                        uiString(R.string.l10n_notifications_settings_screen_uses_the_same_quiet_hours_and_03badcac),
-                        style = NoopType.footnote,
-                        color = Palette.textTertiary,
-                    )
-                }
-                if (callsEnabled) {
-                    PatternMenu(pattern = pattern, enabled = masterEnabled, appName = "calls", onSelect = onPattern)
-                    TestIconButton(enabled = masterEnabled && bonded, appName = "calls", onClick = onTest)
-                }
-                NoopSwitch(
-                    checked = callsEnabled,
-                    onChange = onCallsEnabled,
-                    enabled = masterEnabled,
-                    label = uiString(R.string.l10n_notifications_settings_screen_buzz_on_incoming_calls_625804a1),
-                )
-            }
-            if (callsEnabled) {
-                RowDivider()
-                FormToggleRow(
-                    label = uiString(R.string.l10n_notifications_settings_screen_phone_calls_b79420d9),
-                    help = "Needs Phone permission; NOOP never reads numbers or call logs.",
-                    checked = phoneCallsEnabled,
-                    enabled = masterEnabled,
-                    onChange = onPhoneCallsEnabled,
-                )
-                if (permissionDenied) {
-                    Text(
-                        uiString(R.string.l10n_notifications_settings_screen_phone_permission_was_denied_so_phone_db0ebdd8),
-                        style = NoopType.footnote,
-                        color = Palette.statusCritical,
-                        modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
-                    )
-                }
-                RowDivider()
-                FormToggleRow(
-                    label = uiString(R.string.l10n_notifications_settings_screen_voip_calls_96c5a102),
-                    help = "Detects call-style notifications from known calling apps.",
-                    checked = voipCallsEnabled,
-                    enabled = masterEnabled,
-                    onChange = onVoipCallsEnabled,
-                )
-            }
-        }
-    }
-}
-
-// MARK: - Delivery note (Notification Access requirement + deep link)
-
-@Composable
-private fun DeliveryNote() {
-    val context = LocalContext.current
-    val shape = RoundedCornerShape(10.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(Palette.surfaceInset)
-            .border(1.dp, Palette.accent.copy(alpha = 0.22f), shape)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(
-                Icons.Filled.Info,
-                contentDescription = null,
-                tint = Palette.accent,
-                modifier = Modifier.size(16.dp),
-            )
-            Text(
-                uiString(R.string.l10n_notifications_settings_screen_wrist_delivery_needs_notification_access_so_2a14e784),
-                style = NoopType.footnote,
-                color = Palette.textSecondary,
-            )
-        }
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .clickable {
-                    runCatching {
-                        context.startActivity(
-                            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        )
-                    }
-                }
-                .padding(horizontal = 2.dp, vertical = 2.dp)
-                .semantics { contentDescription = uiString(R.string.l10n_notifications_settings_screen_open_notification_access_settings_93fcd1bf) },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.OpenInNew,
-                contentDescription = null,
-                tint = Palette.accent,
-                modifier = Modifier.size(14.dp),
-            )
-            Text(uiString(R.string.l10n_notifications_settings_screen_open_notification_access_658fd30f), style = NoopType.caption, color = Palette.accent)
-        }
-    }
-}
-
-// MARK: - Category card (rows of apps, dimmed/disabled when master is off)
-
-@Composable
-private fun CategoryCard(
-    category: NotifCategory,
-    apps: List<NotifApp>,
-    masterEnabled: Boolean,
-    bonded: Boolean,
-    enabledState: SnapshotStateMap<String, Boolean>,
-    patternState: SnapshotStateMap<String, BuzzPattern>,
-    onToggle: (NotifApp, Boolean) -> Unit,
-    onPattern: (NotifApp, BuzzPattern) -> Unit,
-    onTest: (NotifApp) -> Unit,
-) {
-    val contentAlpha = if (masterEnabled) 1f else Palette.disabledOpacity
-    AlertSection(icon = category.icon, title = category.title) {
         Column(modifier = Modifier.alphaIf(contentAlpha)) {
             apps.forEachIndexed { idx, app ->
-                AppRow(
-                    app = app,
-                    enabled = enabledState[app.id] ?: false,
-                    pattern = patternState[app.id] ?: app.category.defaultPattern,
-                    interactive = masterEnabled,
-                    bonded = bonded,
-                    onToggle = { onToggle(app, it) },
-                    onPattern = { onPattern(app, it) },
-                    onTest = { onTest(app) },
-                )
-                if (idx < apps.size - 1) RowDivider()
+                key(app.id) {
+                    AppRow(app, app.id in activeApps, masterEnabled, onTest)
+                    if (idx < apps.size - 1) RowDivider()
+                }
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppRow(
     app: NotifApp,
-    enabled: Boolean,
-    pattern: BuzzPattern,
+    active: Boolean,
     interactive: Boolean,
-    bonded: Boolean,
-    onToggle: (Boolean) -> Unit,
-    onPattern: (BuzzPattern) -> Unit,
-    onTest: () -> Unit,
+    onTest: ((String, String) -> Unit)?,
 ) {
+    // Initialise from the saved channel choices. Subsequent edits leave the row where the user put it.
+    var channelsExpanded by rememberSaveable(app.id) { mutableStateOf(active) }
+    val context = LocalContext.current
+    var confirmRemoval by rememberSaveable(app.id) { mutableStateOf(false) }
+    val removable = app.id != context.packageName
+    val removeLabel = stringResource(R.string.l10n_devices_screen_remove_e963907d)
+    if (confirmRemoval) {
+        AlertDialog(
+            onDismissRequest = { confirmRemoval = false },
+            title = { Text(stringResource(R.string.notif_remove_app, app.name)) },
+            text = { Text(stringResource(R.string.notif_remove_app_detail)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRemoval = false
+                    NotifPrefs.removeApp(context, app.id)
+                }) { Text(removeLabel) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmRemoval = false }) { Text(stringResource(R.string.forge_cancel)) }
+            },
+        )
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
-            // An enabled app reads as a selected row: a soft accentMuted wash behind it.
+            .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(10.dp))
-            .then(if (enabled) Modifier.background(Palette.accentMuted) else Modifier)
-            .padding(horizontal = 8.dp),
+            .combinedClickable(
+                onClickLabel = stringResource(R.string.notif_app_channels),
+                onClick = { channelsExpanded = !channelsExpanded },
+                onLongClickLabel = if (removable) removeLabel else null,
+                onLongClick = if (removable) ({ confirmRemoval = true }) else null,
+            )
+            .padding(horizontal = Metrics.space8, vertical = Metrics.space4),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // App glyph in a rounded inset tile (stand-in for the real macOS app icon).
         Box(
             modifier = Modifier
                 .size(34.dp)
@@ -784,38 +499,114 @@ private fun AppRow(
                 .background(Palette.surfaceInset),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(app.glyph, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(18.dp))
-        }
-
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(app.name, style = NoopType.body, color = Palette.textPrimary)
-            Text(
-                stringResource(if (enabled) R.string.notif_buzzes_wrist else R.string.forge_st_off),
-                style = NoopType.footnote,
-                color = if (enabled) Palette.accent else Palette.textTertiary,
+            Icon(
+                Icons.Filled.NotificationsActive,
+                contentDescription = null,
+                tint = if (active) ForgeTokens.Color.systemBlue.resolve() else Palette.textSecondary,
+                modifier = Modifier.size(Metrics.iconSmall),
             )
         }
 
-        if (enabled) {
-            PatternMenu(
-                pattern = pattern,
-                enabled = interactive,
-                appName = app.name,
-                onSelect = onPattern,
+        Row(
+            modifier = Modifier.weight(1f)
+                .minimumInteractiveComponentSize(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(app.name, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+            Icon(
+                if (channelsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = null,
+                tint = Palette.textSecondary,
+                modifier = Modifier.size(Metrics.iconSmall),
             )
-            TestIconButton(enabled = interactive && bonded, appName = app.name, onClick = onTest)
         }
+    }
+    if (channelsExpanded) AppChannelSettings(app.id, interactive, onTest)
+}
 
-        NoopSwitch(
-            checked = enabled,
-            onChange = onToggle,
-            enabled = interactive,
-            label = uiString(R.string.l10n_notifications_settings_screen_app_name_wrist_alerts_dd3540fa, app.name),
-        )
+@Composable
+private fun AppChannelSettings(appId: String, interactive: Boolean, onTest: ((String, String) -> Unit)?) {
+    val context = LocalContext.current
+    var channels by remember(context, appId) { mutableStateOf(emptyList<WristAlertChannel>()) }
+    DisposableEffect(context, appId) {
+        val labels = if (appId == context.packageName) NoopWristChannels.labels(context) else emptyMap()
+        val stopObserving = NotifPrefs.observeChannels(context, appId, labels) { channels = it }
+        onDispose { stopObserving() }
+    }
+    Column(modifier = Modifier.padding(start = Metrics.space16, top = Metrics.space8, bottom = Metrics.space4)) {
+        Text(stringResource(R.string.notif_app_channels), style = NoopType.subhead, color = Palette.textSecondary)
+        if (channels.isEmpty()) {
+            Text(stringResource(R.string.notif_app_channels_empty), style = NoopType.footnote, color = Palette.textTertiary)
+        }
+        channels.forEach { channel ->
+            key(channel.id) {
+                val label = if (channel.label.isBlank()) stringResource(R.string.notif_default_channel) else channel.label
+                FormToggleRow(
+                    label = label,
+                    checked = channel.enabled,
+                    enabled = interactive,
+                    onChange = { NotifPrefs.setChannelEnabled(context, appId, channel.id, it) },
+                )
+                if (channel.enabled) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
+                    ) {
+                        PatternMenu(channel.pattern, interactive, label) {
+                            NotifPrefs.setChannelPattern(context, appId, channel.id, it)
+                        }
+                        if (onTest != null) TestIconButton(interactive, label) { onTest(appId, channel.id) }
+                    }
+                    if (channel.pattern == BuzzPattern.UntilTapped) {
+                        Text(
+                            stringResource(R.string.notif_until_tapped_help),
+                            style = NoopType.footnote,
+                            color = Palette.textTertiary,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
 // MARK: - Pattern menu (DropdownMenu replacing the macOS Menu)
+
+@Composable
+private fun BuzzPattern.localizedLabel(menu: Boolean = false): String = when (this) {
+    BuzzPattern.UntilTapped -> stringResource(R.string.notif_until_tapped)
+    is BuzzPattern.Custom -> if (menu) stringResource(R.string.forge_ap_custom)
+        else stringResource(R.string.forge_ap_custom) + " ($count)"
+    else -> pluralStringResource(R.plurals.notif_buzz_count, loops, loops)
+}
+
+@Composable
+private fun CustomBuzzDialog(current: Int?, onDismiss: () -> Unit, onConfirm: (BuzzPattern) -> Unit) {
+    var input by rememberSaveable { mutableStateOf(current?.toString().orEmpty()) }
+    val count = BuzzPattern.parseCount(input)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.forge_ap_custom)) },
+        text = {
+            OutlinedTextField(
+                value = input,
+                onValueChange = { if (it.all(Char::isDigit)) input = it },
+                label = { Text(stringResource(R.string.notif_custom_buzz_count)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                isError = input.isNotEmpty() && count == null,
+                singleLine = true,
+            )
+        },
+        confirmButton = {
+            TextButton(enabled = count != null, onClick = {
+                count?.let { onConfirm(BuzzPattern.Custom(it)) }
+            }) { Text(stringResource(R.string.forge_training_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_cancel)) }
+        },
+    )
+}
 
 @Composable
 private fun PatternMenu(
@@ -824,7 +615,14 @@ private fun PatternMenu(
     appName: String,
     onSelect: (BuzzPattern) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by remember(enabled) { mutableStateOf(false) }
+    var editing by rememberSaveable(enabled) { mutableStateOf(false) }
+    if (enabled && editing) {
+        CustomBuzzDialog((pattern as? BuzzPattern.Custom)?.count, onDismiss = { editing = false }) {
+            editing = false
+            onSelect(it)
+        }
+    }
     val shape = RoundedCornerShape(50)
     Box {
         Row(
@@ -844,7 +642,7 @@ private fun PatternMenu(
                 tint = Palette.textSecondary,
                 modifier = Modifier.size(12.dp),
             )
-            Text(pattern.label, style = NoopType.caption, color = Palette.textSecondary)
+            Text(pattern.localizedLabel(), style = NoopType.caption, color = Palette.textSecondary)
         }
         DropdownMenu(
             expanded = expanded,
@@ -855,14 +653,14 @@ private fun PatternMenu(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            p.label,
+                            p.localizedLabel(menu = true),
                             style = NoopType.body,
-                            color = if (p == pattern) Palette.accent else Palette.textPrimary,
+                            color = if (p::class == pattern::class) Palette.accent else Palette.textPrimary,
                         )
                     },
                     onClick = {
-                        onSelect(p)
                         expanded = false
+                        if (p is BuzzPattern.Custom) editing = true else onSelect(p)
                     },
                 )
             }
@@ -1031,7 +829,7 @@ private fun AlertSection(
 @Composable
 private fun FormToggleRow(
     label: String,
-    help: String,
+    help: String? = null,
     checked: Boolean,
     enabled: Boolean = true,
     onChange: (Boolean) -> Unit,
@@ -1039,12 +837,13 @@ private fun FormToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .minimumInteractiveComponentSize()
+            .padding(vertical = Metrics.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, style = NoopType.body, color = Palette.textPrimary)
-            Text(help, style = NoopType.footnote, color = Palette.textTertiary)
+            if (help != null) Text(help, style = NoopType.footnote, color = Palette.textTertiary)
         }
         Spacer(Modifier.width(16.dp))
         NoopSwitch(checked = checked, onChange = onChange, enabled = enabled, label = label)
@@ -1086,5 +885,5 @@ private fun RowDivider() {
     )
 }
 
-/** Apply a uniform alpha to a subtree (dims disabled category content). */
+/** Apply a uniform alpha to a subtree (dims disabled app rows). */
 private fun Modifier.alphaIf(value: Float): Modifier = this.alpha(value)

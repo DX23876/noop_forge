@@ -81,12 +81,14 @@ class MainActivity : ComponentActivity() {
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
+        com.noop.notif.StressCheckInNotifier.accept(intent)
         com.noop.notif.TrainingNotificationOpen.accept(this, intent)
     }
 
     /** The weight widgets follow the app to the front, as iOS's do (`WeightWidgets.refresh`). */
     override fun onResume() {
         super.onResume()
+        com.noop.notif.WristAlertAccess.reconcile(this)
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.WeightWidgets.refresh(applicationContext) } }
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
@@ -124,6 +126,7 @@ class MainActivity : ComponentActivity() {
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
+        com.noop.notif.StressCheckInNotifier.accept(intent)
         com.noop.notif.TrainingNotificationOpen.accept(this, intent)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // NOTE: `crash` stays RAW here on purpose. acknowledge() fingerprints what it is given, and

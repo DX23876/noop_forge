@@ -26,7 +26,7 @@ import java.util.Calendar
  * buttons answer through the shared core, as the Today prompt does.
  */
 object ActivitySuggestionNotifier {
-    private const val CHANNEL_ID = "noop_activity_detection"
+    internal const val CHANNEL_ID = "noop_activity_detection"
     private const val STATE_KEY = "noop.activityDetection.notifyState"
     private const val PAUSE_AFTER = 5
     private const val PAUSE_DAYS = 7
@@ -34,7 +34,7 @@ object ActivitySuggestionNotifier {
     internal const val ACTION_NOT_TRAINING = "com.noop.activity.NOT_TRAINING"
     internal const val EXTRA_ID = "suggestionId"
 
-    private fun on(context: Context) = CoreActivity.enabled(context) &&
+    internal fun on(context: Context) = CoreActivity.enabled(context) &&
         NoopPrefs.of(context).getBoolean(CoreActivity.KEY_NOTIFY, true)
 
     private fun notificationId(id: String) = 7400 + (id.hashCode() and 0x7FFF)

@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit
  * and posts. It describes load only: whether the load is working is what the Training Load statement decides.
  */
 object TrainingLoadNotifier {
-    private const val CHANNEL = "noop_training_load"
+    internal const val CHANNEL = "noop_training_load"
     private const val KEY_ENABLED = "behavior.trainingLoadAlert"
     private fun episodeKey(kind: String) = "behavior.trainingLoadAlert.$kind.active"
 
@@ -70,8 +70,8 @@ object TrainingLoadNotifier {
                 return@forEach
             }
             // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core). An
-            // alert that went out, or that the budget or the mode ruled out, opens the episode; one the night, the
-            // wind-down or the quiet hours held back leaves it closed, so the next read asks again.
+            // alert that went out, or that the budget or the mode ruled out, opens the episode; one the night or the
+            // wind-down held back leaves it closed, so the next read asks again.
             val id = "training-load-${d.kind}-${java.time.LocalDate.now()}"
             val decision = com.noop.core.CoreRhythm.decide(context, "trainingLoad", id)
             if (decision != null && !decision.settles) return@forEach
