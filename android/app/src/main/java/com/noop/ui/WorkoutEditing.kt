@@ -24,12 +24,18 @@ object WorkoutEditing {
      * Classify a row's origin from its `source`. Order matters: the computed detected source
      * "<id>-noop" also contains "whoop", so the "-noop" suffix is checked FIRST — otherwise a
      * detected bout would read as an imported WHOOP row and become un-dismissable.
+     *
+     * A suggestion the wearer confirmed (`detected-confirmed`, written by `confirmActivitySuggestion`) is the
+     * wearer's own session, as `WorkoutSource.confirmed` is on iOS, so it is edited and deleted like a manual one.
+     * It used to fall through to APPLE: the menu then offered only "Duplicate as manual", and the duplicate left the
+     * confirmed session behind with no way to delete it.
      */
     fun classify(source: String): WorkoutSource {
         val s = source.lowercase()
         return when {
             s.endsWith("-noop") -> WorkoutSource.DETECTED // BEFORE whoop: "my-whoop-noop" contains "whoop"
             s == "manual" -> WorkoutSource.MANUAL
+            s == CONFIRMED_SUGGESTION_SOURCE -> WorkoutSource.MANUAL // the wearer's own, like iOS `.confirmed`
             s == "lifting" -> WorkoutSource.LIFTING       // imported Hevy / Liftosaur strength session
             s == "activity-file" -> WorkoutSource.ACTIVITY_FILE // imported GPX / TCX / FIT activity file
             s.contains("whoop") -> WorkoutSource.WHOOP
@@ -57,6 +63,9 @@ object WorkoutEditing {
 
     /** How far a "Duplicate as manual" copy starts after its original, so the two never share a key. */
     const val COPY_OFFSET_S = 1L
+
+    /** The source of a confirmed activity suggestion (Swift `WorkoutSource.confirmedSuggestionSource`). */
+    const val CONFIRMED_SUGGESTION_SOURCE = "detected-confirmed"
 
     /** [displaySport] in the wearer's language, for display only ([com.noop.core.CoreSportName]). */
     fun localizedSport(sport: String): String = com.noop.core.CoreSportName.name(sport)

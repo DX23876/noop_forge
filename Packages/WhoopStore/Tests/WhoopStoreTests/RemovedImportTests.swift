@@ -41,6 +41,16 @@ final class RemovedImportTests: XCTestCase {
         XCTAssertEqual(kept.count, 1)
     }
 
+    func testAnImportedActivityFileCanBeRemovedAndStaysAwayOnReimport() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.upsertWorkouts([row(1_000, "Cycling", source: "activity-file")], deviceId: "activity-file")
+        let removed = try await store.removeImportedWorkout(deviceId: "activity-file", startTs: 1_000)
+        XCTAssertTrue(removed)
+        _ = try await store.upsertWorkouts([row(1_000, "Cycling", source: "activity-file")], deviceId: "activity-file")
+        let left = try await store.workouts(deviceId: "activity-file", from: 0, to: 10_000, limit: 10)
+        XCTAssertEqual(left, [], "importing the same file again does not bring the session back")
+    }
+
     func testAHealthConnectImportNeitherStoresNorReportsARemovedSession() async throws {
         let store = try await WhoopStore.inMemory()
         let input: [String: [HealthConnectRows.Row]] = ["workout": [[

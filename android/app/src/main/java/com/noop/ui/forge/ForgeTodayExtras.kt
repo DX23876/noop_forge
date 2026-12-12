@@ -87,10 +87,7 @@ internal fun rememberWorkoutOpener(viewModel: AppViewModel): (com.noop.data.Work
         })
     }
     editing?.let { (row, copy) ->
-        com.noop.ui.ManualWorkoutDialog(editing = row, isCopy = copy, onDismiss = { editing = null }, onSave = { saved, replacing ->
-            viewModel.saveManualWorkout(saved, if (copy) null else replacing)
-            editing = null
-        })
+        ForgeWorkoutEditDialog(viewModel, row, copy, onClose = { editing = null })
     }
     return { detail = it }
 }
