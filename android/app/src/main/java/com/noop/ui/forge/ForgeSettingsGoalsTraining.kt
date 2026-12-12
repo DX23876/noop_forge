@@ -296,7 +296,10 @@ internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: (
         LinkRow(stringResource(R.string.fsp1_help_teach), stringResource(R.string.fsp1_help_teach_note), onClick = onOpenDonation)
         if (suggestions) {
             // Activity detection's own choices (decision 2026-10-31); a WHOOP 4.0 counts no steps.
-            val noSteps = remember { activeStrapCountsNoSteps(context) }
+            // Off the main thread: it asks the core's registry (`runBlocking`), which waits behind the core's work.
+            val noSteps by androidx.compose.runtime.produceState(false) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { activeStrapCountsNoSteps(context) }
+            }
             RowDivider()
             ToggleRow(stringResource(R.string.forge_st_detect_walks),
                       if (noSteps) stringResource(R.string.forge_st_no_steps) else null,

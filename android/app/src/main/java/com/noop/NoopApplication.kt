@@ -185,7 +185,32 @@ class NoopApplication : Application() {
      * Fail-open: an unreadable registry or an unclassifiable row keeps today's behaviour. Only a
      * POSITIVELY non-WHOOP active device falls back to the legacy id. Swift twin: `BLEManager.bootstrapStore`.
      */
-    private fun whoopStartupDeviceId(): String {
+    private fun whoopStartupDeviceId(): String = whoopStartupIdCache ?: resolveWhoopStartupDeviceId()
+
+    /** [whoopStartupDeviceId] as [warmStartupIds] resolved it off the main thread, or null before that ran. */
+    @Volatile private var whoopStartupIdCache: String? = null
+
+    /** Whether [warmStartupIds] has run, so the first screen and the BLE client read both ids without blocking. */
+    @Volatile var startupIdsReady: Boolean = false
+        private set
+
+    /**
+     * Resolves, OFF the main thread, the two registry reads the first screen needs: [activeDeviceId] and the BLE
+     * client's [whoopStartupDeviceId]. Both are blocking core queries, and on the first launch after an update the
+     * core is still opening (and migrating) its store, so on Main they parked the UI thread in `runBlocking` until
+     * Android killed the app (field ANR traces 2026-12-12: AppViewModel.<init> → `ble` → activeDeviceId →
+     * runBlocking, with SwiftCore.openStore still running). The core's main actor drains on that same thread, which
+     * can turn the wait into a deadlock, as in #101. MainActivity runs this before it composes the app.
+     */
+    fun warmStartupIds() {
+        check(android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) { "warmStartupIds blocks: call it off Main" }
+        if (startupIdsReady) return
+        activeDeviceId
+        whoopStartupIdCache = resolveWhoopStartupDeviceId()
+        startupIdsReady = true
+    }
+
+    private fun resolveWhoopStartupDeviceId(): String {
         val id = activeDeviceId
         val rows = runCatching { runBlocking { deviceRegistry.all() } }.getOrNull() ?: return id
         val row = rows.firstOrNull { it.id == id } ?: return id
