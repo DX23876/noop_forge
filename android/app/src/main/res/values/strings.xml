@@ -8953,4 +8953,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_your_data_sub">What is recorded, where it is kept and what can leave.</string>
     <string name="forge_your_data_on_phone">On this phone</string>
     <string name="forge_your_data_ecg">On an MG, a reading you start yourself. It stays on this phone.</string>
+    <string name="forge_axis_hm">%1$d:%2$02d</string>
 </resources>

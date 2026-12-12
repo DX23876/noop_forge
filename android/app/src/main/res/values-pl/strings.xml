@@ -9040,4 +9040,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_your_data_sub">Co jest rejestrowane, gdzie jest przechowywane i co może opuścić urządzenie.</string>
     <string name="forge_your_data_on_phone">Na tym telefonie</string>
     <string name="forge_your_data_ecg">Na MG pomiar, który uruchamiasz sam. Zostaje na tym telefonie.</string>
+    <string name="forge_axis_hm">%1$d:%2$02d</string>
 </resources>

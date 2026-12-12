@@ -47,6 +47,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.noop.R
 import androidx.compose.ui.unit.sp
 import com.noop.core.SwiftCore
 import kotlinx.coroutines.Dispatchers
@@ -205,7 +207,7 @@ private fun DebtChartCard(h: CoreSleepReadouts.DebtHistory) {
                 Column(Modifier.height(180.dp), verticalArrangement = Arrangement.SpaceBetween) {
                     listOf(top, top / 2, 0.0).forEach { v ->
                         val m = (v * 60).toInt()
-                        Text("${m / 60}:${"%02d".format(m % 60)}", style = axisStyle, color = axisColor)
+                        Text(stringResource(R.string.forge_axis_hm, m / 60, m % 60), style = axisStyle, color = axisColor)
                     }
                 }
                 Spacer(Modifier.width(6.dp))

@@ -8893,4 +8893,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_your_data_sub">Was aufgezeichnet wird, wo es liegt und was es verlassen kann.</string>
     <string name="forge_your_data_on_phone">Auf diesem Telefon</string>
     <string name="forge_your_data_ecg">Beim MG eine Messung, die du selbst startest. Sie bleibt auf diesem Telefon.</string>
+    <string name="forge_axis_hm">%1$d:%2$02d</string>
 </resources>

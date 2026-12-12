@@ -94,6 +94,9 @@ private enum class ExploreRange(val days: Int?, val label: String, val windowNam
     val reachesDeep: Boolean get() = days == null || days > WhoopRepository.RECENT_DAYS_CAP
 }
 
+/** The explorer's data-basis window: thirteen weeks, a quarter (iOS `MetricExplorerView.basisWeeks`). */
+private const val EXPLORE_BASIS_WEEKS = 13
+
 // MARK: - Metric descriptor (Android analogue of MetricCatalog's MetricDescriptor)
 
 /**
@@ -101,9 +104,6 @@ private enum class ExploreRange(val days: Int?, val label: String, val windowNam
  * from. [dailyPick] is non-null for built-in DailyMetric columns; otherwise the series
  * is loaded from the metricSeries table under [seriesKey].
  */
-/** The explorer's data-basis window: thirteen weeks, a quarter (iOS `MetricExplorerView.basisWeeks`). */
-private const val EXPLORE_BASIS_WEEKS = 13
-
 private data class MetricSpec(
     val key: String,
     val title: String,

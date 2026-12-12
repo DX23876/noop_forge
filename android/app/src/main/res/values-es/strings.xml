@@ -8971,4 +8971,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_your_data_sub">Qué se registra, dónde se guarda y qué puede salir.</string>
     <string name="forge_your_data_on_phone">En este teléfono</string>
     <string name="forge_your_data_ecg">En un MG, una lectura que inicias tú. Se queda en este teléfono.</string>
+    <string name="forge_axis_hm">%1$d:%2$02d</string>
 </resources>

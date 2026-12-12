@@ -8777,4 +8777,5 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_your_data_sub">记录了什么、存放在哪里、哪些内容可以离开。</string>
     <string name="forge_your_data_on_phone">在这部手机上</string>
     <string name="forge_your_data_ecg">在 MG 上由你自己开始测量。数据留在这部手机上。</string>
+    <string name="forge_axis_hm">%1$d:%2$02d</string>
 </resources>

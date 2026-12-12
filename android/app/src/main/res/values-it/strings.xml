@@ -8939,4 +8939,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_your_data_sub">Cosa viene registrato, dove è conservato e cosa può uscire.</string>
     <string name="forge_your_data_on_phone">Su questo telefono</string>
     <string name="forge_your_data_ecg">Su un MG, una misurazione che avvii tu. Resta su questo telefono.</string>
+    <string name="forge_axis_hm">%1$d:%2$02d</string>
 </resources>
