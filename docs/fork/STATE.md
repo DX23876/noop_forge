@@ -711,10 +711,11 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
 
 Closed on Android: b51fb4e04f (goal period page), 8c7d0b5b0f, 00f682cd29, 32be4b8662 (planner coach),
 dcf71654ae (Studio review switch), 3bdf828abd (header sliders, stress date, new chat per page question),
-39cab00403 (best split note). Readouts round f1199459a6 in progress: sleep debt page, steady bedtime,
-wear calendar and data basis lines are on Android (51135c7e3, 2d30e464e). Still open for f1199459a6:
-Compare (CompareReading: runs that break lines at gaps, shared days line, day shift picker, verdict
-captions), Your data page (DataExits), strap battery page (StrapBatteryStatus). The last commit of that
-round carries `Android-closes: f1199459a6`. Not yet run on this tree: Tools/local-tests.sh, Android unit
-tests, Tools Python tests, i18n gate. The earlier local-tests failure (CoachSemanticMemorySourceTests) is
-fixed in 4167e1ea1 but not re-run.
+39cab00403 (best split note) and f1199459a6, the readouts round: sleep debt page, steady bedtime, wear
+calendar, data basis lines (51135c7e3, 2d30e464e), Compare runs, shared days, day shift and verdict words
+(76ef637b3, core op `compare.read`), the Your data page (d96d54a19, `coach.yourData` over DataExits) and one
+strap battery status for the battery page, the strap pill and the hub row (9d06e08bf, `battery.status`).
+VitalReadout and SleepNeedGap were already on Android. `check_platform_parity.py --debt` reports no open
+follow-ups. Passed on this tree: Tools Python tests (757), i18n gate, doc lint, `swift test` for the new core
+tests, `compileFullDebugKotlin`. Full `Tools/local-tests.sh` running on e4cf61dbf. Not photographed on a
+device yet: the Android pages of this round.
