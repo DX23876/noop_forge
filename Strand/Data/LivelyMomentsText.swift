@@ -9,26 +9,36 @@ import WhoopStore
 /// one not said in the last three weeks and keeps silent when both were.
 enum LivelyMomentsText {
     /// The rows for now, read from the store, with the repeat log updated.
-    static func messages(reader: StoreReader, now: Date = Date(), defaults: UserDefaults = .standard) async -> [MomentumMessage] {
-        let facts = await LivelyMoments.read(reader: reader, now: now)
+    /// `dismissedDetectedSpans` are the detected workouts the wearer deleted; `patternsShown` and `distance` are the
+    /// owner's patterns switch and the exercise distance unit where the host keeps them itself (Android), else read
+    /// from the defaults.
+    static func messages(reader: StoreReader, now: Date = Date(), defaults: UserDefaults = .standard,
+                         dismissedDetectedSpans: [String] = [], patternsShown: Bool? = nil,
+                         distance: UnitSystem? = nil) async -> [MomentumMessage] {
+        let facts = await LivelyMoments.read(reader: reader, now: now, dismissedDetectedSpans: dismissedDetectedSpans)
         let today = StoreReader.localDayKey(now)
+        let unit = distance ?? UnitPrefs.resolveDistance(system: UnitPrefs.currentSystem(),
+                                                         override: defaults.string(forKey: UnitPrefs.distanceSystemKey) ?? "")
         var log = LivelyMoments.RepeatGuard.load(defaults)
         var out: [MomentumMessage] = []
         if let morning = facts.morning,
            let headline = LivelyMoments.RepeatGuard.choose(morningHeadlines(morning), kind: MomentumKind.morningTalk.rawValue,
-                                                           log: log, today: today) {
-            log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.morningTalk.rawValue, into: log, today: today)
+                                                           moment: "night:" + morning.day, log: log, today: today) {
+            log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.morningTalk.rawValue,
+                                                    moment: "night:" + morning.day, into: log, today: today)
             out.append(message(morning, headline: headline))
         }
         if let workout = facts.workout,
-           let headline = LivelyMoments.RepeatGuard.choose(workoutHeadlines(workout), kind: MomentumKind.workoutMoment.rawValue,
-                                                           log: log, today: today) {
-            log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.workoutMoment.rawValue, into: log, today: today)
+           let headline = LivelyMoments.RepeatGuard.choose(workoutHeadlines(workout, distance: unit),
+                                                           kind: MomentumKind.workoutMoment.rawValue,
+                                                           moment: "session:\(workout.start)", log: log, today: today) {
+            log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.workoutMoment.rawValue,
+                                                    moment: "session:\(workout.start)", into: log, today: today)
             out.append(message(workout, headline: headline))
         }
         LivelyMoments.RepeatGuard.save(log, defaults)
         // Running experiments (package 8), under the owner's patterns switch like the rest of them.
-        if defaults.bool(forKey: PatternSuggestionsText.showKey) {
+        if patternsShown ?? defaults.bool(forKey: PatternSuggestionsText.showKey) {
             out += await experimentReminders(store: reader.store, today: today)
         }
         return out
@@ -95,14 +105,15 @@ enum LivelyMomentsText {
 
     // MARK: - Honouring a workout
 
-    static func workoutHeadlines(_ w: LivelyMoments.Workout) -> [String] {
+    static func workoutHeadlines(_ w: LivelyMoments.Workout, distance unit: UnitSystem = .metric) -> [String] {
         let sport = WorkoutSource.localizedDisplaySport(w.sport)
         let length = MomentumBuilder.durationText(w.minutes)
         switch w.highlight {
         case .farthest(_, let km):
-            let distance = km.formatted(.number.precision(.fractionLength(1)))
-            return [String(localized: "\(sport): your farthest in three months, \(distance) km."),
-                    String(localized: "\(sport), \(distance) km: farther than any in the last three months.")]
+            // In the wearer's exercise distance unit, as every other distance.
+            let distance = UnitFormatter.distanceFromKilometers(km, system: unit)
+            return [String(localized: "\(sport): your farthest in three months, \(distance)."),
+                    String(localized: "\(sport), \(distance): farther than any in the last three months.")]
         case .longest:
             return [String(localized: "\(sport): your longest session in three months, \(length)."),
                     String(localized: "\(sport) for \(length): none of the last three months lasted this long.")]

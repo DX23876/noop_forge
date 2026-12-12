@@ -80,6 +80,8 @@ object CoreMessages {
     fun readAll(inbox: String?): String? = mark("messages.readAll", inbox) {}
     fun dismiss(inbox: String?, id: String): String? = mark("messages.dismiss", inbox) { put("id", id) }
     fun remove(inbox: String?, kind: String): String? = mark("messages.remove", inbox) { put("kind", kind) }
+    fun removeAnswered(inbox: String?, id: String, action: String): String? =
+        mark("messages.removeAnswered", inbox) { put("id", id); put("action", action) }
 
     /** The letter [id] laid out for its page, or null when it is not a letter or not in [inbox]. */
     fun letter(inbox: String?, id: String, coachName: String): Letter? {
@@ -116,6 +118,10 @@ object CoreMessages {
 
     /** How letters reach the wearer (`CoachLetterMode`): "popup", "inbox" or "off"; same key as the iPhone. */
     const val LETTER_MODE_KEY = "messages.letters.mode"
+
+    /** How letters arrive (`popup`, `inbox`, `off`), where the picker on the messages page stores it. */
+    fun letterMode(context: android.content.Context): String =
+        com.noop.ui.NoopPrefs.of(context).getString(LETTER_MODE_KEY, "popup") ?: "popup"
 
     /** The page's topics (`AppMessageTopics.all`), each with a switch for its notifications. */
     val topics = listOf("strap", "sleep", "body", "activity", "goals", "data", "coach")

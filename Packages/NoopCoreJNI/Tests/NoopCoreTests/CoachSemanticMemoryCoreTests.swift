@@ -12,6 +12,14 @@ final class CoachSemanticMemoryCoreTests: XCTestCase {
         JournalEntry(day: day, question: question, answeredYes: yes, notes: note)
     }
 
+    func testOneSensitivityRuleReadsTheQuestionAndItsNotes() {
+        // The days in words and the journal documents ask the same question of an entry (review 2026-12-12): an
+        // entry private only by its notes is private for both.
+        let byNote = entry("2026-12-01", "Evening routine", true, note: "CBD-Öl vor dem Schlafen")
+        XCTAssertTrue(CoachSemanticMemory.isSensitiveJournal(byNote))
+        XCTAssertFalse(CoachSemanticMemory.isSensitiveJournal(entry("2026-12-01", "Evening routine", true)))
+    }
+
     func testTheCutoffIsThePreviousCalendarMonth() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!

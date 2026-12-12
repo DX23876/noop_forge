@@ -69,6 +69,10 @@ object CoreMomentum {
             .put("lastKind", prefs.getString(LAST_KIND, "") ?: "")
             .put("lastAt", if (prefs.contains(LAST_AT_MILLIS)) prefs.getLong(LAST_AT_MILLIS, 0L) / 1000.0
                  else (prefs.all[LAST_AT] as? Number)?.toDouble() ?: 0.0)
+        // The owner's patterns switch and the distance unit live in Kotlin's preferences, not the core's.
+        args.put("patternsShown", context.getSharedPreferences(CorePatternSuggestions.PREFS, Context.MODE_PRIVATE)
+            .getBoolean(CorePatternSuggestions.SHOW_KEY, false))
+        args.put("distanceSystem", com.noop.ui.UnitPrefs.distanceSystem(context).raw)
         live.healthAlert?.let { args.put("healthAlert", it) }
         live.strapHoursRemaining?.let { args.put("strapHoursRemaining", it) }
         live.cyclePhase?.let { args.put("cyclePhase", it) }

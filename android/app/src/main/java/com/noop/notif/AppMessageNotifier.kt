@@ -251,10 +251,16 @@ object WeekRecapNotifier {
                                      mayNotify = prefs.getBoolean(KEY_NOTIFY, false), notBeforeSeconds = recap.notBefore)
             // The coach writes the week as a letter in its own words, one attempt a week (iOS `checkWeekRecap`).
             if (prefs.getString(com.noop.core.CoreMessages.LETTER_MODE_KEY, "popup") == "off") return
-            if (prefs.getString(KEY_LETTER_ATTEMPT, null) == recap.id) return
             val store = UpdateStore.from(context)
             val row = store.messages.firstOrNull { it.id == recap.id } ?: return
-            prefs.edit().putString(KEY_LETTER_ATTEMPT, recap.id).apply()
+            // The letter and the words it is written from (`CoachLetterWriting.attempt`): new figures for the week
+            // drop the old prose and allow one more attempt.
+            val attempt = recap.id + "|" + row.body
+            if (prefs.getString(KEY_LETTER_ATTEMPT, null) == attempt) return
+            // The attempt counts only once the coach may write (iOS checks `canWriteLetter` first): a key or consent
+            // added later in the week still gets this week's letter.
+            if (!com.noop.core.CoreCoach.canWriteLetter()) return
+            prefs.edit().putString(KEY_LETTER_ATTEMPT, attempt).apply()
             val text = com.noop.core.CoreCoach.writeLetter(recap.kind, recap.id, row.body) ?: return
             store.setLetterText(recap.id, text)
         }
@@ -290,6 +296,8 @@ object PatternLetterNotifier {
             if (!com.noop.core.SwiftCore.available) return
             val prefs = context.getSharedPreferences(com.noop.core.CorePatternSuggestions.PREFS, Context.MODE_PRIVATE)
             if (!prefs.getBoolean(com.noop.core.CorePatternSuggestions.SHOW_KEY, false)) return
+            // Letters off: suggestions and results wait on the coach's memory page only.
+            if (com.noop.core.CoreMessages.letterMode(context) == "off") return
             val store = UpdateStore.from(context)
             for (letter in com.noop.core.CorePatternSuggestions.letters(context)) {
                 store.postMessage(letter.kind, id = letter.id, title = letter.title, body = letter.body)

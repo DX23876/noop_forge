@@ -8946,6 +8946,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="letter_mode_off">Desligadas</string>
     <string name="letter_mode_note">O resumo da semana chega como carta do coach. Com uma chave, o coach escreve-a com as suas palavras.</string>
     <string name="coach_semantic_model_ready">O modelo de memória está neste telemóvel</string>
+    <string name="coach_semantic_model_install_failed">O modelo está neste telemóvel, mas esta versão ainda não o consegue usar.</string>
     <string name="coach_semantic_model_delete">Eliminar</string>
     <string name="forge_arrange_drag">Arrasta um cartão para cima de outro para o mover. O menos oculta-o.</string>
     <string name="forge_arrange_hidden">Ocultos</string>

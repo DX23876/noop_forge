@@ -7,8 +7,13 @@ import StrandAnalytics
 
 /// The rules a letter is written under, on top of the persona.
 enum CoachLetterWriting {
-    /// The id of the last letter the coach tried to write, so a check that repeats never asks twice.
+    /// The last letter the coach tried to write, so a check that repeats never asks twice.
     static let attemptKey = "messages.letters.attempt"
+
+    /// What `attemptKey` holds: the letter and the app's words it was written from. New figures for the same week
+    /// change the words, the inbox drops the coach's old prose (`AppMessageInbox.upsert`), and this lets it write once
+    /// more. Android keeps the same value (`WeekRecapNotifier`).
+    static func attempt(id: String, body: String) -> String { id + "|" + body }
 
     static let rules = """
     Write a short personal letter to the wearer about the week described below, in two or three short paragraphs \

@@ -96,18 +96,27 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { runCatching { com.noop.ui.forge.studio.StudioReminderScheduler.replan(applicationContext) } }
         // The coach memory works its backlog at the daily-use pace while the app is open and, with "always ready",
         // loads its model now (iOS `semanticMemoryAppBecameActive`).
+        val memorySeq = com.noop.core.CoreCoachMemory.nextLifecycleSeq()
         lifecycleScope.launch(Dispatchers.IO) {
             runCatching {
                 com.noop.ai.CoachMemoryModel.installIfPresent(applicationContext)
-                com.noop.core.CoreCoachMemory.appBecameActive(applicationContext)
+                com.noop.core.CoreCoachMemory.appBecameActive(applicationContext, memorySeq)
             }
         }
+    }
+
+    /** While NOOP is in front the device state reaches the core whenever it changes (pace rule, as on iOS). */
+    override fun onStart() {
+        super.onStart()
+        runCatching { com.noop.core.CoreCoachMemory.startWatching(applicationContext) }
     }
 
     /** Leaving the app stops the memory's work and releases its model, as iOS does on background. */
     override fun onStop() {
         super.onStop()
-        Thread { runCatching { com.noop.core.CoreCoachMemory.appWentToBackground() } }.start()
+        runCatching { com.noop.core.CoreCoachMemory.stopWatching(applicationContext) }
+        val memorySeq = com.noop.core.CoreCoachMemory.nextLifecycleSeq()
+        Thread { runCatching { com.noop.core.CoreCoachMemory.appWentToBackground(memorySeq) } }.start()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -158,7 +158,8 @@ private fun ForgeMorningJournalHost(paused: Boolean, onOpenCoach: () -> Unit) {
                     if (due) { open = true; return@launch }
                     val store = com.noop.ui.UpdateStore.from(context)
                     val letter = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        runCatching { store.popupLetter() }.getOrNull()
+                        // The mode as the picker stored it (it lives with the app's preferences, not the inbox's).
+                        runCatching { store.popupLetter(com.noop.core.CoreMessages.letterMode(context)) }.getOrNull()
                     }
                     if (letter != null) { store.markMessageRead(letter); letterId = letter }
                 }

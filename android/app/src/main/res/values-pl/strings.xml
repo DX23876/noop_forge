@@ -9023,6 +9023,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="letter_mode_off">Wyłączone</string>
     <string name="letter_mode_note">Podsumowanie tygodnia przychodzi jako list od coacha. Z kluczem coach pisze go własnymi słowami.</string>
     <string name="coach_semantic_model_ready">Model pamięci jest na tym telefonie</string>
+    <string name="coach_semantic_model_install_failed">Model jest na tym telefonie, ale ta wersja nie może go jeszcze używać.</string>
     <string name="coach_semantic_model_delete">Usuń</string>
     <string name="forge_arrange_drag">Przeciągnij kartę na inną, aby ją przenieść. Minus ją ukrywa.</string>
     <string name="forge_arrange_hidden">Ukryte</string>

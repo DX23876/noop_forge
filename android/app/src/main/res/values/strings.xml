@@ -8936,6 +8936,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="letter_mode_off">Off</string>
     <string name="letter_mode_note">The weekly review comes as a letter from the coach. With a key, the coach writes it in its own words.</string>
     <string name="coach_semantic_model_ready">Memory model is on this phone</string>
+    <string name="coach_semantic_model_install_failed">The model is on this phone, but this build cannot use it yet.</string>
     <string name="coach_semantic_model_delete">Delete</string>
     <string name="forge_arrange_drag">Drag a card onto another to move it. The minus hides it.</string>
     <string name="forge_arrange_hidden">Hidden</string>

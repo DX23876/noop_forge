@@ -26,7 +26,10 @@ protocol CoachMemoryIndex: AnyObject {
     func performMaintenance(conversations: [CoachConversation], journalEntries: [JournalEntry],
                             allowedScopes: Set<SemanticConsentScope>, limit: Int?,
                             context: IndexingConditions.Context) async
-    func appBecameActive()
+    /// Marks the app as in front and returns the mark; `appBecameActive(generation:)` does nothing once the app left
+    /// again after that mark (Android's lifecycle reports arrive on threads and can overtake each other).
+    func markForeground() -> Int
+    func appBecameActive(generation: Int?)
     func appWentToBackground() async
     func reconcile(conversations: [CoachConversation], journalEntries: [JournalEntry],
                    allowedScopes: Set<SemanticConsentScope>) async
@@ -53,7 +56,8 @@ final class NoCoachMemoryIndex: CoachMemoryIndex {
     func performMaintenance(conversations: [CoachConversation], journalEntries: [JournalEntry],
                             allowedScopes: Set<SemanticConsentScope>, limit: Int?,
                             context: IndexingConditions.Context) async {}
-    func appBecameActive() {}
+    func markForeground() -> Int { 0 }
+    func appBecameActive(generation: Int?) {}
     func appWentToBackground() async {}
     func reconcile(conversations: [CoachConversation], journalEntries: [JournalEntry],
                    allowedScopes: Set<SemanticConsentScope>) async {}

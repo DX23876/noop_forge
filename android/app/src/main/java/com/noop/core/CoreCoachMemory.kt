@@ -33,15 +33,66 @@ object CoreCoachMemory {
 
     fun setKeepReady(on: Boolean): Status? = call("coach.semantic.setKeepReady", JSONObject().put("on", on))?.let(::parse)
 
-    /** Works the backlog until it is empty, the pace rule stops it or [stop] cancels it. */
-    fun run(context: Context, kind: String): Status? =
-        call("coach.semantic.run", conditions(context).put("context", kind))?.let(::parse)
+    /** Works the backlog until it is empty, the pace rule stops it or [stop] cancels it. The device state is reported
+     *  again whenever it changes while the run lasts, so unplugging, power saver or warmth stop it as on iOS. */
+    fun run(context: Context, kind: String): Status? {
+        startWatching(context)
+        try {
+            return call("coach.semantic.run", conditions(context).put("context", kind))?.let(::parse)
+        } finally {
+            stopWatching(context)
+        }
+    }
+
+    private var watchers = 0
+    private var receiver: android.content.BroadcastReceiver? = null
+    private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
+
+    /** Reports charger, battery, power saver and warmth to the core each time one changes, until [stopWatching]
+     *  (counted, so the app in front and a night run can both watch). The pace rule reads them on every pass. */
+    @Synchronized
+    fun startWatching(context: Context) {
+        if (watchers++ > 0) return
+        val app = context.applicationContext
+        val report = { Thread { runCatching { call("coach.semantic.conditions", conditions(app)) } }.start() }
+        val r = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: Context?, intent: Intent?) { report() }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_BATTERY_CHANGED)
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+        }
+        runCatching { app.registerReceiver(r, filter) }.onSuccess { receiver = r }
+        val power = app.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        if (Build.VERSION.SDK_INT >= 29 && power != null) {
+            val listener = PowerManager.OnThermalStatusChangedListener { report() }
+            runCatching { power.addThermalStatusListener(listener) }.onSuccess { thermalListener = listener }
+        }
+    }
+
+    @Synchronized
+    fun stopWatching(context: Context) {
+        if (watchers == 0 || --watchers > 0) return
+        val app = context.applicationContext
+        receiver?.let { runCatching { app.unregisterReceiver(it) } }
+        receiver = null
+        val power = app.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        if (Build.VERSION.SDK_INT >= 29) thermalListener?.let { runCatching { power?.removeThermalStatusListener(it) } }
+        thermalListener = null
+    }
 
     fun stop() { call("coach.semantic.stop", JSONObject()) }
 
-    fun appBecameActive(context: Context) { call("coach.semantic.active", conditions(context)) }
+    private val lifecycleSeq = java.util.concurrent.atomic.AtomicInteger(0)
 
-    fun appWentToBackground() { call("coach.semantic.background", JSONObject()) }
+    /** Numbers a front or back transition where it happens (the main thread), before the call goes to a thread. */
+    fun nextLifecycleSeq(): Int = lifecycleSeq.incrementAndGet()
+
+    fun appBecameActive(context: Context, seq: Int) { call("coach.semantic.active", conditions(context).put("seq", seq)) }
+
+    fun appWentToBackground(seq: Int) { call("coach.semantic.background", JSONObject().put("seq", seq)) }
 
     /** Charger, battery, power saver and warmth, as the core's pace rule (`IndexingPace`) reads them. */
     fun conditions(context: Context): JSONObject {

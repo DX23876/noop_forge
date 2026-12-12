@@ -477,7 +477,8 @@ struct StrandiOSApp: App {
                 .onReceive(NotificationCenter.default.publisher(
                     for: UIApplication.didReceiveMemoryWarningNotification
                 )) { _ in
-                    Task { await model.coach.semanticMemoryAppWentToBackground() }
+                    // Short of memory: every run stops, a wearer-started build included, and the model goes.
+                    Task { await model.coach.unloadSemanticMemory() }
                 }
                 .onReceive(NotificationCenter.default.publisher(
                     for: ProcessInfo.thermalStateDidChangeNotification
@@ -657,7 +658,8 @@ struct StrandiOSApp: App {
                 model.persistActiveWorkoutNow()
                 model.session.strength?.appMovedToBackground()
                 SemanticMemoryBackgroundTask.schedule()
-                Task { await model.coach.unloadSemanticMemory() }
+                // A build the wearer started goes on behind the app (iOS 26); everything else stops and unloads.
+                Task { await model.coach.semanticMemoryAppWentToBackground() }
                 // Leaving the screen is the last moment NOOP is sure to be running: a swipe away ends it from
                 // here. Three hours on, with no sync since, the reminder shows.
                 model.rearmSyncReminder()

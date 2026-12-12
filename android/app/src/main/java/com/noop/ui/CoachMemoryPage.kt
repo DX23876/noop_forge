@@ -241,17 +241,25 @@ internal fun CoachMemoryModelRow(allowsDelete: Boolean = true, onChanged: () -> 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val p = progress
         when {
-            downloaded -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.coach_semantic_model_ready), style = NoopType.subhead, color = Palette.textPrimary,
-                     modifier = Modifier.weight(1f))
-                if (allowsDelete) TextButton(onClick = {
-                    scope.launch(Dispatchers.IO) { CoachMemoryModel.delete(context) }
-                }) { Text(stringResource(R.string.coach_semantic_model_delete), color = Palette.statusCritical) }
+            downloaded -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.coach_semantic_model_ready), style = NoopType.subhead, color = Palette.textPrimary,
+                         modifier = Modifier.weight(1f))
+                    if (allowsDelete) TextButton(onClick = {
+                        scope.launch(Dispatchers.IO) { CoachMemoryModel.delete(context) }
+                    }) { Text(stringResource(R.string.coach_semantic_model_delete), color = Palette.statusCritical) }
+                }
+                // The file is here, but this build's core could not take it: said, instead of a button that does nothing.
+                if (failure == "install") Text(stringResource(R.string.coach_semantic_model_install_failed),
+                                               style = NoopType.caption, color = Palette.statusCritical)
             }
             p != null -> {
                 androidx.compose.material3.LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
                 Text(stringResource(R.string.coach_semantic_model_loading, (p * 100).toInt()), style = NoopType.caption,
                      color = Palette.textSecondary)
+                TextButton(onClick = { CoachMemoryModel.cancel() }) {
+                    Text(stringResource(R.string.l10n_coach_screen_cancel_77dfd213))
+                }
             }
             else -> {
                 Text(stringResource(R.string.coach_semantic_model_needed), style = NoopType.caption, color = Palette.textSecondary)
@@ -326,11 +334,8 @@ private fun PatternSuggestionsCard() {
         scope.launch {
             withContext(Dispatchers.IO) {
                 if (com.noop.core.CorePatternSuggestions.answer(id, action, why)) {
-                    val store = com.noop.ui.UpdateStore.from(context)
-                    when (action) {
-                        "try", "notNow", "notForMe" -> store.removeMessages("coach-suggestion")
-                        "keep", "drop" -> store.removeMessages("experiment-result")
-                    }
+                    // Only the answered letter goes; every other letter keeps its read and popped marks.
+                    com.noop.ui.UpdateStore.from(context).removeAnsweredLetter(id, action)
                 }
             }
             asking = null

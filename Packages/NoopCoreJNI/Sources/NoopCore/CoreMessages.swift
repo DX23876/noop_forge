@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 
 /// The app's one message list for Android (`AppMessages.swift`, Nachrichtenseite plan step A): the words of a
 /// message, adding it to the list and the list's reads and marks. Pure; Kotlin keeps the list's JSON under
@@ -97,6 +98,15 @@ enum CoreMessages {
             guard let tip = HelpTips.inboxTip(dayKey: LogicalDay.key(Date())) else { return #"{"tip":null}"# }
             let m = HelpTips.message(for: tip.topic, kind: tip.kind)
             return CoreRead.json(["tip": ["kind": tip.kind.rawValue, "id": m.id, "title": m.title, "body": m.body]])
+        case "messages.removeAnswered":
+            // The letter one answer settles (`PatternSuggestionsText.answeredLetterPrefix`), and only that one.
+            guard let action = PatternSuggestions.Action(rawValue: args["action"] as? String ?? "") else {
+                return #"{"error":"action"}"#
+            }
+            if let prefix = PatternSuggestionsText.answeredLetterPrefix(id: id(), action: action) {
+                inbox.remove(idPrefix: prefix)
+            }
+            return CoreRead.json(["inbox": inbox.encoded()])
         case "messages.remove":
             guard let kind = kind(args) else { return #"{"error":"kind"}"# }
             inbox.remove(kind: kind)

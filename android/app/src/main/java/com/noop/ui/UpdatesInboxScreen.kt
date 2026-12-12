@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.Help
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Alarm
@@ -444,6 +445,7 @@ private fun EmptyInboxState() {
 private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, onClose: () -> Unit,
                             onOpenLetter: (String) -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         Overline(stringResource(R.string.messages_section_title), color = Palette.textTertiary)
         val groups = listOf("new", "week", "older").map { g -> g to store.messages.toList().filter { it.group == g } }
@@ -471,7 +473,9 @@ private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, on
                         message = message,
                         onTap = {
                             store.markMessageRead(message.id)
-                            if (message.letter) onOpenLetter(message.id)
+                            // With letters off, a weekly review is an ordinary message (iOS `openMessage`).
+                            val lettersOff = com.noop.core.CoreMessages.letterMode(context) == "off"
+                            if (message.letter && !lettersOff) onOpenLetter(message.id)
                             else if (message.helpTarget != null) {
                                 com.noop.ui.forge.ForgeHelpRequest.target = message.helpTarget
                                 onClose()
@@ -706,6 +710,9 @@ private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = 
     message.kind == "coach-plan" -> Icons.AutoMirrored.Outlined.DirectionsRun
     message.kind == "coach-suggestion" -> Icons.Outlined.AutoAwesome
     message.kind == "experiment-result" -> Icons.Outlined.Science
+    // The tips (iOS lightbulb and sparkles), not the storage symbol their topic would give them.
+    message.kind == "help-tip" -> Icons.Outlined.Lightbulb
+    message.kind == "did-you-know" -> Icons.Outlined.AutoAwesome
     else -> topicIcon(message)
 }
 
@@ -772,7 +779,9 @@ private fun handleRestore(
  */
 @Composable
 fun CoachLetterDialog(store: UpdateStore, id: String, onTalk: () -> Unit, onDismiss: () -> Unit) {
-    val loaded by androidx.compose.runtime.produceState<Pair<com.noop.core.CoreMessages.Letter, com.noop.core.CoreCoach.Identity?>?>(null, id) {
+    // Read again whenever the inbox changes, so the coach's words written after the letter opened replace the app's.
+    val revision = store.messagesRevision
+    val loaded by androidx.compose.runtime.produceState<Pair<com.noop.core.CoreMessages.Letter, com.noop.core.CoreCoach.Identity?>?>(null, id, revision) {
         value = withContext(Dispatchers.IO) {
             val identity = com.noop.core.CoreCoach.identity()
             store.letter(id, identity?.name ?: "")?.let { it to identity }

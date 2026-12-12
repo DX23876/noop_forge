@@ -818672,66 +818672,66 @@
         }
       }
     },
-    "%@, %@ km: farther than any in the last three months." : {
+    "%@, %@: farther than any in the last three months." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, %@ km: farther than any in the last three months."
+            "value" : "%@, %@: farther than any in the last three months."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ km: weiter als jede Einheit der letzten drei Monate."
+            "value" : "%1$@, %2$@: weiter als jede Einheit der letzten drei Monate."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ km: más lejos que cualquier sesión de los últimos tres meses."
+            "value" : "%1$@, %2$@: más lejos que cualquier sesión de los últimos tres meses."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ km : plus loin que toutes les séances des trois derniers mois."
+            "value" : "%1$@, %2$@ : plus loin que toutes les séances des trois derniers mois."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ km: mais longe do que qualquer sessão dos últimos três meses."
+            "value" : "%1$@, %2$@: mais longe do que qualquer sessão dos últimos três meses."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ km: dalej niż w każdym treningu z ostatnich trzech miesięcy."
+            "value" : "%1$@, %2$@: dalej niż w każdym treningu z ostatnich trzech miesięcy."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ km: più lontano di qualsiasi sessione degli ultimi tre mesi."
+            "value" : "%1$@, %2$@: più lontano di qualsiasi sessione degli ultimi tre mesi."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ км: дальше любой тренировки за последние три месяца."
+            "value" : "%1$@, %2$@: дальше любой тренировки за последние три месяца."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@，%2$@ 公里：比过去三个月任何一次都远。"
+            "value" : "%1$@，%2$@：比过去三个月任何一次都远。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@，%2$@ 公里：比過去三個月任何一次都遠。"
+            "value" : "%1$@，%2$@：比過去三個月任何一次都遠。"
           }
         }
       }
@@ -818800,66 +818800,66 @@
         }
       }
     },
-    "%@: your farthest in three months, %@ km." : {
+    "%@: your farthest in three months, %@." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: your farthest in three months, %@ km."
+            "value" : "%@: your farthest in three months, %@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: deine weiteste Einheit seit drei Monaten, %2$@ km."
+            "value" : "%1$@: deine weiteste Einheit seit drei Monaten, %2$@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: tu mayor distancia en tres meses, %2$@ km."
+            "value" : "%1$@: tu mayor distancia en tres meses, %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : ta plus longue distance depuis trois mois, %2$@ km."
+            "value" : "%1$@ : ta plus longue distance depuis trois mois, %2$@."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: a tua maior distância em três meses, %2$@ km."
+            "value" : "%1$@: a tua maior distância em três meses, %2$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: twój najdłuższy dystans od trzech miesięcy, %2$@ km."
+            "value" : "%1$@: twój najdłuższy dystans od trzech miesięcy, %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: la tua distanza più lunga in tre mesi, %2$@ km."
+            "value" : "%1$@: la tua distanza più lunga in tre mesi, %2$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: твоя самая дальняя тренировка за три месяца, %2$@ км."
+            "value" : "%1$@: твоя самая дальняя тренировка за три месяца, %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：三个月来你最远的一次，%2$@ 公里。"
+            "value" : "%1$@：三个月来你最远的一次，%2$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：三個月來你最遠的一次，%2$@ 公里。"
+            "value" : "%1$@：三個月來你最遠的一次，%2$@。"
           }
         }
       }
@@ -822892,6 +822892,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按住任意卡片即可移動或隱藏它。適用於今天、睡眠、訓練和健康頁面。"
+          }
+        }
+      }
+    },
+    "Not a pattern yet: not clear enough so far, from %lld of your days." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a pattern yet: not clear enough so far, from %lld of your days."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Muster: bisher nicht deutlich genug, aus %lld deiner Tage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no es un patrón: de momento no está lo bastante claro, a partir de %lld de tus días."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore un schéma : pas assez net pour l'instant, sur %lld de tes jours."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não é um padrão: por enquanto não é claro o suficiente, a partir de %lld dos teus dias."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To jeszcze nie wzorzec: na razie za mało wyraźny, z %lld twoich dni."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è ancora uno schema: finora non abbastanza chiaro, da %lld dei tuoi giorni."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не закономерность: пока недостаточно ясно, по %lld твоим дням."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还不是规律：目前还不够明确，基于你的 %lld 天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還不是規律：目前還不夠明確，基於你的 %lld 天。"
           }
         }
       }

@@ -305,6 +305,8 @@ enum CoreCoach {
             // A tap on a coach message: a new chat opening with it and what it rests on; `accepted` takes a plan offer.
             return CoreRead.json(["ok": coach.openCoachMessage(id: args["messageId"] as? String ?? "",
                                                                accepted: args["accepted"] as? Bool ?? false)])
+        case "coach.letter.canWrite":
+            return CoreRead.json(["ok": coach.canWriteLetter])
         case "coach.letter.write":
             // The coach's own words for a letter (`AICoachEngine.writeLetter`), or null; one cheap model call.
             guard let kind = AppMessageKind(rawValue: args["kind"] as? String ?? "") else { return "null" }

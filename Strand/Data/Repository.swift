@@ -3136,7 +3136,8 @@ final class Repository: ObservableObject {
     /// The lively moments for now (`LivelyMomentsText`): the morning talk and an honoured workout, as Momentum rows.
     func livelyMoments(now: Date = Date()) async -> [MomentumMessage] {
         guard let store = await ensureStore() else { return [] }
-        return await LivelyMomentsText.messages(reader: storeReader(store), now: now)
+        return await LivelyMomentsText.messages(reader: storeReader(store), now: now,
+                                                dismissedDetectedSpans: dismissedDetectedSpans)
     }
 
     /// Stores a tapped answer of a lively moment.
@@ -3186,11 +3187,9 @@ final class Repository: ObservableObject {
             CoachMemory.shared.add(PatternSuggestionsText.memoryFact(row, reason: reason, name: english),
                                    category: .preference, source: .user, confirmedByUser: true)
         }
-        // An answered letter has done its job; one still due is posted again by the next check.
-        switch action {
-        case .tryIt, .notNow, .notForMe: UpdateStore.shared.removeMessages(.coachSuggestion)
-        case .keep, .drop: UpdateStore.shared.removeMessages(.experimentResult)
-        case .stop: break
+        // The answered letter has done its job; every other letter keeps its marks.
+        if let prefix = PatternSuggestionsText.answeredLetterPrefix(id: id, action: action) {
+            UpdateStore.shared.removeMessages(idPrefix: prefix)
         }
         guard action == .keep, let habit = PatternSuggestionsText.habitGoal(row) else { return false }
         let goals = PeriodGoalStore.shared

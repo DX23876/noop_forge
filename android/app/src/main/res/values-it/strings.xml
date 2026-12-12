@@ -8922,6 +8922,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="letter_mode_off">Disattivate</string>
     <string name="letter_mode_note">Il riepilogo settimanale arriva come lettera dal coach. Con una chiave, il coach la scrive con parole sue.</string>
     <string name="coach_semantic_model_ready">Il modello di memoria è su questo telefono</string>
+    <string name="coach_semantic_model_install_failed">Il modello è su questo telefono, ma questa versione non può ancora usarlo.</string>
     <string name="coach_semantic_model_delete">Elimina</string>
     <string name="forge_arrange_drag">Trascina una scheda su un’altra per spostarla. Il meno la nasconde.</string>
     <string name="forge_arrange_hidden">Nascoste</string>

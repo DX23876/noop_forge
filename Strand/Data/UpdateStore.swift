@@ -245,6 +245,14 @@ final class UpdateStore: ObservableObject {
     }
 
     /// Takes every message of a kind off the list, for a fact that stopped being true.
+    /// Removes the messages whose id starts with `prefix` (one answered letter), leaving the rest as they are.
+    func removeMessages(idPrefix prefix: String) {
+        guard messageInbox.messages.contains(where: { $0.id.hasPrefix(prefix) }) else { return }
+        var inbox = messageInbox
+        inbox.remove(idPrefix: prefix)
+        messageInbox = inbox
+    }
+
     func removeMessages(_ kind: AppMessageKind) {
         guard messageInbox.messages.contains(where: { $0.kind == kind }) else { return }
         var inbox = messageInbox

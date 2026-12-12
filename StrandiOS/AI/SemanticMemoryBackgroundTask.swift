@@ -100,8 +100,11 @@ enum SemanticMemoryBackgroundTask {
             }
             await coach.performSemanticMemoryMaintenance(limit: nil, context: .userStarted)
             monitor.cancel()
-            task.progress.completedUnitCount = task.progress.totalUnitCount
-            task.setTaskCompleted(success: !Task.isCancelled)
+            // Finished only when nothing is left: a build stopped by the wearer, the pace rule or a consent change
+            // is reported as not done.
+            let finished = !Task.isCancelled && memory.status.pendingDocuments == 0
+            if finished { task.progress.completedUnitCount = task.progress.totalUnitCount }
+            task.setTaskCompleted(success: finished)
         }
         task.expirationHandler = { work.cancel() }
     }

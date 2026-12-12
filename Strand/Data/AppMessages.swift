@@ -283,6 +283,9 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
             messages[i].updatedAt = now
             messages[i].expiresAt = now + kind.lifetime
             if changed, messages[i].dismissedAt == nil { messages[i].readAt = nil }
+            // The coach's words quoted the old figures: they go, so the letter shows the new ones and may be written
+            // again, instead of prose and figures that disagree.
+            if changed, messages[i].letter != nil { messages[i].letter = nil }
             return false
         }
         messages.append(AppMessage(id: id, kind: kind, title: title, body: body, numbers: numbers,
@@ -306,10 +309,20 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
         guard let i = messages.indices.first(where: {
             let m = messages[$0]
             return m.kind.isLetter && !m.isRead && m.poppedAt == nil && m.dismissedAt == nil && m.expiresAt > now
-                && m.createdAt >= now - 2 * 86_400
+                && m.createdAt >= now - 2 * 86_400 && Self.letterIsSettled(m, now: now)
         }) else { return nil }
         messages[i].poppedAt = now
         return messages[i].id
+    }
+
+    /// How long a weekly review waits for the coach's own words before it may open by itself without them.
+    static let letterWritingGrace = 10 * 60
+
+    /// Whether a letter's words are final: the weekly review once the coach wrote it, or once the coach had time to
+    /// and did not (no key, no consent, a failed call). Opening it earlier showed the app's words and marked it popped,
+    /// so the coach's version never opened by itself.
+    static func letterIsSettled(_ m: AppMessage, now: Int) -> Bool {
+        m.kind != .weekRecap || m.letter != nil || m.createdAt <= now - letterWritingGrace
     }
 
     mutating func markAllRead(now: Int) {
@@ -327,6 +340,12 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
     /// that discharged).
     mutating func remove(kind: AppMessageKind) {
         messages.removeAll { $0.kind == kind }
+    }
+
+    /// Takes the messages whose id starts with `prefix` off the page and out of the store, and only those: the read
+    /// and popped marks of every other letter stay.
+    mutating func remove(idPrefix prefix: String) {
+        messages.removeAll { $0.id.hasPrefix(prefix) }
     }
 
     /// Drops what expired and what is older than `keepSeconds`.
@@ -560,7 +579,8 @@ enum AppMessageText {
 // MARK: - Letters (2026-12-12)
 
 /// How a letter reaches the wearer: it opens by itself once when the app opens, it waits in the inbox, or the app
-/// writes none. Both phones keep it under the same key; default is "popup".
+/// writes none (the weekly review then stays an ordinary message, suggestions and results wait on the coach's memory
+/// page). Both phones keep it under the same key; default is "popup".
 enum CoachLetterMode: String, CaseIterable, Sendable {
     case popup, inbox, off
 

@@ -27,6 +27,7 @@ class CoachMemoryWorker(context: Context, params: WorkerParameters) : CoroutineW
         val context = applicationContext
         runCatching { CoreCoach.configureFromStores(context) }
         if (!CoachMemoryModel.installIfPresent(context)) return@coroutineScope Result.success()
+        val before = CoreCoachMemory.status()?.indexed
         var status: CoreCoachMemory.Status? = null
         val job = launch(Dispatchers.IO) { status = CoreCoachMemory.run(context, "night") }
         try {
@@ -38,7 +39,13 @@ class CoachMemoryWorker(context: Context, params: WorkerParameters) : CoroutineW
         }
         val left = status?.pending ?: 0
         val charging = CoreCoachMemory.conditions(context).optBoolean("charging")
-        if (left > 0 && charging && status?.pausedText == null) CoachMemoryScheduler.continueTonight(context)
+        // Only a run that got somewhere earns another: one that stopped on its stall rule or did nothing at all would
+        // load the 330 MB model again every minute of the night for nothing.
+        val progressed = before != null && (status?.indexed ?: 0) > before
+        if (left > 0 && charging && status?.pausedText == null && progressed &&
+            CoachMemoryScheduler.mayContinue(context)) {
+            CoachMemoryScheduler.continueTonight(context)
+        }
         Result.success()
     }
 }
@@ -60,6 +67,19 @@ object CoachMemoryScheduler {
             .build()
         WorkManager.getInstance(context.applicationContext)
             .enqueueUniquePeriodicWork(NIGHTLY, ExistingPeriodicWorkPolicy.KEEP, request)
+    }
+
+    /** At most this many follow-on runs per day, whatever the backlog. */
+    private const val MAX_CONTINUATIONS = 24
+
+    /** Counts one follow-on run for today and says whether it is still allowed. */
+    fun mayContinue(context: Context): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences("noop_coach_memory_runs", Context.MODE_PRIVATE)
+        val today = java.time.LocalDate.now().toString()
+        val count = if (prefs.getString("day", null) == today) prefs.getInt("count", 0) else 0
+        if (count >= MAX_CONTINUATIONS) return false
+        prefs.edit().putString("day", today).putInt("count", count + 1).apply()
+        return true
     }
 
     /** One more run under the same conditions, for a backlog the last window did not finish. */

@@ -147,8 +147,39 @@ final class AppMessageInboxTests: XCTestCase {
         weekLetter(&inbox, at: now)
         XCTAssertNil(inbox.popupLetter(mode: .inbox, now: now + 10))
         XCTAssertNil(inbox.popupLetter(mode: .off, now: now + 10))
+        XCTAssertNil(inbox.popupLetter(mode: .popup, now: now + 10), "it waits for the coach's words")
+        inbox.setLetter("week-recap:2026-12-07", text: "A calm week.")
         XCTAssertEqual(inbox.popupLetter(mode: .popup, now: now + 10), "week-recap:2026-12-07")
         XCTAssertNil(inbox.popupLetter(mode: .popup, now: now + 20), "only once")
+    }
+
+    func testAWeekLetterWithoutTheCoachsWordsOpensOnceTheCoachHadItsTime() {
+        var inbox = AppMessageInbox()
+        weekLetter(&inbox, at: now)
+        XCTAssertNil(inbox.popupLetter(mode: .popup, now: now + AppMessageInbox.letterWritingGrace - 1))
+        XCTAssertEqual(inbox.popupLetter(mode: .popup, now: now + AppMessageInbox.letterWritingGrace),
+                       "week-recap:2026-12-07")
+    }
+
+    func testAnsweringOneLetterLeavesTheOthersAsTheyWere() {
+        // Review 2026-12-12: answering one experiment removed every result letter, and the others came back unread.
+        var inbox = AppMessageInbox()
+        _ = inbox.upsert(kind: .experimentResult, id: "experiment:a:2026-12-01", title: "t", body: "a", now: now)
+        _ = inbox.upsert(kind: .experimentResult, id: "experiment:b:2026-12-02", title: "t", body: "b", now: now)
+        inbox.markRead("experiment:b:2026-12-02", now: now + 1)
+        let prefix = PatternSuggestionsText.answeredLetterPrefix(id: "a", action: .keep)!
+        inbox.remove(idPrefix: prefix)
+        XCTAssertEqual(inbox.messages.map(\.id), ["experiment:b:2026-12-02"])
+        XCTAssertTrue(inbox.messages[0].isRead, "the other letter keeps its read mark")
+        XCTAssertNil(PatternSuggestionsText.answeredLetterPrefix(id: "a", action: .stop))
+    }
+
+    func testNewFiguresClearTheCoachsOldWords() {
+        var inbox = AppMessageInbox()
+        _ = inbox.upsert(kind: .weekRecap, id: "w", title: "t", body: "b", numbers: ["steps": 8000], now: now)
+        inbox.setLetter("w", text: "8000 steps a day.")
+        _ = inbox.upsert(kind: .weekRecap, id: "w", title: "t", body: "b", numbers: ["steps": 9000], now: now + 60)
+        XCTAssertNil(inbox.messages[0].letter, "prose quoting the old figures goes")
     }
 
     func testAReadOrOldLetterDoesNotOpenByItself() {

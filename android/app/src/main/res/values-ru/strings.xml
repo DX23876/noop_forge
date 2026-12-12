@@ -9024,6 +9024,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="letter_mode_off">Выключены</string>
     <string name="letter_mode_note">Итоги недели приходят письмом от коуча. С ключом коуч пишет его своими словами.</string>
     <string name="coach_semantic_model_ready">Модель памяти есть на этом телефоне</string>
+    <string name="coach_semantic_model_install_failed">Модель есть на этом телефоне, но эта версия пока не может её использовать.</string>
     <string name="coach_semantic_model_delete">Удалить</string>
     <string name="forge_arrange_drag">Перетащите карточку на другую, чтобы переместить её. Минус скрывает её.</string>
     <string name="forge_arrange_hidden">Скрытые</string>

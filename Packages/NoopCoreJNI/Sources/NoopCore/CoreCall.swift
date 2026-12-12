@@ -998,7 +998,10 @@ public enum CoreCall {
                     strapHoursRemaining: (args["strapHoursRemaining"] as? NSNumber)?.doubleValue,
                     cyclePhase: args["cyclePhase"] as? String,
                     cycleDayLow: (args["cycleDayLow"] as? NSNumber)?.intValue,
-                    cycleDayHigh: (args["cycleDayHigh"] as? NSNumber)?.intValue))
+                    cycleDayHigh: (args["cycleDayHigh"] as? NSNumber)?.intValue,
+                    dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
+                    patternsShown: args["patternsShown"] as? Bool,
+                    distanceSystem: args["distanceSystem"] as? String))
             } catch {
                 return #"{"error":"goalState"}"#
             }

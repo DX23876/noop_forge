@@ -11,10 +11,13 @@ struct CoachLetterView: View {
     var onClose: () -> Void = {}
 
     @ObservedObject private var identity = CoachIdentityStore.shared
+    @ObservedObject private var updates = UpdateStore.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var opened = false
 
-    private var content: CoachLetter { CoachLetter(message: message, coachName: identity.identity.name) }
+    /// The letter as the inbox holds it now: the coach's words written after the page opened replace the app's.
+    private var live: AppMessage { updates.messageInbox.messages.first { $0.id == message.id } ?? message }
+    private var content: CoachLetter { CoachLetter(message: live, coachName: identity.identity.name) }
 
     var body: some View {
         ZStack {

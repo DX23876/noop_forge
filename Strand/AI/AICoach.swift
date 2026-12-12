@@ -688,18 +688,7 @@ final class AICoachEngine: ObservableObject {
             || semanticAllowedScopes.contains(.sensitiveLogs)
             ? await repo.coachJournalEntries()
             : []
-        if semanticAllowedScopes.contains(.patterns) {
-            // The days in words carry journal answers only where the journal itself may be recalled, and a
-            // private one only with the sensitive consent.
-            let allowed = entries.filter { entry in
-                CoachSensitiveJournalPolicy.isSensitive(label: entry.question)
-                    ? semanticAllowedScopes.contains(.sensitiveLogs)
-                    : semanticAllowedScopes.contains(.personalLogs)
-            }
-            await memory.dayPicturesChanged(await repo.dayPictures(journal: allowed))
-        } else {
-            await memory.dayPicturesChanged([])
-        }
+        await refreshSemanticDayPictures(entries: entries)
         await memory.performMaintenance(
             conversations: conversations,
             journalEntries: entries,
@@ -707,6 +696,23 @@ final class AICoachEngine: ObservableObject {
             limit: limit,
             context: context
         )
+    }
+
+    /// The days in words, built again under the consents as they stand now. They carry journal answers only where
+    /// the journal itself may be recalled, and a private one only with the sensitive consent, judged by the same rule
+    /// the journal documents use (`isSensitiveJournal`).
+    private func refreshSemanticDayPictures(entries: [JournalEntry]) async {
+        let scopes = semanticAllowedScopes
+        guard scopes.contains(.patterns) else {
+            await memory.dayPicturesChanged([])
+            return
+        }
+        let allowed = entries.filter { entry in
+            CoachSemanticMemory.isSensitiveJournal(entry)
+                ? scopes.contains(.sensitiveLogs)
+                : scopes.contains(.personalLogs)
+        }
+        await memory.dayPicturesChanged(await repo.dayPictures(journal: allowed))
     }
 
     /// What the memory recalls for a question, within the wearer's consents (the coach's letters); empty without
@@ -724,6 +730,8 @@ final class AICoachEngine: ObservableObject {
     /// The app came to the front: reconcile, then let the memory load ("always ready") and work its backlog at the
     /// daily-use pace while the app stays open.
     func semanticMemoryAppBecameActive() async {
+        // Marked before the reconcile below awaits: leaving the app meanwhile moves the mark, and nothing starts.
+        let generation = memory.markForeground()
         guard dataConsent else { return }
         let entries = semanticAllowedScopes.contains(.personalLogs)
             || semanticAllowedScopes.contains(.sensitiveLogs)
@@ -731,7 +739,7 @@ final class AICoachEngine: ObservableObject {
             : []
         await memory.reconcile(conversations: conversations, journalEntries: entries,
                                allowedScopes: semanticAllowedScopes)
-        memory.appBecameActive()
+        memory.appBecameActive(generation: generation)
     }
 
     func semanticMemoryAppWentToBackground() async {
@@ -766,6 +774,9 @@ final class AICoachEngine: ObservableObject {
             || semanticAllowedScopes.contains(.sensitiveLogs)
             ? await repo.coachJournalEntries()
             : []
+        // The days in words carry journal answers: they are built again under the new consents, so a revoked one
+        // takes its answers out now instead of after the next night.
+        await refreshSemanticDayPictures(entries: entries)
         await memory.reconcile(
             conversations: conversations,
             journalEntries: entries,

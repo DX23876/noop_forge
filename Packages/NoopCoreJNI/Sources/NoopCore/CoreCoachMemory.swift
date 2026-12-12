@@ -69,9 +69,13 @@ enum CoreCoachMemory {
             await coach.performSemanticMemoryMaintenance(limit: nil, context: context)
             return CoreRead.json(status(memory))
         case "coach.semantic.stop", "coach.semantic.background":
+            if let seq = (args["seq"] as? NSNumber)?.intValue { lastBackgroundSeq = max(lastBackgroundSeq, seq) }
             await coach.semanticMemoryAppWentToBackground()
             return #"{"ok":true}"#
         case "coach.semantic.active":
+            // Kotlin numbers its front and back calls on the main thread but sends them from two threads: an "active"
+            // older than the last "background" arrived late, and the app is already gone again.
+            if let seq = (args["seq"] as? NSNumber)?.intValue, seq < lastBackgroundSeq { return #"{"ok":true}"# }
             report(args)
             await coach.semanticMemoryAppBecameActive()
             return #"{"ok":true}"#
@@ -79,6 +83,9 @@ enum CoreCoachMemory {
             return #"{"error":"unknown"}"#
         }
     }
+
+    /// The number of the last "background" call Kotlin made, see `coach.semantic.active`.
+    private static var lastBackgroundSeq = 0
 
     private static func report(_ args: [String: Any]) {
         if let charging = args["charging"] as? Bool { reported.charging = charging }

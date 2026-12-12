@@ -111,7 +111,8 @@ final class CoachRouteClassifierTests: XCTestCase {
         func performMaintenance(conversations: [CoachConversation], journalEntries: [JournalEntry],
                                 allowedScopes: Set<SemanticConsentScope>, limit: Int?,
                                 context: IndexingConditions.Context) async {}
-        func appBecameActive() {}
+        func markForeground() -> Int { 0 }
+        func appBecameActive(generation: Int?) {}
         func appWentToBackground() async {}
         func reconcile(conversations: [CoachConversation], journalEntries: [JournalEntry],
                        allowedScopes: Set<SemanticConsentScope>) async {}

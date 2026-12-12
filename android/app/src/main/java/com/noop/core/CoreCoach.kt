@@ -389,6 +389,9 @@ object CoreCoach {
                             o.optBoolean("mayNotify"))
     }
 
+    /** Whether the coach may write a letter now (`AICoachEngine.canWriteLetter`): on, proactive, connected, allowed. */
+    fun canWriteLetter(): Boolean = call("coach.letter.canWrite", "{}")?.optBoolean("ok") ?: false
+
     /** The coach's own words for a letter, or null (no key, no consent, or the words did not pass). Blocking. */
     fun writeLetter(kind: String, id: String, body: String): String? =
         call("coach.letter.write", JSONObject().put("kind", kind).put("id", id).put("body", body).toString())

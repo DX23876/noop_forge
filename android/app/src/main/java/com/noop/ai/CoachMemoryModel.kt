@@ -46,6 +46,7 @@ object CoachMemoryModel {
                             val buffer = ByteArray(1 shl 16)
                             var done = 0L
                             while (true) {
+                                if (cancelled) return "cancelled"
                                 val n = input.read(buffer)
                                 if (n < 0) break
                                 output.write(buffer, 0, n)
@@ -59,6 +60,8 @@ object CoachMemoryModel {
             val hex = digest.digest().joinToString("") { "%02x".format(it) }
             if (hex != SHA256) return "checksum"
             if (!part.renameTo(target)) return "storage"
+            // The file is checked and stays: a core that cannot use it (built without the runtime) says so, and a
+            // second download would not change that.
             if (!CoreCoachMemory.installModel(target.absolutePath)) return "install"
             null
         } catch (e: Exception) {
@@ -70,25 +73,34 @@ object CoachMemoryModel {
 
     /** 0..1 while a download runs (one at a time, for the whole app), else null; it outlives the page that began it. */
     val progress = kotlinx.coroutines.flow.MutableStateFlow<Float?>(null)
-    /** Why the last download stopped ("download", "checksum", "storage", "install"), or null. */
+    /** Why the last download stopped ("download", "checksum", "storage", "install", "cancelled"), or null. */
     val failure = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     /** Whether the model is here, kept current by [start] and [delete] for the pages that show it. */
     val present = kotlinx.coroutines.flow.MutableStateFlow<Boolean?>(null)
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
+    @Volatile private var cancelled = false
 
     /** Starts the download in the app's own scope, unless one runs or the model is here. */
     fun start(context: Context) {
         val app = context.applicationContext
         if (progress.value != null || isDownloaded(app)) return
         failure.value = null
+        cancelled = false
         progress.value = 0f
         scope.launch {
+            // A process killed mid-download left its partial file behind; it is never resumed, so it goes.
+            File(file(app).parentFile, "$FILE_NAME.part").delete()
             val error = download(app) { f -> progress.value = f }
             progress.value = null
-            failure.value = error
-            present.value = error == null
+            failure.value = error.takeUnless { it == "cancelled" }
+            // What is on the phone decides, not whether the core took it: a refused install keeps its file.
+            present.value = isDownloaded(app)
         }
     }
+
+    /** Stops a running download between two reads; its partial file is removed. */
+    fun cancel() { cancelled = true }
 
     /** Removes the model file and takes it from the core (the index stays and waits for a model again). */
     fun delete(context: Context) {

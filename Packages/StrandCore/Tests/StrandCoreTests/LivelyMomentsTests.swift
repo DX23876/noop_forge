@@ -44,7 +44,8 @@ final class LivelyMomentsTests: XCTestCase {
         let m = LivelyMoments.morning(latest: night, previousAsleep: usual, answer: nil, yesterdayAnswer: nil,
                                       now: at(12, 8), calendar: calendar)
         XCTAssertEqual(m?.usualDelta, 60)
-        XCTAssertEqual(m?.day, "2026-12-12")
+        // The night belongs to the evening it began, where the journal keeps the felt scale (review 2026-12-12).
+        XCTAssertEqual(m?.day, "2026-12-11")
         XCTAssertEqual(m?.asleepMinutes, 480)
         // Six nights are too few to know the usual.
         XCTAssertNil(LivelyMoments.morning(latest: night, previousAsleep: Array(usual.prefix(6)), answer: nil,
@@ -222,16 +223,16 @@ final class LivelyMomentsTests: XCTestCase {
     func testAnswersAreStoredWhereTheyAreReadBack() async throws {
         let store = try await WhoopStore.inMemory()
         try await LivelyMoments.answerMorning(store: store, day: "2026-12-12", answer: 1)
-        let first = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-12")
+        let first = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-12", wakeDay: "2026-12-13")
         XCTAssertEqual(first, 1)
         try await LivelyMoments.answerMorning(store: store, day: "2026-12-12", answer: 3)
-        let changed = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-12")
+        let changed = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-12", wakeDay: "2026-12-13")
         XCTAssertEqual(changed, 3)
-        let other = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-11")
+        let other = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-11", wakeDay: "2026-12-12")
         XCTAssertNil(other)
         // An answer outside the three is ignored.
         try await LivelyMoments.answerMorning(store: store, day: "2026-12-10", answer: 7)
-        let ignored = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-10")
+        let ignored = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-10", wakeDay: "2026-12-11")
         XCTAssertNil(ignored)
 
         try await LivelyMoments.answerWorkout(store: store, start: 1_000, feel: 3)
@@ -246,7 +247,8 @@ final class LivelyMomentsTests: XCTestCase {
         let store = try await WhoopStore.inMemory()
         try await store.upsertJournal([JournalEntry(day: "2026-12-12", question: "How did you sleep?", answeredYes: true,
                                                     notes: nil, numericValue: 2)], deviceId: "noop-journal")
-        let answer = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-12")
+        // The older rating sits on the wake day; the felt scale on the evening before it.
+        let answer = await LivelyMoments.sleepAnswer(store: store, day: "2026-12-11", wakeDay: "2026-12-12")
         XCTAssertEqual(answer, 2)
     }
 }

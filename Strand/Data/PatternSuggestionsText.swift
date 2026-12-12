@@ -198,6 +198,16 @@ enum PatternSuggestionsText {
         }
     }
 
+    /// The letter an answer settles, as the start of its id (`letters`): a suggestion's answer settles its offer, a
+    /// result's answer its result, and nothing else in the inbox. Nil for an answer that settles no letter.
+    static func answeredLetterPrefix(id: String, action: PatternSuggestions.Action) -> String? {
+        switch action {
+        case .tryIt, .notNow, .notForMe: return "suggestion:\(id):"
+        case .keep, .drop: return "experiment:\(id):"
+        case .stop: return nil
+        }
+    }
+
     /// What the coach remembers when the wearer says a suggestion does not suit them, in English like every fact.
     static func memoryFact(_ e: PatternExperimentRow, reason: String, name: (String) -> String) -> String {
         let action = e.intended ? "doing \(name(e.feature)) more often" : "leaving out \(name(e.feature))"

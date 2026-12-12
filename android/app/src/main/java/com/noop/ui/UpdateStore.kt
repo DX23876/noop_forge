@@ -259,7 +259,17 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         val listed = com.noop.core.CoreMessages.list(messageInbox()) ?: return
         messages.clear()
         messages.addAll(listed.rows)
+        messagesRevision++
     }
+
+    /** Moves on every change of the messages, a letter's coach words included, so an open letter reads itself again. */
+    var messagesRevision by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
+    /** Removes the letter one answer to a suggestion or experiment settles, and only that one
+     *  (`PatternSuggestionsText.answeredLetterPrefix`, the same rule as the iPhone). */
+    fun removeAnsweredLetter(id: String, action: String) =
+        updateMessages(com.noop.core.CoreMessages.removeAnswered(messageInbox(), id, action))
 
     /**
      * Adds a message of [kind] to the page, or refreshes today's one; null when the core cannot answer. The answer
@@ -285,8 +295,7 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
 
     /** The unread letter to open by itself now, marked so it opens once (iOS `UpdateStore.popupLetter`). */
     @Synchronized
-    fun popupLetter(): String? {
-        val mode = prefs.getString(com.noop.core.CoreMessages.LETTER_MODE_KEY, "popup") ?: "popup"
+    fun popupLetter(mode: String): String? {
         val (inbox, id) = com.noop.core.CoreMessages.popupLetter(messageInbox(), mode) ?: return null
         updateMessages(inbox)
         return id

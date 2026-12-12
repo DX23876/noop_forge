@@ -458,7 +458,8 @@ struct RootTabView: View {
         }
         .fullScreenCover(item: $poppedLetter) { letter in
             CoachLetterView(message: letter, onTalk: {
-                let content = CoachLetter(message: letter, coachName: CoachIdentityStore.shared.identity.name)
+                let current = UpdateStore.shared.messageInbox.messages.first { $0.id == letter.id } ?? letter
+                let content = CoachLetter(message: current, coachName: CoachIdentityStore.shared.identity.name)
                 coach.openLetter(title: content.title, text: content.paragraphs.joined(separator: "\n\n"))
                 poppedLetter = nil
                 router.requestedDestination = .coach

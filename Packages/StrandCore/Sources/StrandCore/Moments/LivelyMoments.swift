@@ -39,7 +39,8 @@ public enum LivelyMoments {
     }
 
     public struct Morning: Equatable, Sendable {
-        /// The day the night ended on, the day the answer is stored under.
+        /// The day the answer is stored under: the evening the night began, as the journal keeps the felt sleep scale
+        /// (the morning sheet asks it on yesterday's page), so one night has one rating whichever way it was given.
         public let day: String
         public let asleepMinutes: Int
         /// Minutes more (positive) or fewer than the wearer's usual night, nil when within `usualDeltaMinutes` or
@@ -66,8 +67,14 @@ public enum LivelyMoments {
             let d = Int((night.asleepMinutes - median).rounded())
             if abs(d) >= usualDeltaMinutes { delta = d }
         }
-        return Morning(day: dayKey(night.end, calendar: calendar), asleepMinutes: Int(night.asleepMinutes.rounded()),
+        return Morning(day: sleepDay(wakeDay: night.end, calendar: calendar),
+                       asleepMinutes: Int(night.asleepMinutes.rounded()),
                        usualDelta: delta, answer: answer, yesterdayAnswer: yesterdayAnswer)
+    }
+
+    /// The journal day a night's felt sleep belongs to: the day before the wake day (the evening it began).
+    public static func sleepDay(wakeDay end: Date, calendar: Calendar = .current) -> String {
+        dayKey(calendar.date(byAdding: .day, value: -1, to: end) ?? end, calendar: calendar)
     }
 
     /// The three answers on the felt sleep scale (1...5): poorly 2, okay 3, well 4.
@@ -195,7 +202,8 @@ public enum LivelyMoments {
     }
 
     /// Both moments as they stand now, read from the store.
-    public static func read(reader: StoreReader, now: Date = Date(), calendar: Calendar = .current) async -> Facts {
+    public static func read(reader: StoreReader, now: Date = Date(), calendar: Calendar = .current,
+                            dismissedDetectedSpans: [String] = []) async -> Facts {
         let store = reader.store
         let nowTs = Int(now.timeIntervalSince1970)
         let today = dayKey(now, calendar: calendar)
@@ -215,17 +223,23 @@ public enum LivelyMoments {
         }
         let wakeDay = night.map { dayKey($0.end, calendar: calendar) }
         let previous = days.filter { d in wakeDay.map { d.day < $0 } ?? false }.suffix(14).compactMap(\.totalSleepMin)
+        // The felt sleep of this night lives on the evening before the wake day, the one before on the day before.
+        let evening = yesterday
+        let eveningBefore = calendar.date(byAdding: .day, value: -2, to: now).map { dayKey($0, calendar: calendar) } ?? yesterday
         let morning = morning(latest: night, previousAsleep: Array(previous),
-                              answer: await sleepAnswer(store: store, day: today),
-                              yesterdayAnswer: await sleepAnswer(store: store, day: yesterday),
+                              answer: await sleepAnswer(store: store, day: evening, wakeDay: today),
+                              yesterdayAnswer: await sleepAnswer(store: store, day: eveningBefore, wakeDay: yesterday),
                               now: now, calendar: calendar)
 
-        // The workout: the sessions of the last 90 days.
-        let rows = await reader.rawWorkoutRows(from: nowTs - 91 * 86_400, to: nowTs + 3_600, dismissedDetectedSpans: [])
-        let workoutSessions = rows.map { Session(start: $0.startTs, end: $0.endTs, sport: $0.sport, strain: $0.strain,
-                                                 distanceM: $0.distanceM, avgHr: $0.avgHr) }
+        // The workout: the sessions of the last 90 days as Training shows them, one per session however many sources
+        // recorded it (strap, Watch, a manual entry), and without the detected ones the wearer deleted.
+        let fused = await TrainingSessionResolver.read(reader: reader, from: nowTs - 91 * 86_400, to: nowTs + 3_600,
+                                                       dismissedDetectedSpans: dismissedDetectedSpans)
+        let workoutSessions = fused.countableRows.map { Session(start: $0.startTs, end: $0.endTs, sport: $0.sport,
+                                                                strain: $0.strain, distanceM: $0.distanceM, avgHr: $0.avgHr) }
         var feels: [Int: Int] = [:]
-        if let latest = workoutSessions.max(by: { $0.end < $1.end }),
+        // The same session `workout` picks: the latest one already over.
+        if let latest = workoutSessions.filter({ $0.end <= nowTs }).max(by: { $0.end < $1.end }),
            let value = try? await store.cursor(feelCursor(latest.start)) {
             feels[latest.start] = value
         }
@@ -233,11 +247,12 @@ public enum LivelyMoments {
         return Facts(morning: morning, workout: workout)
     }
 
-    /// The wearer's sleep answer for a day: the felt sleep scale, else the older morning rating (1...3).
-    static func sleepAnswer(store: WhoopStore, day: String) async -> Int? {
+    /// The wearer's sleep answer for one night: the felt sleep scale on its evening (`day`), else the older morning
+    /// rating (1...3), which was kept on the wake day.
+    static func sleepAnswer(store: WhoopStore, day: String, wakeDay: String) async -> Int? {
         let events = (try? await store.journalEvents(from: day, to: day, behaviourId: sleepScale)) ?? []
         if let scale = events.filter({ $0.answer }).compactMap(\.scale).last { return answer(forScale: scale) }
-        let rows = (try? await store.journalEntries(deviceId: "noop-journal", from: day, to: day)) ?? []
+        let rows = (try? await store.journalEntries(deviceId: "noop-journal", from: wakeDay, to: wakeDay)) ?? []
         if let value = rows.first(where: { $0.question == "How did you sleep?" })?.numericValue {
             return min(3, max(1, Int(value.rounded())))
         }
@@ -246,7 +261,7 @@ public enum LivelyMoments {
 
     // MARK: - Answering
 
-    /// Stores the morning answer (1...3) as the felt sleep scale under the day the night ended.
+    /// Stores the morning answer (1...3) as the felt sleep scale under `day`, the night's evening (`Morning.day`).
     public static func answerMorning(store: WhoopStore, day: String, answer: Int) async throws {
         guard let scale = scale(forAnswer: answer) else { return }
         try await JournalBook.answer(store: store, day: day, id: sleepScale, answer: true, scale: scale)
@@ -278,10 +293,14 @@ public enum LivelyMoments {
             public let day: String
             public let kind: String
             public let text: String
-            public init(day: String, kind: String, text: String) {
+            /// Which moment said it (a night's day, a session's start), so the same moment keeps its words across
+            /// midnight; nil in logs written before it was kept.
+            public let moment: String?
+            public init(day: String, kind: String, text: String, moment: String? = nil) {
                 self.day = day
                 self.kind = kind
                 self.text = text
+                self.moment = moment
             }
         }
 
@@ -295,19 +314,24 @@ public enum LivelyMoments {
             Set(s.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init))
         }
 
-        /// The first wording not said by this kind on another day of the window, or nil.
-        public static func choose(_ variants: [String], kind: String, log: [Shown], today: String) -> String? {
-            let earlier = log.filter { $0.kind == kind && $0.day != today && within($0.day, of: today) }
-            if let same = log.first(where: { $0.kind == kind && $0.day == today }), variants.contains(same.text) {
-                return same.text
+        /// The first wording not said by this kind for another moment of the window, or nil. A moment that already
+        /// spoke keeps its words (a 22:00 workout read again after midnight); without `moment` the day stands in.
+        public static func choose(_ variants: [String], kind: String, moment: String? = nil, log: [Shown],
+                                  today: String) -> String? {
+            func same(_ e: Shown) -> Bool { e.kind == kind && (moment.map { e.moment == $0 } ?? (e.day == today)) }
+            if let said = log.first(where: { same($0) && within($0.day, of: today) }), variants.contains(said.text) {
+                return said.text
             }
+            let earlier = log.filter { $0.kind == kind && !same($0) && within($0.day, of: today) }
             return variants.first { v in !earlier.contains { similarity($0.text, v) >= sameness } }
         }
 
-        /// The log with today's text for this kind, older entries than the window dropped.
-        public static func logging(_ text: String, kind: String, into log: [Shown], today: String) -> [Shown] {
-            log.filter { within($0.day, of: today) && !($0.kind == kind && $0.day == today) }
-                + [Shown(day: today, kind: kind, text: text)]
+        /// The log with this moment's text for this kind, older entries than the window dropped.
+        public static func logging(_ text: String, kind: String, moment: String? = nil, into log: [Shown],
+                                   today: String) -> [Shown] {
+            func same(_ e: Shown) -> Bool { e.kind == kind && (moment.map { e.moment == $0 } ?? (e.day == today)) }
+            return log.filter { within($0.day, of: today) && !same($0) }
+                + [Shown(day: today, kind: kind, text: text, moment: moment)]
         }
 
         static func within(_ day: String, of today: String) -> Bool {

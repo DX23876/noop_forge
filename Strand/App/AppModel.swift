@@ -2735,6 +2735,8 @@ final class AppModel: ObservableObject {
     @MainActor
     private func checkPatternLetters() async {
         guard UserDefaults.standard.bool(forKey: PatternSuggestionsText.showKey) else { return }
+        // Letters off: suggestions and results wait on the coach's memory page only.
+        guard CoachLetterMode.current() != .off else { return }
         for letter in await repo.patternLetters() {
             guard let kind = AppMessageKind(rawValue: letter.kind) else { continue }
             AppMessageNotifier.raise(kind, words: AppMessageText.Words(title: letter.title, body: letter.body),
@@ -2769,9 +2771,10 @@ final class AppModel: ObservableObject {
         // the app's words.
         // One attempt per week, kept under `CoachLetterWriting.attemptKey`, so the hourly checks never ask twice.
         guard CoachLetterMode.current(defaults: defaults) != .off,
-              defaults.string(forKey: CoachLetterWriting.attemptKey) != m.id,
+              defaults.string(forKey: CoachLetterWriting.attemptKey)
+                != CoachLetterWriting.attempt(id: m.id, body: words.body),
               coach.canWriteLetter else { return }
-        defaults.set(m.id, forKey: CoachLetterWriting.attemptKey)
+        defaults.set(CoachLetterWriting.attempt(id: m.id, body: words.body), forKey: CoachLetterWriting.attemptKey)
         guard let text = await coach.writeLetter(kind: m.kind, id: m.id, body: words.body) else { return }
         UpdateStore.shared.setLetterText(m.id, text: text)
     }

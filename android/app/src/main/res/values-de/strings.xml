@@ -8876,6 +8876,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="letter_mode_off">Aus</string>
     <string name="letter_mode_note">Der Wochenrückblick kommt als Brief vom Coach. Mit einem Schlüssel schreibt der Coach ihn in eigenen Worten.</string>
     <string name="coach_semantic_model_ready">Das Gedächtnis-Modell ist auf diesem Telefon</string>
+    <string name="coach_semantic_model_install_failed">Das Modell ist auf diesem Telefon, aber diese Version kann es noch nicht nutzen.</string>
     <string name="coach_semantic_model_delete">Löschen</string>
     <string name="forge_arrange_drag">Zieh eine Karte auf eine andere, um sie zu verschieben. Das Minus blendet sie aus.</string>
     <string name="forge_arrange_hidden">Ausgeblendet</string>

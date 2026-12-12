@@ -113,6 +113,25 @@ final class LivelyMomentsCoreTests: XCTestCase {
         await CoreMomentum.answer(store: store, kind: "nonsense", key: key, value: 1)
     }
 
+    func testOneMomentKeepsItsWordsAcrossMidnight() {
+        // Review 2026-12-12: a 22:00 workout read again after midnight switched to its second wording and then
+        // blocked both for three weeks.
+        let variants = ["A", "B"]
+        let log = LivelyMoments.RepeatGuard.logging("A", kind: "workoutMoment", moment: "session:1", into: [],
+                                                    today: "2026-12-11")
+        XCTAssertEqual(LivelyMoments.RepeatGuard.choose(variants, kind: "workoutMoment", moment: "session:1", log: log,
+                                                        today: "2026-12-12"), "A")
+        XCTAssertEqual(LivelyMoments.RepeatGuard.choose(variants, kind: "workoutMoment", moment: "session:2", log: log,
+                                                        today: "2026-12-12"), "B", "another session finds A said")
+    }
+
+    func testAFarthestSessionSpeaksInTheWearersUnit() {
+        let w = LivelyMoments.Workout(start: 1, sport: "running", minutes: 60, highlight: .farthest(previous: 3, km: 10),
+                                      feel: nil)
+        XCTAssertTrue(LivelyMomentsText.workoutHeadlines(w, distance: .imperial)[0].contains("mi"))
+        XCTAssertFalse(LivelyMomentsText.workoutHeadlines(w, distance: .imperial)[0].contains("km"))
+    }
+
     func testTheSameRecordIsNotRepeatedTheNextWeekInTheSameWords() async throws {
         let store = try await WhoopStore.inMemory()
         let now = Date()

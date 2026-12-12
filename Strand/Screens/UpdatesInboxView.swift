@@ -59,7 +59,8 @@ struct UpdatesInboxView: View {
 
     private func letterPage(_ message: AppMessage) -> some View {
         CoachLetterView(message: message, onTalk: {
-            let letter = CoachLetter(message: message, coachName: CoachIdentityStore.shared.identity.name)
+            let current = updateStore.messageInbox.messages.first { $0.id == message.id } ?? message
+            let letter = CoachLetter(message: current, coachName: CoachIdentityStore.shared.identity.name)
             coach.openLetter(title: letter.title, text: letter.paragraphs.joined(separator: "\n\n"))
             openLetter = nil
             router.requestedDestination = .coach
@@ -187,7 +188,8 @@ struct UpdatesInboxView: View {
     private func openMessage(_ message: AppMessage, accepted: Bool = false) {
         StrandHaptic.selection.play()
         withAnimation(StrandMotion.interactive) { updateStore.markMessageRead(message.id) }
-        if message.kind.isLetter { openLetter = message; return }
+        // With letters off, a weekly review is an ordinary message.
+        if message.kind.isLetter, CoachLetterMode.current() != .off { openLetter = message; return }
         if let target = HelpTips.topic(ofMessage: message)?.target {
             router.open(help: target)
             onClose()

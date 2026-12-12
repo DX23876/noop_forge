@@ -8760,6 +8760,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="letter_mode_off">关闭</string>
     <string name="letter_mode_note">每周回顾会以教练来信的形式送达。有密钥时，教练会用自己的话来写。</string>
     <string name="coach_semantic_model_ready">记忆模型已在这部手机上</string>
+    <string name="coach_semantic_model_install_failed">模型已在这部手机上，但此版本暂时无法使用它。</string>
     <string name="coach_semantic_model_delete">删除</string>
     <string name="forge_arrange_drag">将卡片拖到另一张卡片上即可移动。减号可将其隐藏。</string>
     <string name="forge_arrange_hidden">已隐藏</string>

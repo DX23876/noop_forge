@@ -36,7 +36,8 @@ public enum CoreMomentum {
                             recoveryEpoch: Double, snoozedRaw: String, lastKind: String, lastAt: Double,
                             healthAlertCopy: String? = nil, strapHoursRemaining: Double? = nil,
                             cyclePhase: String? = nil, cycleDayLow: Int? = nil, cycleDayHigh: Int? = nil,
-                            now: Date = Date()) async throws -> Output {
+                            dismissedWorkouts: [String] = [], patternsShown: Bool? = nil,
+                            distanceSystem: String? = nil, now: Date = Date()) async throws -> Output {
         let todayKey = LogicalDay.key(now)
         let from = StoreReader.localDayKey(now.addingTimeInterval(-60 * 86_400))
         let to = StoreReader.localDayKey(now.addingTimeInterval(86_400))
@@ -57,7 +58,9 @@ public enum CoreMomentum {
 
         var c = MomentumBuilder.Context()
         // The morning talk and an honoured workout, worded and checked against repeats (`LivelyMomentsText`).
-        c.moments = await LivelyMomentsText.messages(reader: reader, now: now)
+        c.moments = await LivelyMomentsText.messages(reader: reader, now: now, dismissedDetectedSpans: dismissedWorkouts,
+                                                     patternsShown: patternsShown,
+                                                     distance: distanceSystem.flatMap(UnitSystem.init(rawValue:)))
         c.displayDay = display
         c.allDays = days
         c.hrvBaseline = baselines.hrv

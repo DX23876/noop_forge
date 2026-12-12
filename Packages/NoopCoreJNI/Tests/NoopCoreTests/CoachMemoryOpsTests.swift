@@ -1,6 +1,7 @@
 import Foundation
 import XCTest
 import WhoopStore
+import StrandCore
 @testable import NoopCore
 
 /// The remembered facts (`coach.memory.*`) and the semantic memory (`coach.semantic.*`) are two op families: a shared

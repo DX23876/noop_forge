@@ -174,6 +174,15 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
     private var lastAllowedScopes: Set<SemanticConsentScope>?
     private var activeWork: Task<Void, Never>?
     private var indexingActivityCount = 0
+    /// Whether the app is in front, set the moment the platform says so. A background run reads it to release the
+    /// model when it ends, and `appBecameActive` reads it with `foregroundGeneration` so a return to the app that the
+    /// wearer already left again starts nothing.
+    private var inForeground = false
+    private var foregroundGeneration = 0
+    /// A run the wearer started (iOS 26 continued build, Android "build now"): leaving the app does not stop it,
+    /// only "Stop indexing", a consent change or turning the memory off does.
+    private var protectedWork = false
+    private static let dayPicturesStateKey = "dayPictures"
 
     private init() {
         let base = (try? FileManager.default.url(
@@ -221,19 +230,39 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         await refreshStatus()
     }
 
+    /// Marks the app as in front, before any await of the caller, and returns the mark `appBecameActive` checks.
+    func markForeground() -> Int {
+        inForeground = true
+        foregroundGeneration += 1
+        return foregroundGeneration
+    }
+
     /// The app came to the front: with "always ready" the model loads now, and the backlog is worked at the
-    /// daily-use pace while the app stays open.
-    func appBecameActive() {
+    /// daily-use pace while the app stays open. `generation` is the mark `markForeground` gave before the caller's
+    /// reconcile: when the app was left again meanwhile, nothing starts.
+    func appBecameActive(generation: Int?) {
+        if let generation, generation != foregroundGeneration || !inForeground { return }
         guard provider != nil, isEnabled, CoachFeaturePrefs.isEnabled else { return }
         Task { await applyKeepReady() }
         startBacklogWork(context: .foreground)
     }
 
     /// The app left the front: work stops and the model is released, whatever "always ready" says. A phone frees a
-    /// 330 MB process first, and the nightly window on the charger is where the big work belongs.
+    /// 330 MB process first, and the nightly window on the charger is where the big work belongs. A run the wearer
+    /// started goes on (iOS 26 continued build); it releases the model itself when it ends.
     func appWentToBackground() async {
+        inForeground = false
+        foregroundGeneration += 1
+        if protectedWork { return }
         activeWork?.cancel()
         activeWork = nil
+        await releaseModel()
+    }
+
+    /// Releases the model and clears "always ready" on it, so an idle unload can fire again; `applyKeepReady` sets it
+    /// once the app is in front again.
+    private func releaseModel() async {
+        await (provider as? EmbeddingRuntimeControl)?.setKeepLoaded(false)
         await provider?.unload()
         await refreshStatus()
     }
@@ -299,6 +328,9 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         // CPU proportional to the WHOLE history, and it sits between the user's tap and the request.
         let facts = CoachMemory.shared.facts
         let proposals = CoachPlanStore.shared.proposals
+        // A new process has not read the days yet: the pictures the night stored are the live ones, so they are
+        // neither swept as orphans nor dropped from a search.
+        if dayPictures == nil { dayPictures = await storedDayPictures() }
         let pictures = dayPictures ?? []
         let documents = await Task.detached(priority: .userInitiated) {
             Self.documents(facts: facts,
@@ -400,14 +432,16 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         await applyKindUpdate(changed, kinds: kinds)
     }
 
-    /// Same no-model queue update for chat titles, summaries and the user's own turns. Assistant turns
-    /// are never passed into `documents`, so they cannot accidentally enter the semantic index.
+    /// Same no-model queue update for chat titles, summaries, the user's own turns, what the coach said with the
+    /// reply to it and the coach's unanswered questions, so a deleted conversation or an answered question leaves the
+    /// index at once.
     func conversationsChanged(_ conversations: [CoachConversation]) async {
         // The store is only touched inside `applyKindUpdate`; without one there is nothing to update.
         guard store != nil else { return }
         let allowed = UserDefaults.standard.bool(forKey: "ai.dataConsent")
             && ToolConsent.load().enabled.contains(.memory)
-        let kinds: Set<SemanticSourceKind> = [.conversationTitle, .conversationSummary, .userMessage]
+        let kinds: Set<SemanticSourceKind> = [.conversationTitle, .conversationSummary, .userMessage,
+                                              .coachStatement, .openThread]
         guard allowed, isEnabled, CoachFeaturePrefs.isEnabled else {
             await applyKindUpdate([], kinds: kinds)
             return
@@ -451,16 +485,39 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
             && ToolConsent.load().enabled.contains(.patterns)
         guard allowed, isEnabled, CoachFeaturePrefs.isEnabled else {
             dayPictures = []
+            await storeDayPictures([])
             await applyKindUpdate([], kinds: [.dayPicture])
             return
         }
         dayPictures = pictures
+        await storeDayPictures(pictures)
         let changed = await Task.detached(priority: .utility) {
             Self.documents(facts: [], conversations: [], journalEntries: [], proposals: [],
                            allowedScopes: [.patterns], dayPictures: pictures)
                 .filter { $0.sourceKind == .dayPicture }
         }.value
         await applyKindUpdate(changed, kinds: [.dayPicture])
+    }
+
+    /// The pictures as the night last stored them, or nil when it never did.
+    private func storedDayPictures() async -> [DayPicture.Picture]? {
+        guard let store, let raw = try? await store.state(for: Self.dayPicturesStateKey),
+              let data = raw.data(using: .utf8),
+              let pairs = try? JSONDecoder().decode([[String]].self, from: data) else { return nil }
+        return pairs.compactMap { $0.count == 2 ? DayPicture.Picture(day: $0[0], text: $0[1]) : nil }
+    }
+
+    private func storeDayPictures(_ pictures: [DayPicture.Picture]) async {
+        guard let store else { return }
+        let pairs = pictures.map { [$0.day, $0.text] }
+        let raw = (try? JSONEncoder().encode(pairs)).flatMap { String(data: $0, encoding: .utf8) }
+        try? await store.setState(raw, for: Self.dayPicturesStateKey)
+    }
+
+    /// One answer to "is this journal entry private?" for the documents and the days in words alike: the question and
+    /// its notes together.
+    nonisolated static func isSensitiveJournal(_ entry: JournalEntry) -> Bool {
+        CoachSensitiveJournalPolicy.isSensitive(label: entry.question + " " + (entry.notes ?? ""))
     }
 
     /// What a reconcile actually has to write, given what was last enqueued.
@@ -667,11 +724,29 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
             _ = await self.workBacklog(context: context, maxRows: limit)
         }
         activeWork = work
+        let userStarted = context == .userStarted
+        if userStarted {
+            protectedWork = true
+            isManualIndexing = true
+        }
         await withTaskCancellationHandler {
             await work.value
         } onCancel: {
             work.cancel()
         }
+        if userStarted {
+            protectedWork = false
+            isManualIndexing = false
+        }
+        if activeWork == work { activeWork = nil }
+        if context == .chargingWindow, let store {
+            // Stamped whatever the queue held: a night with nothing left to embed still ran.
+            let now = String(Date().timeIntervalSince1970)
+            try? await store.setState(now, for: Self.lastNightRunStateKey)
+            try? await store.setState(now, for: Self.lastRunStateKey)
+        }
+        // A run behind the app (the night, a continued build) leaves no 330 MB model loaded behind it.
+        if !inForeground { await releaseModel() } else { await refreshStatus() }
     }
 
     /// Starts working the backlog in the background unless a run is already going.
@@ -707,6 +782,11 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         guard let store else { return }
         activeWork?.cancel()
         try? await store.clear()
+        if liveDocuments.isEmpty {
+            // Nothing to put back yet: the next reconcile has to write everything again.
+            enqueuedHashes = [:]
+            lastAllowedScopes = nil
+        }
         if !liveDocuments.isEmpty { try? await store.enqueue(Array(liveDocuments.values)) }
         await refreshStatus()
         startManualIndexing()
@@ -716,8 +796,13 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         activeWork?.cancel()
         activeWork = nil
         if let store { try? await store.clear() }
+        // The store is empty, so nothing is enqueued any more: the next reconcile writes every document again
+        // instead of finding nothing changed and leaving the index at 0.
+        enqueuedHashes = [:]
+        lastAllowedScopes = nil
+        liveDocuments = [:]
+        liveTokens = [:]
         await unload()
-        await refreshStatus()
     }
 
     func runModelSelfTest() async {
@@ -742,11 +827,12 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         #endif
     }
 
+    /// Stops every run, a wearer-started one included, and releases the model (a consent change, the memory turned
+    /// off, the phone too warm or short of memory).
     func unload() async {
         activeWork?.cancel()
         activeWork = nil
-        await provider?.unload()
-        await refreshStatus()
+        await releaseModel()
     }
 
     /// Works the queue in batches at the pace `IndexingPace` allows, until it is empty, `maxRows` rows are done,
@@ -787,6 +873,8 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                 for item in pending {
                     try Task.checkCancellation()
                     guard let document = liveDocuments[item.documentID] else {
+                        // Pictures this process never read are not orphans; they wait for the night.
+                        if item.sourceKind == .dayPicture, dayPictures == nil { continue }
                         orphans.append(item.documentID)
                         continue
                     }
@@ -1027,9 +1115,7 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         var monthGroups: [String: (month: String, question: String, yes: [String], no: Int,
                                    sensitive: Bool, updatedAt: Date)] = [:]
         for entry in journalEntries {
-            let isSensitive = CoachSensitiveJournalPolicy.isSensitive(
-                label: entry.question + " " + (entry.notes ?? "")
-            )
+            let isSensitive = Self.isSensitiveJournal(entry)
             let scope: SemanticConsentScope = isSensitive ? .sensitiveLogs : .personalLogs
             let answer = entry.answeredYes ? Self.yesLabel : Self.noLabel
             let baseID = "\(entry.day)|\(SemanticHash.fnv1a64Hex(entry.question))"

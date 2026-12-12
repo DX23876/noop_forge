@@ -8953,6 +8953,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="letter_mode_off">Désactivées</string>
     <string name="letter_mode_note">Le bilan de la semaine arrive comme une lettre du coach. Avec une clé, le coach l\'écrit avec ses propres mots.</string>
     <string name="coach_semantic_model_ready">Le modèle de mémoire est sur ce téléphone</string>
+    <string name="coach_semantic_model_install_failed">Le modèle est sur ce téléphone, mais cette version ne peut pas encore l\'utiliser.</string>
     <string name="coach_semantic_model_delete">Supprimer</string>
     <string name="forge_arrange_drag">Fais glisser une carte sur une autre pour la déplacer. Le moins la masque.</string>
     <string name="forge_arrange_hidden">Masquées</string>
