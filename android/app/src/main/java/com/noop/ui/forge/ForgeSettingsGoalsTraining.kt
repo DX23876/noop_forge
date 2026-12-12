@@ -1,6 +1,7 @@
 package com.noop.ui.forge
 
 import android.content.Context
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -133,7 +138,13 @@ private fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<
  * rest, per-set effort, the rest timer, the exercise media and workout suggestions.
  */
 @Composable
-internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: () -> Unit, onOpenDonation: () -> Unit) {
+internal fun TrainingSettingsSection(
+    scroll: ScrollState,
+    fromWristAlerts: Boolean,
+    onOpenMedia: () -> Unit,
+    onOpenEquipment: () -> Unit,
+    onOpenDonation: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { NoopPrefs.of(context) }
@@ -165,7 +176,6 @@ internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: (
     // own card with the explanation as the footer under it; settings without one share a card.
     Text(stringResource(R.string.forge_st_blurb), style = Forge.type.footnote, color = Forge.colors.textSecondary,
          modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
-    TrainingWristCard()
     val effortIds = listOf("off", "rir", "rpe")
     val effortLabels = listOf(stringResource(R.string.forge_st_off), "RIR", stringResource(R.string.forge_ef_rpe))
     SettingsCard(stringResource(R.string.forge_st_logging), stringResource(R.string.forge_st_set_effort_note)) {
@@ -242,6 +252,20 @@ internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: (
         }
         ToggleRow(stringResource(R.string.forge_st_vibration), null, vibration) { vibration = it; prefs.edit().putBoolean(RestTimerPrefs.HAPTICS, it).apply() }
         ToggleRow(stringResource(R.string.forge_st_strap_buzz), null, strapBuzz) { strapBuzz = it; RestTimerPrefs.setStrapBuzz(context, it) }
+    }
+    // Only the Wrist Alerts shortcut jumps here. Preserve manual scrolling on Back and rotation.
+    var jumpPending by rememberSaveable { mutableStateOf(fromWristAlerts) }
+    var wristTop by remember { mutableStateOf<Int?>(null) }
+    val anchor = if (jumpPending) Modifier.onGloballyPositioned {
+        wristTop = it.positionInParent().y.toInt()
+    } else Modifier
+    Box(anchor) { TrainingWristCard() }
+    if (jumpPending) {
+        LaunchedEffect(wristTop) {
+            val top = wristTop ?: return@LaunchedEffect
+            scroll.scrollTo(top)
+            jumpPending = false
+        }
     }
     SettingsCard(stringResource(R.string.forge_st_strap), stringResource(R.string.forge_tap_setting_note)) {
         ToggleRow(stringResource(R.string.forge_tap_setting), null, doubleTap) {

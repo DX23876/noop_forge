@@ -356,7 +356,8 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
                 is Route.Page ->
                     if (top.page.hosted) HostedPage(top.page, viewModel, onBack = ::pop)
                     else Page(top.page, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
-                              onOpenPage = { push(Route.Page(it)) })
+                              onOpenPage = { push(Route.Page(it)) },
+                              fromWristAlerts = shown.getOrNull(shown.lastIndex - 1) == Route.Page(ForgeSettingsPage.WristAlerts))
                 is Route.Sub -> SubScreen(top.sub, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
                                           onOpenPage = { push(Route.Page(it)) })
             }
@@ -517,7 +518,7 @@ internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composabl
 
 @Composable
 private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit,
-                 onOpenPage: (ForgeSettingsPage) -> Unit) {
+                 onOpenPage: (ForgeSettingsPage) -> Unit, fromWristAlerts: Boolean) {
     val context = LocalContext.current
     val profile = remember { ProfileStore.from(context) }
     // The stores are plain preferences; one counter re-reads them after a change, as the classic screen does.
@@ -525,7 +526,8 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
     fun change(block: () -> Unit) { block(); revision++ }
     // Outside the revision key, so a change made while editing the profile keeps the page in edit mode.
     var profileEditing by remember { mutableStateOf(false) }
-    SettingsColumn {
+    val scroll = rememberScrollState()
+    SettingsColumn(scroll) {
         PageTitle(stringResource(page.titleRes), onBack)
         // The Forge pages begin with their controls, as on iPhone.
         if (!ForgeDesign.preview && page != ForgeSettingsPage.Profile && page != ForgeSettingsPage.Strap) SettingsPageHead(page)
@@ -547,7 +549,8 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                     onOpenPage(ForgeSettingsPage.Training)
                 }
                 ForgeSettingsPage.Training -> {
-                    TrainingSettingsSection(onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
+                    TrainingSettingsSection(scroll, fromWristAlerts,
+                                            onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
                                             onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) },
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })
                 }
