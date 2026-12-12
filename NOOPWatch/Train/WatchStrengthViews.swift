@@ -120,17 +120,16 @@ struct WatchStrengthLoggerPage: View {
             // Weight and reps (or whatever the exercise logs) side by side, each a big number. A tap puts
             // one under the Crown and the minus and plus; nothing is shown twice.
             let inputs = fields.filter { $0 != .rpe }
-            let crown = Binding(get: { model.startValue(selected, at: focus) },
-                                set: { model.setValue($0, for: selected, at: focus) })
             HStack(spacing: 4) {
                 ForEach(inputs) { f in
                     valueTile(f, focus: focus, selected: f == selected, large: inputs.count <= 2)
                 }
             }
-            .focusable()
-            .digitalCrownRotation(crown, from: model.range(selected).lowerBound,
-                                  through: model.range(selected).upperBound, by: model.step(selected),
-                                  sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
+            .modifier(WatchCrownSteps { steps in
+                let range = model.range(selected)
+                let next = model.startValue(selected, at: focus) + Double(steps) * model.step(selected)
+                model.setValue(min(range.upperBound, max(range.lowerBound, next)), for: selected, at: focus)
+            })
             .id("\(focus.exercise)-\(focus.set)-\(selected.rawValue)")
             Button {
                 model.completeCurrentSet()
@@ -976,5 +975,33 @@ struct WatchNumberPad: View {
     static func parse(_ text: String, separator: String) -> Double? {
         guard !text.isEmpty else { return nil }
         return Double(text.replacingOccurrences(of: separator, with: "."))
+    }
+}
+
+/// The Crown as steady steps, whatever the value's range (tester report 2026-12-12: the Crown turned too fast to
+/// pick anything). Bound straight to a weight of 0 to 500 kg or to 3600 seconds, one turn raced through the range,
+/// because the Crown's travel follows the span it is given. Here it turns a small counter instead, and each notch
+/// is one step of the value, so a weight moves by its plate step and reps by one at the same calm pace.
+struct WatchCrownSteps: ViewModifier {
+    let onSteps: (Int) -> Void
+    @State private var ticks = 0.0
+    @State private var last = 0.0
+
+    /// Notches on the counter's ring; it wraps, so it never runs into an end.
+    private static let half = 20.0
+
+    func body(content: Content) -> some View {
+        content
+            .focusable()
+            .digitalCrownRotation($ticks, from: -Self.half, through: Self.half, by: 1, sensitivity: .low,
+                                  isContinuous: true, isHapticFeedbackEnabled: true)
+            .onChange(of: ticks) { _, new in
+                var delta = (new - last).rounded()
+                // Across the wrap from one end to the other the counter jumps by the ring's length.
+                let ring = 2 * Self.half + 1
+                if delta > Self.half { delta -= ring } else if delta < -Self.half { delta += ring }
+                last = new
+                if delta != 0 { onSteps(Int(delta)) }
+            }
     }
 }
