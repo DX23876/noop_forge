@@ -8980,7 +8980,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_app_channels">Benachrichtigungskanäle</string>
     <string name="notif_app_channels_empty">Die Kanäle erscheinen, sobald diese App eine Benachrichtigung sendet.</string>
     <string name="training_wrist_alerts">Vibrationshinweise beim Training</string>
-    <string name="training_wrist_quiet">Diese Trainingshinweise vibrieren auch während der Ruhezeiten.</string>
     <string name="training_wrist_disabled">Aktiviere die Handgelenk-Hinweise in den Einstellungen, um diese Signale zu nutzen.</string>
     <string name="notif_manage_app_alerts">Hinweise für App-Benachrichtigungen verwalten</string>
     <string name="notif_search_apps">Apps suchen</string>

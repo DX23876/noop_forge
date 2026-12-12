@@ -9129,7 +9129,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_app_channels">Kanały powiadomień</string>
     <string name="notif_app_channels_empty">Kanały pojawią się, gdy ta aplikacja wyśle powiadomienie.</string>
     <string name="training_wrist_alerts">Alerty na nadgarstku podczas treningu</string>
-    <string name="training_wrist_quiet">Te alerty treningowe powodują wibracje opaski również w godzinach ciszy.</string>
     <string name="training_wrist_disabled">Aby korzystać z tych sygnałów, włącz alerty na nadgarstku w ustawieniach.</string>
     <string name="notif_manage_app_alerts">Zarządzaj alertami dla powiadomień z aplikacji</string>
     <string name="notif_search_apps">Szukaj aplikacji</string>
