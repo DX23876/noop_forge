@@ -228,23 +228,40 @@ object BackupSync {
      * and recorded as checked.
      */
     fun backupNow(context: Context, automatic: Boolean = false): Boolean {
+        // One run at a time: the worker and Back up now can overlap, and a second run would delete the first one's
+        // partial file as a leftover.
+        if (!running.compareAndSet(false, true)) return false
+        try {
+            return backupNowLocked(context, automatic)
+        } finally {
+            running.set(false)
+        }
+    }
+
+    /** True while [backupNow] writes into the folder. */
+    private val running = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    private fun backupNowLocked(context: Context, automatic: Boolean): Boolean {
         val treeUri = BackupSyncPrefs.treeUri(context) ?: run {
             noteRun(context, "folderUnavailable", automatic)
             return false
         }
+        // A run the system stopped mid-write left its file under the partial name (core `backup.partials`); it never
+        // became a backup. The suffix comes from the same answer, so this phone writes and cleans up by the iPhone's rule.
+        val partialSuffix = removeLeftoverPartials(context, treeUri)
         // The core checks the archive it wrote in the cache; the copy into the folder is a second write that can tear
-        // on its own (a full card, a sync client), so the file in the folder is read back too. A damaged copy is
-        // deleted and written once more, as the core does with its own file (`BackupArchive.writeWithOneRetry`).
+        // on its own (a full card, a sync client, the app stopped halfway), so it is written under the partial name,
+        // read back, and only then given its real name. A damaged copy is deleted and written once more, as the core
+        // does with its own file (`BackupArchive.writeWithOneRetry`).
         var landed = false
         for (attempt in 1..2) {
             val name = snapshotName(System.currentTimeMillis())
-            val written = writeNamed(context, treeUri, name) ?: break
+            val written = writeNamed(context, treeUri, name + partialSuffix.orEmpty()) ?: break
             val size = docSize(context, written) ?: 0L
             val state = CoreBackupChecks.verify(context, written, CoreBackupChecks.FileFacts(name, size, true))
-            if (state == "checked" || state == "thoroughlyChecked") { landed = true; break }
-            if (state == null) {
-                // Not readable back is no verdict: the file stays, as the core leaves an unverified one.
-                landed = true
+            // Not readable back (null) is no verdict: the file stays, as the core leaves an unverified one.
+            if (state == null || state == "checked" || state == "thoroughlyChecked") {
+                landed = partialSuffix == null || promote(context, written, name)
                 break
             }
             runCatching { DocumentsContract.deleteDocument(context.contentResolver, written) }
@@ -258,6 +275,47 @@ object BackupSync {
         runCatching { CoreBackupChecks.list(listSnapshotDocs(context, treeUri).map { it.facts }, prune = true) }
         noteRun(context, "succeeded", automatic)
         return true
+    }
+
+    /**
+     * Deletes the unfinished backups in [treeUri] and answers the partial suffix to write under, or null when the core
+     * is not loaded (the backup is then written under its real name, as before).
+     */
+    private fun removeLeftoverPartials(context: Context, treeUri: Uri): String? {
+        val children = runCatching { listChildren(context, treeUri) }.getOrDefault(emptyList())
+        val (suffix, leftovers) = CoreBackupChecks.partials(children.map { it.first }) ?: return null
+        val gone = leftovers.toSet()
+        for ((name, uri) in children) {
+            if (name in gone) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+        }
+        return suffix
+    }
+
+    /** Gives the checked file its real [name]; a file that cannot be renamed is deleted and the run counts as failed. */
+    private fun promote(context: Context, written: Uri, name: String): Boolean {
+        val renamed = runCatching { DocumentsContract.renameDocument(context.contentResolver, written, name) }.getOrNull()
+        if (renamed == null) runCatching { DocumentsContract.deleteDocument(context.contentResolver, written) }
+        return renamed != null
+    }
+
+    /** Every document directly in [treeUri] as (display name, Uri). */
+    private fun listChildren(context: Context, treeUri: Uri): List<Pair<String, Uri>> {
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
+            treeUri,
+            DocumentsContract.getTreeDocumentId(treeUri),
+        )
+        val out = ArrayList<Pair<String, Uri>>()
+        context.contentResolver.query(
+            childrenUri,
+            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+            null, null, null,
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val name = c.getString(1) ?: continue
+                out.add(name to DocumentsContract.buildDocumentUriUsingTree(treeUri, c.getString(0)))
+            }
+        }
+        return out
     }
 
     private fun noteRun(context: Context, outcome: String, automatic: Boolean) {

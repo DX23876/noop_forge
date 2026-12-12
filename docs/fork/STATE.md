@@ -309,6 +309,15 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
   length only from logged starts, rides on AI-40 (computed on read, no rebuild step). Open: without a logged
   period the engine's phase word still comes from single-night edges. Harness outside the repo.
 
+## Checkpoint 2026-12-10 afternoon (torn backups)
+
+- On `fix/backup-interrupted` (from `origin/main` `ea355aefd`), committed locally, not pushed: a folder backup is
+  written as `<name>.noopbak.partial`, read back, then renamed; leftovers are removed on the next run (core, iOS,
+  Android). iOS runs the daily catch-up only in the foreground. Package tests and `compileFullDebugKotlin` pass;
+  the app targets are not compiled yet and `Tools/local-tests.sh` has not run.
+- Cause found for the owner's missing nights (12-07 to 12-10): another NOOP-family app on the same iPhone took
+  the strap's banked records first. No code change for that.
+
 ## Checkpoint 2026-12-10 morning (the "left as is" differences closed)
 
 - On `merge/prs-2026-12-09`, one commit on top of `9dd3c687f`; pushed after `Tools/local-tests.sh` passes.
