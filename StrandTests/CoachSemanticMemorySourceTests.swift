@@ -13,12 +13,16 @@ final class CoachSemanticMemorySourceTests: XCTestCase {
             messages: [user, assistant],
             summary: "Der Nutzer bevorzugt bei Knieschmerz lockeres Radfahren."
         )
-        let journal = JournalEntry(day: "2026-07-20",
+        // Days of this week: answers before the previous month fold into one document per question and month, so a
+        // fixed July day stopped being a single answer once the calendar moved past September.
+        let today = StoreReader.localDayKey(Date())
+        let yesterday = StoreReader.localDayKey(Date().addingTimeInterval(-86_400))
+        let journal = JournalEntry(day: yesterday,
                                    question: "Eigene Abendroutine",
                                    answeredYes: false,
                                    notes: "Sehr spät",
                                    numericValue: 250)
-        let sensitive = JournalEntry(day: "2026-07-21",
+        let sensitive = JournalEntry(day: today,
                                      question: "CBD-Öl verwendet",
                                      answeredYes: true,
                                      notes: nil)
