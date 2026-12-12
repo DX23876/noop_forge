@@ -21,27 +21,27 @@ object CoreCoachMemory {
         val pausedText: String?, val chatLine: String?, val lastNightRunMs: Long?, val kinds: List<Kind>,
     )
 
-    fun status(): Status? = call("coach.memory.status", JSONObject())?.let(::parse)
+    fun status(): Status? = call("coach.semantic.status", JSONObject())?.let(::parse)
 
     fun installModel(path: String): Boolean =
-        call("coach.memory.installModel", JSONObject().put("path", path))?.optBoolean("ok") ?: false
+        call("coach.semantic.installModel", JSONObject().put("path", path))?.optBoolean("ok") ?: false
 
     /** The model file was deleted: the memory stops using it and answers with keywords. */
-    fun removeModel(): Boolean = call("coach.memory.removeModel", JSONObject())?.optBoolean("ok") ?: false
+    fun removeModel(): Boolean = call("coach.semantic.removeModel", JSONObject())?.optBoolean("ok") ?: false
 
-    fun setEnabled(on: Boolean): Status? = call("coach.memory.setEnabled", JSONObject().put("on", on))?.let(::parse)
+    fun setEnabled(on: Boolean): Status? = call("coach.semantic.setEnabled", JSONObject().put("on", on))?.let(::parse)
 
-    fun setKeepReady(on: Boolean): Status? = call("coach.memory.setKeepReady", JSONObject().put("on", on))?.let(::parse)
+    fun setKeepReady(on: Boolean): Status? = call("coach.semantic.setKeepReady", JSONObject().put("on", on))?.let(::parse)
 
     /** Works the backlog until it is empty, the pace rule stops it or [stop] cancels it. */
     fun run(context: Context, kind: String): Status? =
-        call("coach.memory.run", conditions(context).put("context", kind))?.let(::parse)
+        call("coach.semantic.run", conditions(context).put("context", kind))?.let(::parse)
 
-    fun stop() { call("coach.memory.stop", JSONObject()) }
+    fun stop() { call("coach.semantic.stop", JSONObject()) }
 
-    fun appBecameActive(context: Context) { call("coach.memory.active", conditions(context)) }
+    fun appBecameActive(context: Context) { call("coach.semantic.active", conditions(context)) }
 
-    fun appWentToBackground() { call("coach.memory.background", JSONObject()) }
+    fun appWentToBackground() { call("coach.semantic.background", JSONObject()) }
 
     /** Charger, battery, power saver and warmth, as the core's pace rule (`IndexingPace`) reads them. */
     fun conditions(context: Context): JSONObject {

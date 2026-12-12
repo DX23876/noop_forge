@@ -31,13 +31,13 @@ enum CoreCoachMemory {
         let memory = CoachSemanticMemory.shared
         installConditionsReader()
         switch op {
-        case "coach.memory.status":
+        case "coach.semantic.status":
             return CoreRead.json(status(memory))
-        case "coach.memory.removeModel":
+        case "coach.semantic.removeModel":
             // The wearer deleted the model file: the memory stops using it.
             await memory.uninstallModel()
             return #"{"ok":true}"#
-        case "coach.memory.installModel":
+        case "coach.semantic.installModel":
             #if canImport(llama)
             guard let path = args["path"] as? String, FileManager.default.fileExists(atPath: path) else {
                 return #"{"ok":false}"#
@@ -47,18 +47,18 @@ enum CoreCoachMemory {
             #else
             return #"{"ok":false}"#
             #endif
-        case "coach.memory.setEnabled":
+        case "coach.semantic.setEnabled":
             memory.isEnabled = args["on"] as? Bool ?? true
             if memory.isEnabled { await coach.prepareSemanticMemory() } else { await memory.deleteIndex() }
             return CoreRead.json(status(memory))
-        case "coach.memory.setKeepReady":
+        case "coach.semantic.setKeepReady":
             memory.keepReady = args["on"] as? Bool ?? false
             return CoreRead.json(status(memory))
-        case "coach.memory.conditions":
+        case "coach.semantic.conditions":
             report(args)
             return #"{"ok":true}"#
-        case "coach.memory.run":
-            // Blocks until the backlog is empty, the pace rule stops it or `coach.memory.stop` cancels it.
+        case "coach.semantic.run":
+            // Blocks until the backlog is empty, the pace rule stops it or `coach.semantic.stop` cancels it.
             report(args)
             let context: IndexingConditions.Context
             switch args["context"] as? String {
@@ -68,10 +68,10 @@ enum CoreCoachMemory {
             }
             await coach.performSemanticMemoryMaintenance(limit: nil, context: context)
             return CoreRead.json(status(memory))
-        case "coach.memory.stop", "coach.memory.background":
+        case "coach.semantic.stop", "coach.semantic.background":
             await coach.semanticMemoryAppWentToBackground()
             return #"{"ok":true}"#
-        case "coach.memory.active":
+        case "coach.semantic.active":
             report(args)
             await coach.semanticMemoryAppBecameActive()
             return #"{"ok":true}"#

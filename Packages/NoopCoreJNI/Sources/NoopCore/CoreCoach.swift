@@ -134,8 +134,9 @@ enum CoreCoach {
             struct Wire: Encodable { var lines: [Line]; var unmatched: [CoachFoodLogging.Guess] }
             return CoreRead.json(Wire(lines: result.lines.map { Line(item: $0.item, grams: $0.grams) }, unmatched: result.unmatched))
         }
-        // The coach memory (2026-12-12): status, model install and the runs WorkManager starts.
-        if op.hasPrefix("coach.memory.") { return await CoreCoachMemory.run(op, args: args, coach: coach) }
+        // The semantic memory (2026-12-12): status, model install and the runs WorkManager starts. Its own prefix, since
+        // `coach.memory.*` are the remembered facts below (add, update, remove, ...), which a shared prefix swallowed.
+        if op.hasPrefix("coach.semantic.") { return await CoreCoachMemory.run(op, args: args, coach: coach) }
         let id = (args["id"] as? String).flatMap(UUID.init(uuidString:))
         switch op {
         case "coach.configure":
