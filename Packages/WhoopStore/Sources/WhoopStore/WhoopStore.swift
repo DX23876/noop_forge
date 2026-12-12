@@ -39,11 +39,14 @@ private actor StoreOpenGate {
         // store never bootstraps. Quarantine such a file BEFORE opening so we start fresh instead of
         // looping forever. (A normal GRDB backup carries grdb_migrations and is left untouched.)
         WhoopStore.quarantineIncompatibleDatabase(at: path)
+        // Whatever happens below, the open is over: a screen waiting on the migration may stop waiting.
+        defer { StoreMigrationStatus.settle() }
         let pool = try DatabasePool(path: path, configuration: config)
         try UpstreamMigrationBridge.adopt(pool)
         let migrator = WhoopStore.makeMigrator()
         let migrating = try pool.read { db in try !migrator.hasCompletedMigrations(db) }
-        try migrator.migrate(pool)
+        // Step by step, so the screen can show how far a long run has come (`StoreMigrationStatus`).
+        if migrating { try StoreMigrationStatus.migrate(migrator, pool) }
         // A raw stream the v100 to v103 migrations had no room to convert is converted once the volume has
         // room. Best effort: the old layout keeps working, so a failure here must not fail the open.
         let converted = (try? CompactSampleLayout.compactRemaining(pool)) ?? []

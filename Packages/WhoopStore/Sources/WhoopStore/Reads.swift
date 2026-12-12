@@ -1098,4 +1098,22 @@ extension WhoopStore {
             return (decoded, outbox.batches, outbox.bytes)
         }
     }
+
+    /// When the strap last delivered history and when it last delivered anything, in unix seconds; nil when never.
+    ///
+    /// History is what only an offload brings (motion and skin temperature, either is enough: a WHOOP 4.0 banks no
+    /// motion stream every minute). Live heart rate keeps arriving over the standard profile while the offload is
+    /// stalled, which is exactly the state `StrapSyncHealth` exists to name. Each MAX seeks the `(deviceId, ts)` key.
+    public func latestStrapTimes(deviceId: String) async throws -> (history: Int?, live: Int?) {
+        try syncRead { db in
+            let row = try Row.fetchOne(db, sql: """
+                SELECT MAX(COALESCE((SELECT MAX(ts) FROM gravitySample WHERE deviceId = :d), 0),
+                           COALESCE((SELECT MAX(ts) FROM skinTempSample WHERE deviceId = :d), 0)) AS h,
+                       COALESCE((SELECT MAX(ts) FROM hrSample WHERE deviceId = :d), 0) AS l
+                """, arguments: ["d": deviceId])
+            let history: Int = row?["h"] ?? 0
+            let live: Int = row?["l"] ?? 0
+            return (history > 0 ? history : nil, live > 0 ? live : nil)
+        }
+    }
 }

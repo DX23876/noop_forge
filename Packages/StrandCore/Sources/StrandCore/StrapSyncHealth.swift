@@ -1,0 +1,129 @@
+import Foundation
+import WhoopStore
+
+/// When a switched-off WHOOP 5/MG handshake is tried again.
+///
+/// After three unanswered handshakes the app stops sending it (#1635): a strap that refuses it drops the link a
+/// few seconds after every write, while live heart rate keeps working without it. Without the handshake there is
+/// no history offload, so the switch-off traded the wearer's motion, steps and sleep data for a quiet link, and it
+/// never expired. On 2026-12-07 one bad evening switched it off for a strap that had handshaken fine for months,
+/// and two days of history stayed on the strap.
+///
+/// So the switch-off now expires. Each automatic retry is ONE handshake on one connect (one dropped link at most
+/// when the strap still refuses), charged before it is written, and the wait grows after each: an hour, three,
+/// then six for good. A switch-off from before this schedule has no time stamp and is tried on the next connect.
+/// A genuine bond ends the switch-off and the count.
+public enum HelloRetrySchedule {
+    /// The wait before retry n+1, given n retries already spent.
+    public static func delay(afterRetries retries: Int) -> TimeInterval {
+        switch retries {
+        case ..<1: return 3_600
+        case 1: return 3 * 3_600
+        default: return 6 * 3_600
+        }
+    }
+
+    /// Whether the switched-off handshake may be tried on this connect.
+    public static func isDue(latchedAt: Date?, retries: Int, now: Date) -> Bool {
+        guard let latchedAt else { return true }
+        return now.timeIntervalSince(latchedAt) >= delay(afterRetries: retries)
+    }
+}
+
+/// What the app knows about the strap's link at this moment. The store supplies the rest (`StrapSyncHealth.read`).
+public struct StrapLinkFacts: Equatable, Sendable {
+    /// A WHOOP strap is set up as the active device. Nothing to warn about without one.
+    public var hasStrap: Bool
+    public var connected: Bool
+    /// When the current link came up; nil while there is none.
+    public var connectedSince: Date?
+    /// The 5/MG handshake is switched off for this strap (`HelloSuppressionStore`).
+    public var handshakeOff: Bool
+    /// The strap refused to pair and automatic reconnects are paused for it.
+    public var pairingRefused: Bool
+
+    public init(hasStrap: Bool, connected: Bool, connectedSince: Date?, handshakeOff: Bool, pairingRefused: Bool) {
+        self.hasStrap = hasStrap
+        self.connected = connected
+        self.connectedSince = connectedSince
+        self.handshakeOff = handshakeOff
+        self.pairingRefused = pairingRefused
+    }
+}
+
+/// The one warning Today shows when the strap's data stops arriving.
+public struct StrapSyncWarning: Equatable, Codable, Sendable {
+    public enum Kind: String, Codable, Sendable {
+        /// The strap is reachable (or was a moment ago) but its history does not arrive: only live heart rate.
+        case noHistory
+        /// The strap has not been reachable for hours. Not a pairing fault: out of range, flat or left behind.
+        case outOfRange
+    }
+
+    public enum Cause: String, Codable, Sendable {
+        case handshakeOff, pairingRefused, unknown
+    }
+
+    public var kind: Kind
+    public var cause: Cause
+    /// The last history (or, out of range, the last contact); nil when there never was any.
+    public var since: Date?
+    /// A day or longer: the strap's memory is finite, so the wearer should act soon.
+    public var urgent: Bool
+
+    public init(kind: Kind, cause: Cause, since: Date?, urgent: Bool) {
+        self.kind = kind
+        self.cause = cause
+        self.since = since
+        self.urgent = urgent
+    }
+}
+
+/// Whether the strap's data is arriving, judged by the outcome rather than by the causes the BLE layer knows.
+///
+/// The measure is when history last arrived. A known cause (handshake switched off, pairing refused) only names
+/// the warning; a connected strap without history and without a known cause still warns, so a failure nobody has
+/// met yet is not silent. Every screen that says whether the strap syncs reads it through here.
+public enum StrapSyncHealth {
+    /// History may lag this far behind before it is a fault. An offload runs about hourly.
+    public static let historyGap: TimeInterval = 3 * 3_600
+    /// A new link gets this long to offload what it holds before a missing history counts.
+    public static let settle: TimeInterval = 20 * 60
+    /// Out of reach this long is worth a word.
+    public static let outOfRangeAfter: TimeInterval = 6 * 3_600
+    /// From here on the warning asks the wearer to act soon.
+    public static let urgentAfter: TimeInterval = 24 * 3_600
+
+    public static func warning(_ facts: StrapLinkFacts, lastHistoryAt: Date?, lastSeenAt: Date?,
+                               now: Date) -> StrapSyncWarning? {
+        guard facts.hasStrap else { return nil }
+        let historyAge = lastHistoryAt.map { now.timeIntervalSince($0) } ?? .infinity
+        let historyLate = historyAge > historyGap
+        let urgent = historyAge >= urgentAfter
+        if historyLate, facts.pairingRefused {
+            return StrapSyncWarning(kind: .noHistory, cause: .pairingRefused, since: lastHistoryAt, urgent: urgent)
+        }
+        if historyLate, facts.handshakeOff {
+            return StrapSyncWarning(kind: .noHistory, cause: .handshakeOff, since: lastHistoryAt, urgent: urgent)
+        }
+        if facts.connected {
+            guard historyLate, let since = facts.connectedSince, now.timeIntervalSince(since) >= settle else {
+                return nil
+            }
+            return StrapSyncWarning(kind: .noHistory, cause: .unknown, since: lastHistoryAt, urgent: urgent)
+        }
+        let lastContact = [lastHistoryAt, lastSeenAt].compactMap { $0 }.max()
+        guard let lastContact, now.timeIntervalSince(lastContact) > outOfRangeAfter else { return nil }
+        return StrapSyncWarning(kind: .outOfRange, cause: .unknown, since: lastContact,
+                                urgent: now.timeIntervalSince(lastContact) >= urgentAfter)
+    }
+
+    /// The warning for the strap stored under `deviceId`, with its last history and last contact from the store.
+    public static func read(store: WhoopStore, deviceId: String, facts: StrapLinkFacts,
+                            now: Date = Date()) async -> StrapSyncWarning? {
+        guard facts.hasStrap else { return nil }
+        guard let times = try? await store.latestStrapTimes(deviceId: deviceId) else { return nil }
+        return warning(facts, lastHistoryAt: times.history.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+                       lastSeenAt: times.live.map { Date(timeIntervalSince1970: TimeInterval($0)) }, now: now)
+    }
+}

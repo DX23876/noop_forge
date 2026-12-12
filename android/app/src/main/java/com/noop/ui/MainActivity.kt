@@ -230,7 +230,11 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             NoopTheme {
-                NoopRoot()
+                androidx.compose.foundation.layout.Box {
+                    NoopRoot()
+                    // The first launch after an update that copies the raw streams: progress, and the display kept on.
+                    StoreMigrationOverlay()
+                }
             }
         }
     }
@@ -1711,7 +1715,40 @@ object NoopPrefs {
     /** Latch or clear the hello suppression for one device. A blank address writes nothing. */
     fun setHelloSuppressed(context: Context, peripheralId: String?, suppressed: Boolean) {
         val key = com.noop.ble.helloSuppressionPrefKey(peripheralId) ?: return
-        of(context).edit().apply { if (suppressed) putBoolean(key, true) else remove(key) }.apply()
+        val prefs = of(context)
+        prefs.edit().apply {
+            if (suppressed) {
+                // The first latch starts the retry clock (`HelloRetrySchedule` in the core); a latch already
+                // set keeps its clock and count, as on iOS.
+                if (!prefs.getBoolean(key, false)) {
+                    putLong("$key.at", System.currentTimeMillis() / 1000)
+                    remove("$key.retries")
+                }
+                putBoolean(key, true)
+            } else {
+                remove(key); remove("$key.at"); remove("$key.retries")
+            }
+        }.apply()
+    }
+
+    /** Whether this connect may try the switched-off handshake once more; the schedule is the core's
+     *  (`strap.helloRetryDue`). A latch from before the schedule has no time stamp and is due at once. */
+    fun helloRetryDue(context: Context, peripheralId: String?): Boolean {
+        val key = com.noop.ble.helloSuppressionPrefKey(peripheralId) ?: return false
+        val prefs = of(context)
+        if (!prefs.getBoolean(key, false)) return false
+        val args = org.json.JSONObject().put("retries", prefs.getInt("$key.retries", 0))
+        if (prefs.contains("$key.at")) args.put("latchedAtSec", prefs.getLong("$key.at", 0))
+        return com.noop.core.SwiftCore.call("strap.helloRetryDue", args.toString()) == "true"
+    }
+
+    /** Charges one retry before its handshake is written and restarts the wait. Returns the count. */
+    fun chargeHelloRetry(context: Context, peripheralId: String?): Int {
+        val key = com.noop.ble.helloSuppressionPrefKey(peripheralId) ?: return 0
+        val prefs = of(context)
+        val retries = prefs.getInt("$key.retries", 0) + 1
+        prefs.edit().putInt("$key.retries", retries).putLong("$key.at", System.currentTimeMillis() / 1000).apply()
+        return retries
     }
 
     /** Record a firmware string against the device it came from. A blank address writes nothing rather

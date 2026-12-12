@@ -34,10 +34,10 @@ final class AnalysisSettingsTests: XCTestCase {
         XCTAssertEqual(DailyAnalysis.sleepMethodSignatureField(captured), "sleepMethod=v3+trained")
 
         let standard = EditedSleepHeal.Staging(method: .v3, motionAwareWake: false)
-        XCTAssertEqual(standard.signature, "sleepMethod=v3|motionAwareWake=0")
+        XCTAssertEqual(standard.signature, "sleepMethod=v3|motionAwareWake=0|restage=2")
         XCTAssertEqual(EditedSleepHeal.Staging(method: .v3, motionAwareWake: false, recipe: .standard), standard)
         let trained = EditedSleepHeal.Staging(method: .v3, motionAwareWake: false, recipe: .trained)
-        XCTAssertEqual(trained.signature, "sleepMethod=v3+trained|motionAwareWake=0")
+        XCTAssertEqual(trained.signature, "sleepMethod=v3+trained|motionAwareWake=0|restage=2")
     }
 
     func testOnlyTheCapturedDomainsTrace() {

@@ -37,6 +37,19 @@ enum CoreStorage {
         case "storage.cleanUp":
             guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
             return CoreRead.json(await cleanUp(store: store))
+        case "storage.compact":
+            // The nightly compaction, started by Android's `StoreCompactionWorker` while the phone charges and idles.
+            guard let (store, path) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            let syncRunning = await ShadowSession.holdsAnalysis
+            return CoreRead.json(await compact(store: store, path: path, syncRunning: syncRunning))
+        case "storage.migration":
+            // How far the store's migrations have come in this process, for the screen over the app while a long
+            // one runs. Needs no open store: it is read while the store is still opening.
+            return CoreRead.json(migration(StoreMigrationStatus.current, now: Date()))
+        case "storage.compactStop":
+            // The worker lost its constraints (unplugged, woken) or its time: the VACUUM rolls back.
+            ShadowSession.storeAndPath?.store.interruptCompaction()
+            return #"{"ok":true}"#
         case "storage.table":
             // One table of the footprint, so the screen can show how far it is; `count` says how many there are.
             guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
@@ -45,6 +58,30 @@ enum CoreStorage {
         default:
             return nil
         }
+    }
+
+    /// Compacts the store when it is worth it (`StoreCompaction`), unless a strap is handing history over: its
+    /// writes go through this same pool and would wait minutes behind the VACUUM. The VACUUM's temporary copy goes
+    /// beside the store, because the SQLite this library links knows no temporary folder an Android app may write.
+    static func compact(store: WhoopStore, path: String, syncRunning: Bool,
+                        policy: StoreCompaction.Policy = .standard) async -> StoreCompaction.Report {
+        if syncRunning { return .skipped(.syncRunning) }
+        return await store.compactIfWorthIt(policy: policy,
+                                            temporaryDirectory: (path as NSString).deletingLastPathComponent)
+    }
+
+    struct Migration: Encodable, Equatable {
+        /// A run long enough to show is under way.
+        let showing: Bool
+        let percent: Int
+        let fraction: Double
+        /// The first open of this process has finished: the screen may stop asking.
+        let settled: Bool
+    }
+
+    static func migration(_ p: StoreMigrationProgress, now: Date) -> Migration {
+        Migration(showing: p.worthShowing, percent: p.percent(now: now), fraction: p.fraction(now: now),
+                  settled: p.settled && !p.migrating)
     }
 
     struct Table: Encodable, Equatable {

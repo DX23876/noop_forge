@@ -621,7 +621,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                     }
                     drop()
                 }
-            }), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+            }), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.todayTileGap)) {
         if (editing) {
             // iOS's editor: one card with the title and Done, tiles per row, whether the timeline shows and where the
             // tiles start.
@@ -676,7 +676,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
             val tileRow = row.all { it.isTile }
             Row(Modifier.fillMaxWidth().then(if (tileRow) Modifier.height(IntrinsicSize.Max) else Modifier)
                     .zIndex(if (row.any { it.id == dragging }) 1f else 0f),
-                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.todayTileGap)) {
                 row.forEach { w -> androidx.compose.runtime.key(w.id) {
                     val span = TodayWidgets.columnsOf(w, columns)
                     val lifted = dragging == w.id

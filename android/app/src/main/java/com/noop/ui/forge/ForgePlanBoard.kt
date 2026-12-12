@@ -784,11 +784,15 @@ private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, p
             YesNo(tx("pulse_question"), tx("pulse_caption"), Icons.Rounded.Medication, a.pulseMedication, t, tint) {
                 change(a.copy(pulseMedication = it))
             }
-            // Pregnancy and the months after a birth shape the plan at once (the safety layer); asked unless the
-            // profile says male, as on the iPhone.
+            // Pregnancy and the months after a birth shape the plan at once (the safety layer); asked of whoever the
+            // cycle is for, by the one shared rule (`plan.asksPregnancy`), as on the iPhone. A store-free core call.
             val context = LocalContext.current
-            val sex = remember { com.noop.ui.ProfileStore.from(context).sex }
-            if (sex == "female" || sex.isEmpty()) {
+            val asksPregnancy = remember {
+                val profile = com.noop.ui.ProfileStore.from(context)
+                val args = org.json.JSONObject().put("sex", profile.sex).put("bodyFormulaSex", profile.bodyFormulaSex)
+                com.noop.core.SwiftCore.call("plan.asksPregnancy", args.toString()) == "true"
+            }
+            if (asksPregnancy) {
                 val stored = remember { CoreTrainingFlagship.safetyAnswers(context).lifeState }
                 Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
                            .padding(ForgeMetrics.space4),

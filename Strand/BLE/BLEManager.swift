@@ -1970,6 +1970,16 @@ public final class BLEManager: NSObject, ObservableObject {
 
     /// The identifier of the strap the last successful connect landed on, for the background path above.
     static let lastConnectedPeripheralKey = "ble.lastConnectedPeripheralUUID"
+
+    /// What the link knows for the Today warning (`StrapSyncHealth`); the store supplies when history last came.
+    /// The handshake latch is read for the strap in hand, else the last one connected, else the preferred one.
+    @MainActor var strapLinkFacts: StrapLinkFacts {
+        let id = (peripheral?.identifier ?? Self.lastConnectedPeripheralUUID ?? Self.persistedPreferredPeripheralUUID)?
+            .uuidString
+        return StrapLinkFacts(hasStrap: id != nil, connected: state.connected, connectedSince: state.connectedAt,
+                              handshakeOff: HelloSuppressionStore.suppressed(id),
+                              pairingRefused: autoReconnectPausedForBondLoop)
+    }
     private static var lastConnectedPeripheralUUID: UUID? {
         UserDefaults.standard.string(forKey: lastConnectedPeripheralKey).flatMap(UUID.init(uuidString:))
     }
@@ -7682,7 +7692,18 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 let helloUserAsked = helloRetryRequested
                 helloRetryRequested = false
                 let helloSuppressed = HelloSuppressionStore.suppressed(peripheral.identifier.uuidString)
-                if !shouldSendClientHello(suppressedForDevice: helloSuppressed, userInitiated: helloUserAsked) {
+                // The switch-off expires (`HelloRetrySchedule`): one handshake on this connect, charged before it
+                // is written, exactly as an explicit Connect would send it. It stayed off for good before, and
+                // one bad evening cost a strap that had handshaken for months two days of history (2026-12-09).
+                let helloRetryDue = helloSuppressed && !helloUserAsked
+                    && HelloSuppressionStore.retryDue(peripheral.identifier.uuidString)
+                if helloRetryDue {
+                    let retry = HelloSuppressionStore.chargeRetry(peripheral.identifier.uuidString)
+                    let wait = Int(HelloRetrySchedule.delay(afterRetries: retry) / 3_600)
+                    log("WHOOP 5/MG: trying the switched-off CLIENT_HELLO again (retry \(retry)); if the strap still does not answer, the next try waits \(wait) h.")
+                }
+                if !shouldSendClientHello(suppressedForDevice: helloSuppressed,
+                                          userInitiated: helloUserAsked || helloRetryDue) {
                     // #1635: says what happened and what has actually worked, not "try again". This strap
                     // refuses the handshake, so a retry is the one thing that cannot help - and suggesting
                     // it invites the hammering this suppression exists to stop. Mirrors the user-facing

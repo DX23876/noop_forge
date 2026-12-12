@@ -13,6 +13,7 @@
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).hevyimport</string>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).coachbrief</string>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).stalebattery</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).storecompact</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>

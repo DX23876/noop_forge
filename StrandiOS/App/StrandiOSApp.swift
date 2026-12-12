@@ -201,6 +201,16 @@ struct StrandiOSApp: App {
             await HevyAutoImportRunner.runIfDue(repo: model.repo)
         })
         HevyAutoImportBackgroundScheduler.schedule()
+        // The nightly store compaction: a VACUUM while the phone charges, when the core finds it worth it
+        // (`StoreCompaction`). Registered before launch finishes and permitted in project.yml, like the others.
+        StoreCompactionBackgroundScheduler.register(store: { [weak model] in
+            await model?.repo.storeHandle()
+        }, syncRunning: { [weak model] in
+            model?.live.backfilling ?? false
+        }, log: { [weak model] line in
+            model?.live.append(log: AppModel.stamped(line))
+        })
+        StoreCompactionBackgroundScheduler.schedule()
         // Phone unlocks and locks, read by the sleep detector as wake.
         PhoneUseRecorder.shared.start(repo: model.repo)
         let bridge = HealthKitBridge(
@@ -519,6 +529,8 @@ struct StrandiOSApp: App {
                 // AppModel publishes smoothed HR frequently. Keep the alert observer in a zero-sized leaf
                 // so those publishes never invalidate the WindowGroup's full navigation hierarchy.
                 .overlay { ShortcutHealthImportAlertHost(model: model) }
+                // The first launch after an update that copies the raw streams: progress, and the screen kept on.
+                .overlay { StoreMigrationOverlay() }
                 // Bring the watch link up once at launch (WCSession ignores a redundant activate), then
                 // push the first snapshot so a watch that's already on-wrist gets current scores without
                 // waiting for the next foreground. activate() is idempotent + a no-op where WC isn't

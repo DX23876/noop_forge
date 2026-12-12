@@ -53,6 +53,8 @@ data class ForgeColors(
     val nutritionAccent: Color, val onNutritionAccent: Color, val nutritionInk: Color,
     // The cycle page's phase colours, the values of iOS `ForgeColor.cyclePeriod`/`cycleFollicular`/`cycleShift`/`cycleFertile`.
     val cyclePeriod: Color, val cycleFollicular: Color, val cycleShift: Color, val cycleFertile: Color,
+    // The Sleep history's measure colours, the values of iOS `ForgeColor.nutrientIndigo`/`nutrientRose`/`nutrientSea`/`nutrientSky`.
+    val trendIndigo: Color, val trendRose: Color, val trendSea: Color, val trendSky: Color,
     /** Text and icons on an accent fill (iOS `forgeOnAccent`): white, or the calm profile's own dark ink. */
     val onAccent: Color = Color.White,
     /** Charge's ink for words and small marks on a pale charge wash (iOS `ForgeColor.chargeInk`). */
@@ -196,9 +198,19 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     nutritionInk = FoodInk.sandInk.pick(dark),
     cyclePeriod = CycleInk.period.pick(dark), cycleFollicular = CycleInk.follicular.pick(dark),
     cycleShift = CycleInk.shift.pick(dark), cycleFertile = CycleInk.fertile.pick(dark),
+    trendIndigo = TrendInk.indigo.pick(dark), trendRose = TrendInk.rose.pick(dark), trendSea = TrendInk.sea.pick(dark),
+    trendSky = TrendInk.sky.pick(dark),
     onAccent = c.onAccent?.takeIf { newDesign }?.pick(dark) ?: Color.White,
     chargeInk = if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
     )
+}
+
+/** The Sleep history's measure hues (iOS `ForgeTheme.swift` nutrient tones); hand-set there too, not design-system tokens. */
+private object TrendInk {
+    val indigo = ForgeColor(light = 0xFF4338CA, dark = 0xFFA5B4FC)
+    val rose = ForgeColor(light = 0xFFBE185D, dark = 0xFFFB7185)
+    val sea = ForgeColor(light = 0xFF0E7490, dark = 0xFF22D3EE)
+    val sky = ForgeColor(light = 0xFF0369A1, dark = 0xFF7DD3FC)
 }
 
 /** The cycle phases' hues (iOS `ForgeTheme.swift`); hand-set there too, not design-system tokens. */
@@ -304,6 +316,9 @@ object ForgeMetrics {
     val sectionGap = ForgeTokens.NoopMetrics.sectionGap.dp
     /** Between the rings and whatever follows, as iOS keeps it: more than a section break. */
     val heroGap = ForgeTokens.NoopMetrics.heroGap.dp
+    /** Today's side margin and the room between its tiles, as iOS keeps them. */
+    val todayMargin = ForgeTokens.NoopMetrics.todayMargin.dp
+    val todayTileGap = ForgeTokens.NoopMetrics.todayTileGap.dp
     val rowSpacing = ForgeTokens.NoopMetrics.rowSpacing.dp
     val space1 = ForgeTokens.NoopMetrics.space1.dp
     val space2 = ForgeTokens.NoopMetrics.space2.dp

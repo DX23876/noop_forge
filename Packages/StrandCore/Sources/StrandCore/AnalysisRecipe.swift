@@ -390,6 +390,11 @@ public enum AnalysisRecipe {
     // instead of the first single elevated night after the period, and the cycle length comes only from logged
     // period starts. Nothing of it is stored: the cycle page, the phase, the fertile-days history, the training
     // pattern and the illness reading compute it on read from the stored nights, so no rebuild step is added.
+    // AI-40 also carries (2026-12-09, fork): an edited or hand-added night over heart rate with no motion is staged
+    // from heart rate and R-R (`EditedSleepHeal.restage`, the V2 family with no gravity, as the day scan stages such
+    // a night) instead of keeping reclipped stages that call the added time awake. The rebuild stages edited nights
+    // again; a testing build that already ran AI-40 gets it from the heal signature (`|restage=2`), which stages
+    // every edited night in the heal window once more.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
