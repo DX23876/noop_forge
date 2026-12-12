@@ -688,6 +688,18 @@ final class AICoachEngine: ObservableObject {
             || semanticAllowedScopes.contains(.sensitiveLogs)
             ? await repo.coachJournalEntries()
             : []
+        if semanticAllowedScopes.contains(.patterns) {
+            // The days in words carry journal answers only where the journal itself may be recalled, and a
+            // private one only with the sensitive consent.
+            let allowed = entries.filter { entry in
+                CoachSensitiveJournalPolicy.isSensitive(label: entry.question)
+                    ? semanticAllowedScopes.contains(.sensitiveLogs)
+                    : semanticAllowedScopes.contains(.personalLogs)
+            }
+            await memory.dayPicturesChanged(await repo.dayPictures(journal: allowed))
+        } else {
+            await memory.dayPicturesChanged([])
+        }
         await memory.performMaintenance(
             conversations: conversations,
             journalEntries: entries,
@@ -841,7 +853,7 @@ final class AICoachEngine: ObservableObject {
     /// `Repository` (Android parity plan, Coach step 1). It is never exposed outside the app module.
     let repo: any CoachDataReading
     /// The long-term memory index (`CoachMemoryIndex`): the semantic memory on Apple, none on Android yet.
-    private let memory: any CoachMemoryIndex
+    let memory: any CoachMemoryIndex
     let session: URLSession
 
     /// Closure `AppModel` wires right after constructing the engine, so the coach can read the LIVE
@@ -4009,7 +4021,9 @@ final class AICoachEngine: ObservableObject {
     private func buildNonToolContext(for question: String) async -> PreparedNonToolContext {
         await refreshVO2maxDisplay()
         await refreshCyclePhase()
-        let sections = CoachLocalContextPlanner.sections(for: question)
+        let meaning = await memory.routeVector(for: question).flatMap(CoachRouteClassifier.routing(for:))
+        let sections = CoachLocalContextPlanner.sections(for: question, meaning: meaning,
+                                                         lexiconCovers: CoachQuestionLanguage.lexiconCovers(question))
         var blocks: [String] = []
         var categories: [ChatMessage.LocalContextCategory] = []
         let grantsCore = toolConsent.allows(.biometricSummary)

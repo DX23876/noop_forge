@@ -3142,6 +3142,12 @@ final class Repository: ObservableObject {
     /// The journal for the coach: one row per behaviour and day named in English, so the model reads the same
     /// words whatever the app's language. Entries the wearer keeps private from the coach (mood and medication
     /// by default) are registered with `CoachSensitiveJournalPolicy`, which every coach path already asks.
+    /// The last year in words for the coach's memory (`DayPicture`), read in the nightly memory run.
+    func dayPictures(journal: [JournalEntry]) async -> [DayPicture.Picture] {
+        guard let store = await ensureStore() else { return [] }
+        return await DayPicture.memoryPictures(reader: storeReader(store), journal: journal)
+    }
+
     func coachJournalEntries(days: Int = 4000) async -> [JournalEntry] {
         let coach = JournalAnswers.coachEntries(await journalEntries(days: days), entries: await journalBookEntries())
         CoachSensitiveJournalPolicy.setPrivateLabels(coach.privateNames)

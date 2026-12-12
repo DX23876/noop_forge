@@ -6,6 +6,7 @@ import FoundationNetworking
 import Combine
 #endif
 import SemanticMemory
+import StrandCore
 import WhoopStore
 
 /// A non-blocking race gate. Structured task groups wait for cancelled children to actually finish,
@@ -154,6 +155,11 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
 
     private let store: SemanticIndexStore?
     private var provider: (any TextEmbeddingProvider)?
+    /// The days in words the night last read (`dayPicturesChanged`); nil until it has, so a reconcile in between
+    /// leaves the stored pictures alone instead of removing them.
+    private var dayPictures: [DayPicture.Picture]?
+    /// The last question `retrieve` embedded, so the routing of the same turn need not embed it again.
+    private var lastQueryVector: (question: String, vector: [Float])?
     private var liveDocuments: [String: SemanticDocument] = [:]
     /// Meaningful words per live document, for the keyword arm of retrieval. Held beside the documents
     /// because `lexicalHits` used to tokenise every document on every question — the same text, the same
@@ -293,12 +299,14 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         // CPU proportional to the WHOLE history, and it sits between the user's tap and the request.
         let facts = CoachMemory.shared.facts
         let proposals = CoachPlanStore.shared.proposals
+        let pictures = dayPictures ?? []
         let documents = await Task.detached(priority: .userInitiated) {
             Self.documents(facts: facts,
                            conversations: conversations,
                            journalEntries: journalEntries,
                            proposals: proposals,
-                           allowedScopes: allowedScopes)
+                           allowedScopes: allowedScopes,
+                           dayPictures: pictures)
         }.value
 
         liveDocuments = Dictionary(documents.map { ($0.documentID, $0) },
@@ -319,8 +327,11 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
             }
             if !changed.isEmpty { try await store.enqueue(changed) }
             if idsChanged || scopesChanged {
+                // Before the night has read the days, the stored pictures are left as they are.
                 try await store.removeDocuments(notIn: Set(hashes.keys),
-                                                sourceKinds: Self.indexedKinds)
+                                                sourceKinds: dayPictures == nil
+                                                    ? Self.indexedKinds.subtracting([.dayPicture])
+                                                    : Self.indexedKinds)
             }
             if let provider, !changed.isEmpty || scopesChanged {
                 try await store.invalidate(modelID: provider.modelID, dimensions: provider.dimensions)
@@ -429,6 +440,27 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                                      proposals: proposals,
                                      allowedScopes: [.patterns])
         await applyKindUpdate(changed, kinds: kinds)
+    }
+
+    /// Queue-only update for the days in words (`DayPicture`), read by the nightly run. They carry the wearer's
+    /// figures as words and journal answers, so they need the patterns consent; the caller has already left out
+    /// journal answers the wearer did not allow.
+    func dayPicturesChanged(_ pictures: [DayPicture.Picture]) async {
+        guard store != nil else { return }
+        let allowed = UserDefaults.standard.bool(forKey: "ai.dataConsent")
+            && ToolConsent.load().enabled.contains(.patterns)
+        guard allowed, isEnabled, CoachFeaturePrefs.isEnabled else {
+            dayPictures = []
+            await applyKindUpdate([], kinds: [.dayPicture])
+            return
+        }
+        dayPictures = pictures
+        let changed = await Task.detached(priority: .utility) {
+            Self.documents(facts: [], conversations: [], journalEntries: [], proposals: [],
+                           allowedScopes: [.patterns], dayPictures: pictures)
+                .filter { $0.sourceKind == .dayPicture }
+        }.value
+        await applyKindUpdate(changed, kinds: [.dayPicture])
     }
 
     /// What a reconcile actually has to write, given what was last enqueued.
@@ -559,6 +591,7 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                     let vector = try await provider.embedQuery(question)
                     let elapsed = Double(DispatchTime.now().uptimeNanoseconds - startedAt) / 1_000_000
                     self?.recordQueryEmbed(milliseconds: elapsed)
+                    self?.lastQueryVector = (question, vector)
                     let hits = try await store.search(vector: vector,
                                                       allowedScopes: allowedScopes,
                                                       limit: 32)
@@ -851,6 +884,9 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         case .journalNote: return String(localized: "Journal notes")
         case .recommendationFeedback: return String(localized: "Your answers to suggestions")
         case .habitHypothesis: return String(localized: "Patterns it is checking")
+        case .coachStatement: return String(localized: "What the coach said")
+        case .openThread: return String(localized: "Questions the coach is waiting on")
+        case .dayPicture: return String(localized: "Your days in words")
         }
     }
 
@@ -909,8 +945,10 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                           conversations: [CoachConversation],
                           journalEntries: [JournalEntry],
                           proposals: [PlanProposal],
-                          allowedScopes: Set<SemanticConsentScope>) -> [SemanticDocument] {
+                          allowedScopes: Set<SemanticConsentScope>,
+                          dayPictures: [DayPicture.Picture] = []) -> [SemanticDocument] {
         var result: [SemanticDocument] = []
+        let dayFormatter = Self.makeDayFormatter()
         if allowedScopes.contains(.memory) {
             result += memoryDocuments(facts)
             for (conversationRank, conversation) in conversations.enumerated() {
@@ -940,6 +978,27 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                                      scope: .memory,
                                      priority: recentPriority)
                 }
+                for (index, message) in conversation.messages.enumerated() where message.role == .assistant {
+                    let next = conversation.messages.indices.contains(index + 1)
+                        ? conversation.messages[index + 1] : nil
+                    guard let text = coachStatementText(message, reply: next?.role == .user ? next : nil,
+                                                        formatter: dayFormatter)
+                    else { continue }
+                    result += chunks(kind: .coachStatement,
+                                     sourceID: message.id.uuidString,
+                                     text: text,
+                                     updatedAt: message.date,
+                                     scope: .memory,
+                                     priority: recentPriority - 20)
+                }
+                if let thread = openThreadText(conversation, formatter: dayFormatter) {
+                    result += chunks(kind: .openThread,
+                                     sourceID: "thread|" + conversation.id.uuidString,
+                                     text: thread,
+                                     updatedAt: conversation.updatedAt,
+                                     scope: .memory,
+                                     priority: 88)
+                }
             }
         }
 
@@ -951,7 +1010,6 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
         // configured identically and still reads `.current` per build, and hoisting the 30-day cutoff
         // out of the loop only stops it being recomputed from a fractionally later `Date()` for each
         // entry of one pass.
-        let dayFormatter = Self.makeDayFormatter()
         let recentCutoff = Date().addingTimeInterval(-30 * 86_400)
         // Answers before the previous calendar month are folded into one document per question and month
         // (2026-12-12). Every single yes/no answer used to be its own document: 6,224 of the 6,342 rows on the
@@ -1042,6 +1100,15 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
                                  priority: proposal.effectFeedback == nil ? 45 : 70)
             }
 
+            for picture in dayPictures {
+                result += chunks(kind: .dayPicture,
+                                 sourceID: "day|" + picture.day,
+                                 text: picture.text,
+                                 updatedAt: Self.dayDate(picture.day, formatter: dayFormatter),
+                                 scope: .patterns,
+                                 priority: 50)
+            }
+
             for report in CoachTrainingPreferences.longitudinalReports(proposals: proposals)
             where report.hasHypothesis {
                 result += chunks(kind: .habitHypothesis,
@@ -1053,6 +1120,55 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
             }
         }
         return result
+    }
+
+    /// The most of one coach message the memory keeps: its gist, not every paragraph of a long answer, so the
+    /// coach's own words never crowd the wearer's out of the index.
+    nonisolated static let coachStatementCharacters = 600
+
+    /// One coach message as the memory keeps it: the day, its opening (up to `coachStatementCharacters`) and the
+    /// wearer's reply when the very next message was one. Nil for an empty message.
+    nonisolated static func coachStatementText(_ message: ChatMessage, reply: ChatMessage?,
+                                               formatter: DateFormatter = makeDayFormatter()) -> String? {
+        let said = clipped(message.text, to: coachStatementCharacters)
+        guard !said.isEmpty else { return nil }
+        let day = formatter.string(from: message.date)
+        guard let reply else { return "\(day): \(said)" }
+        let answer = clipped(reply.text, to: 300)
+        return answer.isEmpty ? "\(day): \(said)" : "\(day): \(said)\nReply: \(answer)"
+    }
+
+    /// How long a coach question stays an open thread: after that it is history, not something to come back to.
+    nonisolated static let openThreadDays = 60
+
+    /// The coach's question the wearer left unanswered: when a conversation ends on the coach and its last
+    /// message asks something, that question with its day. Nil otherwise, so the thread disappears from the
+    /// memory as soon as the wearer answers.
+    nonisolated static func openThreadText(_ conversation: CoachConversation, now: Date = Date(),
+                                           formatter: DateFormatter = makeDayFormatter()) -> String? {
+        guard let last = conversation.messages.last, last.role == .assistant,
+              now.timeIntervalSince(last.date) <= Double(openThreadDays) * 86_400,
+              let question = lastQuestion(in: last.text) else { return nil }
+        return "\(formatter.string(from: last.date)): \(question)"
+    }
+
+    /// The last sentence of a text that asks something, in any app language ("?" and the full-width "？").
+    nonisolated static func lastQuestion(in text: String) -> String? {
+        let marks: Set<Character> = ["?", "？"]
+        guard let end = text.lastIndex(where: { marks.contains($0) }) else { return nil }
+        let head = text[..<end]
+        let start = head.lastIndex(where: { ".!。！\n".contains($0) || marks.contains($0) })
+            .map { text.index(after: $0) } ?? text.startIndex
+        let question = text[start...end].trimmingCharacters(in: .whitespacesAndNewlines)
+        return question.count > 1 ? question : nil
+    }
+
+    nonisolated private static func clipped(_ text: String, to limit: Int) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count > limit else { return trimmed }
+        let cut = trimmed.prefix(limit)
+        let sentence = cut.lastIndex(where: { ".!?。！？".contains($0) })
+        return String(sentence.map { cut[...$0] } ?? cut).trimmingCharacters(in: .whitespaces)
     }
 
     nonisolated private static func memoryDocuments(_ facts: [CoachMemory.MemoryFact],
@@ -1220,6 +1336,10 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
             case .journalQuestion, .journalNote: label = "Journal"
             case .recommendationFeedback: label = "Recommendation feedback"
             case .habitHypothesis: label = "Habit hypothesis"
+            // Figures in what the coach said are from that day: current figures come from the tools.
+            case .coachStatement: label = "Coach said earlier; its figures are from then"
+            case .openThread: label = "Coach asked, not answered yet"
+            case .dayPicture: label = "Day in words"
             }
             lines.append("• [\(label)] \(document.text)")
         }
@@ -1277,5 +1397,14 @@ final class CoachSemanticMemory: ObservableObject, SemanticMemoryCoordinator {
 /// platform (`install(provider:)`); without one the keyword arm answers.
 extension CoachSemanticMemory: CoachMemoryIndex {
     func allowedScopes(for consent: ToolConsent) -> Set<SemanticConsentScope> { Self.allowedScopes(for: consent) }
+
+    func routeVector(for question: String) async -> [Float]? {
+        guard isEnabled, CoachFeaturePrefs.isEnabled, let provider else { return nil }
+        if let last = lastQueryVector, last.question == question { return last.vector }
+        guard await (provider as? EmbeddingRuntimeControl)?.isLoaded() ?? true else { return nil }
+        guard let vector = try? await provider.embedQuery(question) else { return nil }
+        lastQueryVector = (question, vector)
+        return vector
+    }
 }
 

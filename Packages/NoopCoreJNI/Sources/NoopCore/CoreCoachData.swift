@@ -229,6 +229,9 @@ final class CoreCoachData: CoachDataReading {
     func journalBookEntries() async -> [JournalBook.Entry] {
         await JournalBook.entries(reader: reader, today: StoreReader.localDayKey(now), languageTag: JournalLanguage.tag)
     }
+    func dayPictures(journal: [JournalEntry]) async -> [DayPicture.Picture] {
+        await DayPicture.memoryPictures(reader: reader, journal: journal, now: Date())
+    }
     func coachJournalEntries(days: Int) async -> [JournalEntry] {
         let coach = JournalAnswers.coachEntries(await journalEntries(days: days), entries: await journalBookEntries())
         CoachSensitiveJournalPolicy.setPrivateLabels(coach.privateNames)

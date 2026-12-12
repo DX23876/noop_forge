@@ -74,6 +74,9 @@ protocol CoachDataReading: AnyObject {
     func journalEntries(days: Int) async -> [JournalEntry]
     /// The journal for the coach: English names, private entries registered with the sensitivity policy.
     func coachJournalEntries(days: Int) async -> [JournalEntry]
+    /// The last year in words for the memory (`DayPicture.memoryPictures`), with the journal answers the caller may
+    /// pass on.
+    func dayPictures(journal: [JournalEntry]) async -> [DayPicture.Picture]
     /// The journal's entries as the wearer has them, named in the app's language.
     func journalBookEntries() async -> [JournalBook.Entry]
     func logWeight(kg: Double, at: Date, note: String?, source: WeightSource) async -> BodyWeightRow?

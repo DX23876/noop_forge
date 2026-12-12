@@ -6077,5 +6077,8 @@
   "%@ (%lld of %lld)": "%@ (%lld de %lld)",
   "Similar nights show what came with them, not what caused them.": "Las noches parecidas muestran lo que vino con ellas, no lo que las causó.",
   "Like on %@: %@?": "¿Como el %@: %@?",
-  "The evening before, more often than usual: %@.": "La tarde anterior, más a menudo de lo habitual: %@."
+  "The evening before, more often than usual: %@.": "La tarde anterior, más a menudo de lo habitual: %@.",
+  "What the coach said": "Lo que dijo el coach",
+  "Questions the coach is waiting on": "Preguntas que el coach espera que respondas",
+  "Your days in words": "Tus días en palabras"
 }

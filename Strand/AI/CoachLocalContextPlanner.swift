@@ -73,6 +73,21 @@ struct CoachLocalContextPlanner {
         return result
     }
 
+    /// The same choice with the routing by meaning (`CoachRouteClassifier`, plan 2026-12-12) on top, for a question
+    /// the word lists above do not speak: before, an Italian or Chinese question got the thinnest table whatever it
+    /// asked. It gets the everyday picture (readiness and the detailed nights) and, where its meaning is clear, the
+    /// sections that route asks for. Only ever adds sections; consent still decides what is sent.
+    static func sections(for question: String, meaning: CoachQuestionRouting?, lexiconCovers: Bool) -> Set<Section> {
+        var result = sections(for: question)
+        if !lexiconCovers { result.formUnion([.readiness, .detailedBiometrics]) }
+        guard let meaning else { return result }
+        if meaning.wantsWorkoutHistory { result.formUnion([.workouts, .planning, .trainingPreferences]) }
+        if meaning.wantsPersonalLogs { result.insert(.patterns) }
+        if meaning.historyDays != nil, !meaning.wantsWorkoutHistory { result.insert(.detailedBiometrics) }
+        if meaning.wantsDataCatalog { result.insert(.conversationMemory) }
+        return result
+    }
+
     private static func intersects(_ lhs: Set<String>, _ rhs: [String]) -> Bool {
         !lhs.isDisjoint(with: Set(rhs))
     }

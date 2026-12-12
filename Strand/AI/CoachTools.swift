@@ -1217,16 +1217,36 @@ extension AICoachEngine {
     ///
     /// Results are cached by question text, so a Retry or a Regenerate over the same question never pays
     /// twice.
+    ///
+    /// Between the two sits the routing by meaning (`CoachRouteClassifier`, package 3 of the 2026-12-12 plan): the
+    /// memory model's vector of the question, which the memory search computed anyway, read against anchor
+    /// questions in every app language. It answers before the cheap model is asked, offline and for free, and it
+    /// also catches what the lexicon misses in its own languages, and on Android, where the language cannot be told
+    /// and the lexicon answered everything. It only ever adds a route: when it finds none, the decision is
+    /// exactly what it was before.
     func questionRouting(for question: String, journalQuestions: [String] = []) async -> CoachQuestionRouting {
         let known = Self.knownJournalQuestions(journalQuestions)
         let lexicon = CoachQuestionRouting.lexicon(for: question, knownJournalQuestions: known)
-        guard !CoachQuestionLanguage.lexiconCovers(question) else { return lexicon }
+        if CoachQuestionLanguage.lexiconCovers(question) {
+            guard lexicon == CoachQuestionRouting.none else { return lexicon }
+            return await meaningRouting(for: question) ?? lexicon
+        }
         if let cached = routingCache[question] { return cached }
+        if let meaning = await meaningRouting(for: question) {
+            rememberRouting(meaning, for: question)
+            return meaning
+        }
         guard let reply = await cheapComplete(system: Self.routingClassifierSystemPrompt,
                                               user: question),
               let parsed = Self.parseRouting(reply) else { return lexicon }
         rememberRouting(parsed, for: question)
         return parsed
+    }
+
+    /// The routing by meaning, or nil without a loaded memory model or a route that clears the threshold.
+    private func meaningRouting(for question: String) async -> CoachQuestionRouting? {
+        guard let vector = await memory.routeVector(for: question) else { return nil }
+        return CoachRouteClassifier.routing(for: vector)
     }
 
     /// The classifier's instruction. Deliberately asks for a tiny fixed JSON object rather than prose:

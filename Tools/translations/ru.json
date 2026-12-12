@@ -6054,5 +6054,8 @@
   "%@ (%lld of %lld)": "%@ (%lld из %lld)",
   "Similar nights show what came with them, not what caused them.": "Похожие ночи показывают, что было вместе с ними, а не что их вызвало.",
   "Like on %@: %@?": "Как в %@: %@?",
-  "The evening before, more often than usual: %@.": "Накануне вечером чаще обычного: %@."
+  "The evening before, more often than usual: %@.": "Накануне вечером чаще обычного: %@.",
+  "What the coach said": "Что сказал коуч",
+  "Questions the coach is waiting on": "Вопросы, на которые коуч ждёт ответа",
+  "Your days in words": "Твои дни в словах"
 }

@@ -6178,5 +6178,8 @@
   "%@ (%lld of %lld)": "%@（%lld/%lld）",
   "Similar nights show what came with them, not what caused them.": "相似的夜晚只显示伴随出现的情况，不说明原因。",
   "Like on %@: %@?": "和%@那次一样：%@？",
-  "The evening before, more often than usual: %@.": "前一天晚上比平时更常出现：%@。"
+  "The evening before, more often than usual: %@.": "前一天晚上比平时更常出现：%@。",
+  "What the coach said": "教练说过的话",
+  "Questions the coach is waiting on": "教练在等你回答的问题",
+  "Your days in words": "用文字记录的你的每一天"
 }
