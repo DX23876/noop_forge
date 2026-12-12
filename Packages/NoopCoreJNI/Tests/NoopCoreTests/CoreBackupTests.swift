@@ -47,6 +47,8 @@ final class CoreBackupTests: XCTestCase {
         try Data(repeating: 1, count: 64).write(to: killed.appendingPathComponent("noop.sqlite"))
         try Data(repeating: 2, count: 64).write(to: scratch.appendingPathComponent("backup-snapshot-x.sqlite"))
         try Data(repeating: 3, count: 8).write(to: scratch.appendingPathComponent("manifest-x.json"))
+        let killedRestore = scratch.appendingPathComponent("import-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: killedRestore, withIntermediateDirectories: true)
         let stagedImport = scratch.appendingPathComponent("import.noopbak")
         try Data(repeating: 4, count: 8).write(to: stagedImport)
 

@@ -464,6 +464,12 @@ internal object HrDisplay {
  * the previous value when it declines, so a frozen stamp is the truthful one. The Apple twin sidesteps
  * this entirely because no widget family there renders the timestamp.
  */
+/**
+ * The finest Effort step a widget can show: a tenth on the 0–21 scale (#114). The gates key on this rather than on the
+ * raw score, so a live score moving by hundredths does not redraw every widget for a readout that stands still.
+ */
+internal fun effortTenths(snap: WidgetSnapshot): Int? = snap.effortScore?.let { (it * 2.1).roundToInt() }
+
 internal object RenderedGate {
     private var last: String? = null
 
@@ -476,7 +482,7 @@ internal object RenderedGate {
         // changed nothing else, would be declined here as "nothing the widgets display changed" and the
         // curve would sit an hour behind whatever unrelated value moved next.
         val newestStress = visible.stressSeries.lastOrNull { it.level != null }
-        val key = "${visible.recoveryPct}|${visible.restPct}|${visible.effortPct}|${visible.effortScore}|" +
+        val key = "${visible.recoveryPct}|${visible.restPct}|${visible.effortPct}|${effortTenths(visible)}|" +
             "${visible.batteryPct}|${visible.connected}|${visible.heartRate}|" +
             "${visible.heartRateStale}|${visible.hrSeries.size}|${newest?.ts}|${newest?.bpm}|" +
             "${visible.stressSeries.size}|${newestStress?.ts}|${newestStress?.level}|" +
@@ -517,7 +523,7 @@ internal object PushGate {
         // instead, and covers it better: it reads back what was STORED, so it sees the same thing
         // whichever producer last wrote. A curve that arrives while this gate is closed waits at most
         // HR_REFRESH_MS, against an hourly score.
-        "${snap.recoveryPct}|${snap.restPct}|${snap.effortPct}|${snap.effortScore}|" +
+        "${snap.recoveryPct}|${snap.restPct}|${snap.effortPct}|${effortTenths(snap)}|" +
             "${snap.batteryPct?.div(5)}|${snap.connected}|${snap.heartRate != null}"
 
     fun admit(snap: WidgetSnapshot): Boolean =

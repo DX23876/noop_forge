@@ -74,9 +74,11 @@ object DataBackup {
                 (resolver.openOutputStream(uri, "wt") ?: throw IOException("Could not open the backup file for writing."))
                     .use { out -> staged.inputStream().use { it.copyTo(out) } }
             }
-        } catch (e: IOException) {
+        } catch (e: Exception) {
+            // Every failure, not only I/O: a revoked folder grant throws SecurityException, and an empty document
+            // left here is the #91 symptom itself.
             created?.let { runCatching { DocumentsContract.deleteDocument(resolver, it) } }
-            throw e
+            throw e as? IOException ?: IOException(e.message ?: e.toString(), e)
         }
         if (result != CoreBackup.Result.Done) {
             throw IOException(exportFailure((result as? CoreBackup.Result.Failed)?.why ?: result.toString()))

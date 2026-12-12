@@ -303,8 +303,10 @@ object BackupSync {
     private fun prune(context: Context, treeUri: Uri) {
         val keep = BackupSyncPrefs.keepCount(context)
         val children = runCatching { listSnapshotDocs(context, treeUri) }.getOrDefault(emptyList())
-        // A provider that reports no size is not saying the file is empty (-1 keeps it among the real backups).
-        val sized = children.map { it.name to (if (it.sizeKnown) it.size else -1L) }
+        // Only a size the phone's own storage reports is taken at its word. A provider that reports none, or a cloud
+        // provider (which may report 0 until an upload finishes), is not saying the file is empty: -1 keeps it among
+        // the real backups.
+        val sized = children.map { it.name to (if (it.sizeKnown && it.onDevice) it.size else -1L) }
         val toDelete = snapshotsToPrune(sized, keep, System.currentTimeMillis()).toSet()
         for (doc in children) {
             if (doc.name in toDelete) {
