@@ -706,3 +706,15 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
 - The strength and cardio week summaries, muscle stimulus and the training history always start the week on
   Monday, while the plan, the weekly tonnes and the activity grid follow the week-start setting. Following the
   setting everywhere touches about fifteen places, the week navigation included.
+
+## 2026-12-12: Android follow-ups on feature/gedaechtnis-coach (unpushed)
+
+Closed on Android: b51fb4e04f (goal period page), 8c7d0b5b0f, 00f682cd29, 32be4b8662 (planner coach),
+dcf71654ae (Studio review switch), 3bdf828abd (header sliders, stress date, new chat per page question),
+39cab00403 (best split note). Readouts round f1199459a6 in progress: sleep debt page, steady bedtime,
+wear calendar and data basis lines are on Android (51135c7e3, 2d30e464e). Still open for f1199459a6:
+Compare (CompareReading: runs that break lines at gaps, shared days line, day shift picker, verdict
+captions), Your data page (DataExits), strap battery page (StrapBatteryStatus). The last commit of that
+round carries `Android-closes: f1199459a6`. Not yet run on this tree: Tools/local-tests.sh, Android unit
+tests, Tools Python tests, i18n gate. The earlier local-tests failure (CoachSemanticMemorySourceTests) is
+fixed in 4167e1ea1 but not re-run.
