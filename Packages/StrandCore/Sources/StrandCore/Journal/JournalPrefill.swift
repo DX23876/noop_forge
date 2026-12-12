@@ -4,7 +4,8 @@ import WhoopStore
 // JournalPrefill.swift — what the journal suggests for a day before the wearer answers.
 //
 // Order: measured data (or an answer derived from times) first, then the wearer's own answer from yesterday,
-// then nothing. A suggestion is shown marked and is not an answer: a suggestion from yesterday counts only
+// then nothing. A behaviour the wearer set to "no unless I say so" suggests no instead of yesterday's answer, so the
+// day after a yes is not offered a yes again. A suggestion is shown marked and is not an answer: a suggestion from yesterday counts only
 // once the wearer confirms or changes it (it is then stored as an event with `prefillOrigin`), so a day
 // nobody looked at stays unknown instead of becoming a copy of the day before. Measured data is stored as
 // data and counts without a confirmation. The three feeling scales are never suggested: a suggested feeling
@@ -25,11 +26,14 @@ public enum JournalPrefill {
         public let id: String
         public let isFeeling: Bool
         public let section: JournalSection
+        /// The wearer set it to "no unless I say so" (`autoMissingIsNo`): an unanswered day suggests no.
+        public let defaultNo: Bool
 
-        public init(id: String, isFeeling: Bool, section: JournalSection) {
+        public init(id: String, isFeeling: Bool, section: JournalSection, defaultNo: Bool = false) {
             self.id = id
             self.isFeeling = isFeeling
             self.section = section
+            self.defaultNo = defaultNo
         }
 
         /// The catalogue behaviour with the wearer's section, or a non-feeling own behaviour.
@@ -46,6 +50,9 @@ public enum JournalPrefill {
         case derived
         /// The wearer's answer from yesterday; counts only once confirmed.
         case yesterday
+        /// No, because the wearer set the behaviour to "no unless I say so". Analysis already reads the
+        /// unanswered day as no (`JournalObservations.fillMissing`); confirming stores it as the wearer's answer.
+        case usual
     }
 
     public struct Suggestion: Equatable, Sendable {
@@ -96,12 +103,15 @@ public enum JournalPrefill {
                 plan.suggestions[item.id] = Suggestion(id: item.id, basis: data.provenance == .derived ? .derived : .measured,
                                                        answer: answer, amount: data.amount, unit: data.unit,
                                                        minuteOfDay: minute(data.firstTs, since: midnight))
+            } else if !item.isFeeling, item.defaultNo {
+                plan.suggestions[item.id] = Suggestion(id: item.id, basis: .usual, answer: false, amount: nil, unit: nil,
+                                                       minuteOfDay: nil)
             } else if !item.isFeeling, let before = yesterday[item.id], isGiven(before), let answer = before.answer {
                 plan.suggestions[item.id] = Suggestion(id: item.id, basis: .yesterday, answer: answer,
                                                        amount: before.amount, unit: before.unit,
                                                        minuteOfDay: minute(before.firstTs, since: yesterdayMidnight))
             }
-            if item.section == .daily, !item.isFeeling, recent.count >= stillTrueAfterDays,
+            if item.section == .daily, !item.isFeeling, !item.defaultNo, recent.count >= stillTrueAfterDays,
                recent.prefix(stillTrueAfterDays).allSatisfy({ $0[item.id]?.prefillOrigin == .yesterday }) {
                 plan.askStillTrue.insert(item.id)
             }

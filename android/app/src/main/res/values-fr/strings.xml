@@ -8528,6 +8528,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="jb_yes">Oui</string>
     <string name="jb_no">Non</string>
     <string name="jb_like_yesterday">comme hier</string>
+    <string name="jb_by_default">par défaut</string>
     <string name="jb_from_your_data">d’après tes données</string>
     <string name="jb_from_the_times">d’après les heures</string>
     <string name="jb_confirm_all">Tout confirmer</string>
@@ -8589,6 +8590,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="jb_keep_from_coach">Garder hors du coach</string>
     <string name="jb_ask_when_no_data">Demander s’il n’y a pas de données</string>
     <string name="jb_always_recorded">Toujours enregistré par une source</string>
+    <string name="jb_default_no">Non, sauf si je le dis</string>
+    <string name="jb_stop_default_no">Ne pas supposer non</string>
     <string name="jb_check_then_add">Vérifie les champs, puis ajoute.</string>
     <string name="jb_already_has">Le journal l’a déjà : %1$s. C’est maintenant demandé.</string>
     <string name="jb_coach_could_not_fill">Le coach n’a pas pu le remplir. Remplis toi-même les champs.</string>

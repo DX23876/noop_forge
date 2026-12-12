@@ -8529,6 +8529,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="jb_yes">Sí</string>
     <string name="jb_no">No</string>
     <string name="jb_like_yesterday">como ayer</string>
+    <string name="jb_by_default">por defecto</string>
     <string name="jb_from_your_data">de tus datos</string>
     <string name="jb_from_the_times">de las horas</string>
     <string name="jb_confirm_all">Confirmar todo</string>
@@ -8590,6 +8591,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="jb_keep_from_coach">Ocultar al coach</string>
     <string name="jb_ask_when_no_data">Preguntar si no llegan datos</string>
     <string name="jb_always_recorded">Siempre lo registra una fuente</string>
+    <string name="jb_default_no">Si no contesto, es que no</string>
+    <string name="jb_stop_default_no">No dar el no por hecho</string>
     <string name="jb_check_then_add">Revisa los campos y luego añade.</string>
     <string name="jb_already_has">El diario ya lo tiene: %1$s. Ahora se pregunta.</string>
     <string name="jb_coach_could_not_fill">El coach no pudo rellenarlo. Rellena tú los campos.</string>

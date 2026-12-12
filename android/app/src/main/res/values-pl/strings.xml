@@ -8574,6 +8574,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="jb_yes">Tak</string>
     <string name="jb_no">Nie</string>
     <string name="jb_like_yesterday">jak wczoraj</string>
+    <string name="jb_by_default">domyślnie</string>
     <string name="jb_from_your_data">z twoich danych</string>
     <string name="jb_from_the_times">z godzin</string>
     <string name="jb_confirm_all">Potwierdź wszystko</string>
@@ -8635,6 +8636,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="jb_keep_from_coach">Ukryj przed coachem</string>
     <string name="jb_ask_when_no_data">Pytaj, gdy brak danych</string>
     <string name="jb_always_recorded">Zawsze zapisywane przez źródło</string>
+    <string name="jb_default_no">Nie, chyba że powiem inaczej</string>
+    <string name="jb_stop_default_no">Nie zakładaj nie</string>
     <string name="jb_check_then_add">Sprawdź pola, potem dodaj.</string>
     <string name="jb_already_has">Dziennik już to ma: %1$s. Teraz jest o to pytany.</string>
     <string name="jb_coach_could_not_fill">Coach nie mógł tego wypełnić. Wypełnij pola samodzielnie.</string>
