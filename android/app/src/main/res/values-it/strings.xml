@@ -9025,6 +9025,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_until_tapped_help">Vibra una volta ogni due secondi. Tocca due volte il cinturino per interrompere la vibrazione al posto della solita azione.</string>
     <string name="notif_app_channels">Canali di notifica</string>
     <string name="notif_app_channels_empty">I canali appaiono quando questa app invia una notifica.</string>
+    <string name="training_wrist_alerts">Avvisi al polso durante l’allenamento</string>
+    <string name="training_wrist_disabled">Attiva gli avvisi al polso nelle impostazioni per usare questi segnali.</string>
     <string name="notif_manage_app_alerts">Gestisci avvisi delle app</string>
     <string name="notif_search_apps">Cerca app</string>
     <string name="notif_apps_discovery">Manca un’app o un canale? Dovrebbe apparire qui quando ricevi una notifica da quell’app o da quel canale.</string>

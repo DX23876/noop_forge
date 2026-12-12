@@ -28,9 +28,12 @@ class ForgeSettingsAlertsTest {
         assertEquals(ForgeSettingsPage.Notifications, destination(R.string.nav_notifications))
         assertEquals(ForgeSettingsPage.Notifications, destination(R.string.notif_stress_check_ins))
         assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.fsp3_wrist_apps))
-        assertTrue(SETTINGS_SEARCH_ENTRIES.any {
-            it.page == ForgeSettingsPage.WristAlerts && it.titleRes == R.string.forge_training
-        })
+        assertEquals(ForgeSettingsPage.Training, destination(R.string.training_wrist_alerts))
+        for (query in listOf("interval timer", "live session cues", "workout start")) {
+            assertTrue(matchingSettingsEntries(query) { "" }.any {
+                it.page == ForgeSettingsPage.Training && it.titleRes == R.string.training_wrist_alerts
+            })
+        }
         assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.nav_health))
     }
 

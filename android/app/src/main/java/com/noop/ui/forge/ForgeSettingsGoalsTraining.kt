@@ -28,6 +28,8 @@ import com.noop.R
 import com.noop.core.CorePrefs
 import com.noop.core.CoreTrainingReminders
 import com.noop.notif.SessionRatingReminderWorker
+import com.noop.ui.HapticPrefs
+import com.noop.ui.rememberWristAlertsEnabled
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -163,6 +165,7 @@ internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: (
     // own card with the explanation as the footer under it; settings without one share a card.
     Text(stringResource(R.string.forge_st_blurb), style = Forge.type.footnote, color = Forge.colors.textSecondary,
          modifier = Modifier.padding(horizontal = ForgeMetrics.space4))
+    TrainingWristCard()
     val effortIds = listOf("off", "rir", "rpe")
     val effortLabels = listOf(stringResource(R.string.forge_st_off), "RIR", stringResource(R.string.forge_ef_rpe))
     SettingsCard(stringResource(R.string.forge_st_logging), stringResource(R.string.forge_st_set_effort_note)) {
@@ -369,5 +372,29 @@ internal object TrainingStepPrefs {
             maximumFractionDigits = if (system == com.noop.ui.UnitSystem.IMPERIAL) 1 else 2
         }
         return "${format.format(shown)} ${com.noop.ui.UnitFormatter.massUnit(system)}"
+    }
+}
+
+@Composable
+private fun TrainingWristCard() {
+    val master = rememberWristAlertsEnabled()
+    val context = LocalContext.current
+    var intervals by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.INTERVALS)) }
+    var live by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.LIVE_SESSION)) }
+    var workout by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.WORKOUT)) }
+    SettingsCard(stringResource(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51),
+                 if (master) null else stringResource(R.string.training_wrist_disabled),
+                 active = master && (intervals || live || workout)) {
+        ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), intervals, enabled = master) {
+            intervals = it; HapticPrefs.setEnabled(context, HapticPrefs.INTERVALS, it)
+        }
+        RowDivider()
+        ToggleRow(stringResource(R.string.haptics_live_session_label), stringResource(R.string.fsp3_haptics_live_help), live, enabled = master) {
+            live = it; HapticPrefs.setEnabled(context, HapticPrefs.LIVE_SESSION, it)
+        }
+        RowDivider()
+        ToggleRow(stringResource(R.string.haptics_workout_label), stringResource(R.string.fsp3_haptics_workout_help), workout, enabled = master) {
+            workout = it; HapticPrefs.setEnabled(context, HapticPrefs.WORKOUT, it)
+        }
     }
 }

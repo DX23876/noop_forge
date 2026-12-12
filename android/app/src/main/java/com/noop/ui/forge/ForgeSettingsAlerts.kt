@@ -97,28 +97,6 @@ internal fun StrapActionsSection(viewModel: AppViewModel, onOpen: (ForgeSettings
 }
 
 @Composable
-private fun TrainingWristCard(master: Boolean) {
-    val context = LocalContext.current
-    var intervals by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.INTERVALS)) }
-    var live by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.LIVE_SESSION)) }
-    var workout by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.WORKOUT)) }
-    SettingsCard(stringResource(R.string.forge_training), null,
-                 active = master && (intervals || live || workout)) {
-        ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), intervals, enabled = master) {
-            intervals = it; HapticPrefs.setEnabled(context, HapticPrefs.INTERVALS, it)
-        }
-        RowDivider()
-        ToggleRow(stringResource(R.string.haptics_live_session_label), stringResource(R.string.fsp3_haptics_live_help), live, enabled = master) {
-            live = it; HapticPrefs.setEnabled(context, HapticPrefs.LIVE_SESSION, it)
-        }
-        RowDivider()
-        ToggleRow(stringResource(R.string.haptics_workout_label), stringResource(R.string.fsp3_haptics_workout_help), workout, enabled = master) {
-            workout = it; HapticPrefs.setEnabled(context, HapticPrefs.WORKOUT, it)
-        }
-    }
-}
-
-@Composable
 private fun doubleTapLabel(action: DoubleTapAction): String = stringResource(when (action) {
     DoubleTapAction.NONE -> R.string.fsp3_dt_none
     DoubleTapAction.BUZZ_BACK -> R.string.fsp3_dt_buzz_back
@@ -274,7 +252,7 @@ private fun Help(text: String) {
 // MARK: - Notifications
 
 @Composable
-internal fun WristAlertsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+internal fun WristAlertsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit, onOpenTraining: () -> Unit) {
     val context = LocalContext.current
     val master = rememberWristAlertsEnabled()
     var prompt by rememberSaveable { mutableStateOf(false) }
@@ -313,7 +291,9 @@ internal fun WristAlertsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsS
             enabled = master,
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
     }
-    TrainingWristCard(master)
+    SettingsCard(null, null) {
+        LinkRow(stringResource(R.string.training_wrist_alerts), null, onClick = onOpenTraining)
+    }
     HealthWristCard(viewModel, master)
 }
 
