@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -292,7 +294,7 @@ internal fun WristAlertsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsS
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
     }
     SettingsCard(null, null) {
-        LinkRow(stringResource(R.string.training_wrist_alerts), null, onClick = onOpenTraining)
+        LinkRow(stringResource(R.string.training_wrist_alerts), null, trailingIcon = Icons.Rounded.Link, onClick = onOpenTraining)
     }
     HealthWristCard(viewModel, master)
 }

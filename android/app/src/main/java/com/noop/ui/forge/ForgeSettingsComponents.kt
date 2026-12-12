@@ -390,7 +390,8 @@ internal fun <T> SettingsChoiceRow(
 
 /** A row that opens something: title over an optional detail line, then a chevron. */
 @Composable
-internal fun LinkRow(title: String, detail: String?, busy: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun LinkRow(title: String, detail: String?, busy: Boolean = false, enabled: Boolean = true,
+                     trailingIcon: ImageVector = Icons.Rounded.ChevronRight, onClick: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
             .alpha(if (enabled) 1f else Palette.disabledOpacity)
@@ -405,7 +406,7 @@ internal fun LinkRow(title: String, detail: String?, busy: Boolean = false, enab
         if (busy) {
             CircularProgressIndicator(Modifier.size(18.dp), color = colors.textTertiary, strokeWidth = 2.dp)
         } else {
-            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+            Icon(trailingIcon, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
         }
     }
 }
