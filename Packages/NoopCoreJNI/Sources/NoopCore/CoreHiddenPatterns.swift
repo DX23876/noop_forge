@@ -20,6 +20,50 @@ enum CoreHiddenPatterns {
         }
     }
 
+    /// Suggestions and experiments (package 8): the card, the wearer's answer, and the letters due.
+    static func suggestions(_ op: String, args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String? {
+        let lang = args["lang"] as? String ?? "en"
+        let name = await namer(store: store, lang: lang)
+        switch op {
+        case "coach.suggestions":
+            return CoreRead.json(await PatternSuggestionsText.card(store: store, reader: reader, name: name))
+        case "coach.suggestions.letters":
+            return CoreRead.json(["letters": await PatternSuggestionsText.letters(store: store, name: name)])
+        case "coach.suggestions.answer":
+            guard let id = args["id"] as? String,
+                  let action = (args["action"] as? String).flatMap(PatternSuggestions.Action.init(rawValue:)) else {
+                return #"{"ok":false}"#
+            }
+            let reason = args["reason"] as? String
+            guard let row = await PatternSuggestions.answer(store: store, id: id, action: action, reason: reason) else {
+                return #"{"ok":false}"#
+            }
+            var goal = "none"
+            if action == .notForMe, let reason = row.reason {
+                let english = await namer(store: store, lang: "en")
+                let fact = PatternSuggestionsText.memoryFact(row, reason: reason, name: english)
+                await MainActor.run { _ = CoachMemory.shared.add(fact, category: .preference, source: .user,
+                                                                  confirmedByUser: true) }
+            }
+            if action == .keep, let habit = PatternSuggestionsText.habitGoal(row) {
+                let change = await CoreGoals.addPeriodGoal(store: store, metric: PeriodMetric.habitDays.rawValue,
+                                                           period: PeriodGoal.Period.week.rawValue, target: habit.target,
+                                                           threshold: nil, habitKey: habit.key,
+                                                           habitWantsYes: habit.wantsYes)
+                goal = change.ok ? "added" : (change.error ?? "failed")
+            }
+            return CoreRead.json(["ok": "true", "goal": goal])
+        default:
+            return nil
+        }
+    }
+
+    private static func namer(store: WhoopStore, lang: String) async -> (String) -> String {
+        let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        return { JournalAnswers.displayName($0, languageTag: lang, settings: settings) }
+    }
+
     static func words(store: WhoopStore, lang: String) async -> HiddenPatternsText.Words {
         let rows = (try? await store.hiddenPatterns()) ?? []
         let reactions = await HiddenPatternsPass.reactions(store: store, ids: rows.map(\.id))

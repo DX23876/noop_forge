@@ -950,6 +950,8 @@ struct CoachSettingsView: View {
             if coach.dataConsent { memoryMaintenanceBar }
             // Memory coach package 5: hidden patterns, for the owner only until they are trusted.
             HiddenPatternsCard()
+            // Package 8: suggestions and experiments grown from those patterns, under the same switch.
+            PatternSuggestionsCard()
         }
         .navigationTitle("Memory")
         .coachSubpageHead("Memory")

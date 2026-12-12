@@ -6240,6 +6240,7 @@
     <string name="forge_mt_steps">Steps</string>
     <string name="forge_mt_training">Training</string>
     <string name="forge_mt_morning">Good morning</string>
+    <string name="forge_mt_experiment">Experiment</string>
     <string name="forge_mt_recovery">Recovery</string>
     <string name="forge_mt_rest_day">Rest day</string>
     <string name="forge_mt_weight">Weight</string>

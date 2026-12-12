@@ -69,6 +69,10 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     /// week (`HelpTips.inboxTip`). Off with the tips switch, never a notification.
     case helpTip = "help-tip"
     case didYouKnow = "did-you-know"
+    /// Suggestions grown from hidden patterns (memory coach package 8): an offer to try one for two weeks, and the
+    /// result when the two weeks are over. Letters, never a notification; the owner's patterns switch governs them.
+    case coachSuggestion = "coach-suggestion"
+    case experimentResult = "experiment-result"
 
     var priority: AppMessagePriority {
         switch self {
@@ -79,7 +83,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .goalAchieved, .goalReview, .weekRecap: return .progress
         // The plan offer is the coach's one message that may notify (plan C3).
         case .coachPlan: return .important
-        case .coachQuestion, .coachPattern, .helpTip, .didYouKnow: return .info
+        case .coachQuestion, .coachPattern, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult: return .info
         // Good news stays on the page: never a notification for it (plan B4).
         case .batteryFull, .inactivity, .smartAlarm, .goalMilestone, .dayStreak, .personalBest: return .info
         }
@@ -97,7 +101,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .goalAchieved, .goalReview, .goalMilestone, .dayStreak: return "goals"
         case .weekRecap: return "data"
         case .backupDeviceOnly, .backupFailing: return "data"
-        case .coachQuestion, .coachPattern, .coachPlan: return "coach"
+        case .coachQuestion, .coachPattern, .coachPlan, .coachSuggestion, .experimentResult: return "coach"
         // Not in `AppMessageTopics.all`: the tips switch governs them, and they never notify.
         case .helpTip, .didYouKnow: return "tips"
         }
@@ -112,6 +116,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp, .sleepDebt, .backupFailing: return 2 * day
         case .backupDeviceOnly, .goalMilestone, .personalBest, .weekRecap, .coachQuestion, .coachPattern,
              .coachPlan, .helpTip, .didYouKnow: return 7 * day
+        case .coachSuggestion, .experimentResult: return 14 * day
         case .dayStreak: return 2 * day
         }
     }
@@ -128,6 +133,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
              .personalBest: return nil
         case .weekRecap: return "trends"
         case .coachQuestion, .coachPattern, .coachPlan: return "coach"
+        // The answers are on the coach's memory page; the letter says so.
+        case .coachSuggestion, .experimentResult: return nil
         // The topic's own place, read from the message id (`HelpTips.topic(ofMessage:)`).
         case .helpTip, .didYouKnow: return nil
         }
@@ -149,6 +156,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .coachPlan: return "figure.run"
         case .helpTip: return "lightbulb"
         case .didYouKnow: return "sparkles"
+        case .coachSuggestion: return "wand.and.stars"
+        case .experimentResult: return "testtube.2"
         default: break
         }
         switch topic {
@@ -167,8 +176,8 @@ extension AppMessageKind {
     var fromCoach: Bool { topic == "coach" }
 
     /// Whether it opens as a letter from the coach (`CoachLetterView`) rather than as a row (2026-12-12): the
-    /// weekly review.
-    var isLetter: Bool { self == .weekRecap }
+    /// weekly review, a suggestion and an experiment's result.
+    var isLetter: Bool { self == .weekRecap || self == .coachSuggestion || self == .experimentResult }
 }
 
 /// Where a message sits on the page: unread, read this week, or older.
@@ -408,7 +417,7 @@ enum AppMessageText {
         case .goalMilestone: return nil
         case .weekRecap: return weekRecap(numbers)
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly, .backupFailing, .coachQuestion,
-             .coachPattern, .coachPlan, .helpTip, .didYouKnow: return nil
+             .coachPattern, .coachPlan, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult: return nil
         }
     }
 

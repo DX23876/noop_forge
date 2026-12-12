@@ -80,6 +80,8 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
     /// A finished workout honoured for what makes it special against the wearer's own sessions, with "How did it
     /// feel?". Only emitted when something is genuinely special.
     case workoutMoment
+    /// A running experiment (memory coach plan, package 8): which day of the two weeks it is and what to keep to.
+    case experimentReminder
 
     /// Ordering tier, lower is more important. The comment above is the contract; this is it in code.
     public var tier: Int {
@@ -91,7 +93,7 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         // The app speaking first: a question waiting for an answer, a session just finished. Both are about now
         // and gone by the evening, so they sit with the other time-critical rows.
         case .morningTalk, .workoutMoment: return 1
-        case .milestone, .weightMilestone, .goalCheckIn: return 2
+        case .milestone, .weightMilestone, .goalCheckIn, .experimentReminder: return 2
         case .restDayNeeded, .recoveryRead, .trainingSuggestion, .trainingAdvice, .trainingNote: return 3
         case .stepGoal, .stepsBelowUsual, .sleepCatchUp, .bedtimeTarget:      return 4
         case .streak, .hrvTrend, .cyclePhase:      return 5
@@ -111,7 +113,7 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         case .statusOverride, .planDeviation, .weeklyTrainingGoal, .restDayNeeded,
              .trainingSuggestion, .stepGoal, .stepsBelowUsual, .sleepCatchUp,
              .healthAlert, .bedtimeTarget, .strapBattery, .goalCheckIn, .trainingAdvice, .trainingNote,
-             .morningTalk, .workoutMoment:
+             .morningTalk, .workoutMoment, .experimentReminder:
             return false
         }
     }

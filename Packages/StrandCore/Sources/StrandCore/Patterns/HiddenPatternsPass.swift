@@ -64,6 +64,23 @@ public enum HiddenPatternsPass {
         let dayNumber = Int(now.timeIntervalSince1970 / 86_400)
         if !force, let last = try? await reader.store.cursor(cursor), dayNumber - last < intervalDays { return false }
 
+        let input = await self.input(reader: reader, now: now, calendar: calendar)
+        let known = Set(((try? await reader.store.behaviourEffects(window: "all")) ?? [])
+            .filter(\.shown).map { $0.behaviourId + "|" + $0.outcome })
+        let rows = self.rows(HiddenPatterns.findingsAndWatchList(input), known: known, computedDay: today)
+        do {
+            try await reader.store.replaceHiddenPatterns(rows)
+            try await reader.store.setCursor(cursor, dayNumber)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// The search's input over the whole stored history, read from the store; the experiments are judged on the same.
+    public static func input(reader: StoreReader, now: Date = Date(), calendar: Calendar = .current) async
+        -> HiddenPatterns.Input {
+        let today = StoreReader.localDayKey(now)
         let from = "2000-01-01"
         let dailyRows = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: from, to: today),
                                                computed: await reader.unionComputedDailyMetrics(from: from, to: today))
@@ -77,18 +94,8 @@ public enum HiddenPatternsPass {
                                                     dailyRows: dailyRows, suppressedSleepWakeDays: [])
             resolved[key] = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
         }
-        let input = makeInput(dailyRows: dailyRows, entries: JournalAnswers.entries(observations), onsets: onsets,
-                              resolved: resolved, through: today, calendar: calendar)
-        let known = Set(((try? await reader.store.behaviourEffects(window: "all")) ?? [])
-            .filter(\.shown).map { $0.behaviourId + "|" + $0.outcome })
-        let rows = self.rows(HiddenPatterns.findingsAndWatchList(input), known: known, computedDay: today)
-        do {
-            try await reader.store.replaceHiddenPatterns(rows)
-            try await reader.store.setCursor(cursor, dayNumber)
-            return true
-        } catch {
-            return false
-        }
+        return makeInput(dailyRows: dailyRows, entries: JournalAnswers.entries(observations), onsets: onsets,
+                         resolved: resolved, through: today, calendar: calendar)
     }
 
     /// The stored rows: findings the "What works for you" page already shows (the same factor and outcome, the day

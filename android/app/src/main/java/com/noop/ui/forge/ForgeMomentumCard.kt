@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.MilitaryTech
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MonitorHeart
@@ -151,6 +152,7 @@ internal fun momentumIcon(kind: String): androidx.compose.ui.graphics.vector.Ima
     "trainingNote" -> Icons.Rounded.AutoAwesome
     "morningTalk" -> Icons.Rounded.WbTwilight
     "workoutMoment" -> Icons.Rounded.MilitaryTech
+    "experimentReminder" -> Icons.Rounded.Science
     else -> Icons.Rounded.FavoriteBorder
 }
 
@@ -162,7 +164,7 @@ private val MOMENTUM_KINDS = setOf(
     "statusOverride", "calibrating", "planDeviation", "weeklyTrainingGoal", "milestone", "weightMilestone", "restDayNeeded",
     "recoveryRead", "trainingSuggestion", "stepGoal", "stepsBelowUsual", "sleepCatchUp", "streak", "hrvTrend", "healthAlert",
     "bedtimeTarget", "strapBattery", "cyclePhase", "goalCheckIn", "trainingAdvice", "trainingNote", "morningTalk",
-    "workoutMoment",
+    "workoutMoment", "experimentReminder",
 )
 
 /**

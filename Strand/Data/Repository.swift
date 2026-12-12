@@ -3157,6 +3157,56 @@ final class Repository: ObservableObject {
         }
     }
 
+    /// The card of suggestions and experiments (memory coach package 8).
+    func patternSuggestionWords() async -> PatternSuggestionsText.Words? {
+        guard let store = await ensureStore() else { return nil }
+        let name = await journalNamer(store: store, languageTag: Self.journalLanguageTag)
+        return await PatternSuggestionsText.card(store: store, reader: storeReader(store), name: name)
+    }
+
+    /// The letters of suggestions and experiments that are due.
+    func patternLetters() async -> [PatternSuggestionsText.Letter] {
+        guard let store = await ensureStore() else { return [] }
+        return await PatternSuggestionsText.letters(store: store,
+                                                    name: await journalNamer(store: store,
+                                                                             languageTag: Self.journalLanguageTag))
+    }
+
+    /// The wearer's answer to a suggestion or an experiment. "Not for me" with a reason goes into the coach's memory;
+    /// "keep as a habit" adds a weekly habit goal when a journal entry can count it. Returns whether a goal was added.
+    @MainActor
+    @discardableResult
+    func answerSuggestion(id: String, action: PatternSuggestions.Action, reason: String? = nil) async -> Bool {
+        guard let store = await ensureStore(),
+              let row = await PatternSuggestions.answer(store: store, id: id, action: action, reason: reason) else {
+            return false
+        }
+        if action == .notForMe, let reason = row.reason {
+            let english = await journalNamer(store: store, languageTag: "en")
+            CoachMemory.shared.add(PatternSuggestionsText.memoryFact(row, reason: reason, name: english),
+                                   category: .preference, source: .user, confirmedByUser: true)
+        }
+        // An answered letter has done its job; one still due is posted again by the next check.
+        switch action {
+        case .tryIt, .notNow, .notForMe: UpdateStore.shared.removeMessages(.coachSuggestion)
+        case .keep, .drop: UpdateStore.shared.removeMessages(.experimentResult)
+        case .stop: break
+        }
+        guard action == .keep, let habit = PatternSuggestionsText.habitGoal(row) else { return false }
+        let goals = PeriodGoalStore.shared
+        let goal = PeriodGoal(metric: .habitDays, period: .week, target: habit.target, threshold: nil,
+                              habitKey: habit.key, habitWantsYes: habit.wantsYes, createdAt: Date())
+        guard goals.canAdd(goal) == nil else { return false }
+        goals.commit(goal, today: Self.logicalDayKey(Date()))
+        return true
+    }
+
+    private func journalNamer(store: WhoopStore, languageTag: String) async -> (String) -> String {
+        let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        return { JournalAnswers.displayName($0, languageTag: languageTag, settings: settings) }
+    }
+
     /// The owner's answer to one find: knew it, or new to them.
     func setHiddenPatternReaction(id: String, knew: Bool) async {
         guard let store = await ensureStore() else { return }

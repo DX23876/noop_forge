@@ -4547,6 +4547,8 @@ public final class DailyAnalysis {
             await JournalEffectsPass.run(reader: reader)
             // Memory coach (package 5): hidden patterns, once a week, after the journal step folded the answers.
             await HiddenPatternsPass.run(reader: reader)
+            // Package 8: judge experiments that have run and offer at most one suggestion a week.
+            await PatternSuggestions.run(reader: reader)
         }
         markPostLoopPhase("journal-effects")
 

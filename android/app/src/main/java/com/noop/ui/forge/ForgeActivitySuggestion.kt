@@ -116,7 +116,6 @@ internal fun whenLine(r: CoreActivity.Result, item: CoreActivity.Item, withMinut
     return fill(format, args, item.minutes)
 }
 
-/** Fills `%@`/`%1$@` and `%lld` the way the catalog writes them. */
 /** "Like on Tuesday: Cycling?" in the catalogue's words (core label `likeOn`). */
 internal fun likeLine(r: CoreActivity.Result, startSec: Long, kind: String): String =
     fill(r.label("likeOn"), listOf(likeDay(startSec), kindName(r, kind)), 0)
@@ -128,6 +127,7 @@ internal fun likeDay(startSec: Long, nowMs: Long = System.currentTimeMillis()): 
     else android.text.format.DateFormat.format(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "dMMM"), at).toString()
 }
 
+/** Fills `%@`/`%1$@` and `%lld` the way the catalog writes them. */
 internal fun fill(format: String, strings: List<String>, number: Long): String {
     var next = 0
     return Regex("%(\\d+\\$)?(@|lld)").replace(format) { m ->

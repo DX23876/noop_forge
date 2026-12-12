@@ -2570,6 +2570,30 @@ extension WhoopStore {
                 )
                 """)
         }
+        // The wearer's answers to suggestions grown from hidden patterns and the experiments they ran (memory coach
+        // plan, package 8). The wearer's own decisions, never derived: the analysis rebuild leaves it alone.
+        migrator.registerMigration("v120-pattern-experiment") { db in
+            try db.execute(sql: """
+                CREATE TABLE patternExperiment (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  feature TEXT NOT NULL,
+                  outcome TEXT NOT NULL,
+                  lag INTEGER NOT NULL,
+                  condition TEXT,
+                  intended INTEGER NOT NULL,
+                  state TEXT NOT NULL,
+                  offeredDay TEXT NOT NULL,
+                  decidedDay TEXT,
+                  startDay TEXT,
+                  endDay TEXT,
+                  reason TEXT,
+                  verdict TEXT,
+                  difference REAL,
+                  keptDays INTEGER,
+                  knownDays INTEGER
+                )
+                """)
+        }
         return migrator
     }
 }

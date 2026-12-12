@@ -27,7 +27,35 @@ enum LivelyMomentsText {
             out.append(message(workout, headline: headline))
         }
         LivelyMoments.RepeatGuard.save(log, defaults)
+        // Running experiments (package 8), under the owner's patterns switch like the rest of them.
+        if defaults.bool(forKey: PatternSuggestionsText.showKey) {
+            out += await experimentReminders(store: reader.store, today: today)
+        }
         return out
+    }
+
+    // MARK: - A running experiment
+
+    /// One row per experiment that runs today: the day of the two weeks and what to keep to. No answer buttons: the
+    /// journal and the strap count whether the day kept to it.
+    static func experimentReminders(store: WhoopStore, today: String) async -> [MomentumMessage] {
+        let running = ((try? await store.patternExperiments()) ?? []).filter {
+            $0.state == PatternSuggestions.State.running.rawValue && ($0.startDay ?? today) <= today
+                && today <= ($0.endDay ?? today)
+        }
+        guard !running.isEmpty else { return [] }
+        let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        let language = Locale.current.language.languageCode?.identifier ?? "en"
+        let name: (String) -> String = { JournalAnswers.displayName($0, languageTag: language, settings: settings) }
+        let total = PatternExperiment.durationDays
+        return running.map { e in
+            let day = min(total, PatternSuggestions.days(from: e.startDay ?? today, to: today) + 1)
+            let headline = String(localized: "Experiment, day \(day) of \(total)")
+            return MomentumMessage(kind: .experimentReminder, tone: .neutral, headline: headline,
+                                   detail: PatternSuggestionsText.proposal(e, name: name),
+                                   progress: MomentumProgress(fraction: Double(day) / Double(total), label: headline))
+        }
     }
 
     // MARK: - The morning talk

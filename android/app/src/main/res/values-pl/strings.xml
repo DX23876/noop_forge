@@ -6185,6 +6185,7 @@
     <string name="forge_mt_steps">Kroki</string>
     <string name="forge_mt_training">Trening</string>
     <string name="forge_mt_morning">Dzień dobry</string>
+    <string name="forge_mt_experiment">Eksperyment</string>
     <string name="forge_mt_recovery">Regeneracja</string>
     <string name="forge_mt_rest_day">Dzień odpoczynku</string>
     <string name="forge_mt_weight">Waga</string>

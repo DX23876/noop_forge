@@ -428,6 +428,12 @@ internal object HrDisplay {
 }
 
 /**
+ * The finest Effort step a widget can show: a tenth on the 0–21 scale (#114). The gates key on this rather than on the
+ * raw score, so a live score moving by hundredths does not redraw every widget for a readout that stands still.
+ */
+internal fun effortTenths(snap: WidgetSnapshot): Int? = snap.effortScore?.let { (it * 2.1).roundToInt() }
+
+/**
  * The second gate, after [PushGate]: does anything the widgets DISPLAY differ from what they were last
  * sent?
  *
@@ -464,12 +470,6 @@ internal object HrDisplay {
  * the previous value when it declines, so a frozen stamp is the truthful one. The Apple twin sidesteps
  * this entirely because no widget family there renders the timestamp.
  */
-/**
- * The finest Effort step a widget can show: a tenth on the 0–21 scale (#114). The gates key on this rather than on the
- * raw score, so a live score moving by hundredths does not redraw every widget for a readout that stands still.
- */
-internal fun effortTenths(snap: WidgetSnapshot): Int? = snap.effortScore?.let { (it * 2.1).roundToInt() }
-
 internal object RenderedGate {
     private var last: String? = null
 

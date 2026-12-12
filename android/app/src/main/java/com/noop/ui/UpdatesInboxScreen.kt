@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Thermostat
 import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material.icons.outlined.DoneAll
@@ -703,6 +704,8 @@ private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = 
     message.kind == "coach-question" -> Icons.AutoMirrored.Outlined.Help
     message.kind == "coach-pattern" -> Icons.Outlined.Link
     message.kind == "coach-plan" -> Icons.AutoMirrored.Outlined.DirectionsRun
+    message.kind == "coach-suggestion" -> Icons.Outlined.AutoAwesome
+    message.kind == "experiment-result" -> Icons.Outlined.Science
     else -> topicIcon(message)
 }
 

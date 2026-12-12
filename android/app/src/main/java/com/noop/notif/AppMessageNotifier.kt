@@ -136,6 +136,7 @@ object MissingNightNotifier {
         WeekRecapNotifier.check(context)
         CoachMessageNotifier.check(context)
         HelpTipNotifier.check(context)
+        PatternLetterNotifier.check(context)
         runCatching {
             val (answered, finding) = CoreRhythm.nightCheck(context)
             if (!answered) return
@@ -275,6 +276,24 @@ object HelpTipNotifier {
             val tip = org.json.JSONObject(json).optJSONObject("tip") ?: return
             UpdateStore.from(context).postMessage(tip.getString("kind"), id = tip.getString("id"),
                                                   title = tip.getString("title"), body = tip.getString("body"))
+        }
+    }
+}
+
+/**
+ * The letters of suggestions and experiments (memory coach package 8): an offer that waits and a result that waits for
+ * keep or let go, on the page only, while the owner shows hidden patterns. Twin of `AppModel.checkPatternLetters`.
+ */
+object PatternLetterNotifier {
+    fun check(context: Context) {
+        runCatching {
+            if (!com.noop.core.SwiftCore.available) return
+            val prefs = context.getSharedPreferences(com.noop.core.CorePatternSuggestions.PREFS, Context.MODE_PRIVATE)
+            if (!prefs.getBoolean(com.noop.core.CorePatternSuggestions.SHOW_KEY, false)) return
+            val store = UpdateStore.from(context)
+            for (letter in com.noop.core.CorePatternSuggestions.letters(context)) {
+                store.postMessage(letter.kind, id = letter.id, title = letter.title, body = letter.body)
+            }
         }
     }
 }

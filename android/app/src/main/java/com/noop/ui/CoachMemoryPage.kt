@@ -305,6 +305,89 @@ private fun HiddenPatternsCard() {
             Text(w.footnote, style = NoopType.caption, color = Palette.textSecondary)
         }
     }
+    // Package 8: suggestions and experiments grown from those patterns, under the same switch.
+    if (show) PatternSuggestionsCard()
+}
+
+/**
+ * Suggestions and experiments, as iOS `PatternSuggestionsCard` (memory coach package 8): an offer with try it, not now
+ * and not for me (with an optional reason the coach remembers), a running experiment with its days so far, a result
+ * with keep as a habit or let it go, and what was decided before.
+ */
+@Composable
+private fun PatternSuggestionsCard() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    var words by remember { mutableStateOf<com.noop.core.CorePatternSuggestions.Words?>(null) }
+    var asking by remember { mutableStateOf<String?>(null) }
+    var reason by remember { mutableStateOf("") }
+    fun reload() { scope.launch { words = withContext(Dispatchers.IO) { com.noop.core.CorePatternSuggestions.words(context) } } }
+    fun answer(id: String, action: String, why: String? = null) {
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                if (com.noop.core.CorePatternSuggestions.answer(id, action, why)) {
+                    val store = com.noop.ui.UpdateStore.from(context)
+                    when (action) {
+                        "try", "notNow", "notForMe" -> store.removeMessages("coach-suggestion")
+                        "keep", "drop" -> store.removeMessages("experiment-result")
+                    }
+                }
+            }
+            asking = null
+            reload()
+        }
+    }
+    LaunchedEffect(Unit) { reload() }
+    val w = words ?: return
+    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(w.title, style = NoopType.body, color = Palette.textPrimary)
+            Text(w.intro, style = NoopType.caption, color = Palette.textSecondary)
+            if (w.items.isEmpty()) Text(w.empty, style = NoopType.subhead, color = Palette.textSecondary)
+            w.items.forEach { item ->
+                val stateColor = when (item.state) {
+                    "running", "offered" -> Palette.accent
+                    "finished", "kept" -> Palette.statusPositive
+                    else -> Palette.textTertiary
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+                    Text(item.label.uppercase(), style = NoopType.overline, color = stateColor)
+                    Text(item.proposal, style = NoopType.subhead, color = Palette.textPrimary)
+                    Text(item.finding, style = NoopType.caption, color = Palette.textSecondary)
+                    item.progress?.let { Text(it, style = NoopType.caption, color = Palette.textSecondary) }
+                    item.result?.let { Text(it, style = NoopType.subhead, color = Palette.textPrimary) }
+                    item.reason?.let { Text(it, style = NoopType.caption, color = Palette.textSecondary) }
+                    if (asking == item.id) {
+                        Text(w.reasonPrompt, style = NoopType.caption, color = Palette.textSecondary)
+                        OutlinedTextField(value = reason, onValueChange = { reason = it },
+                                          placeholder = { Text(w.reasonPlaceholder) },
+                                          modifier = Modifier.fillMaxWidth())
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            SuggestionChoice(w.send, primary = true) { answer(item.id, "notForMe", reason) }
+                        }
+                    } else if (item.actions.isNotEmpty()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item.actions.forEachIndexed { index, action ->
+                                SuggestionChoice(w.title(action), primary = index == 0) {
+                                    if (action == "notForMe") { reason = ""; asking = item.id } else answer(item.id, action)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Text(w.footnote, style = NoopType.caption, color = Palette.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun SuggestionChoice(title: String, primary: Boolean, onClick: () -> Unit) {
+    Text(title, style = NoopType.caption, color = if (primary) Palette.surfaceBase else Palette.accent,
+         modifier = Modifier.clip(RoundedCornerShape(50))
+             .background(if (primary) Palette.accent else Palette.accent.copy(alpha = 0.12f))
+             .clickable(onClick = onClick)
+             .padding(horizontal = 10.dp, vertical = 6.dp))
 }
 
 @Composable

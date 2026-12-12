@@ -2701,6 +2701,7 @@ final class AppModel: ObservableObject {
         await checkWeekRecap(reader: repo.storeReader(store))
         await checkCoachMessages()
         checkHelpTip()
+        await checkPatternLetters()
         let window = await SleepWindowProvider.refresh(repo: repo)
         let now = Int(Date().timeIntervalSince1970)
         guard let finding = await MissingNightRead.check(reader: repo.storeReader(store), now: now,
@@ -2727,6 +2728,18 @@ final class AppModel: ObservableObject {
         let morning = Calendar.current.startOfDay(for: now).addingTimeInterval(9 * 3600)
         AppMessageNotifier.raise(draft.kind, words: AppMessageText.Words(title: draft.title, body: draft.body),
                                  numbers: [:], id: draft.id, now: now, mayNotify: draft.mayNotify, notBefore: morning)
+    }
+
+    /// The letters of suggestions and experiments (memory coach package 8): an offer that waits and a result that waits
+    /// for keep or let go, on the page only, while the owner shows hidden patterns. Kotlin twin: `PatternLetterNotifier`.
+    @MainActor
+    private func checkPatternLetters() async {
+        guard UserDefaults.standard.bool(forKey: PatternSuggestionsText.showKey) else { return }
+        for letter in await repo.patternLetters() {
+            guard let kind = AppMessageKind(rawValue: letter.kind) else { continue }
+            AppMessageNotifier.raise(kind, words: AppMessageText.Words(title: letter.title, body: letter.body),
+                                     id: letter.id, mayNotify: false)
+        }
     }
 
     /// A tip for the inbox (2026-12-12): one a day in the first two weeks, then "Did you know?" once a week
