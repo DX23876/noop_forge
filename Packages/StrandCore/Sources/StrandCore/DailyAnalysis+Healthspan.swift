@@ -65,6 +65,7 @@ extension DailyAnalysis {
     /// then the phone's, then the estimate from motion), since AI-29; a day missing from it falls back to the
     /// strap's own daily row.
     public nonisolated static func runHealthspanPass(store: WhoopStore, strapId: String, computedId: String, age: Int,
+                                              exactAge: Double? = nil,
                                               sex: String, hrMaxOverride: Int, measuredMaxHR: Double? = nil,
                                               oldestDay: String,
                                               newestDay: String, tzOffset: Int,
@@ -74,7 +75,8 @@ extension DailyAnalysis {
                                               steps: [String: Double] = [:]) async {
         guard age > 0, let sex = HealthspanEngine.Sex(profileValue: sex) else { return }
         do {
-            try await healthspanPass(store: store, strapId: strapId, computedId: computedId, age: age, sex: sex,
+            try await healthspanPass(store: store, strapId: strapId, computedId: computedId, age: age,
+                                     exactAge: exactAge ?? Double(age), sex: sex,
                                      hrMaxOverride: hrMaxOverride, measuredMaxHR: measuredMaxHR,
                                      oldestDay: oldestDay, newestDay: newestDay,
                                      tzOffset: tzOffset, manualVO2max: manualVO2max,
@@ -102,7 +104,7 @@ extension DailyAnalysis {
     }
 
     private nonisolated static func healthspanPass(store: WhoopStore, strapId: String, computedId: String, age: Int,
-                                                   sex: HealthspanEngine.Sex, hrMaxOverride: Int,
+                                                   exactAge: Double, sex: HealthspanEngine.Sex, hrMaxOverride: Int,
                                                    measuredMaxHR: Double?, oldestDay: String,
                                                    newestDay: String, tzOffset: Int,
                                                    manualVO2max: (day: String, value: Double)?,
@@ -173,7 +175,7 @@ extension DailyAnalysis {
             let vo2Floor = HealthspanVO2.enduranceFloor(longSessions, endingOn: end)
             let fat = HealthspanVO2.latestBodyFat(bodyFat, endingOn: end)
             guard let w = HealthspanWindow.weekly(
-                days: days, endingOn: end, age: Double(age), sex: sex, vo2max: vo2?.window,
+                days: days, endingOn: end, age: exactAge, sex: sex, vo2max: vo2?.window,
                 recentVO2max: vo2?.recent, leanMassPct: fat.map { 100 - $0.value })
             else {
                 // Only the current week says why, for the screen that has no age to show.

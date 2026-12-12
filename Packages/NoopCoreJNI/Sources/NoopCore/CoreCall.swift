@@ -981,9 +981,8 @@ public enum CoreCall {
         case "ageless.snapshot", "ageless.latest":
             // The age to the fraction of a year from the date of birth when the host sends one (`ExactAge`, as the
             // iPhone computes it), else the age it sent.
-            let dob = (args["dobMillis"] as? NSNumber)?.doubleValue
-            let age = dob.map { ExactAge.years(dateOfBirth: Date(timeIntervalSince1970: $0 / 1000), now: Date()) }
-                ?? double("age", 0)
+            let age = ExactAge.years(dateOfBirthMillis: (args["dobMillis"] as? NSNumber)?.doubleValue,
+                                     fallback: double("age", 0))
             return CoreRead.json(op == "ageless.snapshot"
                 ? await CoreAgeLess.snapshot(reader: reader, age: age, sex: string("sex"))
                 : await CoreAgeLess.latest(reader: reader, age: age, sex: string("sex")))

@@ -17,7 +17,7 @@ object CoreStudio {
         if (!SwiftCore.available) return null
         CoreUserInputs.ensure(context)
         val profile = ProfileStore.from(context)
-        args.put("age", profile.age).put("sex", profile.sex)
+        args.put("age", profile.age).put("dobMillis", profile.dateOfBirthMillis).put("sex", profile.sex)
             .withGoalProfile(profile).withGoalHostSettings(context)
         val json = SwiftCore.call(op, args.toString()) ?: return null
         val out = runCatching { JSONObject(json) }.getOrNull() ?: return null

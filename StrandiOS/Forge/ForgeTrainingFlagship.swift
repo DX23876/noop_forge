@@ -250,7 +250,7 @@ struct ForgeTrainingFlagship: View {
         walk = await TrainingLadderState.read(repo: repo, kind: .walk, hold: hold)
         run = await TrainingLadderState.read(repo: repo, kind: .run, hold: hold)
         await studio.load(repo: repo)
-        await studio.loadAgeLess(repo: repo, age: profileStore.age, sexValue: profileStore.sex)
+        await studio.loadAgeLess(repo: repo, age: profileStore.exactAge, sexValue: profileStore.sex)
         #if DEBUG
         if let page = StudioDemoPage.requested {
             if page == .builder { buildingStudio = StudioBuildRequest(system: nil) } else { demoPage = page }

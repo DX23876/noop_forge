@@ -17,6 +17,9 @@ public enum CoreGoals {
         /// The `training.guidance` options as JSON, so the coach reads the same advice as Today (Q23).
         public var guidanceArgsJSON: String? = nil
         public var energyProfile: UserProfile?
+        /// The exact age the goal page prices its AgeLess week with (`ExactAge`), as Apple's page does; whole years
+        /// stay in `energyProfile` for the energy math.
+        public var agelessAge: Double?
         public var energyCalibrationEnabled = false
         /// The measured resting rate the wearer entered (`MeasuredRestingRate`), for the energy plan page.
         public var measuredBasal: MeasuredRestingRate?

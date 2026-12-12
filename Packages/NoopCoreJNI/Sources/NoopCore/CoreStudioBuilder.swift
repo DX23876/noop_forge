@@ -73,7 +73,9 @@ enum CoreStudioBuilder {
         await host.loadGuidance()
         if !studio.loaded {
             await studio.load(repo: host)
-            await studio.loadAgeLess(repo: host, age: (args["age"] as? NSNumber)?.intValue ?? 0,
+            await studio.loadAgeLess(repo: host,
+                                     age: ExactAge.years(dateOfBirthMillis: (args["dobMillis"] as? NSNumber)?.doubleValue,
+                                                         fallback: Double((args["age"] as? NSNumber)?.intValue ?? 0)),
                                      sexValue: args["sex"] as? String ?? "")
         }
         await studio.loadFeedback(repo: host)

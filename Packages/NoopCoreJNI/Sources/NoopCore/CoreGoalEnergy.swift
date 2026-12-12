@@ -21,6 +21,8 @@ enum CoreGoalEnergy {
             settings.energyProfile = UserProfile(weightKg: weight.doubleValue, heightCm: height.doubleValue,
                 age: age.doubleValue, sex: sex, maxHR: maxHR.doubleValue, basalFormula: formula,
                 measuredBasalFactor: MeasuredRestingRate.decode(args["measuredBasal"] as? String)?.factor)
+            settings.agelessAge = ExactAge.years(dateOfBirthMillis: (raw["dobMillis"] as? NSNumber)?.doubleValue,
+                                                 fallback: age.doubleValue)
         }
         settings.energyCalibrationEnabled = args["energyCalibration"] as? Bool ?? false
         settings.measuredBasal = MeasuredRestingRate.decode(args["measuredBasal"] as? String)

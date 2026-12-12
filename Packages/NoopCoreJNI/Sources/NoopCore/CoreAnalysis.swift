@@ -21,6 +21,8 @@ public enum CoreAnalysis {
         public var age: Int, sex: String, weightKg: Double, heightCm: Double, hrMaxOverride: Int
         /// The waist the Navy body-fat method reads (AgeLess lean mass), 0 when not entered.
         public var waistCm: Double
+        /// The date of birth in milliseconds since 1970, for the exact age AgeLess prices with; nil when not sent.
+        public var dateOfBirthMillis: Double? = nil
         /// The step estimate's calibration, as the Apple `ProfileStore` holds it (AgeLess steps).
         public var stepTicksPerStep: Double, stepsManualCoefficient: Double
         public var stepsCalibrationCoefficient: Double, stepsCalibrationSampleDays: Int
@@ -159,6 +161,7 @@ public enum CoreAnalysis {
         if let v = bool("historyRescore") { settings.historyRescore = v }
         if let v = bool("afterOffload") { settings.afterOffload = v }
         if let v = double("waistCm") { profile.waistCm = v }
+        if let v = double("dobMillis"), v != 0 { profile.dateOfBirthMillis = v }
         if let v = double("stepTicksPerStep"), v > 0 { profile.stepTicksPerStep = v }
         if let v = double("stepsManualCoefficient") { profile.stepsManualCoefficient = v }
         if let v = double("stepsCalibrationCoefficient") { profile.stepsCalibrationCoefficient = v }
@@ -406,6 +409,7 @@ public enum CoreAnalysis {
             stepsHasBankedMotion = p.stepsHasBankedMotion
         }
         var age: Int { p.age }
+        var exactAge: Double { ExactAge.years(dateOfBirthMillis: p.dateOfBirthMillis, fallback: Double(p.age)) }
         var sex: String { p.sex }
         var weightKg: Double { p.weightKg }
         var heightCm: Double { p.heightCm }

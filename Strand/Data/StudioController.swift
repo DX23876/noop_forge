@@ -74,12 +74,13 @@ final class StudioController: ObservableObject {
     }
 
     /// Reads the AgeLess start once per screen: nil without an age or a sex in the profile.
-    func loadAgeLess(repo: any StudioRepository, age: Int, sexValue: String) async {
+    /// `age` is the exact age (`ExactAge`), as the AgeLess screens price with.
+    func loadAgeLess(repo: any StudioRepository, age: Double, sexValue: String) async {
         guard age > 0, let sex = HealthspanEngine.Sex(profileValue: sexValue) else { ageLessStart = nil; return }
-        let week = await HealthspanSnapshot.latestWeek(repo: repo, age: Double(age), sex: sex)
+        let week = await HealthspanSnapshot.latestWeek(repo: repo, age: age, sex: sex)
         let gap = week == nil ? await HealthspanSnapshot.gap(repo: repo) : nil
         let answers = StudioAgeLess.Answers.decode(UserDefaults.standard.string(forKey: StudioAgeLess.Answers.settingsKey))
-        let start = AgeLessStart(age: Double(age), sex: sex, measured: week?.inputs, answers: answers,
+        let start = AgeLessStart(age: age, sex: sex, measured: week?.inputs, answers: answers,
                                  countdown: StudioAgeLess.countdown(gap: gap, coveredDays: week?.coveredDays))
         if start != ageLessStart { ageLessCache = [:] }
         ageLessStart = start

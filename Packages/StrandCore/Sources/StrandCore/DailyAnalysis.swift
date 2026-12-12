@@ -4527,7 +4527,8 @@ public final class DailyAnalysis {
             let steps = Dictionary(await repo.resolvedSteps(from: stepsFrom, to: newestDay).values
                 .map { ($0.day, $0.value) }, uniquingKeysWith: { first, _ in first })
             await Self.runHealthspanPass(store: store, strapId: deviceId, computedId: computedId,
-                                         age: profile.age, sex: profile.sex, hrMaxOverride: profile.hrMaxOverride,
+                                         age: profile.age, exactAge: profile.exactAge, sex: profile.sex,
+                                         hrMaxOverride: profile.hrMaxOverride,
                                          measuredMaxHR: measuredMaxHeartRate,
                                          oldestDay: oldestDay, newestDay: newestDay, tzOffset: tzOffset,
                                          manualVO2max: manualVO2, longSessions: longSessions, bodyFat: bodyFat,

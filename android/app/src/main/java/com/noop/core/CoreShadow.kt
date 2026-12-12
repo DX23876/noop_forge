@@ -281,6 +281,8 @@ object CoreShadow {
             put("dismissedSleep", org.json.JSONArray(dismissedSleep.map { "${it.first}:${it.second}" }))
             put("dismissedWorkouts", org.json.JSONArray(dismissedWorkouts.map { "${it.first}:${it.second}" }))
             put("waistCm", profile.waistCm)
+            // The date of birth, for the exact age the stored AgeLess weeks price with (`ExactAge`), as on Apple.
+            put("dobMillis", profile.dateOfBirthMillis)
             // The aerobic ceiling the energy model scales workouts to: an entered VO₂max and the hand-chosen activity category.
             put("manualVO2max", profile.vo2maxManual)
             put("manualVO2maxDay", profile.vo2maxManualDay)

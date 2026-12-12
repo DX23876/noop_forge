@@ -38,4 +38,14 @@ final class ExactAgeTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(exact, 22)
         XCTAssertLessThan(exact, 23.0001)
     }
+
+    /// Android hands the date of birth over in milliseconds; without one the whole years it sent stand.
+    func testMillisecondsAndTheFallback() {
+        let birth = day(2006, 6, 12), now = day(2026, 12, 12)
+        let fromMillis = ExactAge.years(dateOfBirthMillis: birth.timeIntervalSince1970 * 1000, fallback: 20, now: now)
+        XCTAssertEqual(fromMillis, ExactAge.years(dateOfBirth: birth, now: now), accuracy: 0.01)
+        XCTAssertGreaterThan(fromMillis, 20.4)
+        XCTAssertEqual(ExactAge.years(dateOfBirthMillis: nil, fallback: 20, now: now), 20)
+        XCTAssertEqual(ExactAge.years(dateOfBirthMillis: 0, fallback: 33, now: now), 33)
+    }
 }

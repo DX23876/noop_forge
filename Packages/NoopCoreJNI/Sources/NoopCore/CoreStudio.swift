@@ -48,7 +48,9 @@ enum CoreStudio {
             // The Training tab's load: the guidance (limits), the controller, then AgeLess with the profile's age and sex.
             await host.loadGuidance()
             await studio.load(repo: host)
-            await studio.loadAgeLess(repo: host, age: (args["age"] as? NSNumber)?.intValue ?? 0,
+            await studio.loadAgeLess(repo: host,
+                                     age: ExactAge.years(dateOfBirthMillis: (args["dobMillis"] as? NSNumber)?.doubleValue,
+                                                         fallback: Double((args["age"] as? NSNumber)?.intValue ?? 0)),
                                      sexValue: args["sex"] as? String ?? "")
             return state(studio, host: host)
         case "studio.state":

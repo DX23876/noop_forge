@@ -15,4 +15,11 @@ public enum ExactAge {
         guard span > 0 else { return Double(whole) }
         return Double(whole) + min(1, max(0, elapsed / span))
     }
+
+    /// The exact age from a date of birth in milliseconds since 1970 (how Android hands it over), else `fallback`
+    /// (the whole years the host sent) when there is none.
+    public static func years(dateOfBirthMillis: Double?, fallback: Double, now: Date = Date()) -> Double {
+        guard let ms = dateOfBirthMillis, ms.isFinite, ms != 0 else { return fallback }
+        return years(dateOfBirth: Date(timeIntervalSince1970: ms / 1000), now: now)
+    }
 }
