@@ -267,7 +267,11 @@ private fun StrapAlarmCard(vm: AppViewModel) {
     val alarmMinutes by vm.smartAlarmMinutes.collectAsStateWithLifecycle()
     val alarmWeekdays by vm.smartAlarmWeekdays.collectAsStateWithLifecycle()
     val alarmDayOverrides by vm.smartAlarmDayOverrides.collectAsStateWithLifecycle()
+    val followsPhone by vm.smartAlarmFollowsPhone.collectAsStateWithLifecycle()
+    val followedEpoch by vm.followedPhoneAlarmEpochSec.collectAsStateWithLifecycle()
     val live = vm.live.collectAsStateWithLifecycle().value
+    // The phone alarm may have moved while this screen was closed and no broadcast reached an open app.
+    androidx.compose.runtime.LaunchedEffect(followsPhone) { if (followsPhone) vm.refreshFollowedPhoneAlarm() }
     // The firmware alarm is EXPERIMENTAL on a WHOOP 5/MG: it only arms when Experimental probes are on,
     // otherwise enabling it silently arms nothing (#111), so the UI says so instead of promising a wake.
     val protocolProbesOn = PuffinExperiment.from(context).isEnabled
@@ -293,6 +297,32 @@ private fun StrapAlarmCard(vm: AppViewModel) {
             )
             if (smartAlarm) {
                 RowDividerLocal()
+                // "Use the phone's alarm" (`PhoneAlarmFollow`): the strap buzzes at the phone's next alarm instead of
+                // the schedule below, so the wearer sets one alarm. The schedule is kept for when it is switched off.
+                ToggleRowLocal(
+                    label = stringResource(R.string.phone_alarm_follow_label),
+                    help = stringResource(R.string.phone_alarm_follow_help),
+                    checked = followsPhone,
+                    onChange = { vm.setSmartAlarmFollowsPhone(it) },
+                )
+                RowDividerLocal()
+                if (followsPhone) {
+                    // The next buzz from the one resolver the strap is armed from (`strapAlarmPlan`), and where its
+                    // time came from, said once.
+                    val plan = androidx.compose.runtime.remember(smartAlarm, followsPhone, followedEpoch) {
+                        vm.strapAlarmPlan()
+                    }
+                    val fire = plan.fireEpochSec
+                    val fireLabel = fire?.let { phoneAlarmFireLabel(it, ClockPrefs.uses24Hour(context)) }
+                    Text(
+                        if (fireLabel != null) {
+                            stringResource(R.string.phone_alarm_follow_next, fireLabel)
+                        } else {
+                            stringResource(R.string.phone_alarm_follow_none)
+                        },
+                        style = NoopType.footnote, color = Palette.textSecondary,
+                    )
+                } else {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(uiString(R.string.l10n_smart_alarm_screen_wake_at_49089991), style = NoopType.body, color = Palette.textPrimary)
                     Spacer(Modifier.weight(1f))
@@ -315,6 +345,7 @@ private fun StrapAlarmCard(vm: AppViewModel) {
                     overrides = alarmDayOverrides,
                     onSetOverride = { dow, minutes -> vm.setSmartAlarmDayOverride(dow, minutes) },
                 )
+                }
                 RowDividerLocal()
                 if (live.whoop5Detected && !protocolProbesOn) {
                     Text(
@@ -592,6 +623,12 @@ private fun RowDividerLocal() {
 }
 
 // MARK: - Helpers
+
+/** The followed phone alarm as a short weekday and the time in the Clock setting: "Thu 06:30". */
+private fun phoneAlarmFireLabel(fireSec: Long, is24h: Boolean): String {
+    val day = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault()).format(java.util.Date(fireSec * 1000L))
+    return "$day ${clockTimeLabel(fireSec, is24h)}"
+}
 
 private fun hhmm(minutes: Int): String {
     val m = ((minutes % (24 * 60)) + 24 * 60) % (24 * 60)

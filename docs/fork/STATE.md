@@ -318,6 +318,33 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
 - Cause found for the owner's missing nights (12-07 to 12-10): another NOOP-family app on the same iPhone took
   the strap's banked records first. No code change for that.
 
+`feature/system-alarm` (2026-12-10, local commits, not pushed): see "Strap alarm follows the phone alarm" below.
+
+## Strap alarm follows the phone alarm (`feature/system-alarm`, 2026-12-10, local)
+
+- Setting "Use the phone's alarm" on the strap alarm, both platforms, default off. Decisions in the core
+  (`StrandAnalytics/PhoneAlarmFollow`, tested; Android through `alarm.follow.plan` / `alarm.follow.remember`):
+  the phone alarm replaces the own schedule (kept for when the setting is off); no phone alarm means the strap
+  stays quiet, no fallback to the schedule; the strap buzzes at the phone alarm's time (no lead, no window);
+  alarms more than a week out are not armed.
+- Android: `SystemAlarmFollower` reads `AlarmManager.getNextAlarmClock` (broadcast receiver, screen open, switch
+  on); NOOP's own phone wake (`SmartAlarmScheduler.setAlarmClock`) is recognised by its show intent and never
+  followed; the core keeps the wearer's later alarm when NOOP's own is next. Re-arms the strap only while the
+  app's view model lives; otherwise at the next bond (same as every strap-alarm change before).
+- iOS: apps cannot read Clock alarms, so App Intents "Set Strap Alarm" (time) and "Clear Strap Alarm" take the
+  time from a personal Shortcuts automation; "Set Strap Alarm" also turns the setting on (setting up the
+  automation is the choice to follow); the Alarms screen has the switch and plain setup steps. Following
+  the phone alarm cancels the backup notification (the phone rings itself). Mac: no setting.
+- One resolver: `NextStrapAlarm.resolve` (arming, Alarms screen, Today line) and `AppViewModel.strapAlarmPlan`
+  (arming, strap card). The source "from your phone alarm" is stated once (iOS: the hero's date line).
+- Owner left the open choices to the agent (2026-12-10): no phone alarm keeps the strap quiet, same moment as
+  the phone, Shortcuts turn the setting on, AlarmKit not built for now (the phone alarm already rings).
+- Not built, possible later: AlarmKit (iOS 26+) backup ring at the strap alarm time. Needs an
+  `NSAlarmKitUsageDescription` in `project.yml`, an authorization request, `AlarmManager.shared.schedule` with a
+  fixed schedule replaced on every `applySmartAlarm`, and cancel on disarm; all behind `if #available(iOS 26, *)`.
+- Unverified: everything on a real strap; the Android broadcast and the own-alarm filter on a device; the
+  Shortcuts recipe (the "Get All Alarms" step) on a real iPhone.
+
 ## Checkpoint 2026-12-10 morning (the "left as is" differences closed)
 
 - On `merge/prs-2026-12-09`, one commit on top of `9dd3c687f`; pushed after `Tools/local-tests.sh` passes.
