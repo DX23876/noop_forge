@@ -697,6 +697,9 @@ public enum CoreCall {
             let placed = DriverUsualRange.place(value, low: q.low, high: q.high)
             return CoreRead.json(["low": q.low, "high": q.high, "position": placed.position,
                                   "bandLow": placed.band.lowerBound, "bandHigh": placed.band.upperBound])
+        case "compare.read":
+            // The Compare screen's breaks, shared days, shifted pairs and their words (`CompareReading`).
+            return CoreRead.json(CoreCompare.run(args))
         case "basis.lines":
             // How much stored data stands behind each measure the host names (`DataBasis`, `DataBasisWording`).
             return CoreRead.json(CoreDataBasis.run(args))
