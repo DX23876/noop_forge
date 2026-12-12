@@ -57,6 +57,34 @@ object DataBackup {
     }
 
     /**
+     * Export the core's store into a file that [create] makes only once the archive is written and verified, and
+     * return that file (#91). A backup Android ends in the background therefore leaves no empty `.noopbak` behind
+     * for the folder's rotation to count. Throws on failure with the sentence to show; a file [create] made and
+     * the copy into it then failed is deleted.
+     */
+    @Throws(IOException::class)
+    fun exportToNew(context: Context, create: () -> Uri?): Uri {
+        val appContext = context.applicationContext
+        val resolver = appContext.contentResolver
+        var created: Uri? = null
+        val result = try {
+            CoreBackup.export(appContext) { staged ->
+                val uri = create() ?: throw IOException("Could not create the backup file.")
+                created = uri
+                (resolver.openOutputStream(uri, "wt") ?: throw IOException("Could not open the backup file for writing."))
+                    .use { out -> staged.inputStream().use { it.copyTo(out) } }
+            }
+        } catch (e: IOException) {
+            created?.let { runCatching { DocumentsContract.deleteDocument(resolver, it) } }
+            throw e
+        }
+        if (result != CoreBackup.Result.Done) {
+            throw IOException(exportFailure((result as? CoreBackup.Result.Failed)?.why ?: result.toString()))
+        }
+        return created ?: throw IOException("Could not create the backup file.")
+    }
+
+    /**
      * Restore the backup at [uri] over the core's store. On any error the current store is left as it was. On
      * success the caller MUST restart the app.
      */

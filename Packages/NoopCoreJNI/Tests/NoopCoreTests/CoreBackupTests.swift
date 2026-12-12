@@ -31,6 +31,33 @@ final class CoreBackupTests: XCTestCase {
         XCTAssertTrue(ownsInputs, "Restoring an archive must never replay this phone's old Room inputs")
     }
 
+    /// #91: a killed export left a snapshot folder and loose copies in the scratch folder, and the next export
+    /// added more. The next export clears them, leaves nothing of its own behind, and keeps a staged import.
+    func testAnExportClearsWhatAKilledExportLeftBehind() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("core-backup-\(UUID().uuidString)")
+        let scratch = dir.appendingPathComponent("scratch", isDirectory: true)
+        try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let sourcePath = dir.appendingPathComponent("source.sqlite").path
+        let source = try await WhoopStore(path: sourcePath)
+        _ = try await CoreDemo.seedIfEmpty(store: source, deviceId: "my-whoop")
+
+        let killed = scratch.appendingPathComponent("export-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: killed, withIntermediateDirectories: true)
+        try Data(repeating: 1, count: 64).write(to: killed.appendingPathComponent("noop.sqlite"))
+        try Data(repeating: 2, count: 64).write(to: scratch.appendingPathComponent("backup-snapshot-x.sqlite"))
+        try Data(repeating: 3, count: 8).write(to: scratch.appendingPathComponent("manifest-x.json"))
+        let stagedImport = scratch.appendingPathComponent("import.noopbak")
+        try Data(repeating: 4, count: 8).write(to: stagedImport)
+
+        let backup = scratch.appendingPathComponent("export.noopbak").path
+        let exported = await CoreBackup.export(store: source, dbPath: sourcePath, to: backup, scratch: scratch.path,
+                                               appVersion: "13.1.0", appBuild: "1")
+        XCTAssertEqual(exported, .done)
+        let left = try FileManager.default.contentsOfDirectory(atPath: scratch.path).sorted()
+        XCTAssertEqual(left, ["export.noopbak", "import.noopbak"])
+    }
+
     func testAFileThatIsNoBackupIsRefusedAndTheStoreKept() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("core-backup-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

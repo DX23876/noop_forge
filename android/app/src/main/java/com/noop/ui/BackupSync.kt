@@ -120,6 +120,24 @@ object BackupSync {
         return if (snaps.size <= keep) emptyList() else snaps.drop(keep)
     }
 
+    /**
+     * The folder's snapshots to delete, given each one's size, -1 when unknown (#91). An empty file is no backup: a run Android ended
+     * before the archive was copied left one behind, and counting it pushed a real backup out of the rotation. So
+     * empty snapshots never count toward [keep], and one older than [EMPTY_GRACE_MS] is deleted (a younger one may be
+     * a copy still being written). Names that are not snapshots are never touched.
+     */
+    fun snapshotsToPrune(docs: List<Pair<String, Long>>, keep: Int, nowMs: Long): List<String> {
+        val snaps = docs.filter { isSnapshot(it.first) }
+        val empty = snaps.filter { it.second == 0L }
+            .filter { nowMs - snapshotTimeMs(it.first)!! >= EMPTY_GRACE_MS }
+            .map { it.first }
+        val real = snaps.filter { it.second != 0L }.map { it.first }
+        return snapshotsToPrune(real, keep) + empty
+    }
+
+    /** How long an empty snapshot is left alone, since the newest one may still be in its copy. */
+    const val EMPTY_GRACE_MS = 60L * 60L * 1000L
+
     /** One restorable `.noopbak` for the folder picker: its filename and the ms used to order/label it. */
     data class Restorable(val name: String, val timeMs: Long)
 
@@ -129,7 +147,7 @@ object BackupSync {
      * a sync client dropping the same date-only file twice); the [uri] is what keeps them distinct.
      */
     data class BackupDoc(val name: String, val uri: Uri, val modifiedMs: Long, val size: Long = 0L,
-                         val onDevice: Boolean = true)
+                         val onDevice: Boolean = true, val sizeKnown: Boolean = true)
 
     /**
      * ALL `.noopbak` files (any name) ordered newest-first for the restore picker (#852). Canonical
@@ -197,28 +215,21 @@ object BackupSync {
             treeUri,
             DocumentsContract.getTreeDocumentId(treeUri),
         )
-        val fileUri = runCatching {
-            DocumentsContract.createDocument(resolver, parentDoc, MIME, name)
-        }.getOrNull() ?: return null
-        // exportTo throws on failure; on a partial write delete the half-written doc so prune/latest
-        // never picks up a corrupt snapshot.
+        // #91: the document is created only once the core wrote and verified the archive, so a run Android ends
+        // in the middle leaves no empty `.noopbak` here for the rotation to count as a backup. exportToNew
+        // throws on every failure and deletes a document it made whose copy failed.
+        //
+        // Deleting on an UNVERIFIABLE verdict is DELIBERATE, and is the opposite of what the manual export does
+        // with the same verdict. The two contexts want opposite answers: a file the user chose the location for
+        // is theirs to keep and inspect, and they are told so, while a file in THIS folder silently becomes
+        // `latest` in a rotation whose older snapshots are still intact, with nobody watching to notice it was
+        // never confirmed. A snapshot that was never read back is not one to hand the restore path by default;
+        // the next run writes another.
         return runCatching {
-            // #1014 (write-side): exportTo now verifies the file it just wrote and throws if it is torn,
-            // so the check that used to sit here would be a second full read of the same archive. The
-            // delete below still runs, and now covers every way exportTo can fail rather than only this one.
-            DataBackup.exportTo(context, fileUri)
-            fileUri
-        }.getOrElse {
-            // Deleting here on an UNVERIFIABLE verdict is DELIBERATE, and is the opposite of what the
-            // manual export does with the same verdict. The two contexts want opposite answers: a file
-            // the user chose the location for is theirs to keep and inspect, and they are told so, while
-            // a file in THIS folder silently becomes `latest` in a rotation whose older snapshots are
-            // still intact, with nobody watching to notice it was never confirmed. A snapshot that was
-            // never read back is not one to hand the restore path by default; the next run writes
-            // another.
-            runCatching { DocumentsContract.deleteDocument(resolver, fileUri) }
-            null
-        }
+            DataBackup.exportToNew(context) {
+                runCatching { DocumentsContract.createDocument(resolver, parentDoc, MIME, name) }.getOrNull()
+            }
+        }.getOrNull()
     }
 
     /**
@@ -292,7 +303,9 @@ object BackupSync {
     private fun prune(context: Context, treeUri: Uri) {
         val keep = BackupSyncPrefs.keepCount(context)
         val children = runCatching { listSnapshotDocs(context, treeUri) }.getOrDefault(emptyList())
-        val toDelete = snapshotsToPrune(children.map { it.name }, keep).toSet()
+        // A provider that reports no size is not saying the file is empty (-1 keeps it among the real backups).
+        val sized = children.map { it.name to (if (it.sizeKnown) it.size else -1L) }
+        val toDelete = snapshotsToPrune(sized, keep, System.currentTimeMillis()).toSet()
         for (doc in children) {
             if (doc.name in toDelete) {
                 runCatching { DocumentsContract.deleteDocument(context.contentResolver, doc.uri) }
@@ -303,7 +316,7 @@ object BackupSync {
     /** One row of the backup list: display name, its Uri, the resolved ms used to order + label it, its size and whether
      *  its bytes are on this phone. */
     data class SnapshotDoc(val name: String, val uri: Uri, val timeMs: Long, val size: Long = 0L,
-                           val onDevice: Boolean = true) {
+                           val onDevice: Boolean = true, val sizeKnown: Boolean = true) {
         val facts: CoreBackupChecks.FileFacts get() = CoreBackupChecks.FileFacts(name, size, onDevice)
     }
 
@@ -345,14 +358,14 @@ object BackupSync {
                     val size = if (c.isNull(3)) 0L else c.getLong(3)
                     val virtual = !c.isNull(4) && (c.getInt(4) and DocumentsContract.Document.FLAG_VIRTUAL_DOCUMENT) != 0
                     docs.add(BackupDoc(name, DocumentsContract.buildDocumentUriUsingTree(treeUri, id), modifiedMs,
-                                       size, local && !virtual))
+                                       size, local && !virtual, sizeKnown = !c.isNull(3)))
                 }
             }
         }
         // Order + preserve duplicates in the pure helper, then resolve each row's display ms the same way
         // (embedded stamp when present, else the file date) so the screen can label from timeMs directly.
         return restorableDocsNewestFirst(docs, { it.name }, { it.modifiedMs }).map {
-            SnapshotDoc(it.name, it.uri, snapshotTimeMs(it.name) ?: it.modifiedMs, it.size, it.onDevice)
+            SnapshotDoc(it.name, it.uri, snapshotTimeMs(it.name) ?: it.modifiedMs, it.size, it.onDevice, it.sizeKnown)
         }
     }
 
