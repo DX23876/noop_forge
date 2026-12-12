@@ -1,91 +1,49 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 10,
+    "reported": 3,
     "working": 0
   },
   "decided": [],
   "fixed": [
     {
-      "closed": "2026-12-06",
-      "n": 89,
+      "closed": "2026-12-12",
+      "n": 108,
       "status": "fixed",
-      "title": "Hevy sync fails with \"Couldn't read Hevy's response\" when any routine has a set with no weight or reps (incl. rep-range…"
+      "title": "Morning advice says last night was not measured even though the Sleep view shows a recorded night"
     },
     {
-      "closed": "2026-12-06",
-      "n": 71,
+      "closed": "2026-12-12",
+      "n": 101,
       "status": "fixed",
-      "title": "German translation of the recovery baseline reset says \"Charge\" instead of \"Recovery\""
+      "title": "Android: App permanently hangs after enabling weigh-in reminder"
     },
     {
-      "closed": "2026-12-06",
-      "n": 68,
+      "closed": "2026-12-12",
+      "n": 100,
       "status": "fixed",
-      "title": "Test Centre screens show untranslated and inconsistent text in non-English locales"
+      "title": "Android: Data Sources page is not fully localized in German"
     },
     {
-      "closed": "2026-12-06",
-      "n": 67,
+      "closed": "2026-12-12",
+      "n": 98,
       "status": "fixed",
-      "title": "Sleep duration editing does not \"stick\" / recalculate"
+      "title": "Android: pull-to-refresh keeps showing “Fetching…” after the Health Connect import has finished"
     },
     {
-      "closed": "2026-12-06",
-      "n": 66,
+      "closed": "2026-12-12",
+      "n": 97,
       "status": "fixed",
-      "title": "German workout start sheet: untranslated section headings and malformed sport labels"
+      "title": "Anthropic API 400 – \"text content blocks must be non-empty\" only on data questions (tool-calling path)"
     }
   ],
-  "generated": "2026-12-11T21:51:25Z",
+  "generated": "2026-12-12T05:48:21Z",
   "issues": [
     {
       "n": 114,
       "opened": "2026-12-11",
       "status": "reported",
       "title": "2×2 widget rounds Effort differently from Today"
-    },
-    {
-      "n": 108,
-      "opened": "2026-12-09",
-      "status": "reported",
-      "title": "Morning advice says last night was not measured even though the Sleep view shows a recorded night"
-    },
-    {
-      "n": 101,
-      "opened": "2026-12-08",
-      "status": "reported",
-      "title": "Android: App permanently hangs after enabling weigh-in reminder"
-    },
-    {
-      "n": 100,
-      "opened": "2026-12-08",
-      "status": "reported",
-      "title": "Android: Data Sources page is not fully localized in German"
-    },
-    {
-      "n": 98,
-      "opened": "2026-12-08",
-      "status": "reported",
-      "title": "Android: pull-to-refresh keeps showing “Fetching…” after the Health Connect import has finished"
-    },
-    {
-      "n": 97,
-      "opened": "2026-12-08",
-      "status": "reported",
-      "title": "Anthropic API 400 – \"text content blocks must be non-empty\" only on data questions (tool-calling path)"
-    },
-    {
-      "n": 94,
-      "opened": "2026-12-07",
-      "status": "reported",
-      "title": "Android 2×2 widget can show a stale Recovery score after recalibration"
-    },
-    {
-      "n": 93,
-      "opened": "2026-12-07",
-      "status": "reported",
-      "title": "Android widget metric labels are not localized in German"
     },
     {
       "n": 91,
