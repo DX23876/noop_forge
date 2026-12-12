@@ -178,7 +178,7 @@ internal fun Modifier.dashedBorder(color: Color, radius: Dp, width: Dp = 1.2.dp,
             style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash.dp.toPx(), gap.dp.toPx()))))
     }
 
-/** The glyph for one step of a feeling scale: a drawn face for mood and the felt scales, the battery for energy. */
+/** The glyph for one step of a feeling scale: a yellow smiley for the feelings, the battery for energy. */
 @Composable
 internal fun JournalScaleGlyph(scale: String, step: Int, color: Color) {
     val i = (step - 1).coerceIn(0, 4)
@@ -186,8 +186,8 @@ internal fun JournalScaleGlyph(scale: String, step: Int, color: Color) {
         JournalBattery(level = i / 4f, color = color)
         return
     }
-    val curves = if (scale in JournalTint.lowIsGood) listOf(0.9f, 0.45f, 0f, -0.45f, -0.9f) else listOf(-0.9f, -0.45f, 0f, 0.45f, 0.9f)
-    JournalFace(curves[i], wavy = scale == "tension" && i == 4, color = color)
+    // The good end is the high step, except on the scales whose low end is the good one.
+    JournalSmiley(mood = if (scale in JournalTint.lowIsGood) 4 - i else i, tense = scale == "tension")
 }
 
 /** A battery on its side, as on the iPhone: an outlined body, its cap and a fill from empty (0) to full (1). */
@@ -212,27 +212,73 @@ private fun JournalBattery(level: Float, color: Color) {
     }
 }
 
-/** A drawn face: a ring, two eyes and a mouth whose curve runs from a frown (-1) to a smile (1), in one line weight. */
+/**
+ * A yellow smiley for the feeling scales, as on the iPhone (owner 2026-12-12: the line faces were hard to tell apart).
+ * Five clearly different faces from the worst step (0) to the best (4): sad brows and a deep frown, a frown, a straight
+ * mouth, a smile, and a wide open grin with laughing eyes. The tense end of the tension scale bites its teeth instead.
+ */
 @Composable
-internal fun JournalFace(curve: Float, wavy: Boolean, color: Color) {
-    Canvas(Modifier.size(22.dp)) {
-        val stroke = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val r = size.minDimension / 2 - stroke.width / 2
-        val c = Offset(size.width / 2, size.height / 2)
-        drawCircle(color, r, c, style = stroke)
-        val eyeY = c.y - r * 0.22f
-        for (dx in listOf(-r * 0.34f, r * 0.34f)) drawCircle(color, r * 0.07f, Offset(c.x + dx, eyeY), style = stroke)
-        val mouthY = c.y + r * 0.32f
-        val half = r * 0.40f
-        val mouth = Path().apply {
-            moveTo(c.x - half, mouthY)
-            if (wavy) {
-                cubicTo(c.x - half * 0.3f, mouthY - r * 0.22f, c.x + half * 0.3f, mouthY + r * 0.22f, c.x + half, mouthY)
-            } else {
-                quadraticBezierTo(c.x, mouthY + curve * r * 0.34f, c.x + half, mouthY)
+internal fun JournalSmiley(mood: Int, tense: Boolean, size: Dp = 28.dp) {
+    val m = mood.coerceIn(0, 4)
+    val yellow = Palette.signalYellow
+    val ink = ForgeTokens.StrandPalette.inkOnBright.let { Color(if (Palette.isLight) it.light else it.dark) }
+    Canvas(Modifier.size(size)) {
+        val r = this.size.minDimension / 2
+        val c = Offset(this.size.width / 2, this.size.height / 2)
+        fun pt(x: Float, y: Float) = Offset(c.x + x * r, c.y + y * r)
+        val line = Stroke(r * 2 * 0.075f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawCircle(yellow, r, c)
+        if (m < 4) {
+            for (dx in listOf(-0.34f, 0.34f)) {
+                drawOval(ink, topLeft = pt(dx - 0.085f, -0.32f), size = Size(r * 0.17f, r * 0.24f))
             }
         }
-        drawPath(mouth, color, style = stroke)
+        val path = Path()
+        when (m) {
+            0 -> {
+                // Brows: sad ones rise to the middle, a tense face's fall to it.
+                val inner = if (tense) -0.42f else -0.62f
+                val outer = if (tense) -0.6f else -0.44f
+                path.moveTo(pt(-0.56f, outer).x, pt(-0.56f, outer).y); path.lineTo(pt(-0.18f, inner).x, pt(-0.18f, inner).y)
+                path.moveTo(pt(0.56f, outer).x, pt(0.56f, outer).y); path.lineTo(pt(0.18f, inner).x, pt(0.18f, inner).y)
+                if (tense) {
+                    // Teeth set: a zigzag mouth.
+                    path.moveTo(pt(-0.44f, 0.42f).x, pt(-0.44f, 0.42f).y)
+                    for (k in 0..5) {
+                        val p = pt(-0.30f + k * 0.148f, if (k % 2 == 0) 0.30f else 0.42f)
+                        path.lineTo(p.x, p.y)
+                    }
+                } else {
+                    path.moveTo(pt(-0.42f, 0.52f).x, pt(-0.42f, 0.52f).y)
+                    path.quadraticBezierTo(pt(0f, 0.08f).x, pt(0f, 0.08f).y, pt(0.42f, 0.52f).x, pt(0.42f, 0.52f).y)
+                }
+            }
+            1 -> {
+                path.moveTo(pt(-0.36f, 0.46f).x, pt(-0.36f, 0.46f).y)
+                path.quadraticBezierTo(pt(0f, 0.26f).x, pt(0f, 0.26f).y, pt(0.36f, 0.46f).x, pt(0.36f, 0.46f).y)
+            }
+            2 -> {
+                path.moveTo(pt(-0.34f, 0.38f).x, pt(-0.34f, 0.38f).y); path.lineTo(pt(0.34f, 0.38f).x, pt(0.34f, 0.38f).y)
+            }
+            3 -> {
+                path.moveTo(pt(-0.42f, 0.24f).x, pt(-0.42f, 0.24f).y)
+                path.quadraticBezierTo(pt(0f, 0.66f).x, pt(0f, 0.66f).y, pt(0.42f, 0.24f).x, pt(0.42f, 0.24f).y)
+            }
+            else -> {
+                for (x in listOf(-0.34f, 0.34f)) {
+                    path.moveTo(pt(x - 0.15f, -0.16f).x, pt(x - 0.15f, -0.16f).y)
+                    path.quadraticBezierTo(pt(x, -0.46f).x, pt(x, -0.46f).y, pt(x + 0.15f, -0.16f).x, pt(x + 0.15f, -0.16f).y)
+                }
+                val grin = Path().apply {
+                    moveTo(pt(-0.48f, 0.12f).x, pt(-0.48f, 0.12f).y)
+                    lineTo(pt(0.48f, 0.12f).x, pt(0.48f, 0.12f).y)
+                    quadraticBezierTo(pt(0f, 0.9f).x, pt(0f, 0.9f).y, pt(-0.48f, 0.12f).x, pt(-0.48f, 0.12f).y)
+                    close()
+                }
+                drawPath(grin, ink)
+            }
+        }
+        drawPath(path, ink, style = line)
     }
 }
 
