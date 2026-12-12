@@ -697,6 +697,9 @@ public enum CoreCall {
             let placed = DriverUsualRange.place(value, low: q.low, high: q.high)
             return CoreRead.json(["low": q.low, "high": q.high, "position": placed.position,
                                   "bandLow": placed.band.lowerBound, "bandHigh": placed.band.upperBound])
+        case "basis.lines":
+            // How much stored data stands behind each measure the host names (`DataBasis`, `DataBasisWording`).
+            return CoreRead.json(CoreDataBasis.run(args))
         case "trends.wearCalendar":
             // The Trends calendar's worn view (`WearCalendar`), at least a year back or the span asked for.
             return CoreRead.json(await CoreWearCalendar.read(reader: reader, span: int("span", 365), now: Date()))

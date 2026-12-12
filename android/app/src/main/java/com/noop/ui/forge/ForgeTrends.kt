@@ -170,6 +170,21 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         ChangeSummaryCard(summaryDays, summary)
         // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
         fun window(m: CoreRead.Metric) = resolveWindow(all[m].orEmpty(), range, today).first
+        // How much data stands behind each card (iOS `countBasis`), over the window each card actually shows.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val basis by produceState<CoreDataBasis.Lines?>(null, all, range, today) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    CoreDataBasis.lines(context, today, listOf(
+                        CoreRead.Metric.Charge to "recovery", CoreRead.Metric.Effort to "strain", CoreRead.Metric.Rest to "rest",
+                        CoreRead.Metric.Hrv to "hrv", CoreRead.Metric.RestingHr to "rhr",
+                    ).map { (m, key) ->
+                        val (pts, eff) = resolveWindow(all[m].orEmpty(), range, today)
+                        CoreDataBasis.Item(key, key, pts.map { it.day }, windowDays = eff.days)
+                    })
+                }.getOrNull()
+            }
+        }
         val subtitle = range.days?.let { stringResource(R.string.forge_tr_trailing_days, it) }
             ?: stringResource(R.string.forge_tr_all_history)
         val tall = width != ForgeWidth.Compact
@@ -188,11 +203,14 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         }
         when (scoreName) {
             "Effort" -> RangeCard(stringResource(R.string.forge_effort), subtitle, "", window(CoreRead.Metric.Effort), range, today,
-                                  colors.effort, higherIsBetter = null, tall = tall, format = effortFormat)
+                                  colors.effort, higherIsBetter = null, tall = tall, format = effortFormat,
+                                  basis = basis?.items?.get("strain"))
             "Rest" -> RangeCard(stringResource(R.string.forge_rest), subtitle, "", window(CoreRead.Metric.Rest), range, today,
-                                colors.rest, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
+                                colors.rest, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0,
+                                basis = basis?.items?.get("rest"))
             else -> RangeCard(stringResource(R.string.forge_charge), subtitle, "", window(CoreRead.Metric.Charge), range, today,
-                              colors.charge, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
+                              colors.charge, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0,
+                              basis = basis?.items?.get("recovery"))
         }
         // iOS `heartSignals`: heart rate variability and resting heart rate side by side, each with its range average,
         // the move against the window before (the summary's own row, as iOS's `moveBadge`) and its line.
@@ -210,7 +228,9 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                 MetricTile(
                     icon = if (metric == CoreRead.Metric.Hrv) Icons.Rounded.MonitorHeart else Icons.Rounded.Favorite,
                     tint = tint, label = stringResource(names.first), value = mean?.roundToInt()?.toString(),
-                    unit = stringResource(names.second), noData = stringResource(R.string.forge_no_data),
+                    unit = stringResource(names.second),
+                    // A tile with nothing stored says what is missing (iOS `emptyBadge`), never a bare dash.
+                    noData = basis?.items?.get(key)?.emptyLine ?: stringResource(R.string.forge_no_data),
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     delta = change?.let { (if (it > 0) "+" else "") + "$it %" },
                     below = if (pts.size >= 2) {
@@ -218,6 +238,10 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                     } else null,
                 )
             }
+        }
+        // One quiet line under both heart tiles (iOS `heartBasisLine`).
+        basis?.heart?.let {
+            Text(it, style = Forge.type.caption, color = colors.textTertiary, modifier = Modifier.padding(horizontal = 4.dp))
         }
         // iOS `weekSection`: the week in review sits below the range charts.
         WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
@@ -452,7 +476,8 @@ private fun RangeBar(range: TrendRange, charge: List<CoreRead.Point>, today: Loc
 @Composable
 private fun RangeCard(title: String, subtitle: String, unit: String, points: List<CoreRead.Point>, range: TrendRange,
                       today: LocalDate, tint: Color, higherIsBetter: Boolean?, tall: Boolean,
-                      format: (Double) -> String = WHOLE_NUMBER, fixedRange: ClosedFloatingPointRange<Double>? = null) {
+                      format: (Double) -> String = WHOLE_NUMBER, fixedRange: ClosedFloatingPointRange<Double>? = null,
+                      basis: CoreDataBasis.Line? = null) {
     val colors = Forge.colors
     val locale = Locale.getDefault()
     // `TrendsView.periodChange` through the core (`TrendWindow.halves`): the later half of the shown readings against
@@ -477,7 +502,12 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
         }
         if (points.size < 2) {
             Spacer(Modifier.height(ForgeMetrics.space2))
-            Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = colors.textTertiary)
+            // Nothing stored at all says what is missing and when it fills (iOS `DataBasisWording.emptyState`).
+            Text(if (points.isEmpty() && basis != null) basis.emptyState else stringResource(R.string.forge_not_enough_days),
+                 style = Forge.type.body, color = colors.textTertiary)
+            if (points.isNotEmpty()) basis?.line?.let {
+                Text(it, style = Forge.type.caption, color = colors.textTertiary)
+            }
             return@ForgeCard
         }
         Spacer(Modifier.height(ForgeMetrics.space4))
@@ -500,6 +530,10 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
             Text(first.format(f), style = Forge.type.caption, color = colors.textTertiary)
             Spacer(Modifier.weight(1f))
             Text(today.format(f), style = Forge.type.caption, color = colors.textTertiary)
+        }
+        // How much data stands behind the line (iOS: "Weekly averages · 42 nights behind this").
+        basis?.line?.let {
+            Text(it, style = Forge.type.caption, color = colors.textTertiary, modifier = Modifier.padding(start = 32.dp))
         }
         move?.absolute?.takeIf { kotlin.math.abs(it) > 0.0001 }?.let { d ->
             val chip = when {
@@ -714,6 +748,38 @@ internal fun ForgeHostedTrend(metric: CoreRead.Metric) {
     }
     RangeCard(title as String, stringResource(R.string.forge_tr_trailing_days, 30), unit as String, points, TrendRange.Month,
               LocalDate.now(), tint as Color, better as Boolean?, tall = false)
+}
+
+/** How much stored data stands behind a measure (`basis.lines`, the iPhone's `DataBasisWording`). */
+internal object CoreDataBasis {
+    data class Item(val id: String, val key: String, val dayKeys: List<String> = emptyList(), val windowDays: Int? = null,
+                    val weeks: Int? = null, val readings: Int? = null)
+    data class Line(val line: String?, val emptyLine: String, val emptyState: String, val nothingRecent: String?)
+    data class Lines(val items: Map<String, Line>, val heart: String?)
+
+    /** The wearer's week start as the core counts weeks: 1 Sunday, 2 Monday. */
+    fun firstWeekday(context: android.content.Context): Int =
+        if (com.noop.ui.NoopPrefs.of(context).getString("training.weekStartsOn", null) == "sunday") 1 else 2
+
+    fun lines(context: android.content.Context, today: LocalDate, items: List<Item>): Lines? {
+        val args = org.json.JSONObject().put("today", today.toString()).put("firstWeekday", firstWeekday(context))
+            .put("items", org.json.JSONArray(items.map { i ->
+                org.json.JSONObject().put("id", i.id).put("key", i.key).put("dayKeys", org.json.JSONArray(i.dayKeys)).apply {
+                    i.windowDays?.let { put("windowDays", it) }
+                    i.weeks?.let { put("weeks", it) }
+                    i.readings?.let { put("readings", it) }
+                }
+            }))
+        val o = com.noop.core.SwiftCore.call("basis.lines", args.toString())
+            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return null
+        fun org.json.JSONObject.s(k: String) = if (!has(k) || isNull(k)) null else optString(k)
+        val raw = o.optJSONObject("items") ?: return null
+        val map = raw.keys().asSequence().associateWith { k ->
+            val l = raw.getJSONObject(k)
+            Line(l.s("line"), l.optString("emptyLine"), l.optString("emptyState"), l.s("nothingRecent"))
+        }
+        return Lines(map, o.s("heart"))
+    }
 }
 
 /** The worn view of the Trends calendar from the core (`trends.wearCalendar`), words included. */
