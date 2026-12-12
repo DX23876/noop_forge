@@ -9045,7 +9045,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp1_vo2_back_to_auto">Revenir en automatique</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Plus calme, avec le réveil de votre téléphone</string>
     <string name="notif_app_gestures">Touchez une appli pour voir ses canaux. Appuyez longuement pour la retirer.</string>
-    <string name="notif_discovered_apps_empty">Touchez NOOP Forge pour voir ses canaux. Les autres applis apparaissent après leur première notification.</string>
+    <string name="notif_discovered_apps_empty">Touchez NOOP Forge pour voir ses canaux.</string>
     <string name="notif_custom_buzz_count">Nombre de vibrations (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d vibration</item>
@@ -9058,7 +9058,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_manage_app_alerts">Gérer les alertes des apps</string>
     <string name="notif_search_apps">Rechercher une app</string>
     <string name="notif_test_off">Vous pouvez tester le bracelet même si les alertes au poignet sont désactivées.</string>
-    <string name="notif_apps_discovery">Les autres applications apparaissent ici après avoir envoyé une notification.</string>
+    <string name="notif_apps_discovery">Une appli ou un canal manque à la liste ? Il devrait apparaître ici dès que vous recevez une notification de cette appli ou de ce canal.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerte active</item>
         <item quantity="other">%1$d alertes actives</item>

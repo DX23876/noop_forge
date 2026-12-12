@@ -8968,7 +8968,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp1_vo2_back_to_auto">Zurück auf Auto</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Ruhiger, mit dem Wecker deines Handys</string>
     <string name="notif_app_gestures">Tippe auf eine App, um ihre Kanäle zu sehen. Zum Entfernen gedrückt halten.</string>
-    <string name="notif_discovered_apps_empty">Tippe auf NOOP Forge, um die Kanäle zu sehen. Andere Apps erscheinen nach ihrer ersten Benachrichtigung.</string>
+    <string name="notif_discovered_apps_empty">Tippe auf NOOP Forge, um die Kanäle zu sehen.</string>
     <string name="notif_custom_buzz_count">Anzahl der Vibrationen (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d Vibration</item>
@@ -8981,7 +8981,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_manage_app_alerts">App-Hinweise verwalten</string>
     <string name="notif_search_apps">Apps suchen</string>
     <string name="notif_test_off">Du kannst das Band auch bei deaktivierten Vibrationshinweisen testen.</string>
-    <string name="notif_apps_discovery">Andere Apps erscheinen hier, sobald sie eine Benachrichtigung senden.</string>
+    <string name="notif_apps_discovery">Fehlt eine App oder ein Kanal? Sobald du eine Benachrichtigung davon erhältst, sollte der Eintrag hier erscheinen.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d Hinweis aktiv</item>
         <item quantity="other">%1$d Hinweise aktiv</item>

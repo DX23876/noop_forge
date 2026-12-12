@@ -9046,7 +9046,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp1_vo2_back_to_auto">Volver a automático</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Más sereno, con la alarma de tu teléfono</string>
     <string name="notif_app_gestures">Toca una app para ver sus canales. Mantén pulsado para quitarla.</string>
-    <string name="notif_discovered_apps_empty">Toca NOOP Forge para ver sus canales. Las demás apps aparecen al enviar una notificación.</string>
+    <string name="notif_discovered_apps_empty">Toca NOOP Forge para ver sus canales.</string>
     <string name="notif_custom_buzz_count">Número de vibraciones (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d vibración</item>
@@ -9059,7 +9059,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_manage_app_alerts">Gestionar alertas de apps</string>
     <string name="notif_search_apps">Buscar apps</string>
     <string name="notif_test_off">Puedes probar la pulsera aunque las alertas de muñeca estén desactivadas.</string>
-    <string name="notif_apps_discovery">Las demás aplicaciones aparecen aquí cuando envían una notificación.</string>
+    <string name="notif_apps_discovery">¿Falta una app o un canal? Debería aparecer aquí cuando recibas una notificación de esa app o canal.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerta activa</item>
         <item quantity="other">%1$d alertas activas</item>

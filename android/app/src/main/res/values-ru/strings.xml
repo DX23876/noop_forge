@@ -9116,7 +9116,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp1_vo2_back_to_auto">Вернуть автоматически</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Спокойнее, с будильником телефона</string>
     <string name="notif_app_gestures">Нажмите на приложение, чтобы увидеть его каналы. Удерживайте, чтобы убрать из списка.</string>
-    <string name="notif_discovered_apps_empty">Нажмите на NOOP Forge, чтобы увидеть каналы. Другие приложения появятся после отправки уведомления.</string>
+    <string name="notif_discovered_apps_empty">Нажмите на NOOP Forge, чтобы увидеть каналы.</string>
     <string name="notif_custom_buzz_count">Количество вибраций (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d вибрация</item>
@@ -9131,7 +9131,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_manage_app_alerts">Управление оповещениями приложений</string>
     <string name="notif_search_apps">Поиск приложений</string>
     <string name="notif_test_off">Браслет можно проверить, даже если оповещения на запястье отключены.</string>
-    <string name="notif_apps_discovery">Другие приложения появятся здесь после отправки уведомления.</string>
+    <string name="notif_apps_discovery">Не видите приложение или канал? Они должны появиться в списке, как только вы получите от них уведомление.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d оповещение включено</item>
         <item quantity="few">%1$d оповещения включены</item>

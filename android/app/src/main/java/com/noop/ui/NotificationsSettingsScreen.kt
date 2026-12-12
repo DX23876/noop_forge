@@ -450,6 +450,7 @@ private fun AppNotificationsCard(
     var query by rememberSaveable { mutableStateOf("") }
     val matches = remember(apps, query) { filterNotificationApps(apps, query) }
     val rowState = rememberSaveableStateHolder()
+    Text(stringResource(R.string.notif_apps_discovery), style = NoopType.subhead, color = Palette.textSecondary)
     OutlinedTextField(
         value = query,
         onValueChange = { query = it },

@@ -8852,7 +8852,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp1_vo2_back_to_auto">恢复自动</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">更安静，跟随手机闹钟</string>
     <string name="notif_app_gestures">轻点应用查看通知渠道。长按可移除应用。</string>
-    <string name="notif_discovered_apps_empty">轻点 NOOP Forge 查看通知渠道。其他应用发送通知后会显示在这里。</string>
+    <string name="notif_discovered_apps_empty">轻点 NOOP Forge 查看通知渠道。</string>
     <string name="notif_custom_buzz_count">振动次数 (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="other">%1$d 次振动</item>
@@ -8864,7 +8864,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="notif_manage_app_alerts">管理应用提醒</string>
     <string name="notif_search_apps">搜索应用</string>
     <string name="notif_test_off">即使关闭了手腕提醒，也可以测试手环。</string>
-    <string name="notif_apps_discovery">其他应用发送通知后才会出现在列表中。</string>
+    <string name="notif_apps_discovery">找不到应用或通知渠道？收到来自该应用或渠道的通知后，它应该就会出现在这里。</string>
     <plurals name="notif_channels_enabled">
         <item quantity="other">%1$d 个提醒已开启</item>
     </plurals>
