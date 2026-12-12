@@ -95,6 +95,7 @@ struct ForgeHealthView: View {
                             ForEach(layoutStore.layout.visible, id: \.self) { section in
                                 healthSection(section, readings: readings, scored: scored, all: all)
                             }
+                            ForgeArrangeFoot(store: layoutStore)
                         }
                     }
                     .padding(.horizontal, 16)

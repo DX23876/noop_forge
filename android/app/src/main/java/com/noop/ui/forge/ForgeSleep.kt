@@ -875,7 +875,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     } else {
         ForgeArrangeHint()
         val key = wakeDay?.toString()
-        val shown = arrange.layout.visible.filter { night != null && key != null || it == "tonight" || it == "history" }
+        val shown = arrange.shown.filter { night != null && key != null || it == "tonight" || it == "history" }
         shown.forEach { section ->
             Column(Modifier.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
@@ -940,6 +940,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                 }
             }
         }
+        ForgeArrangeFoot(arrange)
     }
     DeletedSleepWindows(viewModel)
 }

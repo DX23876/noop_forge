@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
@@ -53,7 +54,9 @@ internal fun parseSimilarNights(raw: String?): SimilarNightsWords? {
 @Composable
 internal fun ForgeSimilarNightsCard(day: String) {
     val context = LocalContext.current
-    val words by produceState<SimilarNightsWords?>(null, day) {
+    // Read again after a rescore, an edited night or a journal answer, as iOS keys on `refreshSeq`.
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val words by produceState<SimilarNightsWords?>(null, day, revision) {
         value = withContext(Dispatchers.IO) { runCatching { similarNights(context, day) }.getOrNull() }
     }
     val w = words ?: return

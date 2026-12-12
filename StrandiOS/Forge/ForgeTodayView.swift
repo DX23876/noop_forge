@@ -1645,9 +1645,11 @@ struct ForgeTodayView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 2)
-        // The warm inset of the surface, not the cool grey of a system fill, which sat on the sand as a stain. As
-        // see-through as the card around it, so the factors do not stand as a solid block over the picture.
-        .background(ForgeCardSurface(radius: ForgeRadius.inner, tone: ForgeColor.raised))
+        // The warm inset of the surface, not the cool grey of a system fill, which sat on the sand as a stain. A fixed
+        // light wash inside the card, not a second card fill: two card alphas compounded into a block more solid than
+        // the card around it. Reduce Transparency still makes it solid.
+        .background(ForgeCardSurface(radius: ForgeRadius.inner, tone: ForgeColor.raised)
+            .environment(\.forgeSurfaceOpacity, 0.45))
     }
 
     private var hasTodaysProposal: Bool {

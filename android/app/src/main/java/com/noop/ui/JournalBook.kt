@@ -217,8 +217,9 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
         val least: List<String>, val newIn: List<String>,
     )
 
-    /** What the history part was last read for: a day switch reuses it while nothing was written. */
-    private data class HistoryKey(val today: String, val revision: Int)
+    /** What the history part was last read for: a day switch reuses it while nothing was written, here or by the
+     *  core's other writers (a rescore, Today's day check, the coach), as iOS keys on `refreshSeq`. */
+    private data class HistoryKey(val today: String, val revision: Int, val data: Long = com.noop.core.CoreShadow.dataRevision.value)
     private var historyKey: HistoryKey? = null
     private var historyJob: Job? = null
 
@@ -276,6 +277,12 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
             delay(1_200)
             loadHistory(HistoryKey(journalToday(), revision))
         }
+    }
+
+    /** Opens [day] and reads the history part again, after a write made outside this state (the experiment's mark). */
+    suspend fun reload(day: String) {
+        historyKey = null
+        load(day)
     }
 
     /** Runs one write against the store and re-reads the day; the rest follows in the background. */

@@ -335,7 +335,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
                                 com.noop.core.CoreJournal.answer(ctx, today, behaviour, answeredYes)
                             }
                             com.noop.notif.JournalReminder.noteLogged(ctx, today)
-                            journal.load(JournalBookState.day(dayOffset))
+                            journal.reload(JournalBookState.day(dayOffset))
                             answersSeq++
                             experimentSeq++
                         }

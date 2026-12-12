@@ -112,6 +112,7 @@ struct ForgeSleepView: View {
                             ForEach(layoutStore.layout.visible, id: \.self) { section in
                                 sleepSection(section).forgeArrangeHold(layoutStore)
                             }
+                            ForgeArrangeFoot(store: layoutStore)
                         }
                         // Upkeep sits at the foot behind one quiet link, only while there is something to look after.
                         if !repo.dismissedSleepManagementWindows().isEmpty {

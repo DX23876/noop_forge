@@ -80,12 +80,26 @@ final class PageSectionLayoutTests: XCTestCase {
         }
     }
 
-    func testEverySectionCanBeHiddenAndBroughtBack() {
+    func testTheLastShownSectionStaysAndEveryOtherComesBack() {
+        // Review 2026-12-12: a page with every section hidden had nothing left to hold, for good.
         var layout = PageSectionLayout.standard(.training)
         for s in ArrangeablePage.training.sections { layout.setHidden(s, true) }
-        XCTAssertTrue(layout.visible.isEmpty)
-        XCTAssertEqual(layout.hiddenInOrder, ArrangeablePage.training.sections)
+        XCTAssertEqual(layout.visible, ["week"], "the last shown section cannot be hidden")
+        XCTAssertEqual(layout.hiddenInOrder, Array(ArrangeablePage.training.sections.dropLast()))
         for s in ArrangeablePage.training.sections { layout.setHidden(s, false) }
         XCTAssertTrue(layout.isDefault)
+    }
+
+    func testAStoredLayoutWithEverySectionHiddenShowsThemAll() {
+        let layout = PageSectionLayout.resolve(.health, order: nil, hidden: ArrangeablePage.health.sections)
+        XCTAssertEqual(layout.visible, ArrangeablePage.health.sections)
+    }
+
+    func testAMoveOntoASectionSkipsTheHiddenOneBetween() {
+        var layout = PageSectionLayout.standard(.sleep)
+        layout.setHidden("details", true)
+        layout.moveLater("night")
+        XCTAssertEqual(layout.visible, ["tonight", "night", "history"])
+        XCTAssertEqual(layout.hiddenInOrder, ["details"])
     }
 }

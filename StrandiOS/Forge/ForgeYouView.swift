@@ -48,8 +48,8 @@ struct ForgeYouView: View {
                     }
                     .padding(.horizontal, NoopMetrics.space4)
                     .padding(.vertical, 14)
-                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(StrandPalette.surfaceRaised.opacity(0.72)))
+                    // Follows Card transparency and Reduce Transparency, as every card.
+                    .background(ForgeCardSurface(radius: 20, tone: StrandPalette.surfaceRaised))
                     .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -166,8 +166,7 @@ private struct ForgeYouGroundFacts: View {
         .padding(.horizontal, NoopMetrics.space3)
         .padding(.vertical, NoopMetrics.space2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .fill(StrandPalette.surfaceRaised.opacity(0.72)))
+        .background(ForgeCardSurface(radius: 16, tone: StrandPalette.surfaceRaised))
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
     }
@@ -286,7 +285,7 @@ struct ForgeYouFeatureTile: View {
         NavigationLink(value: route) {
             Group { if tall { large } else { small } }
                 .background {
-                    shape.fill(StrandPalette.surfaceRaised.opacity(0.72))
+                    ForgeCardSurface(radius: tall ? 24 : 20, tone: StrandPalette.surfaceRaised)
                         .overlay(shape.fill(LinearGradient(colors: [item.tint.opacity(0.16), item.tint.opacity(0.02)],
                                                            startPoint: .top, endPoint: .bottom)))
                 }

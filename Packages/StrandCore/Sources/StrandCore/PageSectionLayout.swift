@@ -66,7 +66,9 @@ public struct PageSectionLayout: Equatable, Sendable {
             result.insert(section, at: at)
             seen.insert(section)
         }
-        return PageSectionLayout(page: page, order: result, hidden: Set((hidden ?? []).filter(known.contains)))
+        let hiding = Set((hidden ?? []).filter(known.contains))
+        // A page with nothing shown has nothing to hold; such a stored layout (from before the rule) shows everything.
+        return PageSectionLayout(page: page, order: result, hidden: hiding.count == known.count ? [] : hiding)
     }
 
     /// Moves sections as a list's drag does: `offsets` are the rows taken, `destination` the row they land before.
@@ -97,8 +99,14 @@ public struct PageSectionLayout: Equatable, Sendable {
         move(section, onto: shown[i + delta])
     }
 
+    /// Hides or shows `section`. The last shown section stays: a page needs one to hold.
     public mutating func setHidden(_ section: String, _ isHidden: Bool) {
         guard page.sections.contains(section) else { return }
-        if isHidden { hidden.insert(section) } else { hidden.remove(section) }
+        if isHidden {
+            guard visible != [section] else { return }
+            hidden.insert(section)
+        } else {
+            hidden.remove(section)
+        }
     }
 }

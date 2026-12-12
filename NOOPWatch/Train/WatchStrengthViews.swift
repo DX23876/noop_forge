@@ -1000,7 +1000,9 @@ struct WatchCrownSteps: ViewModifier {
                 // Across the wrap from one end to the other the counter jumps by the ring's length.
                 let ring = 2 * Self.half + 1
                 if delta > Self.half { delta -= ring } else if delta < -Self.half { delta += ring }
-                last = new
+                // Only the whole steps are taken: the rest of a slow turn stays and adds up with the next one.
+                last += delta
+                if last > Self.half { last -= ring } else if last < -Self.half { last += ring }
                 if delta != 0 { onSteps(Int(delta)) }
             }
     }

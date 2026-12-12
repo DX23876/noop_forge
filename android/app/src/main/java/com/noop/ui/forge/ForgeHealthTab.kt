@@ -166,7 +166,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         } else {
             ForgeArrangeHint()
             // The cycle leaves no gap behind its hold while it has nothing to show.
-            arrange.layout.visible.filter { it != "cycle" || (cycleOn && periodStarts.isNotEmpty()) }.forEach { section ->
+            arrange.shown.filter { it != "cycle" || (cycleOn && periodStarts.isNotEmpty()) }.forEach { section ->
                 when (section) {
                     "vitals" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                         // One head for the vitals, as iOS's `vitalsHead`: how many sit in the wearer's own range, with Edit beside it, so
@@ -297,6 +297,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                     }
                 }
             }
+            ForgeArrangeFoot(arrange)
         }
         Spacer(Modifier.height(ForgeMetrics.space4))
     }

@@ -369,7 +369,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             val plansHidden = com.noop.core.CorePageLayout.PLANS !in layout.visible
             // A section with nothing to show today leaves no gap behind its hold.
             // The advice card shows here only with a plan to move (`ForgeAdviceCard`, showAdvice false).
-            layout.visible.filterNot { (it == com.noop.core.CorePageLayout.ADVICE && guidance?.movablePlan == null) ||
+            arrange.shown.filterNot { (it == com.noop.core.CorePageLayout.ADVICE && guidance?.movablePlan == null) ||
                                        (it == com.noop.core.CorePageLayout.LIBRARY && s.routines.isEmpty()) }.forEach { section ->
                 androidx.compose.foundation.layout.Box(Modifier.arrangeHold(arrange)) {
                 when (section) {
@@ -412,6 +412,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                 }
                 }
             }
+            ForgeArrangeFoot(arrange)
             // The safety notes still show while both of their places are hidden.
             if (plansHidden && com.noop.core.CorePageLayout.BODY !in layout.visible) flagship(false, false, true)
         }

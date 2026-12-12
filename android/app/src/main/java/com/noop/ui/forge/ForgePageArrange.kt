@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -69,6 +70,7 @@ import com.noop.core.CorePageLayout
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -77,11 +79,32 @@ import kotlinx.coroutines.withTimeoutOrNull
 // another to move it, the minus hides it, hidden ones wait at the bottom with a plus, Done ends. The rule is the
 // core's `PageSectionLayout` (`CorePageLayout`).
 
+/** The pages' layouts as last read, for the process: a page drawn again starts in the wearer's order at once, as the
+ *  iPhone's stores do, instead of drawing the default order and then jumping. */
+private object PageArrangeCache {
+    val layouts = java.util.concurrent.ConcurrentHashMap<String, CorePageLayout.Layout>()
+    /** One layout call at a time: two parallel read-modify-writes of the stored lists overwrote each other. */
+    val calls = kotlinx.coroutines.sync.Mutex()
+}
+
 /** One page's arrangement while it is on screen: the layout and whether it is being arranged. */
 @Stable
 internal class PageArrangeState(val page: String) {
-    var layout by mutableStateOf(CorePageLayout.standard(page))
+    var layout by mutableStateOf(PageArrangeCache.layouts[page] ?: CorePageLayout.standard(page))
+    /** Whether [layout] is the stored one; until then the page draws no sections and cannot be arranged. */
+    var loaded by mutableStateOf(PageArrangeCache.layouts.containsKey(page))
     var arranging by mutableStateOf(false)
+    /** A layout call is under way; a drag waits for it before it moves the card again. */
+    var pending = false
+
+    /** The sections to draw: none until the stored layout is read. */
+    val shown: List<String> get() = if (loaded) layout.visible else emptyList()
+
+    fun settle(next: CorePageLayout.Layout) {
+        layout = next
+        loaded = true
+        PageArrangeCache.layouts[page] = next
+    }
 }
 
 /** The page's arrangement, read off the main thread: a core call there can wait on work that needs that same thread. */
@@ -89,8 +112,18 @@ internal class PageArrangeState(val page: String) {
 internal fun rememberPageArrange(page: String): PageArrangeState {
     val context = LocalContext.current
     val state = remember(page) { PageArrangeState(page) }
-    LaunchedEffect(page) { state.layout = withContext(Dispatchers.IO) { CorePageLayout.load(context, page) } }
+    LaunchedEffect(page) {
+        state.settle(withContext(Dispatchers.IO) { PageArrangeCache.calls.withLock { CorePageLayout.load(context, page) } })
+    }
     return state
+}
+
+/** Starts arranging [state]'s page once its stored layout is read, and marks the hint as seen. */
+private fun startArranging(context: android.content.Context, state: PageArrangeState): Boolean {
+    if (!state.loaded) return false
+    NoopPrefs.of(context).edit().putBoolean(CorePageLayout.HINT_SEEN_KEY, true).apply()
+    state.arranging = true
+    return true
 }
 
 /**
@@ -103,9 +136,7 @@ internal fun Modifier.arrangeHold(state: PageArrangeState): Modifier = composed 
     val haptics = LocalHapticFeedback.current
     val label = stringResource(R.string.forge_tr_arrange_page)
     fun start() {
-        NoopPrefs.of(context).edit().putBoolean(CorePageLayout.HINT_SEEN_KEY, true).apply()
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        state.arranging = true
+        if (startArranging(context, state)) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
     semantics { customActions = listOf(CustomAccessibilityAction(label) { start(); true }) }
         .pointerInput(state) {
@@ -139,8 +170,16 @@ internal fun ForgeArrangeBoard(state: PageArrangeState, tint: Color = Forge.colo
     val haptics = LocalHapticFeedback.current
     val colors = Forge.colors
     val page = state.page
+    // Serialised, and the board takes each answer before the next drag step reads its neighbours.
     fun apply(change: () -> CorePageLayout.Layout) {
-        scope.launch { state.layout = withContext(Dispatchers.IO) { change() } }
+        state.pending = true
+        scope.launch {
+            try {
+                state.settle(withContext(Dispatchers.IO) { PageArrangeCache.calls.withLock { change() } })
+            } finally {
+                state.pending = false
+            }
+        }
     }
     val layout = state.layout
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.rowSpacing)) {
@@ -187,7 +226,9 @@ internal fun ForgeArrangeBoard(state: PageArrangeState, tint: Color = Forge.colo
                                    onDrag = { change, amount ->
                                        change.consume()
                                        carried += amount.y
-                                       // Past half a card, the carried one trades places with its neighbour.
+                                       // Past half a card, the carried one trades places with its neighbour, once
+                                       // the last trade has landed: its neighbours are read from the stored order.
+                                       if (state.pending) return@detectDragGestures
                                        val now = state.layout.visible
                                        val at = now.indexOf(id)
                                        if (carried > rowHeight / 2 && at < now.lastIndex) {
@@ -222,7 +263,9 @@ private fun ArrangeRow(page: String, id: String, hidden: Boolean, tint: Color, m
     val (title, icon) = sectionLabel(page, id)
     val hiddenWord = stringResource(R.string.forge_arrange_hidden)
     val toggleWord = stringResource(if (hidden) R.string.forge_tr_arrange_show else R.string.forge_tr_arrange_hide)
-    ForgeCard(modifier.fillMaxWidth().semantics { if (hidden) stateDescription = hiddenWord }, contentPadding = ForgeMetrics.space1) {
+    // One TalkBack stop per card, carrying its name, state and moves; the minus or plus stays its own button.
+    ForgeCard(modifier.fillMaxWidth().semantics(mergeDescendants = true) { if (hidden) stateDescription = hiddenWord },
+              contentPadding = ForgeMetrics.space1) {
         Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clickable(role = Role.Button, onClickLabel = toggleWord, onClick = onToggle),
                 contentAlignment = Alignment.Center) {
@@ -262,6 +305,23 @@ private fun sectionLabel(page: String, id: String): Pair<String, ImageVector> = 
     CorePageLayout.HEALTH to "longTerm" -> stringResource(R.string.forge_health_long_term) to Icons.Rounded.ShowChart
     CorePageLayout.HEALTH to "areas" -> stringResource(R.string.forge_hh_areas) to Icons.Rounded.GridView
     else -> id to Icons.Rounded.GridView
+}
+
+/**
+ * The quiet way in at the page's foot, as iOS's `ForgeArrangeFoot`: works when nothing can be held (a hidden section, a
+ * night not recorded yet) and is a plain button for TalkBack, which cannot reach the hold's action on a section.
+ */
+@Composable
+internal fun ForgeArrangeFoot(state: PageArrangeState) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp)
+            .clickable(role = Role.Button) { startArranging(context, state) },
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.DragHandle, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(ForgeMetrics.space2))
+        Text(stringResource(R.string.forge_tr_arrange_page), style = Forge.type.caption, color = colors.textSecondary)
+    }
 }
 
 /** The one hint that cards can be held, on every page that can be arranged, until closed or a page was arranged. */

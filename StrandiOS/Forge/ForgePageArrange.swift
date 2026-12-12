@@ -79,10 +79,11 @@ struct ForgePageSection {
 }
 
 extension View {
-    /// Holding this section for half a second starts arranging its page. Taps, scrolling and the section's own
-    /// buttons go on working; VoiceOver gets the same as an action.
+    /// Holding this section for half a second starts arranging its page. Taps and scrolling go on working; the hold
+    /// takes the touch, so the link or button under the finger does not fire on the lift (as Today's widget hold).
+    /// VoiceOver gets the same as an action.
     func forgeArrangeHold(_ store: ForgePageLayoutStore) -> some View {
-        simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in store.start() })
+        highPriorityGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in store.start() })
             .accessibilityAction(named: Text("Arrange page")) { store.start() }
     }
 }
@@ -130,11 +131,18 @@ struct ForgeArrangeBoard: View {
                 ForEach(store.layout.hiddenInOrder, id: \.self) { id in row(id, hidden: true) }
             }
         }
+        // A card let go anywhere but on another card is no longer carried.
+        .onDrop(of: [.text], isTargeted: nil) { _ in
+            dragged = nil
+            return true
+        }
         .sensoryFeedback(.impact, trigger: store.arranging)
         .sensoryFeedback(.selection, trigger: store.layout.order)
         .onAppear {
             withAnimation(.easeInOut(duration: 0.14).repeatForever(autoreverses: true)) { wiggle = true }
         }
+        // Leaving the page ends arranging, as on Android.
+        .onDisappear { if store.arranging { store.finish() } }
     }
 
     private func row(_ id: String, hidden: Bool) -> some View {
@@ -188,6 +196,22 @@ private struct ArrangeDropDelegate: DropDelegate {
     @MainActor func performDrop(info: DropInfo) -> Bool {
         dragged = nil
         return true
+    }
+}
+
+/// The quiet way in at the page's foot: works when nothing can be held (a hidden section, a night not recorded yet) and
+/// is a plain button for VoiceOver.
+struct ForgeArrangeFoot: View {
+    @ObservedObject var store: ForgePageLayoutStore
+
+    var body: some View {
+        Button { store.start() } label: {
+            Label(String(localized: "Arrange page"), systemImage: "square.grid.3x1.below.line.grid.1x2")
+                .font(ForgeFont.caption)
+                .foregroundStyle(ForgeColor.secondary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.plain)
     }
 }
 

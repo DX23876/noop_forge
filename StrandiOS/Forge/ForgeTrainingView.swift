@@ -118,6 +118,7 @@ struct ForgeTrainingView: View {
                                 ForEach(layoutStore.layout.visible, id: \.self) { section in
                                     workoutsSection(section).forgeArrangeHold(layoutStore)
                                 }
+                                ForgeArrangeFoot(store: layoutStore)
                             }
                         case .analysis:
                             analysis
