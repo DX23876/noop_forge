@@ -79,7 +79,7 @@ public enum Acknowledgements {
         Contributor(handle: "@christophersarmiento", work: "Strap model stamped only after a scan accepts it"),
         Contributor(handle: "@goodgord", work: "No sleep merge across a data gap"),
         Contributor(handle: "@spidervirus", work: "No startup zero heart rate"),
-        Contributor(handle: "@rome6", work: "Health Connect import runner, steps without swims and rides, Effort of confirmed activities, food search fallback, AgeLess with Health Connect workouts, an Android start without waiting on the main thread, Today opening on its last figures, AgeLess with the exact age, \"Usually no\" for journal entries"),  // i18n: ignore credit summaries are not translated
+        Contributor(handle: "@rome6", work: "Health Connect import runner, steps without swims and rides, Effort of confirmed activities, food search fallback, AgeLess with Health Connect workouts, an Android start without waiting on the main thread, Today opening on its last figures, AgeLess with the exact age, \"No by default\" for journal entries"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@59n", work: "One HRV value per night when the history is rebuilt in Apple Health"),
         Contributor(handle: "@sondrealf", work: "The whole day's heart rate as a Today card, an Apple Health sync that no longer hangs on an unanswered query"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@pilleuspulcher-blip", work: "Widgets that show today's Rest and Effort"),
