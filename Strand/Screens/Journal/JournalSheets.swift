@@ -943,7 +943,7 @@ struct JournalCatalogSheet: View {
                             Task { await model.setAutoMissingIsNo(entry.id, !entry.autoMissingIsNo) }
                         }
                     } else if !entry.derived {
-                        Button(entry.autoMissingIsNo ? "Don't assume no" : "No unless I say so") {
+                        Button(entry.autoMissingIsNo ? "Stop assuming no" : "Usually no") {
                             Task { await model.setAutoMissingIsNo(entry.id, !entry.autoMissingIsNo) }
                         }
                     }

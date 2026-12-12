@@ -6174,5 +6174,7 @@
   "Arrange Sleep, Training and Health": "Упорядочить «Сон», «Тренировки» и «Здоровье»",
   "Drag a card onto another to move it. The minus hides it.": "Перетащите карточку на другую, чтобы переместить её. Минус скрывает её.",
   "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.": "Удерживайте раздел на странице «Сон», «Тренировки» или «Здоровье». Страница превратится в карточки: перетащите одну на другую, чтобы переместить, минус скрывает её, а «Готово» завершает. Скрытые разделы ждут внизу с плюсом.",
-  "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "Удерживайте любую карточку, чтобы переместить или скрыть её. Это работает на страницах «Сегодня», «Сон», «Тренировки» и «Здоровье»."
+  "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "Удерживайте любую карточку, чтобы переместить или скрыть её. Это работает на страницах «Сегодня», «Сон», «Тренировки» и «Здоровье».",
+  "Usually no": "Обычно нет",
+  "Stop assuming no": "Больше не считать ответом «нет»"
 }

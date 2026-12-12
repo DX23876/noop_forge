@@ -8568,7 +8568,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="jb_yes">Да</string>
     <string name="jb_no">Нет</string>
     <string name="jb_like_yesterday">как вчера</string>
-    <string name="jb_by_default">по умолчанию</string>
+    <string name="jb_by_default">как обычно</string>
     <string name="jb_from_your_data">по вашим данным</string>
     <string name="jb_from_the_times">по времени</string>
     <string name="jb_confirm_all">Подтвердить всё</string>
@@ -8630,8 +8630,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="jb_keep_from_coach">Скрыть от коуча</string>
     <string name="jb_ask_when_no_data">Спрашивать, если данных нет</string>
     <string name="jb_always_recorded">Всегда записывается источником</string>
-    <string name="jb_default_no">Нет, если не скажу иначе</string>
-    <string name="jb_stop_default_no">Не считать ответом «нет»</string>
+    <string name="jb_default_no">Обычно нет</string>
+    <string name="jb_stop_default_no">Больше не считать ответом «нет»</string>
     <string name="jb_check_then_add">Проверьте поля, затем добавьте.</string>
     <string name="jb_already_has">В дневнике это уже есть: %1$s. Теперь об этом спрашивают.</string>
     <string name="jb_coach_could_not_fill">Коуч не смог это заполнить. Заполните поля сами.</string>

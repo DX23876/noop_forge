@@ -6352,5 +6352,7 @@
   "Arrange Sleep, Training and Health": "整理睡眠、訓練和健康頁面",
   "Drag a card onto another to move it. The minus hides it.": "將卡片拖到另一張卡片上即可移動。減號可將其隱藏。",
   "Hold a section on Sleep, Training or Health for a moment. The page turns into cards: drag one onto another to move it, the minus hides it and Done ends. Hidden sections wait at the bottom with a plus.": "在睡眠、訓練或健康頁面按住某個部分片刻，頁面會變成卡片：將一張拖到另一張上即可移動，減號可隱藏，點「完成」結束。隱藏的部分會帶著加號留在底部。",
-  "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "按住任意卡片即可移動或隱藏它。適用於今天、睡眠、訓練和健康頁面。"
+  "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.": "按住任意卡片即可移動或隱藏它。適用於今天、睡眠、訓練和健康頁面。",
+  "Usually no": "通常為否",
+  "Stop assuming no": "不再預設為否"
 }

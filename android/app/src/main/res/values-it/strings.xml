@@ -8497,7 +8497,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="jb_yes">Sì</string>
     <string name="jb_no">No</string>
     <string name="jb_like_yesterday">come ieri</string>
-    <string name="jb_by_default">predefinito</string>
+    <string name="jb_by_default">come al solito</string>
     <string name="jb_from_your_data">dai tuoi dati</string>
     <string name="jb_from_the_times">dagli orari</string>
     <string name="jb_confirm_all">Conferma tutto</string>
@@ -8559,8 +8559,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="jb_keep_from_coach">Nascondi al coach</string>
     <string name="jb_ask_when_no_data">Chiedi se non arrivano dati</string>
     <string name="jb_always_recorded">Sempre registrato da una fonte</string>
-    <string name="jb_default_no">No, a meno che non lo dica</string>
-    <string name="jb_stop_default_no">Non dare il no per scontato</string>
+    <string name="jb_default_no">Di solito no</string>
+    <string name="jb_stop_default_no">Non dare più il no per scontato</string>
     <string name="jb_check_then_add">Controlla i campi, poi aggiungi.</string>
     <string name="jb_already_has">Il diario lo ha già: %1$s. Ora viene chiesto.</string>
     <string name="jb_coach_could_not_fill">Il coach non è riuscito a compilarlo. Compila tu i campi.</string>
