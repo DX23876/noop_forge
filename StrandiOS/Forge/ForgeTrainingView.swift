@@ -519,7 +519,7 @@ struct ForgeTrainingView: View {
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 168, alignment: .leading)
             .background {
-                shape.fill(ForgeColor.card)
+                ForgeCardSurface(radius: 24)
                     .overlay(shape.fill(LinearGradient(colors: [tint.opacity(0.22), tint.opacity(0.03)],
                                                        startPoint: .top, endPoint: .bottom)))
             }

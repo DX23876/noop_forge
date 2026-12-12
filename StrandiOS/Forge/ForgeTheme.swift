@@ -350,15 +350,19 @@ private struct ForgeTodayMotif: View {
 // MARK: - Glass cards
 
 /// A card's plain surface for content laid out by hand (routines, focus areas, a night's figures): the same
-/// fill and the same Card transparency as `forgeCard`, so a fully clear setting leaves no stray box behind.
+/// fill and the same transparency as `forgeCard` (Today's own over its picture, Card transparency elsewhere), so a
+/// fully clear setting leaves no stray box behind.
 struct ForgeCardSurface: View {
     var radius: CGFloat = ForgeRadius.inner
+    /// The card's own tone, or the warm inset for a block laid inside a card (a note's factors).
+    var tone: Color = ForgeColor.card
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.forgeSurfaceOpacity) private var surfaceOpacity
 
     var body: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(ForgeColor.card.opacity(reduceTransparency ? 1 : Double(opacityPercent) / 100))
+            .fill(tone.opacity(reduceTransparency ? 1 : surfaceOpacity ?? Double(opacityPercent) / 100))
     }
 }
 

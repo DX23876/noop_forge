@@ -404,7 +404,7 @@ private fun WashTile(tint: Color, radius: androidx.compose.ui.unit.Dp, modifier:
                      content: @Composable () -> Unit) {
     val colors = Forge.colors
     val shape = RoundedCornerShape(radius)
-    Box(modifier.clip(shape).background(colors.surface.copy(alpha = 0.72f))
+    Box(modifier.clip(shape).background(forgeCardSurface(colors.surface))
             .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.02f))))
             .clickable(role = Role.Button, onClick = onClick)) { content() }
 }

@@ -382,7 +382,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                 AdviceSection(g, words?.first, onCoach = onPlan)
             }
             proposal?.let { p ->
-                Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(10.dp)).padding(12.dp),
+                Column(Modifier.fillMaxWidth().background(colors.systemFill, RoundedCornerShape(10.dp)).padding(12.dp),
                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(32.dp).background(colors.accent, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {

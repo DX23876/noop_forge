@@ -563,7 +563,7 @@ struct ForgeAreaTile: View {
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
         .background {
-            shape.fill(StrandPalette.surfaceRaised.opacity(0.72))
+            ForgeCardSurface(radius: 22)
                 .overlay(shape.fill(LinearGradient(colors: [area.tint.opacity(0.18), area.tint.opacity(0.03)],
                                                    startPoint: .top, endPoint: .bottom)))
         }
@@ -611,7 +611,7 @@ struct ForgeLongTermTile: View {
                 }
             }
             .background {
-                shape.fill(StrandPalette.surfaceRaised.opacity(0.72))
+                ForgeCardSurface(radius: 22)
                     .overlay(shape.fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.02)],
                                                        startPoint: .top, endPoint: .bottom)))
             }

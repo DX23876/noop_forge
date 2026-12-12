@@ -98,13 +98,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
     // The new design (preview) draws its cards as iOS's `ForgeCardModifier`: its own glass until a transparency is
     // chosen, no rim at any transparency, and the shadow fading with the fill.
     val newDesign = ForgeDesign.preview
-    val todaySurface = LocalTodaySurface.current
-    val opacity = when {
-        glass -> 1f
-        todaySurface != null -> todaySurface
-        newDesign && !CardAppearance.chosen -> NEW_DESIGN_GLASS
-        else -> CardAppearance.opacity
-    }
+    val opacity = if (glass) 1f else forgeCardOpacity()
     val transparent = opacity < 1f && !newDesign
     val surface = when {
         !glass -> (fill ?: colors.surface).let { it.copy(alpha = it.alpha * opacity) }
@@ -181,6 +175,28 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
 }
 
 private val CARD_SHADOW = Color.Black.copy(alpha = 0.06f)
+
+/**
+ * How solid a card's surface is: Today's own over its picture ([LocalTodaySurface]), the new design's glass until a
+ * Card transparency is chosen, else the chosen one. The one reading [ForgeCard] and [forgeCardSurface] share, as iOS's
+ * `ForgeCardModifier` and `ForgeCardSurface` share theirs.
+ */
+@Composable
+internal fun forgeCardOpacity(): Float {
+    val todaySurface = LocalTodaySurface.current
+    return when {
+        todaySurface != null -> todaySurface
+        ForgeDesign.preview && !CardAppearance.chosen -> NEW_DESIGN_GLASS
+        else -> CardAppearance.opacity
+    }
+}
+
+/**
+ * A card's plain surface for content laid out by hand (routines, area tiles, a favourite), iOS's `ForgeCardSurface`:
+ * [tone] (the card's own by default) at the same transparency as [ForgeCard], so a clear setting leaves no solid box.
+ */
+@Composable
+internal fun forgeCardSurface(tone: Color = Forge.colors.surface): Color = tone.copy(alpha = tone.alpha * forgeCardOpacity())
 
 /** The new design's card fill when no Card transparency was chosen (iOS `ForgeCardModifier.defaultGlassPercent`). */
 private const val NEW_DESIGN_GLASS = 0.78f

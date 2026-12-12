@@ -208,7 +208,7 @@ internal fun TrainingRoutineRow(routines: List<CoreTraining.Routine>, onStart: (
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         routines.forEach { routine ->
             val label = stringResource(R.string.forge_tr_start_named, routine.title)
-            Column(Modifier.width(150.dp).height(158.dp).background(colors.surface, RoundedCornerShape(12.dp))
+            Column(Modifier.width(150.dp).height(158.dp).background(forgeCardSurface(colors.surface), RoundedCornerShape(12.dp))
                        .combinedClickable(role = Role.Button, onClick = { onStart(routine) }, onLongClick = { onEdit(routine) })
                        .semantics { contentDescription = label }.padding(14.dp)) {
                 // The routine's own picture, as iOS's `routineCard`: the body it works when its exercises map to
@@ -232,7 +232,7 @@ internal fun TrainingRoutineRow(routines: List<CoreTraining.Routine>, onStart: (
         // While the coach is on, the row ends on a card that builds a new routine with it, as on iOS.
         if (onAsk != null) {
             val prompt = stringResource(R.string.forge_tr_coach_create_prompt)
-            Column(Modifier.width(150.dp).height(158.dp).background(colors.surface, RoundedCornerShape(12.dp))
+            Column(Modifier.width(150.dp).height(158.dp).background(forgeCardSurface(colors.surface), RoundedCornerShape(12.dp))
                        .clickable(role = Role.Button) { onAsk(prompt) }.padding(14.dp)) {
                 ForgeCoachPicture(Icons.Rounded.AutoFixHigh, Icons.Rounded.LocalFireDepartment,
                                   ForgeTokens.StrandPalette.trainingData.resolve(),

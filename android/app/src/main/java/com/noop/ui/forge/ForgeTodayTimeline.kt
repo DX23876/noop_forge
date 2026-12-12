@@ -508,7 +508,7 @@ private fun DayEndEntry(e: TodayTimeline.Entry.DayEnd, today: CoreRead.Day?) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Text(stringResource(R.string.forge_de_title), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
         if (effort != null && target != null) {
-            Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(12.dp)).padding(12.dp)) {
+            Column(Modifier.fillMaxWidth().background(colors.systemFill, RoundedCornerShape(12.dp)).padding(12.dp)) {
                 androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(12.dp)) {
                     val w = size.width
                     drawRoundRect(colors.divider, size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx(), 6.dp.toPx()))

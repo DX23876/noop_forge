@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddCircle
@@ -757,7 +758,9 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
             }
         }
         if (editing) {
-            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { gallery = true }.padding(vertical = ForgeMetrics.space3),
+            // On a card surface, as iOS's button, at the transparency of the tiles around it.
+            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(forgeCardSurface(), RoundedCornerShape(14.dp))
+                    .clickable(role = Role.Button) { gallery = true }.padding(vertical = ForgeMetrics.space3),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = Forge.colors.accent)
                 Spacer(Modifier.size(ForgeMetrics.space2))
