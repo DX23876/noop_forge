@@ -160,12 +160,16 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
                 ForgeBadgePill(stringResource(strapLinkTitleRes(state)),
                                strapTone(live.encryptedBond, live.bonded, live.connected).badge())
-                live.batteryPct?.let { pct ->
-                    val charging = live.charging == true
-                    ForgeBadgePill(
-                        stringResource(if (charging) R.string.fsp2_battery_pill_charging else R.string.fsp2_battery_pill,
-                                       pct.roundToInt()),
-                        when (batteryTone(pct)) { StrandTone.Positive -> ForgeBadgeTone.Good; else -> ForgeBadgeTone.Attention })
+                // The one strap battery status (iOS `StrapBatteryPill`): live, the level in its band; otherwise the last
+                // level with when it was read, in a quiet tone, so yesterday's number never reads like a current one.
+                rememberStrapBatteryStatus(viewModel)?.let { st ->
+                    st.pill?.takeIf { st.active }?.let { pill ->
+                        ForgeBadgePill(pill, when {
+                            !st.isLive -> ForgeBadgeTone.Neutral
+                            st.tone == "positive" -> ForgeBadgeTone.Good
+                            else -> ForgeBadgeTone.Attention
+                        })
+                    }
                 }
             }
             Text(stringResource(strapLinkDetailRes(live.encryptedBond, live.bonded, live.connected, live.scanning)),

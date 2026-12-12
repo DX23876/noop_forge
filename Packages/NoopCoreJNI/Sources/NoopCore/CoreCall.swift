@@ -703,6 +703,9 @@ public enum CoreCall {
         case "basis.lines":
             // How much stored data stands behind each measure the host names (`DataBasis`, `DataBasisWording`).
             return CoreRead.json(CoreDataBasis.run(args))
+        case "battery.status":
+            // The one strap battery status (`StrapBatteryStatus`) the battery page, the strap pill and the hub row show.
+            return CoreRead.json(CoreStrapBattery.run(args))
         case "trends.wearCalendar":
             // The Trends calendar's worn view (`WearCalendar`), at least a year back or the span asked for.
             return CoreRead.json(await CoreWearCalendar.read(reader: reader, span: int("span", 365), now: Date()))

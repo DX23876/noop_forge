@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Battery5Bar
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Refresh
@@ -48,6 +49,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,101 +63,161 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /**
- * Fork (DX23876), 2026-11-30: the strap's battery page, as iOS `BatteryDetailView` in the new design: the battery
- * drawn as one and filled to the charge in its level colour, the state and the runtime left, the charge over the
- * last fourteen days, the connection, voltage and last reading, and Refresh battery and Manage devices. The Strap
- * tile on Today opens it, as on iOS.
- *
- * One truth table for the state, as iOS's `StrapBatteryDisplayState.resolve`: a percentage that outlived its link is
- * offline, never a current reading, and an active ring is not the strap.
+ * Fork (DX23876), 2026-11-30: the strap's battery page, as iOS `BatteryDetailView` in the new design. Since the
+ * readouts round it leads with what is known: the last level the strap reported, when it was read and how the strap
+ * is linked now, from the one status the core resolves (`battery.status`, iOS `StrapBatteryStatusReader`), the same
+ * the strap settings' pill and the strap row at the head of Settings show. Disconnected, the page offers the search
+ * itself rather than a refresh that cannot run. The Strap tile on Today opens it, as on iOS.
  *
  * Analysis migration required: no. A screen over values the app already reads.
  */
-private sealed interface StrapBatteryState {
-    data object Offline : StrapBatteryState
-    data class Pending(val charging: Boolean) : StrapBatteryState
-    data class Charge(val pct: Double, val charging: Boolean) : StrapBatteryState
-    data object NotActiveDevice : StrapBatteryState
+internal object CoreStrapBattery {
+    data class Status(
+        val active: Boolean, val link: String, val percent: Double?, val readAt: Long?, val isLive: Boolean,
+        val charging: Boolean, val tone: String?, val linkText: String, val wristText: String?, val headline: String?,
+        val runtime: String?, val summary: String, val pill: String?, val messageTitle: String?,
+        val messageDetail: String?, val action: String?, val actionTitle: String?, val actionNote: String?,
+        val title: String, val subtitle: String, val accessibility: String,
+    )
+
+    private const val TIME = "\u0001"
+    private const val DAY = "\u0002"
+
+    fun read(active: Boolean, connected: Boolean, searching: Boolean, livePercent: Double?, liveCharging: Boolean?,
+             wrist: Boolean?, stored: Pair<Long, Double>?, hoursLeft: Double?): Status? {
+        val args = org.json.JSONObject().put("active", active).put("connected", connected).put("searching", searching)
+            .put("now", System.currentTimeMillis() / 1000)
+        livePercent?.let { args.put("livePercent", it) }
+        liveCharging?.let { args.put("liveCharging", it) }
+        wrist?.let { args.put("wrist", it) }
+        hoursLeft?.takeIf { it.isFinite() }?.let { args.put("hoursLeft", it) }
+        stored?.let { args.put("stored", org.json.JSONObject().put("readAt", it.first).put("percent", it.second)) }
+        val o = com.noop.core.SwiftCore.call("battery.status", args.toString())
+            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return null
+        val readAt = if (o.isNull("readAt") || !o.has("readAt")) null else o.optLong("readAt")
+        // The clock time and the day of the reading are this phone's to format.
+        fun fill(text: String?): String? {
+            if (text == null) return null
+            if (readAt == null) return text
+            val at = java.time.Instant.ofEpochSecond(readAt).atZone(java.time.ZoneId.systemDefault())
+            val time = at.format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT))
+            val day = at.format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))
+            return text.replace(TIME, time).replace(DAY, day)
+        }
+        fun org.json.JSONObject.s(k: String) = if (!has(k) || isNull(k)) null else optString(k)
+        return Status(
+            o.optBoolean("active"), o.optString("link"), if (o.isNull("percent") || !o.has("percent")) null else o.optDouble("percent"),
+            readAt, o.optBoolean("isLive"), o.optBoolean("charging"), o.s("tone"), o.optString("linkText"), o.s("wristText"),
+            fill(o.s("headline")), o.s("runtime"), fill(o.optString("summary")) ?: "", fill(o.s("pill")), o.s("messageTitle"),
+            o.s("messageDetail"), o.s("action"), o.s("actionTitle"), o.s("actionNote"), o.optString("title"),
+            o.optString("subtitle"), fill(o.optString("accessibility")) ?: "",
+        )
+    }
 }
 
-private fun resolveBattery(activeIsWhoop: Boolean, connected: Boolean, pct: Double?, charging: Boolean?): StrapBatteryState = when {
-    !activeIsWhoop -> StrapBatteryState.NotActiveDevice
-    !connected -> StrapBatteryState.Offline
-    pct == null -> StrapBatteryState.Pending(charging == true)
-    else -> StrapBatteryState.Charge(pct.coerceIn(0.0, 100.0), charging == true)
+/**
+ * The one strap battery status for whichever surface asks: the newest stored reading for the active strap, re-read
+ * when the link or the level changes, and the live link, resolved by the core against one clock that ticks each
+ * [tickSeconds].
+ */
+@Composable
+internal fun rememberStrapBatteryStatus(viewModel: AppViewModel, hoursLeft: Double? = null,
+                                        tickSeconds: Long = 60): CoreStrapBattery.Status? {
+    val live by viewModel.live.collectAsState()
+    val activeIsWhoop by viewModel.activeIsWhoop.collectAsState()
+    val stored by produceState<Pair<Long, Double>?>(null, live.connected, activeIsWhoop, live.batteryPct?.let { Math.round(it) }) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { viewModel.repo.latestBattery(viewModel.activeStrapId)?.let { b -> b.soc?.let { b.ts to it } } }.getOrNull()
+        }
+    }
+    val tick by produceState(0L) {
+        while (true) { kotlinx.coroutines.delay(tickSeconds * 1000); value += 1 }
+    }
+    val status by produceState<CoreStrapBattery.Status?>(null, live.connected, live.scanning, live.batteryPct, live.charging,
+                                                          live.wristThisLink, activeIsWhoop, stored, hoursLeft, tick) {
+        value = withContext(Dispatchers.Default) {
+            runCatching {
+                CoreStrapBattery.read(activeIsWhoop, live.connected, live.scanning && !live.connected, live.batteryPct,
+                                      live.charging, live.wristThisLink, stored, hoursLeft)
+            }.getOrNull()
+        }
+    }
+    return status
+}
+
+/** The level's band colour, the core's `tone`; grey without a level. */
+@Composable
+internal fun strapBatteryTint(status: CoreStrapBattery.Status?): Color = when (status?.tone) {
+    "critical" -> ForgeTokens.StrandPalette.statusCritical.resolve()
+    "warning" -> ForgeTokens.StrandPalette.statusWarning.resolve()
+    "positive" -> ForgeTokens.StrandPalette.statusPositive.resolve()
+    else -> Forge.colors.textTertiary
 }
 
 @Composable
 internal fun ForgeStrapBatteryPage(viewModel: AppViewModel, onBack: () -> Unit, onDevices: () -> Unit) {
     val live by viewModel.live.collectAsState()
-    val activeIsWhoop by viewModel.activeIsWhoop.collectAsState()
-    val state = resolveBattery(activeIsWhoop, live.connected, live.batteryPct, live.charging)
-    // As iOS: a fresh reading is asked for when the page opens on a connected strap.
-    LaunchedEffect(Unit) { if (live.connected) viewModel.getBattery() }
+    // As iOS: a fresh reading is asked for when the page opens on a connected strap, and again once it connects.
+    LaunchedEffect(live.connected) { if (live.connected) viewModel.getBattery() }
     val samples = rememberBatterySamples(viewModel)
     val hours = rememberStrapHoursLeft(viewModel, samples)
-    val tint = when (state) {
-        is StrapBatteryState.Charge -> when {
-            state.pct <= 15 -> ForgeTokens.StrandPalette.statusCritical.resolve()
-            state.pct <= 30 -> ForgeTokens.StrandPalette.statusWarning.resolve()
-            else -> ForgeTokens.StrandPalette.statusPositive.resolve()
-        }
-        else -> Forge.colors.textTertiary
-    }
+    val status = rememberStrapBatteryStatus(viewModel, hours, tickSeconds = 5)
+    val requestScan = com.noop.ui.rememberRequestScan { viewModel.connect() }
+    val tint = strapBatteryTint(status)
 
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_bat_title), onBack)
-        Text(stringResource(R.string.forge_bat_subtitle), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
-        ForgeCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                   verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                BatteryGlyph(state, tint)
-                Text(statusText(state), style = Forge.type.headline, color = Forge.colors.text, textAlign = TextAlign.Center)
-                detailText(state, live.charging == true, hours)?.let {
-                    Text(it, style = Forge.type.subhead, color = Forge.colors.textSecondary, textAlign = TextAlign.Center)
+        PageTitle(status?.title ?: stringResource(R.string.forge_bat_title), onBack)
+        Text(status?.subtitle ?: stringResource(R.string.forge_bat_subtitle), style = Forge.type.subhead,
+             color = Forge.sceneInk.secondary)
+        val st = status ?: return@SettingsColumn
+        ForgeCard(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = st.accessibility }) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                   verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                val pct = st.percent
+                if (st.active && pct != null) {
+                    BatteryGlyph(pct, st.charging, tint)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        st.headline?.let { Text(it, style = Forge.type.headline, color = Forge.colors.text, textAlign = TextAlign.Center) }
+                        st.runtime?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.textSecondary, textAlign = TextAlign.Center) }
+                    }
+                } else {
+                    Icon(Icons.Rounded.Battery5Bar, null, tint = Forge.colors.textTertiary, modifier = Modifier.size(32.dp))
+                    st.messageTitle?.let { Text(it, style = Forge.type.headline, color = Forge.colors.text, textAlign = TextAlign.Center) }
+                    st.messageDetail?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.textSecondary, textAlign = TextAlign.Center) }
+                }
+                if (st.active) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ForgeBadgePill(st.linkText, when (st.link) {
+                            "connected" -> ForgeBadgeTone.Good
+                                                        else -> ForgeBadgeTone.Neutral
+                        })
+                        st.wristText?.let { ForgeBadgePill(it, ForgeBadgeTone.Neutral) }
+                    }
                 }
             }
         }
-        if (live.connected && samples.size > 1) BatteryHistory(samples, tint)
-        ForgeCard(Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                DetailRow(stringResource(R.string.forge_bat_connection),
-                          stringResource(if (live.connected) R.string.forge_bat_connected else R.string.forge_bat_not_connected))
-                val mv = live.batteryMv
-                if (live.connected && mv != null) {
-                    HorizontalDivider(color = Forge.colors.divider)
-                    DetailRow(stringResource(R.string.forge_bat_voltage), String.format(Locale.getDefault(), "%.2f V", mv / 1000.0))
-                }
-                val last = samples.lastOrNull()
-                if (live.connected && last != null) {
-                    HorizontalDivider(color = Forge.colors.divider)
-                    DetailRow(stringResource(R.string.forge_bat_last_reading),
-                              android.text.format.DateUtils.getRelativeTimeSpanString(last.first * 1000, System.currentTimeMillis(),
-                                  android.text.format.DateUtils.MINUTE_IN_MILLIS).toString())
-                }
+        when (st.action) {
+            "refresh" -> BatteryButton(st.actionTitle.orEmpty(), Icons.Rounded.Refresh, primary = true, enabled = true) {
+                viewModel.getBattery()
+            }
+            "searching" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                BatteryButton(st.actionTitle.orEmpty(), Icons.Rounded.Refresh, primary = true, enabled = false) {}
+                st.actionNote?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
+            }
+            "search" -> BatteryButton(st.actionTitle.orEmpty(), Icons.Rounded.Refresh, primary = true, enabled = true) {
+                requestScan()
             }
         }
-        BatteryButton(stringResource(R.string.forge_bat_refresh), Icons.Rounded.Refresh, primary = true,
-                      enabled = live.connected) { viewModel.getBattery() }
+        if (st.active && samples.size > 1) BatteryHistory(samples, tint)
+        val mv = live.batteryMv
+        if (st.link == "connected" && st.active && mv != null) {
+            ForgeCard(Modifier.fillMaxWidth()) {
+                DetailRow(stringResource(R.string.forge_bat_voltage), String.format(Locale.getDefault(), "%.2f V", mv / 1000.0))
+            }
+        }
         BatteryButton(stringResource(R.string.forge_bat_devices), Icons.Rounded.Devices, primary = false,
                       enabled = true, onClick = onDevices)
     }
-}
-
-@Composable
-private fun statusText(state: StrapBatteryState): String = stringResource(when (state) {
-    StrapBatteryState.NotActiveDevice -> R.string.forge_bat_not_active
-    StrapBatteryState.Offline -> R.string.forge_bat_offline
-    is StrapBatteryState.Pending -> if (state.charging) R.string.forge_bat_pending_charging else R.string.forge_bat_pending
-    is StrapBatteryState.Charge -> if (state.charging) R.string.forge_bat_charging else R.string.forge_bat_on_battery
-})
-
-@Composable
-private fun detailText(state: StrapBatteryState, charging: Boolean, hours: Double?): String? = when (state) {
-    StrapBatteryState.NotActiveDevice -> null
-    StrapBatteryState.Offline -> stringResource(R.string.forge_bat_offline_detail)
-    is StrapBatteryState.Pending -> stringResource(R.string.forge_bat_pending_detail)
-    is StrapBatteryState.Charge -> runtimeLeftText(charging, hours)
 }
 
 /** The persisted charge of the last fourteen days, which the runtime estimate rests on (iOS seeds its live buffer
@@ -192,17 +254,14 @@ internal fun runtimeLeftText(charging: Boolean, hours: Double?): String? = when 
     else -> Math.round(hours / 24).toInt().let { pluralStringResource(R.plurals.forge_bat_days_left, it, it) }
 }
 
-/** A battery drawn as one, filled to the charge in its level colour; offline an empty dashed outline (iOS
- *  `StrapBatteryGlyph`). */
+/** A battery drawn as one, filled to the charge in its level colour (iOS `StrapBatteryGlyph`). */
 @Composable
-private fun BatteryGlyph(state: StrapBatteryState, tint: Color) {
-    val isCharge = state is StrapBatteryState.Charge
-    val fraction = (state as? StrapBatteryState.Charge)?.pct?.div(100.0)?.toFloat() ?: 0f
-    val charging = (state as? StrapBatteryState.Charge)?.charging ?: (state as? StrapBatteryState.Pending)?.charging ?: false
+private fun BatteryGlyph(pct: Double, charging: Boolean, tint: Color) {
+    val fraction = (pct / 100.0).toFloat().coerceIn(0f, 1f)
     val still = rememberPoseStill()
     val shown = remember { Animatable(if (still) 1f else 0f) }
     LaunchedEffect(Unit) { if (!still) shown.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessVeryLow)) }
-    val rim = if (isCharge) tint.copy(alpha = 0.55f) else Forge.colors.textTertiary.copy(alpha = 0.6f)
+    val rim = tint.copy(alpha = 0.55f)
     Column(Modifier.padding(top = 8.dp).clearAndSetSemantics { }, horizontalAlignment = Alignment.CenterHorizontally,
            verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -212,8 +271,7 @@ private fun BatteryGlyph(state: StrapBatteryState, tint: Color) {
                     drawRoundRect(rim, topLeft = Offset(stroke / 2, stroke / 2),
                                   size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
                                   cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx()),
-                                  style = Stroke(stroke, pathEffect = if (isCharge) null
-                                                 else PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
+                                  style = Stroke(stroke))
                 }
                 Box(Modifier.fillMaxSize().padding(7.dp), contentAlignment = Alignment.CenterStart) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth((fraction * shown.value).coerceIn(0f, 1f))
@@ -225,10 +283,8 @@ private fun BatteryGlyph(state: StrapBatteryState, tint: Color) {
             }
             Box(Modifier.width(7.dp).height(26.dp).background(rim, CircleShape))
         }
-        if (state is StrapBatteryState.Charge) {
-            Text(stringResource(R.string.forge_ed_pct, Math.round(state.pct).toInt()), style = Forge.type.title1.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold),
-                 color = Forge.colors.text)
-        }
+        Text(stringResource(R.string.forge_ed_pct, Math.round(pct).toInt()), style = Forge.type.title1.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold),
+             color = Forge.colors.text)
     }
 }
 

@@ -465,13 +465,12 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
 @Composable
 private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
     val colors = Forge.colors
-    val live by viewModel.live.collectAsStateWithLifecycle()
-    val state = when {
-        !live.connected -> stringResource(R.string.forge_strap_disconnected)
-        live.batteryPct == null -> stringResource(R.string.forge_strap_connected)
-        else -> "${live.batteryPct!!.roundToInt()} %"
-    }
-    val fraction = if (live.connected) live.batteryPct?.let { (it / 100.0).coerceIn(0.0, 1.0).toFloat() } else null
+    // The one strap battery status the battery page and the strap settings show (iOS `ForgeStrapRow` over
+    // `StrapBatteryStatusReader`): a level from an earlier link carries its stamp and a quieter ring.
+    val status = rememberStrapBatteryStatus(viewModel)
+    val state = status?.summary ?: stringResource(R.string.forge_strap_disconnected)
+    val fraction = status?.takeIf { it.active }?.percent?.let { (it / 100.0).coerceIn(0.0, 1.0).toFloat() }
+    val ringAlpha = if (status?.isLive == true) 1f else 0.4f
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -481,7 +480,7 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
             val size = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
             val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
             drawArc(colors.inset, 0f, 360f, false, topLeft, size, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
-            if (fraction != null) drawArc(colors.charge, -90f, 360f * fraction, false, topLeft, size,
+            if (fraction != null) drawArc(colors.charge.copy(alpha = ringAlpha), -90f, 360f * fraction, false, topLeft, size,
                 style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
         })
         Column(Modifier.weight(1f)) {
