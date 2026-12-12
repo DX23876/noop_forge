@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-11 night (Training Studio on Android, 1:1 on the shared core)
+Last updated: 2026-12-12 night (Training Studio on `main`, testing build)
 
 ## Release
 
@@ -14,8 +14,25 @@ Last updated: 2026-12-11 night (Training Studio on Android, 1:1 on the shared co
 
 ## Working branch
 
-`feature/training-studio` from `origin/main`, local only: not pushed, not merged. The next Studio migration
-takes v119.
+`main`. The Training Studio (`feature/training-studio`) is merged and pushed; `feature/strapless-devices` stays
+local and unmerged. The next Studio migration takes v119.
+
+## Checkpoint 2026-12-12 night (testing build of the Training Studio)
+
+- On `main`: the Studio port and its review fixes (`0fd7db89c`, merges `e3c526a2d`, `bf5740158`), the sleep fix
+  `2c04f8db7` (a bedtime tap bounds the night without locking it; repair cursor `sleep.markLockRepair.v1`, no
+  recipe bump), `aac9e5ceb` (Xcode 26.6 compile fix: views holding `TrainingWeightUnitSetting` keep an internal
+  initializer; `private var x = Default()` makes the memberwise init private under the pinned compiler, not under
+  Xcode 27) and `da48b60e0` (iOS leg of the testing build gets 90 minutes; it ran past 60 with the Studio).
+- `Tools/local-tests.sh` passed on `2c04f8db7` and on `aac9e5ceb`'s tree (`NOOP_IOS_SIMULATOR="NOOP Goals Demo"`;
+  this Mac has no "iPhone 17 Pro" simulator). Push CI green on both.
+- Testing build published: run 48917054837 on `da48b60e0`, every job green (core Linux, Android CI, both macOS
+  slices, iOS Release in 64 min, publish, APK). `testing-latest` (prerelease, 13.1.0, 2026-12-12) carries the
+  Android APK, the macOS zip, the iOS unsigned and full unsigned IPAs and their sha256 files. Two runs before it
+  were cancelled: `2c04f8db7` (macOS slice refused the weight-unit views under Xcode 26.6) and `aac9e5ceb` (iOS
+  leg past 60 minutes).
+- Not checked: the testing build on a real iPhone, Mac or Android phone; the guided Studio session with a real
+  strap.
 
 ## Checkpoint 2026-12-11 night (Training Studio on Android, branch `feature/training-studio`, local only)
 
