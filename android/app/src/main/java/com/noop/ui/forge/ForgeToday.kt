@@ -525,8 +525,11 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // Today's Effort as the classic dashboard has always shown it: the live score over today's raw
             // heart rate, floored at the stored row (#41). All three come from the one resolver the widgets read
             // too (`TodayScores`), so the home screen and this page cannot show different rings.
-            val scores by produceState<com.noop.ui.TodayScores.Scores?>(null, shown, coreRevision, model?.day) {
-                value = withContext(Dispatchers.IO) {
+            // Cached per day, like the day itself: with no score for today yet the rings are carried from the latest
+            // scored day and night, and that read started from "—" on every return to the tab.
+            val scores by produceCachedState<com.noop.ui.TodayScores.Scores?>("today.scores.$shown", null,
+                                                                               shown, coreRevision, model?.day) {
+                withContext(Dispatchers.IO) {
                     CoreRead.open(context)
                     com.noop.ui.TodayScores.resolve(context, shown, model?.day, isToday = shown == today)
                 }
