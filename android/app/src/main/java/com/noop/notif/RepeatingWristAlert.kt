@@ -1,24 +1,34 @@
 package com.noop.notif
 
 import android.os.Handler
+import android.os.SystemClock
+import com.noop.ui.BuzzPattern
 
-/** One phone-timed pattern at a time, so a lost connection cannot leave a strap looping. */
+/** Only Until Tapped keeps a phone timer. One-shot patterns leave any existing timer alone. */
 internal class RepeatingWristAlert(private val handler: Handler, private val buzz: (Int) -> Unit) : Runnable {
-    private var allowed: (() -> Boolean)? = null
+    private var repeating: (() -> BuzzPattern?)? = null
+    private var dueAt = 0L
 
     // Notification updates replace the source without adding timers or speeding up the pattern.
     @Synchronized
-    fun start(eligible: () -> Boolean) {
-        if (!eligible()) return
-        val running = allowed != null
-        allowed = eligible
-        if (!running) emit()
+    fun play(resolve: () -> BuzzPattern?) {
+        val pattern = resolve() ?: return
+        if (pattern != BuzzPattern.UntilTapped) {
+            buzz(pattern.loops)
+            return
+        }
+        val running = repeating != null
+        repeating = resolve
+        if (!running) {
+            dueAt = SystemClock.uptimeMillis()
+            emit()
+        }
     }
 
     @Synchronized
     override fun run() {
-        if (allowed?.invoke() != true) {
-            allowed = null
+        if (repeating?.invoke() != BuzzPattern.UntilTapped) {
+            repeating = null
             return
         }
         emit()
@@ -26,14 +36,27 @@ internal class RepeatingWristAlert(private val handler: Handler, private val buz
 
     private fun emit() {
         buzz(1)
-        handler.postDelayed(this, 2_000L)
+        // Handler uses uptime. Keep the original cadence even if the callback or write runs late.
+        dueAt = nextPulseAt(dueAt, SystemClock.uptimeMillis())
+        if (!handler.postAtTime(this, dueAt)) repeating = null
     }
 
     @Synchronized
     fun stop(): Boolean {
-        if (allowed == null) return false
-        allowed = null
+        if (repeating == null) return false
+        repeating = null
         handler.removeCallbacks(this)
         return true
+    }
+
+    companion object {
+        private const val INTERVAL_MS = 2_000L
+
+        // Skip missed slots and round to the nearest beat so a late pulse never has an immediate echo.
+        internal fun nextPulseAt(due: Long, now: Long): Long {
+            val late = (now - due).coerceAtLeast(0L)
+            val missed = (late + INTERVAL_MS / 2) / INTERVAL_MS
+            return due + (missed + 1) * INTERVAL_MS
+        }
     }
 }

@@ -386,6 +386,14 @@ internal object NotifPrefs {
         edit.apply()
     }
 
+    /** Channel tests ignore quiet hours and wear, but still require an enabled, visible channel. */
+    fun playablePattern(ctx: Context, appId: String, channelId: String, live: LiveState, test: Boolean): BuzzPattern? {
+        if (!live.connected || !live.bonded || !channelEnabled(ctx, appId, channelId)) return null
+        val allowed = if (test) getBool(ctx, MASTER, false) else canBuzz(ctx, live.worn)
+        if (!allowed || (appId == ctx.packageName && NoopWristChannels.isHidden(ctx, channelId))) return null
+        return channelPattern(ctx, appId, channelId)
+    }
+
     /** Read at delivery time so queued cues follow changes to wrist settings and wear state. */
     fun canBuzz(ctx: Context, worn: Boolean, at: Calendar? = null): Boolean =
         getBool(ctx, MASTER, false) && (worn || !getBool(ctx, WORN, true)) && !inQuietHours(ctx, at)

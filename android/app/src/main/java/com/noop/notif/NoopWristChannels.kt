@@ -69,46 +69,47 @@ internal object NoopWristChannels {
     // Filter after merging the catalogue, Android channels and remembered posts. A disabled
     // source can still have entries in all three, and its saved wrist pattern should survive.
     fun hidden(context: Context): Set<String> = buildSet {
-        val prefs = NoopPrefs.of(context)
-        if (!ActivitySuggestionNotifier.on(context)) add(ActivitySuggestionNotifier.CHANNEL_ID)
-        if (CoreMessages.topics.all { prefs.getBoolean(CoreMessages.topicOffKey(it), false) }) add(AppMessageNotifier.MESSAGES_CHANNEL)
-        if (!NoopPrefs.batteryAlerts(context)) add(BatteryAlertNotifier.CHANNEL_ID)
-        if (!BodyMeasurementReminder.weeklyEnabled(context) && !BodyMeasurementReminder.dailyEnabled(context)) {
-            add(BodyReminderWorker.CHANNEL)
-        }
-        val coach = NoopPrefs.coachEnabled(context)
-        if (!coach || !CoachBriefSettings.from(context).enabled) add(CoachBriefScheduler.CHANNEL_ID)
-        if (!coach || (!CoachReminders.checkIn(context).enabled && !CoachReminders.planRemindersEnabled(context))) {
-            add(CoachReminders.CHANNEL_ID)
-        }
-        if (!NoopPrefs.cycleTracking(context) || !CyclePagePrefs.reminder(context)) add(FertileReminderWorker.CHANNEL)
-        if (!FoodReminders.on(context, FoodReminders.MORNING) && !FoodReminders.on(context, FoodReminders.EVENING)) {
-            add(FoodReminderWorker.CHANNEL)
-        }
-        if (GoalNoticeNotifier.Kind.entries.none { GoalNoticeNotifier.isOn(context, it) } &&
-            GoalNoticeNotifier.PeriodKind.entries.none { GoalNoticeNotifier.isOn(context, it) }) {
-            add(GoalNoticeNotifier.CHANNEL_ID)
-        }
-        if (!NoopPrefs.illnessWatch(context)) add(IllnessAlertNotifier.CHANNEL_ID)
-        if (!InactivityPrefs.enabled(context)) add(InactivityNotifier.CHANNEL_ID)
-        if (!JournalReminder.enabled(context)) add(JournalReminderWorker.CHANNEL)
-        if (!MorningAdviceNotifier.enabled(context)) add(MorningAdviceNotifier.CHANNEL)
-        if (!ReportAnswerNotifier.isOn(context)) add(ReportAnswerNotifier.CHANNEL_ID)
-        if (!NoopPrefs.morningReportEnabled(context) && !NoopPrefs.postWorkoutReportEnabled(context) &&
-            !NoopPrefs.strainTargetEnabled(context)) add(ScheduledReportNotifier.CHANNEL_ID)
-        if (CoreTrainingReminders.prompt(context) == "off") add(SessionRatingReminderWorker.CHANNEL)
-        if (!SmartAlarmStore.from(context).enabled) add(SmartAlarmReceiver.CHANNEL_ID)
-        if (!BiofeedbackPrefs.automaticCheckIns(context)) add(StressCheckInNotifier.CHANNEL_ID)
-        if (!StudioReminderScheduler.isOn(context)) add(StudioReminderWorker.CHANNEL)
-        if (!TrainingLoadNotifier.enabled(context)) add(TrainingLoadNotifier.CHANNEL)
-        if (!WindDownStore.from(context).enabled) add(WindDownScheduler.CHANNEL_ID)
-        if (!WorkoutVoicePrefs.notifications(context)) add(WorkoutVoice.WARNING_CHANNEL)
-
+        titles.keys.filterTo(this) { isHidden(context, it) }
+        restTitles.keys.filterTo(this) { isHidden(context, it) }
         addAll(RestNotification.LEGACY_CHANNEL_IDS)
-        addAll(restTitles.keys)
-        if (RestTimerPrefs.feedback(context)) {
-            remove(RestNotification.channelId(RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context)))
+    }
+
+    /** Delivery checks just the posting channel, using the same rules as the list and its count. */
+    fun isHidden(context: Context, id: String): Boolean = when (id) {
+        ActivitySuggestionNotifier.CHANNEL_ID -> !ActivitySuggestionNotifier.on(context)
+        AppMessageNotifier.MESSAGES_CHANNEL -> {
+            val prefs = NoopPrefs.of(context)
+            CoreMessages.topics.all { prefs.getBoolean(CoreMessages.topicOffKey(it), false) }
         }
+        BatteryAlertNotifier.CHANNEL_ID -> !NoopPrefs.batteryAlerts(context)
+        BodyReminderWorker.CHANNEL ->
+            !BodyMeasurementReminder.weeklyEnabled(context) && !BodyMeasurementReminder.dailyEnabled(context)
+        CoachBriefScheduler.CHANNEL_ID -> !NoopPrefs.coachEnabled(context) || !CoachBriefSettings.from(context).enabled
+        CoachReminders.CHANNEL_ID -> !NoopPrefs.coachEnabled(context) ||
+            (!CoachReminders.checkIn(context).enabled && !CoachReminders.planRemindersEnabled(context))
+        FertileReminderWorker.CHANNEL -> !NoopPrefs.cycleTracking(context) || !CyclePagePrefs.reminder(context)
+        FoodReminderWorker.CHANNEL ->
+            !FoodReminders.on(context, FoodReminders.MORNING) && !FoodReminders.on(context, FoodReminders.EVENING)
+        GoalNoticeNotifier.CHANNEL_ID -> GoalNoticeNotifier.Kind.entries.none { GoalNoticeNotifier.isOn(context, it) } &&
+            GoalNoticeNotifier.PeriodKind.entries.none { GoalNoticeNotifier.isOn(context, it) }
+        IllnessAlertNotifier.CHANNEL_ID -> !NoopPrefs.illnessWatch(context)
+        InactivityNotifier.CHANNEL_ID -> !InactivityPrefs.enabled(context)
+        JournalReminderWorker.CHANNEL -> !JournalReminder.enabled(context)
+        MorningAdviceNotifier.CHANNEL -> !MorningAdviceNotifier.enabled(context)
+        ReportAnswerNotifier.CHANNEL_ID -> !ReportAnswerNotifier.isOn(context)
+        ScheduledReportNotifier.CHANNEL_ID -> !NoopPrefs.morningReportEnabled(context) &&
+            !NoopPrefs.postWorkoutReportEnabled(context) && !NoopPrefs.strainTargetEnabled(context)
+        SessionRatingReminderWorker.CHANNEL -> CoreTrainingReminders.prompt(context) == "off"
+        SmartAlarmReceiver.CHANNEL_ID -> !SmartAlarmStore.from(context).enabled
+        StressCheckInNotifier.CHANNEL_ID -> !BiofeedbackPrefs.automaticCheckIns(context)
+        StudioReminderWorker.CHANNEL -> !StudioReminderScheduler.isOn(context)
+        TrainingLoadNotifier.CHANNEL -> !TrainingLoadNotifier.enabled(context)
+        WindDownScheduler.CHANNEL_ID -> !WindDownStore.from(context).enabled
+        WorkoutVoice.WARNING_CHANNEL -> !WorkoutVoicePrefs.notifications(context)
+        in RestNotification.LEGACY_CHANNEL_IDS -> true
+        in restTitles -> !RestTimerPrefs.feedback(context) ||
+            id != RestNotification.channelId(RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context))
+        else -> false
     }
 
     // Keep the wrist alert count in sync with the notification settings.

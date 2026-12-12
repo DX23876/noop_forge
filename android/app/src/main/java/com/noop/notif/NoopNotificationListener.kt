@@ -26,12 +26,10 @@ class NoopNotificationListener : NotificationListenerService() {
         val channel = if (rankingMap?.getRanking(sbn.key, ranking) == true) ranking.channel else null
         val channelId = channel?.id ?: n.channelId.orEmpty()
         NotifPrefs.rememberApp(ctx, sbn.packageName, channelId, channel?.name?.toString())
+        // Avoid initialising the process-wide BLE client for an unselected channel.
         if (!NotifPrefs.channelEnabled(ctx, sbn.packageName, channelId)) return
 
         val ble = (application as? NoopApplication)?.ble ?: return
-        if (!NotifPrefs.canBuzz(ctx, ble.state.value.worn)) return
-
-        // Buzz with the channel's chosen pattern. send() is a safe no-op if the strap isn't connected.
         ble.playChannelAlert(sbn.packageName, channelId)
     }
 }

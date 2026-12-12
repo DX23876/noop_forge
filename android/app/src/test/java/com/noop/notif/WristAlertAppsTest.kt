@@ -9,6 +9,7 @@ import android.content.pm.PackageInfo
 import android.os.Process
 import android.service.notification.StatusBarNotification
 import com.noop.analytics.SedentaryDetector
+import com.noop.ble.LiveState
 import com.noop.ui.BuzzPattern
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.NoopPrefs
@@ -36,6 +37,40 @@ class WristAlertAppsTest {
     private fun observeChannels(
         app: String, labels: Map<String, String> = emptyMap(), update: (List<WristAlertChannel>) -> Unit,
     ) = NotifPrefs.observeChannelIndex(context, labels) { id, rows -> if (id == app) update(rows) }
+
+    @Test
+    fun everyPatternChecksSourceVisibilityWithoutBlockingOtherAppsWithTheSameChannelId() {
+        val own = context.packageName
+        val id = IllnessAlertNotifier.CHANNEL_ID
+        val live = LiveState(connected = true, bonded = true)
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+        for (app in listOf(own, APP)) NotifPrefs.setChannelEnabled(context, app, id, true)
+        for (pattern in BuzzPattern.entries) {
+            for (app in listOf(own, APP)) NotifPrefs.setChannelPattern(context, app, id, pattern)
+            NoopPrefs.setIllnessWatch(context, false)
+            assertNull(NotifPrefs.playablePattern(context, own, id, live, test = false))
+            assertNull(NotifPrefs.playablePattern(context, own, id, live, test = true))
+            assertEquals(pattern, NotifPrefs.playablePattern(context, APP, id, live, test = false))
+            NoopPrefs.setIllnessWatch(context, true)
+            assertEquals(pattern, NotifPrefs.playablePattern(context, own, id, live, test = false))
+        }
+    }
+
+    @Test
+    fun channelTestsBypassWearButStillRequireLinkMasterAndChannel() {
+        val live = LiveState(connected = true, bonded = true, worn = false)
+        fun resolve(state: LiveState = live, test: Boolean = true) =
+            NotifPrefs.playablePattern(context, APP, "chat", state, test)
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+        assertNull(resolve())
+        NotifPrefs.setChannelEnabled(context, APP, "chat", true)
+        assertNull(resolve(live.copy(connected = false)))
+        assertNull(resolve(live.copy(bonded = false)))
+        assertNull(resolve(test = false))
+        assertEquals(BuzzPattern.Double, resolve())
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
+        assertNull(resolve())
+    }
 
     @Test
     fun indexPublishesOnlyTheChangedAppAndStopsAfterDisposal() {

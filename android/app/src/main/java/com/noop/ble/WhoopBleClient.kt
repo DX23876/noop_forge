@@ -86,7 +86,6 @@ import com.noop.data.NapStore
 import com.noop.ingest.HealthConnectWriter
 import com.noop.notif.InactivityNotifier
 import com.noop.notif.StressCheckInNotifier
-import com.noop.notif.NoopWristChannels
 import com.noop.notif.RepeatingWristAlert
 import com.noop.ui.BuzzPattern
 import com.noop.ui.BiofeedbackPrefs
@@ -5071,18 +5070,8 @@ class WhoopBleClient(
     }
 
     internal fun playChannelAlert(appId: String, channelId: String, test: Boolean = false) {
-        val pattern = NotifPrefs.channelPattern(context, appId, channelId)
-        if (pattern != BuzzPattern.UntilTapped) {
-            buzzWristAlert(pattern.loops)
-            return
-        }
-        repeatingAlert.start {
-            val live = _state.value
-            live.connected && live.bonded &&
-                (if (test) NotifPrefs.getBool(context, NotifPrefs.MASTER, false) else NotifPrefs.canBuzz(context, live.worn)) &&
-                NotifPrefs.channelEnabled(context, appId, channelId) &&
-                NotifPrefs.channelPattern(context, appId, channelId) == pattern &&
-                (appId != context.packageName || channelId !in NoopWristChannels.hidden(context))
+        repeatingAlert.play {
+            NotifPrefs.playablePattern(context, appId, channelId, _state.value, test)
         }
     }
 
