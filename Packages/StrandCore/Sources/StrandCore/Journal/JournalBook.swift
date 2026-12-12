@@ -302,7 +302,8 @@ public enum JournalBook {
         for o in observations { byDay[o.day, default: [:]][o.behaviourId] = o }
         let asked = entries.filter { $0.active && !$0.archived && !$0.derived }
         let items = asked.map { JournalPrefill.Item(id: $0.id, isFeeling: $0.isFeeling,
-                                                    section: JournalSection(rawValue: $0.section) ?? .daily) }
+                                                    section: JournalSection(rawValue: $0.section) ?? .daily,
+                                                    defaultNo: $0.autoMissingIsNo) }
         var recent: [[String: JournalObservation]] = []
         var d = WeeklyDigestEngine.addDays(day, -1)
         for _ in 0..<JournalPrefill.stillTrueAfterDays { recent.append(byDay[d] ?? [:]); d = WeeklyDigestEngine.addDays(d, -1) }
@@ -525,7 +526,11 @@ public enum JournalBook {
         var events: [JournalEvent] = []
         for row in page.dayCheck + page.groups.flatMap(\.rows) + page.mostlySame where row.state == "suggested" {
             guard let answer = row.answer else { continue }
-            let origin: JournalEvent.Origin = row.basis == JournalPrefill.Basis.yesterday.rawValue ? .yesterday : .data
+            let origin: JournalEvent.Origin = switch row.basis {
+            case JournalPrefill.Basis.yesterday.rawValue: .yesterday
+            case JournalPrefill.Basis.usual.rawValue: .new
+            default: .data
+            }
             events.append(makeEvent(day: page.day, id: row.id, answer: answer, amount: row.amount, unit: row.unit,
                                     minuteOfDay: row.minuteOfDay, durationMinutes: nil, scale: nil, origin: origin,
                                     now: now))

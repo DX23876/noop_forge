@@ -942,6 +942,10 @@ struct JournalCatalogSheet: View {
                         Button(entry.autoMissingIsNo ? "Ask when no data comes" : "Always recorded by a source") {
                             Task { await model.setAutoMissingIsNo(entry.id, !entry.autoMissingIsNo) }
                         }
+                    } else if !entry.derived {
+                        Button(entry.autoMissingIsNo ? "Don't assume no" : "No unless I say so") {
+                            Task { await model.setAutoMissingIsNo(entry.id, !entry.autoMissingIsNo) }
+                        }
                     }
                 } label: { Image(systemName: "ellipsis.circle").foregroundStyle(StrandPalette.textSecondary) }
                 .menuStyle(.borderlessButton)

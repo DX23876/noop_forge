@@ -311,6 +311,22 @@ final class JournalPrefillTests: XCTestCase {
         XCTAssertTrue(again.askStillTrue.isEmpty)
     }
 
+    func testNoUnlessISaySoSuggestsNoEvenAfterAYes() {
+        let items: [JournalPrefill.Item] = [.init(id: "shared_bed", isFeeling: false, section: .daily, defaultNo: true),
+                                            .init(id: "alcohol", isFeeling: false, section: .daily, defaultNo: true)]
+        let plan = JournalPrefill.plan(
+            day: day, items: items,
+            today: ["alcohol": obs("alcohol", true, .measured, day: day, amount: 2)],
+            yesterday: ["shared_bed": obs("shared_bed", true, .wearer)])
+        XCTAssertEqual(plan.suggestions["shared_bed"]?.basis, .usual, "yesterday's yes is not carried over")
+        XCTAssertEqual(plan.suggestions["shared_bed"]?.answer, false)
+        XCTAssertEqual(plan.suggestions["alcohol"]?.basis, .measured, "measured data still wins")
+        let answered = JournalPrefill.plan(day: day, items: items,
+                                           today: ["shared_bed": obs("shared_bed", true, .wearer, day: day)], yesterday: [:])
+        XCTAssertEqual(answered.answered["shared_bed"]?.answer, true)
+        XCTAssertNil(answered.suggestions["shared_bed"])
+    }
+
     func testBackfillReachesThreeDays() {
         XCTAssertTrue(JournalPrefill.canFillIn(day: "2026-12-07", today: "2026-12-07"))
         XCTAssertTrue(JournalPrefill.canFillIn(day: "2026-12-04", today: "2026-12-07"))

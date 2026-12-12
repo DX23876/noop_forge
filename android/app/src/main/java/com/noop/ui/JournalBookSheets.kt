@@ -816,6 +816,11 @@ private fun CatalogRow(state: JournalBookState, entry: CoreJournal.Entry) {
                     if (entry.autoSources.isNotEmpty()) {
                         DropdownMenuItem(text = { Text(stringResource(if (entry.autoMissingIsNo) R.string.jb_ask_when_no_data else R.string.jb_always_recorded)) },
                             onClick = { menu = false; state.setAutoMissingIsNo(entry.id, !entry.autoMissingIsNo) })
+                    } else if (!entry.derived) {
+                        // No source fills it, so the same setting reads as the wearer's own default: an unanswered day
+                        // is no, shown as a suggested no on the day page.
+                        DropdownMenuItem(text = { Text(stringResource(if (entry.autoMissingIsNo) R.string.jb_stop_default_no else R.string.jb_default_no)) },
+                            onClick = { menu = false; state.setAutoMissingIsNo(entry.id, !entry.autoMissingIsNo) })
                     }
                 }
             }

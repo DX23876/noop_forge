@@ -718,7 +718,7 @@ private fun Tiles(state: JournalBookState, rows: List<CoreJournal.Row>, tint: Co
                 JournalEntryRow(row, state.entries[row.id], state.intakes[row.id] ?: emptyList(), tint, page.canEdit,
                     confirm = {
                         state.answer(row.id, row.answer ?: true, row.amount, row.unit, row.minuteOfDay, row.durationMinutes,
-                            origin = if (row.basis == "yesterday") "yesterday" else "data")
+                            origin = when (row.basis) { "yesterday" -> "yesterday"; "usual" -> "new"; else -> "data" })
                     },
                     answer = { yes ->
                         state.answer(row.id, yes, amount = if (yes) row.amount else null, unit = if (yes) row.unit else null,
@@ -897,6 +897,7 @@ private fun journalRowDetail(row: CoreJournal.Row, entry: CoreJournal.Entry?, sh
     if (row.state == "suggested") {
         when (row.basis) {
             "yesterday" -> parts += context.getString(R.string.jb_like_yesterday)
+            "usual" -> parts += context.getString(R.string.jb_by_default)
             "measured" -> parts += context.getString(R.string.jb_from_your_data)
             "derived" -> parts += context.getString(R.string.jb_from_the_times)
         }

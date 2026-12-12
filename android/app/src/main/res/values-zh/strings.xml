@@ -8383,6 +8383,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="jb_yes">是</string>
     <string name="jb_no">否</string>
     <string name="jb_like_yesterday">同昨天</string>
+    <string name="jb_by_default">默认</string>
     <string name="jb_from_your_data">来自你的数据</string>
     <string name="jb_from_the_times">根据时间</string>
     <string name="jb_confirm_all">全部确认</string>
@@ -8444,6 +8445,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="jb_keep_from_coach">不给教练看</string>
     <string name="jb_ask_when_no_data">没有数据时询问</string>
     <string name="jb_always_recorded">始终由数据来源记录</string>
+    <string name="jb_default_no">除非我说明，否则为否</string>
+    <string name="jb_stop_default_no">不默认为否</string>
     <string name="jb_check_then_add">检查各项后再添加。</string>
     <string name="jb_already_has">日记中已有此项：%1$s。现在会询问它。</string>
     <string name="jb_coach_could_not_fill">教练无法填写。请自己填写各项。</string>
