@@ -17,6 +17,16 @@ Last updated: 2026-12-13 (13.1 release preparation on `feature/gedaechtnis-coach
 `feature/gedaechtnis-coach` holds the local 13.1 work. The original Training Studio branch
 (`feature/training-studio`) is on `origin/main`; `feature/strapless-devices` stays local and unmerged.
 
+## Checkpoint 2026-12-13 late (first 13.1 release run)
+
+- Release run 49165276171 on `b77ad2478` failed in the package tests and published nothing.
+- Fixed locally in `a40b80768`, not pushed: six keyed labels showed their key in English, the arrange board
+  wiggled under reduced motion, two test expressions too slow to type-check and one SQL digit separator.
+- Open: `ActiveWorkoutJournalTests.testAStoreAppendsOnlyNewSamplesAndTheHeaderStaysTheSameSize` ends the run with
+  signal 11 on the release runner only. It passes locally with Swift 6.4.1, 6.4.2, under AddressSanitizer and on
+  the iOS 17.5 simulator. Next: run it on the runner from a test branch (needs the owner's OK to push).
+- Temporary showcase page live at dx23876.github.io/forge/13-1/, to be removed 2026-12-14.
+
 ## Checkpoint 2026-12-13 (13.1 release preparation)
 
 - Six new onboarding photographs and five Training Studio photographs ship on both phones. The Studio mappings
