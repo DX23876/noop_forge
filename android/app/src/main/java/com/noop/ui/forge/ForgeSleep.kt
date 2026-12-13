@@ -211,7 +211,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         ForgeOverlayPage(onDismiss = { alarms = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { alarms = false }
-                Hosted(stringResource(R.string.nav_alarms), onBack = { alarms = false }) { com.noop.ui.SmartAlarmScreen(viewModel) }
+                ForgeAlarmPage(viewModel, onBack = { alarms = false })
             }
         }
     }

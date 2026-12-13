@@ -371,6 +371,15 @@ private fun TrainingWristCard(master: Boolean) {
 
 @Composable
 internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+    val windDown by viewModel.windDownEnabled.collectAsStateWithLifecycle()
+    SettingsCard(stringResource(R.string.nav_sleep), null, active = windDown) {
+        ToggleRow(
+            stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f),
+            com.noop.core.StudioText.t("A calm evening reminder, timed from your wake time and usual sleep need. It's a suggestion, not an alarm."),
+            windDown,
+            onChange = viewModel::setWindDownEnabled,
+        )
+    }
     BatteryCard(viewModel)
     DailyReportsCard()
     TrainingAlertsCard(viewModel)

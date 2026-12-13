@@ -568,6 +568,10 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         ForgeWorkoutsPage(viewModel, onBack)
         return
     }
+    if (dest == MoreDest.Alarms) {
+        ForgeAlarmPage(viewModel, onBack, dest.picture())
+        return
+    }
     Hosted(title, onBack, picture = dest.picture()) {
         when (dest) {
             MoreDest.Insights -> InsightsHubScreen(viewModel)
@@ -591,10 +595,24 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Live -> LiveScreen(viewModel)
             MoreDest.Hydration -> com.noop.ui.HydrationScreen(viewModel)
             MoreDest.Breathe -> BreatheScreen(viewModel)
-            MoreDest.Alarms -> SmartAlarmScreen(viewModel)
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
-            MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
+            MoreDest.Alarms, MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
             MoreDest.Strength, MoreDest.Cardio, MoreDest.TrainingLoad -> Unit
+        }
+    }
+}
+
+@Composable
+internal fun ForgeAlarmPage(viewModel: AppViewModel, onBack: () -> Unit, picture: PagePicture? = null) {
+    var notifications by rememberSaveable { mutableStateOf(false) }
+    val states = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    if (notifications) {
+        ForgeSettings(viewModel, onClose = { notifications = false }, initialPage = ForgeSettingsPage.Notifications)
+    } else {
+        states.SaveableStateProvider("alarms") {
+            Hosted(stringResource(R.string.nav_alarms), onBack, picture = picture) {
+                SmartAlarmScreen(viewModel) { notifications = true }
+            }
         }
     }
 }
