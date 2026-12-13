@@ -15,8 +15,8 @@ final class CoachSemanticMemorySourceTests: XCTestCase {
         )
         // Days of this week: answers before the previous month fold into one document per question and month, so a
         // fixed July day stopped being a single answer once the calendar moved past September.
-        let today = StoreReader.localDayKey(Date())
-        let yesterday = StoreReader.localDayKey(Date().addingTimeInterval(-86_400))
+        let today = Repository.localDayKey(Date())
+        let yesterday = Repository.localDayKey(Date().addingTimeInterval(-86_400))
         let journal = JournalEntry(day: yesterday,
                                    question: "Eigene Abendroutine",
                                    answeredYes: false,
