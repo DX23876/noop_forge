@@ -643,6 +643,7 @@ private fun QuietHoursRows(enabled: Boolean) {
             val format = DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)))
             fun time(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(format)
             if (detectWake) {
+                RowDivider()
                 Help(stringResource(R.string.quiet_wake_range, time(start), time(QuietWake.deadline(start, end, extra))))
             } else Help("${time(start)} – ${time(end)}")
         }
