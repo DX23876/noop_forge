@@ -90,6 +90,7 @@ public struct MenuBarContent: View {
 
     /// Rest for that day, read the way the Today Rest tile reads it (`TodayView.freshRestScore`).
     @State private var rest: Double?
+    @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = ""
 
     /// True when the pill should read the green "STREAMING" state. A live Oura ring has no WHOOP-style
     /// encrypted bond, so it signals via `streamingLiveHR`; the WHOOP path still keys off `bonded` (its
@@ -184,8 +185,11 @@ public struct MenuBarContent: View {
             HStack(spacing: 0) {
                 scoreRing(String(localized: "Charge"), value: anchor?.recovery, fraction: (anchor?.recovery ?? 0) / 100,
                           color: StrandPalette.chargeColor, unit: "%") { "\(Int($0.rounded()))" }
-                scoreRing(String(localized: "Effort"), value: anchor?.strain, fraction: (anchor?.strain ?? 0) / 21,
-                          color: StrandPalette.effortColor, unit: nil) { String(format: "%.1f", $0) }
+                // Stored Effort is 0 to 100; the number follows the wearer's 100 or 21 scale.
+                scoreRing(String(localized: "Effort"), value: anchor?.strain, fraction: (anchor?.strain ?? 0) / 100,
+                          color: StrandPalette.effortColor, unit: nil) { [scale = UnitPrefs.resolveEffortScale(effortScaleRaw)] in
+                    UnitFormatter.effortDisplay($0, scale: scale)
+                }
                 scoreRing(String(localized: "Rest"), value: rest, fraction: (rest ?? 0) / 100,
                           color: StrandPalette.restColor, unit: "%") { "\(Int($0.rounded()))" }
             }
