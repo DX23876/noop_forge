@@ -233,9 +233,13 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
             // instead of ending in an ellipsis in a half-width tile.
             // The new design names the tile in sentence case in the text colour, as iOS's `ForgeMetricTile`; the
             // shipped design keeps its small caps.
-            if (newDesignTile) Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+            // A long single word ("Ruheherzfrequenz") breaks at a syllable with a hyphen, never mid-letter.
+            if (newDesignTile) Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold,
+                                    hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+                                    lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = colors.text,
                                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-            else Text(label.uppercase(), style = Forge.type.overline, color = colors.textSecondary, maxLines = 2,
+            else Text(label.uppercase(), style = Forge.type.overline.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+                      lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = colors.textSecondary, maxLines = 2,
                       overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.padding(top = ForgeMetrics.space2 + ForgeMetrics.space1))

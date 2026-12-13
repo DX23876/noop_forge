@@ -16,6 +16,12 @@ public enum CoreTrendsChange {
         public let split: Int
         public let beforeMean: Double
         public let nowMean: Double
+        /// The measure's name, its two means worded with the catalog's precision and unit, and how many readings the
+        /// recent span holds, as the iPhone's "Other measures" rows print them (`TrendsChangeSummary.row`).
+        public var title: String = ""
+        public var before: String = ""
+        public var now: String = ""
+        public var readingsLine: String = ""
     }
 
     public struct Summary: Encodable, Equatable {
@@ -55,9 +61,32 @@ public enum CoreTrendsChange {
 
     static func wire(_ s: WhatChanged.Summary, span: Int) -> Summary {
         Summary(span: span,
-                rows: s.rows.map { Row(key: $0.key, source: $0.source, change: $0.change, verdict: $0.verdict.rawValue,
-                                       split: $0.split, beforeMean: $0.beforeMean, nowMean: $0.nowMean) },
+                rows: s.rows.map { core in
+                    var row = Row(key: core.key, source: core.source, change: core.change, verdict: core.verdict.rawValue,
+                                  split: core.split, beforeMean: core.beforeMean, nowMean: core.nowMean)
+                    if let metric = MetricCatalog.metric(key: core.key, source: core.source) {
+                        row.title = metric.title
+                        row.before = format(core.beforeMean, metric)
+                        row.now = format(core.nowMean, metric)
+                    }
+                    row.readingsLine = DataBasisWording.line(DataBasis.count(readings: core.values.count - core.split), key: core.key)
+                    return row
+                },
                 lead: s.lead?.key, leadIndex: s.leadIndex, headline: s.headline.rawValue,
                 better: s.better, worse: s.worse, steady: s.steady)
+    }
+
+    /// Minutes as hours and minutes, everything else with the catalog's precision and unit (`TrendsChangeSummary.format`).
+    static func format(_ value: Double, _ metric: MetricDescriptor) -> String {
+        if metric.unit == "min" {
+            let total = Int(value.rounded())
+            return "\(total / 60):\(String(format: "%02d", total % 60)) h"
+        }
+        let decimals = metric.unit == "/100" ? 0 : metric.decimals
+        let number = value.formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
+        switch metric.unit {
+        case "", "/100", "/3", "/5": return number
+        default: return "\(number) \(metric.unit)"
+        }
     }
 }

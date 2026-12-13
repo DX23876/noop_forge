@@ -1321,7 +1321,7 @@ private fun measureLabel(key: String): String = when (key) {
  * (2026-11-19): Charge, Effort and Rest, and protein, the weight and the skin temperature.
  */
 @Composable
-private fun measureTint(key: String): Color = when (CoreTile.tints[key]) {
+internal fun measureTint(key: String): Color = when (CoreTile.tints[key]) {
     "charge" -> Forge.colors.charge
     "effort" -> Forge.colors.effort
     "cyan" -> ForgeTokens.StrandPalette.metricCyan.resolve()
@@ -1331,7 +1331,7 @@ private fun measureTint(key: String): Color = when (CoreTile.tints[key]) {
     else -> Forge.colors.rest
 }
 
-private fun measureIcon(key: String): ImageVector = when (key) {
+internal fun measureIcon(key: String): ImageVector = when (key) {
     "vo2max", "vo2max_est" -> Icons.Rounded.Air
     "stress" -> Icons.Rounded.Bolt
     "fitness_age" -> Icons.Rounded.Favorite

@@ -40,6 +40,12 @@ final class CoreTrendsChangeTests: XCTestCase {
         XCTAssertEqual(summary.better, 2)
         XCTAssertEqual(summary.worse, 1)
         XCTAssertEqual(summary.better + summary.worse + summary.steady, summary.rows.count)
+        // The "Other measures" words: the catalog's name, the means with its precision and unit, the readings.
+        XCTAssertFalse(byKey["hrv"]?.title.isEmpty ?? true)
+        XCTAssertEqual(byKey["hrv"]?.before, "50 ms")
+        XCTAssertEqual(byKey["hrv"]?.now, "75 ms")
+        XCTAssertFalse(byKey["hrv"]?.readingsLine.isEmpty ?? true)
+        if let sleep = byKey["sleep_total_min"] { XCTAssertTrue(sleep.now.hasSuffix(" h"), sleep.now) }
     }
 
     /// The core's answer equals `WhatChanged` over the same series, so Android's card and the iPhone's agree.
