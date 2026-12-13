@@ -378,7 +378,6 @@ internal fun TrainingWristCard() {
 
 enum class NotificationTarget(val page: ForgeSettingsPage) {
     Training(ForgeSettingsPage.Training),
-    Journal(ForgeSettingsPage.TodayTrends),
     Goals(ForgeSettingsPage.Goals),
     TargetZone(ForgeSettingsPage.Training),
 }
@@ -432,7 +431,9 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
             }
         }
         RowDivider()
-        NotificationShortcut(NotificationTarget.Journal, R.string.journal_reminders)
+        FeatureShortcut(R.string.journal_reminders) { close ->
+            JournalNotificationDestination(viewModel, close)
+        }
         RowDivider()
         NotificationShortcut(NotificationTarget.Goals, R.string.goal_notifications)
     }

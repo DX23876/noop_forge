@@ -61,8 +61,8 @@ class ForgeSettingsAlertsTest {
             "session rating" to ForgeSettingsPage.Training,
             "daily weigh-in" to ForgeSettingsPage.Notifications,
             "weekly measurement" to ForgeSettingsPage.Notifications,
-            "journal reminder" to ForgeSettingsPage.TodayTrends,
-            "ask about yesterday" to ForgeSettingsPage.TodayTrends,
+            "journal reminder" to ForgeSettingsPage.Notifications,
+            "ask about yesterday" to ForgeSettingsPage.Notifications,
             "goal notifications" to ForgeSettingsPage.Goals,
         )) {
             assertEquals(query, page, matchingSettingsEntries(query) { "" }.single().page)

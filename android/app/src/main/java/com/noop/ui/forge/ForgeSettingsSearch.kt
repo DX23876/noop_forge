@@ -54,7 +54,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         listOf("inactivity", "strain target", "training load alert", "session rating", "rating reminder", "workout rating")),
     SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.forge_body_title,
         listOf("body reminders", "weekly measurement", "daily weigh-in", "weight reminder")),
-    SettingsSearchEntry(ForgeSettingsPage.TodayTrends, R.string.journal_reminders,
+    SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.journal_reminders,
         listOf("journal reminder", "daily journal", "reminder time", "ask about yesterday in the morning")),
     SettingsSearchEntry(ForgeSettingsPage.Goals, R.string.goal_notifications,
         listOf("goal notifications", "goal reached", "streak notifications", "milestone notifications", "weekly review")),

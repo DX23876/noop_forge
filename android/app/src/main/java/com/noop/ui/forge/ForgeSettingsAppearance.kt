@@ -591,7 +591,7 @@ private fun DashboardStyleSection(change: (() -> Unit) -> Unit) {
  * the journal card. Its Dashboard card is above it.
  */
 @Composable
-internal fun TodayCardsSection(scroll: androidx.compose.foundation.ScrollState, target: NotificationTarget?, change: (() -> Unit) -> Unit) {
+internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     SettingsCard(title = null, blurb = stringResource(R.string.fsw8_today_footer)) {
         ToggleRow(stringResource(R.string.forge_settings_water), stringResource(R.string.forge_settings_water_detail),
@@ -600,7 +600,6 @@ internal fun TodayCardsSection(scroll: androidx.compose.foundation.ScrollState, 
         ToggleRow(stringResource(R.string.forge_settings_journal_card), stringResource(R.string.forge_settings_journal_card_detail),
                   NoopPrefs.journalReminderEnabled(context)) { on -> change { NoopPrefs.setJournalReminderEnabled(context, on) } }
     }
-    SettingsShortcutTarget(scroll, target == NotificationTarget.Journal) { JournalNotificationsCard() }
     // The coach's entry on Today (banner, floating button, its corner), moved here from the coach settings as on iOS.
     if (com.noop.ui.NoopPrefs.coachEnabled(context)) {
         com.noop.ui.CoachTodayCard(vm = androidx.lifecycle.viewmodel.compose.viewModel<com.noop.ui.CoachViewModel>())

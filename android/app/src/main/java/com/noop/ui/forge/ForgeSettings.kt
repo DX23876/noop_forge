@@ -564,7 +564,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 // The dashboard styles were the Today screens under the old design; with no way back to it
                 // they would only offer a Today nobody reaches. The Mac still has them, where there is no
                 // new design (iOS `todayLayoutCard`, macOS only since the same day).
-                ForgeSettingsPage.TodayTrends -> TodayCardsSection(scroll, notificationTarget, ::change)
+                ForgeSettingsPage.TodayTrends -> TodayCardsSection(::change)
                 ForgeSettingsPage.Calculations -> CalculationsSection(viewModel, ::change, onOpen)
                 ForgeSettingsPage.DataBackup -> DataBackupSection(viewModel, onOpen)
                 ForgeSettingsPage.Help -> HelpSection(viewModel, onOpen)
