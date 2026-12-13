@@ -340,8 +340,7 @@ internal fun GoalNotificationsCard() {
     var on by remember { mutableStateOf(kinds.associateWith { com.noop.notif.GoalNoticeNotifier.isOn(context, it) }) }
     val periodKinds = com.noop.notif.GoalNoticeNotifier.PeriodKind.values()
     var periodOn by remember { mutableStateOf(periodKinds.associateWith { com.noop.notif.GoalNoticeNotifier.isOn(context, it) }) }
-    val permission = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
+    val prompt = rememberNotificationToggle()
     SettingsCard(stringResource(R.string.forge_goals_more_title), stringResource(R.string.forge_gn_footer),
                  active = on.containsValue(true) || periodOn.containsValue(true)) {
         kinds.forEachIndexed { i, kind ->
@@ -353,11 +352,7 @@ internal fun GoalNotificationsCard() {
             }), detail = null, checked = on[kind] == true) { value ->
                 com.noop.notif.GoalNoticeNotifier.setOn(context, kind, value)
                 on = on + (kind to value)
-                if (value && android.os.Build.VERSION.SDK_INT >= 33 &&
-                    androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
-                    android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                    permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                }
+                prompt(value)
             }
             if (i < kinds.lastIndex) RowDivider()
         }
@@ -371,11 +366,7 @@ internal fun GoalNotificationsCard() {
             }), detail = null, checked = periodOn[kind] == true) { value ->
                 com.noop.notif.GoalNoticeNotifier.setOn(context, kind, value)
                 periodOn = periodOn + (kind to value)
-                if (value && android.os.Build.VERSION.SDK_INT >= 33 &&
-                    androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
-                    android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                    permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                }
+                prompt(value)
             }
         }
     }

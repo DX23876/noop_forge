@@ -420,7 +420,7 @@ internal fun NotificationsSection(
 @Composable
 internal fun FoodReminderRows() {
     val context = LocalContext.current
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val prompt = rememberNotificationToggle()
     for ((key, label) in listOf(
         FoodReminders.MORNING to R.string.food_reminder_morning,
         FoodReminders.EVENING to R.string.food_reminder_evening,
@@ -428,7 +428,7 @@ internal fun FoodReminderRows() {
         var enabled by remember(key) { mutableStateOf(FoodReminders.on(context, key)) }
         ToggleRow(stringResource(label), null, enabled) { value ->
             enabled = value
-            if (value && needsNotificationPermission(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            prompt(value)
             FoodReminders.set(context, key, value)
         }
     }
@@ -693,7 +693,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
         nudge = value
         BiofeedbackPrefs.setAutoNudge(context, value)
     }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    val toggleNudge = rememberNotificationToggle(::setAutomatic) { granted ->
         if (stress) setAutomatic(granted)
     }
     SettingsCard(
@@ -716,13 +716,8 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
         }
         if (stress) DependentSettings {
             RowDivider()
-            ToggleRow(stringResource(R.string.fsp3_hc_nudge), stringResource(R.string.fsp3_hc_nudge_help), nudge) {
-                if (it && needsNotificationPermission(context)) {
-                    permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    setAutomatic(it)
-                }
-            }
+            ToggleRow(stringResource(R.string.fsp3_hc_nudge), stringResource(R.string.fsp3_hc_nudge_help), nudge,
+                      onChange = toggleNudge)
             RowDivider()
             ToggleRow(stringResource(R.string.fsp3_hc_resonance), stringResource(R.string.fsp3_hc_resonance_help), resonance) {
                 resonance = it; BiofeedbackPrefs.setUseResonancePace(context, it)
@@ -812,15 +807,10 @@ private fun ReportNotificationsCard() {
         ReportAnswerNotifier.setOn(context, value)
         on = value
     }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { save(it) }
+    val toggle = rememberNotificationToggle(::save)
     SettingsCard(stringResource(R.string.nav_support), null, active = on) {
-        ToggleRow(stringResource(R.string.report_notice_switch), stringResource(R.string.report_notice_switch_detail), on) {
-            if (it && needsNotificationPermission(context)) {
-                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            } else {
-                save(it)
-            }
-        }
+        ToggleRow(stringResource(R.string.report_notice_switch), stringResource(R.string.report_notice_switch_detail), on,
+                  onChange = toggle)
     }
 }
 
@@ -837,15 +827,14 @@ private fun TrainingAlertsCard(viewModel: AppViewModel) {
         load = value
         if (value) scope.launch(Dispatchers.IO) { TrainingLoadNotifier.enable(context) } else TrainingLoadNotifier.disable(context)
     }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> setLoad(granted) }
+    val toggleLoad = rememberNotificationToggle(::setLoad)
     SettingsCard(
         stringResource(R.string.forge_training),
         null,
         active = load || workout || strain || inactivity || rating != "off",
     ) {
-        ToggleRow(stringResource(R.string.fsp3_tl_title), stringResource(R.string.fsp3_tl_blurb), load) { value ->
-            if (value && needsNotificationPermission(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else setLoad(value)
-        }
+        ToggleRow(stringResource(R.string.fsp3_tl_title), stringResource(R.string.fsp3_tl_blurb), load,
+                  onChange = toggleLoad)
         if (load) DependentSettings { Help(stringResource(R.string.fsp3_tl_toggle_help)) }
         RowDivider()
         ToggleRow(
@@ -886,6 +875,20 @@ private fun TrainingAlertsCard(viewModel: AppViewModel) {
             }
         }
         Help(stringResource(R.string.forge_st_rating_note))
+    }
+}
+
+/** With no callback, only prompt. Food and goals save their choices independently of permission. */
+@Composable
+internal fun rememberNotificationToggle(
+    change: (Boolean) -> Unit = {},
+    onResult: (Boolean) -> Unit = change,
+): (Boolean) -> Unit {
+    val context = LocalContext.current
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission(), onResult)
+    return { enabled ->
+        if (enabled && needsNotificationPermission(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else change(enabled)
     }
 }
 

@@ -1,8 +1,5 @@
 package com.noop.ui.forge
 
-import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -33,7 +30,7 @@ internal fun JournalReminderRows() {
         on = JournalReminder.enabled(context)
     }
     // Android 13 and later ask before the first notification.
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { turn(true) }
+    val toggle = rememberNotificationToggle(::turn) { turn(true) }
     var morning by remember { mutableStateOf(com.noop.ui.JournalMorning.isEnabled(context)) }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         // Yesterday's journal over Today on the first opening of the morning (`JournalMorning`).
@@ -42,9 +39,8 @@ internal fun JournalReminderRows() {
             morning = value
         }
         RowDivider()
-        ToggleRow(stringResource(R.string.journal_reminder), stringResource(R.string.journal_reminder_note), on) { value ->
-            if (value && needsNotificationPermission(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else turn(value)
-        }
+        ToggleRow(stringResource(R.string.journal_reminder), stringResource(R.string.journal_reminder_note), on,
+                  onChange = toggle)
         if (on) {
             RowDivider()
             SettingRow(stringResource(R.string.journal_reminder_time)) {
