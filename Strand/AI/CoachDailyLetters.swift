@@ -64,6 +64,12 @@ enum CoachDailyLetters {
     }
 
     static let lengthKey = "coachLetters.length"
+    /// The name the coach calls the wearer by (owner 2026-12-13), the same key on both phones; empty when not given.
+    static let nameKey = "coach.wearerName"
+
+    static func wearerName(defaults: UserDefaults = .standard) -> String {
+        (defaults.string(forKey: nameKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     static func length(defaults: UserDefaults = .standard) -> Length {
         defaults.string(forKey: lengthKey).flatMap(Length.init(rawValue:)) ?? .normal
@@ -113,13 +119,17 @@ enum CoachDailyLetters {
     /// The marker the model ends an evening letter with, naming the journal question it picked.
     static let questionMarker = "QUESTION:"
 
-    static func rules(_ kind: Kind, hasQuestions: Bool, length: Length = .normal, toolsActive: Bool = false) -> String {
+    static func rules(_ kind: Kind, hasQuestions: Bool, length: Length = .normal, toolsActive: Bool = false,
+                      name: String = "") -> String {
+        let address = name.isEmpty
+            ? " Talk to the wearer directly."
+            : " The wearer's name is \(name); talk to them directly and use the name the way a trainer would, not in every sentence."
         let shape = """
         Write in your own voice, the way a personal trainer talks to someone they know: paragraphs separated by a blank \
         line, about \(length.words) words. Use the real figures and say what they mean against the wearer's usual, for \
         example "eight hours eleven, almost an hour more than usual" rather than "a long night". Say plainly what is \
         good and what you do not like, and why. Take a position; do not hedge everything.
-        """
+        """ + address
         let detail = length == .long
             ? " Go through training, sleep, food and goals, each where there is something to say."
             : length == .short ? " Keep to what matters most." : ""
@@ -303,7 +313,8 @@ extension AICoachEngine {
         let system = persona.systemPreamble + "\n\n" + ForgeCoachNotes.voiceClause + "\n\n"
             + CoachDailyLetters.rules(kind, hasQuestions: !questions.isEmpty,
                                       length: CoachDailyLetters.length(defaults: defaults),
-                                      toolsActive: toolCallingActive) + "\n\n"
+                                      toolsActive: toolCallingActive,
+                                      name: CoachDailyLetters.wearerName(defaults: defaults)) + "\n\n"
             + CoachReplyLanguage.current.promptClause
         var user = "Data:\n" + context
         if !tonight.isEmpty { user += "\n\nTonight:\n" + tonight }

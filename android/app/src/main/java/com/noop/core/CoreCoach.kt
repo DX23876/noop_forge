@@ -335,6 +335,8 @@ object CoreCoach {
         val morningLetter: Boolean = true, val eveningLetter: Boolean = true, val letterEarliest: Int = 360,
         /** How detailed both letters are (`CoachDailyLetters.Length`) and its choices. */
         val letterLength: String = "normal", val letterLengths: List<Choice> = emptyList(),
+        /** The name the coach calls the wearer by in the letters. */
+        val wearerName: String = "",
     )
     /** One usage line of the settings (`tokenUsageBar`, `cumulativeUsageBar`). */
     data class Usage(val title: String, val line: String, val detail: String?)
@@ -385,6 +387,7 @@ object CoreCoach {
             morningLetter = o.optBoolean("morningLetter", true), eveningLetter = o.optBoolean("eveningLetter", true),
             letterEarliest = o.optInt("letterEarliest", 360),
             letterLength = o.optString("letterLength", "normal"), letterLengths = choices("letterLengths"),
+            wearerName = o.optString("wearerName"),
         )
     }
 
