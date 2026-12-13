@@ -131,7 +131,11 @@ final class CoachMyLogsAndZonesTests: XCTestCase {
         // coach writes, checks and imports whole Studio plans through the core's one validator; without
         // find_exercises it would invent exercise ids, and without the solver and the audit it would plan blind to
         // the wearer's profile and safety limits. Every write is a draft the wearer starts in Training Studio.
-        XCTAssertEqual(engine.coachTools.count, 48,
+        //
+        // 48 → 49: `get_tonight_sleep` (daily letters, 2026-12-13). Reviewed and intended. "When should I go to
+        // bed?" needs the need the Sleep screen states and the bedtime for the set wake time; without it the
+        // coach worked out a figure of its own that the Sleep screen could contradict. It takes no arguments.
+        XCTAssertEqual(engine.coachTools.count, 49,
                        "tool count changed — confirm the added per-round cost is intended")
 
         engine.toolConsent.enabled.insert(.patterns)
