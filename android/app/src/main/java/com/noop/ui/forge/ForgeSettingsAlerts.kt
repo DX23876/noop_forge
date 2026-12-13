@@ -627,6 +627,7 @@ private fun QuietHoursRows(enabled: Boolean) {
                 NotifPrefs.setInt(context, QuietWake.EXTENSION, value)
                 QuietHoursDnd.scheduleEdited(context)
             }
+            RowDivider()
             Column(controls) {
                 SettingRow(stringResource(R.string.quiet_wake_limit)) {
                     Stepper("$extra ${stringResource(R.string.forge_unit_min)}", enabled = enabled,
