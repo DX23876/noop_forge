@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -293,7 +294,7 @@ private fun NightFigure(label: String, minutes: Double, typical: Double?, tint: 
         Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
              maxLines = 2)
         if (typical != null) {
-            Text(stringResource(R.string.forge_sl_usually_only, hoursText(typical)),
+            Text(StudioText.t("usually %@", hoursText(typical)),
                  style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
         }
     }

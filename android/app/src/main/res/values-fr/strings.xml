@@ -2597,7 +2597,6 @@
     <string name="forge_sl_in_bed_only">%1$s au lit</string>
     <string name="forge_sl_stages_approx">phases approximatives (sur l’appareil)</string>
     <string name="forge_sl_stages_raw">phases brutes de l’appareil</string>
-    <string name="forge_sl_usually_only">d\'habitude %1$s</string>
     <string name="forge_duration_hm">%1$d h %2$02d</string>
     <string name="forge_night_range">%1$s → %2$s</string>
     <string name="forge_trends_subtitle">Le fil de vous au fil du temps.</string>
@@ -4839,7 +4838,6 @@
     <string name="workout_export_title">Exporter l\'entraînement</string>
     <string name="workout_export_body">Enregistre cet entraînement avec sa fréquence cardiaque dans un fichier FIT à importer dans Strava, Garmin Connect ou une autre app. Le fichier est créé sur ton téléphone et ne le quitte que si tu le partages.</string>
     <string name="forge_health_vitals_last_night">Signes vitaux cette nuit</string>
-    <string name="forge_health_in_range">%1$d sur %2$d dans la plage</string>
     <string name="forge_health_no_readings">Pas encore de mesures</string>
     <string name="forge_health_vitals">Signes vitaux</string>
     <string name="forge_health_heart_stress">Cœur et stress</string>

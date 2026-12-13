@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -176,7 +177,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                 Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
                                      color = Forge.sceneInk.secondary)
                                 Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
-                                     else stringResource(R.string.forge_health_in_range, inRange, scored.size),
+                                     else StudioText.t("%lld of %lld in your usual range", inRange, scored.size),
                                      style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text)
                             }
                             if (!editingTiles) Text(stringResource(R.string.forge_hv_edit),
@@ -188,7 +189,11 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         }
                         // The first vital outside the range, told in a card of its own, as iOS's `offRangeCard`.
                         scored.firstOrNull { it.banding.band == VitalBands.Band.OUT_OF_RANGE }?.let {
-                            Box(Modifier.arrangeHold(arrange)) { OffRangeCard(it) }
+                            Box(Modifier.arrangeHold(arrange)) {
+                                OffRangeCard(it, onAsk = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { prompt ->
+                                    com.noop.ui.CoachHandoff.pendingPrompt = prompt; selectTab(ForgeTab.Coach)
+                                } else null)
+                            }
                         }
 
                         val columns = tileColumns.coerceIn(2, 3)
@@ -462,8 +467,9 @@ private fun RangeChip(v: Vital) {
 }
 
 /** A vital outside the wearer's range: which, last night's figure with the yardstick's word, and its course. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OffRangeCard(v: Vital) {
+private fun OffRangeCard(v: Vital, onAsk: ((String) -> Unit)?) {
     val colors = Forge.colors
     val state = stringResource(if (v.banding.basis == VitalBands.Basis.PERSONAL) R.string.forge_h_off_baseline
                                else R.string.forge_h_off_typical)
@@ -492,6 +498,22 @@ private fun OffRangeCard(v: Vital) {
         if (v.sparkline.size > 1) {
             Spacer(Modifier.height(ForgeMetrics.space3))
             Sparkline(v.sparkline, color = colors.effort)
+        }
+        // The coach's two questions while the coach is on, as iOS's `offRangeCard`.
+        if (onAsk != null) {
+            Spacer(Modifier.height(ForgeMetrics.space3))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    StudioText.t("What's causing it?") to
+                        StudioText.t("My %@ was outside my usual range last night. What could be causing it?", v.label),
+                    StudioText.t("Should I rest?") to
+                        StudioText.t("My %@ was outside my usual range last night. Should I rest or train lighter today?", v.label),
+                ).forEach { (title, prompt) ->
+                    Text(title, style = Forge.type.body, color = colors.text,
+                         modifier = Modifier.background(colors.inset, CircleShape)
+                             .clickable(role = Role.Button) { onAsk(prompt) }.padding(horizontal = 16.dp, vertical = 10.dp))
+                }
+            }
         }
     }
 }

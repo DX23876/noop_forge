@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -93,7 +94,7 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                                      .padding(horizontal = 12.dp, vertical = 6.dp))
                         }
                         typical?.let {
-                            Text(stringResource(R.string.forge_sl_usually_only, TodayTimeline.hoursMinutes(it) + " h"),
+                            Text(StudioText.t("usually %@", TodayTimeline.hoursMinutes(it) + " h"),
                                  style = Forge.type.caption, color = colors.textSecondary)
                         }
                     } else {
