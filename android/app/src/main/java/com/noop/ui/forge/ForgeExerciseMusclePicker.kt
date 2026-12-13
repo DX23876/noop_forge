@@ -69,7 +69,9 @@ internal fun ForgeExerciseMusclePicker(catalog: CoreTrainingLibrary.Catalog, onC
     val group = catalog.groups.firstOrNull { it.id == selection }
     // The artwork slug of every group, so a tap on the body finds its group and the chosen one lights up.
     val slugs = remember(catalog) { catalog.groups.associate { g -> g.id to g.muscleIds.mapNotNull(MuscleMapArt::muscle).toSet() } }
-    val fills = group?.let { g -> slugs[g.id].orEmpty().associateWith { colors.accent } }.orEmpty()
+    // iOS `TrainingMuscleMapAppearance.style`: the chosen group lights in the muscles' own colour.
+    val lit = ForgeBodyStyle.scale().last()
+    val fills = group?.let { g -> slugs[g.id].orEmpty().associateWith { lit } }.orEmpty()
     fun toggle(id: String) { selection = if (selection == id) null else id }
     fun tapped(slug: String) { catalog.groups.firstOrNull { slug in slugs[it.id].orEmpty() }?.let { toggle(it.id) } }
     val needle = query.trim()

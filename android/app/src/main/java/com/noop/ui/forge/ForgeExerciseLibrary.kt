@@ -550,12 +550,11 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
                 else e.equipment.map { equipmentName(it) }.joinToString(", "))
             if (d.unilateral) ReportNote(stringResource(R.string.forge_library_unilateral))
         }
-        val tint = TrainingLane.Strength.color
-        val fills = remember(e, tint) {
-            buildMap {
-                e.secondary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, tint.copy(alpha = 0.35f)) }
-                e.primary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, tint) }
-            }
+        // The same ramp as every other muscle figure: full for the muscles the exercise works first, half for the rest.
+        val scale = ForgeBodyStyle.scale()
+        val fills = buildMap {
+            e.secondary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, MuscleMapArt.scaleColor(scale, 0.5)) }
+            e.primary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, MuscleMapArt.scaleColor(scale, 1.0)) }
         }
         ForgeCard(Modifier.fillMaxWidth()) {
             ForgeSegmented(listOf(stringResource(R.string.forge_th_front), stringResource(R.string.forge_th_back)),

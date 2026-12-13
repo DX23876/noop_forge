@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -296,12 +298,13 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
                 java.text.NumberFormat.getIntegerInstance(Locale.getDefault()).format(energy.last().roundToInt()), "kcal", energy.takeLast(30))) else emptyList())
         if (tiles.isNotEmpty()) {
             tiles.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                     pair.forEach { t ->
                         val key = t.key
                         val values = t.values
                         MetricTile(area.icon, tint, t.label, t.value, t.unit.ifEmpty { null }, noData,
-                                   Modifier.weight(1f).clickable(role = Role.Button) {
+                                   Modifier.weight(1f).fillMaxHeight().heightIn(min = METRIC_TILE_MIN_HEIGHT)
+                                       .clickable(role = Role.Button) {
                                        // A measure with a page of its own opens it, as iOS opens `MetricDetailView`.
                                        val vital = key?.let(CATALOG_VITAL_PAGES::get)
                                        if (vital != null && onOpenVital != null) onOpenVital(vital)

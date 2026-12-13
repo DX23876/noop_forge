@@ -818,3 +818,7 @@ too); Analysis as four tiles with "Fitness & progress" as its own page; "Bring i
 source in Devices and data sources. Checked: core `swift build` and the touched tests, `compileDemoDebugKotlin`,
 the demo APK on the emulator, the i18n gate, the Tools tests (757), the doc lint. Known gap: Android's "Fitness &
 progress" has neither the iPhone's progress section for chosen lifts and sports nor its VO2max card.
+
+Owner's findings after that round, fixed on Android: worked muscles were still drawn graphite (rows, routine
+figures, muscle map, exercise page) where the iPhone draws them in the Training orange since 2026-12-05; a metric
+tile without a value or a line was shorter than its neighbour. Checked with emulator photos.

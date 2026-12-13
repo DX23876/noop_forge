@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -163,8 +165,8 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
                        below = sparks[metric]?.let { values -> @Composable { KeyTileSpark(values, tint) } })
         }
         gridded.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                row.forEach { Tile(it, Modifier.weight(1f)) }
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                row.forEach { Tile(it, Modifier.weight(1f).fillMaxHeight()) }
                 repeat(columns - row.size) { Box(Modifier.weight(1f)) }
             }
         }

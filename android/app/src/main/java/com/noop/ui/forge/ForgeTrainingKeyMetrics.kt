@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
 import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontWeight
@@ -139,8 +141,10 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
                        below = @Composable { MiniBars(perWeek, Forge.colors.accent) }) }
         }
         tiles.chunked(2).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                pair.forEach { it(Modifier.weight(1f)) }
+            // One height per row and never below iOS's `ForgeMetricTile` minimum: a tile without a value or a line
+            // is no smaller than its neighbour.
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                pair.forEach { it(Modifier.weight(1f).fillMaxHeight().heightIn(min = METRIC_TILE_MIN_HEIGHT)) }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }

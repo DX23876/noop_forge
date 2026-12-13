@@ -215,6 +215,9 @@ enum class ChargeBand { Depleted, Low, Moderate, Primed, Peak;
 /** The ring colour of a Charge score: its band's stop on the recovery ramp (`chargeRingColor`). */
 fun ForgeColors.chargeRing(score: Double): Color = recoveryStops[ChargeBand.of(score).ordinal].second
 
+/** The least height of a key metric tile (iOS `ForgeMetricTile.minHeight`). */
+internal val METRIC_TILE_MIN_HEIGHT = 132.dp
+
 /** A key metric tile: icon plate, small caps label, the value with its unit. */
 @Composable
 fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, unit: String?, noData: String,
