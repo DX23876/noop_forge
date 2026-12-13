@@ -68,6 +68,10 @@ import com.noop.notif.ReportAnswerNotifier
 import com.noop.notif.TrainingLoadNotifier
 import com.noop.notif.WristAlertAccess
 import com.noop.ui.AppViewModel
+import com.noop.ui.CoachSettingsScreen
+import com.noop.ui.CoachSettingsSection
+import com.noop.ui.CoachViewModel
+import com.noop.ui.coachSectionTitle
 import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.ClockPrefs
 import com.noop.ui.DoubleTapAction
@@ -392,10 +396,15 @@ internal fun WristAlertsShortcut(master: Boolean) {
 }
 
 @Composable
-private fun FeatureShortcut(label: Int, showLink: Boolean = true, content: @Composable (close: () -> Unit) -> Unit) {
+private fun FeatureShortcut(
+    label: Int,
+    showLink: Boolean = true,
+    title: String = stringResource(label),
+    content: @Composable (close: () -> Unit) -> Unit,
+) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
     // Keep the open page in place when enabling alerts hides its shortcut.
-    if (showLink) LinkRow(stringResource(label), null, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
+    if (showLink) LinkRow(title, null, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
     if (open) {
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -439,6 +448,21 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
         }
         RowDivider()
         NotificationShortcut(NotificationTarget.Goals, R.string.goal_notifications)
+        RowDivider()
+        CoachContactShortcut()
+    }
+}
+
+@Composable
+private fun CoachContactShortcut() {
+    val section = CoachSettingsSection.Contact
+    val title = coachSectionTitle(section) ?: stringResource(R.string.notif_own_coach)
+    FeatureShortcut(R.string.notif_own_coach, title = title) { close ->
+        ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+            Hosted(title, close) {
+                CoachSettingsScreen(viewModel<CoachViewModel>(), section = section)
+            }
+        }
     }
 }
 
