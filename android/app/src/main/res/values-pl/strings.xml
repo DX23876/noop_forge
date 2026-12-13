@@ -9052,4 +9052,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="alarm_buzz_connect_help">Połącz opaskę, aby z tego korzystać. Zawibruje o najwcześniejszej porze jako łagodniejsze pierwsze budzenie.</string>
     <string name="alarm_strap_connect_help">Połącz opaskę, aby to włączyć. Alarm jest zapisany na samej opasce. Potwierdzone na WHOOP 4.0, na 5.0 i MG nadal eksperymentalne. Zachowaj alarm zapasowy na ważne okazje.</string>
     <string name="alarm_guaranteed_wake">Pewne budzenie</string>
+    <string name="forge_ih_lag_counts">%1$s · %2$s</string>
 </resources>

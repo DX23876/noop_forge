@@ -461,7 +461,7 @@ fun CompareScreen(vm: AppViewModel) {
 
     LazyScreenScaffold(
         title = uiString(R.string.l10n_compare_screen_compare_8d105cf4),
-        subtitle = StudioText.t("Overlay signals, draw conclusions."),
+        // iOS shows this line only in the classic look (`classicOnlySubtitle`); the Forge page has none.
         // Liquid sky backdrop (LiquidScreenSky.kt) in the scaffold's topBackground slot, gated on the
         // day-cycle preference — the same pilot plumbing the liquid Today uses.
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
@@ -473,51 +473,15 @@ fun CompareScreen(vm: AppViewModel) {
         // ── Metric picker section (chips + range control)
         item {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            SectionHeader(stringResource(R.string.forge_cmp_metrics), overline = stringResource(R.string.forge_cmp_overline))
+            // iOS `forgeMetricSection`: the chosen metrics as chips in one card headed "Metrics · up to 4", the add
+            // menu under them, then the range on its own below the card.
             NoopCard {
-                Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-                    SegmentedPillControl(
-                        items = CompareRange.entries.toList(),
-                        selection = range,
-                        label = { it.label },
-                        onSelect = {
-                            range = it
-                            ComparePrefs.writeRange(context, it)
-                        },
-                    )
-
-                    // #492: this used to share a row with the segmented range picker. On narrow
-                    // screens the picker consumed the width and collapsed "Add metric" into a
-                    // one-character-wide column. Give the action its own trailing-aligned row so
-                    // both controls retain their intended intrinsic width.
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                    ) {
-                        AddMetricMenu(
-                            selectedCount = selected.size,
-                            maxSelection = maxSelection,
-                            isSelected = { m -> selected.any { it.id == m.id } },
-                            onToggle = { m ->
-                                val existing = selected.firstOrNull { it.id == m.id }
-                                if (existing != null) {
-                                    selected.remove(existing)
-                                } else if (selected.size < maxSelection) {
-                                    selected.add(m)
-                                }
-                                ComparePrefs.writeSelection(context, selected)
-                            },
-                        )
+                Column(verticalArrangement = Arrangement.spacedBy(Metrics.space2)) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(StudioText.t("Metrics"), style = NoopType.title2, color = Palette.textPrimary,
+                             modifier = Modifier.weight(1f))
+                        Text(StudioText.t("up to 4"), style = NoopType.caption, color = Palette.textTertiary)
                     }
-
-                    if (selected.size >= minSelection) {
-                        Text(
-                            rangeCaption,
-                            style = NoopType.footnote,
-                            color = if (anyWidened) Palette.statusWarning else Palette.textTertiary,
-                        )
-                    }
-
                     if (selected.isEmpty()) {
                         Text(
                             uiString(R.string.l10n_compare_screen_nothing_selected_yet_60968db6),
@@ -537,7 +501,34 @@ fun CompareScreen(vm: AppViewModel) {
                             },
                         )
                     }
+                    AddMetricMenu(
+                        selectedCount = selected.size,
+                        maxSelection = maxSelection,
+                        isSelected = { m -> selected.any { it.id == m.id } },
+                        onToggle = { m ->
+                            val existing = selected.firstOrNull { it.id == m.id }
+                            if (existing != null) {
+                                selected.remove(existing)
+                            } else if (selected.size < maxSelection) {
+                                selected.add(m)
+                            }
+                            ComparePrefs.writeSelection(context, selected)
+                        },
+                    )
                 }
+            }
+            SegmentedPillControl(
+                items = CompareRange.entries.toList(),
+                selection = range,
+                label = { it.label },
+                onSelect = {
+                    range = it
+                    ComparePrefs.writeRange(context, it)
+                },
+            )
+            // Only a widened range says so, as on iOS; the reading count is not repeated here.
+            if (selected.size >= minSelection && anyWidened) {
+                Text(rangeCaption, style = NoopType.footnote, color = Palette.statusWarning)
             }
         }
         }

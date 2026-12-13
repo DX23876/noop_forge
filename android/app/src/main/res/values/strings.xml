@@ -8965,4 +8965,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="alarm_buzz_connect_help">Connect your strap to use this. It arms the strap to buzz at your earliest wake time as a gentler first wake-up.</string>
     <string name="alarm_strap_connect_help">Connect your strap to arm this. It is set on the strap’s own alarm. Confirmed on WHOOP 4.0, still experimental on 5.0 and MG. Keep a backup alarm for anything you cannot miss.</string>
     <string name="alarm_guaranteed_wake">Guaranteed wake</string>
+    <string name="forge_ih_lag_counts">%1$s · %2$s</string>
 </resources>

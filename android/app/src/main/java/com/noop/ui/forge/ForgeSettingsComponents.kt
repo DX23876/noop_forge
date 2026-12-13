@@ -289,9 +289,10 @@ internal fun SettingsCard(title: String?, blurb: String?, icon: ImageVector? = n
  */
 @Composable
 internal fun SettingsGroupHeader(title: String) {
-    Text(title.uppercase(), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
+    // As iOS `SettingsListTitle`: the title as written, subheadline semibold, not capitals.
+    Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
          color = Forge.colors.textSecondary,
-         modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4).padding(top = ForgeMetrics.space2)
+         modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp).padding(top = ForgeMetrics.space2)
              .semantics { heading() })
 }
 

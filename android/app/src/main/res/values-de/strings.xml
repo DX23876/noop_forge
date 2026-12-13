@@ -8905,4 +8905,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="alarm_buzz_connect_help">Verbinde deinen Strap, um das zu nutzen. Er vibriert dann zur frühesten Weckzeit als sanfteres erstes Wecken.</string>
     <string name="alarm_strap_connect_help">Verbinde deinen Strap, um das einzuschalten. Der Wecker liegt auf dem Strap selbst. Bestätigt auf WHOOP 4.0, auf 5.0 und MG noch experimentell. Behalte für alles Wichtige einen Ersatzwecker.</string>
     <string name="alarm_guaranteed_wake">Sicheres Wecken</string>
+    <string name="forge_ih_lag_counts">%1$s · %2$s</string>
 </resources>

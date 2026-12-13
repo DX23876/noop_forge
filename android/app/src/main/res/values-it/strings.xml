@@ -8951,4 +8951,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="alarm_buzz_connect_help">Collega la fascia per usare questa opzione. Vibrerà all’orario più presto come primo risveglio più dolce.</string>
     <string name="alarm_strap_connect_help">Collega la fascia per attivarla. La sveglia è salvata sulla fascia stessa. Confermato su WHOOP 4.0, ancora sperimentale su 5.0 e MG. Tieni una sveglia di riserva per gli impegni importanti.</string>
     <string name="alarm_guaranteed_wake">Risveglio sicuro</string>
+    <string name="forge_ih_lag_counts">%1$s · %2$s</string>
 </resources>

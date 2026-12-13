@@ -1,5 +1,7 @@
 package com.noop.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.size
 import com.noop.core.StudioText
 import com.noop.R
 import androidx.compose.ui.res.stringResource
@@ -87,6 +89,10 @@ fun SmartAlarmScreen(vm: AppViewModel) {
         title = uiString(R.string.l10n_smart_alarm_screen_alarms_131dd3d6),
         subtitle = uiString(R.string.alarm_page_subtitle),
     ) {
+        // iOS `windowHero`: the next strap wake as large as it can be, how long until it goes off and the
+        // evening nudge under it.
+        item { NextWakeHero(vm) }
+
         // The guaranteed-wake card always shows so the safety promise is the first thing read.
         item {
             // #1858: the card names a specific time ("a backup alarm is set for 04:45"), so with per-day
@@ -252,6 +258,81 @@ fun SmartAlarmScreen(vm: AppViewModel) {
         // settings and the strap alarm), which read as an interruption. It's reference detail, not a control,
         // so it belongs at the BOTTOM after every alarm/reminder control, moved here.
         item { ExplanationCard() }
+    }
+}
+
+/**
+ * The page's answer first (iOS `windowHero` in the Forge look): the next wake in large figures, the countdown to
+ * the strap alarm with its date and time when the alarm will arm, and the wind-down time under it. The time and the
+ * countdown come from ONE resolver and ONE clock, the same `nextSmartAlarmEpochSec` that arms the strap, so the
+ * figures cannot disagree with what the strap was sent.
+ */
+@Composable
+private fun NextWakeHero(vm: AppViewModel) {
+    val context = LocalContext.current
+    val smartAlarm by vm.smartAlarmEnabled.collectAsStateWithLifecycle()
+    val alarmMinutes by vm.smartAlarmMinutes.collectAsStateWithLifecycle()
+    val alarmWeekdays by vm.smartAlarmWeekdays.collectAsStateWithLifecycle()
+    val alarmDayOverrides by vm.smartAlarmDayOverrides.collectAsStateWithLifecycle()
+    val usualWake by vm.phoneAlarmTargetMinutes.collectAsStateWithLifecycle()
+    val windDownOn by vm.windDownEnabled.collectAsStateWithLifecycle()
+    val live = vm.live.collectAsStateWithLifecycle().value
+    // A 5/MG arms the strap alarm only with Experimental probes on (#111); otherwise there is nothing to count to.
+    val willArm = smartAlarm && (!live.whoop5Detected || PuffinExperiment.from(context).isEnabled)
+    val nowMs by produceState(initialValue = System.currentTimeMillis()) {
+        while (true) {
+            value = System.currentTimeMillis()
+            kotlinx.coroutines.delay(60_000L)
+        }
+    }
+    val nextEpochSec = remember(nowMs, willArm, alarmMinutes, alarmWeekdays, alarmDayOverrides) {
+        if (willArm) nextSmartAlarmEpochSec(alarmMinutes, alarmWeekdays, nowMs = nowMs, dayOverrides = alarmDayOverrides)
+        else null
+    }
+    val next = nextEpochSec?.let { java.util.Calendar.getInstance().apply { timeInMillis = it * 1000L } }
+    val wakeMinutes = next?.let { it.get(java.util.Calendar.HOUR_OF_DAY) * 60 + it.get(java.util.Calendar.MINUTE) }
+        ?: if (smartAlarm) alarmMinutes else usualWake
+
+    NoopCard(padding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(hhmm(wakeMinutes), style = NoopType.number(56f, FontWeight.Bold), color = Palette.textPrimary)
+            if (next != null) {
+                val total = ((next.timeInMillis - nowMs) / 60_000L).toInt().coerceAtLeast(0)
+                val days = total / (24 * 60)
+                val hours = (total % (24 * 60)) / 60
+                val minutes = total % 60
+                val parts = buildList {
+                    if (days > 0) add(pluralStringResource(R.plurals.alarm_countdown_days, days, days))
+                    if (hours > 0) add(pluralStringResource(R.plurals.alarm_countdown_hours, hours, hours))
+                    if (minutes > 0) add(pluralStringResource(R.plurals.alarm_countdown_minutes, minutes, minutes))
+                }
+                val locale = java.util.Locale.getDefault()
+                val stamp = java.text.SimpleDateFormat(
+                    android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMMHHmm"), locale,
+                ).format(next.time)
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        if (parts.isEmpty()) stringResource(R.string.l10n_smart_alarm_screen_alarm_in_less_than_a_minute_9821dce0)
+                        else uiString(R.string.l10n_smart_alarm_screen_alarm_in_1_s_688166e3, parts.joinToString(" ")),
+                        style = NoopType.number(22f), color = Palette.accent,
+                    )
+                    Text(stamp, style = NoopType.footnote, color = Palette.textSecondary)
+                }
+            }
+            if (windDownOn) {
+                val nudge = remember(usualWake) { com.noop.alarm.WindDownStore.from(context).nudgeMinuteOfDay(usualWake) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Bedtime, contentDescription = null, tint = Palette.textSecondary,
+                         modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(StudioText.t("Wind down"), style = NoopType.subhead, color = Palette.textSecondary,
+                         modifier = Modifier.weight(1f))
+                    Text(hhmm(nudge), style = NoopType.number(17f), color = Palette.textPrimary)
+                }
+            } else {
+                Text(StudioText.t("Usual wake"), style = NoopType.subhead, color = Palette.textSecondary)
+            }
+        }
     }
 }
 

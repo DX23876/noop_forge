@@ -184,7 +184,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@Column
         }
-        RangeBar(range, all[CoreRead.Metric.Charge].orEmpty(), today) { rangeName = it.name }
+        RangeBar(range) { rangeName = it.name }
         ChangeSummaryCard(summaryDays, summary)
         // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
         fun window(m: CoreRead.Metric) = resolveWindow(all[m].orEmpty(), range, today).first
@@ -757,47 +757,35 @@ private fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric
     }
 }
 
-/** The range pills with the trailing caption beside them and the reading count below (`TrendsView.rangeBar`). */
+/** The range pills (iOS `ForgeTrendsView.rangePicker`): one capsule, the chosen range filled in the accent. */
 @Composable
-private fun RangeBar(range: TrendRange, charge: List<CoreRead.Point>, today: LocalDate, onPick: (TrendRange) -> Unit) {
+private fun RangeBar(range: TrendRange, onPick: (TrendRange) -> Unit) {
     val colors = Forge.colors
-    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).background(colors.heroFill, RoundedCornerShape(percent = 50)).padding(3.dp)) {
-                TrendRange.entries.forEach { r ->
-                    val selected = r == range
-                    Box(Modifier.weight(1f).height(36.dp)
-                            .background(if (selected) colors.surfaceTop else Color.Transparent, RoundedCornerShape(percent = 50))
-                            .clickable(role = Role.Tab) { onPick(r) },
-                        contentAlignment = Alignment.Center) {
-                        Text(stringResource(r.labelRes), style = Forge.type.subhead,
-                             color = if (selected) colors.text else colors.textSecondary, maxLines = 1)
-                    }
-                }
-            }
-            Spacer(Modifier.width(ForgeMetrics.space2))
-            Column {
-                if (range.days != null) {
-                    Text(stringResource(R.string.forge_tr_trailing).uppercase(), style = Forge.type.overline, color = Forge.sceneInk.secondary)
-                    Text(stringResource(R.string.forge_tr_n_days, range.days).uppercase(), style = Forge.type.overline,
-                         color = Forge.sceneInk.secondary)
-                } else Text(stringResource(R.string.forge_tr_all_history).uppercase(), style = Forge.type.overline,
-                            color = Forge.sceneInk.secondary)
+    Row(Modifier.fillMaxWidth().background(colors.surface.copy(alpha = 0.72f), RoundedCornerShape(percent = 50)).padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        TrendRange.entries.forEach { r ->
+            val selected = r == range
+            Box(Modifier.weight(1f).heightIn(min = 34.dp)
+                    .background(if (selected) colors.accent else Color.Transparent, RoundedCornerShape(percent = 50))
+                    .clip(RoundedCornerShape(percent = 50))
+                    .clickable(role = Role.Tab) { onPick(r) }
+                    .semantics { this.selected = selected },
+                contentAlignment = Alignment.Center) {
+                Text(rangeShort(r), style = Forge.type.footnote.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold),
+                     color = if (selected) colors.onAccent else colors.textSecondary, maxLines = 1)
             }
         }
-        val (window, effective) = resolveWindow(charge, range, today)
-        val n = window.size
-        val widened = effective != range
-        val name = stringResource(effective.nameRes)
-        Text(when {
-                widened && n == 1 -> stringResource(R.string.forge_tr_one_widened, name)
-                widened -> stringResource(R.string.forge_tr_widened, n, name)
-                n == 1 -> stringResource(R.string.forge_tr_one_reading, name)
-                else -> stringResource(R.string.forge_tr_readings, n, name)
-            },
-             style = Forge.type.footnote,
-             color = if (widened) ForgeTokens.StrandPalette.statusWarning.resolve() else Forge.sceneInk.tertiary)
     }
+}
+
+/** The pill's word for a range, as iOS's `rangeShort`. */
+private fun rangeShort(r: TrendRange): String = when (r) {
+    TrendRange.Week -> StudioText.t("Week")
+    TrendRange.Month -> StudioText.t("Month")
+    TrendRange.Quarter -> StudioText.t("3 mo.")
+    TrendRange.Half -> StudioText.t("6 mo.")
+    TrendRange.Year -> StudioText.t("Year")
+    TrendRange.All -> StudioText.t("All")
 }
 
 /**
@@ -1301,12 +1289,20 @@ private fun ChangeSummaryCard(days: Int, summary: CoreTrendsChange.Summary?) {
     val good = colors.charge
     val bad = colors.effort
     val quiet = colors.textTertiary
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.forge_tr_changed).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
-        Text(pluralStringResource(R.plurals.forge_tr_compared, days, days), style = Forge.type.footnote, color = colors.textSecondary)
-        Spacer(Modifier.height(ForgeMetrics.space2))
-        Text(title, style = Forge.type.title2, color = colors.text)
-        Text(detail, style = Forge.type.subhead, color = colors.textSecondary)
+    // Washed in Charge when more got better, in Effort when more got worse (iOS `overview`).
+    val wash = when { better > worse -> colors.charge; worse > better -> colors.effort; else -> null }
+    ForgeCard(Modifier.fillMaxWidth(), wash = wash) {
+        Text(pluralStringResource(R.plurals.forge_tr_compared, days, days),
+             style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        Text(title, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
+        Spacer(Modifier.height(4.dp))
+        Text(detail, style = Forge.type.body, color = colors.text)
+        // What the lead's move means, in the iPhone's words for it (`TrendsChangeSummary.meaning`).
+        loaded.lead?.let { lead -> changeMeaning(lead) }?.let {
+            Spacer(Modifier.height(6.dp))
+            Text(it, style = Forge.type.caption, color = colors.textSecondary)
+        }
         Spacer(Modifier.height(ForgeMetrics.space3))
         Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             listOf(better to good, worse to bad, steady to quiet.copy(alpha = 0.4f)).filter { it.first > 0 }.forEach { (n, c) ->
@@ -1359,4 +1355,33 @@ private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
             }
         }
     }
+}
+
+/** What a measure's move means, by its verdict and direction: the iPhone's sentence for it (`TrendsChangeSummary.meaning`). */
+private fun changeMeaning(row: CoreTrendsChange.Row): String {
+    if (row.verdict == CoreTrendsChange.Verdict.Steady) {
+        return StudioText.t("No real change. Steady is good when the level is where you want it.")
+    }
+    val better = row.verdict == CoreTrendsChange.Verdict.Better
+    val key = when (row.key) {
+        "recovery" -> if (better) "Your body bounced back better on most mornings. Keep the habits that got you here."
+                      else "Your body recovered less on most mornings. An easier day or an earlier night helps it catch up."
+        "hrv" -> if (better) "Higher variability usually means your nervous system is relaxed and recovering well."
+                 else "Lower variability often follows hard training, short sleep, stress or a cold coming on."
+        "rhr" -> if (better) "A lower resting pulse is a classic sign of growing fitness and good recovery."
+                 else "A rising resting pulse can mean fatigue, stress, alcohol or a cold. Worth an easier day."
+        "sleep_total_min" -> if (better) "More sleep gives your body more time to repair. It shows up in your scores."
+                             else "Shorter nights add up. Even 30 minutes earlier to bed makes a difference."
+        "sleep_consistency" -> if (better) "Regular bed and wake times keep your body clock steady and your sleep deeper."
+                               else "Your sleep times drifted. A fixed wake time is the easiest anchor."
+        "stress" -> if (better) "Calmer days: your heart spent less time under strain outside of training."
+                    else "More strain in daily life. Short breaks and slow breathing help your body settle."
+        "steps" -> if (better) "More everyday movement is one of the strongest levers for long-term health."
+                   else "Fewer steps than before. A short walk after meals is an easy way back."
+        "strain" -> if (row.change > 0) "You trained more than before. Make sure your recovery keeps pace."
+                    else "You trained less than before. Fine for a rest week, otherwise a nudge to move."
+        "resp_rate" -> "Breathing rate at night usually stays very stable. A clear, lasting rise can be an early sign of illness."
+        else -> "Day-to-day weight is mostly water. The trend over several weeks is what counts."
+    }
+    return StudioText.t(key)
 }

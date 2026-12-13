@@ -8982,4 +8982,5 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="alarm_buzz_connect_help">Connectez votre bracelet pour utiliser cette option. Il vibrera à l’heure la plus tôt pour un premier réveil plus doux.</string>
     <string name="alarm_strap_connect_help">Connectez votre bracelet pour l’activer. L’alarme est enregistrée sur le bracelet lui-même. Confirmé sur WHOOP 4.0, encore expérimental sur 5.0 et MG. Gardez une alarme de secours pour tout réveil important.</string>
     <string name="alarm_guaranteed_wake">Réveil garanti</string>
+    <string name="forge_ih_lag_counts">%1$s · %2$s</string>
 </resources>

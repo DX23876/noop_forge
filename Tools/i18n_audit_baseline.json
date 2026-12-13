@@ -85,10 +85,6 @@
       "of %.1f L"
     ],
     [
-      "android/app/src/main/java/com/noop/ui/InsightsHubScreen.kt",
-      "d = %.2f"
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/InsightsScreen.kt",
       "r = %+.2f"
     ],
