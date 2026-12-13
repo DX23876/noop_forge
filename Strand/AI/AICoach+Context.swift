@@ -360,7 +360,7 @@ extension AICoachEngine {
         let days = summaries.filter { $0.day < today }.compactMap { summary -> BurnDay? in
             guard let total = summary.totalBurnedSoFar else { return nil }
             return BurnDay(day: summary.day, totalKcal: total, source: summary.source,
-                           coverage: summary.coverage.energy)
+                           coverage: summary.coverage.energy, restingKcal: summary.estimatedBMR24h)
         }
         let burn = EnergyPlanning.measuredBurn(days: days)
         if let measured = burn.measuredMeanKcal ?? burn.allDaysMeanKcal {

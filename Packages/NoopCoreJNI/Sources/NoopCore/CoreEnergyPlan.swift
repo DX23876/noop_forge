@@ -69,7 +69,7 @@ enum CoreEnergyPlan {
         // Today is excluded: a day still in progress has a partial total.
         let burn = EnergyPlanning.measuredBurn(days: summaries.filter { $0.day < today }.compactMap { s in
             s.totalBurnedSoFar.map { BurnDay(day: s.day, totalKcal: $0, source: s.source, coverage: s.coverage.energy,
-                                             everydayKcal: s.everydayBurnedSoFar) }
+                                             everydayKcal: s.everydayBurnedSoFar, restingKcal: s.estimatedBMR24h) }
         })
         let nutrition = await NutritionReads.nutritionByDay(store: reader.store,
             from: StoreReader.localDayKey(now.addingTimeInterval(-Double(windowDays) * 86_400)), to: today)
