@@ -52,7 +52,6 @@ class NoopApplication : Application() {
         CrashCapture.recordSystemExit(this)
         // Notification access may have been revoked while the process was stopped.
         com.noop.notif.WristAlertAccess.reconcile(this)
-        com.noop.notif.QuietHoursDnd.restore(this)
         // #91: the cache is trimmed once it passes its budget, off the main thread.
         Thread({ runCatching { com.noop.storage.CacheJanitor.run(this) } }, "cache-janitor").start()
         // The core's ChatGPT sign-in is copied to the encrypted store after every coach call.
@@ -86,6 +85,8 @@ class NoopApplication : Application() {
         // Android without Room (docs/fork/android/CORE-ONLY-PLAN.md): the data access runs in the core's store,
         // and the core scores every day; the Kotlin engine stands down whenever the core is in this build.
         com.noop.core.CoreDb.init(this)
+        // Quiet Hours can open the sleep store on its worker. Swift must load on the main thread first.
+        com.noop.notif.QuietHoursDnd.restore(this)
         com.noop.analytics.IntelligenceEngine.coreOwnsScores = { com.noop.core.SwiftCore.available }
         com.noop.core.CoreMath.enabled = { com.noop.core.SwiftCore.available }
         // The Body page's and the journal's reminders re-arm at their clock time, as iOS refreshes them on launch.
