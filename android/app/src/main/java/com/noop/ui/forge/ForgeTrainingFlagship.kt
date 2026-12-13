@@ -611,11 +611,11 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRa
     var weekMinutes by remember { mutableIntStateOf(120) }
     var pickingDate by remember { mutableStateOf(false) }
     var days by remember { mutableStateOf(setOf(1, 3, 6)) }
-    var start by remember { mutableIntStateOf(0) }
-    val steps by produceState(emptyList<String>(), tier) {
-        value = withContext(Dispatchers.IO) { CoreTrainingFlagship.preview(kind, tier) }
+    var start by remember(kind, tier) { mutableIntStateOf(0) }
+    var steps by remember(kind, tier) { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(kind, tier) {
+        steps = withContext(Dispatchers.IO) { CoreTrainingFlagship.preview(kind, tier) }
     }
-    LaunchedEffect(tier) { start = 0 }
     com.noop.ui.NoopPageDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (kind == "walk") t.walkPlanName else t.runPlanName) },
@@ -672,16 +672,20 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRa
                     }
                 }
                 Text(t.more.daysCaption, style = Forge.type.footnote, color = Forge.colors.textSecondary)
-                Text(t.startAt, style = Forge.type.footnote, color = Forge.colors.textSecondary)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.IconButton(enabled = start > 0, onClick = { start-- }) {
-                        Icon(Icons.Rounded.Remove, contentDescription = t.startAt)
+                steps.getOrNull(start)?.let { stage ->
+                    Text(t.startAt, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(com.noop.core.StudioText.t("Stage %lld of %lld", start + 1, steps.size),
+                             style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.IconButton(enabled = start > 0, onClick = { start-- }) {
+                            Icon(Icons.Rounded.Remove, contentDescription = t.startAt)
+                        }
+                        androidx.compose.material3.IconButton(enabled = start < steps.lastIndex, onClick = { start++ }) {
+                            Icon(Icons.Rounded.Add, contentDescription = t.startAt)
+                        }
                     }
-                    androidx.compose.material3.IconButton(enabled = start < steps.size - 1, onClick = { start++ }) {
-                        Icon(Icons.Rounded.Add, contentDescription = t.startAt)
-                    }
+                    Text(stage, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 }
-                steps.getOrNull(start)?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
                 Text(t.painNote, style = Forge.type.footnote, color = Forge.colors.textTertiary)
             }
         },

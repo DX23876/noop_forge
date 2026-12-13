@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,12 +59,16 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -79,9 +84,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -1725,6 +1733,41 @@ fun noopFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.col
 
 
 
+/** A modal page whose background extends behind the system bars, with its controls inset. */
+@Composable
+@Suppress("DEPRECATION")
+fun NoopPageSurface(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
+    val ground = if (com.noop.ui.forge.ForgeDesign.preview) {
+        com.noop.ui.forge.forgeColors(com.noop.ui.forge.forgeDark()).canvas
+    } else {
+        Palette.surfaceBase
+    }
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(decorFitsSystemWindows = false),
+    ) {
+        val view = LocalView.current
+        val window = (view.parent as? DialogWindowProvider)?.window
+        val lightBars = ground.luminance() > 0.5f
+        SideEffect {
+            window?.let {
+                // Compose's custom-width dialog sizes the window to screenHeightDp, which can exclude the bars.
+                val fill = android.view.WindowManager.LayoutParams.MATCH_PARENT
+                if (it.attributes.width != fill || it.attributes.height != fill) it.setLayout(fill, fill)
+                it.statusBarColor = android.graphics.Color.TRANSPARENT
+                it.navigationBarColor = android.graphics.Color.TRANSPARENT
+                WindowCompat.getInsetsController(it, view).apply {
+                    isAppearanceLightStatusBars = lightBars
+                    isAppearanceLightNavigationBars = lightBars
+                }
+            }
+        }
+        Box(
+            Modifier.fillMaxSize().background(ground).safeDrawingPadding(),
+        ) { content() }
+    }
+}
+
 /**
  * A full-page form in the place of a small dialog, as iOS shows its editing sheets: the dismiss action on the left
  * and the confirm action on the right of a top bar, the title under it and the form below. Same slots as
@@ -1738,12 +1781,9 @@ fun NoopPageDialog(
     title: @androidx.compose.runtime.Composable () -> Unit,
     text: @androidx.compose.runtime.Composable () -> Unit,
 ) {
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onDismissRequest,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-    ) {
+    NoopPageSurface(onDismissRequest) {
         androidx.compose.foundation.layout.Column(
-            androidx.compose.ui.Modifier.fillMaxSize().background(Palette.surfaceBase)
+            androidx.compose.ui.Modifier.fillMaxSize()
                 .padding(horizontal = Metrics.screenPadding, vertical = 12.dp),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
         ) {

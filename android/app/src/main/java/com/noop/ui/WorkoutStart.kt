@@ -124,8 +124,8 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
             showLiveWorkout = true
         }
     }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Palette.surfaceBase)) {
+    NoopPageSurface(onDismiss) {
+        Column(Modifier.fillMaxSize()) {
             Column(
                 Modifier.weight(1f).verticalScroll(sportScroll).padding(Metrics.screenPadding),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
@@ -140,7 +140,6 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 Text(androidx.compose.ui.res.stringResource(R.string.ws_explainer), style = NoopType.footnote,
                      color = Palette.textSecondary)
                 if (strength != null) {
-                    Overline(androidx.compose.ui.res.stringResource(R.string.ws_strength))
                     val plan = strength.todayTitles.isNotEmpty()
                     StartCard(Icons.Rounded.FitnessCenter,
                               androidx.compose.ui.res.stringResource(if (plan) R.string.forge_th_start_today else R.string.forge_th_freestyle),
@@ -153,7 +152,8 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                                   androidx.compose.ui.res.stringResource(R.string.forge_training_exercises_count, r.exercises),
                                   Palette.accent) { onDismiss(); strength.onRoutine(r.id) }
                     }
-                    Overline(androidx.compose.ui.res.stringResource(R.string.ws_activities), modifier = Modifier.padding(top = 6.dp))
+                    Text(androidx.compose.ui.res.stringResource(R.string.ws_activities), style = NoopType.title2,
+                         color = Palette.textPrimary, modifier = Modifier.padding(top = 6.dp))
                 }
                 // The target zone, as iOS's zone picker on the start screen; remembered for the next workout.
                 var target by remember { mutableStateOf(WorkoutVoicePrefs.targetZone(context)) }
