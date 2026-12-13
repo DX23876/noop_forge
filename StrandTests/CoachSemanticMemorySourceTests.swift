@@ -37,7 +37,10 @@ final class CoachSemanticMemorySourceTests: XCTestCase {
         let text = documents.map(\.text).joined(separator: "\n")
 
         XCTAssertTrue(text.contains(user.text))
-        XCTAssertFalse(text.contains(assistant.text))
+        // What the coach said is indexed too since the memory learns its own statements, but only as a
+        // coach statement, never as something the wearer said.
+        XCTAssertTrue(documents.contains { $0.sourceKind == .coachStatement && $0.text.contains(assistant.text) })
+        XCTAssertFalse(documents.contains { $0.sourceKind != .coachStatement && $0.text.contains(assistant.text) })
         // The answer label follows the app's language. It used to be a hardcoded "Ja"/"Nein" for all
         // nine shipped languages — text that is both embedded by Nomic and handed to the model as
         // context, so it embedded a token the user's own questions could never match. Asserted through
