@@ -14,5 +14,8 @@ final class CoreCompareTests: XCTestCase {
         let shifted = CoreCompare.output(titles: ["A", "B"], rows: [a, b], shift: .oneDay, phrase: "the last month")
         XCTAssertEqual(shifted.pairs.first?.n, 2, "A on the 1st and 2nd meets B on the 2nd and 3rd")
         XCTAssertTrue(shifted.offersShift)
+        // The scatter's dots are the paired days; a pairing too thin to read draws no fit line.
+        XCTAssertEqual(shifted.pairs.first?.points, [[1, 5], [2, 6]])
+        XCTAssertEqual(shifted.pairs.first?.showsFitLine, false)
     }
 }

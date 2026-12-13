@@ -16,6 +16,10 @@ enum CoreCompare {
         let verdict: String
         let caption: String
         let sentence: String
+        /// The paired days as `[a, b]`, one dot each on the scatter (iOS `ForgePairScatter`), and whether its fit
+        /// line is drawn (`CompareReading.Reading.showsFitLine`: only through a clear relation).
+        var points: [[Double]] = []
+        var showsFitLine: Bool = false
     }
     struct Output: Encodable {
         /// Per series, the unbroken stretch of each row (`CompareReading.runs`).
@@ -66,7 +70,8 @@ enum CoreCompare {
         var pairs = zip(found, readings).map { f, reading in
             Pair(a: f.a, b: f.b, n: reading.n, r: reading.correlation?.r, verdict: reading.verdict.rawValue,
                  caption: caption(titles[f.a], titles[f.b], n: reading.n, shift: shift),
-                 sentence: sentence(titles[f.a], titles[f.b], r: reading.correlation?.r ?? 0, verdict: reading.verdict))
+                 sentence: sentence(titles[f.a], titles[f.b], r: reading.correlation?.r ?? 0, verdict: reading.verdict),
+                 points: f.days.map { [$0.a, $0.b] }, showsFitLine: reading.showsFitLine)
         }
         // Clear relationships first, then the strongest; pairs with too few days last (iOS `pairResults`).
         pairs.sort { l, r in
