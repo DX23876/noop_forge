@@ -86,7 +86,7 @@ import java.util.Calendar
 
 // MARK: - Domain model (mirrors NotificationSettingsStore.swift)
 
-/** Haptic pattern fired on the strap; only the repeat count varies. */
+/** Wrist alert pattern. The loops value is the total number of pulses, including the first. */
 internal enum class BuzzPattern(val label: String, val loops: Int) {
     Single("Single", 1),
     Double("Double", 2),
@@ -326,7 +326,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
                     label = uiString(R.string.l10n_notifications_settings_screen_test_buzz_deeab5ae),
                     icon = Icons.Filled.GraphicEq,
                     enabled = live.bonded,
-                    onClick = { vm.buzz(loops = 2) },
+                    onClick = { vm.buzzWristAlert(2) },
                 )
             }
 
@@ -375,7 +375,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
                 callsPattern = it
                 NotifPrefs.setCallPattern(context, it)
             },
-            onTest = { vm.buzz(loops = callsPattern.loops) },
+            onTest = { vm.buzzWristAlert(callsPattern.loops) },
         )
 
         // #1115 follow-up: buzz the strap when the phone's native Clock fires a timer or alarm
@@ -423,7 +423,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
                     patternState[app.id] = pattern
                     NotifPrefs.setAppPattern(context, app.id, pattern)
                 },
-                onTest = { app -> vm.buzz(loops = (patternState[app.id] ?: app.category.defaultPattern).loops) },
+                onTest = { app -> vm.buzzWristAlert((patternState[app.id] ?: app.category.defaultPattern).loops) },
             )
         }
 

@@ -83,7 +83,7 @@ internal object CallAlertController {
         }
 
         val ble = (context.applicationContext as? NoopApplication)?.ble ?: return
-        ble.buzz(NotifPrefs.callLoops(context))
+        ble.buzzWristAlert(NotifPrefs.callLoops(context))
         buzzCount += 1
         lastBuzzAtMs = now
         scheduleNext()
