@@ -43,6 +43,19 @@ class MaverickHapticBodyTest {
     }
 
     @Test
+    fun presetBuzzEncodesRepeatsAfterTheFirstPulseOnBothFamilies() {
+        for (pulses in 1..8) {
+            val repeats = (pulses - 1).toByte()
+            assertArrayEquals(
+                byteArrayOf(2, repeats, 0, 0, 0),
+                WhoopBleClient.buzzPayload(pulses, DeviceFamily.WHOOP4),
+            )
+            val payload = WhoopBleClient.buzzPayload(pulses, DeviceFamily.WHOOP5)
+            assertEquals(repeats.toInt(), WhoopBleClient.maverickHapticBody(payload)[11].toInt())
+        }
+    }
+
+    @Test
     fun theFourBuzzPatternsAllDiffer() {
         // The whole point of #926: Single/Double/Triple/Long must not collapse to one value.
         val wire = listOf(1, 2, 3, 5).map { body(it)[11].toInt() }
