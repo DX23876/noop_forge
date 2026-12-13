@@ -360,7 +360,7 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
                     if (top.page.hosted) HostedPage(top.page, viewModel, onBack = ::pop)
                     else Page(top.page, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
                               onOpenPage = { push(Route.Page(it)) },
-                              fromWristAlerts = shown.getOrNull(shown.lastIndex - 1) == Route.Page(ForgeSettingsPage.WristAlerts))
+                              fromTraining = shown.getOrNull(shown.lastIndex - 1) == Route.Page(ForgeSettingsPage.Training))
                 is Route.Sub -> SubScreen(top.sub, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
                                           onOpenPage = { push(Route.Page(it)) })
             }
@@ -522,7 +522,7 @@ internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composabl
 
 @Composable
 private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit,
-                 onOpenPage: (ForgeSettingsPage) -> Unit, fromWristAlerts: Boolean) {
+                 onOpenPage: (ForgeSettingsPage) -> Unit, fromTraining: Boolean) {
     val context = LocalContext.current
     val profile = remember { ProfileStore.from(context) }
     // The stores are plain preferences; one counter re-reads them after a change, as the classic screen does.
@@ -550,9 +550,9 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen)
                 ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen)
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
-                ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage)
+                ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage, scroll, fromTraining)
                 ForgeSettingsPage.Training -> {
-                    TrainingSettingsSection(scroll, fromWristAlerts,
+                    TrainingSettingsSection(onOpenWristAlerts = { onOpenPage(ForgeSettingsPage.WristAlerts) },
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
                                             onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) },
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })

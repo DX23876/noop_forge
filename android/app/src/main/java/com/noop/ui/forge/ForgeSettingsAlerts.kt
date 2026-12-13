@@ -1,6 +1,9 @@
 package com.noop.ui.forge
 
 import android.Manifest
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.foundation.ScrollState
 import android.content.Context
 import android.widget.Toast
 import android.content.pm.PackageManager
@@ -260,6 +263,8 @@ internal fun WristAlertsSection(
     viewModel: AppViewModel,
     onOpen: (ForgeSettingsSub) -> Unit,
     onOpenPage: (ForgeSettingsPage) -> Unit,
+    scroll: ScrollState,
+    fromTraining: Boolean,
 ) {
     val context = LocalContext.current
     val master = rememberWristAlertsEnabled()
@@ -299,16 +304,49 @@ internal fun WristAlertsSection(
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
     }
     SettingsCard(null, null) {
-        LinkRow(stringResource(R.string.training_wrist_alerts), null, trailingIcon = Icons.Rounded.OpenInNew) {
-            onOpenPage(ForgeSettingsPage.Training)
-        }
-        RowDivider()
         LinkRow(stringResource(R.string.l10n_automations_screen_choose_double_tap_action_6ac9a313), null,
                 trailingIcon = Icons.Rounded.OpenInNew) {
             onOpenPage(ForgeSettingsPage.StrapActions)
         }
     }
+    // Only the Training shortcut jumps here. Preserve manual scrolling on Back and rotation.
+    var jumpPending by rememberSaveable { mutableStateOf(fromTraining) }
+    var wristTop by remember { mutableStateOf<Int?>(null) }
+    val anchor = if (jumpPending) Modifier.onGloballyPositioned {
+        wristTop = it.positionInParent().y.toInt()
+    } else Modifier
+    Box(anchor) { TrainingWristCard(master) }
+    if (jumpPending) {
+        LaunchedEffect(wristTop) {
+            val top = wristTop ?: return@LaunchedEffect
+            scroll.scrollTo(top)
+            jumpPending = false
+        }
+    }
     HealthWristCard(viewModel, master)
+}
+
+@Composable
+private fun TrainingWristCard(master: Boolean) {
+    val context = LocalContext.current
+    var intervals by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.INTERVALS)) }
+    var live by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.LIVE_SESSION)) }
+    var workout by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.WORKOUT)) }
+    SettingsCard(stringResource(R.string.forge_training),
+                 if (master) null else stringResource(R.string.training_wrist_disabled),
+                 active = master && (intervals || live || workout)) {
+        ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), intervals, enabled = master) {
+            intervals = it; HapticPrefs.setEnabled(context, HapticPrefs.INTERVALS, it)
+        }
+        RowDivider()
+        ToggleRow(stringResource(R.string.haptics_live_session_label), stringResource(R.string.fsp3_haptics_live_help), live, enabled = master) {
+            live = it; HapticPrefs.setEnabled(context, HapticPrefs.LIVE_SESSION, it)
+        }
+        RowDivider()
+        ToggleRow(stringResource(R.string.haptics_workout_label), stringResource(R.string.fsp3_haptics_workout_help), workout, enabled = master) {
+            workout = it; HapticPrefs.setEnabled(context, HapticPrefs.WORKOUT, it)
+        }
+    }
 }
 
 @Composable
