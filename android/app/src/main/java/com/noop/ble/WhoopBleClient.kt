@@ -620,6 +620,8 @@ class WhoopBleClient(
          */
         const val DEFAULT_DEVICE_ID = "my-whoop"
 
+        private const val MAVERICK_MAX_LOOPS = 8
+
         /**
          * Build the WHOOP 5/MG ("maverick") haptic body from a 4.0-shaped `[patternId, loops, 0, 0, 0]`
          * payload, carrying the repeat count through to the wire.
@@ -650,7 +652,7 @@ class WhoopBleClient(
          * falls back to a single pulse rather than indexing out of bounds.
          */
         internal fun maverickHapticBody(payload: ByteArray): ByteArray {
-            val loops = if (payload.size >= 2) (payload[1].toInt() and 0xFF).coerceIn(1, 8) else 1
+            val loops = if (payload.size >= 2) (payload[1].toInt() and 0xFF).coerceIn(1, MAVERICK_MAX_LOOPS) else 1
             return byteArrayOf(
                 0x01,                                   // [0]     REVISION_1
                 47, 152.toByte(), 0, 0, 0, 0, 0, 0,     // [1..8]  effects x8 ("notify" preset)
@@ -662,8 +664,7 @@ class WhoopBleClient(
         // WHOOP 4.0 counts repeats after the first pattern. On 5/MG maverickHapticBody
         // already subtracts one, so pass the total through to that encoder.
         internal fun buzzPayload(pulses: Int, family: DeviceFamily): ByteArray {
-            val count = pulses.coerceIn(1, 255)
-            val loops = if (family == DeviceFamily.WHOOP4) count - 1 else count
+            val loops = if (family == DeviceFamily.WHOOP4) pulses - 1 else pulses
             return byteArrayOf(2, loops.toByte(), 0, 0, 0)
         }
 
@@ -5060,8 +5061,10 @@ class WhoopBleClient(
      * "buzz the strap now" action use [buzzStrapOnce] instead (#921).
      */
     fun buzz(loops: Int = 2) {
-        send(CommandNumber.RUN_HAPTICS_PATTERN, buzzPayload(loops, connectedFamily))
-        log("Buzz: patternId=2 requestedPulses=$loops")
+        val family = connectedFamily
+        val n = loops.coerceIn(1, if (family == DeviceFamily.WHOOP5) MAVERICK_MAX_LOOPS else 255)
+        send(CommandNumber.RUN_HAPTICS_PATTERN, buzzPayload(n, family))
+        log("Buzz: patternId=2 loops=$n")
     }
 
     /**
