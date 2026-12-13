@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Edit
@@ -604,27 +605,29 @@ private fun SignalTile(s: Signal, highlightLast: Boolean, modifier: Modifier) {
     }
 }
 
-/** The smart alarm and the wind-down reminder, as iOS's rows in its Tonight block, both opening Alarms. */
 @Composable
-internal fun SleepAlarms(viewModel: AppViewModel, onOpen: () -> Unit) {
+internal fun SleepAlarms(viewModel: AppViewModel, onOpen: () -> Unit, onWindDown: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     val clock = rememberClockFormatter()
     val wake = rememberTomorrowWake(viewModel)
     val store = remember { WindDownStore.from(context) }
-    val reminder = if (!store.enabled) stringResource(R.string.forge_sl_off)
+    val enabled by viewModel.windDownEnabled.collectAsState()
+    val reminder = if (!enabled) stringResource(R.string.forge_sl_off)
         else stringResource(R.string.forge_sl_reminder_at,
                             wake.minusMinutes((store.sleepNeedMinutes + store.leadMinutes).toLong()).format(clock))
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
         AlarmRow(Icons.Rounded.Alarm, stringResource(R.string.forge_sl_smart_alarm),
                  stringResource(R.string.forge_sl_smart_alarm_sub, wake.format(clock)), onOpen)
         Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-        AlarmRow(Icons.Rounded.Bedtime, stringResource(R.string.forge_sl_wind_down), reminder, onOpen)
+        AlarmRow(Icons.Rounded.Bedtime, stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f),
+                 reminder, onWindDown, trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew)
     }
 }
 
 @Composable
-private fun AlarmRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+private fun AlarmRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit,
+                     trailingIcon: ImageVector = Icons.Rounded.ChevronRight) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = ForgeMetrics.space4, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
@@ -637,7 +640,7 @@ private fun AlarmRow(icon: ImageVector, title: String, subtitle: String, onClick
             Text(title, style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
             Text(subtitle, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
         }
-        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary,
+        Icon(trailingIcon, contentDescription = null, tint = colors.textTertiary,
              modifier = Modifier.size(18.dp))
     }
 }

@@ -165,6 +165,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         })
     }
     var customizing by remember { mutableStateOf(false) }
+    var windDown by remember { mutableStateOf(false) }
     var alarms by remember { mutableStateOf(false) }
     // The undo offer and the last refusal, held HERE rather than on a night's page: deleting a night takes
     // its page out of the pager, and with it any state that lived there, so the strip that offers to put
@@ -207,11 +208,17 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     val sections = remember(layoutRevision) {
         SleepLayoutDefaults.visible(SleepLayoutPrefs.orderRaw(context), SleepLayoutPrefs.hiddenRaw(context))
     }
+    if (windDown) ForgeOverlayPage(onDismiss = { windDown = false }) {
+        ForgeSettings(viewModel, onClose = { windDown = false }, initialPage = ForgeSettingsPage.Notifications,
+                      notificationTarget = NotificationTarget.Sleep)
+    }
     if (alarms) {
         ForgeOverlayPage(onDismiss = { alarms = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 androidx.activity.compose.BackHandler { alarms = false }
-                ForgeAlarmPage(viewModel, onBack = { alarms = false })
+                Hosted(stringResource(R.string.nav_alarms), onBack = { alarms = false }) {
+                    com.noop.ui.SmartAlarmScreen(viewModel)
+                }
             }
         }
     }
@@ -320,7 +327,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (ForgeDesign.preview) {
             NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need,
                            changes = changes,
-                           onAlarms = { alarms = true }, onDebt = { debtPage = true }, bodyClock = v5?.bodyClock,
+                           onAlarms = { alarms = true }, onWindDown = { windDown = true },
+                           onDebt = { debtPage = true }, bodyClock = v5?.bodyClock,
                            // An add refused for lying on top of a stored sleep offers THAT sleep. Only this
                            // level knows how the nights are paged, so it moves to the one holding the onset.
                            onShowNightAt = { onset ->
@@ -810,7 +818,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
                            tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double,
                            changes: SleepChangeHost,
-                           onAlarms: () -> Unit, onDebt: () -> Unit,
+                           onAlarms: () -> Unit, onWindDown: () -> Unit, onDebt: () -> Unit,
                            bodyClock: com.noop.analytics.CircadianEngine.PhaseEstimate?,
                            onShowNightAt: (Long) -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -932,7 +940,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                             SleepTonightCard(viewModel, need, onAlarms)
                         }
                         SleepDebtLedger(onDebt)
-                        SleepAlarms(viewModel, onAlarms)
+                        SleepAlarms(viewModel, onAlarms, onWindDown)
                         ForgeSleepMarkCard(viewModel)
                     }
                     "history" -> {

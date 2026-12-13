@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import com.noop.ui.forge.LinkRow
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Shield
@@ -58,10 +56,10 @@ import com.noop.ble.PuffinExperiment
  * what. This screen is explicit about that safety guarantee.
  *
  * This is the ONE alarm surface (#766). It hosts the phone-based Wake Window above, the strap's own
- * standalone firmware wake-alarm and a shortcut to the wind-down notification.
+ * standalone firmware wake-alarm and the scheduled wind-down time.
  */
 @Composable
-fun SmartAlarmScreen(vm: AppViewModel, onOpenNotifications: () -> Unit) {
+fun SmartAlarmScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val enabled by vm.phoneAlarmEnabled.collectAsStateWithLifecycle()
     val targetMinutes by vm.phoneAlarmTargetMinutes.collectAsStateWithLifecycle()
@@ -251,17 +249,6 @@ fun SmartAlarmScreen(vm: AppViewModel, onOpenNotifications: () -> Unit) {
         // conflated with the wind-down reminder. Distinct from "Buzz WHOOP 4" above, which arms the strap
         // at the PHONE alarm's time; this card is the strap's standalone schedule.
         item { StrapAlarmCard(vm) }
-
-        item {
-            NoopCard {
-                LinkRow(
-                    uiString(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f),
-                    stringResource(R.string.nav_notifications),
-                    trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew,
-                    onClick = onOpenNotifications,
-                )
-            }
-        }
 
         // #821: the "how the smart wake works" explainer sat in the MIDDLE of the page (between the wake-alarm
         // settings and the strap alarm), which read as an interruption. It's reference detail, not a control,
