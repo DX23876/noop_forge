@@ -46,8 +46,8 @@ class QuietHoursTest {
     @Test fun bedtimeLeadDefaultsToThirtyAndOnlyMovesTheStart() {
         assertEquals(30, NotifPrefs.bedtimeLead(context))
         assertEquals(5, NotifPrefs.LEAD_STEP)
-        assertEquals(120, NotifPrefs.MAX_LEAD)
-        for (lead in 0..120 step 5) {
+        assertEquals(240, NotifPrefs.MAX_LEAD)
+        for (lead in 0..240 step 5) {
             NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, lead)
             assertEquals(lead, NotifPrefs.bedtimeLead(context))
             val (start, end) = NotifPrefs.withBedtimeLead(15, 420, lead)
@@ -56,8 +56,8 @@ class QuietHoursTest {
             assertTrue(NotifPrefs.quietAt(start, start, end))
             assertFalse(NotifPrefs.quietAt(end, start, end))
         }
-        NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, 123)
-        assertEquals(120, NotifPrefs.bedtimeLead(context))
+        NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, 243)
+        assertEquals(240, NotifPrefs.bedtimeLead(context))
         NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, -5)
         assertEquals(0, NotifPrefs.bedtimeLead(context))
     }

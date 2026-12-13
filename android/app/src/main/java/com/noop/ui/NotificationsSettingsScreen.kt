@@ -413,7 +413,7 @@ internal object NotifPrefs {
         }
 
     const val LEAD_STEP = 5
-    const val MAX_LEAD = 120
+    const val MAX_LEAD = 240
     fun bedtimeLead(ctx: Context): Int = getInt(ctx, QUIET_LEAD, 30).coerceIn(0, MAX_LEAD) / LEAD_STEP * LEAD_STEP
 
     /** The reminder lead only affects alerts. Overnight HRV recording keeps the original sleep window. */

@@ -41,7 +41,7 @@ class ForgeSettingsAlertsTest {
     @Test
     fun quietHoursHasItsOwnMenuAndSearchResults() {
         val pages = HUB_GROUPS.single { it.first == R.string.forge_settings_group_notifications_alerts }.second
-        assertEquals(listOf(ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts, ForgeSettingsPage.QuietHours), pages)
+        assertEquals(listOf(ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts), pages)
         for (query in listOf("quiet hours", "do not disturb", "bedtime")) {
             val hits = matchingSettingsEntries(query) { "" }
             assertTrue(hits.any { it.page == ForgeSettingsPage.QuietHours })

@@ -292,6 +292,10 @@ internal fun WristAlertsSection(
     }
     val count = rememberEnabledChannels().values.sum()
     SettingsCard(null, null) {
+        LinkRow(stringResource(ForgeSettingsPage.QuietHours.titleRes), stringResource(R.string.quiet_subtitle)) {
+            onOpenPage(ForgeSettingsPage.QuietHours)
+        }
+        RowDivider()
         LinkRow(
             stringResource(R.string.notif_manage_app_alerts),
             pluralStringResource(R.plurals.notif_channels_enabled, count, count),
@@ -373,12 +377,10 @@ internal fun QuietHoursSection() {
             QuietHoursDnd.refresh(context)
         }
     }
-    if (quiet) {
-        SettingsCard(null, null) { QuietHoursRows() }
-        SettingsCard(null, null) {
-            ToggleRow(stringResource(R.string.quiet_dnd), stringResource(R.string.quiet_dnd_detail), dnd) {
-                if (it && !QuietHoursDnd.granted(context)) prompt = true else changeDnd(it)
-            }
+    SettingsCard(null, null) { QuietHoursRows(enabled = quiet) }
+    SettingsCard(null, null) {
+        ToggleRow(stringResource(R.string.quiet_dnd), stringResource(R.string.quiet_dnd_detail), dnd, enabled = quiet) {
+            if (it && !QuietHoursDnd.granted(context)) prompt = true else changeDnd(it)
         }
     }
     if (prompt) {
@@ -402,16 +404,17 @@ internal fun QuietHoursSection() {
 }
 
 @Composable
-private fun QuietHoursRows() {
+private fun QuietHoursRows(enabled: Boolean) {
     val context = LocalContext.current
     var followsSleep by remember { mutableStateOf(NotifPrefs.followsSleep(context)) }
     ToggleRow(stringResource(R.string.notif_quiet_follow_sleep), stringResource(R.string.notif_quiet_follow_sleep_help),
-              followsSleep) {
+              followsSleep, enabled = enabled) {
         followsSleep = it
         CoreRhythm.setQuietFollowsSleep(context, it)
         QuietHoursDnd.refresh(context)
     }
     RowDivider()
+    val controls = Modifier.fillMaxWidth().alpha(if (enabled) 1f else Palette.disabledOpacity)
     if (followsSleep) {
         var lead by remember { mutableIntStateOf(NotifPrefs.bedtimeLead(context)) }
         fun adjust(delta: Int) {
@@ -421,9 +424,11 @@ private fun QuietHoursRows() {
             NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, value)
             QuietHoursDnd.refresh(context)
         }
-        SettingRow(stringResource(R.string.quiet_lead)) {
-            Stepper("$lead ${stringResource(R.string.forge_unit_min)}",
-                onMinus = { adjust(-NotifPrefs.LEAD_STEP) }, onPlus = { adjust(NotifPrefs.LEAD_STEP) })
+        Column(controls) {
+            SettingRow(stringResource(R.string.quiet_lead)) {
+                Stepper("$lead ${stringResource(R.string.forge_unit_min)}", enabled = enabled,
+                    onMinus = { adjust(-NotifPrefs.LEAD_STEP) }, onPlus = { adjust(NotifPrefs.LEAD_STEP) })
+            }
         }
         var window by remember { mutableStateOf<Pair<Int, Int>?>(null) }
         LaunchedEffect(context, lead) {
@@ -437,17 +442,17 @@ private fun QuietHoursRows() {
     } else {
         var start by remember { mutableIntStateOf(NotifPrefs.getInt(context, NotifPrefs.QUIET_START, 22 * 60)) }
         var end by remember { mutableIntStateOf(NotifPrefs.getInt(context, NotifPrefs.QUIET_END, 7 * 60)) }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(controls, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.l10n_notifications_settings_screen_from_3f66052a), style = Forge.type.body, color = Forge.colors.text)
             Spacer(Modifier.weight(1f))
-            TimeChip(start, stringResource(R.string.notif_quiet_start)) {
+            TimeChip(start, stringResource(R.string.notif_quiet_start), enabled = enabled) {
                 start = it
                 NotifPrefs.setInt(context, NotifPrefs.QUIET_START, it)
                 QuietHoursDnd.refresh(context)
             }
             Text(stringResource(R.string.fsp3_in_to), style = Forge.type.body, color = Forge.colors.textSecondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
-            TimeChip(end, stringResource(R.string.notif_quiet_end)) {
+            TimeChip(end, stringResource(R.string.notif_quiet_end), enabled = enabled) {
                 end = it
                 NotifPrefs.setInt(context, NotifPrefs.QUIET_END, it)
                 QuietHoursDnd.refresh(context)
