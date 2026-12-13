@@ -9041,6 +9041,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="training_notifications">Notifiche di allenamento</string>
     <string name="target_zone_wrist_alerts">Avvisi al polso per la zona obiettivo</string>
     <string name="target_zone_wrist_help">Il braccialetto vibra quando raggiungi la zona di frequenza cardiaca desiderata o passi sopra o sotto di essa.</string>
+    <string name="breathing_wrist_alerts">Avvisi di respirazione al polso</string>
     <string name="training_wrist_alerts">Avvisi al polso durante l’allenamento</string>
     <string name="training_wrist_disabled">Attiva gli avvisi al polso nelle impostazioni per usare questi segnali.</string>
     <string name="notif_manage_app_alerts">Gestisci gli avvisi per le notifiche delle app</string>

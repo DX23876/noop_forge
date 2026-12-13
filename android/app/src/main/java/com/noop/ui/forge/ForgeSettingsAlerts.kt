@@ -302,6 +302,7 @@ internal fun WristAlertsSection(
     onOpen: (ForgeSettingsSub) -> Unit,
     scroll: ScrollState,
     fromTraining: Boolean,
+    target: NotificationTarget?,
 ) {
     val context = LocalContext.current
     val master = rememberWristAlertsEnabled()
@@ -340,8 +341,8 @@ internal fun WristAlertsSection(
             enabled = master,
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
     }
-    SettingsShortcutTarget(scroll, fromTraining) { TrainingWristCard(master) }
-    HealthWristCard(viewModel, master)
+    SettingsShortcutTarget(scroll, fromTraining || target == NotificationTarget.TargetZone) { TrainingWristCard(master) }
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Breathing) { HealthWristCard(viewModel, master) }
 }
 
 @Composable
@@ -375,7 +376,8 @@ private fun TrainingWristCard(master: Boolean) {
 }
 
 enum class NotificationTarget(val page: ForgeSettingsPage = ForgeSettingsPage.Notifications) {
-    Training, Nutrition, Sleep, Body, Journal, Goals, TargetZone(ForgeSettingsPage.WristAlerts)
+    Training, Nutrition, Sleep, Body, Journal, Goals,
+    TargetZone(ForgeSettingsPage.WristAlerts), Breathing(ForgeSettingsPage.WristAlerts)
 }
 
 @Composable

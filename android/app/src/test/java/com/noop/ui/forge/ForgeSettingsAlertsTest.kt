@@ -75,6 +75,7 @@ class ForgeSettingsAlertsTest {
 
     @Test
     fun breathingPacerAndSupportAreSearchableInTheirNewGroups() {
+        assertEquals(ForgeSettingsPage.WristAlerts, NotificationTarget.Breathing.page)
         val pacer = matchingSettingsEntries("breathing pacer") { "" }.single { it.page == ForgeSettingsPage.WristAlerts }
         assertEquals(R.string.nav_health, pacer.titleRes)
         assertTrue(matchingSettingsEntries("support") { "" }.any { it.page == ForgeSettingsPage.Notifications })

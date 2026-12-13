@@ -9072,6 +9072,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="training_notifications">Notifications d’entraînement</string>
     <string name="target_zone_wrist_alerts">Alertes de zone cible au poignet</string>
     <string name="target_zone_wrist_help">Le bracelet vibre lorsque vous atteignez votre zone de fréquence cardiaque cible ou passez au-dessus ou en dessous.</string>
+    <string name="breathing_wrist_alerts">Alertes de respiration au poignet</string>
     <string name="training_wrist_alerts">Alertes au poignet pendant l’entraînement</string>
     <string name="training_wrist_disabled">Activez les alertes au poignet dans les réglages pour utiliser ces signaux.</string>
     <string name="notif_manage_app_alerts">Gérer les alertes pour les notifications des apps</string>

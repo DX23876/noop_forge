@@ -554,7 +554,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen, scroll, notificationTarget)
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
                 ForgeSettingsPage.WristAlerts -> WristAlertsSection(
-                    viewModel, onOpen, scroll, fromTraining || notificationTarget == NotificationTarget.TargetZone,
+                    viewModel, onOpen, scroll, fromTraining, notificationTarget,
                 )
                 ForgeSettingsPage.Training -> {
                     TrainingSettingsSection(onOpenPage = onOpenPage,

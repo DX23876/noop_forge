@@ -1,6 +1,8 @@
 package com.noop.ui
 
 import com.noop.R
+import com.noop.ui.forge.NotificationShortcut
+import com.noop.ui.forge.NotificationTarget
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -670,6 +672,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
                         NoopPrefs.of(context).edit().putBoolean(KEY_BREATHE_AUDIO_CUES, it).apply()
                     },
                 )
+                NotificationShortcut(NotificationTarget.Breathing, R.string.breathing_wrist_alerts)
             }
         }
 

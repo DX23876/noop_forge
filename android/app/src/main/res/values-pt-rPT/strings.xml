@@ -9065,6 +9065,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="training_notifications">Notificações de treino</string>
     <string name="target_zone_wrist_alerts">Alertas da zona alvo no pulso</string>
     <string name="target_zone_wrist_help">A pulseira vibra quando atinge a zona de frequência cardíaca alvo ou fica acima ou abaixo dela.</string>
+    <string name="breathing_wrist_alerts">Alertas de respiração no pulso</string>
     <string name="training_wrist_alerts">Alertas de pulso durante o treino</string>
     <string name="training_wrist_disabled">Ative os alertas de pulso nas definições para usar estes avisos.</string>
     <string name="notif_manage_app_alerts">Gerir alertas para notificações de aplicações</string>

@@ -9073,6 +9073,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="training_notifications">Notificaciones de entrenamiento</string>
     <string name="target_zone_wrist_alerts">Alertas de zona objetivo en la muñeca</string>
     <string name="target_zone_wrist_help">La pulsera vibra cuando alcanzas tu zona de frecuencia cardíaca objetivo o te sitúas por encima o por debajo.</string>
+    <string name="breathing_wrist_alerts">Alertas de respiración en la muñeca</string>
     <string name="training_wrist_alerts">Alertas de muñeca durante el entrenamiento</string>
     <string name="training_wrist_disabled">Activa las alertas de muñeca en Ajustes para usar estos avisos.</string>
     <string name="notif_manage_app_alerts">Gestionar alertas de notificaciones de apps</string>
