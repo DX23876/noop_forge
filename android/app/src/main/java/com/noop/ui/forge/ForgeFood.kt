@@ -32,7 +32,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -1509,17 +1508,11 @@ private const val PACKS_BASE = "https://github.com/DX23876/noop_forge/releases/d
 @Composable
 private fun ForgeFoodDataPage(viewModel: com.noop.ui.AppViewModel, onBack: () -> Unit, onSetup: () -> Unit) {
     val scroll = rememberScrollState()
-    var reminders by remember { mutableStateOf(false) }
-    if (reminders) {
-        ForgeSettings(viewModel, onClose = { reminders = false }, initialPage = ForgeSettingsPage.Notifications,
-                      notificationTarget = NotificationTarget.Nutrition)
-        return
-    }
     SettingsColumn(scroll) {
         PageTitle(stringResource(R.string.food_data_title), onBack)
         FoodGoalsCard()
         FoodProductDataCards()
-        FoodExtrasCards(onOpenReminders = { reminders = true })
+        FoodExtrasCards(viewModel)
         ForgeTitledCard(null, null) { ForgeLinkRow(stringResource(R.string.food_setup_again), null, onClick = onSetup) }
         ForgeTitledCard(stringResource(R.string.food_sources), stringResource(R.string.food_sources_credits)) {}
     }
@@ -1622,7 +1615,7 @@ internal fun FoodProductDataCards() {
 
 /** Apple Health's twin (Health Connect), filling missing nutrients and the Lab score, as Food data and the setup show them. */
 @Composable
-internal fun FoodExtrasCards(onOpenReminders: (() -> Unit)? = null) {
+internal fun FoodExtrasCards(viewModel: com.noop.ui.AppViewModel? = null) {
     val context = LocalContext.current
     val prefs = remember { FoodDataPrefs(context) }
     var writeHealth by remember { mutableStateOf(prefs.writeHealth) }
@@ -1656,12 +1649,12 @@ internal fun FoodExtrasCards(onOpenReminders: (() -> Unit)? = null) {
     }
     var warnOn by remember { mutableStateOf(foodWarnOn(context)) }
     ForgeTitledCard(stringResource(R.string.food_reminders), stringResource(R.string.food_reminders_note)) {
-        if (onOpenReminders == null) {
+        if (viewModel == null) {
             // First-visit setup still offers the reminders inline.
             FoodReminderRows()
         } else {
-            LinkRow(stringResource(R.string.food_reminder_channel), stringResource(R.string.nav_notifications),
-                    trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew, onClick = onOpenReminders)
+            NotificationShortcut(NotificationTarget.Nutrition, R.string.food_reminder_channel,
+                                 detail = stringResource(R.string.nav_notifications), app = viewModel)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.food_warn_logging), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))

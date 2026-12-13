@@ -379,15 +379,24 @@ enum class NotificationTarget(val page: ForgeSettingsPage = ForgeSettingsPage.No
 }
 
 @Composable
-internal fun NotificationShortcut(target: NotificationTarget, label: Int) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    LinkRow(stringResource(label), null, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
+internal fun NotificationTarget.OpenSettings(app: AppViewModel, close: () -> Unit) {
+    ForgeSettings(app, onClose = close, initialPage = page, notificationTarget = this)
+}
+
+@Composable
+internal fun NotificationShortcut(
+    target: NotificationTarget,
+    label: Int,
+    detail: String? = null,
+    app: AppViewModel? = null,
+) {
+    var open by rememberSaveable(target) { mutableStateOf(false) }
+    LinkRow(stringResource(label), detail, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
     if (open) {
-        val app = viewModel<AppViewModel>()
+        val model = app ?: viewModel<AppViewModel>()
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            ForgeSettings(app, onClose = close, initialPage = target.page,
-                          notificationTarget = target)
+            target.OpenSettings(model, close)
         }
     }
 }

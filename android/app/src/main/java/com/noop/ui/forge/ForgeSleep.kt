@@ -209,8 +209,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         SleepLayoutDefaults.visible(SleepLayoutPrefs.orderRaw(context), SleepLayoutPrefs.hiddenRaw(context))
     }
     if (windDown) ForgeOverlayPage(onDismiss = { windDown = false }) {
-        ForgeSettings(viewModel, onClose = { windDown = false }, initialPage = ForgeSettingsPage.Notifications,
-                      notificationTarget = NotificationTarget.Sleep)
+        NotificationTarget.Sleep.OpenSettings(viewModel) { windDown = false }
     }
     if (alarms) {
         ForgeOverlayPage(onDismiss = { alarms = false }) {
