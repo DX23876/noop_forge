@@ -209,7 +209,7 @@ private fun HealthWristCard(viewModel: AppViewModel, master: Boolean) {
         ToggleRow(stringResource(R.string.fsp3_hc_ceiling), stringResource(R.string.fsp3_hc_ceiling_help), ceilingOn, enabled = master) {
             viewModel.setZoneCoaching(it)
         }
-        if (ceilingOn) DependentSettings(enabled = master) {
+        if (ceilingOn) Column(Modifier.fillMaxWidth().alpha(if (master) 1f else Palette.disabledOpacity)) {
             val mode = remember(context, revision) { HrCeilingPrefs.mode(context) }
             val zone = remember(context, revision) { HrCeilingPrefs.allowedZone(context) }
             val fixed = remember(context, revision) { HrCeilingPrefs.fixedBpm(context) }
@@ -279,9 +279,8 @@ private fun HealthWristCard(viewModel: AppViewModel, master: Boolean) {
 }
 
 @Composable
-private fun DependentSettings(enabled: Boolean = true, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(start = ForgeMetrics.space4)
-        .alpha(if (enabled) 1f else Palette.disabledOpacity)) { content() }
+private fun DependentSettings(content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(start = ForgeMetrics.space4)) { content() }
 }
 
 /** The explaining line under a picker or stepper row, as iOS prints it beneath the row's label. */
