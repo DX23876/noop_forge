@@ -547,12 +547,12 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.Goals -> GoalsSettingsSection(viewModel)
                 ForgeSettingsPage.Strap -> StrapSettingsPage(viewModel, onOpenPage, onOpen)
                 ForgeSettingsPage.BatteryRecording -> BatteryRecordingSettings(viewModel)
-                ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen)
+                ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen, scroll, fromTraining)
                 ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen)
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
                 ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage, scroll, fromTraining)
                 ForgeSettingsPage.Training -> {
-                    TrainingSettingsSection(onOpenWristAlerts = { onOpenPage(ForgeSettingsPage.WristAlerts) },
+                    TrainingSettingsSection(onOpenPage = onOpenPage,
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
                                             onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) },
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })

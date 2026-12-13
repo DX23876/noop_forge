@@ -134,7 +134,7 @@ private fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<
  */
 @Composable
 internal fun TrainingSettingsSection(
-    onOpenWristAlerts: () -> Unit,
+    onOpenPage: (ForgeSettingsPage) -> Unit,
     onOpenMedia: () -> Unit,
     onOpenEquipment: () -> Unit,
     onOpenDonation: () -> Unit,
@@ -153,7 +153,6 @@ internal fun TrainingSettingsSection(
     var weightStepKg by remember(unit) { mutableStateOf(TrainingStepPrefs.weightIncrementKg(context)) }
     var guidedTraining by remember { mutableStateOf(com.noop.ui.LiveSessionPrefs.enabled(context)) }
     var feedback by remember { mutableStateOf(RestTimerPrefs.feedback(context)) }
-    var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
     var sound by remember { mutableStateOf(RestTimerPrefs.sound(context)) }
     var vibration by remember { mutableStateOf(RestTimerPrefs.haptics(context)) }
     var early by remember { mutableStateOf(RestTimerPrefs.early(context)) }
@@ -252,12 +251,10 @@ internal fun TrainingSettingsSection(
     }
     SettingsCard(null, null) {
         LinkRow(stringResource(R.string.training_wrist_alerts), null,
-                trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew, onClick = onOpenWristAlerts)
-    }
-    SettingsCard(stringResource(R.string.forge_st_strap), stringResource(R.string.forge_tap_setting_note)) {
-        ToggleRow(stringResource(R.string.forge_tap_setting), null, doubleTap) {
-            doubleTap = it; prefs.edit().putBoolean(RestTimerPrefs.STRAP_DOUBLE_TAP, it).apply()
-        }
+                trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.WristAlerts) }
+        RowDivider()
+        LinkRow(stringResource(R.string.forge_tap_setting), null,
+                trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.StrapActions) }
     }
     val viewIds = listOf("focus", "list", "compact")
     val viewLabels = listOf(stringResource(R.string.forge_wl_focus_short), stringResource(R.string.forge_wl_list_short),

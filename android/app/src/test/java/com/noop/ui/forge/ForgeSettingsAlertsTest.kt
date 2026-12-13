@@ -24,6 +24,14 @@ class ForgeSettingsAlertsTest {
     }
 
     @Test
+    fun setCompletionSearchOpensStrapActions() {
+        val entry = matchingSettingsEntries("complete a set") { "" }.single()
+        assertEquals(ForgeSettingsPage.StrapActions, entry.page)
+        assertEquals(R.string.forge_tap_setting, entry.titleRes)
+        assertFalse(matchingSettingsEntries("double-tap") { "" }.any { it.page == ForgeSettingsPage.Training })
+    }
+
+    @Test
     fun searchSeparatesPhoneNotificationsFromWristControls() {
         fun destination(title: Int) = SETTINGS_SEARCH_ENTRIES.single { it.titleRes == title }.page
         assertEquals(ForgeSettingsPage.Notifications, destination(R.string.nav_notifications))

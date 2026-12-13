@@ -92,10 +92,43 @@ import java.util.Locale
 
 // MARK: - Strap Actions
 
+@Composable
+private fun TrainingShortcutTarget(scroll: ScrollState, fromTraining: Boolean, content: @Composable () -> Unit) {
+    // Only the Training shortcut jumps here. Preserve manual scrolling on Back and rotation.
+    var jumpPending by rememberSaveable { mutableStateOf(fromTraining) }
+    var cardTop by remember { mutableStateOf<Int?>(null) }
+    val anchor = if (jumpPending) Modifier.onGloballyPositioned {
+        cardTop = it.positionInParent().y.toInt()
+    } else Modifier
+    Box(anchor) { content() }
+    if (jumpPending) {
+        LaunchedEffect(cardTop) {
+            val top = cardTop ?: return@LaunchedEffect
+            scroll.scrollTo(top)
+            jumpPending = false
+        }
+    }
+}
+
 /** Strap gestures and nap detection. */
 @Composable
-internal fun StrapActionsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+internal fun StrapActionsSection(
+    viewModel: AppViewModel,
+    onOpen: (ForgeSettingsSub) -> Unit,
+    scroll: ScrollState,
+    fromTraining: Boolean,
+) {
     DoubleTapCard(viewModel)
+    TrainingShortcutTarget(scroll, fromTraining) {
+        val context = LocalContext.current
+        var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
+        SettingsCard(stringResource(R.string.forge_training), stringResource(R.string.forge_tap_setting_note)) {
+            ToggleRow(stringResource(R.string.forge_tap_setting), null, doubleTap) {
+                doubleTap = it
+                NoopPrefs.of(context).edit().putBoolean(RestTimerPrefs.STRAP_DOUBLE_TAP, it).apply()
+            }
+        }
+    }
     // Android only (A-11): the nap review list has no iOS twin, so it keeps its own screen one row away.
     SettingsCard(stringResource(R.string.l10n_automations_screen_nap_detection_ca2dedf5), null) {
         LinkRow(stringResource(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
@@ -309,20 +342,7 @@ internal fun WristAlertsSection(
             onOpenPage(ForgeSettingsPage.StrapActions)
         }
     }
-    // Only the Training shortcut jumps here. Preserve manual scrolling on Back and rotation.
-    var jumpPending by rememberSaveable { mutableStateOf(fromTraining) }
-    var wristTop by remember { mutableStateOf<Int?>(null) }
-    val anchor = if (jumpPending) Modifier.onGloballyPositioned {
-        wristTop = it.positionInParent().y.toInt()
-    } else Modifier
-    Box(anchor) { TrainingWristCard(master) }
-    if (jumpPending) {
-        LaunchedEffect(wristTop) {
-            val top = wristTop ?: return@LaunchedEffect
-            scroll.scrollTo(top)
-            jumpPending = false
-        }
-    }
+    TrainingShortcutTarget(scroll, fromTraining) { TrainingWristCard(master) }
     HealthWristCard(viewModel, master)
 }
 
