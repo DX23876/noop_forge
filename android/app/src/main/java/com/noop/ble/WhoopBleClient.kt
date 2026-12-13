@@ -659,6 +659,13 @@ class WhoopBleClient(
             )
         }
 
+        // WHOOP 4.0 counts repeats after the first pattern. On 5/MG maverickHapticBody
+        // already subtracts one, so pass the total through to that encoder.
+        internal fun buzzPayload(pulses: Int, family: DeviceFamily): ByteArray {
+            val loops = if (family == DeviceFamily.WHOOP4) pulses - 1 else pulses
+            return byteArrayOf(2, loops.toByte(), 0, 0, 0)
+        }
+
         // MARK: GATT UUIDs (authoritative, from BLEManager.swift / FINDINGS.md).
         //
         // WHOOP 4.0 custom service + its four characteristics. The shared contract also lists a
@@ -5020,15 +5027,14 @@ class WhoopBleClient(
      * into command 19 (`0x13`) with a 12-byte Maverick payload.
      * patternId=2 is the graduated alarm buzz the official WHOOP app uses.
      * On the tested WHOOP 4.0, one execution of preset 2 produces two short vibrations.
-     * [loops] counts complete patterns, including the first. This method subtracts one on
+     * [loops] counts complete patterns, including the first. [buzzPayload] subtracts one on
      * WHOOP 4.0, while [maverickHapticBody] handles that conversion on 5/MG.
      * Used by scheduled cues (intervals, Breathe, notification mirrors); for a user-facing
      * "buzz the strap now" action use [buzzStrapOnce] instead (#921).
      */
     fun buzz(loops: Int = 2) {
         val n = loops.coerceIn(1, 255)
-        val loopByte = if (connectedFamily == DeviceFamily.WHOOP4) n - 1 else n
-        send(CommandNumber.RUN_HAPTICS_PATTERN, byteArrayOf(2, loopByte.toByte(), 0, 0, 0))
+        send(CommandNumber.RUN_HAPTICS_PATTERN, buzzPayload(n, connectedFamily))
         log("Buzz: patternId=2 loops=$n")
     }
 
