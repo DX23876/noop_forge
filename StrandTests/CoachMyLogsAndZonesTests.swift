@@ -139,7 +139,7 @@ final class CoachMyLogsAndZonesTests: XCTestCase {
                        "tool count changed — confirm the added per-round cost is intended")
 
         engine.toolConsent.enabled.insert(.patterns)
-        XCTAssertEqual(engine.coachTools.count, 50,
+        XCTAssertEqual(engine.coachTools.count, 51,
                        "the second opt-in adds personal patterns and training preferences")
     }
 
