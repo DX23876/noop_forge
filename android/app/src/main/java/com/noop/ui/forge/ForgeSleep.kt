@@ -958,7 +958,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         }
         ForgeArrangeFoot(arrange)
     }
-    DeletedSleepWindows(viewModel)
+    // Upkeep at the foot behind one quiet link, only while there is something to look after (iOS `ForgeSleepPeriodsLink`).
+    SleepPeriodsLink(viewModel)
 }
 
 /**
