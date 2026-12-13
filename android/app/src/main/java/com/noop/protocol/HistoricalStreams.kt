@@ -330,7 +330,7 @@ fun decodeHistorical(frame: ByteArray, family: DeviceFamily = DeviceFamily.WHOOP
         }
         // WHOOP 4.0 v24 @79, the high byte of the @78 slot-control word (#87). Bits 0-3: the optical preset of
         // the NEXT R11 frame; bit 4 / bit 6: slot-1 lane A / B clipped high (>40 of 50 samples at 2^19 - 1);
-        // bits 5/7 (lane running low, no fixed threshold) ride in the raw byte only. Twin of Swift PostHooks
+        // bits 5/7 (lane running low, candidate only) ride in the raw byte only. Twin of Swift PostHooks
         // "historical_data"; the evidence is in its comment.
         frame.histU8(79, limit)?.let {
             out["optical_preset_next"] = it and 0x0F

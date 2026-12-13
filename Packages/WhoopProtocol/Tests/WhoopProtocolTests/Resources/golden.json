@@ -4404,7 +4404,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -4770,7 +4770,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -5136,7 +5136,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -5502,7 +5502,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -5868,7 +5868,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -6234,7 +6234,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -6600,7 +6600,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -6966,7 +6966,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -7332,7 +7332,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -7698,7 +7698,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -8064,7 +8064,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -8430,7 +8430,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -8796,7 +8796,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -9162,7 +9162,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -9528,7 +9528,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -9894,7 +9894,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -10260,7 +10260,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -10626,7 +10626,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -10992,7 +10992,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -11358,7 +11358,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -11724,7 +11724,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -12090,7 +12090,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -12456,7 +12456,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -12822,7 +12822,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -13188,7 +13188,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -13554,7 +13554,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -13920,7 +13920,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -14286,7 +14286,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -14652,7 +14652,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -15018,7 +15018,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -15384,7 +15384,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -15750,7 +15750,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -16116,7 +16116,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -16482,7 +16482,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -16848,7 +16848,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -17214,7 +17214,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -17580,7 +17580,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -17946,7 +17946,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -18312,7 +18312,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -18678,7 +18678,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -19044,7 +19044,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -19410,7 +19410,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -19776,7 +19776,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -20142,7 +20142,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -20508,7 +20508,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -20874,7 +20874,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -21240,7 +21240,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -21606,7 +21606,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -21972,7 +21972,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -22338,7 +22338,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -22704,7 +22704,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -23070,7 +23070,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -23436,7 +23436,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -23802,7 +23802,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -24168,7 +24168,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -24534,7 +24534,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -24900,7 +24900,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -25266,7 +25266,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -25632,7 +25632,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,
@@ -25998,7 +25998,7 @@
 "cat": "ppg",
 "value": 0,
 "raw": "00",
-"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)"
+"note": "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)"
 },
 {
 "off": 90,

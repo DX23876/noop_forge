@@ -487,8 +487,8 @@ func registerPostHooks() {
         // - bit 4 / bit 6: slot 1 lane A / lane B clipped high (more than 40 of its 50 samples at the
         //   positive rail, 2^19 - 1), same record: 23 / 36 cases, 0 disagreements in 24,219 frames. Where the
         //   firmware's cutoff lies below 40 samples is not known;
-        // - bits 5 / 7 go with lane A / B running low, but not at one fixed threshold, so they stay in the raw
-        //   byte only.
+        // - bits 5 / 7 go with lane A / B running low: ">= 41 of 50 samples <= -131072" fits 24 / 27 cases with
+        //   0 errors (any count 36-44 also fits), but the positives come from 3 runs, so they stay in the raw byte.
         // Version 24 only, never the fallback.
         if version == 24, !usingFallback, let c = u8(frame, 79, limit) {
             fb.add(79, 1, "optical_preset_next", "ppg", value: .int(Int(c & 0x0F)),
@@ -498,7 +498,7 @@ func registerPostHooks() {
             fb.add(79, 1, "optical_clip_b", "quality", value: .int(Int((c >> 6) & 1)),
                    note: "1 = slot-1 lane B clipped high (bit 6 of @79; >40 of 50 samples at 2^19-1, 36/36, 0 false in 24,219 frames)")
             fb.add(79, 1, "optical_ctl_79", "ppg", value: .int(Int(c)),
-                   note: "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 go with lane A/B running low, no fixed threshold, not interpreted)")
+                   note: "the RAW @79 byte (bits 0-3 preset, 4/6 clip A/B; bits 5/7 lane A/B running low, candidate only, not interpreted)")
         }
 
         // Validate the v24-layout guess for an unmapped version: gravity is the DSP-separated
