@@ -3765,6 +3765,13 @@ final class Repository: ObservableObject {
                         try await store.upsertWorkoutElevations([elevation])
                     }
                 }
+                // Interval laps follow the workout onto its new key; the old key's go with its row.
+                let laps = try await store.workoutLaps(key: WorkoutKey(deviceId: deviceId, startTs: old.startTs,
+                                                                       sport: old.sport))
+                if !laps.isEmpty {
+                    try await store.replaceWorkoutLaps(laps, key: WorkoutKey(deviceId: deviceId, startTs: row.startTs,
+                                                                             sport: row.sport))
+                }
                 _ = try await store.deleteWorkouts(deviceId: deviceId, sport: old.sport,
                                                    from: old.startTs, to: old.startTs)
                 if oldRoute != nil {

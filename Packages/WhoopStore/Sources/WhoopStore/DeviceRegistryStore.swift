@@ -217,6 +217,8 @@ public struct DeviceRegistryStore: Sendable {
         "workoutEnergySource",
         // v73: heart rate NOOP filled into a workout; keyed like `workout`, so it goes with it.
         "workoutHeartRateFill",
+        // v121: the phases of an interval workout; keyed like `workout`, so they go with it.
+        "workoutLap",
         // Added: device-keyed tables introduced by later migrations that the list previously missed, so a
         // "delete all of this device's data" left raw captures (rawBatch), user-entered lab/blood markers
         // (labMarker), banked band sleep-state (sleepStateSample) and live coaching sessions
