@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -111,7 +112,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTab: Boolean = false,
-                           viewModel: com.noop.ui.AppViewModel? = null) {
+                           viewModel: com.noop.ui.AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var day by remember { mutableStateOf(LocalDate.now()) }
@@ -478,7 +479,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     }
     if (settings) {
         BackHandler { settings = false; revision++ }
-        ForgeFoodDataPage(onBack = { settings = false; reloadGoals() },
+        ForgeFoodDataPage(viewModel, onBack = { settings = false; reloadGoals() },
                           onSetup = { settings = false; setup = true })
         return
     }
@@ -1506,12 +1507,19 @@ private data class OfferedPack(val country: String, val rows: Int, val file: Str
 private const val PACKS_BASE = "https://github.com/DX23876/noop_forge/releases/download/food-packs/"
 
 @Composable
-private fun ForgeFoodDataPage(onBack: () -> Unit, onSetup: () -> Unit) {
-    SettingsColumn {
+private fun ForgeFoodDataPage(viewModel: com.noop.ui.AppViewModel, onBack: () -> Unit, onSetup: () -> Unit) {
+    val scroll = rememberScrollState()
+    var reminders by remember { mutableStateOf(false) }
+    if (reminders) {
+        ForgeSettings(viewModel, onClose = { reminders = false }, initialPage = ForgeSettingsPage.Notifications,
+                      notificationTarget = NotificationTarget.Nutrition)
+        return
+    }
+    SettingsColumn(scroll) {
         PageTitle(stringResource(R.string.food_data_title), onBack)
         FoodGoalsCard()
         FoodProductDataCards()
-        FoodExtrasCards()
+        FoodExtrasCards(onOpenReminders = { reminders = true })
         ForgeTitledCard(null, null) { ForgeLinkRow(stringResource(R.string.food_setup_again), null, onClick = onSetup) }
         ForgeTitledCard(stringResource(R.string.food_sources), stringResource(R.string.food_sources_credits)) {}
     }
@@ -1614,7 +1622,7 @@ internal fun FoodProductDataCards() {
 
 /** Apple Health's twin (Health Connect), filling missing nutrients and the Lab score, as Food data and the setup show them. */
 @Composable
-internal fun FoodExtrasCards() {
+internal fun FoodExtrasCards(onOpenReminders: (() -> Unit)? = null) {
     val context = LocalContext.current
     val prefs = remember { FoodDataPrefs(context) }
     var writeHealth by remember { mutableStateOf(prefs.writeHealth) }
@@ -1646,24 +1654,14 @@ internal fun FoodExtrasCards() {
         }
         ForgeLinkRow(stringResource(R.string.food_allow_health), null) { permissions.launch(FoodHealthConnect.READ + FoodHealthConnect.WRITE) }
     }
-    // The food reminders and the logging warning (owner, 2026-11-21), the same keys as iOS; the score itself is for
-    // everyone now, so its Lab switch is gone.
-    var morningOn by remember { mutableStateOf(FoodReminders.on(context, FoodReminders.MORNING)) }
-    var eveningOn by remember { mutableStateOf(FoodReminders.on(context, FoodReminders.EVENING)) }
     var warnOn by remember { mutableStateOf(foodWarnOn(context)) }
-    val notifyPermission = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
-    fun askNotifications() {
-        if (android.os.Build.VERSION.SDK_INT >= 33) notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-    }
     ForgeTitledCard(stringResource(R.string.food_reminders), stringResource(R.string.food_reminders_note)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.food_reminder_morning), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
-            Switch(morningOn, { morningOn = it; if (it) askNotifications(); FoodReminders.set(context, FoodReminders.MORNING, it) })
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.food_reminder_evening), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
-            Switch(eveningOn, { eveningOn = it; if (it) askNotifications(); FoodReminders.set(context, FoodReminders.EVENING, it) })
+        if (onOpenReminders == null) {
+            // First-visit setup still offers the reminders inline.
+            FoodReminderRows()
+        } else {
+            LinkRow(stringResource(R.string.food_reminder_channel), stringResource(R.string.nav_notifications),
+                    trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew, onClick = onOpenReminders)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.food_warn_logging), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))

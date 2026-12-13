@@ -323,7 +323,7 @@ internal fun ForgeColor.resolve(): Color = Color(if (Forge.colors.dark) dark els
 @Composable
 fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: ForgeSettingsPage? = null,
                   onSearch: (() -> Unit)? = null, initialSub: ForgeSettingsSub? = null,
-                  fromAlarm: Boolean = false) {
+                  notificationTarget: NotificationTarget? = null) {
     // The one search over the foot of the index, wherever Settings opens from: the caller's own, else the app's
     // search (More, with its field focused), closing Settings first, as iOS's hub always offers it.
     val appSearch = rememberOpenSearch()
@@ -361,7 +361,7 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
                     if (top.page.hosted) HostedPage(top.page, viewModel, onBack = ::pop)
                     else Page(top.page, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
                               onOpenPage = { push(Route.Page(it)) },
-                              fromAlarm = fromAlarm && shown.size == 1,
+                              notificationTarget = notificationTarget.takeIf { shown.size == 1 },
                               fromTraining = shown.getOrNull(shown.lastIndex - 1) == Route.Page(ForgeSettingsPage.Training))
                 is Route.Sub -> SubScreen(top.sub, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
                                           onOpenPage = { push(Route.Page(it)) })
@@ -524,7 +524,8 @@ internal fun PageTitle(title: String?, onBack: () -> Unit, trailing: (@Composabl
 
 @Composable
 private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit,
-                 onOpenPage: (ForgeSettingsPage) -> Unit, fromTraining: Boolean, fromAlarm: Boolean) {
+                 onOpenPage: (ForgeSettingsPage) -> Unit, fromTraining: Boolean,
+                 notificationTarget: NotificationTarget?) {
     val context = LocalContext.current
     val profile = remember { ProfileStore.from(context) }
     // The stores are plain preferences; one counter re-reads them after a change, as the classic screen does.
@@ -550,7 +551,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.Strap -> StrapSettingsPage(viewModel, onOpenPage, onOpen)
                 ForgeSettingsPage.BatteryRecording -> BatteryRecordingSettings(viewModel)
                 ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen, scroll, fromTraining)
-                ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen, scroll, fromAlarm)
+                ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen, scroll, notificationTarget)
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
                 ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage, scroll, fromTraining)
                 ForgeSettingsPage.Training -> {

@@ -369,19 +369,43 @@ private fun TrainingWristCard(master: Boolean) {
     }
 }
 
+enum class NotificationTarget { Nutrition, Sleep }
+
 @Composable
 internal fun NotificationsSection(
     viewModel: AppViewModel,
     onOpen: (ForgeSettingsSub) -> Unit,
     scroll: ScrollState,
-    fromAlarm: Boolean,
+    target: NotificationTarget?,
 ) {
     BatteryCard(viewModel)
     DailyReportsCard()
     TrainingAlertsCard(viewModel)
-    SettingsShortcutTarget(scroll, fromAlarm) { SleepAlertsCard(viewModel) }
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Nutrition) {
+        SettingsCard(stringResource(R.string.food_title), stringResource(R.string.food_reminder_invite_body)) {
+            FoodReminderRows()
+        }
+    }
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Sleep) { SleepAlertsCard(viewModel) }
     HealthAlertsCard(viewModel, onOpen)
     ReportNotificationsCard()
+}
+
+@Composable
+internal fun FoodReminderRows() {
+    val context = LocalContext.current
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    for ((key, label) in listOf(
+        FoodReminders.MORNING to R.string.food_reminder_morning,
+        FoodReminders.EVENING to R.string.food_reminder_evening,
+    )) {
+        var enabled by remember(key) { mutableStateOf(FoodReminders.on(context, key)) }
+        ToggleRow(stringResource(label), null, enabled) { value ->
+            enabled = value
+            if (value && needsNotificationPermission(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            FoodReminders.set(context, key, value)
+        }
+    }
 }
 
 @Composable

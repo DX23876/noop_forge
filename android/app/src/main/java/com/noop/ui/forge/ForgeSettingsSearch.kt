@@ -51,6 +51,8 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.nav_notifications,
         listOf("inactivity", "illness", "battery alerts", "daily reports", "morning recap", "report replies", "support", "answers to my reports",
                "strain target", "training load alert", "cycle awareness", "reminders", "alerts")),
+    SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.food_reminder_channel,
+        listOf("nutrition", "food data", "morning look back", "evening reminder")),
     SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f,
         listOf("sleep", "wind down", "wind-down", "bedtime reminder", "smart alarm")),
     SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.notif_stress_check_ins,

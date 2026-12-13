@@ -531,7 +531,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         return
     }
     if (dest == MoreDest.Food) {
-        ForgeFoodPage(onBack, onOpenBody = { onOpen(MoreDest.Body) })
+        ForgeFoodPage(onBack, onOpenBody = { onOpen(MoreDest.Body) }, viewModel = viewModel)
         return
     }
     if (dest == MoreDest.Energy) {
@@ -608,7 +608,7 @@ internal fun ForgeAlarmPage(viewModel: AppViewModel, onBack: () -> Unit, picture
     val states = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     if (notifications) {
         ForgeSettings(viewModel, onClose = { notifications = false }, initialPage = ForgeSettingsPage.Notifications,
-                      fromAlarm = true)
+                      notificationTarget = NotificationTarget.Sleep)
     } else {
         states.SaveableStateProvider("alarms") {
             Hosted(stringResource(R.string.nav_alarms), onBack, picture = picture) {
