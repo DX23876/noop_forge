@@ -1,6 +1,9 @@
 package com.noop.notif
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import com.noop.core.CoreRhythm
 import com.noop.ui.NotifPrefs
 import java.time.ZonedDateTime
@@ -18,6 +21,27 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], manifest = Config.NONE, application = android.app.Application::class)
 class QuietHoursTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
+
+    @Test fun opensOnlyThisAppsDndPageWhenAvailable() {
+        val opened = mutableListOf<Intent>()
+        assertTrue(QuietHoursDnd.openSettings(context) { opened.add(it) })
+        assertEquals("android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS", opened.single().action)
+        assertEquals("package:${context.packageName}", opened.single().dataString)
+    }
+
+    @Test fun fallsBackToTheStandardListWhenDetailsAreMissingOrRestricted() {
+        for (failure in listOf(ActivityNotFoundException(), SecurityException())) {
+            val attempts = mutableListOf<Intent>()
+            assertTrue(QuietHoursDnd.openSettings(context) {
+                attempts.add(it)
+                if (attempts.size == 1) throw failure
+            })
+            assertEquals(2, attempts.size)
+            assertEquals(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS, attempts.last().action)
+            assertNull(attempts.last().data)
+        }
+        assertFalse(QuietHoursDnd.openSettings(context) { throw ActivityNotFoundException() })
+    }
 
     @Test fun bedtimeLeadDefaultsToThirtyAndOnlyMovesTheStart() {
         assertEquals(30, NotifPrefs.bedtimeLead(context))

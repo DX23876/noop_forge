@@ -4,12 +4,14 @@ import android.app.AlarmManager
 import android.app.AutomaticZenRule
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.service.notification.Condition
 import android.service.notification.ConditionProviderService
 import com.noop.R
@@ -25,6 +27,22 @@ internal object QuietHoursDnd {
     private fun owner(c: Context) = ComponentName(c, QuietHoursProvider::class.java)
     fun conditionId(c: Context): Uri = Condition.newId(c).appendPath("quiet-hours").build()
     fun granted(c: Context) = manager(c).isNotificationPolicyAccessGranted
+
+    fun openSettings(c: Context, launch: (Intent) -> Unit): Boolean {
+        // Android's per-package action is outside the public SDK. Some devices only expose the list.
+        val detail = Intent("android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS",
+            Uri.fromParts("package", c.packageName, null))
+        return listOf(detail, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)).any { intent ->
+            try {
+                launch(intent)
+                true
+            } catch (_: ActivityNotFoundException) {
+                false
+            } catch (_: SecurityException) {
+                false
+            }
+        }
+    }
 
     private fun rule(c: Context) = manager(c).automaticZenRules.entries.firstOrNull {
         it.value.owner == owner(c) && it.value.conditionId == conditionId(c)

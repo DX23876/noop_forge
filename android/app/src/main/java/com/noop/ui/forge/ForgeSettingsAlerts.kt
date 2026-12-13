@@ -2,8 +2,6 @@ package com.noop.ui.forge
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
-import android.provider.Settings
 import android.widget.Toast
 import android.content.pm.PackageManager
 import android.os.Build
@@ -391,8 +389,9 @@ internal fun QuietHoursSection() {
             confirmButton = {
                 TextButton(onClick = {
                     prompt = false
-                    runCatching { settings.launch(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
-                        .onFailure { Toast.makeText(context, R.string.quiet_dnd_error, Toast.LENGTH_LONG).show() }
+                    if (!QuietHoursDnd.openSettings(context) { settings.launch(it) }) {
+                        Toast.makeText(context, R.string.quiet_dnd_error, Toast.LENGTH_LONG).show()
+                    }
                 }) { Text(stringResource(R.string.onboarding_cta_continue)) }
             },
             dismissButton = {
