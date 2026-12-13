@@ -617,7 +617,9 @@ extension StudioKind {
         case .cycling: return "goalPhoto_ride"
         case .swimming: return "goalPhoto_swim"
         case .strength: return "goalPhoto_strength"
-        case .walking, .hiking: return "trainingPlanWalk"
+        case .walking: return "trainingPlanWalk"
+        case .hiking: return "goalPhoto_fitness"
+        case .mobility: return "studioPhoto_mobility"
         default: return "goalPhoto_fitness"
         }
     }
@@ -1187,13 +1189,13 @@ enum StudioSystemText {
         case "first-5k": return "trainingPlanRunFemale"
         case "10k-12-weeks": return "goalPhoto_run"
         case "half-marathon": return "trainingPlanRun"
-        case "marathon": return "goalPhoto_other"
-        case "polarized-base": return "goalPhoto_fitness"
+        case "marathon": return "goalPhoto_run"
+        case "polarized-base": return "trainingPlanRun"
         case "ride-stronger": return "goalPhoto_ride"
         case "linear-full-body": return "goalPhoto_strength"
         case "upper-lower-muscle": return "dietGoal_recomp_m"
         case "strength-blocks": return "dietGoal_gain_m"
-        case "hybrid": return "dietGoal_recomp_f"
+        case "hybrid": return "studioPhoto_quick"
         case "lean-and-healthy": return "trainingPlanWalkFemale"
         default: return "trainingPlanWalk"
         }
@@ -1263,8 +1265,6 @@ enum StudioGoalText {
         }
     }
 
-    /// The picture of a goal tile. The app's goal photos until the owner's Studio set (photo-prompts.md 5 to 13)
-    /// arrives.
     /// The title of a picker tile: an endurance tile names its sport ("Cycling"), the others their goal.
     static func tileTitle(_ tile: StudioGoal.Tile) -> String {
         if let family = tile.family { return StudioKind.name(family) }
@@ -1282,11 +1282,15 @@ enum StudioGoalText {
 
     /// A goal's photo: its sport where it has one, else its kind's.
     static func photo(_ goal: StudioGoal) -> String {
+        if goal.kind == .sport, let sport = goal.sport, sport != .football {
+            return "studioPhoto_quick"
+        }
         switch goal.family {
         case .running?: return "goalPhoto_run"
         case .cycling?: return "goalPhoto_ride"
         case .swimming?: return "goalPhoto_swim"
-        case .walking?, .hiking?: return "trainingPlanWalk"
+        case .walking?: return "trainingPlanWalk"
+        case .hiking?: return "goalPhoto_fitness"
         default: return photo(goal.kind)
         }
     }
@@ -1296,11 +1300,11 @@ enum StudioGoalText {
         case .strength: return "goalPhoto_strength"
         case .muscle: return "dietGoal_recomp_m"
         case .race: return "goalPhoto_run"
-        case .endurance: return "goalPhoto_ride"
+        case .endurance: return "trainingPlanRunFemale"
         case .weightLoss: return "goalPhoto_daily"
         case .health: return "trainingPlanWalk"
-        case .mobility: return "goalPhoto_body"
-        case .sport: return "goalPhoto_fitness"
+        case .mobility: return "studioPhoto_mobility"
+        case .sport: return "studioPhoto_sport"
         case .maintain: return "goalPhoto_habits"
         }
     }

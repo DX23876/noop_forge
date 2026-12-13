@@ -96,7 +96,7 @@ struct StudioStartSheet: View {
                     // The fastest way in leads, as the one big picture with the Training orange to press.
                     Button { pick(.quick) } label: {
                         ZStack(alignment: .bottomLeading) {
-                            GoalHeroImage(name: "goalPhoto_other")
+                            GoalHeroImage(name: "studioPhoto_quick")
                             LinearGradient(colors: [.black.opacity(0), .black.opacity(0.75)],
                                            startPoint: .top, endPoint: .bottom)
                             HStack(alignment: .bottom, spacing: 12) {
@@ -127,7 +127,7 @@ struct StudioStartSheet: View {
                     .accessibilityElement(children: .combine)
                     LazyVGrid(columns: columns, spacing: 12) {
                         Button { pick(.coach) } label: {
-                            StudioPictureTile(photo: "goalPhoto_fitness", title: String(localized: "Plan with the coach"),
+                            StudioPictureTile(photo: "studioPhoto_coach", title: String(localized: "Plan with the coach"),
                                               subtitle: hasCoach ? nil : String(localized: "Needs the coach"),
                                               symbol: "sparkles")
                         }
@@ -149,7 +149,7 @@ struct StudioStartSheet: View {
                         NavigationLink {
                             StudioImportView(pick: pick)
                         } label: {
-                            StudioPictureTile(photo: "goalPhoto_habits", title: String(localized: "Import a plan"),
+                            StudioPictureTile(photo: "studioPhoto_import", title: String(localized: "Import a plan"),
                                               subtitle: hasCoach ? nil : String(localized: "Needs the coach"),
                                               symbol: "doc.viewfinder")
                         }

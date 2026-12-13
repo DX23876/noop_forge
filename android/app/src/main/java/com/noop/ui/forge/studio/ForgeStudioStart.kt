@@ -206,7 +206,7 @@ private fun StartContent(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolea
         // The fastest way in leads, as the one big picture with the Training orange to press.
         Box(Modifier.fillMaxWidth().heightIn(min = 240.dp).clip(RoundedCornerShape(studioCardRadius))
                 .semantics(mergeDescendants = true) {}.startPress { pick("quick") }) {
-            StudioPhotoImage("goalPhoto_other", Modifier.matchParentSize())
+            StudioPhotoImage("studioPhoto_quick", Modifier.matchParentSize())
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
                 listOf(ForgePhoto.shade.copy(alpha = 0f), ForgePhoto.shade.copy(alpha = 0.75f)))))
             Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(20.dp),
@@ -226,14 +226,14 @@ private fun StartContent(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolea
         }
         // Two picture tiles a row; one at the accessibility text sizes, where two would cut their titles off.
         val tiles: List<@Composable (Modifier) -> Unit> = listOf(
-            { m -> StudioPictureTile("goalPhoto_fitness", StudioText.t("Plan with the coach"),
+            { m -> StudioPictureTile("studioPhoto_coach", StudioText.t("Plan with the coach"),
                     m.alpha(if (hasCoach) 1f else 0.5f).startPress(enabled = hasCoach) { pick("coach") },
                     subtitle = if (hasCoach) null else StudioText.t("Needs the coach"), symbol = "sparkles") },
             { m -> StudioPictureTile("scene_wishes", StudioText.t("Build it yourself"),
                     m.startPress { pick("compose") }, symbol = "square.stack.3d.up.fill") },
             { m -> StudioPictureTile("goalPhoto_strength", model?.optString("systemsTitle").orEmpty(),
                     m.startPress { push(StartPage.Systems) }, symbol = "checkmark.seal.fill") },
-            { m -> StudioPictureTile("goalPhoto_habits", StudioText.t("Import a plan"),
+            { m -> StudioPictureTile("studioPhoto_import", StudioText.t("Import a plan"),
                     m.alpha(if (hasCoach) 1f else 0.5f).startPress(enabled = hasCoach) { push(StartPage.Import) },
                     subtitle = if (hasCoach) null else StudioText.t("Needs the coach"), symbol = "doc.viewfinder") },
         )
