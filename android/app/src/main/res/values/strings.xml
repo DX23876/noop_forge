@@ -8963,4 +8963,12 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="alarm_strap_connect_help">Connect your strap to arm this. It is set on the strap’s own alarm. Confirmed on WHOOP 4.0, still experimental on 5.0 and MG. Keep a backup alarm for anything you cannot miss.</string>
     <string name="alarm_guaranteed_wake">Guaranteed wake</string>
     <string name="forge_ih_lag_counts">%1$s · %2$s</string>
+    <string name="forge_tr_import">Import</string>
+    <string name="forge_tr_importing">Importing…</string>
+    <string name="forge_tr_log_past_workout">Log past workout</string>
+    <string name="forge_tr_import_done">Import finished</string>
+    <string name="forge_tr_import_partly_done">Import partly finished</string>
+    <string name="forge_tr_import_count">Workouts imported: %1$d</string>
+    <string name="forge_tr_import_failed">Not recognised as a workout: %1$s</string>
+    <string name="forge_hh_live_readings">Live readings</string>
 </resources>

@@ -89,10 +89,6 @@
       "r = %+.2f"
     ],
     [
-      "android/app/src/main/java/com/noop/ui/IntervalsScreen.kt",
-      " $it"
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/LabBookScreen.kt",
       "$n reading${if (n == 1) \"\" else \"s\"} line up so far, not enough to read a trend yet "
     ],

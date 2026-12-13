@@ -8981,4 +8981,12 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="alarm_strap_connect_help">Conecta tu pulsera para activarlo. La alarma se guarda en la propia pulsera. Confirmado en WHOOP 4.0, aún experimental en 5.0 y MG. Mantén una alarma de respaldo para lo que no puedas perderte.</string>
     <string name="alarm_guaranteed_wake">Despertar seguro</string>
     <string name="forge_ih_lag_counts">%1$s · %2$s</string>
+    <string name="forge_tr_import">Importar</string>
+    <string name="forge_tr_importing">Importando…</string>
+    <string name="forge_tr_log_past_workout">Registrar entreno pasado</string>
+    <string name="forge_tr_import_done">Importación terminada</string>
+    <string name="forge_tr_import_partly_done">Importación terminada en parte</string>
+    <string name="forge_tr_import_count">Entrenos importados: %1$d</string>
+    <string name="forge_tr_import_failed">No reconocido como entreno: %1$s</string>
+    <string name="forge_hh_live_readings">Valores en directo</string>
 </resources>

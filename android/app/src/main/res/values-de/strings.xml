@@ -8903,4 +8903,12 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="alarm_strap_connect_help">Verbinde deinen Strap, um das einzuschalten. Der Wecker liegt auf dem Strap selbst. Bestätigt auf WHOOP 4.0, auf 5.0 und MG noch experimentell. Behalte für alles Wichtige einen Ersatzwecker.</string>
     <string name="alarm_guaranteed_wake">Sicheres Wecken</string>
     <string name="forge_ih_lag_counts">%1$s · %2$s</string>
+    <string name="forge_tr_import">Importieren</string>
+    <string name="forge_tr_importing">Importiere …</string>
+    <string name="forge_tr_log_past_workout">Nacherfassen</string>
+    <string name="forge_tr_import_done">Import abgeschlossen</string>
+    <string name="forge_tr_import_partly_done">Import teilweise abgeschlossen</string>
+    <string name="forge_tr_import_count">Importierte Workouts: %1$d</string>
+    <string name="forge_tr_import_failed">Nicht als Workout erkannt: %1$s</string>
+    <string name="forge_hh_live_readings">Live-Werte</string>
 </resources>

@@ -9051,4 +9051,12 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="alarm_strap_connect_help">Подключите браслет, чтобы включить это. Будильник хранится на самом браслете. Подтверждено на WHOOP 4.0, на 5.0 и MG пока экспериментально. Оставьте резервный будильник для важных событий.</string>
     <string name="alarm_guaranteed_wake">Надёжное пробуждение</string>
     <string name="forge_ih_lag_counts">%1$s · %2$s</string>
+    <string name="forge_tr_import">Импорт</string>
+    <string name="forge_tr_importing">Импорт…</string>
+    <string name="forge_tr_log_past_workout">Добавить прошедшую</string>
+    <string name="forge_tr_import_done">Импорт завершён</string>
+    <string name="forge_tr_import_partly_done">Импорт завершён частично</string>
+    <string name="forge_tr_import_count">Импортировано тренировок: %1$d</string>
+    <string name="forge_tr_import_failed">Не распознано как тренировка: %1$s</string>
+    <string name="forge_hh_live_readings">Показатели в реальном времени</string>
 </resources>

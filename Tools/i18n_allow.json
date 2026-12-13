@@ -7,6 +7,8 @@
     "core: a package file whose English text is not UI copy (prompt, developer, data, table)."
   ],
   "echo": [
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "8 × 400 m", "lang": ["de", "es", "fr", "it", "pt-PT", "pl"], "kind": "unit", "reason": "an interval workout written in numbers and metres"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Tabata 8 × 20/10", "lang": ["de", "es", "fr", "it", "pt-PT", "pl", "zh-Hans", "zh-Hant"], "kind": "name", "reason": "Tabata is the protocol's name; the rest is numbers"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Experiment", "lang": ["de"], "kind": "cognate", "reason": "the same word in German"},
     {"catalog": "android/app/src/main/res", "key": "forge_mt_experiment", "lang": ["de"], "kind": "cognate", "reason": "the same word in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Kettlebells", "lang": ["de", "fr", "pt-PT"], "kind": "term", "reason": "the equipment is called kettlebell in these languages"},

@@ -9050,4 +9050,12 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="alarm_strap_connect_help">Połącz opaskę, aby to włączyć. Alarm jest zapisany na samej opasce. Potwierdzone na WHOOP 4.0, na 5.0 i MG nadal eksperymentalne. Zachowaj alarm zapasowy na ważne okazje.</string>
     <string name="alarm_guaranteed_wake">Pewne budzenie</string>
     <string name="forge_ih_lag_counts">%1$s · %2$s</string>
+    <string name="forge_tr_import">Importuj</string>
+    <string name="forge_tr_importing">Importowanie…</string>
+    <string name="forge_tr_log_past_workout">Dodaj miniony trening</string>
+    <string name="forge_tr_import_done">Import zakończony</string>
+    <string name="forge_tr_import_partly_done">Import zakończony częściowo</string>
+    <string name="forge_tr_import_count">Zaimportowane treningi: %1$d</string>
+    <string name="forge_tr_import_failed">Nie rozpoznano jako treningu: %1$s</string>
+    <string name="forge_hh_live_readings">Odczyty na żywo</string>
 </resources>

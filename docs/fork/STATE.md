@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-13 (memory coach branch `feature/gedaechtnis-coach`, local, not pushed; Android gap round done, full local tests before the push)
+Last updated: 2026-12-13 (intervals, daily letters and trainer-style briefings on `feature/gedaechtnis-coach`, local, not pushed; full local tests before the push)
 
 ## Release
 
@@ -16,6 +16,41 @@ Last updated: 2026-12-13 (memory coach branch `feature/gedaechtnis-coach`, local
 
 `main`. The Training Studio (`feature/training-studio`) is merged and pushed; `feature/strapless-devices` stays
 local and unmerged. The next Studio migration takes v119.
+
+## Checkpoint 2026-12-13 (training import, intervals, daily letters, menu bar; branch `feature/gedaechtnis-coach`)
+
+Plan `backlog/plans/TRAINING_INTERVALLE_BRIEFINGS_PLAN.md` (git-ignored), approved 2026-12-12, built in one go with
+one test round at the end (owner, 2026-12-13).
+
+- Package 1, import: "Import" (several FIT, GPX or TCX files, `ActivityFileImport`, core kind `activity`) and "Log
+  past workout" on the Training tab of both phones; Live page renamed "Live readings" and reached from Health.
+- Package 2, intervals: "With intervals" in the start sheet for endurance sports and HIIT (`IntervalTemplate`,
+  `IntervalLibrary`, GRDB v121 `intervalTemplate` and `workoutLap`, core ops `intervals.*`), six built-ins, own
+  templates with an editor, pause, skip and Longer, pulse phases, 3-2-1 countdown, buzzes, laps on the workout page.
+  The standalone interval timer is gone on both phones (`IntervalTimerView`, `IntervalsScreen.kt`, `pages.json`).
+- Package 3, daily letters: morning and evening letter from the coach (`CoachDailyLetters`, shared with the core,
+  op `coach.dailyLetter`, Android `DailyLetterNotifier`), each on its own switch; the evening letter asks one journal
+  question with Yes and No and takes the wind-down reminder's place while the coach is on; the morning letter takes
+  the scheduled brief's place. New coach tool `get_tonight_sleep`. A morning waiting for a wake time no longer
+  blocks the evening letter (found with the local coach stand-in).
+- Briefings (owner, 2026-12-13, plan `backlog/plans/COACH_BRIEFING_PLAN.md`): both letters are now written like
+  a personal trainer who looked at the numbers (real figures against the usual, good and bad, a position on the
+  day, goals, plan and rest day), by the chat model with the coach's read-only tools when the provider takes them
+  (`AICoachEngine.letterReply`; same model with the full data otherwise), up to eight paragraphs. Length setting
+  Short, Normal, Detailed (about 120, 250, 450 words, `CoachDailyLetters.Length`, `coachLetters.length`) on both
+  phones. The letter page shows the coach's picture large with its name. "Talk about it" only when the coach is
+  on and connected (`coach.canChat`). Today's line under the advice skips a short greeting. Not built: an
+  app-written overview for people without a coach.
+- Mac menu bar: Charge, Effort and Rest rings plus last night's stages.
+- Fixes: the brief notification and widget showed `{charge}` (tester report); they now get the filled text.
+  ChatGPT sign-in preselects the newest general GPT model for chat and its mini for background work
+  (`ChatGPTSignIn.recommendedChatModel`, `recommendedCheapModel`).
+- Checked: core tests (NoopCoreJNI letters and inbox, StrandAnalytics intervals, StrandCore sign-in), i18n gate,
+  Tools Python tests, NOOPiOS and Strand builds (Xcode 27.2, not the pinned 26.6), iOS photos of import, start sheet
+  and Health; Android `compileFullDebugKotlin assembleDemoDebug` and emulator photos of import, intervals, live and
+  coach contact; letters on the simulator with the local stand-in (morning and evening, journal answer stored,
+  briefing with large picture, length picker). Open: Android photos of the briefing page, `Tools/local-tests.sh`,
+  push. Analysis migration required: no.
 
 ## Gedächtnis-Coach: Fortschritt (branch `feature/gedaechtnis-coach`, local only)
 

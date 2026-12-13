@@ -8949,4 +8949,12 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="alarm_strap_connect_help">Collega la fascia per attivarla. La sveglia è salvata sulla fascia stessa. Confermato su WHOOP 4.0, ancora sperimentale su 5.0 e MG. Tieni una sveglia di riserva per gli impegni importanti.</string>
     <string name="alarm_guaranteed_wake">Risveglio sicuro</string>
     <string name="forge_ih_lag_counts">%1$s · %2$s</string>
+    <string name="forge_tr_import">Importa</string>
+    <string name="forge_tr_importing">Importazione…</string>
+    <string name="forge_tr_log_past_workout">Registra allenamento passato</string>
+    <string name="forge_tr_import_done">Importazione completata</string>
+    <string name="forge_tr_import_partly_done">Importazione completata in parte</string>
+    <string name="forge_tr_import_count">Allenamenti importati: %1$d</string>
+    <string name="forge_tr_import_failed">Non riconosciuto come allenamento: %1$s</string>
+    <string name="forge_hh_live_readings">Valori in tempo reale</string>
 </resources>
