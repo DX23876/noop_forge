@@ -8259,7 +8259,14 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_tl_vo2_watch_low">U wielu osób zegarki pokazują raczej mniej niż test laboratoryjny.</string>
     <string name="forge_tl_vo2_measured_empty">Brak jeszcze zmierzonego VO₂max. Wpisz wynik testu w profilu albo pozwól zegarkowi zmierzyć je podczas marszów i biegów na zewnątrz.</string>
     <string name="notif_quiet_follow_sleep">Według mojego okna snu</string>
-    <string name="notif_quiet_follow_sleep_help">Cisza od zwykłej pory snu do zwykłej pory pobudki, tak jak pokazują twoje noce.</string>
+    <string name="quiet_subtitle">Harmonogram snu i tryb Nie przeszkadzać</string>
+    <string name="quiet_lead">Zacznij przed snem</string>
+    <string name="quiet_dnd">Nie przeszkadzać</string>
+    <string name="quiet_dnd_detail">Włącz tryb Nie przeszkadzać w godzinach ciszy z wyjątkami ustawionymi w Androidzie.</string>
+    <string name="quiet_dnd_access">Zezwól na dostęp do trybu Nie przeszkadzać</string>
+    <string name="quiet_dnd_explanation">W ustawieniach Androida zezwól NOOP Forge na włączanie trybu Nie przeszkadzać w godzinach ciszy. Pozostałe harmonogramy nie zmienią się.</string>
+    <string name="quiet_dnd_error">Nie można zmienić trybu Nie przeszkadzać. Sprawdź dostęp w ustawieniach Androida.</string>
+    <string name="notif_quiet_follow_sleep_help">Użyj zwykłych godzin snu i pobudki. Wcześniejsza pobudka nie kończy godzin ciszy.</string>
     <string name="cycle_phase_unavailable">Faza niedostępna</string>
     <string name="forge_cy_my_cycle">Mój cykl</string>
     <string name="forge_cy_context_regular">Regularny lub nieznany</string>

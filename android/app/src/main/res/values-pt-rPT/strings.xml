@@ -8212,7 +8212,14 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_tl_vo2_watch_low">Para muitas pessoas, os relógios tendem a medir menos do que um teste de laboratório.</string>
     <string name="forge_tl_vo2_measured_empty">Ainda não há VO₂máx medido. Introduz o resultado de um teste no teu perfil ou deixa um relógio medi-lo em caminhadas e corridas ao ar livre.</string>
     <string name="notif_quiet_follow_sleep">Seguir o meu horário de sono</string>
-    <string name="notif_quiet_follow_sleep_help">Silêncio da tua hora habitual de deitar até à tua hora habitual de acordar, como as tuas noites mostram.</string>
+    <string name="quiet_subtitle">Horário de sono e Não incomodar</string>
+    <string name="quiet_lead">Começar antes de deitar</string>
+    <string name="quiet_dnd">Não incomodar</string>
+    <string name="quiet_dnd_detail">Ative Não incomodar nas horas de silêncio com as exceções definidas no Android.</string>
+    <string name="quiet_dnd_access">Permitir acesso a Não incomodar</string>
+    <string name="quiet_dnd_explanation">Nas definições do Android, permita que o NOOP Forge ative Não incomodar nas horas de silêncio. Os outros horários mantêm-se.</string>
+    <string name="quiet_dnd_error">Não foi possível alterar Não incomodar. Verifique o acesso nas definições do Android.</string>
+    <string name="notif_quiet_follow_sleep_help">Use as horas habituais de deitar e acordar. Acordar mais cedo não interrompe as horas de silêncio.</string>
     <string name="cycle_phase_unavailable">Fase indisponível</string>
     <string name="forge_cy_my_cycle">O meu ciclo</string>
     <string name="forge_cy_context_regular">Regular ou desconhecido</string>

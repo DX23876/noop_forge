@@ -2,6 +2,9 @@ package com.noop.ui.forge
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import android.widget.Toast
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -53,6 +56,7 @@ import com.noop.R
 import com.noop.analytics.ClockFormat
 import com.noop.notif.CyclePagePrefs
 import com.noop.core.CoreRhythm
+import com.noop.notif.QuietHoursDnd
 import com.noop.notif.ReportAnswerNotifier
 import com.noop.notif.TrainingLoadNotifier
 import com.noop.notif.WristAlertAccess
@@ -337,54 +341,117 @@ private fun WristAlertsCard(
 private fun WristAlertBehaviour(enabled: Boolean) {
     val context = LocalContext.current
     var worn by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.WORN, true)) }
-    var quiet by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.QUIET, false)) }
 
     ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_only_buzz_when_worn_6211cee3),
               null, worn, enabled = enabled) {
         worn = it
         NotifPrefs.setBool(context, NotifPrefs.WORN, it)
     }
-    RowDivider()
-    ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_quiet_hours_706b24d0),
-              stringResource(R.string.notif_quiet_detail), quiet, enabled = enabled) {
-        quiet = it
-        NotifPrefs.setBool(context, NotifPrefs.QUIET, it)
-    }
-    if (quiet) DependentSettings { QuietHoursRows(enabled) }
 }
 
 @Composable
-private fun QuietHoursRows(enabled: Boolean) {
+internal fun QuietHoursSection() {
     val context = LocalContext.current
-    var followsSleep by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(context) {
-        followsSleep = withContext(Dispatchers.IO) {
-            runCatching { CoreRhythm.quiet(context)?.followsSleep }.getOrNull() ?: false
+    var quiet by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.QUIET, false)) }
+    var dnd by remember { mutableStateOf(QuietHoursDnd.enabled(context)) }
+    var prompt by rememberSaveable { mutableStateOf(false) }
+    fun changeDnd(requested: Boolean) {
+        dnd = QuietHoursDnd.setEnabled(context, requested)
+        if (dnd != requested) Toast.makeText(context, R.string.quiet_dnd_error, Toast.LENGTH_LONG).show()
+    }
+    val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        changeDnd(QuietHoursDnd.granted(context))
+    }
+    LifecycleResumeEffect(context) {
+        dnd = QuietHoursDnd.enabled(context)
+        QuietHoursDnd.refresh(context)
+        onPauseOrDispose { }
+    }
+    SettingsCard(null, null) {
+        ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_quiet_hours_706b24d0),
+                  stringResource(R.string.notif_quiet_detail), quiet) {
+            quiet = it
+            NotifPrefs.setBool(context, NotifPrefs.QUIET, it)
+            QuietHoursDnd.refresh(context)
         }
     }
-    RowDivider()
+    if (quiet) {
+        SettingsCard(null, null) { QuietHoursRows() }
+        SettingsCard(null, null) {
+            ToggleRow(stringResource(R.string.quiet_dnd), stringResource(R.string.quiet_dnd_detail), dnd) {
+                if (it && !QuietHoursDnd.granted(context)) prompt = true else changeDnd(it)
+            }
+        }
+    }
+    if (prompt) {
+        AlertDialog(
+            onDismissRequest = { prompt = false },
+            title = { Text(stringResource(R.string.quiet_dnd_access)) },
+            text = { Text(stringResource(R.string.quiet_dnd_explanation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    prompt = false
+                    runCatching { settings.launch(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                        .onFailure { Toast.makeText(context, R.string.quiet_dnd_error, Toast.LENGTH_LONG).show() }
+                }) { Text(stringResource(R.string.onboarding_cta_continue)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { prompt = false }) { Text(stringResource(R.string.forge_cancel)) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun QuietHoursRows() {
+    val context = LocalContext.current
+    var followsSleep by remember { mutableStateOf(NotifPrefs.followsSleep(context)) }
     ToggleRow(stringResource(R.string.notif_quiet_follow_sleep), stringResource(R.string.notif_quiet_follow_sleep_help),
-              followsSleep == true, enabled = enabled && followsSleep != null) {
+              followsSleep) {
         followsSleep = it
         CoreRhythm.setQuietFollowsSleep(context, it)
+        QuietHoursDnd.refresh(context)
     }
-    if (followsSleep == false) {
+    RowDivider()
+    if (followsSleep) {
+        var lead by remember { mutableIntStateOf(NotifPrefs.bedtimeLead(context)) }
+        fun adjust(delta: Int) {
+            val value = (lead + delta).coerceIn(0, NotifPrefs.MAX_LEAD)
+            if (lead == value) return
+            lead = value
+            NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, value)
+            QuietHoursDnd.refresh(context)
+        }
+        SettingRow(stringResource(R.string.quiet_lead)) {
+            Stepper("$lead ${stringResource(R.string.forge_unit_min)}",
+                onMinus = { adjust(-NotifPrefs.LEAD_STEP) }, onPlus = { adjust(NotifPrefs.LEAD_STEP) })
+        }
+        var window by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+        LaunchedEffect(context, lead) {
+            window = withContext(Dispatchers.IO) { NotifPrefs.alertWindow(context) }
+        }
+        window?.let { (start, end) ->
+            val format = DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)))
+            fun time(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(format)
+            Help("${time(start)} – ${time(end)}")
+        }
+    } else {
         var start by remember { mutableIntStateOf(NotifPrefs.getInt(context, NotifPrefs.QUIET_START, 22 * 60)) }
         var end by remember { mutableIntStateOf(NotifPrefs.getInt(context, NotifPrefs.QUIET_END, 7 * 60)) }
-        RowDivider()
-        Row(Modifier.fillMaxWidth().alpha(if (enabled) 1f else Palette.disabledOpacity),
-            verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.l10n_notifications_settings_screen_from_3f66052a), style = Forge.type.body, color = Forge.colors.text)
             Spacer(Modifier.weight(1f))
-            TimeChip(start, stringResource(R.string.notif_quiet_start), enabled = enabled) {
+            TimeChip(start, stringResource(R.string.notif_quiet_start)) {
                 start = it
                 NotifPrefs.setInt(context, NotifPrefs.QUIET_START, it)
+                QuietHoursDnd.refresh(context)
             }
             Text(stringResource(R.string.fsp3_in_to), style = Forge.type.body, color = Forge.colors.textSecondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
-            TimeChip(end, stringResource(R.string.notif_quiet_end), enabled = enabled) {
+            TimeChip(end, stringResource(R.string.notif_quiet_end)) {
                 end = it
                 NotifPrefs.setInt(context, NotifPrefs.QUIET_END, it)
+                QuietHoursDnd.refresh(context)
             }
         }
     }

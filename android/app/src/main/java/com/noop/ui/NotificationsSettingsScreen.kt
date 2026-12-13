@@ -165,6 +165,7 @@ internal object NotifPrefs {
     private const val SEEN_APPS = "notif.seenApps"
     const val WORN = "notif.onlyWhenWorn"
     const val QUIET = "notif.quietHoursEnabled"
+    const val QUIET_LEAD = "notif.quietBedtimeLead"
     const val QUIET_START = "notif.quietStartMinutes"
     const val QUIET_END = "notif.quietEndMinutes"
     private const val CHANNELS_MIGRATED = "notif.channelSettingsV1"
@@ -403,10 +404,36 @@ internal object NotifPrefs {
         }
     }
 
+    fun followsSleep(ctx: Context): Boolean =
+        when (NoopPrefs.of(ctx).getString(com.noop.core.CoreRhythm.KEY_QUIET_TIMES, null)) {
+            "sleep" -> true
+            "custom" -> false
+            // Match the core for custom windows saved before the schedule picker existed.
+            else -> !prefs(ctx).contains(QUIET_START) && !prefs(ctx).contains(QUIET_END)
+        }
+
+    const val LEAD_STEP = 5
+    const val MAX_LEAD = 120
+    fun bedtimeLead(ctx: Context): Int = getInt(ctx, QUIET_LEAD, 30).coerceIn(0, MAX_LEAD) / LEAD_STEP * LEAD_STEP
+
+    /** The reminder lead only affects alerts. Overnight HRV recording keeps the original sleep window. */
+    fun alertWindow(ctx: Context): Pair<Int, Int> {
+        if (!followsSleep(ctx)) return customTimes(ctx)
+        val (start, end) = runCatching { com.noop.core.CoreRhythm.quietTimes(ctx) }.getOrNull()
+            ?: (23 * 60 to 7 * 60)
+        return withBedtimeLead(start, end, bedtimeLead(ctx))
+    }
+
+    internal fun withBedtimeLead(start: Int, end: Int, lead: Int): Pair<Int, Int> =
+        (start - lead + 1440) % 1440 to end
+
+    private fun customTimes(ctx: Context) =
+        getInt(ctx, QUIET_START, 22 * 60) to getInt(ctx, QUIET_END, 7 * 60)
+
     /** Whether a wrist buzz is muted at [at] (now by default). */
     fun inQuietHours(ctx: Context, at: Calendar? = null): Boolean {
         if (!getBool(ctx, QUIET, false)) return false
-        val (start, end) = quietWindow(ctx)
+        val (start, end) = alertWindow(ctx)
         val time = at ?: Calendar.getInstance()
         return quietAt(time.get(Calendar.HOUR_OF_DAY) * 60 + time.get(Calendar.MINUTE), start, end)
     }
@@ -417,7 +444,7 @@ internal object NotifPrefs {
      */
     fun quietWindow(ctx: Context): Pair<Int, Int> =
         runCatching { com.noop.core.CoreRhythm.quietTimes(ctx) }.getOrNull()
-            ?: (getInt(ctx, QUIET_START, 22 * 60) to getInt(ctx, QUIET_END, 7 * 60))
+            ?: customTimes(ctx)
 
     /** The quiet window may wrap midnight (e.g. 22:00 -> 07:00); [minute] is the minute of the day. */
     internal fun quietAt(minute: Int, start: Int, end: Int): Boolean =

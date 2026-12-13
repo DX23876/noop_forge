@@ -64,6 +64,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Battery5Bar
 import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Science
@@ -189,9 +190,10 @@ enum class ForgeSettingsPage(val titleRes: Int, val subtitleRes: Int, val icon: 
     StrapActions(R.string.forge_settings_actions, R.string.fsp6_sub_actions, Icons.Rounded.TouchApp),
     Training(R.string.forge_training, R.string.forge_st_subtitle, Icons.Rounded.FitnessCenter),
     TodayTrends(R.string.forge_settings_today_trends, R.string.fsp6_sub_today, Icons.Rounded.Dashboard),
+    Coach(R.string.forge_settings_coach, R.string.fsp6_sub_coach, Icons.Rounded.AutoAwesome, hosted = true),
     Notifications(R.string.nav_notifications, R.string.fsp6_alerts_subtitle, Icons.Rounded.NotificationsActive),
     WristAlerts(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51, R.string.fsp6_wrist_subtitle, Icons.Rounded.Vibration),
-    Coach(R.string.forge_settings_coach, R.string.fsp6_sub_coach, Icons.Rounded.AutoAwesome, hosted = true),
+    QuietHours(R.string.l10n_notifications_settings_screen_quiet_hours_706b24d0, R.string.quiet_subtitle, Icons.Rounded.Bedtime),
     LanguageUnits(R.string.forge_settings_language_units, R.string.fsp6_sub_language, Icons.Rounded.Language),
     Appearance(R.string.l10n_settings_screen_appearance_41def7a0, R.string.fsp6_sub_appearance, Icons.Rounded.Contrast),
     Calculations(R.string.forge_settings_calculations, R.string.forge_settings_calculations_subtitle, Icons.Rounded.Functions),
@@ -211,8 +213,9 @@ internal val HUB_GROUPS = listOf(
     R.string.forge_settings_group_you to listOf(ForgeSettingsPage.Profile, ForgeSettingsPage.Goals),
     R.string.forge_settings_group_strap to listOf(ForgeSettingsPage.Strap, ForgeSettingsPage.BatteryRecording,
                                                   ForgeSettingsPage.StrapActions),
-    R.string.forge_settings_group_training to listOf(ForgeSettingsPage.Training, ForgeSettingsPage.TodayTrends, ForgeSettingsPage.Notifications,
-                                                     ForgeSettingsPage.WristAlerts, ForgeSettingsPage.Coach),
+    R.string.forge_settings_group_training to listOf(ForgeSettingsPage.Training, ForgeSettingsPage.TodayTrends, ForgeSettingsPage.Coach),
+    R.string.forge_settings_group_notifications_alerts to listOf(ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts,
+                                                                 ForgeSettingsPage.QuietHours),
     R.string.forge_settings_group_display to listOf(ForgeSettingsPage.LanguageUnits, ForgeSettingsPage.Appearance),
     R.string.forge_settings_group_data to listOf(ForgeSettingsPage.Calculations, ForgeSettingsPage.DataBackup),
     R.string.forge_settings_group_help to listOf(ForgeSettingsPage.Help, ForgeSettingsPage.Lab, ForgeSettingsPage.About),
@@ -299,7 +302,7 @@ internal fun ForgeSettingsPage.tint(): Color {
         ForgeSettingsPage.Profile, ForgeSettingsPage.Goals, ForgeSettingsPage.Strap, ForgeSettingsPage.BatteryRecording,
         ForgeSettingsPage.TodayTrends, ForgeSettingsPage.Calculations -> ForgeTokens.Color.systemGreen
         ForgeSettingsPage.StrapActions, ForgeSettingsPage.Help, ForgeSettingsPage.Training -> ForgeTokens.Color.systemOrange
-        ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts -> ForgeTokens.Color.systemRed
+        ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts, ForgeSettingsPage.QuietHours -> ForgeTokens.Color.systemRed
         ForgeSettingsPage.Roadmap, ForgeSettingsPage.Coach, ForgeSettingsPage.Appearance, ForgeSettingsPage.LanguageUnits,
         ForgeSettingsPage.DataBackup, ForgeSettingsPage.Lab, ForgeSettingsPage.About -> ForgeTokens.Color.systemIndigo
     }
@@ -458,7 +461,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
             page(ForgeSettingsPage.TodayTrends),
             page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }),
         ))
-        group(R.string.forge_settings_group_notifications_alerts, listOf(page(ForgeSettingsPage.Notifications), page(ForgeSettingsPage.WristAlerts)))
+        group(R.string.forge_settings_group_notifications_alerts, listOf(page(ForgeSettingsPage.Notifications), page(ForgeSettingsPage.WristAlerts), page(ForgeSettingsPage.QuietHours)))
         // As iOS's hub: data and calculations only; how the scores work sits under Help ("How your scores work").
         group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup), page(ForgeSettingsPage.Calculations)))
         group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),
@@ -545,6 +548,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.BatteryRecording -> BatteryRecordingSettings(viewModel)
                 ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen)
                 ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen)
+                ForgeSettingsPage.QuietHours -> QuietHoursSection()
                 ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage)
                 ForgeSettingsPage.Training -> {
                     TrainingSettingsSection(scroll, fromWristAlerts,

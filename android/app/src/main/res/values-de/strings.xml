@@ -8172,7 +8172,14 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_tl_vo2_watch_low">Uhren messen bei vielen Menschen eher niedriger als ein Labortest.</string>
     <string name="forge_tl_vo2_measured_empty">Noch keine gemessene VO₂max. Trag ein Testergebnis in deinem Profil ein oder lass eine Uhr sie bei Gehen und Laufen draußen messen.</string>
     <string name="notif_quiet_follow_sleep">Meinem Schlaffenster folgen</string>
-    <string name="notif_quiet_follow_sleep_help">Ruhe von deiner üblichen Schlafenszeit bis zu deiner üblichen Aufwachzeit, wie deine Nächte sie zeigen.</string>
+    <string name="quiet_subtitle">Schlafzeiten und Nicht stören</string>
+    <string name="quiet_lead">Beginn vor dem Zubettgehen</string>
+    <string name="quiet_dnd">Nicht stören</string>
+    <string name="quiet_dnd_detail">Während der Ruhezeiten gilt „Nicht stören“ mit deinen Android-Ausnahmen.</string>
+    <string name="quiet_dnd_access">Zugriff auf „Nicht stören“ erlauben</string>
+    <string name="quiet_dnd_explanation">Erlaube NOOP Forge in den Android-Einstellungen, „Nicht stören“ während der Ruhezeiten zu aktivieren. Andere Zeitpläne bleiben erhalten.</string>
+    <string name="quiet_dnd_error">„Nicht stören“ konnte nicht geändert werden. Prüfe den Zugriff in den Android-Einstellungen.</string>
+    <string name="notif_quiet_follow_sleep_help">Deine üblichen Schlafens- und Aufwachzeiten gelten. Früheres Aufwachen beendet die Ruhezeit nicht.</string>
     <string name="cycle_phase_unavailable">Phase nicht verfügbar</string>
     <string name="forge_cy_my_cycle">Mein Zyklus</string>
     <string name="forge_cy_context_regular">Regelmäßig oder unbekannt</string>

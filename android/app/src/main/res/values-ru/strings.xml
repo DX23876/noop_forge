@@ -8253,7 +8253,14 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tl_vo2_watch_low">У многих людей часы обычно показывают меньше, чем лабораторный тест.</string>
     <string name="forge_tl_vo2_measured_empty">Измеренного VO₂max пока нет. Введи результат теста в профиле или позволь часам измерить его на прогулках и пробежках на улице.</string>
     <string name="notif_quiet_follow_sleep">По моему окну сна</string>
-    <string name="notif_quiet_follow_sleep_help">Тишина с твоего обычного времени отхода ко сну до обычного времени пробуждения, по твоим ночам.</string>
+    <string name="quiet_subtitle">Режим сна и «Не беспокоить»</string>
+    <string name="quiet_lead">Начинать до сна</string>
+    <string name="quiet_dnd">Не беспокоить</string>
+    <string name="quiet_dnd_detail">Включать режим «Не беспокоить» в тихие часы с учётом исключений Android.</string>
+    <string name="quiet_dnd_access">Разрешить доступ к режиму «Не беспокоить»</string>
+    <string name="quiet_dnd_explanation">Разрешите NOOP Forge включать режим «Не беспокоить» в тихие часы в настройках Android. Другие расписания сохранятся.</string>
+    <string name="quiet_dnd_error">Не удалось изменить режим «Не беспокоить». Проверьте доступ в настройках Android.</string>
+    <string name="notif_quiet_follow_sleep_help">Использовать обычное время сна и подъёма. Раннее пробуждение не прерывает тихие часы.</string>
     <string name="cycle_phase_unavailable">Фаза недоступна</string>
     <string name="forge_cy_my_cycle">Мой цикл</string>
     <string name="forge_cy_context_regular">Регулярный или неизвестно</string>

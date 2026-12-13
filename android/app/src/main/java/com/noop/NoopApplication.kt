@@ -52,6 +52,7 @@ class NoopApplication : Application() {
         CrashCapture.recordSystemExit(this)
         // Notification access may have been revoked while the process was stopped.
         com.noop.notif.WristAlertAccess.reconcile(this)
+        com.noop.notif.QuietHoursDnd.restore(this)
         // #91: the cache is trimmed once it passes its budget, off the main thread.
         Thread({ runCatching { com.noop.storage.CacheJanitor.run(this) } }, "cache-janitor").start()
         // The core's ChatGPT sign-in is copied to the encrypted store after every coach call.

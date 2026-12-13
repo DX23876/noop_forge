@@ -8188,7 +8188,14 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_tl_vo2_watch_low">Per molte persone gli orologi tendono a misurare meno di un test di laboratorio.</string>
     <string name="forge_tl_vo2_measured_empty">Ancora nessun VO₂max misurato. Inserisci il risultato di un test nel profilo o lascia che un orologio lo misuri durante camminate e corse all’aperto.</string>
     <string name="notif_quiet_follow_sleep">Segui la mia finestra di sonno</string>
-    <string name="notif_quiet_follow_sleep_help">Silenzio dalla tua solita ora di andare a letto alla tua solita ora di sveglia, come mostrano le tue notti.</string>
+    <string name="quiet_subtitle">Orari del sonno e Non disturbare</string>
+    <string name="quiet_lead">Inizio prima di dormire</string>
+    <string name="quiet_dnd">Non disturbare</string>
+    <string name="quiet_dnd_detail">Attiva Non disturbare nelle ore di silenzio mantenendo le eccezioni impostate in Android.</string>
+    <string name="quiet_dnd_access">Consenti accesso a Non disturbare</string>
+    <string name="quiet_dnd_explanation">Nelle impostazioni di Android, consenti a NOOP Forge di attivare Non disturbare nelle ore di silenzio. Gli altri orari restano invariati.</string>
+    <string name="quiet_dnd_error">Impossibile modificare Non disturbare. Controlla le autorizzazioni di Android.</string>
+    <string name="notif_quiet_follow_sleep_help">Usa gli orari abituali di sonno e risveglio. Svegliarsi prima non interrompe le ore di silenzio.</string>
     <string name="cycle_phase_unavailable">Fase non disponibile</string>
     <string name="forge_cy_my_cycle">Il mio ciclo</string>
     <string name="forge_cy_context_regular">Regolare o sconosciuto</string>

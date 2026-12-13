@@ -20,6 +20,7 @@ class ForgeSettingsAlertsTest {
         assertFalse(ForgeSettingsPage.StrapActions.hosted)
         assertFalse(ForgeSettingsPage.Notifications.hosted)
         assertFalse(ForgeSettingsPage.WristAlerts.hosted)
+        assertFalse(ForgeSettingsPage.QuietHours.hosted)
     }
 
     @Test
@@ -35,6 +36,17 @@ class ForgeSettingsAlertsTest {
             })
         }
         assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.nav_health))
+    }
+
+    @Test
+    fun quietHoursHasItsOwnMenuAndSearchResults() {
+        val pages = HUB_GROUPS.single { it.first == R.string.forge_settings_group_notifications_alerts }.second
+        assertEquals(listOf(ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts, ForgeSettingsPage.QuietHours), pages)
+        for (query in listOf("quiet hours", "do not disturb", "bedtime")) {
+            val hits = matchingSettingsEntries(query) { "" }
+            assertTrue(hits.any { it.page == ForgeSettingsPage.QuietHours })
+            assertFalse(hits.any { it.page == ForgeSettingsPage.WristAlerts })
+        }
     }
 
     @Test

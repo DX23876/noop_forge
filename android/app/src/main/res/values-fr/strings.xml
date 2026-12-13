@@ -8219,7 +8219,14 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_tl_vo2_watch_low">Chez beaucoup de personnes, les montres mesurent plutôt moins qu’un test en laboratoire.</string>
     <string name="forge_tl_vo2_measured_empty">Pas encore de VO₂max mesurée. Saisis un résultat de test dans ton profil, ou laisse une montre la mesurer pendant tes marches et courses en extérieur.</string>
     <string name="notif_quiet_follow_sleep">Suivre ma plage de sommeil</string>
-    <string name="notif_quiet_follow_sleep_help">Calme de ton heure de coucher habituelle à ton heure de réveil habituelle, d’après tes nuits.</string>
+    <string name="quiet_subtitle">Horaires de sommeil et mode Ne pas déranger</string>
+    <string name="quiet_lead">Début avant le coucher</string>
+    <string name="quiet_dnd">Ne pas déranger</string>
+    <string name="quiet_dnd_detail">Activer le mode Ne pas déranger pendant les heures silencieuses en conservant les exceptions Android.</string>
+    <string name="quiet_dnd_access">Autoriser l’accès au mode Ne pas déranger</string>
+    <string name="quiet_dnd_explanation">Dans les paramètres Android, autorisez NOOP Forge à activer le mode Ne pas déranger pendant les heures silencieuses. Les autres horaires restent inchangés.</string>
+    <string name="quiet_dnd_error">Impossible de modifier le mode Ne pas déranger. Vérifiez les autorisations Android.</string>
+    <string name="notif_quiet_follow_sleep_help">Utiliser vos heures habituelles de coucher et de réveil. Un réveil anticipé ne met pas fin aux heures silencieuses.</string>
     <string name="cycle_phase_unavailable">Phase indisponible</string>
     <string name="forge_cy_my_cycle">Mon cycle</string>
     <string name="forge_cy_context_regular">Régulier ou inconnu</string>

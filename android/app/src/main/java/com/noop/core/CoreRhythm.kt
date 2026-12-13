@@ -148,11 +148,8 @@ object CoreRhythm {
         cachedTimes = null
     }
 
-    /** Whether now falls in the quiet hours; false when the core cannot answer. */
-    fun isQuietNow(context: Context): Boolean {
-        val now = Calendar.getInstance()
-        return quiet(context, now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE))?.quiet ?: false
-    }
+    /** Include the Android alert lead without moving the underlying sleep window. */
+    fun isQuietNow(context: Context): Boolean = com.noop.ui.NotifPrefs.inQuietHours(context)
 
     /**
      * Whether a training notification of [kind] ("morningAdvice", "trainingLoad", "strainTarget",
