@@ -133,14 +133,6 @@
       "Surfaces your strap's nightly SpO₂ estimate in the Blood Oxygen tile when no "
     ],
     [
-      "android/app/src/main/java/com/noop/ui/SmartAlarmScreen.kt",
-      "Armed on the strap itself, so it can buzz at your wake time even if your phone is asleep or NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss."
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/SmartAlarmScreen.kt",
-      "Connect your strap to arm this; it's set on the strap's own firmware alarm. Confirmed working on WHOOP 4.0; still experimental on 5.0 and MG. Keep a backup alarm for anything you truly can't miss."
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/StepsCalibrationScreen.kt",
       "%+.0f%%"
     ],

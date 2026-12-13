@@ -8975,4 +8975,11 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_your_data_on_phone">Sur ce téléphone</string>
     <string name="forge_your_data_ecg">Sur un MG, une mesure que vous lancez vous-même. Elle reste sur ce téléphone.</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
+    <string name="alarm_page_subtitle">Votre fenêtre de réveil, l’alarme du bracelet et le rappel du soir pour décompresser, au même endroit.</string>
+    <string name="alarm_window_help">Une alarme sûre du téléphone est réglée pour la fin de votre fenêtre. Le bracelet peut l’avancer si votre sommeil est léger.</string>
+    <string name="alarm_earliest_wake">Heure de réveil la plus tôt</string>
+    <string name="alarm_buzz_also_help">Programme aussi votre %1$s pour vibrer à l’heure la plus tôt : le bracelet vous réveille d’abord et l’alarme du téléphone sert de filet de sécurité.</string>
+    <string name="alarm_buzz_connect_help">Connectez votre bracelet pour utiliser cette option. Il vibrera à l’heure la plus tôt pour un premier réveil plus doux.</string>
+    <string name="alarm_strap_connect_help">Connectez votre bracelet pour l’activer. L’alarme est enregistrée sur le bracelet lui-même. Confirmé sur WHOOP 4.0, encore expérimental sur 5.0 et MG. Gardez une alarme de secours pour tout réveil important.</string>
+    <string name="alarm_guaranteed_wake">Réveil garanti</string>
 </resources>

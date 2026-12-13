@@ -8898,4 +8898,11 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_your_data_on_phone">Auf diesem Telefon</string>
     <string name="forge_your_data_ecg">Beim MG eine Messung, die du selbst startest. Sie bleibt auf diesem Telefon.</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
+    <string name="alarm_page_subtitle">Dein Weckfenster, der Strap-Wecker und die Erinnerung zum Runterfahren am Abend an einem Ort.</string>
+    <string name="alarm_window_help">Für das Ende deines Fensters wird ein sicherer Handywecker gestellt. Der Strap kann ihn vorziehen, wenn du gerade leicht schläfst.</string>
+    <string name="alarm_earliest_wake">Früheste Weckzeit</string>
+    <string name="alarm_buzz_also_help">Stellt auch deinen %1$s so, dass er zur frühesten Weckzeit vibriert. Der Strap weckt dich zuerst, der Handywecker ist die sichere Reserve.</string>
+    <string name="alarm_buzz_connect_help">Verbinde deinen Strap, um das zu nutzen. Er vibriert dann zur frühesten Weckzeit als sanfteres erstes Wecken.</string>
+    <string name="alarm_strap_connect_help">Verbinde deinen Strap, um das einzuschalten. Der Wecker liegt auf dem Strap selbst. Bestätigt auf WHOOP 4.0, auf 5.0 und MG noch experimentell. Behalte für alles Wichtige einen Ersatzwecker.</string>
+    <string name="alarm_guaranteed_wake">Sicheres Wecken</string>
 </resources>

@@ -405,7 +405,7 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, window: 
                         Text(if (pct == 0) "=" else if (rel > 0) "↑" else "↓",
                              style = Forge.type.footnote.copy(fontWeight = FontWeight.Bold), color = tone)
                         Spacer(Modifier.width(4.dp))
-                        Text("$pct %", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = tone)
+                        Text(stringResource(R.string.forge_ed_pct, pct), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = tone)
                     }
                 }
             }
@@ -496,7 +496,7 @@ private fun OtherMeasures(summary: CoreTrendsChange.Summary?, onOpen: (CoreTrend
                     Column(Modifier.weight(1f)) {
                         Text(row.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
                              maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${row.before} → ${row.now}", style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
+                        Text(stringResource(R.string.forge_ch_from_to, row.before, row.now), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
                         if (row.readingsLine.isNotEmpty()) {
                             Text(row.readingsLine, style = Forge.type.caption, color = colors.textTertiary, maxLines = 1)
                         }
@@ -506,7 +506,7 @@ private fun OtherMeasures(summary: CoreTrendsChange.Summary?, onOpen: (CoreTrend
                             .padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (row.change > 0) "↑" else "↓", style = Forge.type.caption.copy(fontWeight = FontWeight.Bold), color = tone)
                         Spacer(Modifier.width(3.dp))
-                        Text("$pct %", style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tone)
+                        Text(stringResource(R.string.forge_ed_pct, pct), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tone)
                     }
                     Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
                 }

@@ -8944,4 +8944,11 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_your_data_on_phone">Su questo telefono</string>
     <string name="forge_your_data_ecg">Su un MG, una misurazione che avvii tu. Resta su questo telefono.</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
+    <string name="alarm_page_subtitle">La tua finestra di risveglio, la sveglia della fascia e il promemoria serale per rilassarti, in un unico posto.</string>
+    <string name="alarm_window_help">Viene impostata una sveglia sicura del telefono per la fine della tua finestra. La fascia può anticiparla se stai dormendo leggero.</string>
+    <string name="alarm_earliest_wake">Orario di risveglio più presto</string>
+    <string name="alarm_buzz_also_help">Imposta anche la tua %1$s per vibrare all’orario più presto: la fascia ti sveglia per prima e la sveglia del telefono resta la riserva sicura.</string>
+    <string name="alarm_buzz_connect_help">Collega la fascia per usare questa opzione. Vibrerà all’orario più presto come primo risveglio più dolce.</string>
+    <string name="alarm_strap_connect_help">Collega la fascia per attivarla. La sveglia è salvata sulla fascia stessa. Confermato su WHOOP 4.0, ancora sperimentale su 5.0 e MG. Tieni una sveglia di riserva per gli impegni importanti.</string>
+    <string name="alarm_guaranteed_wake">Risveglio sicuro</string>
 </resources>

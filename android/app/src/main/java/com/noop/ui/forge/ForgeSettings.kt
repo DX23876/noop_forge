@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.noop.ingest.WhoopCsvExporter
@@ -422,7 +423,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                 }
             }
             // What this page is, in one line, so the index reads as a map rather than a list of names.
-            Text(com.noop.core.StudioText.t("Set up your strap, your plan, how NOOP looks and what happens to your data."),
+            Text(StudioText.t("Set up your strap, your plan, how NOOP looks and what happens to your data."),
                  style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.padding(horizontal = 6.dp))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onOpen(ForgeSettingsPage.Profile) }
@@ -447,7 +448,7 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                 // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
                 page(ForgeSettingsPage.StrapActions),
                 { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
-                         com.noop.core.StudioText.t("Devices, imports and where steps come from")) { onSub(ForgeSettingsSub.DevicesSources) } }))
+                         StudioText.t("Devices, imports and where steps come from")) { onSub(ForgeSettingsSub.DevicesSources) } }))
             group(R.string.forge_hub_look_language, listOf(page(ForgeSettingsPage.Appearance), page(ForgeSettingsPage.TodayTrends),
                                                            page(ForgeSettingsPage.LanguageUnits)))
             group(R.string.forge_hub_reminders, listOf(page(ForgeSettingsPage.Notifications, R.string.forge_hub_alerts_reminders)))
