@@ -8780,7 +8780,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_your_data_on_phone">在这部手机上</string>
     <string name="forge_your_data_ecg">在 MG 上由你自己开始测量。数据留在这部手机上。</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
-    <string name="alarm_page_subtitle">你的唤醒时段、手环闹钟和晚间放松提醒，都在这里。</string>
     <string name="alarm_window_help">会在时段结束时设置一个可靠的手机闹钟。若你处于浅睡，手环可以提前唤醒你。</string>
     <string name="alarm_earliest_wake">最早唤醒时间</string>
     <string name="alarm_buzz_also_help">同时让你的 %1$s 在最早唤醒时间振动：手环先叫醒你，手机闹钟作为可靠后备。</string>

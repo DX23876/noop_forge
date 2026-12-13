@@ -9044,7 +9044,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_your_data_on_phone">На этом телефоне</string>
     <string name="forge_your_data_ecg">На MG измерение, которое вы запускаете сами. Оно остаётся на этом телефоне.</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
-    <string name="alarm_page_subtitle">Ваше окно пробуждения, будильник браслета и вечернее напоминание о подготовке ко сну в одном месте.</string>
     <string name="alarm_window_help">На конец окна ставится надёжный будильник телефона. Браслет может сдвинуть его раньше, если сон неглубокий.</string>
     <string name="alarm_earliest_wake">Самое раннее время пробуждения</string>
     <string name="alarm_buzz_also_help">Также настраивает %1$s на вибрацию в самое раннее время: браслет будит первым, а будильник телефона остаётся надёжной страховкой.</string>

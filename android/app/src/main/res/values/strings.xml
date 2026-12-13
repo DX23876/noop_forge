@@ -8956,7 +8956,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_your_data_on_phone">On this phone</string>
     <string name="forge_your_data_ecg">On an MG, a reading you start yourself. It stays on this phone.</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
-    <string name="alarm_page_subtitle">Your wake window, the strap wake alarm and the evening wind-down reminder, in one place.</string>
     <string name="alarm_window_help">A guaranteed phone alarm is set for the end of your window. The strap can move it earlier when you are sleeping lightly.</string>
     <string name="alarm_earliest_wake">Earliest wake time</string>
     <string name="alarm_buzz_also_help">Also arms your %1$s to buzz at your earliest wake time, so the strap wakes you first and the phone alarm is the guaranteed backup.</string>

@@ -8966,7 +8966,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_your_data_on_phone">Neste telemóvel</string>
     <string name="forge_your_data_ecg">Num MG, uma leitura que inicias tu. Fica neste telemóvel.</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
-    <string name="alarm_page_subtitle">A tua janela de despertar, o alarme da pulseira e o lembrete da noite para abrandar, num só lugar.</string>
     <string name="alarm_window_help">É definido um alarme seguro no telemóvel para o fim da tua janela. A pulseira pode antecipá-lo se estiveres em sono leve.</string>
     <string name="alarm_earliest_wake">Hora mais cedo para acordar</string>
     <string name="alarm_buzz_also_help">Também arma a tua %1$s para vibrar à hora mais cedo, para que a pulseira te acorde primeiro e o alarme do telemóvel seja a reserva segura.</string>

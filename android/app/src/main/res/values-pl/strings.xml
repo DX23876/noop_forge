@@ -9043,7 +9043,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_your_data_on_phone">Na tym telefonie</string>
     <string name="forge_your_data_ecg">Na MG pomiar, który uruchamiasz sam. Zostaje na tym telefonie.</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
-    <string name="alarm_page_subtitle">Twoje okno budzenia, alarm opaski i wieczorne przypomnienie o wyciszeniu w jednym miejscu.</string>
     <string name="alarm_window_help">Na koniec okna ustawiany jest pewny alarm w telefonie. Opaska może go przyspieszyć, gdy śpisz płytko.</string>
     <string name="alarm_earliest_wake">Najwcześniejsza pora budzenia</string>
     <string name="alarm_buzz_also_help">Ustawia też %1$s, by zawibrował o najwcześniejszej porze. Opaska budzi cię pierwsza, a alarm w telefonie jest pewną rezerwą.</string>

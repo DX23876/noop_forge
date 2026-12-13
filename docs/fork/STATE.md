@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-12 evening (memory coach branch `feature/gedaechtnis-coach` on top of `fix/open-issues-2026-12-12`, local, not pushed; close-out running)
+Last updated: 2026-12-13 (memory coach branch `feature/gedaechtnis-coach`, local, not pushed; Android gap round done, full local tests before the push)
 
 ## Release
 
@@ -733,3 +733,14 @@ English weekly digest sentences, PDF card), the Settings hub (intro, search, row
 "Edit sleep stages" link, and English text on the Android Alarms page. The stress page is rebuilt in the new design (75a89816c) and
 matches the iPhone except the page picture beside the title, which iOS shows on about 30 pages
 (`.pagePicture`, `CoachPicture`) and Android on none.
+
+Gap round 2026-12-13 (all at once, one APK, one iPhone build): Trends rebuilt as on the iPhone (1ae5daf7d: score
+chips, weekly averages from 90 days through the core op `trends.window.weekly`, heart tiles, "More values" with
+before and now from `CoreTrendsChange`, week by day, metric explorer and the PDF report behind "More"; 2fb06121a:
+range pills and the change card's wash and meaning), the Settings hub (bfaeb98db, group titles as written in
+2fb06121a), deleted sleeps behind "Edit sleep periods" (f54211b62), the Alarms page translated (5cb553702) and
+headed by the next strap wake with its countdown (2fb06121a), Compare's overlay and scatter (00b81bb19) and its
+metrics card, page pictures beside the titles of eleven hosted pages (a4f1ff892), What works as coach cards in the
+wearer's language. Checked: core `swift test` for the touched suites, `compileFullDebugKotlin`, the i18n gate, the
+doc lint, the Tools Python tests (757, after d360699e2), the NOOPiOS simulator build (Xcode 27.2, not the pinned
+26.6), the demo APK. Left as is: the stress chart's colour gradient, the iPhone's avatar on the profile row.

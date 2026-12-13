@@ -8974,7 +8974,6 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_your_data_on_phone">En este teléfono</string>
     <string name="forge_your_data_ecg">En un MG, una lectura que inicias tú. Se queda en este teléfono.</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
-    <string name="alarm_page_subtitle">Tu ventana para despertar, la alarma de la pulsera y el recordatorio para relajarte por la noche, en un solo lugar.</string>
     <string name="alarm_window_help">Se programa una alarma segura del teléfono para el final de tu ventana. La pulsera puede adelantarla si estás en sueño ligero.</string>
     <string name="alarm_earliest_wake">Hora más temprana para despertar</string>
     <string name="alarm_buzz_also_help">También programa tu %1$s para vibrar a la hora más temprana, así la pulsera te despierta primero y la alarma del teléfono es el respaldo seguro.</string>

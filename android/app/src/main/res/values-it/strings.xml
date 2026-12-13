@@ -8942,7 +8942,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_your_data_on_phone">Su questo telefono</string>
     <string name="forge_your_data_ecg">Su un MG, una misurazione che avvii tu. Resta su questo telefono.</string>
     <string name="forge_axis_hm">%1$d:%2$02d</string>
-    <string name="alarm_page_subtitle">La tua finestra di risveglio, la sveglia della fascia e il promemoria serale per rilassarti, in un unico posto.</string>
     <string name="alarm_window_help">Viene impostata una sveglia sicura del telefono per la fine della tua finestra. La fascia può anticiparla se stai dormendo leggero.</string>
     <string name="alarm_earliest_wake">Orario di risveglio più presto</string>
     <string name="alarm_buzz_also_help">Imposta anche la tua %1$s per vibrare all’orario più presto: la fascia ti sveglia per prima e la sveglia del telefono resta la riserva sicura.</string>
