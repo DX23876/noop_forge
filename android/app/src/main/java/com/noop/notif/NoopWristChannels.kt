@@ -9,6 +9,8 @@ import com.noop.alarm.SmartAlarmStore
 import com.noop.alarm.WindDownScheduler
 import com.noop.alarm.WindDownStore
 import com.noop.ble.WhoopConnectionService
+import com.noop.core.CoreActivity
+import com.noop.core.TrainingGuidancePrefs
 import com.noop.core.CoreMessages
 import com.noop.core.CoreTrainingReminders
 import com.noop.ingest.ImportProgress
@@ -23,6 +25,7 @@ import com.noop.ui.WorkoutVoicePrefs
 import com.noop.ui.forge.FoodReminderWorker
 import com.noop.ui.forge.FoodReminders
 import com.noop.ui.forge.RestNotification
+import com.noop.ui.forge.RestTimerPrefs
 import com.noop.ui.forge.studio.StudioReminderScheduler
 import com.noop.ui.forge.studio.StudioReminderWorker
 
@@ -69,7 +72,8 @@ internal object NoopWristChannels {
     // source can still have entries in all three, and its saved wrist pattern should survive.
     fun hidden(context: Context): Set<String> = buildSet {
         titles.keys.filterTo(this) { isHidden(context, it) }
-        restTitles.keys.filterTo(this) { isHidden(context, it) }
+        val active = RestNotification.activeChannel(context)
+        restTitles.keys.filterTo(this) { it != active }
         addAll(RestNotification.LEGACY_CHANNEL_IDS)
     }
 
@@ -114,10 +118,32 @@ internal object NoopWristChannels {
     // Keep the wrist alert count in sync with the notification settings.
     // Settings from other screens are read afresh when entering this screen.
     fun observeHidden(context: Context, notifications: SharedPreferences, onChanged: (Set<String>) -> Unit): () -> Unit {
-        val stores = listOf(notifications, NoopPrefs.of(context), InactivityPrefs.prefs(context), CyclePagePrefs.prefs(context))
+        // Only settings read by isHidden can affect the catalogue. Ignore sync and delivery bookkeeping.
+        val settings = NoopPrefs.of(context)
+        val watched = mapOf(
+            notifications to setOf(ReportAnswerNotifier.PREF_ENABLED),
+            InactivityPrefs.prefs(context) to setOf(InactivityPrefs.ENABLED),
+            CyclePagePrefs.prefs(context) to setOf(CyclePagePrefs.REMINDER),
+            settings to buildSet {
+                addAll(listOf(
+                    NoopPrefs.KEY_AUTO_DETECT_WORKOUTS, CoreActivity.KEY_NOTIFY, NoopPrefs.KEY_BATTERY_ALERTS,
+                    BodyMeasurementReminder.WEEKLY_ENABLED, BodyMeasurementReminder.DAILY_ENABLED,
+                    NoopPrefs.KEY_COACH_ENABLED, NoopPrefs.KEY_CYCLE_TRACKING, FoodReminders.MORNING,
+                    FoodReminders.EVENING, NoopPrefs.KEY_ILLNESS_WATCH, JournalReminder.ENABLED,
+                    TrainingGuidancePrefs.MORNING_ADVICE, NoopPrefs.KEY_REPORT_MORNING, NoopPrefs.KEY_REPORT_WORKOUT,
+                    NoopPrefs.KEY_REPORT_STRAIN_TARGET, CoreTrainingReminders.PREFERENCE, BiofeedbackPrefs.KEY_CHECK_IN,
+                    BiofeedbackPrefs.KEY_AUTO_NUDGE, StudioReminderScheduler.KEY, TrainingLoadNotifier.KEY_ENABLED,
+                    WorkoutVoicePrefs.NOTIFICATIONS, RestTimerPrefs.SOUND, RestTimerPrefs.HAPTICS,
+                ))
+                GoalNoticeNotifier.Kind.entries.mapTo(this) { "goals.notify.${it.key}" }
+                GoalNoticeNotifier.PeriodKind.entries.mapTo(this) { "goals.notify.${it.key}" }
+                CoreMessages.topics.mapTo(this) { CoreMessages.topicOffKey(it) }
+            },
+        )
+        val stores = watched.keys
         var current = hidden(context)
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { store, key ->
-            if (store === notifications && key != null && key != ReportAnswerNotifier.PREF_ENABLED) {
+            if (key != null && key !in watched[store].orEmpty()) {
                 return@OnSharedPreferenceChangeListener
             }
             val next = hidden(context)

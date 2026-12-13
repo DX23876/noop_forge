@@ -29,7 +29,7 @@ import kotlinx.coroutines.CancellationException
  * a day the wearer already made an entry on. Off by default. It fires once and arms the next. Analysis migration required: no.
  */
 object JournalReminder {
-    private const val ENABLED = "journal.reminder.enabled"
+    internal const val ENABLED = "journal.reminder.enabled"
     private const val MINUTES = "journal.reminder.minutes"
     /** The calendar day the last entry was made on, and a day answered before it came. */
     private const val SAVED_ON = "journal.reminder.savedOn"

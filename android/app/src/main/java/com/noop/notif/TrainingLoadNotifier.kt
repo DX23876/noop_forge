@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit
  */
 object TrainingLoadNotifier {
     internal const val CHANNEL = "noop_training_load"
-    private const val KEY_ENABLED = "behavior.trainingLoadAlert"
+    internal const val KEY_ENABLED = "behavior.trainingLoadAlert"
     private fun episodeKey(kind: String) = "behavior.trainingLoadAlert.$kind.active"
 
     fun enabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(KEY_ENABLED, false)

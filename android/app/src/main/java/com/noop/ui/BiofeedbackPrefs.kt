@@ -20,8 +20,8 @@ object BiofeedbackPrefs {
 
     private const val KEY_LOCKED_PACE = "biofeedback.resonanceBpm"
     private const val KEY_LOCKED_DATE = "biofeedback.resonanceLockedAt"
-    private const val KEY_CHECK_IN = "biofeedback.stressCheckIn"
-    private const val KEY_AUTO_NUDGE = "biofeedback.stressAutoNudge"
+    internal const val KEY_CHECK_IN = "biofeedback.stressCheckIn"
+    internal const val KEY_AUTO_NUDGE = "biofeedback.stressAutoNudge"
     private const val KEY_USE_RESONANCE = "biofeedback.stressUseResonancePace"
     private const val KEY_ST_BASELINE = "biofeedback.stOnsetBaseline"
     private const val KEY_ST_WAS_BELOW = "biofeedback.stOnsetWasBelow"

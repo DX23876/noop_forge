@@ -29,10 +29,10 @@ import java.util.concurrent.TimeUnit
  * local only. Each fires once and arms the next, so it lands at the clock time. Analysis migration required: no.
  */
 object BodyMeasurementReminder {
-    private const val WEEKLY_ENABLED = "body.reminder.weekly.enabled"
+    internal const val WEEKLY_ENABLED = "body.reminder.weekly.enabled"
     private const val WEEKLY_WEEKDAY = "body.reminder.weekly.weekday"   // 1 = Sunday … 7 = Saturday, as iOS
     private const val WEEKLY_MINUTES = "body.reminder.weekly.minutes"
-    private const val DAILY_ENABLED = "body.reminder.daily.enabled"
+    internal const val DAILY_ENABLED = "body.reminder.daily.enabled"
     private const val DAILY_MINUTES = "body.reminder.daily.minutes"
     /** Weekdays the weigh-in reminder comes on, as iOS: 1 = Sunday ... 7 = Saturday, comma separated; empty = every day. */
     private const val DAILY_WEEKDAYS = "body.reminder.daily.weekdays"

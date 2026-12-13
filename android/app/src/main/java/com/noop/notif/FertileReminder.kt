@@ -30,7 +30,7 @@ object CyclePagePrefs {
     private const val FILE = "noop_cycle_page"
     private const val LEARNING = "learning"
     private const val SHOW_FERTILE = "showFertile"
-    private const val REMINDER = "fertileReminder"
+    internal const val REMINDER = "fertileReminder"
     private const val DISCREET = "fertileDiscreet"
     private const val WINDOW_START = "fertileWindowStart"
 
