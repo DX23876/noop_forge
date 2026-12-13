@@ -71,6 +71,19 @@ object IntervalCore {
             .put("startTs", row.startTs).put("sport", row.sport).put("seconds", seconds).put("meters", meters))
     }
 
+    private fun key(row: com.noop.data.WorkoutRow) =
+        JSONObject().put("deviceId", row.deviceId).put("startTs", row.startTs).put("sport", row.sport)
+
+    /** An edited workout keeps its laps under its new key. */
+    fun moveLaps(from: com.noop.data.WorkoutRow, to: com.noop.data.WorkoutRow) {
+        call("intervals.moveLaps", JSONObject().put("from", key(from)).put("to", key(to)))
+    }
+
+    /** A deleted workout takes its laps with it. */
+    fun deleteLaps(row: com.noop.data.WorkoutRow) {
+        call("intervals.deleteLaps", JSONObject().put("from", key(row)))
+    }
+
     /** A workout's laps `{title, laps: [{title, line, skipped}]}`, or null without any. */
     fun laps(deviceId: String, startTs: Long, sport: String, imperial: Boolean): JSONObject? =
         call("intervals.laps", JSONObject().put("deviceId", deviceId).put("startTs", startTs).put("sport", sport)

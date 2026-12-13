@@ -19,9 +19,15 @@ final class IntervalTemplateModel: ObservableObject {
 
     func load(repo: Repository) async {
         guard let store = await repo.storeHandle() else { return }
-        await IntervalLibrary.adoptLegacy(WorkoutGuidancePreferences.templates().map {
-            (id: $0.id.uuidString, name: $0.name, phases: $0.phases)
-        }, store: store)
+        let legacy = WorkoutGuidancePreferences.templates()
+        if !legacy.isEmpty {
+            let adopted = await IntervalLibrary.adoptLegacy(legacy.map {
+                (id: $0.id.uuidString, name: $0.name, phases: $0.phases)
+            }, store: store)
+            WorkoutGuidancePreferences.deleteTemplates(ids: Set(legacy.map(\.id).filter {
+                adopted.contains($0.uuidString)
+            }))
+        }
         own = await IntervalLibrary.own(store: store)
         studio = await IntervalLibrary.studioToday(store: store)
     }
@@ -199,27 +205,32 @@ struct IntervalTemplateEditorView: View {
                     Toggle(IntervalText.warmup, isOn: Binding(
                         get: { template.warmup != nil },
                         set: { template.warmup = $0 ? .init(kind: .warmup, seconds: 600, targetZone: 2) : nil }))
-                    if template.warmup != nil {
-                        IntervalPhaseEditor(phase: Binding(get: { template.warmup! }, set: { template.warmup = $0 }))
+                    if let shown = template.warmup {
+                        IntervalPhaseEditor(phase: phase(\.warmup, shown: shown))
                     }
                 }
                 ForEach(template.blocks.indices, id: \.self) { i in
+                    let shown = template.blocks[i]
+                    let current = block(i, shown: shown)
                     Section {
-                        Stepper(value: $template.blocks[i].repeats, in: 1...IntervalTemplate.Block.maxRepeats) {
-                            Text(IntervalText.repeats(template.blocks[i].repeats)).font(StrandFont.headline)
+                        Stepper(value: current.repeats, in: 1...IntervalTemplate.Block.maxRepeats) {
+                            Text(IntervalText.repeats(shown.repeats)).font(StrandFont.headline)
                         }
                         Text(IntervalText.work).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                        IntervalPhaseEditor(phase: $template.blocks[i].work)
+                        IntervalPhaseEditor(phase: current.work)
                         Toggle(IntervalText.recovery, isOn: Binding(
-                            get: { template.blocks[i].recovery != nil },
-                            set: { template.blocks[i].recovery = $0 ? .init(kind: .recovery, seconds: 120,
-                                                                             targetZone: 1) : nil }))
-                        if template.blocks[i].recovery != nil {
-                            IntervalPhaseEditor(phase: Binding(get: { template.blocks[i].recovery! },
-                                                               set: { template.blocks[i].recovery = $0 }))
+                            get: { current.wrappedValue.recovery != nil },
+                            set: { current.wrappedValue.recovery = $0 ? .init(kind: .recovery, seconds: 120,
+                                                                               targetZone: 1) : nil }))
+                        if let recovery = shown.recovery {
+                            IntervalPhaseEditor(phase: Binding(
+                                get: { current.wrappedValue.recovery ?? recovery },
+                                set: { if current.wrappedValue.recovery != nil { current.wrappedValue.recovery = $0 } }))
                         }
                         if template.blocks.count > 1 {
-                            Button(role: .destructive) { template.blocks.remove(at: i) } label: {
+                            Button(role: .destructive) {
+                                if template.blocks.indices.contains(i) { template.blocks.remove(at: i) }
+                            } label: {
                                 Label(IntervalText.removeBlock, systemImage: "trash")
                             }
                         }
@@ -235,8 +246,8 @@ struct IntervalTemplateEditorView: View {
                     Toggle(IntervalText.cooldown, isOn: Binding(
                         get: { template.cooldown != nil },
                         set: { template.cooldown = $0 ? .init(kind: .cooldown, seconds: 300, targetZone: 1) : nil }))
-                    if template.cooldown != nil {
-                        IntervalPhaseEditor(phase: Binding(get: { template.cooldown! }, set: { template.cooldown = $0 }))
+                    if let shown = template.cooldown {
+                        IntervalPhaseEditor(phase: phase(\.cooldown, shown: shown))
                     }
                 } footer: {
                     Text(IntervalText.summary(template))
@@ -256,6 +267,22 @@ struct IntervalTemplateEditorView: View {
                 }
             }
         }
+    }
+}
+
+extension IntervalTemplateEditorView {
+    /// A warm-up or cool-down that SwiftUI may still read after it was switched off: the read falls back to the
+    /// phase last shown and a write into a gone one is dropped.
+    private func phase(_ path: WritableKeyPath<IntervalTemplate, WorkoutGuidance.Phase?>,
+                       shown: WorkoutGuidance.Phase) -> Binding<WorkoutGuidance.Phase> {
+        Binding(get: { template[keyPath: path] ?? shown },
+                set: { if template[keyPath: path] != nil { template[keyPath: path] = $0 } })
+    }
+
+    /// A block by its place, safe while a removed one is still on screen.
+    private func block(_ i: Int, shown: IntervalTemplate.Block) -> Binding<IntervalTemplate.Block> {
+        Binding(get: { template.blocks.indices.contains(i) ? template.blocks[i] : shown },
+                set: { if template.blocks.indices.contains(i) { template.blocks[i] = $0 } })
     }
 }
 

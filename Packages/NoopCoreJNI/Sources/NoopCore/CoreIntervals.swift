@@ -80,6 +80,19 @@ enum CoreIntervals {
                                              meters: (args["meters"] as? NSNumber)?.doubleValue ?? 0, key: key,
                                              store: store)
             return #"{"ok":true}"#
+        case "intervals.moveLaps", "intervals.deleteLaps":
+            // Android edits and deletes workout rows itself; the laps follow through here.
+            func key(_ name: String) -> WorkoutKey {
+                let o = args[name] as? [String: Any] ?? [:]
+                return WorkoutKey(deviceId: o["deviceId"] as? String ?? "",
+                                  startTs: (o["startTs"] as? NSNumber)?.intValue ?? 0,
+                                  sport: o["sport"] as? String ?? "")
+            }
+            do {
+                if op == "intervals.moveLaps" { try await store.moveWorkoutLaps(from: key("from"), to: key("to")) }
+                else { try await store.deleteWorkoutLaps(key: key("from")) }
+                return #"{"ok":true}"#
+            } catch { return #"{"ok":false}"# }
         case "intervals.laps":
             let key = WorkoutKey(deviceId: args["deviceId"] as? String ?? "",
                                  startTs: (args["startTs"] as? NSNumber)?.intValue ?? 0,

@@ -1414,7 +1414,7 @@ public enum CoreCall {
                 heartRate: (args["heartRate"] as? NSNumber)?.intValue, extend: args["extend"] as? Bool ?? false))
         case "intervals.list", "intervals.save", "intervals.delete", "intervals.phases", "intervals.laps",
              "intervals.saveLaps", "intervals.blank", "intervals.words", "intervals.describe",
-             "intervals.offered":
+             "intervals.offered", "intervals.moveLaps", "intervals.deleteLaps":
             return await CoreIntervals.run(op, args, store: store) ?? #"{"error":"unknown"}"#
         case "fitness.whatWorks":
             return CoreRead.json(await CoreFitness.whatWorks(reader: reader, today: StoreReader.localDayKey(Date()),

@@ -53,17 +53,19 @@ public enum IntervalLibrary {
 
     /// Moves templates kept by an older version outside the store (the iPhone's settings) into it, once: a template
     /// whose id is already stored is left alone.
+    /// Returns the ids now in the store: the shell drops those from the old list, so a deleted one stays deleted.
+    @discardableResult
     public static func adoptLegacy(_ templates: [(id: String, name: String, phases: [WorkoutGuidance.Phase])],
-                                   store: WhoopStore) async {
-        let stored = Set(((try? await store.intervalTemplateRows()) ?? []).map(\.id))
+                                   store: WhoopStore) async -> Set<String> {
+        var stored = Set(((try? await store.intervalTemplateRows()) ?? []).map(\.id))
         for t in templates where !stored.contains(t.id) {
-            guard let template = fromPhases(t.phases, id: t.id, name: t.name) else { continue }
-            await save(template, store: store)
+            guard let template = fromPhases(t.phases, id: t.id, name: t.name),
+                  await save(template, store: store) else { continue }
+            stored.insert(t.id)
         }
+        return stored.intersection(templates.map(\.id))
     }
 
-    /// A flat list of phases as a template: a leading warm-up and a trailing cool-down are kept as such, every other
-    /// work phase becomes a block with the recovery after it.
     public static func fromPhases(_ phases: [WorkoutGuidance.Phase], id: String = UUID().uuidString,
                                   name: String) -> IntervalTemplate? {
         var list = phases

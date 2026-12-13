@@ -56,6 +56,26 @@ extension WhoopStore {
         }
     }
 
+    /// The laps follow their workout onto a new key. Nothing happens when there are none to move.
+    public func moveWorkoutLaps(from: WorkoutKey, to: WorkoutKey) async throws {
+        guard from != to else { return }
+        try syncWrite { db in
+            let old: [(any DatabaseValueConvertible)?] = [from.deviceId, from.startTs, from.sport]
+            guard try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM workoutLap WHERE deviceId = ? AND startTs = ? AND sport = ?",
+                                   arguments: StatementArguments(old)) ?? 0 > 0 else { return }
+            try db.execute(sql: "DELETE FROM workoutLap WHERE deviceId = ? AND startTs = ? AND sport = ?",
+                           arguments: [to.deviceId, to.startTs, to.sport])
+            try db.execute(sql: """
+                UPDATE workoutLap SET deviceId = ?, startTs = ?, sport = ?
+                WHERE deviceId = ? AND startTs = ? AND sport = ?
+                """, arguments: [to.deviceId, to.startTs, to.sport, from.deviceId, from.startTs, from.sport])
+        }
+    }
+
+    public func deleteWorkoutLaps(key: WorkoutKey) async throws {
+        try await replaceWorkoutLaps([], key: key)
+    }
+
     public func workoutLaps(key: WorkoutKey) async throws -> [StoredWorkoutLap] {
         try syncRead { db in
             try Row.fetchAll(db, sql: """
