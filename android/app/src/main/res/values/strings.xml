@@ -8234,7 +8234,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="notif_quiet_follow_sleep">Follow my sleep window</string>
     <string name="quiet_subtitle">Sleep schedule and Do Not Disturb</string>
     <string name="quiet_lead">Start before bedtime</string>
-    <string name="wrist_follow_dnd">Follow Do Not Disturb</string>
+    <string name="wrist_follow_dnd">Respect Do Not Disturb</string>
     <string name="wrist_follow_dnd_help">When Do Not Disturb is on, mute the same wrist alerts as Quiet Hours, even outside the schedule.</string>
     <string name="quiet_dnd">Do Not Disturb</string>
     <string name="quiet_dnd_schedule">Quiet Hours schedule in Android</string>
