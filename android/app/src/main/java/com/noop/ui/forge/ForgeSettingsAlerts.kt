@@ -198,18 +198,13 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
 private fun HealthWristCard(viewModel: AppViewModel, master: Boolean) {
     val context = LocalContext.current
     val profile = remember { ProfileStore.from(context.applicationContext) }
-    var breathing by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.BREATHING)) }
     val ceilingOn by viewModel.zoneCoaching.collectAsStateWithLifecycle()
     val confirmRecovery by viewModel.zoneCoachRecovery.collectAsStateWithLifecycle()
     // The ceiling settings are plain preferences; one counter re-reads them after a change.
     var revision by remember { mutableIntStateOf(0) }
     fun change(block: () -> Unit) { block(); revision++ }
     SettingsCard(stringResource(R.string.nav_health), null,
-                 active = master && (breathing || ceilingOn)) {
-        ToggleRow(stringResource(R.string.haptics_breathing_label), stringResource(R.string.fsp3_haptics_breathing_help), breathing, enabled = master) {
-            breathing = it; HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, it)
-        }
-        RowDivider()
+                 active = master && ceilingOn) {
         ToggleRow(stringResource(R.string.fsp3_hc_ceiling), stringResource(R.string.fsp3_hc_ceiling_help), ceilingOn, enabled = master) {
             viewModel.setZoneCoaching(it)
         }
@@ -300,8 +295,6 @@ private fun Help(text: String) {
 internal fun WristAlertsSection(
     viewModel: AppViewModel,
     onOpen: (ForgeSettingsSub) -> Unit,
-    scroll: ScrollState,
-    target: NotificationTarget?,
 ) {
     val context = LocalContext.current
     val master = rememberWristAlertsEnabled()
@@ -340,8 +333,18 @@ internal fun WristAlertsSection(
             enabled = master,
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
     }
-    SettingsCard(null, null) { NotificationShortcut(NotificationTarget.TargetZone, R.string.training_wrist_alerts) }
-    SettingsShortcutTarget(scroll, target == NotificationTarget.Breathing) { HealthWristCard(viewModel, master) }
+    SettingsCard(null, null) {
+        NotificationShortcut(NotificationTarget.TargetZone, R.string.training_wrist_alerts)
+        RowDivider()
+        FeatureShortcut(R.string.breathing_wrist_alerts) { close ->
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                Hosted(stringResource(R.string.nav_breathe), close) {
+                    com.noop.ui.BreatheScreen(viewModel, showWristAlert = true)
+                }
+            }
+        }
+    }
+    HealthWristCard(viewModel, master)
 }
 
 private data class TrainingCue(val key: String, val label: Int, val help: Int)
@@ -378,7 +381,6 @@ enum class NotificationTarget(val page: ForgeSettingsPage) {
     Journal(ForgeSettingsPage.TodayTrends),
     Goals(ForgeSettingsPage.Goals),
     TargetZone(ForgeSettingsPage.Training),
-    Breathing(ForgeSettingsPage.WristAlerts),
 }
 
 @Composable

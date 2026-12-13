@@ -1,9 +1,11 @@
 package com.noop.ui
 
 import com.noop.R
-import com.noop.ui.forge.NotificationShortcut
-import com.noop.ui.forge.NotificationTarget
-import androidx.compose.ui.res.stringResource
+import com.noop.ui.forge.ToggleRow
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -220,7 +222,8 @@ private fun breatheModeLabel(mode: BreatheMode): String = when (mode) {
  * rolling RMSSD show the autonomic response building. Ports BreathingView.swift.
  */
 @Composable
-fun BreatheScreen(viewModel: AppViewModel) {
+fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
+    var revealWristAlert by rememberSaveable { mutableStateOf(showWristAlert) }
     val live by viewModel.live.collectAsStateWithLifecycle()
     val bpm by viewModel.bpm.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -672,7 +675,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
                         NoopPrefs.of(context).edit().putBoolean(KEY_BREATHE_AUDIO_CUES, it).apply()
                     },
                 )
-                NotificationShortcut(NotificationTarget.Breathing, R.string.breathing_wrist_alerts)
+                BreathingWristToggle(revealWristAlert) { revealWristAlert = false }
             }
         }
 
@@ -786,7 +789,31 @@ fun BreatheScreen(viewModel: AppViewModel) {
     }
 }
 
-// MARK: - Audio cue toggle
+// MARK: - Pacer cues
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun BreathingWristToggle(reveal: Boolean, onRevealed: () -> Unit) {
+    val context = LocalContext.current
+    val master = rememberWristAlertsEnabled()
+    var checked by remember(context) { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.BREATHING)) }
+    val requester = remember { BringIntoViewRequester() }
+    var placed by remember { mutableStateOf(false) }
+    Box(Modifier.bringIntoViewRequester(requester).onSizeChanged { placed = true }) {
+        ToggleRow(
+            uiString(R.string.breathing_wrist_alerts),
+            uiString(if (master) R.string.fsp3_haptics_breathing_help else R.string.training_wrist_disabled),
+            checked, enabled = master,
+        ) {
+            checked = it
+            HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, it)
+        }
+    }
+    if (reveal && placed) LaunchedEffect(requester) {
+        requester.bringIntoView()
+        onRevealed()
+    }
+}
 
 @Composable
 private fun AudioCueToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
