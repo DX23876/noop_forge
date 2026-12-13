@@ -300,7 +300,6 @@ private fun Help(text: String) {
 internal fun WristAlertsSection(
     viewModel: AppViewModel,
     onOpen: (ForgeSettingsSub) -> Unit,
-    onOpenPage: (ForgeSettingsPage) -> Unit,
     scroll: ScrollState,
     fromTraining: Boolean,
 ) {
@@ -340,12 +339,6 @@ internal fun WristAlertsSection(
             pluralStringResource(R.plurals.notif_channels_enabled, count, count),
             enabled = master,
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
-    }
-    SettingsCard(null, null) {
-        LinkRow(stringResource(R.string.l10n_automations_screen_choose_double_tap_action_6ac9a313), null,
-                trailingIcon = Icons.Rounded.OpenInNew) {
-            onOpenPage(ForgeSettingsPage.StrapActions)
-        }
     }
     SettingsShortcutTarget(scroll, fromTraining) { TrainingWristCard(master) }
     HealthWristCard(viewModel, master)
