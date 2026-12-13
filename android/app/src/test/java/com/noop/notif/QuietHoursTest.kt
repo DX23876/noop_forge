@@ -93,6 +93,11 @@ class QuietHoursTest {
         assertEquals(60, QuietWake.extension(context))
         NotifPrefs.setBool(context, QuietWake.ENABLED, true)
         assertTrue(QuietWake.enabled(context))
+        assertEquals(5, QuietWake.STEP)
+        for (minutes in 0..240 step 5) {
+            NotifPrefs.setInt(context, QuietWake.EXTENSION, minutes)
+            assertEquals(minutes, QuietWake.extension(context))
+        }
         NotifPrefs.setInt(context, QuietWake.EXTENSION, 299)
         assertEquals(240, QuietWake.extension(context))
         NotifPrefs.setInt(context, QuietWake.EXTENSION, -15)

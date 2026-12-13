@@ -18,7 +18,7 @@ internal object QuietWake {
     const val ENABLED = "notif.quietEndWhenAwake"
     const val EXTENSION = "notif.quietWakeExtension"
     internal const val LAST_WAKE = "notif.quietConfirmedWakeSec"
-    const val STEP = 15
+    const val STEP = 5
     const val MAX = 240
     private const val CONFIRM_SECONDS = 10 * 60L
 
