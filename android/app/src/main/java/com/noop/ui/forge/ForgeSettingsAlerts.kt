@@ -404,6 +404,8 @@ private fun FeatureShortcut(label: Int, detail: String? = null, content: @Compos
 internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
     BatteryCard(viewModel)
     DailyReportsCard()
+    HealthAlertsCard(viewModel, onOpen)
+    ReportNotificationsCard()
     SettingsCard(null, null) {
         NotificationShortcut(NotificationTarget.Training, R.string.training_notifications)
         RowDivider()
@@ -438,8 +440,6 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
         RowDivider()
         NotificationShortcut(NotificationTarget.Goals, R.string.goal_notifications)
     }
-    HealthAlertsCard(viewModel, onOpen)
-    ReportNotificationsCard()
 }
 
 @Composable
