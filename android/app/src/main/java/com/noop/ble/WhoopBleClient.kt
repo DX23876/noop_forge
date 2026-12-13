@@ -659,6 +659,13 @@ class WhoopBleClient(
             )
         }
 
+        // WHOOP 4.0 counts repeats after the first pulse. On 5/MG maverickHapticBody
+        // already subtracts one, so pass the total through to that encoder.
+        internal fun wristAlertLoopValue(pulses: Int, family: DeviceFamily): Int {
+            val count = pulses.coerceAtLeast(1)
+            return if (family == DeviceFamily.WHOOP4) count - 1 else count
+        }
+
         // MARK: GATT UUIDs (authoritative, from BLEManager.swift / FINDINGS.md).
         //
         // WHOOP 4.0 custom service + its four characteristics. The shared contract also lists a
@@ -5025,6 +5032,8 @@ class WhoopBleClient(
         send(CommandNumber.RUN_HAPTICS_PATTERN, byteArrayOf(2, n.toByte(), 0, 0, 0))
         log("Buzz: patternId=2 loops=$n")
     }
+
+    fun buzzWristAlert(pulses: Int) = buzz(wristAlertLoopValue(pulses, connectedFamily))
 
     /**
      * One-shot user buzz (#921): the on-device-confirmed "vibrate the strap now" sequence, the twin

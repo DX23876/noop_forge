@@ -66,7 +66,7 @@ class NoopNotificationListener : NotificationListenerService() {
             if (ble != null && !NotifPrefs.inQuietHours(ctx) &&
                 (!NotifPrefs.getBool(ctx, NotifPrefs.WORN, true) || ble.state.value.worn) &&
                 buzzedAlarmKeys.add(sbn.key)) {
-                ble.buzz(3)   // a strong triple cue; send() no-ops if the strap isn't connected
+                ble.buzzWristAlert(3)   // a strong triple cue; send() no-ops if the strap isn't connected
             }
             return
         }
@@ -90,7 +90,7 @@ class NoopNotificationListener : NotificationListenerService() {
         if (NotifPrefs.getBool(ctx, NotifPrefs.WORN, true) && !ble.state.value.worn) return
 
         // Buzz with the app's chosen pattern. send() is a safe no-op if the strap isn't connected.
-        ble.buzz(NotifPrefs.appLoops(ctx, sbn.packageName))
+        ble.buzzWristAlert(NotifPrefs.appLoops(ctx, sbn.packageName))
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {

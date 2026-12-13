@@ -1,6 +1,7 @@
 package com.noop.protocol
 
 import com.noop.ble.WhoopBleClient
+import com.noop.ui.BuzzPattern
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -40,6 +41,18 @@ class MaverickHapticBodyTest {
         assertEquals("2 buzzes", 1, body(2)[11].toInt())
         assertEquals("3 buzzes", 2, body(3)[11].toInt())
         assertEquals("5 buzzes (BuzzPattern.Long)", 4, body(5)[11].toInt())
+    }
+
+    @Test
+    fun wristAlertPatternsEncodeRepeatsAfterTheFirstPulseOnBothFamilies() {
+        val expected = listOf(0, 1, 2, 4) // Single, Double, Triple, Long
+        assertEquals(expected, BuzzPattern.entries.map {
+            WhoopBleClient.wristAlertLoopValue(it.loops, DeviceFamily.WHOOP4)
+        })
+        assertEquals(expected, BuzzPattern.entries.map {
+            val count = WhoopBleClient.wristAlertLoopValue(it.loops, DeviceFamily.WHOOP5)
+            body(count)[11].toInt()
+        })
     }
 
     @Test
