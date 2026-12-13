@@ -254,7 +254,11 @@ private fun Help(text: String) {
 // MARK: - Notifications
 
 @Composable
-internal fun WristAlertsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit, onOpenTraining: () -> Unit) {
+internal fun WristAlertsSection(
+    viewModel: AppViewModel,
+    onOpen: (ForgeSettingsSub) -> Unit,
+    onOpenPage: (ForgeSettingsPage) -> Unit,
+) {
     val context = LocalContext.current
     val master = rememberWristAlertsEnabled()
     var prompt by rememberSaveable { mutableStateOf(false) }
@@ -293,7 +297,14 @@ internal fun WristAlertsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsS
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
     }
     SettingsCard(null, null) {
-        LinkRow(stringResource(R.string.training_wrist_alerts), null, trailingIcon = Icons.Rounded.OpenInNew, onClick = onOpenTraining)
+        LinkRow(stringResource(R.string.training_wrist_alerts), null, trailingIcon = Icons.Rounded.OpenInNew) {
+            onOpenPage(ForgeSettingsPage.Training)
+        }
+        RowDivider()
+        LinkRow(stringResource(R.string.l10n_automations_screen_choose_double_tap_action_6ac9a313), null,
+                trailingIcon = Icons.Rounded.OpenInNew) {
+            onOpenPage(ForgeSettingsPage.StrapActions)
+        }
     }
     HealthWristCard(viewModel, master)
 }

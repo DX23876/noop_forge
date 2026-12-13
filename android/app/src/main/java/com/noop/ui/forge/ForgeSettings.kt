@@ -545,9 +545,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.BatteryRecording -> BatteryRecordingSettings(viewModel)
                 ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen)
                 ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen)
-                ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen) {
-                    onOpenPage(ForgeSettingsPage.Training)
-                }
+                ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, onOpenPage)
                 ForgeSettingsPage.Training -> {
                     TrainingSettingsSection(scroll, fromWristAlerts,
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
