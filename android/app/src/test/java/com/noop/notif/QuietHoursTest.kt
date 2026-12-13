@@ -22,6 +22,19 @@ import org.robolectric.annotation.Config
 class QuietHoursTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
+    @Test
+    fun scheduleOpensTheSpecificRuleBeforeSystemFallbacks() {
+        val intents = QuietHoursDnd.scheduleIntents("noop-rule", sdk = 35)
+        assertEquals(Settings.ACTION_AUTOMATIC_ZEN_RULE_SETTINGS, intents.first().action)
+        assertEquals("noop-rule", intents.first().getStringExtra(Settings.EXTRA_AUTOMATIC_ZEN_RULE_ID))
+        assertEquals(QuietHoursDnd.scheduleIntents(null, sdk = 35).map { it.action }, intents.drop(1).map { it.action })
+    }
+
+    @Test fun olderAndroidOpensSchedulesThenGeneralDnd() {
+        assertEquals(listOf("android.settings.ZEN_MODE_AUTOMATION_SETTINGS", "android.settings.ZEN_MODE_SETTINGS"),
+            QuietHoursDnd.scheduleIntents("noop-rule", sdk = 34).map { it.action })
+    }
+
     @Test fun opensOnlyThisAppsDndPageWhenAvailable() {
         val opened = mutableListOf<Intent>()
         assertTrue(QuietHoursDnd.openSettings(context) { opened.add(it) })

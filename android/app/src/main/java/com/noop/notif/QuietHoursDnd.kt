@@ -32,7 +32,24 @@ internal object QuietHoursDnd {
         // Android's per-package action is outside the public SDK. Some devices only expose the list.
         val detail = Intent("android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS",
             Uri.fromParts("package", c.packageName, null))
-        return listOf(detail, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)).any { intent ->
+        return openFirst(listOf(detail, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)), launch)
+    }
+
+    fun openSchedule(c: Context): Boolean {
+        val id = runCatching { rule(c)?.key }.getOrNull()
+        return openFirst(scheduleIntents(id, Build.VERSION.SDK_INT)) { c.startActivity(it) }
+    }
+
+    internal fun scheduleIntents(id: String?, sdk: Int): List<Intent> = buildList {
+        if (sdk >= 35 && id != null) {
+            add(Intent(Settings.ACTION_AUTOMATIC_ZEN_RULE_SETTINGS).putExtra(Settings.EXTRA_AUTOMATIC_ZEN_RULE_ID, id))
+        }
+        add(Intent("android.settings.ZEN_MODE_AUTOMATION_SETTINGS"))
+        add(Intent("android.settings.ZEN_MODE_SETTINGS"))
+    }
+
+    private fun openFirst(intents: List<Intent>, launch: (Intent) -> Unit): Boolean =
+        intents.any { intent ->
             try {
                 launch(intent)
                 true
@@ -42,7 +59,6 @@ internal object QuietHoursDnd {
                 false
             }
         }
-    }
 
     private fun rule(c: Context) = manager(c).automaticZenRules.entries.firstOrNull {
         it.value.owner == owner(c) && it.value.conditionId == conditionId(c)

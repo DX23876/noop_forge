@@ -292,10 +292,6 @@ internal fun WristAlertsSection(
     }
     val count = rememberEnabledChannels().values.sum()
     SettingsCard(null, null) {
-        LinkRow(stringResource(ForgeSettingsPage.QuietHours.titleRes), stringResource(R.string.quiet_subtitle)) {
-            onOpenPage(ForgeSettingsPage.QuietHours)
-        }
-        RowDivider()
         LinkRow(
             stringResource(R.string.notif_manage_app_alerts),
             pluralStringResource(R.plurals.notif_channels_enabled, count, count),
@@ -381,6 +377,13 @@ internal fun QuietHoursSection() {
     SettingsCard(null, null) {
         ToggleRow(stringResource(R.string.quiet_dnd), stringResource(R.string.quiet_dnd_detail), dnd, enabled = quiet) {
             if (it && !QuietHoursDnd.granted(context)) prompt = true else changeDnd(it)
+        }
+        RowDivider()
+        LinkRow(stringResource(R.string.quiet_dnd_schedule), null, enabled = quiet && dnd,
+                trailingIcon = Icons.Rounded.OpenInNew) {
+            if (!QuietHoursDnd.openSchedule(context)) {
+                Toast.makeText(context, R.string.quiet_dnd_error, Toast.LENGTH_LONG).show()
+            }
         }
     }
     if (prompt) {

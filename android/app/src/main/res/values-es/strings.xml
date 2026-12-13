@@ -8223,6 +8223,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="quiet_subtitle">Horario de sueño y No molestar</string>
     <string name="quiet_lead">Empezar antes de acostarse</string>
     <string name="quiet_dnd">No molestar</string>
+    <string name="quiet_dnd_schedule">Horario de silencio en Android</string>
     <string name="quiet_dnd_detail">Activa No molestar durante las horas de silencio con las excepciones de Android.</string>
     <string name="quiet_dnd_access">Permitir acceso a No molestar</string>
     <string name="quiet_dnd_explanation">En los ajustes de Android, permite que NOOP Forge active No molestar durante las horas de silencio. Los demás horarios se mantienen.</string>

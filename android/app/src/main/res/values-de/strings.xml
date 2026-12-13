@@ -8175,6 +8175,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="quiet_subtitle">Schlafzeiten und Nicht stören</string>
     <string name="quiet_lead">Beginn vor dem Zubettgehen</string>
     <string name="quiet_dnd">Nicht stören</string>
+    <string name="quiet_dnd_schedule">Ruhezeiten in Android</string>
     <string name="quiet_dnd_detail">Während der Ruhezeiten gilt „Nicht stören“ mit deinen Android-Ausnahmen.</string>
     <string name="quiet_dnd_access">Zugriff auf „Nicht stören“ erlauben</string>
     <string name="quiet_dnd_explanation">Erlaube NOOP Forge in den Android-Einstellungen, „Nicht stören“ während der Ruhezeiten zu aktivieren. Andere Zeitpläne bleiben erhalten.</string>

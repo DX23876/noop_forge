@@ -8215,6 +8215,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="quiet_subtitle">Horário de sono e Não incomodar</string>
     <string name="quiet_lead">Começar antes de deitar</string>
     <string name="quiet_dnd">Não incomodar</string>
+    <string name="quiet_dnd_schedule">Horário de silêncio no Android</string>
     <string name="quiet_dnd_detail">Ative Não incomodar nas horas de silêncio com as exceções definidas no Android.</string>
     <string name="quiet_dnd_access">Permitir acesso a Não incomodar</string>
     <string name="quiet_dnd_explanation">Nas definições do Android, permita que o NOOP Forge ative Não incomodar nas horas de silêncio. Os outros horários mantêm-se.</string>

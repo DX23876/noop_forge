@@ -8262,6 +8262,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="quiet_subtitle">Harmonogram snu i tryb Nie przeszkadzać</string>
     <string name="quiet_lead">Zacznij przed snem</string>
     <string name="quiet_dnd">Nie przeszkadzać</string>
+    <string name="quiet_dnd_schedule">Harmonogram godzin ciszy w Androidzie</string>
     <string name="quiet_dnd_detail">Włącz tryb Nie przeszkadzać w godzinach ciszy z wyjątkami ustawionymi w Androidzie.</string>
     <string name="quiet_dnd_access">Zezwól na dostęp do trybu Nie przeszkadzać</string>
     <string name="quiet_dnd_explanation">W ustawieniach Androida zezwól NOOP Forge na włączanie trybu Nie przeszkadzać w godzinach ciszy. Pozostałe harmonogramy nie zmienią się.</string>

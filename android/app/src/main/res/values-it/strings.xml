@@ -8191,6 +8191,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="quiet_subtitle">Orari del sonno e Non disturbare</string>
     <string name="quiet_lead">Inizio prima di dormire</string>
     <string name="quiet_dnd">Non disturbare</string>
+    <string name="quiet_dnd_schedule">Orari di silenzio in Android</string>
     <string name="quiet_dnd_detail">Attiva Non disturbare nelle ore di silenzio mantenendo le eccezioni impostate in Android.</string>
     <string name="quiet_dnd_access">Consenti accesso a Non disturbare</string>
     <string name="quiet_dnd_explanation">Nelle impostazioni di Android, consenti a NOOP Forge di attivare Non disturbare nelle ore di silenzio. Gli altri orari restano invariati.</string>

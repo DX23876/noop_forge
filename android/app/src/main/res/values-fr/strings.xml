@@ -8222,6 +8222,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="quiet_subtitle">Horaires de sommeil et mode Ne pas déranger</string>
     <string name="quiet_lead">Début avant le coucher</string>
     <string name="quiet_dnd">Ne pas déranger</string>
+    <string name="quiet_dnd_schedule">Horaires de silence dans Android</string>
     <string name="quiet_dnd_detail">Activer le mode Ne pas déranger pendant les heures silencieuses en conservant les exceptions Android.</string>
     <string name="quiet_dnd_access">Autoriser l’accès au mode Ne pas déranger</string>
     <string name="quiet_dnd_explanation">Dans les paramètres Android, autorisez NOOP Forge à activer le mode Ne pas déranger pendant les heures silencieuses. Les autres horaires restent inchangés.</string>

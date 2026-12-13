@@ -8089,6 +8089,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="quiet_subtitle">睡眠时间与勿扰模式</string>
     <string name="quiet_lead">提前开始时间</string>
     <string name="quiet_dnd">勿扰模式</string>
+    <string name="quiet_dnd_schedule">Android 静音时段设置</string>
     <string name="quiet_dnd_detail">在静音时段内开启勿扰模式，保留 Android 中设置的例外。</string>
     <string name="quiet_dnd_access">允许访问勿扰模式</string>
     <string name="quiet_dnd_explanation">请在 Android 设置中允许 NOOP Forge 在静音时段内开启勿扰模式。其他时间安排不受影响。</string>

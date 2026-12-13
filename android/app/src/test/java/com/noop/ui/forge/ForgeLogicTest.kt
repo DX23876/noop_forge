@@ -71,9 +71,9 @@ class ForgeLogicTest {
         assertEquals(lerp(Color(0xFFDCE3ED), Color(0xFFDDE5EE), 0.5f), LiquidSky.at(2.5, light = true).top)
     }
 
-    @Test fun everyTopLevelSettingsPageIsInTheHubOnce() {
-        // Quiet Hours is reached through Wrist Alerts and remains a direct search destination.
+    @Test fun everySettingsPageIsInTheHubOnce() {
+        // The iOS hub lists every page exactly once (`SettingsHubLayout.allPages`).
         val listed = HUB_GROUPS.flatMap { it.second }
-        assertEquals(ForgeSettingsPage.entries - ForgeSettingsPage.QuietHours, listed)
+        assertEquals(ForgeSettingsPage.entries.toList(), listed)
     }
 }

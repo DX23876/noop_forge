@@ -8235,6 +8235,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="quiet_subtitle">Sleep schedule and Do Not Disturb</string>
     <string name="quiet_lead">Start before bedtime</string>
     <string name="quiet_dnd">Do Not Disturb</string>
+    <string name="quiet_dnd_schedule">Quiet Hours schedule in Android</string>
     <string name="quiet_dnd_detail">Use Android’s Do Not Disturb settings during Quiet Hours. Your allowed interruptions still apply.</string>
     <string name="quiet_dnd_access">Allow Do Not Disturb access</string>
     <string name="quiet_dnd_explanation">Give NOOP Forge access in Android settings to turn on Do Not Disturb during Quiet Hours. Other schedules stay in place.</string>
