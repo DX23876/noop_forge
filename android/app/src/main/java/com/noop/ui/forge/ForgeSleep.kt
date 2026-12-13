@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.runtime.collectAsState
 import com.noop.R
+import com.noop.ui.NapDetectionCard
 import com.noop.core.CoreRead
 import androidx.compose.runtime.produceState
 import com.noop.core.CoreGoals
@@ -1029,20 +1030,6 @@ internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeT
                 Text(shown.title, style = Forge.type.headline, color = Forge.colors.text)
                 if (shown.message.isNotEmpty()) {
                     Text(shown.message, style = Forge.type.subhead, color = Forge.colors.textSecondary)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun NapDetectionCard(viewModel: com.noop.ui.AppViewModel) {
-    val label = R.string.l10n_automations_screen_nap_detection_ca2dedf5
-    SettingsCard(null, null) {
-        FeatureShortcut(label, detail = stringResource(R.string.fsp3_nap_detail)) { close ->
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                Hosted(stringResource(label), close) {
-                    com.noop.ui.NapDetectionScreen(viewModel)
                 }
             }
         }

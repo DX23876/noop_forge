@@ -2608,20 +2608,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         com.noop.analytics.NapPrefs.setEnabled(appContext, enabled)
     }
 
-    /** The detected naps awaiting review (newest first). Read on demand by the Automations review card. */
-    fun pendingNaps(): List<com.noop.analytics.NapCandidate> =
-        com.noop.data.NapStore.pending(appContext)
+    /** The detected naps awaiting review (newest first). Shown on the Sleep page. */
+    val pendingNaps = com.noop.data.NapStore.observePending(appContext)
 
-    /** Accept a detected nap: persist it as a manual nap session (the SAME #508 overlap-guarded path) and
-     *  drop it from the review queue. Returns the still-pending list for the UI to re-render. */
-    suspend fun acceptDetectedNap(candidate: com.noop.analytics.NapCandidate): List<com.noop.analytics.NapCandidate> {
+    /** Save the accepted nap through the overlap-guarded manual path before removing it from review. */
+    suspend fun acceptDetectedNap(candidate: com.noop.analytics.NapCandidate) {
         addManualNap(candidate.start, candidate.end)
-        return com.noop.data.NapStore.remove(appContext, com.noop.data.NapStore.idFor(candidate))
+        com.noop.data.NapStore.remove(appContext, com.noop.data.NapStore.idFor(candidate))
     }
 
-    /** Dismiss a detected nap: drop it AND remember the window so a re-detect can't re-queue it. */
-    fun dismissDetectedNap(candidate: com.noop.analytics.NapCandidate): List<com.noop.analytics.NapCandidate> =
+    /** Remember the dismissed window so detection cannot queue it again. */
+    fun dismissDetectedNap(candidate: com.noop.analytics.NapCandidate) {
         com.noop.data.NapStore.dismiss(appContext, com.noop.data.NapStore.idFor(candidate))
+    }
 
     /**
      * Re-score recent days right after an edit that changes them (a sleep edit / delete / add-nap, or a

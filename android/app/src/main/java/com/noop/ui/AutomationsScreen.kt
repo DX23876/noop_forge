@@ -1,6 +1,9 @@
 package com.noop.ui
 
 import com.noop.R
+import com.noop.ui.forge.SettingsCard
+import com.noop.ui.forge.ToggleRow
+import com.noop.ui.forge.RowDivider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,25 +12,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,13 +36,6 @@ import com.noop.analytics.NapCandidate
 import kotlinx.coroutines.launch
 import com.noop.analytics.ClockFormat
 
-@Composable
-fun NapDetectionScreen(viewModel: AppViewModel) {
-    LazyScreenScaffold(title = uiString(R.string.l10n_automations_screen_nap_detection_ca2dedf5)) {
-        item { NapDetectionSection(viewModel) }
-    }
-}
-
 // MARK: - On-device nap detection (PR #569 reimpl under NoopApp)
 
 /**
@@ -56,30 +45,22 @@ fun NapDetectionScreen(viewModel: AppViewModel) {
  * auto-writes a session, and an INCONCLUSIVE window queues nothing — honest by construction.
  */
 @Composable
-private fun NapDetectionSection(viewModel: AppViewModel) {
-    val scope = rememberCoroutineScope()
+internal fun NapDetectionCard(viewModel: AppViewModel) {
     val enabled by viewModel.napDetectionEnabled.collectAsStateWithLifecycle()
-    // The queue isn't a reactive flow (it's written from the BLE layer); re-read it on each toggle/action.
-    var pending by remember { mutableStateOf(viewModel.pendingNaps()) }
-
-    SettingsSection(
-        icon = Icons.Filled.Bedtime,
+    SettingsCard(
         title = uiString(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
-        blurb = "Spots a likely daytime nap from the strap's motion and heart rate on each history sync, " +
-            "then asks you to confirm it. Inferred and approximate: NOOP never adds a nap to your sleep " +
-            "without your OK.",
+        blurb = null,
         active = enabled,
     ) {
         ToggleRow(
-            label = uiString(R.string.l10n_automations_screen_detect_short_naps_bbfd136d),
-            help = "When a sync shows a quiet, settled stretch in the day, NOOP offers it here for you to keep or skip.",
+            title = uiString(R.string.l10n_automations_screen_detect_short_naps_bbfd136d),
+            detail = uiString(R.string.fsp3_nap_detail),
             checked = enabled,
-            onChange = {
-                viewModel.setNapDetectionEnabled(it)
-                if (it) pending = viewModel.pendingNaps()
-            },
+            onChange = viewModel::setNapDetectionEnabled,
         )
         if (enabled) {
+            val scope = rememberCoroutineScope()
+            val pending by viewModel.pendingNaps.collectAsStateWithLifecycle(initialValue = emptyList())
             if (pending.isEmpty()) {
                 RowDivider()
                 Text(
@@ -91,8 +72,8 @@ private fun NapDetectionSection(viewModel: AppViewModel) {
                     RowDivider()
                     NapReviewRow(
                         nap = nap,
-                        onAccept = { scope.launch { pending = viewModel.acceptDetectedNap(nap) } },
-                        onDismiss = { pending = viewModel.dismissDetectedNap(nap) },
+                        onAccept = { scope.launch { viewModel.acceptDetectedNap(nap) } },
+                        onDismiss = { viewModel.dismissDetectedNap(nap) },
                     )
                 }
             }
@@ -196,79 +177,6 @@ internal fun AlarmDayOverridePicker(
             style = NoopType.footnote, color = Palette.textTertiary,
         )
     }
-}
-
-// MARK: - Section + rows (mirror the settings idiom from AutomationsView.swift)
-
-@Composable
-private fun SettingsSection(
-    icon: ImageVector,
-    title: String,
-    blurb: String,
-    active: Boolean = false,
-    content: @Composable () -> Unit,
-) {
-    NoopCard(padding = 20.dp, tint = Palette.accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Overline("Automation")
-                    if (active) Overline("ON", color = Palette.accent)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        icon,
-                        contentDescription = null,
-                        tint = if (active) Palette.accent else Palette.textSecondary,
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Text(title, style = NoopType.title2, color = Palette.textPrimary)
-                }
-            }
-            Text(blurb, style = NoopType.subhead, color = Palette.textSecondary)
-            content()
-        }
-    }
-}
-
-@Composable
-private fun ToggleRow(
-    label: String,
-    help: String,
-    checked: Boolean,
-    enabled: Boolean = true,
-    onChange: (Boolean) -> Unit,
-) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = NoopType.body, color = Palette.textPrimary)
-            Text(help, style = NoopType.footnote, color = Palette.textTertiary)
-        }
-        Spacer(Modifier.width(16.dp))
-        Switch(
-            checked = checked,
-            enabled = enabled,
-            onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Palette.surfaceBase,
-                checkedTrackColor = Palette.accent,
-                uncheckedThumbColor = Palette.textSecondary,
-                uncheckedTrackColor = Palette.surfaceInset,
-                uncheckedBorderColor = Palette.hairline,
-            ),
-        )
-    }
-}
-
-@Composable
-private fun RowDivider() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .padding(vertical = 4.dp)
-            .background(Palette.hairline),
-    )
 }
 
 /**
