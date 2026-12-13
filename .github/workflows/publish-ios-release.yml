@@ -32,7 +32,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: packages
     runs-on: macos-26
-    timeout-minutes: 60
+    # The Training Studio Release build took 64 minutes in the 13.1 testing workflow.
+    timeout-minutes: 90
     # Exposed so the macOS and finalize jobs below attach to the SAME release without re-deriving the
     # tag from the input (one place to be wrong is better than three).
     outputs:
@@ -40,10 +41,10 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
 
     steps:
-      - name: Checkout main
+      - name: Checkout the release commit
         uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Validate release metadata
@@ -103,22 +104,15 @@ jobs:
           done
           xcodebuild -version
 
-      # NOOPiOS links Vendor/Nomic/llama.xcframework (the on-device semantic-memory runtime) and bundles
-      # the pinned Nomic embedding model — both fetched/verified by this script, never committed (it's a
-      # ~330 MiB binary pair). Cached on the script's own pinned hashes/tag so a re-run doesn't re-download
-      # unless the pin changes.
+      # NOOPiOS links the llama XCFramework. The bootstrap also verifies the pinned model in the checkout.
+      # Both stay out of git, and the app downloads the model from the separate coach-memory-model release.
       - name: Cache Nomic build inputs
         uses: actions/cache@v4
         with:
           path: Vendor/Nomic
           key: nomic-${{ hashFiles('Tools/bootstrap-nomic.sh') }}
 
-      # MUST run BEFORE xcodegen: project.yml adds Vendor/Nomic/Resources as a `buildPhase: resources`
-      # directory, and XcodeGen enumerates that directory's CONTENTS at generation time. Bootstrap after
-      # generate and the only file there is .gitkeep — the model is silently left out of the project, and
-      # the app ships with the runtime but no model to load. That shipped once (9.2.1 Beta 1, a 20 MB IPA
-      # where ~350 MB was expected); the size assertion in the packaging step below is what now catches it.
-      - name: Bootstrap Nomic embedding runtime + model
+      - name: Bootstrap Nomic runtime and verify model pin
         run: Tools/bootstrap-nomic.sh
 
       - name: Install XcodeGen and generate project
@@ -143,17 +137,12 @@ jobs:
             echo "Refusing to publish a provisioned IPA" >&2; exit 1;
           }
 
-          # The on-device coach model must actually be IN the bundle. A resource that XcodeGen never saw
-          # (see the bootstrap-before-generate note above) produces a perfectly successful build whose
-          # semantic memory has no model to load — invisible in the log, and only obvious from the IPA
-          # being ~20 MB instead of ~350 MB. Assert the file, not the size, so the check stays true if
-          # the model is ever re-quantized.
-          MODEL=$(find "$APP" -maxdepth 1 -name '*.gguf' | head -1)
-          [[ -n "$MODEL" ]] || {
-            echo "No .gguf model in the app bundle — did bootstrap-nomic.sh run before xcodegen?" >&2
+          # Coach memory downloads its model on demand. Catch accidental bundling before packaging either IPA.
+          MODEL=$(find "$APP" -name '*.gguf' -print -quit)
+          [[ -z "$MODEL" ]] || {
+            echo "Unexpected bundled coach memory model: $MODEL" >&2
             exit 1
           }
-          echo "Bundled model: $(basename "$MODEL") ($(du -h "$MODEL" | cut -f1))"
 
           # Scrub the complete bundle first, including the nested Watch and Widget executables. The
           # packager then preserves that bundle as the Full IPA and strips extensions only from a copy

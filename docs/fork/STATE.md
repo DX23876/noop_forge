@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-13 (intervals, daily letters and trainer-style briefings on `feature/gedaechtnis-coach`, local, not pushed; full local tests before the push)
+Last updated: 2026-12-13 (13.1 release preparation on `feature/gedaechtnis-coach`)
 
 ## Release
 
@@ -14,8 +14,24 @@ Last updated: 2026-12-13 (intervals, daily letters and trainer-style briefings o
 
 ## Working branch
 
-`main`. The Training Studio (`feature/training-studio`) is merged and pushed; `feature/strapless-devices` stays
-local and unmerged. The next Studio migration takes v119.
+`feature/gedaechtnis-coach` holds the local 13.1 work. The original Training Studio branch
+(`feature/training-studio`) is on `origin/main`; `feature/strapless-devices` stays local and unmerged.
+
+## Checkpoint 2026-12-13 (13.1 release preparation)
+
+- Six new onboarding photographs and five Training Studio photographs ship on both phones. The Studio mappings
+  also use the existing activity photos wherever those describe the selected goal or session.
+- Android training forms keep their own full-screen modal window, including when opened from a Forge overlay.
+  The walk/run stage counter appears once its preview is ready and uses the shared translation.
+- The last Android emulator log recorded a process start timeout and a separate earlier job timeout. It did not
+  establish a cause. Simulator and emulator checks are deferred, including the new imagery and Android forms.
+- The iOS release workflow builds the dispatched revision, allows 90 minutes and checks that the separately
+  downloaded coach model stays out of the IPA. On 2026-12-13 the download returned HTTP 200 and GitHub's
+  asset digest matched the checksum pinned in the apps.
+- Strict platform parity reports zero open Android follow-ups since `v13.0.0-dx`. See the separate screen
+  verification notes below.
+- Analysis migration required: no. Full `Tools/local-tests.sh` (includes iOS simulator tests), pinned Xcode,
+  push and publication remain pending.
 
 ## Checkpoint 2026-12-13 (training import, intervals, daily letters, menu bar; branch `feature/gedaechtnis-coach`)
 
@@ -51,6 +67,13 @@ one test round at the end (owner, 2026-12-13).
   coach contact; letters on the simulator with the local stand-in (morning and evening, journal answer stored,
   briefing with large picture, length picker). Open: Android photos of the briefing page, `Tools/local-tests.sh`,
   push. Analysis migration required: no.
+- Name (2026-12-13): the letters use the profile name; setup asks for it on the "About you" step on both
+  phones. Android forms that were small dialogs (start page, past workout, feeling unwell, body part, walk/run
+  plan, self tests) are full pages (`NoopPageSurface`). Most were photographed against iOS before the final
+  window changes. The self tests and final modal presentation still need a visual check.
+- Known parity gap, older than this branch: iOS sets a past workout's span on the heart rate curve
+  (`WorkoutSpanPicker`, 79c8a9f0c); Android has no such control.
+
 
 ## Gedächtnis-Coach: Fortschritt (branch `feature/gedaechtnis-coach`, local only)
 
@@ -60,8 +83,8 @@ Plan approved 2026-12-12, nine packages in one go, one push at the end (owner's 
 | Package | Share | State |
 |---|---|---|
 | 1 Memory repaired, visible, in the core | 18 % | done: `CoachSemanticMemory` shared with the Android core, old journal answers folded per question and month, no row limit at night, `IndexingPace` throttle, 15 s wait for a cold model, "Memory always ready", contents card, iOS 26 continued build |
-| 2 Memory on Android | 34 % | code written (llama.cpp b9623 for arm64, model download with SHA-256, WorkManager night run, memory card, chat line); Android core builds with llama; APK and emulator check open; model upload to a release waits for the owner (halt 1) |
-| 2b Model as its own download on both phones (owner, 2026-12-12) | (in 2) | code written: iOS no longer bundles the model (`project.yml`), `CoachMemoryModelDownload` fetches and checks it into Application Support (kept through updates, out of backups); setup step "Give the coach a memory" on both phones; memory card row with delete; Android download runs in the app's own scope. Needs the release upload (halt 1) before anyone can fetch it |
+| 2 Memory on Android | 34 % | code written (llama.cpp b9623 for arm64, model download with SHA-256, WorkManager night run, memory card, chat line); Android core builds with llama; full download and overnight indexing on a phone still need verification |
+| 2b Model as its own download on both phones (owner, 2026-12-12) | (in 2) | iOS no longer bundles the model (`project.yml`), `CoachMemoryModelDownload` fetches and checks it into Application Support (kept through updates, out of backups); setup step "Give the coach a memory" on both phones; memory card row with delete; Android download runs in the app's own scope. The release asset is reachable |
 | 6 Letters, inbox, tips | 42 % | done: weekly review opens as a letter (`CoachLetterView`, `CoachLetterPage`), coach writes it in its own words with the memory (`AICoachEngine.writeLetter`, one attempt a week), popup/inbox/off setting, tips go to the inbox (`HelpTips.inboxTip`, daily for 14 days then weekly "Did you know?"), Today tip card removed. iOS simulator build and Android compile green, core tests green |
 | 4 Days like these | 54 % | done: `SimilarDays` (StrandAnalytics, robust spreads, circular bedtimes), `SimilarDaysRead` (nights like this one, read on demand from the daily rows, nothing stored, so no recipe step), card on the sleep page of both phones (`ForgeSimilarNightsCard`, `ForgeSleepSimilarNights.kt`, words shared in `SimilarNightsText`), evening line only for answers clearly more often than usual. "Like on Tuesday: cycling?" (`ActivityLikeBefore`) puts the kind of the wearer's own closest confirmed suggestions first. Checked on the owner's data (2026-12-10 copy): card on 50 of 57 nights, neighbours' Charge 13.5 points off against 19.7 for the plain mean, evening line on 1 night; like-before 74 of 75 right when learning from confirmed suggestions (fewer than half from all workouts, so it learns only from those). Similar training sessions move to package 7 (honouring a workout) |
 | 3 Memory learns data and every language | 63 % | done: routing by meaning (`CoachRouteClassifier`, weights trained by `Tools/coach_routes/build_route_vectors.py` from anchor questions in all ten app languages, using the shipped model): it uses the question vector the memory search already has, only adds a route (lexicon first, then meaning, then the cheap model) and also feeds the tool-less context planner. On 80 held-out questions (40 ordinary ones): 76 right, none opened by mistake, none to the wrong tool. New memory kinds: what the coach said with the reply, the coach's unanswered question (open thread), the day in words (`DayPicture`, StrandCore, words only against the own 60-day usual, fixed Charge bands, nightly run on both phones, patterns consent, journal only with its consent). Checked on the owner's data (2026-12-10 copy): 30 days read right after two fixes found there (Charge against fixed bands, one entry per sport); journal lines need 14 journal days in the window (the copy has none since August). Letters reach the memory when opened as a chat. Analysis migration required: no (nothing stored as a derived table) |
@@ -78,14 +101,14 @@ outside PRs #110, #112, #115 to #118 merged with their authors' commits and cred
 the stored AgeLess weeks, goals and Studio (`fd04d1023`, `4511885f5`, rides on AI-40); every card follows the
 transparency setting and Today lost its own slider (`1cb0cf99e`, `83fd03ad8`); journal taps re-read only the day
 (`62a0b437f`); yellow smileys on the feeling scales (`287af005b`); Crown steps on the watch (`a3757f69b`).
-Package 2's APK and emulator check and the model upload (halt 1) stay open.
+Package 2's on-device model download and overnight run remain open.
 
 Review round 2026-12-12 (four review agents, 47 findings; list in the session, not in the repository): all 34 open
 findings fixed in `8a69680f2` (page arranging, journal, watch, transparency) and `d68a40622` (memory, letters,
 moments). Checked: `swift test` for the touched StrandCore and NoopCoreJNI suites, `compileFullDebugKotlin`, the
 Tools Python tests (757), the i18n gate, the doc lint and the NOOPiOS simulator build (Xcode 27.2, not the pinned
-26.6). Still to do: a full `Tools/local-tests.sh` on the final tree, then the push question. Open release debt: 58 Android follow-ups since `v13.0.0-dx`
-(`check_platform_parity.py --debt`), about 35 of them Studio items probably ported in `924f3f7ce` but never closed.
+26.6). Still to do: a full `Tools/local-tests.sh` on the final tree, then the push question. The Android follow-up
+ledger was closed in `93aa96f04` and subsequent commits. The strict debt gate passes.
 
 Not verifiable here: a real night run on the owner's iPhone and an Android device, the coach with a real key.
 
