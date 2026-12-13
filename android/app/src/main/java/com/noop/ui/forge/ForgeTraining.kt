@@ -208,10 +208,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         })
     }
     recentEditing?.let { (row, copy) ->
-        com.noop.ui.ManualWorkoutDialog(editing = row, isCopy = copy, onDismiss = { recentEditing = null }, onSave = { saved, replacing ->
-            viewModel.saveManualWorkout(saved, if (copy) null else replacing)
-            recentEditing = null
-        })
+        ForgeWorkoutEditDialog(viewModel, row, copy, onClose = { recentEditing = null })
     }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

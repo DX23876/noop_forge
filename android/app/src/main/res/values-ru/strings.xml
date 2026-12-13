@@ -8398,6 +8398,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_workout_remove_import">Удалить из NOOP?</string>
     <string name="forge_workout_remove_import_hc">Она останется в Health Connect. NOOP больше не импортирует её.</string>
     <string name="forge_workout_remove_import_apple">Она останется в Apple Health. NOOP больше не импортирует её.</string>
+    <string name="forge_workout_remove_import_file">Файл не изменится. NOOP больше не будет импортировать эту тренировку.</string>
     <string name="log_build_percent">Подготовка журнала, %1$d %%</string>
     <string name="log_build_send_without">Отправить без журнала</string>
     <string name="log_build_no_space">На устройстве нет места для журнала. Освободите место и попробуйте снова.</string>

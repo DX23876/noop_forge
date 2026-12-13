@@ -2945,6 +2945,35 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * Edit an imported session NOOP can remove ([com.noop.core.CoreWorkouts.canRemove]) without leaving it twice in the
+     * list. [edited] is the form's manual row, built from [WorkoutEditing.asManualCopy]; it is saved first, and only
+     * once it is stored is [original] removed from NOOP and marked so no later import brings it back. A failed save
+     * keeps the original; a failed removal keeps both, and the original can still be deleted from its menu. The
+     * original stays in Health Connect, Apple Health or its file.
+     *
+     * The Health Connect write-back follows [saveManualWorkout], except for a session that came from Health Connect:
+     * it is already there, so writing the edit back would show it twice in Health Connect.
+     */
+    fun replaceImportedWorkout(edited: WorkoutRow, original: WorkoutRow) {
+        viewModelScope.launch {
+            val saved = runCatching { repository.saveManualWorkout(edited) }
+                .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
+                .isSuccess
+            if (saved) {
+                withContext(Dispatchers.IO) { com.noop.core.CoreWorkouts.removeImported(original.source, original.startTs) }
+            }
+            loadWorkouts()
+            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            if (saved && !com.noop.core.CoreWorkouts.isHealthConnect(original.source) &&
+                _hcWriteback.value && CoreHealthWrite.WORKOUTS in CoreHealthWrite.enabled(appContext)) {
+                runCatching {
+                    HealthConnectWriter.writeExercise(appContext, edited, WorkoutSport.exerciseTypeForName(edited.sport))
+                }
+            }
+        }
+    }
+
+    /**
      * #64: merge the selected MANUAL / DETECTED sessions into one manual session, then reload. [sport] is
      * passed only when every selected row is a bare detected bout and the user picked a label. No-op when
      * the selection can't merge (fewer than two, or any imported row) — imported history is never touched.

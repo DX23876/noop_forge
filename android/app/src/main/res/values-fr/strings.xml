@@ -8364,6 +8364,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_workout_remove_import">Supprimer de NOOP ?</string>
     <string name="forge_workout_remove_import_hc">Il reste dans Health Connect. NOOP ne l’importera plus.</string>
     <string name="forge_workout_remove_import_apple">Il reste dans Apple Health. NOOP ne l’importera plus.</string>
+    <string name="forge_workout_remove_import_file">Votre fichier n’est pas modifié. NOOP n’importera plus cette séance.</string>
     <string name="log_build_percent">Préparation du journal, %1$d %%</string>
     <string name="log_build_send_without">Envoyer sans le journal</string>
     <string name="log_build_no_space">Votre appareil n’a plus de place pour le journal. Libérez de l’espace et réessayez.</string>

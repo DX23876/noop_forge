@@ -8357,6 +8357,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_workout_remove_import">Eliminar do NOOP?</string>
     <string name="forge_workout_remove_import_hc">Permanece no Health Connect. O NOOP não voltará a importá-lo.</string>
     <string name="forge_workout_remove_import_apple">Permanece na Apple Health. O NOOP não voltará a importá-lo.</string>
+    <string name="forge_workout_remove_import_file">O ficheiro não é alterado. O NOOP não voltará a importar esta sessão.</string>
     <string name="log_build_percent">A preparar o registo, %1$d %%</string>
     <string name="log_build_send_without">Enviar sem o registo</string>
     <string name="log_build_no_space">O dispositivo não tem espaço para o registo. Liberte espaço e tente novamente.</string>

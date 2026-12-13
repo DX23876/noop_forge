@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import com.noop.R
+import com.noop.core.CoreWorkouts
 import com.noop.data.HrBucket
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.pluralStringResource
@@ -353,7 +354,8 @@ fun WorkoutsScreen(vm: AppViewModel) {
                     pendingNoteSport = WorkoutEditing.displaySport(sport)
                 },
                 onDismiss = { vm.dismissDetected(it) },
-                onDelete = { vm.deleteWorkout(it) },
+                // An import reaches here only after its confirmation, and only one NOOP can remove.
+                onDelete = { if (isRemovableImport(it)) vm.removeImportedWorkout(it) else vm.deleteWorkout(it) },
             )
             }
         }
@@ -372,18 +374,26 @@ fun WorkoutsScreen(vm: AppViewModel) {
     }
 
     dialog?.let { target ->
+        // "Edit…" on an import NOOP can remove hands over the ORIGINAL: the form opens on its manual copy, and the
+        // save stores the correction and then removes the import, so the session is listed once.
+        val original = target.editing?.takeIf { target.isCopy && isRemovableImport(it) }
         ManualWorkoutDialog(
-            editing = target.editing,
+            editing = original?.let { WorkoutEditing.asManualCopy(it) } ?: target.editing,
             isCopy = target.isCopy,
             onDismiss = { dialog = null },
             onSave = { row, replacing ->
-                vm.saveManualWorkout(row, replacing)
+                if (original != null) vm.replaceImportedWorkout(row, original) else vm.saveManualWorkout(row, replacing)
                 pendingNoteSport = WorkoutEditing.displaySport(row.sport)
                 dialog = null
             },
         )
     }
 }
+
+/** An imported row NOOP can remove ([CoreWorkouts.canRemove]); a manual copy's "manual" source never is one. */
+private fun isRemovableImport(row: WorkoutRow): Boolean =
+    WorkoutEditing.classify(row.source) !in setOf(WorkoutSource.MANUAL, WorkoutSource.DETECTED) &&
+        CoreWorkouts.canRemove(row.source)
 
 /** Drives the manual add/edit dialog. [editing] null = add a new workout, non-null = edit it.
  *  [isCopy] marks "Duplicate as manual": the dialog pre-fills FROM a read-only row, but the save is a
@@ -2035,6 +2045,7 @@ private fun RowActionsMenu(
 ) {
     var open by remember { mutableStateOf(false) }
     var relabelOpen by remember { mutableStateOf(false) }
+    var confirmRemoval by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
             Icon(Icons.Filled.MoreVert, contentDescription = uiString(R.string.l10n_workouts_screen_workout_actions_88be5c37),
@@ -2067,12 +2078,38 @@ private fun RowActionsMenu(
                     )
                 }
                 WorkoutSource.WHOOP, WorkoutSource.APPLE, WorkoutSource.LIFTING, WorkoutSource.ACTIVITY_FILE -> {
-                    DropdownMenuItem(
-                        text = { Text(uiString(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46), style = NoopType.body, color = Palette.textPrimary) },
-                        onClick = { open = false; onEdit(WorkoutEditing.asManualCopy(row), true) },
-                    )
+                    if (CoreWorkouts.canRemove(row.source)) {
+                        // Edited in place, as on the Forge pages: the screen's dialog saves the correction and
+                        // removes this import, so the session is listed once. onEdit gets the ORIGINAL here.
+                        DropdownMenuItem(
+                            text = { Text(uiString(R.string.l10n_workouts_screen_edit_b454359e), style = NoopType.body, color = Palette.textPrimary) },
+                            onClick = { open = false; onEdit(row, true) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(uiString(R.string.l10n_workouts_screen_delete_f6fdbe48), style = NoopType.body, color = Palette.statusCritical) },
+                            onClick = { open = false; confirmRemoval = true },
+                        )
+                    } else {
+                        DropdownMenuItem(
+                            text = { Text(uiString(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46), style = NoopType.body, color = Palette.textPrimary) },
+                            onClick = { open = false; onEdit(WorkoutEditing.asManualCopy(row), true) },
+                        )
+                    }
                 }
             }
+        }
+        if (confirmRemoval) {
+            AlertDialog(
+                onDismissRequest = { confirmRemoval = false },
+                title = { Text(uiString(R.string.forge_workout_remove_import)) },
+                text = { Text(uiString(com.noop.ui.forge.removeImportMessage(row.source))) },
+                confirmButton = {
+                    TextButton(onClick = { confirmRemoval = false; onDelete(row) }) {
+                        Text(uiString(R.string.l10n_workouts_screen_delete_f6fdbe48), color = Palette.statusCritical)
+                    }
+                },
+                dismissButton = { TextButton(onClick = { confirmRemoval = false }) { Text(uiString(R.string.forge_bp_cancel)) } },
+            )
         }
         // Sub-menu of common sports for re-labelling a detected bout.
         DropdownMenu(expanded = relabelOpen, onDismissRequest = { relabelOpen = false }) {
