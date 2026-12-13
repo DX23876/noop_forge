@@ -1,6 +1,7 @@
 package com.noop.ui.forge
 
 import android.content.Context
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,7 @@ import java.util.Locale
  * shared core's settings ([CorePrefs]), where goals and Momentum read them, as Apple's UserDefaults do.
  */
 @Composable
-internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel) {
+internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel, scroll: ScrollState, target: NotificationTarget?) {
     val context = LocalContext.current
     val stored = remember { CorePrefs.read(context) }
     var longTerm by remember { mutableStateOf(stored.optInt(CorePrefs.LONG_TERM_LIMIT, 5)) }
@@ -76,7 +77,7 @@ internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel) {
                     onPlus = { val v = (stepGoal + 500).coerceAtMost(30_000); if (save(CorePrefs.STEP_GOAL, v)) stepGoal = v })
         }
     }
-    SettingsCard(null, null) { NotificationShortcut(NotificationTarget.Goals, R.string.goal_notifications) }
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Goals) { GoalNotificationsCard() }
     val longestText = if (streaks.longest == 1) stringResource(R.string.forge_sg_longest_one)
                       else stringResource(R.string.forge_sg_longest_n, streaks.longest)
     SettingsCard(stringResource(R.string.forge_sg_motivation), longestText) {
@@ -131,6 +132,9 @@ private fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<
  */
 @Composable
 internal fun TrainingSettingsSection(
+    viewModel: com.noop.ui.AppViewModel,
+    scroll: ScrollState,
+    target: NotificationTarget?,
     onOpenPage: (ForgeSettingsPage) -> Unit,
     onOpenMedia: () -> Unit,
     onOpenEquipment: () -> Unit,
@@ -233,12 +237,9 @@ internal fun TrainingSettingsSection(
             prefs.edit().putBoolean(RestTimerPrefs.EARLY, it).apply()
         }
     }
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Training) { TrainingAlertsCard(viewModel) }
+    SettingsShortcutTarget(scroll, target == NotificationTarget.TargetZone) { TrainingWristCard() }
     SettingsCard(null, null) {
-        NotificationShortcut(NotificationTarget.Training, R.string.training_notifications)
-        RowDivider()
-        LinkRow(stringResource(R.string.training_wrist_alerts), null,
-                trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.WristAlerts) }
-        RowDivider()
         LinkRow(stringResource(R.string.forge_tap_setting), null,
                 trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.StrapActions) }
     }

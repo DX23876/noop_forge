@@ -15,8 +15,8 @@ import com.noop.R
 import com.noop.notif.JournalReminder
 
 @Composable
-internal fun JournalSettingsRows() {
-    NotificationShortcut(NotificationTarget.Journal, R.string.journal_reminders)
+internal fun JournalNotificationsCard() {
+    SettingsCard(stringResource(R.string.nav_notifications), null) { JournalReminderRows() }
 }
 
 @Composable

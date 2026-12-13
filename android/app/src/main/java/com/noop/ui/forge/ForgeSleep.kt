@@ -165,7 +165,6 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         })
     }
     var customizing by remember { mutableStateOf(false) }
-    var windDown by remember { mutableStateOf(false) }
     var alarms by remember { mutableStateOf(false) }
     // The undo offer and the last refusal, held HERE rather than on a night's page: deleting a night takes
     // its page out of the pager, and with it any state that lived there, so the strip that offers to put
@@ -207,9 +206,6 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     var layoutRevision by remember { mutableIntStateOf(0) }
     val sections = remember(layoutRevision) {
         SleepLayoutDefaults.visible(SleepLayoutPrefs.orderRaw(context), SleepLayoutPrefs.hiddenRaw(context))
-    }
-    if (windDown) ForgeOverlayPage(onDismiss = { windDown = false }) {
-        NotificationTarget.Sleep.OpenSettings(viewModel) { windDown = false }
     }
     if (alarms) {
         ForgeOverlayPage(onDismiss = { alarms = false }) {
@@ -326,7 +322,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         if (ForgeDesign.preview) {
             NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need,
                            changes = changes,
-                           onAlarms = { alarms = true }, onWindDown = { windDown = true },
+                           onAlarms = { alarms = true },
                            onDebt = { debtPage = true }, bodyClock = v5?.bodyClock,
                            // An add refused for lying on top of a stored sleep offers THAT sleep. Only this
                            // level knows how the nights are paged, so it moves to the one holding the onset.
@@ -817,7 +813,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
                            tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double,
                            changes: SleepChangeHost,
-                           onAlarms: () -> Unit, onWindDown: () -> Unit, onDebt: () -> Unit,
+                           onAlarms: () -> Unit, onDebt: () -> Unit,
                            bodyClock: com.noop.analytics.CircadianEngine.PhaseEstimate?,
                            onShowNightAt: (Long) -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -939,7 +935,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                             SleepTonightCard(viewModel, need, onAlarms)
                         }
                         SleepDebtLedger(onDebt)
-                        SleepAlarms(viewModel, onAlarms, onWindDown)
+                        SleepAlarms(viewModel, onAlarms)
+                        SleepAlertsCard(viewModel)
                         ForgeSleepMarkCard(viewModel)
                     }
                     "history" -> {

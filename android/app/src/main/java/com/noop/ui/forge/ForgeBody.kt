@@ -63,7 +63,7 @@ import java.util.Locale
  * and the two reminders. The shared core resolves the readings, comparisons and estimate.
  */
 @Composable
-internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}) {
+internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}, showNotifications: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var body by remember { mutableStateOf<CoreBody.Snapshot?>(null) }
@@ -94,12 +94,14 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}) {
     fun after(done: () -> Unit = {}, block: suspend () -> Boolean) {
         scope.launch { if (withContext(Dispatchers.IO) { block() }) { done(); revision++ } }
     }
-    SettingsColumn {
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    SettingsColumn(scroll) {
         PageTitle(stringResource(R.string.forge_body_title), onBack)
         val b = body
         if (b == null) {
             Text(stringResource(if (loaded) R.string.forge_body_nothing else R.string.forge_goals_loading),
                  style = Forge.type.body, color = Forge.sceneInk.secondary)
+            if (loaded) BodyRemindersCard()
             return@SettingsColumn
         }
         if (measuring) {
@@ -125,7 +127,7 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}) {
         BodyComparisonCard(b, range) { range = it }
         SitesCard(b, onMeasure = { measuring = true }, onOpen = { site = it })
         BodyPhotosRow { photos = true }
-        SettingsCard(null, null) { NotificationShortcut(NotificationTarget.Body, R.string.body_reminders) }
+        SettingsShortcutTarget(scroll, showNotifications) { BodyRemindersCard() }
     }
 }
 
@@ -613,7 +615,7 @@ internal fun BodyRemindersCard() {
         weekly = com.noop.notif.BodyMeasurementReminder.weeklyEnabled(context)
         daily = com.noop.notif.BodyMeasurementReminder.dailyEnabled(context)
     }
-    SettingsCard(stringResource(R.string.forge_body_title), null, active = weekly || daily) {
+    SettingsCard(stringResource(R.string.nav_notifications), null, active = weekly || daily) {
         ToggleRow(stringResource(R.string.body_weekly), stringResource(R.string.body_weekly_note), weekly) { set(it, false) }
         RowDivider()
         ToggleRow(stringResource(R.string.body_daily), null, daily) { set(it, true) }

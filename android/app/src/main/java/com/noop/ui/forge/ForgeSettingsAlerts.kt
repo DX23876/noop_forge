@@ -98,7 +98,7 @@ import java.util.Locale
 // MARK: - Strap Actions
 
 @Composable
-private fun SettingsShortcutTarget(scroll: ScrollState, jumpToCard: Boolean, content: @Composable () -> Unit) {
+internal fun SettingsShortcutTarget(scroll: ScrollState, jumpToCard: Boolean, content: @Composable () -> Unit) {
     // Only shortcut navigation jumps to the card. Preserve manual scrolling on Back and rotation.
     var jumpPending by rememberSaveable { mutableStateOf(jumpToCard) }
     var cardTop by remember { mutableStateOf<Int?>(null) }
@@ -301,7 +301,6 @@ internal fun WristAlertsSection(
     viewModel: AppViewModel,
     onOpen: (ForgeSettingsSub) -> Unit,
     scroll: ScrollState,
-    fromTraining: Boolean,
     target: NotificationTarget?,
 ) {
     val context = LocalContext.current
@@ -341,7 +340,7 @@ internal fun WristAlertsSection(
             enabled = master,
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
     }
-    SettingsShortcutTarget(scroll, fromTraining || target == NotificationTarget.TargetZone) { TrainingWristCard(master) }
+    SettingsCard(null, null) { NotificationShortcut(NotificationTarget.TargetZone, R.string.training_wrist_alerts) }
     SettingsShortcutTarget(scroll, target == NotificationTarget.Breathing) { HealthWristCard(viewModel, master) }
 }
 
@@ -355,12 +354,13 @@ private val trainingCues = listOf(
 )
 
 @Composable
-private fun TrainingWristCard(master: Boolean) {
+internal fun TrainingWristCard() {
+    val master = rememberWristAlertsEnabled()
     val context = LocalContext.current
     val cues = remember(context) {
         trainingCues.map { it to mutableStateOf(HapticPrefs.enabled(context, it.key)) }
     }
-    SettingsCard(stringResource(R.string.forge_training),
+    SettingsCard(stringResource(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51),
                  if (master) null else stringResource(R.string.training_wrist_disabled),
                  active = master && cues.any { it.second.value }) {
         cues.forEachIndexed { index, (cue, checked) ->
@@ -373,56 +373,72 @@ private fun TrainingWristCard(master: Boolean) {
     }
 }
 
-enum class NotificationTarget(val page: ForgeSettingsPage = ForgeSettingsPage.Notifications) {
-    Training, Nutrition, Sleep, Body, Journal, Goals,
-    TargetZone(ForgeSettingsPage.WristAlerts), Breathing(ForgeSettingsPage.WristAlerts)
+enum class NotificationTarget(val page: ForgeSettingsPage) {
+    Training(ForgeSettingsPage.Training),
+    Journal(ForgeSettingsPage.TodayTrends),
+    Goals(ForgeSettingsPage.Goals),
+    TargetZone(ForgeSettingsPage.Training),
+    Breathing(ForgeSettingsPage.WristAlerts),
 }
 
 @Composable
-internal fun NotificationTarget.OpenSettings(app: AppViewModel, close: () -> Unit) {
-    ForgeSettings(app, onClose = close, initialPage = page, notificationTarget = this)
+internal fun NotificationShortcut(target: NotificationTarget, label: Int) {
+    FeatureShortcut(label) { close ->
+        ForgeSettings(viewModel<AppViewModel>(), onClose = close, initialPage = target.page, notificationTarget = target)
+    }
 }
 
 @Composable
-internal fun NotificationShortcut(
-    target: NotificationTarget,
-    label: Int,
-    detail: String? = null,
-    app: AppViewModel? = null,
-) {
-    var open by rememberSaveable(target) { mutableStateOf(false) }
+private fun FeatureShortcut(label: Int, detail: String? = null, content: @Composable (close: () -> Unit) -> Unit) {
+    var open by rememberSaveable(label) { mutableStateOf(false) }
     LinkRow(stringResource(label), detail, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
     if (open) {
-        val model = app ?: viewModel<AppViewModel>()
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            target.OpenSettings(model, close)
+            content(close)
         }
     }
 }
 
 @Composable
-internal fun NotificationsSection(
-    viewModel: AppViewModel,
-    onOpen: (ForgeSettingsSub) -> Unit,
-    scroll: ScrollState,
-    target: NotificationTarget?,
-) {
+internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
     BatteryCard(viewModel)
     DailyReportsCard()
-    SettingsShortcutTarget(scroll, target == NotificationTarget.Training) { TrainingAlertsCard(viewModel) }
-    SettingsShortcutTarget(scroll, target == NotificationTarget.Nutrition) {
-        SettingsCard(stringResource(R.string.food_title), stringResource(R.string.food_reminder_invite_body)) {
-            FoodReminderRows()
+    SettingsCard(null, null) {
+        NotificationShortcut(NotificationTarget.Training, R.string.training_notifications)
+        RowDivider()
+        FeatureShortcut(R.string.food_reminder_channel) { close ->
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                var setup by rememberSaveable { mutableStateOf(false) }
+                androidx.activity.compose.BackHandler(setup) { setup = false }
+                if (setup) ForgeFoodSetupPage { setup = false }
+                else ForgeFoodDataPage(onBack = close, onSetup = { setup = true }, showNotifications = true)
+            }
         }
+        RowDivider()
+        FeatureShortcut(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f) { close ->
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                SettingsColumn {
+                    PageTitle(stringResource(R.string.nav_sleep), close)
+                    SleepAlertsCard(viewModel)
+                }
+            }
+        }
+        RowDivider()
+        FeatureShortcut(R.string.forge_body_title, stringResource(R.string.body_reminders)) { close ->
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                var weight by rememberSaveable { mutableStateOf(false) }
+                androidx.activity.compose.BackHandler(weight) { weight = false }
+                if (weight) ForgeWeightPage { weight = false }
+                else ForgeBodyPage(onBack = close, onOpenWeight = { weight = true }, showNotifications = true)
+            }
+        }
+        RowDivider()
+        NotificationShortcut(NotificationTarget.Journal, R.string.journal_reminders)
+        RowDivider()
+        NotificationShortcut(NotificationTarget.Goals, R.string.goal_notifications)
     }
-    SettingsShortcutTarget(scroll, target == NotificationTarget.Sleep) { SleepAlertsCard(viewModel) }
     HealthAlertsCard(viewModel, onOpen)
-    SettingsShortcutTarget(scroll, target == NotificationTarget.Body) { BodyRemindersCard() }
-    SettingsShortcutTarget(scroll, target == NotificationTarget.Journal) {
-        SettingsCard(stringResource(R.string.journal_reminder_title), null) { JournalReminderRows() }
-    }
-    SettingsShortcutTarget(scroll, target == NotificationTarget.Goals) { GoalNotificationsCard() }
     ReportNotificationsCard()
 }
 
@@ -444,9 +460,15 @@ internal fun FoodReminderRows() {
 }
 
 @Composable
-private fun SleepAlertsCard(viewModel: AppViewModel) {
+internal fun SleepAlertsCard(viewModel: AppViewModel) {
     val windDown by viewModel.windDownEnabled.collectAsStateWithLifecycle()
-    SettingsCard(stringResource(R.string.nav_sleep), null, active = windDown) {
+    val context = LocalContext.current
+    val detail = if (windDown) {
+        val store = remember(context) { com.noop.alarm.WindDownStore.from(context) }
+        val reminder = rememberTomorrowWake(viewModel).minusMinutes((store.sleepNeedMinutes + store.leadMinutes).toLong())
+        stringResource(R.string.forge_sl_reminder_at, reminder.format(rememberClockFormatter()))
+    } else null
+    SettingsCard(stringResource(R.string.nav_notifications), detail, active = windDown) {
         ToggleRow(
             stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f),
             com.noop.core.StudioText.t("A calm evening reminder, timed from your wake time and usual sleep need. It's a suggestion, not an alarm."),
@@ -824,7 +846,7 @@ private fun ReportNotificationsCard() {
 }
 
 @Composable
-private fun TrainingAlertsCard(viewModel: AppViewModel) {
+internal fun TrainingAlertsCard(viewModel: AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var rating by remember { mutableStateOf(CoreTrainingReminders.prompt(context)) }
@@ -838,7 +860,7 @@ private fun TrainingAlertsCard(viewModel: AppViewModel) {
     }
     val toggleLoad = rememberNotificationToggle(::setLoad)
     SettingsCard(
-        stringResource(R.string.forge_training),
+        stringResource(R.string.nav_notifications),
         null,
         active = load || workout || strain || inactivity || rating != "off",
     ) {

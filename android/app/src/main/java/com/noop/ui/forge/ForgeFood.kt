@@ -478,7 +478,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     }
     if (settings) {
         BackHandler { settings = false; revision++ }
-        ForgeFoodDataPage(viewModel, onBack = { settings = false; reloadGoals() },
+        ForgeFoodDataPage(onBack = { settings = false; reloadGoals() },
                           onSetup = { settings = false; setup = true })
         return
     }
@@ -1506,13 +1506,13 @@ private data class OfferedPack(val country: String, val rows: Int, val file: Str
 private const val PACKS_BASE = "https://github.com/DX23876/noop_forge/releases/download/food-packs/"
 
 @Composable
-private fun ForgeFoodDataPage(viewModel: com.noop.ui.AppViewModel, onBack: () -> Unit, onSetup: () -> Unit) {
+internal fun ForgeFoodDataPage(onBack: () -> Unit, onSetup: () -> Unit, showNotifications: Boolean = false) {
     val scroll = rememberScrollState()
     SettingsColumn(scroll) {
         PageTitle(stringResource(R.string.food_data_title), onBack)
         FoodGoalsCard()
         FoodProductDataCards()
-        FoodExtrasCards(viewModel)
+        FoodExtrasCards(scroll, showNotifications)
         ForgeTitledCard(null, null) { ForgeLinkRow(stringResource(R.string.food_setup_again), null, onClick = onSetup) }
         ForgeTitledCard(stringResource(R.string.food_sources), stringResource(R.string.food_sources_credits)) {}
     }
@@ -1615,7 +1615,7 @@ internal fun FoodProductDataCards() {
 
 /** Apple Health's twin (Health Connect), filling missing nutrients and the Lab score, as Food data and the setup show them. */
 @Composable
-internal fun FoodExtrasCards(viewModel: com.noop.ui.AppViewModel? = null) {
+internal fun FoodExtrasCards(scroll: androidx.compose.foundation.ScrollState? = null, showNotifications: Boolean = false) {
     val context = LocalContext.current
     val prefs = remember { FoodDataPrefs(context) }
     var writeHealth by remember { mutableStateOf(prefs.writeHealth) }
@@ -1648,19 +1648,17 @@ internal fun FoodExtrasCards(viewModel: com.noop.ui.AppViewModel? = null) {
         ForgeLinkRow(stringResource(R.string.food_allow_health), null) { permissions.launch(FoodHealthConnect.READ + FoodHealthConnect.WRITE) }
     }
     var warnOn by remember { mutableStateOf(foodWarnOn(context)) }
-    ForgeTitledCard(stringResource(R.string.food_reminders), stringResource(R.string.food_reminders_note)) {
-        if (viewModel == null) {
-            // First-visit setup still offers the reminders inline.
+    val reminders: @Composable () -> Unit = {
+        ForgeTitledCard(stringResource(if (scroll == null) R.string.food_reminders else R.string.nav_notifications),
+                        stringResource(R.string.food_reminders_note)) {
             FoodReminderRows()
-        } else {
-            NotificationShortcut(NotificationTarget.Nutrition, R.string.food_reminder_channel,
-                                 detail = stringResource(R.string.nav_notifications), app = viewModel)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.food_warn_logging), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
-            Switch(warnOn, { warnOn = it; com.noop.ui.NoopPrefs.of(context).edit().putBoolean("food.warn.enabled", it).apply() })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.food_warn_logging), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                Switch(warnOn, { warnOn = it; com.noop.ui.NoopPrefs.of(context).edit().putBoolean("food.warn.enabled", it).apply() })
+            }
         }
     }
+    if (scroll == null) reminders() else SettingsShortcutTarget(scroll, showNotifications, reminders)
 }
 
 private fun fetchManifest(): List<OfferedPack>? = runCatching {

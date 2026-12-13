@@ -88,7 +88,7 @@ internal fun ForgeJournalPage(viewModel: AppViewModel, title: String, onBack: ()
             PageTitle(title, onBack)
             JournalDayCard(journal, offset, onDayOffset = { offset = it }, dayAnchor = dayKey)
             JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onWhatWorks)) { WhatWentTogether(journal) }
-            JournalCard { JournalSettingsRows() }
+            JournalNotificationsCard()
         }
     }
 }

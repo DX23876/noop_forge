@@ -546,17 +546,17 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                     onDonation = { onOpen(ForgeSettingsSub.RawDonation) },
                 )
                 ForgeSettingsPage.Profile -> ProfileSection(profile, viewModel, ::change, onOpen, profileEditing) { profileEditing = it }
-                ForgeSettingsPage.Goals -> GoalsSettingsSection(viewModel)
+                ForgeSettingsPage.Goals -> GoalsSettingsSection(viewModel, scroll, notificationTarget)
                 ForgeSettingsPage.Strap -> StrapSettingsPage(viewModel, onOpenPage, onOpen)
                 ForgeSettingsPage.BatteryRecording -> BatteryRecordingSettings(viewModel)
                 ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen, scroll, fromTraining)
-                ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen, scroll, notificationTarget)
+                ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen)
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
                 ForgeSettingsPage.WristAlerts -> WristAlertsSection(
-                    viewModel, onOpen, scroll, fromTraining, notificationTarget,
+                    viewModel, onOpen, scroll, notificationTarget,
                 )
                 ForgeSettingsPage.Training -> {
-                    TrainingSettingsSection(onOpenPage = onOpenPage,
+                    TrainingSettingsSection(viewModel, scroll, notificationTarget, onOpenPage = onOpenPage,
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },
                                             onOpenEquipment = { onOpen(ForgeSettingsSub.Equipment) },
                                             onOpenDonation = { onOpen(ForgeSettingsSub.RawDonation) })
@@ -566,7 +566,7 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 // The dashboard styles were the Today screens under the old design; with no way back to it
                 // they would only offer a Today nobody reaches. The Mac still has them, where there is no
                 // new design (iOS `todayLayoutCard`, macOS only since the same day).
-                ForgeSettingsPage.TodayTrends -> TodayCardsSection(::change)
+                ForgeSettingsPage.TodayTrends -> TodayCardsSection(scroll, notificationTarget, ::change)
                 ForgeSettingsPage.Calculations -> CalculationsSection(viewModel, ::change, onOpen)
                 ForgeSettingsPage.DataBackup -> DataBackupSection(viewModel, onOpen)
                 ForgeSettingsPage.Help -> HelpSection(viewModel, onOpen)

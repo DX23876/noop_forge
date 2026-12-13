@@ -37,28 +37,35 @@ class ForgeSettingsAlertsTest {
         assertEquals(ForgeSettingsPage.Notifications, destination(R.string.nav_notifications))
         assertEquals(ForgeSettingsPage.Notifications, destination(R.string.notif_stress_check_ins))
         assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.fsp3_wrist_apps))
-        assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.training_wrist_alerts))
+        assertEquals(ForgeSettingsPage.Training, destination(R.string.training_wrist_alerts))
         for (query in listOf("interval timer", "live session cues", "workout start")) {
             assertTrue(matchingSettingsEntries(query) { "" }.any {
-                it.page == ForgeSettingsPage.WristAlerts && it.titleRes == R.string.training_wrist_alerts
+                it.page == ForgeSettingsPage.Training && it.titleRes == R.string.training_wrist_alerts
             })
         }
         assertEquals(ForgeSettingsPage.WristAlerts, destination(R.string.nav_health))
     }
 
     @Test
-    fun targetZoneShortcutAndSearchOpenWristAlerts() {
-        assertEquals(ForgeSettingsPage.WristAlerts, NotificationTarget.TargetZone.page)
+    fun trainingShortcutsAndSearchOpenTraining() {
+        assertEquals(ForgeSettingsPage.Training, NotificationTarget.TargetZone.page)
+        assertEquals(ForgeSettingsPage.Training, NotificationTarget.Training.page)
         val entry = matchingSettingsEntries("target zone") { "" }.single()
-        assertEquals(ForgeSettingsPage.WristAlerts, entry.page)
+        assertEquals(ForgeSettingsPage.Training, entry.page)
         assertEquals(R.string.target_zone_wrist_alerts, entry.titleRes)
     }
 
     @Test
-    fun reminderSearchOpensNotifications() {
-        for (query in listOf("session rating", "daily weigh-in", "weekly measurement", "journal reminder",
-                             "ask about yesterday", "goal notifications")) {
-            assertEquals(query, ForgeSettingsPage.Notifications, matchingSettingsEntries(query) { "" }.single().page)
+    fun reminderSearchMatchesFeatureDestinations() {
+        for ((query, page) in mapOf(
+            "session rating" to ForgeSettingsPage.Training,
+            "daily weigh-in" to ForgeSettingsPage.Notifications,
+            "weekly measurement" to ForgeSettingsPage.Notifications,
+            "journal reminder" to ForgeSettingsPage.TodayTrends,
+            "ask about yesterday" to ForgeSettingsPage.TodayTrends,
+            "goal notifications" to ForgeSettingsPage.Goals,
+        )) {
+            assertEquals(query, page, matchingSettingsEntries(query) { "" }.single().page)
         }
     }
 

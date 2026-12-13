@@ -294,7 +294,7 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
                 onChanged()
             }
         })
-        SettingsCard(null, null) { NotificationShortcut(NotificationTarget.Goals, R.string.goal_notifications) }
+        GoalNotificationsCard()
     }
 }
 
@@ -341,7 +341,7 @@ internal fun GoalNotificationsCard() {
     val periodKinds = com.noop.notif.GoalNoticeNotifier.PeriodKind.values()
     var periodOn by remember { mutableStateOf(periodKinds.associateWith { com.noop.notif.GoalNoticeNotifier.isOn(context, it) }) }
     val prompt = rememberNotificationToggle()
-    SettingsCard(stringResource(R.string.forge_goals_more_title), stringResource(R.string.forge_gn_footer),
+    SettingsCard(stringResource(R.string.nav_notifications), stringResource(R.string.forge_gn_footer),
                  active = on.containsValue(true) || periodOn.containsValue(true)) {
         kinds.forEachIndexed { i, kind ->
             ToggleRow(stringResource(when (kind) {
