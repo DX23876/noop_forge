@@ -18,6 +18,7 @@ import com.noop.ui.NotifPrefs
 import com.noop.ui.WristAlertChannel
 import com.noop.ui.notificationAppLabel
 import com.noop.ui.notificationApps
+import com.noop.ui.ownChannelListIndex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -102,6 +103,15 @@ class WristAlertAppsTest {
         assertEquals(BuzzPattern.Double, resolve())
         NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
         assertNull(resolve())
+    }
+
+    @Test
+    fun shortcutUsesTheDisplayedChannelOrderAndSkipsMissingTargets() {
+        val rows = listOf("b", "a").map { WristAlertChannel(it, "Same name", false, BuzzPattern.Single) }
+        assertEquals(3, ownChannelListIndex(rows, "b"))
+        assertEquals(4, ownChannelListIndex(rows, "a"))
+        assertNull(ownChannelListIndex(rows, "hidden"))
+        assertNull(ownChannelListIndex(emptyList(), "b"))
     }
 
     @Test

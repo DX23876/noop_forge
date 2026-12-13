@@ -9,9 +9,9 @@ import com.noop.ui.forge.ForgeBackdrop
 import com.noop.ui.forge.ForgeSceneBackdrop
 import com.noop.ui.forge.ForgeSettings
 import com.noop.ui.forge.ForgeSettingsPage
-import com.noop.ui.forge.PageTitle
-import com.noop.ui.forge.SettingsCard
-import com.noop.ui.forge.SettingsColumn
+import com.noop.ui.forge.Hosted
+import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.delay
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.resolve
@@ -555,7 +555,7 @@ private fun rememberStrapStatus(vm: AppViewModel): StrapStatus {
 }
 
 @Composable
-fun NotificationsSettingsScreen(vm: AppViewModel) {
+fun NotificationsSettingsScreen(vm: AppViewModel, targetChannel: String? = null) {
     val context = LocalContext.current
     val status = rememberStrapStatus(vm)
     val masterEnabled = rememberWristAlertsEnabled()
@@ -591,6 +591,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
     if (indexed && apps.isNotEmpty()) {
         AppNotificationsCard(
             apps = apps,
+            targetChannel = targetChannel,
             channels = channels,
             masterEnabled = masterEnabled,
             onTest = if (status == StrapStatus.Ready) vm::testChannelAlert else null,
@@ -636,9 +637,16 @@ internal fun filterNotificationApps(apps: List<NotifApp>, query: String): List<N
     return apps.filter { it.name.contains(term, ignoreCase = true) || it.id.contains(term, ignoreCase = true) }
 }
 
+internal fun ownChannelListIndex(rows: List<WristAlertChannel>, target: String): Int? {
+    // The discovery header, help and NOOP app row precede its channels. NOOP is always first.
+    val index = rows.indexOfFirst { it.id == target }
+    return if (index < 0) null else index + 3
+}
+
 @Composable
 private fun AppNotificationsCard(
     apps: List<NotifApp>,
+    targetChannel: String?,
     channels: Map<String, List<WristAlertChannel>>,
     masterEnabled: Boolean,
     onTest: ((String, String) -> Unit)?,
@@ -649,8 +657,29 @@ private fun AppNotificationsCard(
     val gap = chrome?.rowSpacing ?: Metrics.gap
     val radius = chrome?.cardRadius ?: Metrics.cardRadius
     // Expansion belongs to the package, including when filtering or recycling off-screen rows.
+    val own = LocalContext.current.packageName
     var expandedApps by rememberSaveable {
-        mutableStateOf(channels.filterValues { rows -> rows.any { it.enabled } }.keys.toSet())
+        val active = channels.filterValues { rows -> rows.any { it.enabled } }.keys.toSet()
+        mutableStateOf(if (targetChannel == null) active else active + own)
+    }
+    val listState = rememberLazyListState()
+    var pending by rememberSaveable(targetChannel) { mutableStateOf(targetChannel) }
+    var highlighted by remember { mutableStateOf<String?>(null) }
+    val targetIndex = pending?.takeIf { query.isEmpty() && own in expandedApps }?.let {
+        ownChannelListIndex(channels[own].orEmpty(), it)
+    }
+    LaunchedEffect(targetIndex) {
+        if (targetIndex != null) {
+            listState.scrollToItem(targetIndex, -listState.layoutInfo.viewportSize.height / 4)
+            highlighted = pending
+            pending = null
+        }
+    }
+    LaunchedEffect(highlighted) {
+        if (highlighted != null) {
+            delay(3000)
+            highlighted = null
+        }
     }
     val help = when {
         matches.isEmpty() -> R.string.forge_more_no_results
@@ -660,6 +689,7 @@ private fun AppNotificationsCard(
     val modifier = if (chrome == null) Modifier else Modifier.widthIn(max = chrome.maxContentWidth)
     LazyColumn(
         modifier.fillMaxSize().padding(horizontal = chrome?.horizontalPadding ?: Metrics.screenPadding),
+        state = listState,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Metrics.space24),
     ) {
         item(key = "header") {
@@ -699,8 +729,14 @@ private fun AppNotificationsCard(
             }
             if (expanded) {
                 items(rows, key = { "channel:${app.id}:${it.id}" }, contentType = { "channel" }) { channel ->
-                    AlertListRow(last && channel.id == rows.last().id, masterEnabled) {
+                    val target = app.id == own && channel.id == targetChannel
+                    AlertListRow(last && channel.id == rows.last().id, masterEnabled,
+                        highlighted = target && highlighted == channel.id) {
                         AppChannelRow(app.id, channel, masterEnabled, onTest)
+                        if (target && NoopWristChannels.shared(channel.id)) {
+                            Text(stringResource(R.string.wrist_shared_help), style = NoopType.footnote,
+                                color = Palette.textSecondary, modifier = Modifier.padding(start = Metrics.space16))
+                        }
                     }
                 }
             }
@@ -709,10 +745,11 @@ private fun AppNotificationsCard(
 }
 
 @Composable
-private fun AlertListRow(last: Boolean, enabled: Boolean, content: @Composable () -> Unit) {
+private fun AlertListRow(last: Boolean, enabled: Boolean, highlighted: Boolean = false, content: @Composable () -> Unit) {
     val radius = LocalHostedChrome.current?.cardRadius ?: Metrics.cardRadius
     val edge = if (last) Modifier.clip(RoundedCornerShape(bottomStart = radius, bottomEnd = radius)) else Modifier
     Column(edge.fillMaxWidth().frostedCardSurface(cornerRadius = 0.dp)
+        .then(if (highlighted) Modifier.background(Palette.accent.copy(alpha = 0.18f)) else Modifier)
         .padding(horizontal = Metrics.space16).padding(bottom = if (last) Metrics.space16 else 0.dp)
         .alpha(if (enabled) 1f else Palette.disabledOpacity)) {
         content()
@@ -838,15 +875,9 @@ internal fun WristChannelShortcut(id: String) {
         if (!master) {
             ForgeSettings(vm, onClose = close, initialPage = ForgeSettingsPage.WristAlerts)
         } else {
-            val status = rememberStrapStatus(vm)
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                SettingsColumn {
-                    PageTitle(stringResource(R.string.wrist_channel_link), close)
-                    SettingsCard(null, if (shared) stringResource(R.string.wrist_shared_help) else null) {
-                        AppChannelRow(app, channel, true,
-                            onTest = if (status == StrapStatus.Ready) vm::testChannelAlert else null,
-                            modifier = Modifier)
-                    }
+                Hosted(stringResource(R.string.fsp3_wrist_apps), close) {
+                    NotificationsSettingsScreen(vm, targetChannel = id)
                 }
             }
         }
@@ -859,10 +890,9 @@ private fun AppChannelRow(
     channel: WristAlertChannel,
     interactive: Boolean,
     onTest: ((String, String) -> Unit)?,
-    modifier: Modifier = Modifier.padding(start = Metrics.space16),
 ) {
     val context = LocalContext.current
-    Column(modifier) {
+    Column(Modifier.padding(start = Metrics.space16)) {
         val label = if (channel.label.isBlank()) stringResource(R.string.notif_default_channel) else channel.label
         FormToggleRow(
             label = label,
