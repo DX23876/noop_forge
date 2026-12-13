@@ -778,14 +778,14 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
             illnessWatch,
             onChange = viewModel::setIllnessWatchEnabled,
         )
-        if (illnessWatch) DependentSettings { Help(stringResource(R.string.fsp3_il_blurb)) }
+        if (illnessWatch) Help(stringResource(R.string.fsp3_il_blurb))
         RowDivider()
         ToggleRow(stringResource(R.string.notif_stress_check_ins), stringResource(R.string.fsp3_hc_stress_help), stress) {
             stress = it
             BiofeedbackPrefs.setCheckInEnabled(context, it)
             if (!it) nudge = false
         }
-        if (stress) DependentSettings {
+        if (stress) {
             RowDivider()
             ToggleRow(stringResource(R.string.fsp3_hc_nudge), stringResource(R.string.fsp3_hc_nudge_help), nudge,
                       onChange = toggleNudge)
@@ -802,12 +802,12 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
                 viewModel.setCycleAwarenessHidden(!show)
             }
             RowDivider()
-            if (!hidden) DependentSettings {
+            if (!hidden) {
                 ToggleRow(stringResource(R.string.l10n_settings_screen_cycle_awareness_ffb94783), stringResource(R.string.fsp3_hi_cycle_help), tracking) {
                     viewModel.setCycleTrackingEnabled(it)
                 }
                 RowDivider()
-                if (tracking) DependentSettings {
+                if (tracking) {
                     // The same switches as on the cycle page (same keys), so a reminder can be found where every
                     // other reminder lives.
                     FertileReminderToggles()
@@ -820,7 +820,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
             rhythm = it
             NoopPrefs.of(context).edit().putBoolean(RhythmConsent.KEY_ENABLED, it).apply()
         }
-        if (rhythm) DependentSettings {
+        if (rhythm) {
             RowDivider()
             SettingRow(stringResource(R.string.fsp3_hi_open)) {
                 TextButton(onClick = { onOpen(ForgeSettingsSub.Rhythm) }) {
@@ -838,7 +838,7 @@ private fun BatteryCard(viewModel: AppViewModel) {
     SettingsCard(stringResource(R.string.l10n_devices_screen_battery_4a9be042), null, active = alerts) {
         ToggleRow(stringResource(R.string.l10n_automations_screen_notify_on_low_and_full_battery_d1903bb8),
                   stringResource(R.string.fsp3_ba_toggle_help), alerts) { viewModel.setBatteryAlertsEnabled(it) }
-        if (alerts) DependentSettings {
+        if (alerts) {
             RowDivider()
             ToggleRow(stringResource(R.string.l10n_automations_screen_predictive_runtime_warning_4d85f5a6),
                       stringResource(R.string.fsp3_ba_predictive_help), predictive) { viewModel.setPredictiveBatteryAlertsEnabled(it) }
