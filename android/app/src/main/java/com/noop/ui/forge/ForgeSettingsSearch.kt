@@ -37,7 +37,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
                "R-R", "overnight only")),
     SettingsSearchEntry(ForgeSettingsPage.StrapActions, R.string.forge_settings_actions,
         listOf("double-tap", "buzz the time", "nap detection", "wear")),
-    SettingsSearchEntry(ForgeSettingsPage.StrapActions, R.string.forge_tap_setting,
+    SettingsSearchEntry(ForgeSettingsPage.Training, R.string.forge_tap_setting,
         listOf("double-tap", "double tap", "complete a set", "log a set", "strength training")),
     SettingsSearchEntry(ForgeSettingsPage.Training, R.string.forge_training,
         listOf("strength", "workout", "RPE", "RIR", "set effort", "rest timer", "warm-up", "rest-pause",

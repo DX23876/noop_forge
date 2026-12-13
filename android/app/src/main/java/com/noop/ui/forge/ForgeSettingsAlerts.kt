@@ -121,19 +121,12 @@ internal fun SettingsShortcutTarget(scroll: ScrollState, jumpToCard: Boolean, co
 internal fun StrapActionsSection(
     viewModel: AppViewModel,
     onOpen: (ForgeSettingsSub) -> Unit,
-    scroll: ScrollState,
-    fromTraining: Boolean,
+    onOpenPage: (ForgeSettingsPage) -> Unit,
 ) {
     DoubleTapCard(viewModel)
-    SettingsShortcutTarget(scroll, fromTraining) {
-        val context = LocalContext.current
-        var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
-        SettingsCard(stringResource(R.string.forge_training), stringResource(R.string.forge_tap_setting_note)) {
-            ToggleRow(stringResource(R.string.forge_tap_setting), null, doubleTap) {
-                doubleTap = it
-                NoopPrefs.of(context).edit().putBoolean(RestTimerPrefs.STRAP_DOUBLE_TAP, it).apply()
-            }
-        }
+    SettingsCard(null, null) {
+        LinkRow(stringResource(R.string.forge_tap_setting), null,
+                trailingIcon = Icons.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.Training) }
     }
     // Android only (A-11): the nap review list has no iOS twin, so it keeps its own screen one row away.
     SettingsCard(stringResource(R.string.l10n_automations_screen_nap_detection_ca2dedf5), null) {

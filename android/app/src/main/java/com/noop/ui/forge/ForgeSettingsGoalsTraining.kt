@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -135,7 +133,7 @@ internal fun TrainingSettingsSection(
     viewModel: com.noop.ui.AppViewModel,
     scroll: ScrollState,
     target: NotificationTarget?,
-    onOpenPage: (ForgeSettingsPage) -> Unit,
+    fromStrapActions: Boolean,
     onOpenMedia: () -> Unit,
     onOpenEquipment: () -> Unit,
     onOpenDonation: () -> Unit,
@@ -239,9 +237,14 @@ internal fun TrainingSettingsSection(
     }
     SettingsShortcutTarget(scroll, target == NotificationTarget.Training) { TrainingAlertsCard(viewModel) }
     SettingsShortcutTarget(scroll, target == NotificationTarget.TargetZone) { TrainingWristCard() }
-    SettingsCard(null, null) {
-        LinkRow(stringResource(R.string.forge_tap_setting), null,
-                trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.StrapActions) }
+    SettingsShortcutTarget(scroll, fromStrapActions) {
+        var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
+        SettingsCard(null, stringResource(R.string.forge_tap_setting_note)) {
+            ToggleRow(stringResource(R.string.forge_tap_setting), null, doubleTap) {
+                doubleTap = it
+                prefs.edit().putBoolean(RestTimerPrefs.STRAP_DOUBLE_TAP, it).apply()
+            }
+        }
     }
     val viewIds = listOf("focus", "list", "compact")
     val viewLabels = listOf(stringResource(R.string.forge_wl_focus_short), stringResource(R.string.forge_wl_list_short),

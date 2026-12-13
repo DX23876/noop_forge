@@ -24,11 +24,11 @@ class ForgeSettingsAlertsTest {
     }
 
     @Test
-    fun setCompletionSearchOpensStrapActions() {
+    fun setCompletionSearchOpensTraining() {
         val entry = matchingSettingsEntries("complete a set") { "" }.single()
-        assertEquals(ForgeSettingsPage.StrapActions, entry.page)
+        assertEquals(ForgeSettingsPage.Training, entry.page)
         assertEquals(R.string.forge_tap_setting, entry.titleRes)
-        assertFalse(matchingSettingsEntries("double-tap") { "" }.any { it.page == ForgeSettingsPage.Training })
+        assertTrue(matchingSettingsEntries("double-tap") { "" }.any { it.page == ForgeSettingsPage.StrapActions })
     }
 
     @Test
