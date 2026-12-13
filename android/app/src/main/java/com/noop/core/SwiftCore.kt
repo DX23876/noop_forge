@@ -24,7 +24,8 @@ object SwiftCore {
             System.loadLibrary("NoopCore")
             true
         } catch (e: UnsatisfiedLinkError) {
-            Log.i(TAG, "not in this build: ${e.message}")
+            // A JVM unit test has no android.util.Log; the answer (no core) must not depend on logging it.
+            runCatching { Log.i(TAG, "not in this build: ${e.message}") }
             false
         }
     }
