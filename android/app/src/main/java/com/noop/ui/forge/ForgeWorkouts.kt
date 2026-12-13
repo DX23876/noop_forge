@@ -387,14 +387,15 @@ internal fun removeImportMessage(source: String): Int = when {
  *  - `copy = true` otherwise: an already built copy of a read-only import, saved as a pure add.
  */
 @Composable
-internal fun ForgeWorkoutEditDialog(viewModel: AppViewModel, row: WorkoutRow, copy: Boolean, onClose: () -> Unit) {
-    val replacesImport = copy && CoreWorkouts.canRemove(row.source)
+internal fun ForgeWorkoutEditDialog(viewModel: AppViewModel, row: WorkoutRow?, copy: Boolean, onClose: () -> Unit) {
+    // No row when a workout is added; only the copy of a removable import replaces its original.
+    val replaced = row?.takeIf { copy && CoreWorkouts.canRemove(it.source) }
     com.noop.ui.ManualWorkoutDialog(
-        editing = if (replacesImport) WorkoutEditing.asManualCopy(row) else row,
+        editing = replaced?.let { WorkoutEditing.asManualCopy(it) } ?: row,
         isCopy = copy,
         onDismiss = onClose,
         onSave = { saved, replacing ->
-            if (replacesImport) viewModel.replaceImportedWorkout(saved, original = row)
+            if (replaced != null) viewModel.replaceImportedWorkout(saved, original = replaced)
             else viewModel.saveManualWorkout(saved, if (copy) null else replacing)
             onClose()
         },
