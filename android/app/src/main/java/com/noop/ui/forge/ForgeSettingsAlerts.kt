@@ -345,32 +345,30 @@ internal fun WristAlertsSection(
     SettingsShortcutTarget(scroll, target == NotificationTarget.Breathing) { HealthWristCard(viewModel, master) }
 }
 
+private data class TrainingCue(val key: String, val label: Int, val help: Int)
+
+private val trainingCues = listOf(
+    TrainingCue(HapticPrefs.TARGET_ZONE, R.string.target_zone_wrist_alerts, R.string.target_zone_wrist_help),
+    TrainingCue(HapticPrefs.INTERVALS, R.string.haptics_intervals_label, R.string.fsp3_haptics_intervals_help),
+    TrainingCue(HapticPrefs.LIVE_SESSION, R.string.haptics_live_session_label, R.string.fsp3_haptics_live_help),
+    TrainingCue(HapticPrefs.WORKOUT, R.string.haptics_workout_label, R.string.fsp3_haptics_workout_help),
+)
+
 @Composable
 private fun TrainingWristCard(master: Boolean) {
     val context = LocalContext.current
-    var zone by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.TARGET_ZONE)) }
-    var intervals by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.INTERVALS)) }
-    var live by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.LIVE_SESSION)) }
-    var workout by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.WORKOUT)) }
+    val cues = remember(context) {
+        trainingCues.map { it to mutableStateOf(HapticPrefs.enabled(context, it.key)) }
+    }
     SettingsCard(stringResource(R.string.forge_training),
                  if (master) null else stringResource(R.string.training_wrist_disabled),
-                 active = master && (zone || intervals || live || workout)) {
-        ToggleRow(stringResource(R.string.target_zone_wrist_alerts), stringResource(R.string.target_zone_wrist_help),
-                  zone, enabled = master) {
-            zone = it
-            HapticPrefs.setEnabled(context, HapticPrefs.TARGET_ZONE, it)
-        }
-        RowDivider()
-        ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), intervals, enabled = master) {
-            intervals = it; HapticPrefs.setEnabled(context, HapticPrefs.INTERVALS, it)
-        }
-        RowDivider()
-        ToggleRow(stringResource(R.string.haptics_live_session_label), stringResource(R.string.fsp3_haptics_live_help), live, enabled = master) {
-            live = it; HapticPrefs.setEnabled(context, HapticPrefs.LIVE_SESSION, it)
-        }
-        RowDivider()
-        ToggleRow(stringResource(R.string.haptics_workout_label), stringResource(R.string.fsp3_haptics_workout_help), workout, enabled = master) {
-            workout = it; HapticPrefs.setEnabled(context, HapticPrefs.WORKOUT, it)
+                 active = master && cues.any { it.second.value }) {
+        cues.forEachIndexed { index, (cue, checked) ->
+            if (index > 0) RowDivider()
+            ToggleRow(stringResource(cue.label), stringResource(cue.help), checked.value, enabled = master) {
+                checked.value = it
+                HapticPrefs.setEnabled(context, cue.key, it)
+            }
         }
     }
 }
