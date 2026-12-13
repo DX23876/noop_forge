@@ -9058,4 +9058,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_tr_import_count">Zaimportowane treningi: %1$d</string>
     <string name="forge_tr_import_failed">Nie rozpoznano jako treningu: %1$s</string>
     <string name="forge_hh_live_readings">Odczyty na żywo</string>
+    <string name="ws_strength">Siła</string>
+    <string name="ws_activities">Aktywności</string>
+    <string name="ws_explainer">Trening siłowy zapisuje Twoje serie. Inne aktywności rejestrują czas, tętno i trasę, gdy są dostępne.</string>
+    <string name="ws_close">Zamknij</string>
 </resources>

@@ -660,7 +660,13 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             LiveWorkoutScreen(vm = viewModel, onClose = { showLive = false; reload() })
         }
     }
-    if (showAll) StartWorkoutSheet(vm = viewModel, onDismiss = { showAll = false; reload() })
+    if (showAll) {
+        // Strength first on the start page, as iOS: today's plan when the week has one, otherwise freestyle.
+        val today = snapshot?.week?.firstOrNull { it.isToday }?.routineIds.orEmpty()
+        val titles = snapshot?.routines?.filter { it.id in today }?.map { it.title }.orEmpty()
+        StartWorkoutSheet(vm = viewModel, onDismiss = { showAll = false; reload() },
+                          strength = com.noop.ui.StrengthStart(titles) { start(today) })
+    }
     if (addingWorkout) com.noop.ui.ManualWorkoutDialog(editing = null, onDismiss = { addingWorkout = false },
         onSave = { row, replacing -> viewModel.saveManualWorkout(row, replacing); addingWorkout = false; reload() })
     configuring?.let { sport ->

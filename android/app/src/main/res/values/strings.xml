@@ -8971,4 +8971,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_tr_import_count">Workouts imported: %1$d</string>
     <string name="forge_tr_import_failed">Not recognised as a workout: %1$s</string>
     <string name="forge_hh_live_readings">Live readings</string>
+    <string name="ws_strength">Strength</string>
+    <string name="ws_activities">Activities</string>
+    <string name="ws_explainer">Strength logs your sets. Other activities record time, heart rate and route when available.</string>
+    <string name="ws_close">Close</string>
 </resources>

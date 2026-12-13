@@ -8989,4 +8989,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_tr_import_count">Entrenos importados: %1$d</string>
     <string name="forge_tr_import_failed">No reconocido como entreno: %1$s</string>
     <string name="forge_hh_live_readings">Valores en directo</string>
+    <string name="ws_strength">Fuerza</string>
+    <string name="ws_activities">Actividades</string>
+    <string name="ws_explainer">La fuerza registra tus series. Otras actividades registran tiempo, frecuencia cardíaca y ruta cuando están disponibles.</string>
+    <string name="ws_close">Cerrar</string>
 </resources>

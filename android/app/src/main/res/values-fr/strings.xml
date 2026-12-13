@@ -8988,4 +8988,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_tr_import_count">Séances importées : %1$d</string>
     <string name="forge_tr_import_failed">Non reconnu comme séance : %1$s</string>
     <string name="forge_hh_live_readings">Valeurs en direct</string>
+    <string name="ws_strength">Force</string>
+    <string name="ws_activities">Activités</string>
+    <string name="ws_explainer">La musculation enregistre vos séries. Les autres activités enregistrent la durée, la fréquence cardiaque et le parcours lorsqu\'ils sont disponibles.</string>
+    <string name="ws_close">Fermer</string>
 </resources>

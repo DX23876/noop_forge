@@ -9059,4 +9059,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tr_import_count">Импортировано тренировок: %1$d</string>
     <string name="forge_tr_import_failed">Не распознано как тренировка: %1$s</string>
     <string name="forge_hh_live_readings">Показатели в реальном времени</string>
+    <string name="ws_strength">Сила</string>
+    <string name="ws_activities">Активности</string>
+    <string name="ws_explainer">Силовая тренировка записывает ваши подходы. Другие активности записывают время, пульс и маршрут, если они доступны.</string>
+    <string name="ws_close">Закрыть</string>
 </resources>

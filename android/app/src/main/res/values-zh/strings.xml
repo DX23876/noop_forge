@@ -8795,4 +8795,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_tr_import_count">已导入训练：%1$d</string>
     <string name="forge_tr_import_failed">未识别为训练：%1$s</string>
     <string name="forge_hh_live_readings">实时数据</string>
+    <string name="ws_strength">力量</string>
+    <string name="ws_activities">活动</string>
+    <string name="ws_explainer">力量训练记录你的每组动作。其他活动会在可用时记录时间、心率和路线。</string>
+    <string name="ws_close">关闭</string>
 </resources>
