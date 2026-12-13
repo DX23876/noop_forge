@@ -787,18 +787,29 @@ fun CoachLetterDialog(store: UpdateStore, id: String, onTalk: () -> Unit, onDism
             store.letter(id, identity?.name ?: "")?.let { it to identity }
         }
     }
+    // "Talk about it" only while the coach is on and connected; without it nobody would answer.
+    val canChat by androidx.compose.runtime.produceState(false) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreCoach.canChat() }
+    }
     val (shown, identity) = loaded ?: return
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        CoachLetterPage(shown, identity, onTalk = {
+        CoachLetterPage(shown, identity, onTalk = if (!canChat) null else ({
             scope.launch {
                 withContext(Dispatchers.IO) { com.noop.core.CoreCoach.openLetter(shown.title, shown.paragraphs.joinToString("\n\n")) }
                 onDismiss()
                 onTalk()
             }
-        }, onClose = onDismiss)
+        }), onClose = onDismiss, onAnswer = { yes ->
+            // Kept on the letter and written to the journal for the day the letter asked about.
+            scope.launch(Dispatchers.IO) {
+                val a = store.answerLetterQuestion(id, yes) ?: return@launch
+                com.noop.core.CoreJournal.answer(appContext, a.day, a.journalId, yes)
+            }
+        })
     }
 }

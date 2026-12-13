@@ -58,7 +58,7 @@ struct UpdatesInboxView: View {
     }
 
     private func letterPage(_ message: AppMessage) -> some View {
-        CoachLetterView(message: message, onTalk: {
+        CoachLetterView(message: message, onTalk: !coach.canChat ? nil : {
             let current = updateStore.messageInbox.messages.first { $0.id == message.id } ?? message
             let letter = CoachLetter(message: current, coachName: CoachIdentityStore.shared.identity.name)
             coach.openLetter(title: letter.title, text: letter.paragraphs.joined(separator: "\n\n"))

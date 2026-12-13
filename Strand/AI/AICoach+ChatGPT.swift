@@ -19,14 +19,15 @@ extension AICoachEngine {
         objectWillChange.send()
     }
 
-    /// Loads the plan's models and keeps the chosen one if the plan still offers it, otherwise takes the first.
+    /// Loads the plan's models and keeps the chosen one if the plan still offers it, otherwise takes the recommended
+    /// one (`ChatGPTSignIn.recommendedChatModel`): the newest general GPT model, not simply the first listed.
     /// Leaves `model` empty when the list could not be loaded (the refresh's error says why) or came back empty;
     /// `send` then stops instead of asking anyway.
     func adoptChatGPTModel() async {
         await refreshModels()
         if model.trimmingCharacters(in: .whitespaces).isEmpty || !availableModels.contains(model),
-           let first = availableModels.first {
-            model = first
+           let pick = ChatGPTSignIn.recommendedChatModel(in: availableModels) {
+            model = pick
         }
     }
 

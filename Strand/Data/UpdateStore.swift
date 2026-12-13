@@ -222,6 +222,24 @@ final class UpdateStore: ObservableObject {
         messageInbox = inbox
     }
 
+    /// Puts a written daily letter in the list with its words and question (`CoachDailyLetters`). Returns whether
+    /// it is new.
+    @discardableResult
+    func postDailyLetter(_ draft: CoachDailyLetters.Draft, now: Date = Date()) -> Bool {
+        var inbox = messageInbox
+        let isNew = inbox.postDailyLetter(draft, now: Int(now.timeIntervalSince1970))
+        messageInbox = inbox
+        return isNew
+    }
+
+    /// Yes or no on an evening letter's question, kept on the letter; the caller saves it to the journal.
+    func answerLetterQuestion(_ id: String, answer: Bool) -> LetterQuestion? {
+        var inbox = messageInbox
+        let question = inbox.answerQuestion(id, answer: answer)
+        messageInbox = inbox
+        return question
+    }
+
     /// The unread letter to open by itself now, marked so it opens once (`CoachLetterMode.popup`).
     func popupLetter(defaults: UserDefaults = .standard) -> AppMessage? {
         var inbox = messageInbox

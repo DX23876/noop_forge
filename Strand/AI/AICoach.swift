@@ -3373,7 +3373,9 @@ final class AICoachEngine: ObservableObject {
                 // Stamp only on genuine success, so a network failure doesn't burn the day's slot — a
                 // retry (reopening the conversation after a day boundary) can still land one.
                 CoachBriefStamp.stamp(day: LogicalDay.key(Date()))
-                spoken = clean
+                // The words as the chat shows them: placeholders filled and reply chips taken off. The raw reply went
+                // to the notification and the widget with "{charge}" still in it (tester report 2026-12-13).
+                spoken = note.text
             }
         } catch let e as AICoachError {
             setError(e)
@@ -3385,6 +3387,27 @@ final class AICoachEngine: ObservableObject {
             }
         }
         return spoken
+    }
+
+    /// The daily letter's reply (2026-12-13): the chat model, not the cheap one, with the coach's read-only tools when
+    /// the provider takes them, so the coach looks up goals, the plan or a rest day itself; the same model without
+    /// tools otherwise. Returns the words and every tool result read, which the figure guard accepts as sources.
+    func letterReply(system: String, user: String) async -> (text: String, sources: [String])? {
+        guard let key = resolvedKey else { return nil }
+        let wasNoteTurn = noteTurn
+        noteTurn = false
+        defer { noteTurn = wasNoteTurn }
+        noteSources = []
+        await ensureOpenRouterCapabilities()
+        do {
+            let reply = try await callProvider(key: key, messages: [(.user, user)],
+                                               tools: coachTools.filter(Self.isReadOnlyTool), systemPrompt: system)
+            lastBackgroundFailure = nil
+            return (reply.text, noteSources)
+        } catch {
+            noteBackgroundFailure(model: model, error: error)
+            return nil
+        }
     }
 
     /// Whether unprompted notes are written for the new design's Today timeline: short, with device figures

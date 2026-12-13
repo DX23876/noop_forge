@@ -135,6 +135,7 @@ object MissingNightNotifier {
         DayStreakNotifier.check(context)
         WeekRecapNotifier.check(context)
         CoachMessageNotifier.check(context)
+        DailyLetterNotifier.check(context)
         HelpTipNotifier.check(context)
         PatternLetterNotifier.check(context)
         runCatching {
@@ -311,6 +312,39 @@ object PatternLetterNotifier {
  * a day and five a week, from these wakes and never on opening the page. Only the plan offer may notify, held for the
  * morning. Blocking (one cheap model call); call off the main thread. Twin of `AppModel.checkCoachMessages`.
  */
+/**
+ * The coach's morning and evening letters (2026-12-12): the morning one once the night is scored and never before its
+ * time, the evening one from the wind-down time (19:00 without one). The shared coach writes and posts them; this
+ * delivers the key sentence as a notification unless the coach topic is off. Blocking (one cheap model call); call
+ * off the main thread. Twin of the iPhone's `dailyLetterIfDue` in `runForgeNotesIfDue`.
+ */
+object DailyLetterNotifier {
+    private const val NOTIF_ID = 4223
+
+    fun check(context: Context) {
+        runCatching {
+            if (!com.noop.core.SwiftCore.available || !com.noop.ui.NoopPrefs.coachEnabled(context)) return
+            val store = UpdateStore.from(context)
+            val alarms = com.noop.alarm.SmartAlarmStore.from(context)
+            val tomorrow = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, 1) }
+            val wake = if (alarms.hasSetWakeTime) alarms.targetFor(tomorrow.get(java.util.Calendar.DAY_OF_WEEK)) else null
+            val letter = com.noop.core.CoreCoach.dailyLetter(store.inboxJson(), eveningStart(context, wake), wake) ?: return
+            store.storeInbox(letter.inbox)
+            if (!letter.isNew || !letter.notify) return
+            if (com.noop.ui.NoopPrefs.of(context).getBoolean(com.noop.core.CoreMessages.topicOffKey("coach"), false)) return
+            AppMessageNotifier.deliver(context, letter.kind, letter.title, letter.headline, NOTIF_ID)
+        }
+    }
+
+    /** Epoch seconds of tonight's evening letter: the wind-down time when that reminder is on, 19:00 otherwise. */
+    internal fun eveningStart(context: Context, wakeTomorrow: Int?): Long {
+        val windDown = com.noop.alarm.WindDownStore.from(context)
+        val minute = wakeTomorrow?.takeIf { windDown.enabled }?.let { windDown.nudgeMinuteOfDay(it) }
+            ?.takeIf { it in (15 * 60) until (24 * 60) } ?: (19 * 60)
+        return java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toEpochSecond() + minute * 60L
+    }
+}
+
 object CoachMessageNotifier {
     private const val NOTIF_ID = 4222
 

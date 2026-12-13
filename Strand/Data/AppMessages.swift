@@ -73,6 +73,10 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     /// result when the two weeks are over. Letters, never a notification; the owner's patterns switch governs them.
     case coachSuggestion = "coach-suggestion"
     case experimentResult = "experiment-result"
+    /// The coach's daily letters (2026-12-12, "Briefe morgens und abends"): the morning once the night is scored,
+    /// the evening at wind-down with one journal question. Written by the coach only, kept seven days.
+    case morningLetter = "morning-letter"
+    case eveningLetter = "evening-letter"
 
     var priority: AppMessagePriority {
         switch self {
@@ -83,6 +87,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .goalAchieved, .goalReview, .weekRecap: return .progress
         // The plan offer is the coach's one message that may notify (plan C3).
         case .coachPlan: return .important
+        // The daily letters may notify; each has its own switch (`CoachDailyLetters`).
+        case .morningLetter, .eveningLetter: return .important
         case .coachQuestion, .coachPattern, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult: return .info
         // Good news stays on the page: never a notification for it (plan B4).
         case .batteryFull, .inactivity, .smartAlarm, .goalMilestone, .dayStreak, .personalBest: return .info
@@ -101,7 +107,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .goalAchieved, .goalReview, .goalMilestone, .dayStreak: return "goals"
         case .weekRecap: return "data"
         case .backupDeviceOnly, .backupFailing: return "data"
-        case .coachQuestion, .coachPattern, .coachPlan, .coachSuggestion, .experimentResult: return "coach"
+        case .coachQuestion, .coachPattern, .coachPlan, .coachSuggestion, .experimentResult, .morningLetter,
+             .eveningLetter: return "coach"
         // Not in `AppMessageTopics.all`: the tips switch governs them, and they never notify.
         case .helpTip, .didYouKnow: return "tips"
         }
@@ -115,7 +122,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm, .nightMissing: return day
         case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp, .sleepDebt, .backupFailing: return 2 * day
         case .backupDeviceOnly, .goalMilestone, .personalBest, .weekRecap, .coachQuestion, .coachPattern,
-             .coachPlan, .helpTip, .didYouKnow: return 7 * day
+             .coachPlan, .helpTip, .didYouKnow, .morningLetter, .eveningLetter: return 7 * day
         case .coachSuggestion, .experimentResult: return 14 * day
         case .dayStreak: return 2 * day
         }
@@ -135,6 +142,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .coachQuestion, .coachPattern, .coachPlan: return "coach"
         // The answers are on the coach's memory page; the letter says so.
         case .coachSuggestion, .experimentResult: return nil
+        // A daily letter opens as a letter.
+        case .morningLetter, .eveningLetter: return nil
         // The topic's own place, read from the message id (`HelpTips.topic(ofMessage:)`).
         case .helpTip, .didYouKnow: return nil
         }
@@ -158,6 +167,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .didYouKnow: return "sparkles"
         case .coachSuggestion: return "wand.and.stars"
         case .experimentResult: return "testtube.2"
+        case .morningLetter: return "sun.horizon"
+        case .eveningLetter: return "moon.stars"
         default: break
         }
         switch topic {
@@ -177,7 +188,10 @@ extension AppMessageKind {
 
     /// Whether it opens as a letter from the coach (`CoachLetterView`) rather than as a row (2026-12-12): the
     /// weekly review, a suggestion and an experiment's result.
-    var isLetter: Bool { self == .weekRecap || self == .coachSuggestion || self == .experimentResult }
+    var isLetter: Bool {
+        self == .weekRecap || self == .coachSuggestion || self == .experimentResult || self == .morningLetter
+            || self == .eveningLetter
+    }
 }
 
 /// Where a message sits on the page: unread, read this week, or older.
@@ -233,6 +247,8 @@ struct AppMessage: Codable, Equatable, Identifiable, Sendable {
     var letter: String?
     /// When the letter opened by itself (`CoachLetterMode.popup`), so it does so once.
     var poppedAt: Int?
+    /// The evening letter's journal question, answered on the letter and kept as a journal entry of its day.
+    var question: LetterQuestion?
 
     var isRead: Bool { readAt != nil }
 
@@ -245,6 +261,21 @@ struct AppMessage: Codable, Equatable, Identifiable, Sendable {
     /// What the page shows: the strap's words written again from the figures, the stored words otherwise.
     var shownTitle: String { AppMessageText.words(kind, numbers: numbers)?.title ?? title }
     var shownBody: String { AppMessageText.words(kind, numbers: numbers)?.body ?? body }
+}
+
+/// A journal question under an evening letter: one of the wearer's own journal entries, picked by the coach for the
+/// day, answered yes or no on the letter and saved as that day's journal answer (`JournalBook.answer`).
+struct LetterQuestion: Codable, Equatable, Sendable {
+    /// The journal entry's id (`JournalBook.Entry.id`).
+    var id: String
+    /// Its name as the journal shows it, asked as "<name> today?".
+    var text: String
+    /// The journal day it is about.
+    var day: String
+    var answer: Bool?
+
+    /// The line the letter asks.
+    var asked: String { String(localized: "\(text) today?") }
 }
 
 /// The list one phone keeps. Plain value, every change a pure function, stored whole as JSON.
@@ -300,6 +331,19 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
     /// Stores the coach's own words for a letter.
     mutating func setLetter(_ id: String, text: String) {
         for i in messages.indices where messages[i].id == id { messages[i].letter = text }
+    }
+
+    /// Stores the journal question an evening letter asks.
+    mutating func setQuestion(_ id: String, question: LetterQuestion?) {
+        for i in messages.indices where messages[i].id == id { messages[i].question = question }
+    }
+
+    /// Records the answer on the letter; the caller saves it to the journal. Returns the question answered.
+    @discardableResult
+    mutating func answerQuestion(_ id: String, answer: Bool) -> LetterQuestion? {
+        guard let i = messages.firstIndex(where: { $0.id == id }), messages[i].question != nil else { return nil }
+        messages[i].question?.answer = answer
+        return messages[i].question
     }
 
     /// The unread letter to open by itself now, marked so it never does so twice: only in `.popup` mode and only
@@ -436,7 +480,8 @@ enum AppMessageText {
         case .goalMilestone: return nil
         case .weekRecap: return weekRecap(numbers)
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly, .backupFailing, .coachQuestion,
-             .coachPattern, .coachPlan, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult: return nil
+             .coachPattern, .coachPlan, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult, .morningLetter,
+             .eveningLetter: return nil
         }
     }
 
@@ -617,6 +662,8 @@ struct CoachLetter: Equatable {
     let paragraphs: [String]
     let figures: [Figure]
     let signature: String
+    /// The evening letter's journal question, with its answer once given.
+    let question: LetterQuestion?
 
     init(message: AppMessage, coachName: String) {
         title = message.shownTitle
@@ -625,6 +672,7 @@ struct CoachLetter: Equatable {
         paragraphs = words.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         figures = message.kind == .weekRecap ? Self.weekFigures(message.numbers) : []
         signature = coachName
+        question = message.question
     }
 
     static func weekFigures(_ n: [String: Double]) -> [Figure] {

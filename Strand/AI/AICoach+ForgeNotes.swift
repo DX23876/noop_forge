@@ -44,10 +44,19 @@ extension AICoachEngine {
         noteTurn = true
         defer { noteTurn = false }
 
+        // The daily letters (2026-12-12) take the place of the morning note and the evening recap while they are on:
+        // the morning once the night is scored, the evening at wind-down, each announced with its first sentence.
+        if let draft = await dailyLetterIfDue(now: now, eveningStart: ForgeToday.eveningLetterStart(now: now),
+                                              quiet: ForgeCoachNotes.isQuiet(now),
+                                              previous: UpdateStore.shared.messageInbox.recentDailyLetters()) {
+            AppMessageNotifier.raiseLetter(draft, now: now)
+            return true
+        }
+
         // The morning note first: the day's first word, once the night has settled. `startBriefIfNeeded`
         // owns the once-a-day stamp and stays silent while the wake time still needs review. It is not
         // announced: whoever wakes opens the app, and a notification each morning would teach to ignore them.
-        if includeMorning, ForgeCoachNotes.mayPost(.morning, now: now, enabled: ForgeCoachNotes.isEnabled(.morning),
+        if includeMorning, !CoachDailyLetters.isEnabled(.morning), ForgeCoachNotes.mayPost(.morning, now: now, enabled: ForgeCoachNotes.isEnabled(.morning),
                                    initiatedToday: used),
            !lessOftenHolds(.morning, origin: .brief, now: now),
            CoachBriefStamp.lastBriefDay() != LogicalDay.key(now) {
@@ -81,7 +90,7 @@ extension AICoachEngine {
             return spoke
         }
 
-        if !lessOftenHolds(.evening, origin: .evening, now: now),
+        if !CoachDailyLetters.isEnabled(.evening), !lessOftenHolds(.evening, origin: .evening, now: now),
            ForgeCoachNotes.mayPost(.evening, now: now, enabled: ForgeCoachNotes.isEnabled(.evening),
                                    initiatedToday: used,
                                    eveningStart: ForgeToday.eveningStart(now: now, bedtime: ForgeToday.plannedBedtime(now: now))),
@@ -155,9 +164,9 @@ extension AICoachEngine {
         ForgeNotices.list(ForgeNotices.lessOftenKey).contains(kind.rawValue) && forgeWroteYesterday(origin, now: now)
     }
 
-    /// After new strap data lands with the app in the background: the note after a workout and the evening
-    /// recap, but only where they would be announced. A note nobody is told about can wait for Today to open,
-    /// and the morning note is never announced, so it is never written here.
+    /// After new strap data lands with the app in the background: the note after a workout, the evening recap and
+    /// the daily letters, but only where they would be announced. A note nobody is told about can wait for Today to
+    /// open, and the morning note is never announced, so it is never written here; the morning letter is.
     func runForgeNotesInBackground(now: Date = Date()) async {
         guard ForgeDesignPrefs.isEnabled() else { return }
         let settings = await UNUserNotificationCenter.current().notificationSettings()

@@ -1303,6 +1303,7 @@ struct CoachView: View {
         case .reviseTrainingPlan:      Text("Changes to a plan, saved as a draft for your review")
         case .importTrainingPlan:      Text("Your plan from elsewhere, saved as a draft for your review")
         case .foodLog:                 Text("What you logged eating, its notes and goals")
+        case .tonightSleep:            Text("Tonight's sleep need and bedtime")
         case .showCard:                Text("One of your own figures, shown as a card")
         case .findHevyExercises:       Text("The exercises in your Hevy catalogue")
         case .hevyRoutines:            Text("The routines saved in your Hevy account")

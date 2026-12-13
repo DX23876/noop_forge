@@ -331,6 +331,10 @@ object CoreCoach {
         val labels: Map<String, String> = emptyMap(),
         /** The weekly look at a followed Training Studio plan, on unless switched off. */
         val studioReview: Boolean = true,
+        /** The coach's morning and evening letters and the morning letter's earliest time (minutes after midnight). */
+        val morningLetter: Boolean = true, val eveningLetter: Boolean = true, val letterEarliest: Int = 360,
+        /** How detailed both letters are (`CoachDailyLetters.Length`) and its choices. */
+        val letterLength: String = "normal", val letterLengths: List<Choice> = emptyList(),
     )
     /** One usage line of the settings (`tokenUsageBar`, `cumulativeUsageBar`). */
     data class Usage(val title: String, val line: String, val detail: String?)
@@ -378,6 +382,9 @@ object CoreCoach {
                 Usage(u.getString("title"), u.getString("line"), if (u.isNull("detail") || !u.has("detail")) null else u.getString("detail")) } } },
             o.optJSONObject("labels")?.let { j -> j.keys().asSequence().associateWith { j.getString(it) } }.orEmpty(),
             studioReview = o.optBoolean("studioReview", true),
+            morningLetter = o.optBoolean("morningLetter", true), eveningLetter = o.optBoolean("eveningLetter", true),
+            letterEarliest = o.optInt("letterEarliest", 360),
+            letterLength = o.optString("letterLength", "normal"), letterLengths = choices("letterLengths"),
         )
     }
 
@@ -392,7 +399,33 @@ object CoreCoach {
                             o.optBoolean("mayNotify"))
     }
 
+    /** The daily letters' switches (`CoachDailyLetters.isEnabled`): morning and evening; both on by default. */
+    fun letterSwitches(): Pair<Boolean, Boolean> =
+        call("coach.letters", "{}")?.let { it.optBoolean("morning", true) to it.optBoolean("evening", true) } ?: (false to false)
+
+    /** A morning or evening letter written now, posted into [inbox] (`coach.dailyLetter`). */
+    data class DailyLetter(val inbox: String, val kind: String, val id: String, val title: String, val headline: String,
+                           val isNew: Boolean, val notify: Boolean)
+
+    /**
+     * The morning or evening letter due now, written by the shared coach and put in [inbox]; null when none is due or
+     * the coach could not write. [eveningStart] in epoch seconds, [wakeTomorrow] in minutes after midnight. Blocking
+     * (one cheap model call); off the main thread.
+     */
+    fun dailyLetter(inbox: String?, eveningStart: Long, wakeTomorrow: Int?): DailyLetter? {
+        // Quiet hours are the core's own rule (`ForgeCoachNotes.isQuiet`), so they are not handed in.
+        val args = JSONObject().put("inbox", inbox ?: "").put("eveningStart", eveningStart)
+        wakeTomorrow?.let { args.put("wakeTomorrow", it) }
+        val o = call("coach.dailyLetter", args.toString()) ?: return null
+        val d = o.optJSONObject("draft") ?: return null
+        return DailyLetter(o.optString("inbox"), d.optString("kind"), d.optString("id"), d.optString("title"),
+                           d.optString("headline"), d.optBoolean("isNew"), d.optBoolean("notify"))
+    }
+
     /** Whether the coach may write a letter now (`AICoachEngine.canWriteLetter`): on, proactive, connected, allowed. */
+    /** Whether a letter may offer "Talk about it": the coach is on and connected (`AICoachEngine.canChat`). */
+    fun canChat(): Boolean = call("coach.canChat", "{}")?.optBoolean("ok") ?: false
+
     fun canWriteLetter(): Boolean = call("coach.letter.canWrite", "{}")?.optBoolean("ok") ?: false
 
     /** Whether the provider takes tools (`toolCallingActive`), which the planner's coach entry waits on. */

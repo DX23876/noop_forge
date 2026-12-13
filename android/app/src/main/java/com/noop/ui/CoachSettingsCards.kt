@@ -76,6 +76,27 @@ internal fun CoachSharedSettingsCards(vm: CoachViewModel, part: CoachSharedPart 
     if (contact && s.proactive == "normal") NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         ToggleRow(l["studio"].orEmpty(), l["studioDetail"], s.studioReview) { set("studioReview", it) }
     }
+    // The daily letters (`dailyLettersBar`): morning once the night is scored, never before its time; evening at
+    // wind-down with one journal question, in the wind-down reminder's place.
+    if (contact) NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ToggleRow(l["morningLetter"].orEmpty(), l["morningLetterDetail"], s.morningLetter) {
+                set("morningLetter", it)
+            }
+            if (s.morningLetter) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(l["notBefore"].orEmpty(), style = NoopType.footnote, color = Palette.textTertiary,
+                     modifier = Modifier.weight(1f))
+                TimeChip(s.letterEarliest, l["notBefore"].orEmpty()) { set("letterEarliest", it) }
+            }
+            ToggleRow(l["eveningLetter"].orEmpty(), l["eveningLetterDetail"], s.eveningLetter) {
+                set("eveningLetter", it)
+            }
+            if ((s.morningLetter || s.eveningLetter) && s.letterLengths.isNotEmpty()) {
+                Text(l["letterLength"].orEmpty(), style = NoopType.subhead, color = Palette.textPrimary)
+                Segmented(s.letterLengths, s.letterLength) { set("letterLength", it) }
+            }
+        }
+    }
     if (coaching) NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ToggleRow(uiString(R.string.coach_settings_emoji), null, s.emoji) { set("emoji", it) }

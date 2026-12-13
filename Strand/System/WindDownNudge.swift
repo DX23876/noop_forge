@@ -254,11 +254,21 @@ enum WindDownNudge {
     /// a stale trigger behind.
     private static var perDayRequestIds: [String] { (1...7).map { "\(requestId)-wd\($0)" } }
 
+    /// Whether the coach's evening letter takes the reminder's place: the coach is on and so is its evening letter.
+    static var lettersReplaceNudge: Bool {
+        CoachFeaturePrefs.isEnabled && CoachDailyLetters.isEnabled(.evening)
+    }
+
+    /// Schedules again after the coach or its evening letter was switched, so the reminder comes back or goes.
+    static func applyLetterSwitch() { if isEnabled { schedule() } }
+
     private static func schedule() {
         let center = UNUserNotificationCenter.current()
         // Clear BOTH the single trigger and any per-day triggers so switching between the two modes (or
         // editing an override) never double-fires or leaves an orphaned reminder.
         center.removePendingNotificationRequests(withIdentifiers: [requestId] + perDayRequestIds)
+        // With the coach on, its evening letter comes at this time instead (2026-12-12): no second reminder.
+        if lettersReplaceNudge { return }
 
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Time to wind down")

@@ -41,8 +41,8 @@ enum CoachBriefScheduler {
         static let widgetBriefDateKey = "coachBrief.widgetDate"
     }
 
-    /// 07:00 — a brief waiting when you check your phone (matches `ScheduledDebugExport`'s default).
-    static let defaultTimeMinutes = 7 * 60
+    /// 06:00, the morning letter's earliest time when none is set (`CoachDailyLetters.defaultEarliestMinutes`).
+    static let defaultTimeMinutes = CoachDailyLetters.defaultEarliestMinutes
     private static let minutesPerDay = 24 * 60
 
     /// Category id the posted notification carries, so `NotificationPresenter` can recognise a brief tap
@@ -93,6 +93,10 @@ enum CoachBriefScheduler {
     /// Whether the daily brief should run. Both gates, so the brief's own default-off flag keeps its
     /// meaning while the master switch can veto it outright.
     static var isEnabled: Bool { coachMasterEnabled && UserDefaults.standard.bool(forKey: K.enabled) }
+
+    /// The morning letter (2026-12-12) took this brief's place: while it is on, the brief's time is the letter's
+    /// earliest time and no separate brief is written.
+    static var replacedByLetter: Bool { CoachDailyLetters.isEnabled(.morning) }
 
     /// Time-of-day to generate, minutes since local midnight. Clamped to a valid minute. Default 07:00.
     static var timeMinutes: Int {
@@ -271,7 +275,7 @@ enum CoachBriefScheduler {
     /// retry on the next wake instead of marking the day done on a failure).
     @discardableResult
     static func catchUpIfDue(generateBrief: () async -> String?) async -> Bool {
-        guard isEnabled else { return true }
+        guard isEnabled, !replacedByLetter else { return true }
         let now = Date()
         let cal = Calendar.current
         let comps = cal.dateComponents([.hour, .minute], from: now)

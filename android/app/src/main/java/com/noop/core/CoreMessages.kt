@@ -25,6 +25,8 @@ object CoreMessages {
     data class Letter(
         val id: String, val from: String, val date: String, val openLabel: String, val title: String,
         val paragraphs: List<String>, val figures: List<Figure>, val signature: String,
+        /** The evening letter's journal question, its answer once given, and the button words. */
+        val question: String? = null, val answer: Boolean? = null, val yes: String = "", val no: String = "",
     )
     data class Figure(val label: String, val valueText: String, val share: Float, val beforeShare: Float?, val changeText: String?)
 
@@ -101,7 +103,19 @@ object CoreMessages {
                 }
             },
             o.optString("signature"),
+            question = opt("question"), answer = if (o.has("answer") && !o.isNull("answer")) o.optBoolean("answer") else null,
+            yes = o.optString("yes"), no = o.optString("no"),
         ).takeIf { opt("title") != null }
+    }
+
+    /** Yes or no on an evening letter's question: the new list and the journal row and day to save it to. */
+    data class Answered(val inbox: String, val journalId: String, val day: String)
+
+    fun answerQuestion(inbox: String?, id: String, yes: Boolean): Answered? {
+        val o = call("messages.answerQuestion", JSONObject().put("inbox", inbox ?: "").put("id", id).put("answer", yes)
+            .put("now", nowSec())) ?: return null
+        if (!o.has("journalId")) return null
+        return Answered(o.optString("inbox"), o.optString("journalId"), o.optString("day"))
     }
 
     /** The unread letter to open by itself now ("popup" mode), marked so it opens only once; null when none. */

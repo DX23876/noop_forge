@@ -127,6 +127,8 @@ enum CoachTool: String, CaseIterable {
     case importTrainingPlan = "import_training_plan"
     /// The food log with its notes, goals, nutrient gaps and badges (owner, 2026-11-21).
     case foodLog = "get_food_log"
+    /// Tonight's sleep need and the bedtime that covers tomorrow's wake time (daily letters, 2026-12-12).
+    case tonightSleep = "get_tonight_sleep"
 
     /// Natural-language description the model reads to decide when to call the tool.
     var description: String {
@@ -281,6 +283,10 @@ enum CoachTool: String, CaseIterable {
                 + "just because they said it. Give a short rationale; they'll read it again next week. "
                 + "Only for an actual training session — never for sleep, nutrition, hydration or other "
                 + "lifestyle advice; those are simply an answer in chat, not a proposal."
+        case .tonightSleep:
+            return "Get tonight's sleep need (the one the Sleep screen states) and, when the user set a wake time "
+                + "for tomorrow, the bedtime that covers it. Use it for any question about when to go to bed "
+                + "tonight or how much sleep tonight needs."
         case .foodLog:
             return "Read what the user ate from their food log: one line per day (calories, protein, carbs, fat, "
                 + "fibre, the day's food note out of 10, and whether the day kept their calorie and protein goal), "
@@ -811,6 +817,8 @@ enum CoachTool: String, CaseIterable {
                                       "description": "For kind=workout: the session's start timestamp in unix seconds, copied from get_recent_workouts."]
                 ]
             ]
+        case .tonightSleep:
+            return ["type": "object", "properties": [String: Any]()]
         case .foodLog:
             return [
                 "type": "object",
@@ -1546,6 +1554,8 @@ extension AICoachEngine {
         case .planContext, .findExercises, .solvePlan, .auditPlan, .proposeTrainingPlan, .reviseTrainingPlan,
              .importTrainingPlan:
             return await studioCoachTool(tool, input: input)
+        case .tonightSleep:
+            return tonightSleepLine()
         case .foodLog:
             return await foodLogTool(from: input["from"] as? String, to: input["to"] as? String,
                                      entries: input["entries"] as? Bool ?? false)

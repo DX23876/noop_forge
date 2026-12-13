@@ -301,6 +301,20 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         return id
     }
 
+    /** Puts a daily letter's new list in place (`coach.dailyLetter` posted it). */
+    fun storeInbox(inbox: String) = updateMessages(inbox)
+
+    /** The raw list the core reads, for a core call that posts into it. */
+    fun inboxJson(): String? = messageInbox()
+
+    /** Keeps the answer on the letter and returns the journal row and day it belongs to. */
+    @Synchronized
+    fun answerLetterQuestion(id: String, yes: Boolean): com.noop.core.CoreMessages.Answered? {
+        val a = com.noop.core.CoreMessages.answerQuestion(messageInbox(), id, yes) ?: return null
+        updateMessages(a.inbox)
+        return a
+    }
+
     /** Stores the coach's own words for a letter. */
     fun setLetterText(id: String, text: String) =
         updateMessages(com.noop.core.CoreMessages.setLetterText(messageInbox(), id, text))

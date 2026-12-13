@@ -78,6 +78,9 @@ struct CoachSettingsView: View {
     /// The scheduled morning brief (iOS only — it rides a `BGAppRefreshTask`, which macOS has no
     /// equivalent of; the macOS coach generates its brief when the screen opens, as it always has).
     @State private var briefOn: Bool = CoachBriefScheduler.isEnabled
+    @AppStorage(CoachDailyLetters.Kind.morning.enabledKey) private var morningLetterOn = true
+    @AppStorage(CoachDailyLetters.Kind.evening.enabledKey) private var eveningLetterOn = true
+    @AppStorage(CoachDailyLetters.lengthKey) private var letterLength = CoachDailyLetters.Length.normal.rawValue
     @State private var briefTime: Date = CoachBriefScheduler.timeAsDate
     @State private var briefDenied: Bool = false
     @State private var planReminderOn: Bool = PlanReminder.isEnabled
@@ -199,6 +202,8 @@ struct CoachSettingsView: View {
             // The daily brief's scheduled request, delivered notifications and widget text are AI output
             // too; withdraw them rather than leave them on display after the switch went off. (#2269)
             CoachBriefScheduler.applyMasterSwitch(enabled)
+            // The evening letter takes the wind-down reminder's place only while the coach is on.
+            WindDownNudge.applyLetterSwitch()
         }
         .navigationTitle(showsPageBanner ? Text(SettingsPage.coach.title) : Text("Coach settings"))
         #if !os(macOS)
@@ -715,9 +720,11 @@ struct CoachSettingsView: View {
     private var contactSubpage: some View {
         subpageScaffold {
             proactiveBar
+            dailyLettersBar
             morningSuggestionBar
             #if os(iOS)
-            morningBriefBar
+            // The morning letter took the scheduled brief's place; the old row stays for a wearer who turned it off.
+            if !morningLetterOn { morningBriefBar }
             #endif
             checkInBar
             planReminderBar
@@ -2134,6 +2141,58 @@ struct CoachSettingsView: View {
             }
         }
         .disabled(!(coach.isConfigured && coach.dataConsent))
+    }
+
+    /// The coach's daily letters (2026-12-12): a morning briefing once the night is scored, never before the chosen
+    /// time, and an evening one at wind-down with one question from the journal. Each on its own switch; one length
+    /// for both (2026-12-13).
+    private var dailyLettersBar: some View {
+        NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle(isOn: $morningLetterOn) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Morning letter").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        Text("Your coach goes through the night and your values and says what today should be. Comes once the night is scored.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .toggleStyle(.switch).appleInspiredTint("coach")
+                if morningLetterOn {
+                    HStack {
+                        Text("Not before").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        Spacer(minLength: 8)
+                        DatePicker("Not before", selection: $briefTime, displayedComponents: .hourAndMinute)
+                            .labelsHidden()
+                            .onChangeCompat(of: briefTime) { newValue in
+                                CoachBriefScheduler.setTimeMinutes(
+                                    CoachBriefScheduler.minutes(from: newValue),
+                                    generateBrief: { [weak coach] in await coach?.generateBriefText() })
+                            }
+                    }
+                }
+                Divider()
+                Toggle(isOn: $eveningLetterOn) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Evening letter").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        Text("Your coach looks back on the day, says what tonight needs and asks one journal question. Takes the wind-down reminder's place.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .toggleStyle(.switch).appleInspiredTint("coach")
+                .onChangeCompat(of: eveningLetterOn) { _ in WindDownNudge.applyLetterSwitch() }
+                if morningLetterOn || eveningLetterOn {
+                    Divider()
+                    Text("Length of the letters").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    Picker("Length of the letters", selection: $letterLength) {
+                        ForEach(CoachDailyLetters.Length.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+            }
+        }
     }
 
     // MARK: - Scheduled morning brief

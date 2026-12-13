@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandCore
 import StrandDesign
 
 /// A letter from the coach (2026-12-12, "Briefe"): the weekly review and the coach's longer messages, opened from an
@@ -7,7 +8,8 @@ import StrandDesign
 /// `CoachLetterPage`.
 struct CoachLetterView: View {
     let message: AppMessage
-    var onTalk: () -> Void = {}
+    /// "Talk about it", nil while the coach is off or not connected: then nobody would answer.
+    var onTalk: (() -> Void)? = nil
     var onClose: () -> Void = {}
 
     @ObservedObject private var identity = CoachIdentityStore.shared
@@ -61,21 +63,61 @@ struct CoachLetterView: View {
         .accessibilityLabel(Text("Open the letter from \(identity.identity.name)"))
     }
 
+    /// The evening letter's journal question (2026-12-12): yes or no here becomes the day's journal answer.
+    private func questionBlock(_ question: LetterQuestion) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(question.asked)
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                answerButton(String(localized: "Yes"), yes: true, chosen: question.answer)
+                answerButton(String(localized: "No"), yes: false, chosen: question.answer)
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
+            .fill(StrandPalette.surfaceBase))
+    }
+
+    @ViewBuilder
+    private func answerButton(_ title: String, yes: Bool, chosen: Bool?) -> some View {
+        let picked = chosen == yes
+        Button {
+            answer(yes)
+        } label: {
+            Label(title, systemImage: picked ? "checkmark.circle.fill" : "circle")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(picked ? StrandPalette.accent : StrandPalette.textSecondary)
+        .accessibilityAddTraits(picked ? .isSelected : [])
+    }
+
+    /// Kept on the letter and written to the journal for the day the letter asked about.
+    private func answer(_ yes: Bool) {
+        guard let q = UpdateStore.shared.answerLetterQuestion(message.id, answer: yes) else { return }
+        Task { @MainActor in
+            guard let repo = JournalReminder.repository, let store = await repo.storeHandle() else { return }
+            try? await JournalBook.answer(store: store, day: q.day, id: q.id, answer: yes)
+            repo.journalWritten(day: q.day)
+        }
+    }
+
     private var paper: some View {
         VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 12) {
-                CoachAvatarView(size: 56)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("From \(identity.identity.name)")
-                        .font(StrandFont.headline.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text(Date(timeIntervalSince1970: TimeInterval(message.createdAt)),
-                         format: .dateTime.weekday(.wide).day().month(.wide))
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
-                Spacer(minLength: 0)
+            // The coach large at the top, as someone writing in person (owner 2026-12-13).
+            VStack(spacing: 8) {
+                CoachAvatarView(size: 120)
+                Text("From \(identity.identity.name)")
+                    .font(StrandFont.headline.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(Date(timeIntervalSince1970: TimeInterval(message.createdAt)),
+                     format: .dateTime.weekday(.wide).day().month(.wide))
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
             }
+            .frame(maxWidth: .infinity)
             Text(content.title)
                 .font(StrandFont.title2.weight(.bold))
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -88,14 +130,17 @@ struct CoachLetterView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !content.figures.isEmpty { figures }
+            if let question = content.question { questionBlock(question) }
             Text(content.signature)
                 .font(StrandFont.headline.italic())
                 .foregroundStyle(StrandPalette.textSecondary)
             HStack(spacing: 10) {
-                Button(action: onTalk) {
-                    Label("Talk about it", systemImage: "bubble.left.and.bubble.right")
+                if let onTalk {
+                    Button(action: onTalk) {
+                        Label("Talk about it", systemImage: "bubble.left.and.bubble.right")
+                    }
+                    .buttonStyle(.noopProminent)
                 }
-                .buttonStyle(.noopProminent)
                 Button("Close", action: onClose)
                     .buttonStyle(.bordered)
             }

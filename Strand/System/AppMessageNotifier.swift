@@ -24,6 +24,16 @@ enum AppMessageNotifier {
         }
     }
 
+    /// A daily letter the coach just wrote (`CoachDailyLetters`): on the page with its words and question, and as a
+    /// notification with its first sentence under the same budget as every message.
+    @MainActor
+    static func raiseLetter(_ draft: CoachDailyLetters.Draft, now: Date = Date()) {
+        let kind = draft.kind.messageKind
+        guard UpdateStore.shared.postDailyLetter(draft, now: now),
+              !UserDefaults.standard.bool(forKey: AppMessageTopics.offKey(kind.topic)) else { return }
+        notify(kind, words: AppMessageText.Words(title: draft.title, body: draft.headline), id: draft.id, now: now)
+    }
+
     /// Takes every message of `kind` back off the page, with its notification, for a fact that stopped being true.
     @MainActor
     static func withdraw(_ kind: AppMessageKind) {

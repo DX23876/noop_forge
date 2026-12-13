@@ -267,6 +267,8 @@ object CoachBriefScheduler {
             val ctx = applicationContext
             val settings = CoachBriefSettings.from(ctx)
             if (!settings.enabled) return Result.success()
+            // The morning letter took the brief's place (2026-12-12): while it is on, no separate brief is written.
+            if (com.noop.core.CoreCoach.letterSwitches().first) return Result.success()
             if (settings.lastRunDayKey == dayKey()) return Result.success() // already ran today
 
             val text = generateNow(ctx)

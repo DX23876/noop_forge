@@ -378,6 +378,10 @@ private fun MorningSuggestionSwitch() {
  */
 @Composable
 private fun MorningBriefCard(vm: CoachViewModel) {
+    // The morning letter takes the scheduled brief's place, so its switch is not offered while the letter is on
+    // (iOS shows `morningBriefBar` only then too).
+    val shared by vm.coachSettings.collectAsStateWithLifecycle()
+    if (shared?.morningLetter != false) return
     val context = LocalContext.current
     val enabled by vm.briefEnabled.collectAsStateWithLifecycle()
     val minutes by vm.briefMinutes.collectAsStateWithLifecycle()

@@ -30,18 +30,22 @@ enum CoachLetterWriting {
 
     /// The model's reply as paragraphs, every one checked against the evidence like the inbox messages; nil when
     /// nothing is left.
-    static func paragraphs(_ reply: String, evidence: [String], defaults: UserDefaults = .standard) -> String? {
+    static func paragraphs(_ reply: String, evidence: [String], maxParagraphs: Int = 4,
+                           defaults: UserDefaults = .standard) -> String? {
         let blocks = reply.replacingOccurrences(of: "\r", with: "")
             .components(separatedBy: "\n\n")
             .map { $0.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
             .map { ForgeNoteFigures.guarded($0, sources: evidence, defaults: defaults) }
             .filter { !$0.isEmpty }
-        return blocks.isEmpty ? nil : blocks.prefix(4).joined(separator: "\n")
+        return blocks.isEmpty ? nil : blocks.prefix(maxParagraphs).joined(separator: "\n")
     }
 }
 
 extension AICoachEngine {
+    /// Whether a letter may offer "Talk about it": the coach is on and connected. Without it the chat cannot answer.
+    var canChat: Bool { CoachFeaturePrefs.isEnabled && isConfigured }
+
     /// Whether the coach may write a letter now: on, proactive, connected and allowed to read the data.
     var canWriteLetter: Bool {
         CoachFeaturePrefs.isEnabled && proactiveLevel != .off && isConfigured && dataConsent

@@ -76,6 +76,9 @@ enum CoreMessages {
             struct Wire: Encodable {
                 let from: String, date: String, openLabel: String, title: String, paragraphs: [String]
                 let figures: [Figure], signature: String
+                /// The evening letter's journal question (`LetterQuestion.asked`), its answer once given, and the
+                /// words of its two buttons.
+                let question: String?, answer: Bool?, yes: String, no: String
             }
             return CoreRead.json(Wire(
                 from: String(localized: "From \(name)"), date: date,
@@ -83,7 +86,14 @@ enum CoreMessages {
                 paragraphs: letter.paragraphs,
                 figures: letter.figures.map { Figure(label: $0.label, valueText: $0.valueText, share: $0.share,
                                                      beforeShare: $0.beforeShare, changeText: $0.changeText) },
-                signature: letter.signature))
+                signature: letter.signature, question: letter.question?.asked, answer: letter.question?.answer,
+                yes: String(localized: "Yes"), no: String(localized: "No")))
+        case "messages.answerQuestion":
+            // Yes or no on an evening letter's question: kept on the letter; Kotlin saves it with `journal.answer`.
+            guard let answer = args["answer"] as? Bool, let q = inbox.answerQuestion(id(), answer: answer) else {
+                return #"{"error":"question"}"#
+            }
+            return CoreRead.json(["inbox": inbox.encoded(), "journalId": q.id, "day": q.day])
         case "messages.popupLetter":
             // The unread letter to open by itself now, marked so it opens once; id null when none.
             let mode = (args["mode"] as? String).flatMap(CoachLetterMode.init(rawValue:)) ?? .popup

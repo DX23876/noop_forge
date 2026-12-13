@@ -320,6 +320,8 @@ enum CoreCoach {
             if await coach.runProactiveNudgeIfNeeded() { return CoreRead.json(["spoke": true]) }
             if await coach.runGoalReviewIfNeeded() { return CoreRead.json(["spoke": true]) }
             return CoreRead.json(["spoke": await coach.runWeeklyReviewIfNeeded()])
+        case "coach.canChat":
+            return CoreRead.json(["ok": coach.canChat])
         case "coach.letter.canWrite":
             return CoreRead.json(["ok": coach.canWriteLetter])
         case "coach.letter.write":
@@ -328,6 +330,29 @@ enum CoreCoach {
             guard let text = await coach.writeLetter(kind: kind, id: args["id"] as? String ?? "",
                                                      body: args["body"] as? String ?? "") else { return "null" }
             return CoreRead.json(["text": text])
+        case "coach.dailyLetter":
+            // The morning or evening letter due now (`dailyLetterIfDue`), written and put in the inbox Kotlin hands
+            // in; `draft` null when none is due or the coach could not write. Kotlin posts the notification.
+            var inbox = AppMessageInbox.decode(args["inbox"] as? String)
+            CoachTonightSleep.wakeTomorrow = (args["wakeTomorrow"] as? NSNumber)?.intValue
+            let now = Date()
+            let start = (args["eveningStart"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
+                ?? Calendar.current.date(bySettingHour: ForgeCoachNotes.eveningStartHour, minute: 0, second: 0, of: now)
+                ?? now
+            guard let draft = await coach.dailyLetterIfDue(now: now, eveningStart: start,
+                                                          quiet: args["quiet"] as? Bool ?? ForgeCoachNotes.isQuiet(now),
+                                                          previous: inbox.recentDailyLetters()) else {
+                return #"{"draft":null}"#
+            }
+            let isNew = inbox.postDailyLetter(draft, now: Int(now.timeIntervalSince1970))
+            return CoreStudio.object(["inbox": inbox.encoded(), "draft": [
+                "kind": draft.kind.messageKind.rawValue, "id": draft.id, "title": draft.title,
+                "headline": draft.headline, "isNew": isNew,
+                "notify": CoachDailyLetters.isEnabled(draft.kind)] as [String: Any]])
+        case "coach.letters":
+            // The daily letters' switches, for Android's wind-down reminder and its scheduled brief, which step aside.
+            return CoreRead.json(["morning": CoachDailyLetters.isEnabled(.morning),
+                                  "evening": CoachDailyLetters.isEnabled(.evening)])
         case "coach.letter.open":
             // "Talk about it" under a letter: a new chat that opens with it.
             coach.openLetter(title: args["title"] as? String ?? "", text: args["text"] as? String ?? "")
@@ -397,6 +422,15 @@ enum CoreCoach {
             if let v = args["cardModel"] as? String { coach.cardModel = v }
             if let v = args["deepModel"] as? String { coach.deepModel = v }
             if let v = args["studioReview"] as? Bool { UserDefaults.standard.set(v, forKey: StudioCoachReview.settingKey) }
+            // The daily letters (2026-12-12): each on its own switch, the morning one never before its time.
+            if let v = args["morningLetter"] as? Bool { UserDefaults.standard.set(v, forKey: CoachDailyLetters.Kind.morning.enabledKey) }
+            if let v = args["eveningLetter"] as? Bool { UserDefaults.standard.set(v, forKey: CoachDailyLetters.Kind.evening.enabledKey) }
+            if let v = args["letterLength"] as? String, CoachDailyLetters.Length(rawValue: v) != nil {
+                UserDefaults.standard.set(v, forKey: CoachDailyLetters.lengthKey)
+            }
+            if let v = (args["letterEarliest"] as? NSNumber)?.intValue {
+                UserDefaults.standard.set(min(max(v, 0), 24 * 60 - 1), forKey: CoachDailyLetters.earliestKey)
+            }
             // A quick preset writes its bundle where each control reads it (`CoachPreset.apply`); the voice
             // lives in the identity the core stores.
             if let raw = args["preset"] as? String, let preset = CoachPreset(rawValue: raw) {
@@ -1089,6 +1123,13 @@ struct SettingsState: Encodable {
     var memoryModel: String, cardModel: String, deepModel: String
     /// The weekly look at a followed Training Studio plan (S52), on unless switched off; shown with normal check-ins.
     var studioReview = StudioCoachReview.isOn(UserDefaults.standard.object(forKey: StudioCoachReview.settingKey) as? Bool)
+    /// The morning and evening letters and the morning letter's earliest time, in minutes after midnight.
+    var morningLetter = CoachDailyLetters.isEnabled(.morning)
+    var eveningLetter = CoachDailyLetters.isEnabled(.evening)
+    var letterEarliest = CoachDailyLetters.earliestMinutes()
+    /// How detailed both letters are (`CoachDailyLetters.Length`).
+    var letterLength = CoachDailyLetters.length().rawValue
+    var letterLengths = CoachDailyLetters.Length.allCases.map { Choice(id: $0.rawValue, label: $0.label, detail: "") }
     var usage: [Usage] = []
     struct Usage: Encodable { var title: String, line: String, detail: String? }
     /// The words of those cards, from the iOS catalogue.
@@ -1129,6 +1170,12 @@ struct SettingsState: Encodable {
             "askCoach": "Ask your Coach",
             "studio": "Weekly Training Studio review",
             "studioDetail": "Once a week the coach looks at your plan and may suggest one change as a draft. Recommended.",
+            "morningLetter": "Morning letter",
+            "morningLetterDetail": "Your coach goes through the night and your values and says what today should be. Comes once the night is scored.",
+            "notBefore": "Not before",
+            "eveningLetter": "Evening letter",
+            "eveningLetterDetail": "Your coach looks back on the day, says what tonight needs and asks one journal question. Takes the wind-down reminder's place.",
+            "letterLength": "Length of the letters",
         ]
         labels = words.mapValues { $0.localizedCatalogValue }
         // The floating button's corners (`CoachButtonCorner`) and the line naming the pinned one.

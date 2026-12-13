@@ -217,6 +217,20 @@ final class ChatGPTSignInTests: XCTestCase {
         let data = Data(#"{"models":[{"slug":"gpt-a","visibility":"list"},{"slug":"gpt-hidden","visibility":"hide"},{"slug":"gpt-b"}]}"#.utf8)
         XCTAssertEqual(ChatGPTSignIn.modelSlugs(fromModelsResponse: data), ["gpt-a", "gpt-b"])
     }
+
+    func testTheNewestGeneralModelIsRecommendedAndItsMiniForBackgroundWork() {
+        let plan = ["gpt-5.1-codex", "gpt-5", "gpt-5.2", "gpt-5.2-pro", "gpt-5-mini", "gpt-5.1-mini", "gpt-5.2-codex-mini",
+                    "gpt-oss-120b"]
+        XCTAssertEqual(ChatGPTSignIn.recommendedChatModel(in: plan), "gpt-5.2")
+        XCTAssertEqual(ChatGPTSignIn.recommendedCheapModel(in: plan), "gpt-5.1-mini")
+        // A version ten sorts above nine, not below it as text would.
+        XCTAssertEqual(ChatGPTSignIn.recommendedChatModel(in: ["gpt-5.9", "gpt-5.10"]), "gpt-5.10")
+        XCTAssertEqual(ChatGPTSignIn.recommendedCheapModel(in: ["gpt-6", "gpt-6-nano"]), "gpt-6-nano")
+        // Only coding models: the plan's first; no small one: background work uses the chat model.
+        XCTAssertEqual(ChatGPTSignIn.recommendedChatModel(in: ["gpt-5.1-codex", "gpt-5-codex"]), "gpt-5.1-codex")
+        XCTAssertNil(ChatGPTSignIn.recommendedCheapModel(in: ["gpt-5.2", "gpt-5.1-codex-mini"]))
+        XCTAssertNil(ChatGPTSignIn.recommendedChatModel(in: []))
+    }
 }
 
 final class ChatGPTResponsesTests: XCTestCase {

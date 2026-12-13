@@ -212,7 +212,7 @@ struct RootTabView: View {
                 let shared: [String: (Int, (inout NavigationPath) -> Void)] = [
                     "workouts": (2, { $0.append(TabRoute.workouts) }), "strength": (2, { $0.append(TabRoute.strength) }), "cardio": (2, { $0.append(TabRoute.cardio) }),
                     "trainingload": (2, { $0.append(TabRoute.trainingLoad) }), "goals": (2, { $0.append(TabRoute.goals) }), "plan": (2, { $0.append(MoreDestination.training) }),
-                    "intervals": (2, { $0.append(MoreDestination.intervals) }), "live": (2, { $0.append(MoreDestination.live) }),
+                    "live": (2, { $0.append(MoreDestination.live) }),
                     "insights": (1, { $0.append(MoreDestination.insightsHub) }), "intelligence": (1, { $0.append(MoreDestination.intelligence) }), "momentum": (0, { $0.append(MoreDestination.momentum) }),
                     "rhythm": (1, { $0.append(MoreDestination.rhythm) }), "rhythmage": (1, { $0.append(MoreDestination.rhythmAge) }), "applehealth": (0, { $0.append(MoreDestination.appleHealth) }), "miband": (0, { $0.append(MoreDestination.miBand) }),
                     "limits": (0, { $0.append(MoreDestination.noopLimitations) }), "testcentre": (0, { $0.append(MoreDestination.testCentre) }), "siri": (0, { $0.append(MoreDestination.siriShortcuts) }),
@@ -457,7 +457,7 @@ struct RootTabView: View {
             }
         }
         .fullScreenCover(item: $poppedLetter) { letter in
-            CoachLetterView(message: letter, onTalk: {
+            CoachLetterView(message: letter, onTalk: !coach.canChat ? nil : {
                 let current = UpdateStore.shared.messageInbox.messages.first { $0.id == letter.id } ?? letter
                 let content = CoachLetter(message: current, coachName: CoachIdentityStore.shared.identity.name)
                 coach.openLetter(title: content.title, text: content.paragraphs.joined(separator: "\n\n"))
@@ -1332,7 +1332,7 @@ enum MoreDestination: Hashable {
     case profile, devices, training
     case momentum
     case insightsHub, intelligence, coach, coachSettings, goalJourney, insights, explore, compare
-    case live, workouts, health, labBook, stress, breathe, intervals, rhythm, ecg, strength, cardio, trainingLoad
+    case live, workouts, health, labBook, stress, breathe, rhythm, ecg, strength, cardio, trainingLoad
     case body, energyPlan
     case ageless, rhythmAge
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, noopLimitations
@@ -1376,7 +1376,6 @@ enum MoreDestination: Hashable {
         case .labBook:         LabBookView()
         case .stress:          StressView()
         case .breathe:         BreathingView()
-        case .intervals:       IntervalTimerView()
         case .rhythm:          RhythmHost()
         case .ecg:             EcgReadingsScreen()
         case .fusedRecord:     FusedRecordHost()
@@ -1820,7 +1819,7 @@ extension RootTabView {
             "insightshub": .insightsHub, "intelligence": .intelligence, "coach": .coach, "coachsettings": .coachSettings,
             "goaljourney": .goalJourney, "insights": .insights, "explore": .explore, "compare": .compare, "live": .live,
             "workouts": .workouts, "health": .health, "labbook": .labBook, "stress": .stress, "breathe": .breathe,
-            "intervals": .intervals, "rhythm": .rhythm, "ecg": .ecg, "strength": .strength, "cardio": .cardio,
+            "rhythm": .rhythm, "ecg": .ecg, "strength": .strength, "cardio": .cardio,
             "trainingload": .trainingLoad, "body": .body, "energyplan": .energyPlan, "ageless": .ageless,
             "rhythmage": .rhythmAge, "fusedrecord": .fusedRecord, "applehealth": .appleHealth, "miband": .miBand,
             "datasources": .dataSources, "backupsync": .backupSync, "shortcutsexport": .shortcutsExport,

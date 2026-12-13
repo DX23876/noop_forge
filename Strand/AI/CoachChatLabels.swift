@@ -41,6 +41,7 @@ extension CoachTool {
         case .reviseTrainingPlan: return "Training plan revision"
         case .importTrainingPlan: return "Imported training plan"
         case .foodLog: return "Food log"
+        case .tonightSleep: return "Tonight's sleep"
         case .showCard: return "A card from your data"
         case .findHevyExercises: return "Your exercise list"
         case .hevyRoutines: return "Your routines"

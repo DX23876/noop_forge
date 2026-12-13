@@ -38,6 +38,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Icon
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
@@ -50,8 +54,8 @@ import com.noop.core.CoreMessages
  * from the shared core (`CoachLetter`), so both phones show the same letter.
  */
 @Composable
-fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoach.Identity?, onTalk: () -> Unit,
-                    onClose: () -> Unit) {
+fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoach.Identity?, onTalk: (() -> Unit)?,
+                    onClose: () -> Unit, onAnswer: (Boolean) -> Unit = {}) {
     val still = rememberPoseStill()
     var opened by remember { mutableStateOf(still) }
     LaunchedEffect(Unit) {
@@ -80,21 +84,45 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
                         .padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CoachIdentityAvatar(identity, 56.dp)
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(letter.from, style = NoopType.headline, color = Palette.textPrimary)
-                            Text(letter.date, style = NoopType.footnote, color = Palette.textTertiary)
-                        }
+                    // The coach large at the top, as someone writing in person (owner 2026-12-13).
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                           verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CoachIdentityAvatar(identity, 120.dp)
+                        Text(letter.from, style = NoopType.headline, color = Palette.textPrimary)
+                        Text(letter.date, style = NoopType.footnote, color = Palette.textTertiary)
                     }
                     Text(letter.title, style = NoopType.title2, color = Palette.textPrimary)
                     letter.paragraphs.forEach { Text(it, style = NoopType.body, color = Palette.textPrimary) }
                     if (letter.figures.isNotEmpty()) LetterFigures(letter.figures)
+                    letter.question?.let { LetterQuestion(it, letter.answer, letter.yes, letter.no, onAnswer) }
                     Text(letter.signature, style = NoopType.headline.copy(fontStyle = FontStyle.Italic), color = Palette.textSecondary)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = onTalk) { Text(stringResource(R.string.letter_talk)) }
+                        if (onTalk != null) Button(onClick = onTalk) { Text(stringResource(R.string.letter_talk)) }
                         OutlinedButton(onClick = onClose) { Text(stringResource(R.string.letter_close)) }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** The evening letter's journal question (2026-12-12): yes or no here becomes the day's journal answer. */
+@Composable
+private fun LetterQuestion(text: String, answer: Boolean?, yes: String, no: String, onAnswer: (Boolean) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(Metrics.cardRadius)).background(Palette.surfaceBase).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(text, style = NoopType.headline, color = Palette.textPrimary)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for ((label, value) in listOf(yes to true, no to false)) {
+                val picked = answer == value
+                OutlinedButton(onClick = { onAnswer(value) }, modifier = Modifier.weight(1f)
+                    .semantics { selected = picked }) {
+                    if (picked) Icon(
+                        Icons.Rounded.Check, contentDescription = null,
+                        tint = Palette.accent, modifier = Modifier.size(18.dp).padding(end = 4.dp))
+                    Text(label, color = if (picked) Palette.accent else Palette.textSecondary)
                 }
             }
         }
