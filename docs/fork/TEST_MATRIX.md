@@ -115,6 +115,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | `StrandTests/PostOffloadCostBenchmarkTests.swift` | 1 |
 | `StrandTests/RealDataAnalysisSnapshotTests.swift` | 2 |
 | `StrandTests/XiaomiImporterIntegrationTests.swift` | 1 |
+| `StrandiOSTests/NomicTextEmbeddingProviderTests.swift` | 1 |
 | `Tools/MemoryBench/Tests/memorybenchTests/SplitTests.swift` | 1 |
 | `Tools/test_compare_analysis_snapshots.py` | 2 |
 | `Tools/test_home_i18n.py` | 1 |
