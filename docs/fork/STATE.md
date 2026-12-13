@@ -32,6 +32,8 @@ Last updated: 2026-12-13 (13.1 release preparation on `feature/gedaechtnis-coach
   verification notes below.
 - The iPhoneOS asset catalog and the 12 new or changed Android resources compiled. The 757 Tools tests,
   translation coverage, Studio parity and source hygiene checks passed.
+- Android Full and Demo debug APKs built. Both contain all 11 final photos byte for byte and passed the Swift
+  core resource check. The Android JVM run recorded 6,816 passes and 6 skips with zero failures.
 - Analysis migration required: no. Full `Tools/local-tests.sh` (includes iOS simulator tests), pinned Xcode,
   push and publication remain pending.
 
