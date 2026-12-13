@@ -561,7 +561,7 @@ private fun QuietHoursRows(enabled: Boolean) {
             if (lead == value) return
             lead = value
             NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, value)
-            QuietHoursDnd.refresh(context)
+            QuietHoursDnd.scheduleEdited(context)
         }
         Column(controls) {
             SettingRow(stringResource(R.string.quiet_lead)) {
@@ -570,10 +570,11 @@ private fun QuietHoursRows(enabled: Boolean) {
             }
         }
         var window by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-        LaunchedEffect(context, lead) {
-            window = withContext(Dispatchers.IO) { NotifPrefs.alertWindow(context) }
+        LaunchedEffect(context) {
+            window = withContext(Dispatchers.IO) { NotifPrefs.sleepWindow(context) }
         }
-        window?.let { (start, end) ->
+        window?.let { (bedtime, wake) ->
+            val (start, end) = NotifPrefs.withBedtimeLead(bedtime, wake, lead)
             val format = DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)))
             fun time(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(format)
             Help("${time(start)} – ${time(end)}")
@@ -587,14 +588,14 @@ private fun QuietHoursRows(enabled: Boolean) {
             TimeChip(start, stringResource(R.string.notif_quiet_start), enabled = enabled) {
                 start = it
                 NotifPrefs.setInt(context, NotifPrefs.QUIET_START, it)
-                QuietHoursDnd.refresh(context)
+                QuietHoursDnd.scheduleEdited(context)
             }
             Text(stringResource(R.string.fsp3_in_to), style = Forge.type.body, color = Forge.colors.textSecondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
             TimeChip(end, stringResource(R.string.notif_quiet_end), enabled = enabled) {
                 end = it
                 NotifPrefs.setInt(context, NotifPrefs.QUIET_END, it)
-                QuietHoursDnd.refresh(context)
+                QuietHoursDnd.scheduleEdited(context)
             }
         }
     }

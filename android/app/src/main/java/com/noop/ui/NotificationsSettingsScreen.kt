@@ -467,10 +467,12 @@ internal object NotifPrefs {
     /** The reminder lead only affects alerts. Overnight HRV recording keeps the original sleep window. */
     fun alertWindow(ctx: Context): Pair<Int, Int> {
         if (!followsSleep(ctx)) return customTimes(ctx)
-        val (start, end) = runCatching { com.noop.core.CoreRhythm.quietTimes(ctx) }.getOrNull()
-            ?: (23 * 60 to 7 * 60)
+        val (start, end) = sleepWindow(ctx)
         return withBedtimeLead(start, end, bedtimeLead(ctx))
     }
+
+    fun sleepWindow(ctx: Context) =
+        runCatching { com.noop.core.CoreRhythm.quietTimes(ctx) }.getOrNull() ?: (23 * 60 to 7 * 60)
 
     internal fun withBedtimeLead(start: Int, end: Int, lead: Int): Pair<Int, Int> =
         (start - lead + 1440) % 1440 to end

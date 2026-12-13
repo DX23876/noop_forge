@@ -18,11 +18,14 @@ import com.noop.R
 import com.noop.ui.NotifPrefs
 import java.time.ZonedDateTime
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 
 /** Own one automatic rule so ending Quiet Hours never clears manual DND or another app's rule. */
 internal object QuietHoursDnd {
     private const val OPT_IN = "notif.quietDnd"
-    private val worker = Executors.newSingleThreadExecutor()
+    private val worker = Executors.newSingleThreadScheduledExecutor()
+    private var pendingEdit: ScheduledFuture<*>? = null
     private fun manager(c: Context) = c.getSystemService(NotificationManager::class.java)!!
     private fun owner(c: Context) = ComponentName(c, QuietHoursProvider::class.java)
     fun conditionId(c: Context): Uri = Condition.newId(c).appendPath("quiet-hours").build()
@@ -115,16 +118,33 @@ internal object QuietHoursDnd {
         }
     }
 
+    // Only coalesce UI edits. Broadcast receivers must always get their completion callback.
+    @Synchronized
+    fun scheduleEdited(context: Context) {
+        val app = context.applicationContext
+        pendingEdit?.cancel(false)
+        pendingEdit = worker.schedule({ updateRule(app) }, 300, TimeUnit.MILLISECONDS)
+    }
+
+    @Synchronized
     fun refresh(context: Context, finished: () -> Unit = {}) {
-        val c = context.applicationContext
+        val app = context.applicationContext
+        pendingEdit?.cancel(false)
+        pendingEdit = null
         worker.execute {
             try {
-                sync(c)
-            } catch (e: RuntimeException) {
-                android.util.Log.w("QuietHours", "Could not update the automatic rule", e)
+                updateRule(app)
             } finally {
                 finished()
             }
+        }
+    }
+
+    private fun updateRule(context: Context) {
+        try {
+            sync(context)
+        } catch (e: RuntimeException) {
+            android.util.Log.w("QuietHours", "Could not update the automatic rule", e)
         }
     }
 
