@@ -391,9 +391,9 @@ internal fun NotificationShortcut(target: NotificationTarget, label: Int) {
 }
 
 @Composable
-private fun FeatureShortcut(label: Int, detail: String? = null, content: @Composable (close: () -> Unit) -> Unit) {
+private fun FeatureShortcut(label: Int, content: @Composable (close: () -> Unit) -> Unit) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
-    LinkRow(stringResource(label), detail, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
+    LinkRow(stringResource(label), null, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
     if (open) {
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -429,7 +429,7 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
             }
         }
         RowDivider()
-        FeatureShortcut(R.string.forge_body_title, stringResource(R.string.body_reminders)) { close ->
+        FeatureShortcut(R.string.forge_body_title) { close ->
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 var weight by rememberSaveable { mutableStateOf(false) }
                 androidx.activity.compose.BackHandler(weight) { weight = false }
