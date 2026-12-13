@@ -661,9 +661,10 @@ class WhoopBleClient(
 
         // WHOOP 4.0 counts repeats after the first pulse. On 5/MG maverickHapticBody
         // already subtracts one, so pass the total through to that encoder.
-        internal fun wristAlertLoopValue(pulses: Int, family: DeviceFamily): Int {
-            val count = pulses.coerceAtLeast(1)
-            return if (family == DeviceFamily.WHOOP4) count - 1 else count
+        internal fun buzzPayload(pulses: Int, family: DeviceFamily): ByteArray {
+            val count = pulses.coerceIn(1, 255)
+            val loops = if (family == DeviceFamily.WHOOP4) count - 1 else count
+            return byteArrayOf(2, loops.toByte(), 0, 0, 0)
         }
 
         // MARK: GATT UUIDs (authoritative, from BLEManager.swift / FINDINGS.md).
@@ -5046,20 +5047,15 @@ class WhoopBleClient(
     }
 
     /**
-     * Fire a preset haptic buzz on the strap.
-     * Port of the Swift contract's `buzz(loops:)`:
-     * RUN_HAPTICS_PATTERN(79) with payload `[patternId=2, loops, 0, 0, 0]`.
-     * patternId=2 is the graduated alarm buzz the official WHOOP app uses.
+     * Fire preset 2 with [loops] total pulses, including the first.
      * Used by scheduled cues (intervals, Breathe, notification mirrors); for a user-facing
      * "buzz the strap now" action use [buzzStrapOnce] instead (#921).
      */
     fun buzz(loops: Int = 2) {
-        val n = loops.coerceIn(0, 255)
-        send(CommandNumber.RUN_HAPTICS_PATTERN, byteArrayOf(2, n.toByte(), 0, 0, 0))
-        log("Buzz: patternId=2 loops=$n")
+        val payload = buzzPayload(loops, connectedFamily)
+        send(CommandNumber.RUN_HAPTICS_PATTERN, payload)
+        log("Buzz: patternId=2 requestedPulses=$loops")
     }
-
-    fun buzzWristAlert(pulses: Int) = buzz(wristAlertLoopValue(pulses, connectedFamily))
 
     /**
      * One-shot user buzz (#921): the on-device-confirmed "vibrate the strap now" sequence, the twin
