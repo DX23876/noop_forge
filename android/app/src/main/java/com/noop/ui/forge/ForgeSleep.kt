@@ -65,7 +65,6 @@ import com.noop.ui.SleepSection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.runtime.collectAsState
 import com.noop.R
@@ -246,8 +245,8 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose { SleepArrival.finishWindDown() }
     }
-    val windDownCard: @Composable () -> Unit = {
-        WindDownTarget(viewModel, padding, ready = model != null)
+    val notificationsCard: @Composable () -> Unit = {
+        WindDownTarget(viewModel, padding, ready = model != null) { alarms = true }
     }
     // The heading sits on the night band; everything below it on one canvas sheet with a rounded top, as on iOS
     // (`restHero` over `sleepNightTopBackground`, then `canvasSheet`).
@@ -330,7 +329,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         }
         if (ForgeDesign.preview) {
             NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need,
-                           changes = changes, windDownCard = windDownCard,
+                           changes = changes, notificationsCard = notificationsCard,
                            onAlarms = { alarms = true },
                            onDebt = { debtPage = true }, bodyClock = v5?.bodyClock,
                            // An add refused for lying on top of a stored sleep offers THAT sleep. Only this
@@ -374,11 +373,6 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                      onClick = { shippedEditing = n })
         }
         // The alarms one tap from the night, as iOS puts its Alarms row under the Rest hero.
-        // The bare alarm glyph in the Rest colour, no plate, as iOS's `alarmsEntry` draws it.
-        LargeRow(null, Forge.colors.rest, stringResource(R.string.nav_alarms), "",
-                 leading = { Icon(Icons.Rounded.Alarm, contentDescription = null, tint = Forge.colors.rest,
-                                  modifier = Modifier.size(24.dp)) },
-                 detail = {}) { alarms = true }
         // The new design lists the day's naps under the night, as iOS does (`ForgeSleepView.naps`), by the core's one
         // nap rule (`SleepNight.naps`), the same the Today timeline reads.
         // Where this night stands in the week's sleep goals (iOS `SleepGoalNightLine`), then the week's sleep goal
@@ -392,7 +386,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             ForgeGoalLines(nightLines)
         }
         ForgeGoalsContextCard("sleep")
-        windDownCard()
+        notificationsCard()
         // The arrangeable cards in the saved order, minus the hidden ones (`SleepLayoutDefaults`).
         sections.forEach { section ->
             when (section) {
@@ -822,7 +816,7 @@ internal suspend fun nightSteadiness(viewModel: com.noop.ui.AppViewModel, night:
 private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.Night?,
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
                            tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double,
-                           changes: SleepChangeHost, windDownCard: @Composable () -> Unit,
+                           changes: SleepChangeHost, notificationsCard: @Composable () -> Unit,
                            onAlarms: () -> Unit, onDebt: () -> Unit,
                            bodyClock: com.noop.analytics.CircadianEngine.PhaseEstimate?,
                            onShowNightAt: (Long) -> Unit) {
@@ -912,7 +906,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         ForgeArrangeHint()
         val key = wakeDay?.toString()
         val shown = arrange.shown.filter { night != null && key != null || it == "tonight" || it == "history" }
-        if (temporaryCard && "tonight" !in shown) windDownCard()
+        if (temporaryCard && "tonight" !in shown) notificationsCard()
         shown.forEach { section ->
             Column(Modifier.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
@@ -955,8 +949,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                             SleepTonightCard(viewModel, need, onAlarms)
                         }
                         SleepDebtLedger(onDebt)
-                        SleepAlarms(viewModel, onAlarms)
-                        windDownCard()
+                        notificationsCard()
                         ForgeSleepMarkCard(viewModel)
                     }
                     "history" -> {
@@ -1040,11 +1033,11 @@ internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeT
 /** Wait for the night and layout before scrolling, since both change the height above the card. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun WindDownTarget(viewModel: com.noop.ui.AppViewModel, padding: PaddingValues, ready: Boolean) {
+private fun WindDownTarget(viewModel: com.noop.ui.AppViewModel, padding: PaddingValues, ready: Boolean, onAlarms: () -> Unit) {
     val anchor = remember { BringIntoViewRequester() }
     var height by remember { mutableIntStateOf(0) }
     Box(Modifier.bringIntoViewRequester(anchor).onSizeChanged { height = it.height }) {
-        SleepAlertsCard(viewModel)
+        SleepAlertsCard(viewModel, onAlarms)
     }
     if (SleepArrival.windDown && ready && height > 0) {
         val clearance = with(androidx.compose.ui.platform.LocalDensity.current) { padding.calculateBottomPadding().toPx() }

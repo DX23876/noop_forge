@@ -605,27 +605,17 @@ private fun SignalTile(s: Signal, highlightLast: Boolean, modifier: Modifier) {
 }
 
 @Composable
-internal fun SleepAlarms(viewModel: AppViewModel, onOpen: () -> Unit) {
-    val clock = rememberClockFormatter()
-    val wake = rememberTomorrowWake(viewModel)
-    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-        AlarmRow(Icons.Rounded.Alarm, stringResource(R.string.forge_sl_smart_alarm),
-                 stringResource(R.string.forge_sl_smart_alarm_sub, wake.format(clock)), onOpen)
-    }
-}
-
-@Composable
-private fun AlarmRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+internal fun SmartAlarmRow(subtitle: String, onClick: () -> Unit) {
     val colors = Forge.colors
-    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = ForgeMetrics.space4, vertical = 12.dp),
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
         // iOS `ForgeRow(plainMark:)`: the symbol alone in the tint in a 28 frame, the title semibold (owner, 2026-11-28).
         Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = colors.rest, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.Alarm, contentDescription = null, tint = colors.rest, modifier = Modifier.size(24.dp))
         }
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
-            Text(title, style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
+            Text(stringResource(R.string.forge_sl_smart_alarm), style = Forge.type.body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
             Text(subtitle, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
         }
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary,
