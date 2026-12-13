@@ -8222,6 +8222,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_quiet_follow_sleep">Seguir mi horario de sueño</string>
     <string name="quiet_subtitle">Horario de sueño y No molestar</string>
     <string name="quiet_lead">Empezar antes de acostarse</string>
+    <string name="wrist_follow_dnd">Respetar el modo No molestar</string>
+    <string name="wrist_follow_dnd_help">Silencia las vibraciones de la pulsera, incluidos los avisos de entrenamiento y las pruebas, mientras No molestar esté activo. Las alarmas programadas siguen funcionando.</string>
     <string name="quiet_dnd">No molestar</string>
     <string name="quiet_dnd_schedule">Horario de silencio en Android</string>
     <string name="quiet_dnd_detail">Activa No molestar durante las horas de silencio con las excepciones de Android.</string>

@@ -12,6 +12,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.OutlinedTextField
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -164,6 +165,7 @@ internal object NotifPrefs {
     private const val ENABLED_SUFFIX = ".enabled"
     const val MASTER = "notif.masterEnabled"
     private const val SEEN_APPS = "notif.seenApps"
+    const val FOLLOW_DND = "notif.followDnd"
     const val WORN = "notif.onlyWhenWorn"
     const val QUIET = "notif.quietHoursEnabled"
     const val QUIET_LEAD = "notif.quietBedtimeLead"
@@ -388,10 +390,22 @@ internal object NotifPrefs {
         edit.apply()
     }
 
+    // Read the active phone filter on demand, including for each Until Tapped tick.
+    // This is independent of the optional Quiet Hours rule that controls Android DND.
+    fun mutedByDnd(ctx: Context): Boolean {
+        if (!getBool(ctx, FOLLOW_DND, false)) return false
+        return when (ctx.getSystemService(NotificationManager::class.java)?.currentInterruptionFilter) {
+            NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+            NotificationManager.INTERRUPTION_FILTER_ALARMS,
+            NotificationManager.INTERRUPTION_FILTER_NONE -> true
+            else -> false
+        }
+    }
+
     /** Channel tests ignore quiet hours and wear, but still require an enabled, visible channel. */
     fun playablePattern(ctx: Context, appId: String, channelId: String, live: LiveState, test: Boolean): BuzzPattern? {
         if (!live.connected || !live.bonded || !channelEnabled(ctx, appId, channelId)) return null
-        val allowed = if (test) getBool(ctx, MASTER, false) else canBuzz(ctx, live.worn)
+        val allowed = if (test) getBool(ctx, MASTER, false) && !mutedByDnd(ctx) else canBuzz(ctx, live.worn)
         if (!allowed || (appId == ctx.packageName && NoopWristChannels.isHidden(ctx, channelId))) return null
         return channelPattern(ctx, appId, channelId)
     }
@@ -399,6 +413,7 @@ internal object NotifPrefs {
     /** Read at delivery time so queued cues follow changes to wrist settings and wear state. */
     fun canBuzz(ctx: Context, worn: Boolean, at: Calendar? = null, gate: String? = null): Boolean {
         if (!getBool(ctx, MASTER, false) || (!worn && getBool(ctx, WORN, true))) return false
+        if (mutedByDnd(ctx)) return false
         return when (gate) {
             HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION,
             HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE -> true

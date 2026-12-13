@@ -8261,6 +8261,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_quiet_follow_sleep">Według mojego okna snu</string>
     <string name="quiet_subtitle">Harmonogram snu i tryb Nie przeszkadzać</string>
     <string name="quiet_lead">Zacznij przed snem</string>
+    <string name="wrist_follow_dnd">Uwzględniaj tryb Nie przeszkadzać</string>
+    <string name="wrist_follow_dnd_help">W trybie Nie przeszkadzać wycisza wibracje opaski, w tym sygnały treningowe i testowe. Zaplanowane budziki nadal działają.</string>
     <string name="quiet_dnd">Nie przeszkadzać</string>
     <string name="quiet_dnd_schedule">Harmonogram godzin ciszy w Androidzie</string>
     <string name="quiet_dnd_detail">Włącz tryb Nie przeszkadzać w godzinach ciszy z wyjątkami ustawionymi w Androidzie.</string>

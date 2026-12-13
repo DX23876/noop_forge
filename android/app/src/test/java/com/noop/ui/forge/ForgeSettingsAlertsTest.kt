@@ -69,7 +69,7 @@ class ForgeSettingsAlertsTest {
         for (query in listOf("quiet hours", "do not disturb", "bedtime")) {
             val hits = matchingSettingsEntries(query) { "" }
             assertTrue(hits.any { it.page == ForgeSettingsPage.QuietHours })
-            assertFalse(hits.any { it.page == ForgeSettingsPage.WristAlerts })
+            assertEquals(query == "do not disturb", hits.any { it.page == ForgeSettingsPage.WristAlerts })
         }
     }
 

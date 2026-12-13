@@ -11,6 +11,7 @@ import android.service.notification.StatusBarNotification
 import com.noop.analytics.SedentaryDetector
 import com.noop.ble.LiveState
 import com.noop.ui.BuzzPattern
+import com.noop.ui.HapticPrefs
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.NoopPrefs
 import com.noop.ui.NotifPrefs
@@ -54,6 +55,33 @@ class WristAlertAppsTest {
             NoopPrefs.setIllnessWatch(context, true)
             assertEquals(pattern, NotifPrefs.playablePattern(context, own, id, live, test = false))
         }
+    }
+
+    @Test
+    fun followDndDefaultsOffAndMutesChannelTestsAndTrainingOnlyWhileActive() {
+        val manager = context.getSystemService(NotificationManager::class.java)!!
+        shadowOf(manager).setNotificationPolicyAccessGranted(true)
+        val live = LiveState(connected = true, bonded = true, worn = true)
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+        NotifPrefs.setChannelEnabled(context, APP, "chat", true)
+        NotifPrefs.setChannelPattern(context, APP, "chat", BuzzPattern.UntilTapped)
+        fun pattern(test: Boolean = false) = NotifPrefs.playablePattern(context, APP, "chat", live, test)
+        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+        assertFalse(NotifPrefs.mutedByDnd(context))
+        assertEquals(BuzzPattern.UntilTapped, pattern())
+        NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, true)
+        for (filter in listOf(NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+                              NotificationManager.INTERRUPTION_FILTER_ALARMS,
+                              NotificationManager.INTERRUPTION_FILTER_NONE)) {
+            manager.setInterruptionFilter(filter)
+            assertTrue(NotifPrefs.mutedByDnd(context))
+            assertNull(pattern())
+            assertNull(pattern(test = true))
+            assertFalse(NotifPrefs.canBuzz(context, true, gate = HapticPrefs.TARGET_ZONE))
+        }
+        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        assertEquals(BuzzPattern.UntilTapped, pattern())
+        assertTrue(NotifPrefs.canBuzz(context, true, gate = HapticPrefs.TARGET_ZONE))
     }
 
     @Test
