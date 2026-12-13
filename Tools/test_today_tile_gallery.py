@@ -206,7 +206,8 @@ class TodayTileGalleryTests(unittest.TestCase):
                          "the Apple side maps names to colours, it does not name measures")
 
         kotlin = (ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgeTodayWidgets.kt").read_text(encoding="utf-8")
-        body = kotlin[kotlin.index("private fun measureTint(key: String): Color"):]
+        # Trends draws its measures in the same colours, so the function is internal rather than private.
+        body = kotlin[kotlin.index("fun measureTint(key: String): Color"):]
         body = body[:body.index("\n}")]
         self.assertIn("CoreTile.tints[key]", body)
         self.assertEqual([], [m for m in re.findall(r'"([a-z0-9_]+)"', body)
