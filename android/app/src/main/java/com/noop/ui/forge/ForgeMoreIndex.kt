@@ -575,7 +575,14 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Health -> HealthScreen(viewModel, onOpenLabBook = { onOpen(MoreDest.Biomarkers) },
                                             onOpenFusedRecord = { onOpen(MoreDest.Fused) })
             MoreDest.Biomarkers -> LabBookScreen(viewModel)
-            MoreDest.Stress -> StressScreen(viewModel, onBreathe = { onOpen(MoreDest.Breathe) })
+            MoreDest.Stress -> {
+                // The new design, with "Ask coach" handing the coach this page's read and opening the chat.
+                val select = LocalForgeTabSelect.current
+                StressScreen(viewModel, onBreathe = { onOpen(MoreDest.Breathe) }, forge = true,
+                             onAskCoach = { title, summary ->
+                                 com.noop.ui.CoachHandoff.pendingCard = title to summary; onBack(); select(ForgeTab.Coach)
+                             })
+            }
             MoreDest.BeatRhythm -> RhythmRoute(viewModel)
             MoreDest.Live -> LiveScreen(viewModel)
             MoreDest.Hydration -> com.noop.ui.HydrationScreen(viewModel)
