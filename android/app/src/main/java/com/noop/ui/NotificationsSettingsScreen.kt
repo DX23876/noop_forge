@@ -87,6 +87,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.noop.notif.QuietWake
+import java.time.ZonedDateTime
 import java.util.Calendar
 
 // MARK: - NotificationsSettingsScreen
@@ -468,7 +470,8 @@ internal object NotifPrefs {
     fun alertWindow(ctx: Context): Pair<Int, Int> {
         if (!followsSleep(ctx)) return customTimes(ctx)
         val (start, end) = sleepWindow(ctx)
-        return withBedtimeLead(start, end, bedtimeLead(ctx))
+        val (bedtime, wake) = withBedtimeLead(start, end, bedtimeLead(ctx))
+        return bedtime to if (QuietWake.enabled(ctx)) QuietWake.deadline(bedtime, wake, QuietWake.extension(ctx)) else wake
     }
 
     fun sleepWindow(ctx: Context) =
@@ -484,8 +487,8 @@ internal object NotifPrefs {
     fun inQuietHours(ctx: Context, at: Calendar? = null): Boolean {
         if (!getBool(ctx, QUIET, false)) return false
         val (start, end) = alertWindow(ctx)
-        val time = at ?: Calendar.getInstance()
-        return quietAt(time.get(Calendar.HOUR_OF_DAY) * 60 + time.get(Calendar.MINUTE), start, end)
+        val now = at?.let { it.toInstant().atZone(it.timeZone.toZoneId()) } ?: ZonedDateTime.now()
+        return QuietWake.active(ctx, now, start, end)
     }
 
     /**

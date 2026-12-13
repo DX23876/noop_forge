@@ -8198,7 +8198,11 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="quiet_dnd_access">Consenti accesso a Non disturbare</string>
     <string name="quiet_dnd_explanation">Nelle impostazioni di Android, consenti a NOOP Forge di attivare Non disturbare nelle ore di silenzio. Gli altri orari restano invariati.</string>
     <string name="quiet_dnd_error">Impossibile modificare Non disturbare. Controlla le autorizzazioni di Android.</string>
-    <string name="notif_quiet_follow_sleep_help">Usa gli orari abituali di sonno e risveglio. Svegliarsi prima non interrompe le ore di silenzio.</string>
+    <string name="notif_quiet_follow_sleep_help">Usa gli orari abituali di sonno e risveglio.</string>
+    <string name="quiet_end_awake">Termina al risveglio</string>
+    <string name="quiet_end_awake_help">Il periodo di silenzio termina quando i dati sincronizzati del cinturino confermano la fine del sonno principale. Servono almeno 10 minuti. Se il risveglio non viene rilevato, vale il limite impostato.</string>
+    <string name="quiet_wake_limit">Tempo massimo oltre il risveglio abituale</string>
+    <string name="quiet_wake_range">Inizio alle %1$s · Fine entro le %2$s</string>
     <string name="cycle_phase_unavailable">Fase non disponibile</string>
     <string name="forge_cy_my_cycle">Il mio ciclo</string>
     <string name="forge_cy_context_regular">Regolare o sconosciuto</string>

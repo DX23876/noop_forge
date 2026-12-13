@@ -8182,7 +8182,11 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="quiet_dnd_access">Zugriff auf „Nicht stören“ erlauben</string>
     <string name="quiet_dnd_explanation">Erlaube NOOP Forge in den Android-Einstellungen, „Nicht stören“ während der Ruhezeiten zu aktivieren. Andere Zeitpläne bleiben erhalten.</string>
     <string name="quiet_dnd_error">„Nicht stören“ konnte nicht geändert werden. Prüfe den Zugriff in den Android-Einstellungen.</string>
-    <string name="notif_quiet_follow_sleep_help">Deine üblichen Schlafens- und Aufwachzeiten gelten. Früheres Aufwachen beendet die Ruhezeit nicht.</string>
+    <string name="notif_quiet_follow_sleep_help">Deine üblichen Schlafens- und Aufwachzeiten verwenden.</string>
+    <string name="quiet_end_awake">Beim Aufwachen beenden</string>
+    <string name="quiet_end_awake_help">Die Ruhezeit endet, wenn synchronisierte Banddaten das Ende des Hauptschlafs bestätigen. Das kann mindestens 10 Minuten dauern. Ohne Erkennung gilt das Zeitlimit.</string>
+    <string name="quiet_wake_limit">Max. Zeit nach dem üblichen Aufwachen</string>
+    <string name="quiet_wake_range">Beginn um %1$s · Ende spätestens um %2$s</string>
     <string name="cycle_phase_unavailable">Phase nicht verfügbar</string>
     <string name="forge_cy_my_cycle">Mein Zyklus</string>
     <string name="forge_cy_context_regular">Regelmäßig oder unbekannt</string>

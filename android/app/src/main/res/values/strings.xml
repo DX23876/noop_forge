@@ -8242,7 +8242,11 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="quiet_dnd_access">Allow Do Not Disturb access</string>
     <string name="quiet_dnd_explanation">Give NOOP Forge access in Android settings to turn on Do Not Disturb during Quiet Hours. Other schedules stay in place.</string>
     <string name="quiet_dnd_error">Could not change Do Not Disturb. Check access in Android settings.</string>
-    <string name="notif_quiet_follow_sleep_help">Use your usual bedtime and wake time. Waking up early does not end Quiet Hours.</string>
+    <string name="notif_quiet_follow_sleep_help">Use your usual bedtime and wake time.</string>
+    <string name="quiet_end_awake">End when awake</string>
+    <string name="quiet_end_awake_help">End Quiet Hours after synced strap data confirms the end of your main sleep. This can take 10 minutes or more. If no wake is detected, the time limit still applies.</string>
+    <string name="quiet_wake_limit">Max. time past usual wake-up</string>
+    <string name="quiet_wake_range">Starts at %1$s · Ends by %2$s</string>
     <string name="cycle_phase_unavailable">Phase unavailable</string>
     <string name="forge_cy_my_cycle">My cycle</string>
     <string name="forge_cy_context_regular">Regular or unknown</string>

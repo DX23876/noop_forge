@@ -8222,7 +8222,11 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="quiet_dnd_access">Permitir acesso a Não incomodar</string>
     <string name="quiet_dnd_explanation">Nas definições do Android, permita que o NOOP Forge ative Não incomodar nas horas de silêncio. Os outros horários mantêm-se.</string>
     <string name="quiet_dnd_error">Não foi possível alterar Não incomodar. Verifique o acesso nas definições do Android.</string>
-    <string name="notif_quiet_follow_sleep_help">Use as horas habituais de deitar e acordar. Acordar mais cedo não interrompe as horas de silêncio.</string>
+    <string name="notif_quiet_follow_sleep_help">Use as horas habituais de deitar e acordar.</string>
+    <string name="quiet_end_awake">Terminar ao acordar</string>
+    <string name="quiet_end_awake_help">As horas de silêncio terminam quando os dados sincronizados da pulseira confirmam o fim do sono principal. Pode demorar 10 minutos ou mais. Se o despertar não for detetado, aplica-se o limite.</string>
+    <string name="quiet_wake_limit">Tempo máximo após o despertar habitual</string>
+    <string name="quiet_wake_range">Início às %1$s · Fim até às %2$s</string>
     <string name="cycle_phase_unavailable">Fase indisponível</string>
     <string name="forge_cy_my_cycle">O meu ciclo</string>
     <string name="forge_cy_context_regular">Regular ou desconhecido</string>

@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import com.noop.core.CoreRead
 import com.noop.core.CoreRhythm
 import com.noop.ui.NotifPrefs
 import java.time.ZonedDateTime
@@ -85,6 +86,63 @@ class QuietHoursTest {
         assertTrue(NotifPrefs.followsSleep(context))
         CoreRhythm.setQuietFollowsSleep(context, false)
         assertEquals(1330 to 410, NotifPrefs.alertWindow(context))
+    }
+
+    @Test fun wakeDetectionIsOptInAndCustomTimesIgnoreIt() {
+        assertFalse(QuietWake.enabled(context))
+        assertEquals(60, QuietWake.extension(context))
+        NotifPrefs.setBool(context, QuietWake.ENABLED, true)
+        assertTrue(QuietWake.enabled(context))
+        NotifPrefs.setInt(context, QuietWake.EXTENSION, 299)
+        assertEquals(240, QuietWake.extension(context))
+        NotifPrefs.setInt(context, QuietWake.EXTENSION, -15)
+        assertEquals(0, QuietWake.extension(context))
+        CoreRhythm.setQuietFollowsSleep(context, false)
+        assertFalse(QuietWake.enabled(context))
+        assertEquals(1320 to 420, NotifPrefs.alertWindow(context))
+    }
+
+    @Test fun confirmedWakeEndsOnlyThisWindowAndKeepsTheNextBedtime() {
+        val now = ZonedDateTime.parse("2026-12-13T06:30:00Z")
+        val bedtime = now.minusDays(1).withHour(22)
+        val start = 22 * 60 + 30
+        val end = QuietWake.deadline(start, 420, 60)
+        assertEquals(bedtime.toEpochSecond(), QuietWake.windowStart(now, start))
+        NotifPrefs.setBool(context, QuietWake.ENABLED, true)
+        assertTrue(QuietWake.active(context, now, start, end))
+        assertTrue(QuietWake.active(context, now.plusHours(1), start, end))
+        assertFalse(QuietWake.active(context, now.plusMinutes(90), start, end))
+        NotifPrefs.setLong(context, QuietWake.LAST_WAKE, now.minusMinutes(15).toEpochSecond())
+        assertFalse(QuietWake.active(context, now, start, end))
+        assertFalse(QuietWake.active(context, now.plusHours(1), start, end))
+        assertTrue(QuietWake.active(context, bedtime.plusDays(1), start, end))
+        NotifPrefs.setBool(context, QuietWake.ENABLED, false)
+        assertTrue(QuietWake.active(context, now, start, end))
+    }
+
+    @Test fun wakeLimitWrapsMidnightWithoutReachingTheNextBedtime() {
+        assertEquals(420, QuietWake.deadline(1320, 420, 0))
+        assertEquals(30, QuietWake.deadline(960, 1410, 60))
+        assertEquals(959, QuietWake.deadline(960, 900, 240))
+        assertEquals(420, QuietWake.deadline(420, 420, 60))
+        val spring = ZonedDateTime.parse("2026-03-29T06:30:00+01:00[Europe/London]")
+        assertEquals(ZonedDateTime.parse("2026-03-28T22:00:00Z").toEpochSecond(),
+            QuietWake.windowStart(spring, 1320))
+    }
+
+    @Test fun incompleteNightBriefWakeAndMissingStrapDataCannotEndQuietHours() {
+        val start = 100_000L
+        val end = start + 8 * 3600L
+        val night = CoreRead.Night(start, end, null, null, null, false, emptyList())
+        val samples = listOf(CoreRead.HeartPoint(end + 60, 65.0), CoreRead.HeartPoint(end + 600, 70.0))
+        val now = end + 600
+        assertNull(QuietWake.confirmedWake(start, now, emptyList()) { _, _ -> samples })
+        assertNull(QuietWake.confirmedWake(start, now - 1, listOf(night)) { _, _ -> samples })
+        assertNull(QuietWake.confirmedWake(start, now, listOf(night)) { _, _ -> samples.take(1) })
+        assertNull(QuietWake.confirmedWake(start, now, listOf(night)) { _, _ -> samples.drop(1) })
+        assertNull(QuietWake.confirmedWake(end + 1, now, listOf(night)) { _, _ -> samples })
+        assertNull(QuietWake.confirmedWake(start, now, listOf(night, night.copy(endTs = now))) { _, _ -> samples })
+        assertEquals(end, QuietWake.confirmedWake(start, now, listOf(night)) { _, _ -> samples })
     }
 
     @Test fun dndTransitionsUseLocalTimeAndSkipEmptyWindows() {

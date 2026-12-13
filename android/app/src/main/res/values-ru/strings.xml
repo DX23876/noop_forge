@@ -8263,7 +8263,11 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="quiet_dnd_access">Разрешить доступ к режиму «Не беспокоить»</string>
     <string name="quiet_dnd_explanation">Разрешите NOOP Forge включать режим «Не беспокоить» в тихие часы в настройках Android. Другие расписания сохранятся.</string>
     <string name="quiet_dnd_error">Не удалось изменить режим «Не беспокоить». Проверьте доступ в настройках Android.</string>
-    <string name="notif_quiet_follow_sleep_help">Использовать обычное время сна и подъёма. Раннее пробуждение не прерывает тихие часы.</string>
+    <string name="notif_quiet_follow_sleep_help">Использовать обычное время сна и подъёма.</string>
+    <string name="quiet_end_awake">Завершать при пробуждении</string>
+    <string name="quiet_end_awake_help">Тихие часы закончатся, когда синхронизированные данные браслета подтвердят конец основного сна. Это может занять 10 минут и более. Если пробуждение не обнаружено, действует ограничение по времени.</string>
+    <string name="quiet_wake_limit">Макс. время после обычного подъёма</string>
+    <string name="quiet_wake_range">Начало в %1$s · Конец не позднее %2$s</string>
     <string name="cycle_phase_unavailable">Фаза недоступна</string>
     <string name="forge_cy_my_cycle">Мой цикл</string>
     <string name="forge_cy_context_regular">Регулярный или неизвестно</string>

@@ -63,6 +63,7 @@ import com.noop.analytics.ClockFormat
 import com.noop.notif.CyclePagePrefs
 import com.noop.core.CoreRhythm
 import com.noop.notif.QuietHoursDnd
+import com.noop.notif.QuietWake
 import com.noop.notif.ReportAnswerNotifier
 import com.noop.notif.TrainingLoadNotifier
 import com.noop.notif.WristAlertAccess
@@ -609,6 +610,30 @@ private fun QuietHoursRows(enabled: Boolean) {
                     onMinus = { adjust(-NotifPrefs.LEAD_STEP) }, onPlus = { adjust(NotifPrefs.LEAD_STEP) })
             }
         }
+        RowDivider()
+        var detectWake by remember { mutableStateOf(QuietWake.enabled(context)) }
+        var extra by remember { mutableIntStateOf(QuietWake.extension(context)) }
+        ToggleRow(stringResource(R.string.quiet_end_awake), stringResource(R.string.quiet_end_awake_help),
+                  detectWake, enabled = enabled) {
+            detectWake = it
+            NotifPrefs.setBool(context, QuietWake.ENABLED, it)
+            QuietHoursDnd.refresh(context)
+        }
+        if (detectWake) {
+            fun adjustLimit(delta: Int) {
+                val value = (extra + delta).coerceIn(0, QuietWake.MAX)
+                if (value == extra) return
+                extra = value
+                NotifPrefs.setInt(context, QuietWake.EXTENSION, value)
+                QuietHoursDnd.scheduleEdited(context)
+            }
+            Column(controls) {
+                SettingRow(stringResource(R.string.quiet_wake_limit)) {
+                    Stepper("$extra ${stringResource(R.string.forge_unit_min)}", enabled = enabled,
+                        onMinus = { adjustLimit(-QuietWake.STEP) }, onPlus = { adjustLimit(QuietWake.STEP) })
+                }
+            }
+        }
         var window by remember { mutableStateOf<Pair<Int, Int>?>(null) }
         LaunchedEffect(context) {
             window = withContext(Dispatchers.IO) { NotifPrefs.sleepWindow(context) }
@@ -617,7 +642,9 @@ private fun QuietHoursRows(enabled: Boolean) {
             val (start, end) = NotifPrefs.withBedtimeLead(bedtime, wake, lead)
             val format = DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)))
             fun time(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(format)
-            Help("${time(start)} – ${time(end)}")
+            if (detectWake) {
+                Help(stringResource(R.string.quiet_wake_range, time(start), time(QuietWake.deadline(start, end, extra))))
+            } else Help("${time(start)} – ${time(end)}")
         }
     } else {
         var start by remember { mutableIntStateOf(NotifPrefs.getInt(context, NotifPrefs.QUIET_START, 22 * 60)) }

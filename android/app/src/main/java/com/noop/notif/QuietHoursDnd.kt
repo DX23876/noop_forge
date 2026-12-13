@@ -114,7 +114,10 @@ internal object QuietHoursDnd {
         if (NotifPrefs.getBool(context, OPT_IN, false)) {
             refresh(context)
         } else if (NotifPrefs.getBool(context, NotifPrefs.QUIET, false) && NotifPrefs.followsSleep(context)) {
-            worker.execute { NotifPrefs.alertWindow(context) }
+            worker.execute {
+                NotifPrefs.alertWindow(context)
+                QuietWake.configure(context)
+            }
         }
     }
 
@@ -142,6 +145,7 @@ internal object QuietHoursDnd {
 
     private fun updateRule(context: Context) {
         try {
+            QuietWake.configure(context)
             sync(context)
         } catch (e: RuntimeException) {
             android.util.Log.w("QuietHours", "Could not update the automatic rule", e)
@@ -165,7 +169,7 @@ internal object QuietHoursDnd {
         val on = NotifPrefs.getBool(c, OPT_IN, false) && NotifPrefs.getBool(c, NotifPrefs.QUIET, false)
         val (start, end) = if (on) NotifPrefs.alertWindow(c) else 0 to 0
         val now = ZonedDateTime.now()
-        val active = NotifPrefs.quietAt(now.hour * 60 + now.minute, start, end)
+        val active = on && QuietWake.active(c, now, start, end)
         val next = nextBoundary(now, start, end)
         if (next == null) {
             alarms.cancel(pending)

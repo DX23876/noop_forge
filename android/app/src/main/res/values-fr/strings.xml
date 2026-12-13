@@ -8229,7 +8229,11 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="quiet_dnd_access">Autoriser l’accès au mode Ne pas déranger</string>
     <string name="quiet_dnd_explanation">Dans les paramètres Android, autorisez NOOP Forge à activer le mode Ne pas déranger pendant les heures silencieuses. Les autres horaires restent inchangés.</string>
     <string name="quiet_dnd_error">Impossible de modifier le mode Ne pas déranger. Vérifiez les autorisations Android.</string>
-    <string name="notif_quiet_follow_sleep_help">Utiliser vos heures habituelles de coucher et de réveil. Un réveil anticipé ne met pas fin aux heures silencieuses.</string>
+    <string name="notif_quiet_follow_sleep_help">Utiliser vos heures habituelles de coucher et de réveil.</string>
+    <string name="quiet_end_awake">Terminer au réveil</string>
+    <string name="quiet_end_awake_help">Les heures silencieuses se terminent quand les données synchronisées du bracelet confirment la fin du sommeil principal. Cela peut prendre 10 minutes ou plus. Sans détection, la limite reste applicable.</string>
+    <string name="quiet_wake_limit">Délai maximal après le réveil habituel</string>
+    <string name="quiet_wake_range">Début à %1$s · Fin au plus tard à %2$s</string>
     <string name="cycle_phase_unavailable">Phase indisponible</string>
     <string name="forge_cy_my_cycle">Mon cycle</string>
     <string name="forge_cy_context_regular">Régulier ou inconnu</string>

@@ -8096,7 +8096,11 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="quiet_dnd_access">允许访问勿扰模式</string>
     <string name="quiet_dnd_explanation">请在 Android 设置中允许 NOOP Forge 在静音时段内开启勿扰模式。其他时间安排不受影响。</string>
     <string name="quiet_dnd_error">无法更改勿扰模式。请检查 Android 设置中的权限。</string>
-    <string name="notif_quiet_follow_sleep_help">使用你平时的入睡和起床时间。提前醒来不会提前结束静音时段。</string>
+    <string name="notif_quiet_follow_sleep_help">使用平时的入睡和起床时间。</string>
+    <string name="quiet_end_awake">醒来时结束</string>
+    <string name="quiet_end_awake_help">手环同步的数据确认主要睡眠已结束后，静音时段将结束。这可能需要 10 分钟或更长时间。若未检测到醒来，静音时段仍会按时限结束。</string>
+    <string name="quiet_wake_limit">比平时起床时间最多延长</string>
+    <string name="quiet_wake_range">%1$s 开始 · 最迟于 %2$s 结束</string>
     <string name="cycle_phase_unavailable">阶段不可用</string>
     <string name="forge_cy_my_cycle">我的周期</string>
     <string name="forge_cy_context_regular">规律或未知</string>
