@@ -70,6 +70,22 @@ class ForgeSettingsAlertsTest {
     }
 
     @Test
+    fun windDownShortcutDoesNotTriggerOrConsumeAddSleep() {
+        SleepArrival.requestWindDown()
+        try {
+            assertFalse(SleepArrival.consume())
+            assertTrue(SleepArrival.windDown)
+            SleepArrival.requestAdd()
+            SleepArrival.finishWindDown()
+            assertFalse(SleepArrival.windDown)
+            assertTrue(SleepArrival.consume())
+        } finally {
+            SleepArrival.finishWindDown()
+            SleepArrival.consume()
+        }
+    }
+
+    @Test
     fun quietHoursHasItsOwnMenuAndSearchResults() {
         val pages = HUB_GROUPS.single { it.first == R.string.forge_settings_group_notifications_alerts }.second
         assertEquals(listOf(ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts, ForgeSettingsPage.QuietHours), pages)

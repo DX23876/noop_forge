@@ -420,14 +420,8 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
             }
         }
         RowDivider()
-        FeatureShortcut(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f) { close ->
-            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
-                SettingsColumn {
-                    PageTitle(stringResource(R.string.nav_sleep), close)
-                    SleepAlertsCard(viewModel)
-                }
-            }
-        }
+        LinkRow(stringResource(R.string.l10n_smart_alarm_screen_wind_down_nudge_5ca87a0f), null,
+                trailingIcon = Icons.Rounded.OpenInNew) { SleepArrival.requestWindDown() }
         RowDivider()
         FeatureShortcut(R.string.forge_body_title) { close ->
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {

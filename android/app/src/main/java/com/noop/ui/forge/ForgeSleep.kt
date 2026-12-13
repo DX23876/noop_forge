@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -240,6 +243,12 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     val i = if (index < 0 || index >= nights.size) nights.lastIndex else index
     val night = nights.getOrNull(i)
     val wakeDay = night?.let { Instant.ofEpochSecond(it.endTs).atZone(zone).toLocalDate() }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { SleepArrival.finishWindDown() }
+    }
+    val windDownCard: @Composable () -> Unit = {
+        WindDownTarget(viewModel, padding, ready = model != null)
+    }
     // The heading sits on the night band; everything below it on one canvas sheet with a rounded top, as on iOS
     // (`restHero` over `sleepNightTopBackground`, then `canvasSheet`).
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
@@ -321,7 +330,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         }
         if (ForgeDesign.preview) {
             NewDesignSleep(viewModel, night, wakeDay, zone, model?.days.orEmpty(), tiles, traits, need,
-                           changes = changes,
+                           changes = changes, windDownCard = windDownCard,
                            onAlarms = { alarms = true },
                            onDebt = { debtPage = true }, bodyClock = v5?.bodyClock,
                            // An add refused for lying on top of a stored sleep offers THAT sleep. Only this
@@ -383,6 +392,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             ForgeGoalLines(nightLines)
         }
         ForgeGoalsContextCard("sleep")
+        windDownCard()
         // The arrangeable cards in the saved order, minus the hidden ones (`SleepLayoutDefaults`).
         sections.forEach { section ->
             when (section) {
@@ -812,7 +822,7 @@ internal suspend fun nightSteadiness(viewModel: com.noop.ui.AppViewModel, night:
 private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.Night?,
                            wakeDay: java.time.LocalDate?, zone: ZoneId, days: List<com.noop.data.DailyMetric>,
                            tiles: com.noop.ui.SleepModel?, traits: com.noop.analytics.RestTraitLookup, need: Double,
-                           changes: SleepChangeHost,
+                           changes: SleepChangeHost, windDownCard: @Composable () -> Unit,
                            onAlarms: () -> Unit, onDebt: () -> Unit,
                            bodyClock: com.noop.analytics.CircadianEngine.PhaseEstimate?,
                            onShowNightAt: (Long) -> Unit) {
@@ -887,12 +897,22 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     }
     // The sections under the head in the wearer's order, arranged by holding one (package 9), as iOS's `sleepSection`.
     val arrange = rememberPageArrange(com.noop.core.CorePageLayout.SLEEP)
+    // Keep the card available for this visit without changing a hidden Tonight section.
+    var temporaryCard by remember { mutableStateOf(false) }
+    val requested = SleepArrival.windDown
+    LaunchedEffect(requested, arrange.loaded) {
+        if (requested && arrange.loaded) {
+            arrange.arranging = false
+            temporaryCard = "tonight" !in arrange.shown
+        }
+    }
     if (arrange.arranging) {
         ForgeArrangeBoard(arrange, Forge.colors.rest)
     } else {
         ForgeArrangeHint()
         val key = wakeDay?.toString()
         val shown = arrange.shown.filter { night != null && key != null || it == "tonight" || it == "history" }
+        if (temporaryCard && "tonight" !in shown) windDownCard()
         shown.forEach { section ->
             Column(Modifier.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
@@ -936,7 +956,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         }
                         SleepDebtLedger(onDebt)
                         SleepAlarms(viewModel, onAlarms)
-                        SleepAlertsCard(viewModel)
+                        windDownCard()
                         ForgeSleepMarkCard(viewModel)
                     }
                     "history" -> {
@@ -1012,6 +1032,27 @@ internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeT
                 if (shown.message.isNotEmpty()) {
                     Text(shown.message, style = Forge.type.subhead, color = Forge.colors.textSecondary)
                 }
+            }
+        }
+    }
+}
+
+/** Wait for the night and layout before scrolling, since both change the height above the card. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun WindDownTarget(viewModel: com.noop.ui.AppViewModel, padding: PaddingValues, ready: Boolean) {
+    val anchor = remember { BringIntoViewRequester() }
+    var height by remember { mutableIntStateOf(0) }
+    Box(Modifier.bringIntoViewRequester(anchor).onSizeChanged { height = it.height }) {
+        SleepAlertsCard(viewModel)
+    }
+    if (SleepArrival.windDown && ready && height > 0) {
+        val clearance = with(androidx.compose.ui.platform.LocalDensity.current) { padding.calculateBottomPadding().toPx() }
+        LaunchedEffect(anchor) {
+            try {
+                anchor.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, 1f, height + clearance))
+            } finally {
+                SleepArrival.finishWindDown()
             }
         }
     }
