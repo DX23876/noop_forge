@@ -324,4 +324,18 @@ final class DemoDatasetTests: XCTestCase {
         XCTAssertTrue(rows.allSatisfy { $0.endTs <= nowTs })
         XCTAssertTrue(plan.lifts.allSatisfy { $0.endedAt <= nowTs })
     }
+
+    /// The daily rhythm reads as a finished readout on the newest day, with a full hour profile and a history
+    /// that moves, so the page and its chart show on both phones without a strap.
+    func testTheDailyRhythmHasAReadout() {
+        let plan = DemoDataset.build(today: day)
+        var series: [String: [String: Double]] = [:]
+        for p in plan.computedSeries where DailyAnalysis.rhythmKeys.contains(p.key) { series[p.key, default: [:]][p.day] = p.value }
+        guard case .reading(let r) = RhythmAgeSnapshot.latest(series) else { return XCTFail("no rhythm readout") }
+        XCTAssertEqual(r.day, plan.daily.map(\.day).max())
+        XCTAssertEqual(r.hourly.compactMap { $0 }.count, 24)
+        let history = RhythmAgeSnapshot.history(series)
+        XCTAssertEqual(history.count, DemoDataset.rhythmDays)
+        XCTAssertLessThan(history.last!.advance, history.first!.advance)
+    }
 }

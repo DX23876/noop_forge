@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 import StrandTraining
 import WhoopStore
 
@@ -393,6 +394,7 @@ public enum DemoDataset {
             let pace = 120.0 / Double(days)
             fitnessAge -= 0.75 * pace; vo2 += 0.75 * pace; vitality += 2 * pace; bodyAge -= 0.6 * pace
         }
+        computed += rhythmRows(today: today, calendar: calendar)
 
         // Day stress exactly as a real import derives it, so the stress tile and its day read like an
         // imported account rather than like a second method.
@@ -454,6 +456,42 @@ public enum DemoDataset {
     }
 
     /// The sessions of every day of the window, oldest first.
+    /// The days the daily rhythm (`RhythmAge`) has a readout for, counted back from today.
+    static let rhythmDays = 60
+
+    /// The daily rhythm's stored readout for the last `rhythmDays` days, as the daily pass writes it: the rhythm
+    /// age, the fitted curve and its hour profile. The demo has no per-second motion for the pass to read, so
+    /// without these the page only said it was waiting for three days of wear. The rhythm age eases from about a
+    /// year and a half older to half a year younger, so the history chart has a direction; the day peaks in the
+    /// early afternoon with a quiet evening. A generator of its own, so the figures seeded before it keep theirs.
+    /// The iPhone's `--demo-seed` account (`AppleDemoSeeder`) writes the same rows.
+    public static func rhythmRows(today: Date, calendar: Calendar = .current) -> [MetricPoint] {
+        var rng = Generator(seed: 0x52_48_59_54)
+        var rows: [MetricPoint] = []
+        let last = calendar.startOfDay(for: today)
+        for i in 0..<rhythmDays {
+            let day = dayKey(last.addingTimeInterval(-Double(rhythmDays - 1 - i) * 86_400))
+            let progress = Double(i) / Double(max(rhythmDays - 1, 1))
+            let mesor = round2(clamp(27 + 1.5 * progress + rng.gauss(0, 0.6), 22, 34))
+            let amplitude = round2(clamp(22 + 2 * progress + rng.gauss(0, 0.6), 17, 30))
+            let peak = round2(clamp(14.4 + rng.gauss(0, 0.3), 12.5, 16))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmAdvanceKey,
+                                    value: round2(1.6 - 2.2 * progress + rng.gauss(0, 0.2))))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmMesorKey, value: mesor))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmAmplitudeKey, value: amplitude))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmPeakKey, value: peak))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmSDKey, value: round2(1.1 + rng.gauss(0, 0.1))))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmHoursKey, value: 168))
+            for hour in 0..<24 {
+                let fitted = RhythmAge.fittedActivity(hour: Double(hour) + 0.5, mesor: mesor, amplitude: amplitude,
+                                                      peakHour: peak)
+                rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmHourKey(hour),
+                                        value: round2(max(1, fitted + rng.gauss(0, 2.5)))))
+            }
+        }
+        return rows
+    }
+
     static func schedule(start: Date, calendar: Calendar) -> [[Session]] {
         var rng = Generator(seed: 0x5C4E_D01E)
         let others = ["Cycling", "Walking", "Yoga", "Swimming", "Rowing", "HIIT"]
