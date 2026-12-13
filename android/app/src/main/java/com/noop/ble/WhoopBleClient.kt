@@ -5049,7 +5049,9 @@ class WhoopBleClient(
     /**
      * Fire a preset haptic buzz on the strap.
      * Port of the Swift contract's `buzz(loops:)`.
-     * RUN_HAPTICS_PATTERN(79) uses the WHOOP 4.0 payload `[patternId=2, repeats, 0, 0, 0]`.
+     * On WHOOP 4.0, [send] transmits RUN_HAPTICS_PATTERN (79) with the five-byte payload
+     * `[patternId=2, repeats, 0, 0, 0]`. On WHOOP 5.0/MG, [send] translates the same request
+     * into command 19 (`0x13`) with a 12-byte Maverick payload.
      * patternId=2 is the graduated alarm buzz the official WHOOP app uses.
      * On the tested WHOOP 4.0, one execution of preset 2 produces two short vibrations.
      * [loops] counts complete patterns, including the first. [buzzPayload] subtracts one on
