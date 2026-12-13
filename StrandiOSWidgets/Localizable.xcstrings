@@ -828,66 +828,66 @@
         }
       }
     },
-    "Charge, Effort and Rest as score rings, plus live HR and strap battery at a glance." : {
+    "Charge, Effort and Rest as score rings, plus your last heart rate and strap battery at a glance." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energie, Belastung und Erholung als Ringe, dazu Live-Herzfrequenz und Strap-Akku auf einen Blick."
+            "value" : "Energie, Belastung und Erholung als Ringe, dazu dein letzter Puls und der Strap-Akku auf einen Blick."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery, Strain y Sleep como anillos, más frecuencia cardíaca en vivo y batería de la pulsera de un vistazo."
+            "value" : "Recovery, Strain y Sleep como anillos, más tu último pulso y batería de la pulsera de un vistazo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery, Strain et Sleep en anneaux, avec la fréquence cardiaque en direct et la batterie du bracelet en un coup d'œil."
+            "value" : "Recovery, Strain et Sleep en anneaux, avec la dernière fréquence cardiaque mesurée et la batterie du bracelet en un coup d'œil."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery, Strain e Sleep come anelli, più frequenza cardiaca in diretta e batteria della fascia a colpo d'occhio."
+            "value" : "Recovery, Strain e Sleep come anelli, più ultima frequenza cardiaca e batteria della fascia a colpo d'occhio."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery, Strain i Sleep jako pierścienie oraz tętno na żywo i bateria opaski w skrócie."
+            "value" : "Recovery, Strain i Sleep jako pierścienie oraz ostatnie tętno i bateria opaski w skrócie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery, Strain e Sleep em anéis, mais frequência cardíaca em direto e bateria da pulseira num relance."
+            "value" : "Recovery, Strain e Sleep em anéis, mais última frequência cardíaca e bateria da pulseira num relance."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery, Strain и Sleep в виде колец, а также пульс в реальном времени и заряд браслета с одного взгляда."
+            "value" : "Recovery, Strain и Sleep в виде колец, а также последний пульс и заряд браслета с одного взгляда."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以圆环显示Recovery、Strain和Sleep，并一眼看到实时心率和手环电量。"
+            "value" : "以圆环显示Recovery、Strain和Sleep，并一眼看到最近心率和手环电量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以圓環顯示Recovery、Strain和Sleep，並一眼看到即時心率和手環電量。"
+            "value" : "以圓環顯示Recovery、Strain和Sleep，並一眼看到最近心率和手環電量。"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery, Strain and Sleep as score rings, plus live HR and strap battery at a glance."
+            "value" : "Recovery, Strain and Sleep as score rings, plus your last heart rate and strap battery at a glance."
           }
         }
       }
@@ -1496,60 +1496,60 @@
         }
       }
     },
-    "Live heart rate with the last three hours as a trace." : {
+    "Your last heart rate reading with the last three hours as a trace." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live-Herzfrequenz mit den letzten drei Stunden als Verlauf."
+            "value" : "Dein zuletzt gemessener Puls mit den letzten drei Stunden als Verlauf."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frecuencia cardíaca en vivo con las últimas tres horas como trazo."
+            "value" : "El último pulso medido, con las últimas tres horas como trazo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fréquence cardiaque en direct, avec les trois dernières heures en tracé."
+            "value" : "Dernière fréquence cardiaque mesurée, avec les trois dernières heures en tracé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frequenza cardiaca in diretta con le ultime tre ore come traccia."
+            "value" : "Ultima frequenza cardiaca misurata con le ultime tre ore come traccia."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tętno na żywo z wykresem ostatnich trzech godzin."
+            "value" : "Ostatnie zmierzone tętno z wykresem ostatnich trzech godzin."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frequência cardíaca em direto com as últimas três horas como traçado."
+            "value" : "Última frequência cardíaca medida, com as últimas três horas como traçado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пульс в реальном времени с графиком за последние три часа."
+            "value" : "Последний измеренный пульс с графиком за последние три часа."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "实时心率，并以曲线显示最近三小时。"
+            "value" : "最近一次测得的心率，并以曲线显示最近三小时。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "即時心率，並以曲線顯示最近三小時。"
+            "value" : "最近一次測得的心率，並以曲線顯示最近三小時。"
           }
         }
       }

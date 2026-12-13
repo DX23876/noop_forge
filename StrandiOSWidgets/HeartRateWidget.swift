@@ -2,7 +2,7 @@ import StrandDesign
 import SwiftUI
 import WidgetKit
 
-/// Home-screen widget: the live heart rate with the last `HrTrace.windowSec` drawn as a trace (#1957).
+/// Home-screen widget: the last heart rate the app published, with the last `HrTrace.windowSec` drawn as a trace (#1957).
 ///
 /// Swift twin of the Android `HrGlanceWidget`, but the drawing is NOT a port. Glance compiles to
 /// RemoteViews and cannot draw, so Android renders the trace to a Bitmap under a payload budget and a
@@ -259,7 +259,7 @@ struct HeartRateWidget: Widget {
             }
         }
         .configurationDisplayName("Heart Rate")
-        .description("Live heart rate with the last three hours as a trace.")
+        .description("Your last heart rate reading with the last three hours as a trace.")
         .supportedFamilies([.systemMedium])
     }
 }
