@@ -409,8 +409,8 @@ object CoreCoach {
 
     /**
      * The morning or evening letter due now, written by the shared coach and put in [inbox]; null when none is due or
-     * the coach could not write. [eveningStart] in epoch seconds, [wakeTomorrow] in minutes after midnight. Blocking
-     * (one cheap model call); off the main thread.
+     * the coach could not write. [eveningStart] is in epoch seconds and [wakeTomorrow] in minutes after midnight.
+     * May wait for the coach to reply. Call off the main thread.
      */
     fun dailyLetter(inbox: String?, eveningStart: Long, wakeTomorrow: Int?, name: String = ""): DailyLetter? {
         // Quiet hours are the core's own rule (`ForgeCoachNotes.isQuiet`), so they are not handed in.
@@ -423,10 +423,10 @@ object CoreCoach {
                            d.optString("headline"), d.optBoolean("isNew"), d.optBoolean("notify"))
     }
 
-    /** Whether the coach may write a letter now (`AICoachEngine.canWriteLetter`): on, proactive, connected, allowed. */
     /** Whether a letter may offer "Talk about it": the coach is on and connected (`AICoachEngine.canChat`). */
     fun canChat(): Boolean = call("coach.canChat", "{}")?.optBoolean("ok") ?: false
 
+    /** Whether the coach may write a letter now (`AICoachEngine.canWriteLetter`): on, proactive, connected, allowed. */
     fun canWriteLetter(): Boolean = call("coach.letter.canWrite", "{}")?.optBoolean("ok") ?: false
 
     /** Whether the provider takes tools (`toolCallingActive`), which the planner's coach entry waits on. */

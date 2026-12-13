@@ -30,6 +30,8 @@ Last updated: 2026-12-13 (13.1 release preparation on `feature/gedaechtnis-coach
   asset digest matched the checksum pinned in the apps.
 - Strict platform parity reports zero open Android follow-ups since `v13.0.0-dx`. See the separate screen
   verification notes below.
+- The iPhoneOS asset catalog and the 12 new or changed Android resources compiled. The 757 Tools tests,
+  translation coverage, Studio parity and source hygiene checks passed.
 - Analysis migration required: no. Full `Tools/local-tests.sh` (includes iOS simulator tests), pinned Xcode,
   push and publication remain pending.
 

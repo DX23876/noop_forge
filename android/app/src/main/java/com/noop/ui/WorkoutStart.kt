@@ -52,14 +52,6 @@ import com.noop.analytics.Sport
 import com.noop.analytics.WorkoutSport
 import kotlinx.coroutines.delay
 
-/**
- * The shared "Start a workout" picker — sport search + GPS toggle, then [AppViewModel.startWorkout].
- * Lives in one place so both the Live screen and the Workouts screen open the SAME sheet (#115).
- *
- * GPS needs ACCESS_FINE_LOCATION, which the BLE flow does NOT grant on Android 12+, so a GPS start
- * requests it first and falls back to a route-less workout if denied (#101). Calls [onDismiss] once
- * the workout has started (or the user cancels).
- */
 /** Strength on top of the start page, as iOS's `StrengthStartSection`: today's plan or a freestyle session. */
 data class StrengthStart(val todayTitles: List<String>, val onStart: () -> Unit,
                          val routines: List<Routine> = emptyList(), val onRoutine: (String) -> Unit = {}) {
@@ -71,6 +63,9 @@ data class StrengthStart(val todayTitles: List<String>, val onStart: () -> Unit,
  * The one start page (iOS `WorkoutSelectionScreen`, owner 2026-12-13: the same page on both phones): a full page with
  * the heading and explainer, strength first when the caller offers it, then the activities with the target zone, the
  * search, the recent sports and the catalogue, and the start panel at the bottom.
+ *
+ * Live and Workouts share this picker (#115). A GPS start requests location permission and records without a
+ * route if denied (#101). [onDismiss] closes the page on cancellation or when the workout flow takes over.
  */
 @Composable
 fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: StrengthStart? = null) {

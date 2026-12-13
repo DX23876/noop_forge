@@ -308,15 +308,10 @@ object PatternLetterNotifier {
 }
 
 /**
- * The coach's own message for the page (`CoachMessagePlan`, messages page plan C): the shared coach words at most one
- * a day and five a week, from these wakes and never on opening the page. Only the plan offer may notify, held for the
- * morning. Blocking (one cheap model call); call off the main thread. Twin of `AppModel.checkCoachMessages`.
- */
-/**
  * The coach's morning and evening letters (2026-12-12): the morning one once the night is scored and never before its
  * time, the evening one from the wind-down time (19:00 without one). The shared coach writes and posts them; this
- * delivers the key sentence as a notification unless the coach topic is off. Blocking (one cheap model call); call
- * off the main thread. Twin of the iPhone's `dailyLetterIfDue` in `runForgeNotesIfDue`.
+ * delivers the key sentence as a notification unless the coach topic is off. Call off the main thread.
+ * Twin of the iPhone's `dailyLetterIfDue` in `runForgeNotesIfDue`.
  */
 object DailyLetterNotifier {
     private const val NOTIF_ID = 4223
@@ -346,6 +341,11 @@ object DailyLetterNotifier {
     }
 }
 
+/**
+ * The coach's own message for the page (`CoachMessagePlan`, messages page plan C): the shared coach words at most one
+ * a day and five a week, from these wakes and never on opening the page. Only the plan offer may notify, held for the
+ * morning. Blocking (one cheap model call); call off the main thread. Twin of `AppModel.checkCoachMessages`.
+ */
 object CoachMessageNotifier {
     private const val NOTIF_ID = 4222
 
