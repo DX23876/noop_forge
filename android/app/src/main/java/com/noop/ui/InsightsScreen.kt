@@ -252,7 +252,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
         // --- The journal page: the day check, the entries by category, sets and the two taps a day needs ---
         item { JournalDayCard(journal, dayOffset, onDayOffset = { dayOffset = it }, dayAnchor = currentDayKey) }
 
-        item { com.noop.ui.forge.SettingsCard(title = null, blurb = null) { com.noop.ui.forge.JournalReminderRows() } }
+        item { com.noop.ui.forge.SettingsCard(title = null, blurb = null) { com.noop.ui.forge.JournalSettingsRows() } }
 
         item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 

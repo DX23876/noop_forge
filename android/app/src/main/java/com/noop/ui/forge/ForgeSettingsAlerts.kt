@@ -1,6 +1,11 @@
 package com.noop.ui.forge
 
 import android.Manifest
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.noop.core.CoreTrainingReminders
+import com.noop.notif.SessionRatingReminderWorker
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.ScrollState
@@ -369,7 +374,21 @@ private fun TrainingWristCard(master: Boolean) {
     }
 }
 
-enum class NotificationTarget { Nutrition, Sleep }
+enum class NotificationTarget { Training, Nutrition, Sleep, Body, Journal, Goals }
+
+@Composable
+internal fun NotificationShortcut(target: NotificationTarget, label: Int) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    LinkRow(stringResource(label), null, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
+    if (open) {
+        val app = viewModel<AppViewModel>()
+        val close = { open = false }
+        Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            ForgeSettings(app, onClose = close, initialPage = ForgeSettingsPage.Notifications,
+                          notificationTarget = target)
+        }
+    }
+}
 
 @Composable
 internal fun NotificationsSection(
@@ -380,7 +399,7 @@ internal fun NotificationsSection(
 ) {
     BatteryCard(viewModel)
     DailyReportsCard()
-    TrainingAlertsCard(viewModel)
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Training) { TrainingAlertsCard(viewModel) }
     SettingsShortcutTarget(scroll, target == NotificationTarget.Nutrition) {
         SettingsCard(stringResource(R.string.food_title), stringResource(R.string.food_reminder_invite_body)) {
             FoodReminderRows()
@@ -388,6 +407,11 @@ internal fun NotificationsSection(
     }
     SettingsShortcutTarget(scroll, target == NotificationTarget.Sleep) { SleepAlertsCard(viewModel) }
     HealthAlertsCard(viewModel, onOpen)
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Body) { BodyRemindersCard() }
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Journal) {
+        SettingsCard(stringResource(R.string.journal_reminder_title), null) { JournalReminderRows() }
+    }
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Goals) { GoalNotificationsCard() }
     ReportNotificationsCard()
 }
 
@@ -794,6 +818,7 @@ private fun ReportNotificationsCard() {
 private fun TrainingAlertsCard(viewModel: AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var rating by remember { mutableStateOf(CoreTrainingReminders.prompt(context)) }
     var workout by remember { mutableStateOf(NoopPrefs.postWorkoutReportEnabled(context)) }
     var strain by remember { mutableStateOf(NoopPrefs.strainTargetEnabled(context)) }
     var inactivity by remember { mutableStateOf(InactivityPrefs.enabled(context)) }
@@ -806,7 +831,7 @@ private fun TrainingAlertsCard(viewModel: AppViewModel) {
     SettingsCard(
         stringResource(R.string.forge_training),
         null,
-        active = load || workout || strain || inactivity,
+        active = load || workout || strain || inactivity || rating != "off",
     ) {
         ToggleRow(stringResource(R.string.fsp3_tl_title), stringResource(R.string.fsp3_tl_blurb), load) { value ->
             if (value && needsNotificationPermission(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else setLoad(value)
@@ -839,6 +864,18 @@ private fun TrainingAlertsCard(viewModel: AppViewModel) {
             InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, it)
         }
         if (inactivity) DependentSettings { InactivityOptions() }
+        RowDivider()
+        val ratingIds = listOf("off", "whenUseful", "always")
+        val ratingLabels = listOf(stringResource(R.string.forge_rating_reminder_off),
+            stringResource(R.string.forge_rating_reminder_useful), stringResource(R.string.forge_rating_reminder_always))
+        SettingRow(stringResource(R.string.forge_st_rating)) {
+            MenuPicker(ratingLabels[ratingIds.indexOf(rating).coerceAtLeast(0)], ratingLabels.indices.toList(), label = { ratingLabels[it] }) { i ->
+                rating = ratingIds[i]
+                NoopPrefs.of(context).edit().putString(CoreTrainingReminders.PREFERENCE, rating).apply()
+                scope.launch(Dispatchers.IO) { SessionRatingReminderWorker.synchronize(context) }
+            }
+        }
+        Help(stringResource(R.string.forge_st_rating_note))
     }
 }
 

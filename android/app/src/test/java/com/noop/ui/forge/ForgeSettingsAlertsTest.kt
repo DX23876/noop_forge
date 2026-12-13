@@ -47,6 +47,13 @@ class ForgeSettingsAlertsTest {
     }
 
     @Test
+    fun reminderSearchOpensNotifications() {
+        for (query in listOf("session rating", "daily weigh-in", "weekly measurement", "journal reminder", "goal notifications")) {
+            assertEquals(query, ForgeSettingsPage.Notifications, matchingSettingsEntries(query) { "" }.single().page)
+        }
+    }
+
+    @Test
     fun quietHoursHasItsOwnMenuAndSearchResults() {
         val pages = HUB_GROUPS.single { it.first == R.string.forge_settings_group_notifications_alerts }.second
         assertEquals(listOf(ForgeSettingsPage.Notifications, ForgeSettingsPage.WristAlerts, ForgeSettingsPage.QuietHours), pages)

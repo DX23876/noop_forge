@@ -9065,6 +9065,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_until_tapped_help">Vibre une fois toutes les deux secondes. Tapotez deux fois le bracelet pour arrêter la vibration à la place de l’action habituelle.</string>
     <string name="notif_app_channels">Canaux de notification</string>
     <string name="notif_app_channels_empty">Les canaux apparaissent quand cette application envoie une notification.</string>
+    <string name="goal_notifications">Notifications d’objectifs</string>
+    <string name="training_notifications">Notifications d’entraînement</string>
     <string name="training_wrist_alerts">Alertes au poignet pendant l’entraînement</string>
     <string name="training_wrist_disabled">Activez les alertes au poignet dans les réglages pour utiliser ces signaux.</string>
     <string name="notif_manage_app_alerts">Gérer les alertes pour les notifications des apps</string>

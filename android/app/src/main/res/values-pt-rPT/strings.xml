@@ -9058,6 +9058,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="notif_until_tapped_help">Vibra uma vez a cada dois segundos. Toque duas vezes na pulseira para parar a vibração em vez de executar a ação habitual.</string>
     <string name="notif_app_channels">Canais de notificação</string>
     <string name="notif_app_channels_empty">Os canais aparecem quando esta app envia uma notificação.</string>
+    <string name="goal_notifications">Notificações de objetivos</string>
+    <string name="training_notifications">Notificações de treino</string>
     <string name="training_wrist_alerts">Alertas de pulso durante o treino</string>
     <string name="training_wrist_disabled">Ative os alertas de pulso nas definições para usar estes avisos.</string>
     <string name="notif_manage_app_alerts">Gerir alertas para notificações de aplicações</string>

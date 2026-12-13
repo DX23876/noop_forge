@@ -601,7 +601,7 @@ internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
         ToggleRow(stringResource(R.string.forge_settings_journal_card), stringResource(R.string.forge_settings_journal_card_detail),
                   NoopPrefs.journalReminderEnabled(context)) { on -> change { NoopPrefs.setJournalReminderEnabled(context, on) } }
     }
-    SettingsCard(title = stringResource(R.string.journal_reminder_title), blurb = null) { JournalReminderRows() }
+    SettingsCard(title = stringResource(R.string.journal_reminder_title), blurb = null) { JournalSettingsRows() }
     // The coach's entry on Today (banner, floating button, its corner), moved here from the coach settings as on iOS.
     if (com.noop.ui.NoopPrefs.coachEnabled(context)) {
         com.noop.ui.CoachTodayCard(vm = androidx.lifecycle.viewmodel.compose.viewModel<com.noop.ui.CoachViewModel>())

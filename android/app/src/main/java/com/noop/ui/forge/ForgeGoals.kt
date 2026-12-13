@@ -294,7 +294,7 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
                 onChanged()
             }
         })
-        GoalNotificationsCard()
+        SettingsCard(null, null) { NotificationShortcut(NotificationTarget.Goals, R.string.goal_notifications) }
     }
 }
 
@@ -334,7 +334,7 @@ private fun GoalNotifyOffer(today: List<CoreGoals.Action>) {
  * each off until switched on. Switching one on asks for Android's notification permission where the system needs it.
  */
 @Composable
-internal fun GoalNotificationsCard(inSettings: Boolean = false) {
+internal fun GoalNotificationsCard() {
     val context = LocalContext.current
     val kinds = com.noop.notif.GoalNoticeNotifier.Kind.values()
     var on by remember { mutableStateOf(kinds.associateWith { com.noop.notif.GoalNoticeNotifier.isOn(context, it) }) }
@@ -342,11 +342,10 @@ internal fun GoalNotificationsCard(inSettings: Boolean = false) {
     var periodOn by remember { mutableStateOf(periodKinds.associateWith { com.noop.notif.GoalNoticeNotifier.isOn(context, it) }) }
     val permission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
-    // The rows are the same on the goals page and in Settings; Settings (iOS `SettingsSection`) puts the header above
-    // the card in its own alignment and the explanation under it as a footer.
-    val rows: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+    SettingsCard(stringResource(R.string.forge_goals_more_title), stringResource(R.string.forge_gn_footer),
+                 active = on.containsValue(true) || periodOn.containsValue(true)) {
         kinds.forEachIndexed { i, kind ->
-            GoalNoticeToggle(inSettings, stringResource(when (kind) {
+            ToggleRow(stringResource(when (kind) {
                 com.noop.notif.GoalNoticeNotifier.Kind.Reached -> R.string.forge_gn_reached
                 com.noop.notif.GoalNoticeNotifier.Kind.Streak -> R.string.forge_gn_streak
                 com.noop.notif.GoalNoticeNotifier.Kind.Badge -> R.string.forge_gn_badge
@@ -365,7 +364,7 @@ internal fun GoalNotificationsCard(inSettings: Boolean = false) {
         // The weekly and monthly goals' own notices, after the four (iOS `GoalPrefs.NotificationKind`).
         periodKinds.forEach { kind ->
             RowDivider()
-            GoalNoticeToggle(inSettings, stringResource(when (kind) {
+            ToggleRow(stringResource(when (kind) {
                 com.noop.notif.GoalNoticeNotifier.PeriodKind.WeekStart -> R.string.fsp1_gn_week_start
                 com.noop.notif.GoalNoticeNotifier.PeriodKind.MidWeek -> R.string.fsp1_gn_mid_week
                 com.noop.notif.GoalNoticeNotifier.PeriodKind.Review -> R.string.fsp1_gn_review
@@ -380,21 +379,6 @@ internal fun GoalNotificationsCard(inSettings: Boolean = false) {
             }
         }
     }
-    if (inSettings) {
-        SettingsCard(stringResource(R.string.forge_gn_title), stringResource(R.string.forge_gn_footer), content = rows)
-    } else {
-        GoalSectionHeader(stringResource(R.string.forge_gn_title))
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-            rows()
-            Text(stringResource(R.string.forge_gn_footer), style = Forge.type.caption, color = Forge.colors.textTertiary)
-        }
-    }
-}
-
-/** A goal-notice switch: the Settings look on the Goals settings page, the Forge look on the Goals page itself. */
-@Composable
-private fun GoalNoticeToggle(inSettings: Boolean, title: String, detail: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    if (inSettings) ToggleRow(title, detail, checked, onChange = onChange) else ForgeToggleRow(title, detail, checked, onChange = onChange)
 }
 
 // MARK: - Rows

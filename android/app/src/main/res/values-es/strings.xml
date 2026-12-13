@@ -9066,6 +9066,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_until_tapped_help">Vibra una vez cada dos segundos. Toca dos veces la pulsera para detener la vibración en lugar de ejecutar la acción habitual.</string>
     <string name="notif_app_channels">Canales de notificación</string>
     <string name="notif_app_channels_empty">Los canales aparecen cuando esta app envía una notificación.</string>
+    <string name="goal_notifications">Notificaciones de objetivos</string>
+    <string name="training_notifications">Notificaciones de entrenamiento</string>
     <string name="training_wrist_alerts">Alertas de muñeca durante el entrenamiento</string>
     <string name="training_wrist_disabled">Activa las alertas de muñeca en Ajustes para usar estos avisos.</string>
     <string name="notif_manage_app_alerts">Gestionar alertas de notificaciones de apps</string>

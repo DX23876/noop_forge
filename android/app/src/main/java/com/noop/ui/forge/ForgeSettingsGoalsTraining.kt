@@ -28,12 +28,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CorePrefs
-import com.noop.core.CoreTrainingReminders
-import com.noop.notif.SessionRatingReminderWorker
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -79,7 +76,7 @@ internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel) {
                     onPlus = { val v = (stepGoal + 500).coerceAtMost(30_000); if (save(CorePrefs.STEP_GOAL, v)) stepGoal = v })
         }
     }
-    GoalNotificationsCard(inSettings = true)
+    SettingsCard(null, null) { NotificationShortcut(NotificationTarget.Goals, R.string.goal_notifications) }
     val longestText = if (streaks.longest == 1) stringResource(R.string.forge_sg_longest_one)
                       else stringResource(R.string.forge_sg_longest_n, streaks.longest)
     SettingsCard(stringResource(R.string.forge_sg_motivation), longestText) {
@@ -129,7 +126,7 @@ private fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<
 
 /**
  * Fork (DX23876), Android parity plan 2.3: Settings › Training as iOS has it (`trainingCard`, `guidedTrainingCard`),
- * limited to what Android's training uses: the session rating reminder, the weight unit, a new exercise's sets and
+ * limited to what Android's training uses: the weight unit, a new exercise's sets and
  * rest, per-set effort, the rest timer, the exercise media and workout suggestions.
  */
 @Composable
@@ -143,7 +140,6 @@ internal fun TrainingSettingsSection(
     val scope = rememberCoroutineScope()
     val prefs = remember { NoopPrefs.of(context) }
     val stored = remember { CorePrefs.read(context) }
-    var rating by remember { mutableStateOf(CoreTrainingReminders.prompt(context)) }
     var effort by remember { mutableStateOf(prefs.getString(CorePrefs.EFFORT_SCALE, null) ?: stored.optString(CorePrefs.EFFORT_SCALE, "rpe")) }
     var unit by remember { mutableStateOf(prefs.getString(CorePrefs.WEIGHT_UNIT, null) ?: stored.optString(CorePrefs.WEIGHT_UNIT, "kilograms")) }
     var sets by remember { mutableStateOf(stored.optInt(CorePrefs.NEW_EXERCISE_SETS, 3)) }
@@ -175,18 +171,6 @@ internal fun TrainingSettingsSection(
         SettingRow(stringResource(R.string.forge_st_set_effort)) {
             MenuPicker(effortLabels[effortIds.indexOf(effort).coerceAtLeast(0)], effortLabels.indices.toList(), label = { effortLabels[it] }) { i ->
                 if (CorePrefs.write(context, CorePrefs.EFFORT_SCALE, effortIds[i])) effort = effortIds[i]
-            }
-        }
-    }
-    val ratingIds = listOf("off", "whenUseful", "always")
-    val ratingLabels = listOf(stringResource(R.string.forge_rating_reminder_off),
-        stringResource(R.string.forge_rating_reminder_useful), stringResource(R.string.forge_rating_reminder_always))
-    SettingsCard(null, stringResource(R.string.forge_st_rating_note)) {
-        SettingRow(stringResource(R.string.forge_st_rating)) {
-            MenuPicker(ratingLabels[ratingIds.indexOf(rating).coerceAtLeast(0)], ratingLabels.indices.toList(), label = { ratingLabels[it] }) { i ->
-                rating = ratingIds[i]
-                prefs.edit().putString(CoreTrainingReminders.PREFERENCE, rating).apply()
-                scope.launch { withContext(Dispatchers.IO) { SessionRatingReminderWorker.synchronize(context) } }
             }
         }
     }
@@ -250,6 +234,8 @@ internal fun TrainingSettingsSection(
         }
     }
     SettingsCard(null, null) {
+        NotificationShortcut(NotificationTarget.Training, R.string.training_notifications)
+        RowDivider()
         LinkRow(stringResource(R.string.training_wrist_alerts), null,
                 trailingIcon = Icons.AutoMirrored.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.WristAlerts) }
         RowDivider()

@@ -8871,6 +8871,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="notif_until_tapped_help">每两秒振动一次。轻点手环两下即可停止振动，此时不会执行平时的轻点操作。</string>
     <string name="notif_app_channels">通知渠道</string>
     <string name="notif_app_channels_empty">此应用发送通知后，相关渠道会显示在这里。</string>
+    <string name="goal_notifications">目标通知</string>
+    <string name="training_notifications">训练通知</string>
     <string name="training_wrist_alerts">训练手腕提醒</string>
     <string name="training_wrist_disabled">请在设置中开启手腕震动提醒以使用这些提示。</string>
     <string name="notif_manage_app_alerts">管理应用通知提醒</string>

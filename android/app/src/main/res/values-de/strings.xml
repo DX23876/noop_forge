@@ -8988,6 +8988,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_until_tapped_help">Vibriert alle zwei Sekunden einmal. Doppeltes Tippen auf das Band stoppt die Vibration anstelle der üblichen Aktion.</string>
     <string name="notif_app_channels">Benachrichtigungskanäle</string>
     <string name="notif_app_channels_empty">Die Kanäle erscheinen, sobald diese App eine Benachrichtigung sendet.</string>
+    <string name="goal_notifications">Zielbenachrichtigungen</string>
+    <string name="training_notifications">Trainingsbenachrichtigungen</string>
     <string name="training_wrist_alerts">Vibrationshinweise beim Training</string>
     <string name="training_wrist_disabled">Aktiviere die Handgelenk-Hinweise in den Einstellungen, um diese Signale zu nutzen.</string>
     <string name="notif_manage_app_alerts">Hinweise für App-Benachrichtigungen verwalten</string>
