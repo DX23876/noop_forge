@@ -8256,7 +8256,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="quiet_subtitle">Режим сна и «Не беспокоить»</string>
     <string name="quiet_lead">Начинать до сна</string>
     <string name="wrist_follow_dnd">Учитывать режим «Не беспокоить»</string>
-    <string name="wrist_follow_dnd_help">В режиме «Не беспокоить» браслет не вибрирует даже во время тренировок и проверок вибрации. Запланированные будильники остаются активными.</string>
+    <string name="wrist_follow_dnd_help">Режим «Не беспокоить» отключает те же оповещения на браслете, что и тихие часы, даже вне расписания.</string>
     <string name="quiet_dnd">Не беспокоить</string>
     <string name="quiet_dnd_schedule">Расписание тихих часов в Android</string>
     <string name="quiet_dnd_detail">Включать режим «Не беспокоить» в тихие часы с учётом исключений Android.</string>

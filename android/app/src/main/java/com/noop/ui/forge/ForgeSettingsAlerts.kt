@@ -473,9 +473,9 @@ private fun WristAlertBehaviour(enabled: Boolean) {
         NotifPrefs.setBool(context, NotifPrefs.WORN, it)
     }
     RowDivider()
-    // Strap actions and manual buzzes remain available even when the master switch is off.
     var followDnd by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.FOLLOW_DND, false)) }
-    ToggleRow(stringResource(R.string.wrist_follow_dnd), stringResource(R.string.wrist_follow_dnd_help), followDnd) {
+    ToggleRow(stringResource(R.string.wrist_follow_dnd), stringResource(R.string.wrist_follow_dnd_help),
+              followDnd, enabled = enabled) {
         followDnd = it
         NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, it)
     }

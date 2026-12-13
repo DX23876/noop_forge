@@ -58,7 +58,7 @@ class WristAlertAppsTest {
     }
 
     @Test
-    fun followDndDefaultsOffAndMutesChannelTestsAndTrainingOnlyWhileActive() {
+    fun followDndDefaultsOffAndUsesQuietHoursExemptions() {
         val manager = context.getSystemService(NotificationManager::class.java)!!
         shadowOf(manager).setNotificationPolicyAccessGranted(true)
         val live = LiveState(connected = true, bonded = true, worn = true)
@@ -76,8 +76,12 @@ class WristAlertAppsTest {
             manager.setInterruptionFilter(filter)
             assertTrue(NotifPrefs.mutedByDnd(context))
             assertNull(pattern())
-            assertNull(pattern(test = true))
-            assertFalse(NotifPrefs.canBuzz(context, true, gate = HapticPrefs.TARGET_ZONE))
+            assertEquals(BuzzPattern.UntilTapped, pattern(test = true))
+            assertFalse(NotifPrefs.canBuzz(context, true))
+            for (gate in listOf(HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION,
+                                HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE)) {
+                assertTrue(NotifPrefs.canBuzz(context, true, gate = gate))
+            }
         }
         manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
         assertEquals(BuzzPattern.UntilTapped, pattern())

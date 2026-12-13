@@ -5064,7 +5064,6 @@ class WhoopBleClient(
      * "buzz the strap now" action use [buzzStrapOnce] instead (#921).
      */
     fun buzz(loops: Int = 2) {
-        if (NotifPrefs.mutedByDnd(context)) return
         val n = loops.coerceIn(1, 255)
         send(CommandNumber.RUN_HAPTICS_PATTERN, buzzPayload(n, connectedFamily))
         log("Buzz: patternId=2 loops=$n")
@@ -5099,7 +5098,6 @@ class WhoopBleClient(
      * That gate is intentional and unchanged; the maverick buzz alone is the confirmed 5/MG one-shot.
      */
     fun buzzStrapOnce() {
-        if (NotifPrefs.mutedByDnd(context)) return
         send(CommandNumber.RUN_HAPTICS_PATTERN, byteArrayOf(2, 3, 0, 0, 0), withResponse = true)
         if (connectedFamily == DeviceFamily.WHOOP5) {
             log("Buzz: one-shot fired (5/MG maverick buzz, acked)")
@@ -5145,7 +5143,6 @@ class WhoopBleClient(
      * feels as "longer vs shorter". Pulse-feel timing can only be confirmed on a real strap motor.
      */
     fun buzzTimeNow(is24h: Boolean = false, nowMs: Long = System.currentTimeMillis()) {
-        if (NotifPrefs.mutedByDnd(context)) return
         val cal = java.util.Calendar.getInstance().apply { timeInMillis = nowMs }
         val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
         val minute = cal.get(java.util.Calendar.MINUTE)

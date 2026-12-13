@@ -402,10 +402,10 @@ internal object NotifPrefs {
         }
     }
 
-    /** Channel tests ignore quiet hours and wear, but still require an enabled, visible channel. */
+    /** Channel tests ignore Quiet Hours, DND and wear, but still require an enabled, visible channel. */
     fun playablePattern(ctx: Context, appId: String, channelId: String, live: LiveState, test: Boolean): BuzzPattern? {
         if (!live.connected || !live.bonded || !channelEnabled(ctx, appId, channelId)) return null
-        val allowed = if (test) getBool(ctx, MASTER, false) && !mutedByDnd(ctx) else canBuzz(ctx, live.worn)
+        val allowed = if (test) getBool(ctx, MASTER, false) else canBuzz(ctx, live.worn)
         if (!allowed || (appId == ctx.packageName && NoopWristChannels.isHidden(ctx, channelId))) return null
         return channelPattern(ctx, appId, channelId)
     }
@@ -413,11 +413,10 @@ internal object NotifPrefs {
     /** Read at delivery time so queued cues follow changes to wrist settings and wear state. */
     fun canBuzz(ctx: Context, worn: Boolean, at: Calendar? = null, gate: String? = null): Boolean {
         if (!getBool(ctx, MASTER, false) || (!worn && getBool(ctx, WORN, true))) return false
-        if (mutedByDnd(ctx)) return false
         return when (gate) {
             HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION,
             HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE -> true
-            else -> !inQuietHours(ctx, at)
+            else -> !inQuietHours(ctx, at) && !mutedByDnd(ctx)
         }
     }
 

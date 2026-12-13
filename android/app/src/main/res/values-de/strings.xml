@@ -8175,7 +8175,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="quiet_subtitle">Schlafzeiten und Nicht stören</string>
     <string name="quiet_lead">Beginn vor dem Zubettgehen</string>
     <string name="wrist_follow_dnd">„Nicht stören“ beachten</string>
-    <string name="wrist_follow_dnd_help">Bei „Nicht stören“ bleiben Vibrationen am Handgelenk aus, auch beim Training und bei Tests. Geplante Wecker bleiben aktiv.</string>
+    <string name="wrist_follow_dnd_help">Bei „Nicht stören“ werden auch außerhalb der Ruhezeiten dieselben Vibrationen wie während der Ruhezeiten stummgeschaltet.</string>
     <string name="quiet_dnd">Nicht stören</string>
     <string name="quiet_dnd_schedule">Ruhezeiten in Android</string>
     <string name="quiet_dnd_detail">Während der Ruhezeiten gilt „Nicht stören“ mit deinen Android-Ausnahmen.</string>
