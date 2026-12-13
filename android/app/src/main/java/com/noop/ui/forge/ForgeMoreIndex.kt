@@ -607,7 +607,8 @@ internal fun ForgeAlarmPage(viewModel: AppViewModel, onBack: () -> Unit, picture
     var notifications by rememberSaveable { mutableStateOf(false) }
     val states = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     if (notifications) {
-        ForgeSettings(viewModel, onClose = { notifications = false }, initialPage = ForgeSettingsPage.Notifications)
+        ForgeSettings(viewModel, onClose = { notifications = false }, initialPage = ForgeSettingsPage.Notifications,
+                      fromAlarm = true)
     } else {
         states.SaveableStateProvider("alarms") {
             Hosted(stringResource(R.string.nav_alarms), onBack, picture = picture) {

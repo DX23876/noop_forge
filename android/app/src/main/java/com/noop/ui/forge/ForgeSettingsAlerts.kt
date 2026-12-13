@@ -93,9 +93,9 @@ import java.util.Locale
 // MARK: - Strap Actions
 
 @Composable
-private fun TrainingShortcutTarget(scroll: ScrollState, fromTraining: Boolean, content: @Composable () -> Unit) {
-    // Only the Training shortcut jumps here. Preserve manual scrolling on Back and rotation.
-    var jumpPending by rememberSaveable { mutableStateOf(fromTraining) }
+private fun SettingsShortcutTarget(scroll: ScrollState, jumpToCard: Boolean, content: @Composable () -> Unit) {
+    // Only shortcut navigation jumps to the card. Preserve manual scrolling on Back and rotation.
+    var jumpPending by rememberSaveable { mutableStateOf(jumpToCard) }
     var cardTop by remember { mutableStateOf<Int?>(null) }
     val anchor = if (jumpPending) Modifier.onGloballyPositioned {
         cardTop = it.positionInParent().y.toInt()
@@ -119,7 +119,7 @@ internal fun StrapActionsSection(
     fromTraining: Boolean,
 ) {
     DoubleTapCard(viewModel)
-    TrainingShortcutTarget(scroll, fromTraining) {
+    SettingsShortcutTarget(scroll, fromTraining) {
         val context = LocalContext.current
         var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
         SettingsCard(stringResource(R.string.forge_training), stringResource(R.string.forge_tap_setting_note)) {
@@ -342,7 +342,7 @@ internal fun WristAlertsSection(
             onOpenPage(ForgeSettingsPage.StrapActions)
         }
     }
-    TrainingShortcutTarget(scroll, fromTraining) { TrainingWristCard(master) }
+    SettingsShortcutTarget(scroll, fromTraining) { TrainingWristCard(master) }
     HealthWristCard(viewModel, master)
 }
 
@@ -370,7 +370,22 @@ private fun TrainingWristCard(master: Boolean) {
 }
 
 @Composable
-internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+internal fun NotificationsSection(
+    viewModel: AppViewModel,
+    onOpen: (ForgeSettingsSub) -> Unit,
+    scroll: ScrollState,
+    fromAlarm: Boolean,
+) {
+    BatteryCard(viewModel)
+    DailyReportsCard()
+    TrainingAlertsCard(viewModel)
+    SettingsShortcutTarget(scroll, fromAlarm) { SleepAlertsCard(viewModel) }
+    HealthAlertsCard(viewModel, onOpen)
+    ReportNotificationsCard()
+}
+
+@Composable
+private fun SleepAlertsCard(viewModel: AppViewModel) {
     val windDown by viewModel.windDownEnabled.collectAsStateWithLifecycle()
     SettingsCard(stringResource(R.string.nav_sleep), null, active = windDown) {
         ToggleRow(
@@ -380,11 +395,6 @@ internal fun NotificationsSection(viewModel: AppViewModel, onOpen: (ForgeSetting
             onChange = viewModel::setWindDownEnabled,
         )
     }
-    BatteryCard(viewModel)
-    DailyReportsCard()
-    TrainingAlertsCard(viewModel)
-    HealthAlertsCard(viewModel, onOpen)
-    ReportNotificationsCard()
 }
 
 @Composable
