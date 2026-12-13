@@ -135,9 +135,19 @@ internal fun StrapActionsSection(
     onOpenPage: (ForgeSettingsPage) -> Unit,
 ) {
     DoubleTapCard(viewModel)
+    val master = rememberWristAlertsEnabled()
     SettingsCard(null, null) {
         LinkRow(stringResource(R.string.forge_tap_setting), null,
                 trailingIcon = Icons.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.Training) }
+        RowDivider()
+        LinkRow(
+            stringResource(R.string.notif_manage_app_alerts),
+            if (master) stringResource(R.string.strap_actions_stop_alert, stringResource(R.string.notif_until_tapped))
+            else stringResource(R.string.wrist_master_off),
+            trailingIcon = Icons.Rounded.OpenInNew,
+        ) {
+            if (master) onOpen(ForgeSettingsSub.WristAlerts) else onOpenPage(ForgeSettingsPage.WristAlerts)
+        }
     }
     // Android only (A-11): the nap review list has no iOS twin, so it keeps its own screen one row away.
     SettingsCard(stringResource(R.string.l10n_automations_screen_nap_detection_ca2dedf5), null) {
