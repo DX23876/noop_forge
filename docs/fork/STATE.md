@@ -808,3 +808,13 @@ metrics card, page pictures beside the titles of eleven hosted pages (a4f1ff892)
 wearer's language. Checked: core `swift test` for the touched suites, `compileFullDebugKotlin`, the i18n gate, the
 doc lint, the Tools Python tests (757, after d360699e2), the NOOPiOS simulator build (Xcode 27.2, not the pinned
 26.6), the demo APK. Left as is: the stress chart's colour gradient, the iPhone's avatar on the profile row.
+
+Screen comparison round 2026-12-13 (two read passes over the code, then an emulator photo per changed page): the
+walking and running plan on Android has its settings (days, race, end; the core's `ladder.make` keeps start and
+stage while the kind stays) and shows its days once the guidance read wrote them; setup buttons and texts as on
+the iPhone; training settings in the iPhone's order; past workout with a duration stepper; History grouped by week
+with totals; "Done before" in the exercise library (core op `training.doneBefore`, one row per lift, on the iPhone
+too); Analysis as four tiles with "Fitness & progress" as its own page; "Bring in history" and a segmented step
+source in Devices and data sources. Checked: core `swift build` and the touched tests, `compileDemoDebugKotlin`,
+the demo APK on the emulator, the i18n gate, the Tools tests (757), the doc lint. Known gap: Android's "Fitness &
+progress" has neither the iPhone's progress section for chosen lifts and sports nor its VO2max card.

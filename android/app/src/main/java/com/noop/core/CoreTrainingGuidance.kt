@@ -203,6 +203,10 @@ object TrainingGuidanceHolder {
     val snapshot: kotlinx.coroutines.flow.StateFlow<CoreTrainingGuidance.Snapshot?> = state
     private val lock = kotlinx.coroutines.sync.Mutex()
     @Volatile private var loadedKey: String? = null
+    private val count = kotlinx.coroutines.flow.MutableStateFlow(0)
+    /** Counts finished reads. Each one has also written the walking and running plans' days, so what shows those
+     *  days reads again when this moves, even when the snapshot itself is unchanged. */
+    val loads: kotlinx.coroutines.flow.StateFlow<Int> = count
 
     /** Reads the snapshot unless one for `revision` and `generation` is already loaded. Call off the main thread. */
     suspend fun ensure(context: Context, revision: Long, generation: Int, maxHR: Double?, sex: String,
@@ -215,6 +219,7 @@ object TrainingGuidanceHolder {
             val fresh = CoreTrainingGuidance.read(context, maxHR, sex, dismissed)
             state.value = fresh
             loadedKey = key
+            count.value += 1
             // The coupled band helpers read today's capped band from here (Training Load plan, Q14).
             com.noop.ui.todayBandOverride = fresh?.advice?.let { a ->
                 val low = a.band21Low; val high = a.band21High

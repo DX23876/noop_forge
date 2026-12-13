@@ -236,8 +236,13 @@ struct TrainingExerciseLibraryView: View {
         }
     }
 
+    /// One row per lift: the same exercise from two catalogues shares its history (`ExerciseIdentity`).
     private var doneBefore: [TrainingExercise] {
-        exercises.filter { performance.records(for: $0.id, mode: $0.mode).sessionCount > 0 }
+        var seen = Set<String>()
+        return exercises.filter {
+            performance.records(for: $0.id, mode: $0.mode).sessionCount > 0
+                && seen.insert(ExerciseIdentity.historyKey($0) ?? $0.id).inserted
+        }
     }
 
     /// A row with the wearer's own record in place of the catalogue's description.

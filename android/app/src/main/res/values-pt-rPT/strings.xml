@@ -1724,11 +1724,11 @@
     <string name="onboarding_expectation_whoop_support_body">O WHOOP 4.0 foi testado e funciona de ponta a ponta. O WHOOP 5.0/MG é mais recente: a frequência cardíaca em direto já funciona, mas as métricas mais avançadas (recuperação, esforço e sono) para 5/MG ainda estão em desenvolvimento. O NOOP indica-te sempre o que está disponível e o que continua em desenvolvimento.</string>
     <string name="onboarding_expectation_scores_body">A frequência cardíaca em direto fica disponível de imediato. A recuperação, o esforço e o sono tornam-se mais precisos à medida que o NOOP aprende a tua linha de base nas primeiras noites de utilização. Queres ver já o teu histórico? Importa a tua exportação WHOOP em Fontes de dados e esta será adicionada em cerca de um minuto.</string>
     <string name="onboarding_expectation_local_body">Sem conta, sem cloud e sem sincronização. O NOOP comunica apenas com a tua bracelete e mantém tudo local. Os teus dados são só teus.</string>
-    <string name="onboarding_bluetooth_subtitle">O NOOP utiliza Bluetooth para encontrar a tua bracelete. Quando continuares, concede a permissão para que a possa procurar.</string>
+    <string name="onboarding_bluetooth_subtitle">O telemóvel pedirá o Bluetooth dentro de instantes.</string>
     <string name="onboarding_bluetooth_local_body">O NOOP fala com a pulseira diretamente por Bluetooth. Sem servidor pelo meio: cada medição fica neste dispositivo.</string>
     <string name="onboarding_bluetooth_permission">Quando o Android pedir, permite o acesso ao Bluetooth para que o NOOP possa procurar a tua bracelete e estabelecer ligação.</string>
     <string name="onboarding_whoop_pairing_mode">O WHOOP 5.0/MG pode ter de ser colocado no modo de emparelhamento na primeira vez, com a aplicação oficial da WHOOP fechada.</string>
-    <string name="onboarding_wear_subtitle">O sensor precisa de estar em contacto com a pele para que os dados comecem a ser úteis.</string>
+    <string name="onboarding_wear_subtitle">E certifique-se de que está carregado.</string>
     <string name="onboarding_wear_snug">Usa a bracelete bem ajustada no pulso ou no bíceps, com o sensor contra a pele.</string>
     <string name="onboarding_wear_charge">Se a bateria estiver fraca, deixa-a carregar durante alguns minutos.</string>
     <string name="onboarding_wear_nearby">Mantém a bracelete perto deste telemóvel durante o emparelhamento e a primeira sincronização.</string>
@@ -1760,11 +1760,11 @@
     <string name="onboarding_health_connect_denied">O acesso ao Health Connect não foi concedido.</string>
     <string name="onboarding_import_subtitle">Opcional: importa os teus dados agora ou ignora este passo e regressa a Fontes de dados mais tarde.</string>
     <string name="onboarding_import_history_body">Uma exportação WHOOP adiciona dados anteriores de recuperação, esforço, sono e treinos. O Health Connect pode adicionar passos, FC, VFC, sono e peso a partir de fontes Android.</string>
-    <string name="onboarding_notifications_subtitle">O NOOP mantém a tua bracelete ligada em segundo plano. Quando continuares, permite as notificações para que possa mostrar o estado da ligação e avisar-te no pulso.</string>
+    <string name="onboarding_notifications_subtitle">O NOOP pode bater no teu pulso quando o teu telemóvel precisar de ti. Não é necessário olhar para o ecrã.</string>
     <string name="onboarding_notifications_status_body">O NOOP mantém a ligação Bluetooth aberta em segundo plano para que os teus dados se mantenham atualizados. Uma única notificação de baixa prioridade indica que a bracelete está ligada, sem te incomodar.</string>
-    <string name="onboarding_notifications_alerts">Os alertas no pulso, como os lembretes de esforço e o teu alarme inteligente, também chegam como notificações.</string>
+    <string name="onboarding_notifications_alerts">Os estímulos de tensão e o teu alarme inteligente tocam o teu pulso da mesma forma.</string>
     <string name="onboarding_notifications_permission">Quando o Android pedir, permite as notificações para que o NOOP te possa manter informado.</string>
-    <string name="onboarding_appearance_subtitle">Por predefinição, o NOOP segue o tema do sistema, mas também podes escolher Claro ou Escuro. Podes alterar esta opção a qualquer momento em Definições → Aspeto.</string>
+    <string name="onboarding_appearance_subtitle">Escolha o aspeto do NOOP. Todo o aplicativo é atualizado à medida que toca. Pode alterar isto a qualquer momento em Definições → Aparência.</string>
     <string name="onboarding_system">Sistema</string>
     <string name="onboarding_theme_follow_system">É utilizada a definição de tema claro ou escuro do teu telemóvel.</string>
     <string name="onboarding_theme_light_description">Destaques em azul-escuro sobre um fundo claro e acolhedor.</string>
@@ -8987,4 +8987,14 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="ws_close">Fechar</string>
     <string name="ws_outdoor">Exterior</string>
     <string name="ob_your_name">O teu nome</string>
+    <string name="onboarding_cta_get_started">Comece</string>
+    <string name="onboarding_cta_understand">Compreendo</string>
+    <string name="onboarding_cta_wearing">estou a usar</string>
+    <string name="onboarding_cta_set_up_today">Preparar o meu Hoje</string>
+    <string name="onboarding_cta_skip">Saltar por enquanto</string>
+    <string name="onboarding_notifications_buzz_title">Um buzz, não um banner</string>
+    <string name="onboarding_notifications_buzz_body">Quando as aplicações do telemóvel que escolher enviam uma notificação, o NOOP toca na tua bracelete: Slack, Calendário, Mensagens, o que for importante. Tudo permanece no teu telemóvel.</string>
+    <string name="onboarding_notifications_pick_apps">Escolha quais as aplicações que chegam ao teu pulso em Definições → Notificações.</string>
+    <string name="cx_add_workout_subtitle">Registe uma sessão que tenha acompanhado noutro local.</string>
+    <string name="cx_edit_workout_subtitle">Ajuste os detalhes desta sessão.</string>
 </resources>

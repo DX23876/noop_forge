@@ -159,6 +159,8 @@ private sealed interface TrainingPage {
     data object Load : TrainingPage
     data object Strength : TrainingPage
     data object Cardio : TrainingPage
+    /** "Fitness & progress", behind its analysis tile as on iOS. */
+    data object Fitness : TrainingPage
     data object History : TrainingPage
     data object Workouts : TrainingPage
     data object HevyRoutines : TrainingPage
@@ -472,7 +474,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // The new design lists every recent activity with its Effort, as iOS's `recentActivities`.
         if (showH) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
             // As iOS: "All" opens the Workouts page, a session opens itself.
-            TrainingSectionHead(stringResource(R.string.forge_tr_recent), stringResource(R.string.forge_tr_all_link)) {
+            TrainingSectionHead(com.noop.core.StudioText.t("Last 30 days"), stringResource(R.string.forge_tr_all_link)) {
                 page = TrainingPage.Workouts
             }
             TrainingRecentList(workouts, viewModel, onEdit = { row, copy -> recentEditing = row to copy }) { recentOpen = it }
@@ -491,18 +493,11 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             }
         }
 
-        // What is used every day comes first, the reflective cards follow (critique 2026-12-01), as iOS orders them:
-        // your fitness with the self tests, then what works for you, compact until opened.
-        if (showA) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-            ForgeFitnessProfileCard(flagshipKey, workoutRunning = activeWorkout != null,
-                                    onStartWalk = { pendingTest = "sixMinuteWalk"; startWithGps() })
-            ForgeWhatWorksCard(flagshipKey)
-        }
-
         // The new design's Key metrics after the recent sessions, as iOS orders them.
         if (showA) {
             TrainingKeyMetrics(s.week, viewModel, onWorkouts = { page = TrainingPage.History }, onCardio = { page = TrainingPage.Cardio })
-            TrainingAnalysisGroup(onLoad = { page = TrainingPage.Load }, onStrength = { page = TrainingPage.Strength },
+            TrainingAnalysisGroup(onLoad = { page = TrainingPage.Load }, onFitness = { page = TrainingPage.Fitness },
+                                  onStrength = { page = TrainingPage.Strength },
                                   onCardio = { page = TrainingPage.Cardio }, onGoals = { more.push(MoreRoute.Dest(MoreDest.Goals)) })
         }
 
@@ -633,6 +628,15 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                                                                onCardio = { page = TrainingPage.Cardio })
                     TrainingPage.Strength -> ForgeStrengthHub(onClose = close, onStart = { start(listOf(it)) },
                                                               onOpenPlan = { page = TrainingPage.PlanLibrary })
+                    TrainingPage.Fitness -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                            .statusBarsPadding().navigationBarsPadding().padding(ForgeMetrics.screenPadding),
+                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                        // Your fitness with the self tests, then what works for you, compact until opened.
+                        PageTitle(com.noop.core.StudioText.t("Fitness & progress"), close)
+                        ForgeFitnessProfileCard(flagshipKey, workoutRunning = activeWorkout != null,
+                                                onStartWalk = { pendingTest = "sixMinuteWalk"; close(); startWithGps() })
+                        ForgeWhatWorksCard(flagshipKey)
+                    }
                     TrainingPage.Cardio -> ForgeCardioPage(onClose = close, onStartTest = { kind ->
                         pendingTest = kind; close(); startWithGps()
                     })
@@ -1797,20 +1801,26 @@ private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onD
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-            Text(stringResource(R.string.forge_th_workout_settings), style = Forge.type.headline, color = Forge.colors.text)
-            ForgeGuidanceSettings(onChanged)
-            // The wearer's own interval templates (owner 2026-12-12), as iOS's training settings row.
+            val words = remember { com.noop.core.CoreTrainingFlagship.texts() }
+            Box(Modifier.fillMaxWidth()) {
+                Text(com.noop.core.StudioText.t("Training settings"), style = Forge.type.headline, color = Forge.colors.text,
+                     modifier = Modifier.align(Alignment.Center))
+                Box(Modifier.align(Alignment.CenterEnd)) { TintButton(words?.more?.done.orEmpty(), onClick = onDismiss) }
+            }
             var templatesOpen by remember { mutableStateOf(false) }
             val templatesTitle = remember { com.noop.ui.IntervalCore.words().optString("templates") }
-            ForgeCard {
-                Row(Modifier.fillMaxWidth().clickable { templatesOpen = true }.padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(templatesTitle, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textSecondary)
+            ForgeGuidanceSettings(onChanged) {
+                ForgeModeSettings(detailMode) { onChanged() }
+                // The wearer's own interval templates (owner 2026-12-12), as iOS's training settings row.
+                ForgeCard {
+                    Row(Modifier.fillMaxWidth().clickable { templatesOpen = true }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(templatesTitle, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textSecondary)
+                    }
                 }
             }
             if (templatesOpen) com.noop.ui.IntervalTemplatesDialog { templatesOpen = false }
-            ForgeModeSettings(detailMode) { onChanged() }
             ForgeSafetySettings(onChanged)
         }
     }

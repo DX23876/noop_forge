@@ -1749,11 +1749,11 @@
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 est testé et fonctionne de bout en bout. WHOOP 5.0/MG est plus récent : la fréquence cardiaque en direct fonctionne déjà, mais les métriques plus avancées (récupération, effort et sommeil) pour 5/MG sont encore en développement. NOOP vous indique toujours ce qui est disponible et ce qui est encore en cours de développement.</string>
     <string name="onboarding_expectation_scores_body">La fréquence cardiaque en direct est disponible instantanément. La récupération, l\'effort et le sommeil gagnent en précision à mesure que NOOP apprend votre référence pendant les premières nuits de port. Vous voulez voir votre historique maintenant ? Importez votre export WHOOP dans Sources de données : il sera ajouté en une minute environ.</string>
     <string name="onboarding_expectation_local_body">Pas de compte, pas de cloud, pas de synchronisation. NOOP communique uniquement avec votre bracelet et conserve tout en local. Vos données n\'appartiennent qu\'à vous.</string>
-    <string name="onboarding_bluetooth_subtitle">NOOP utilise le Bluetooth pour trouver votre bracelet. Lorsque vous continuez, accordez l\'autorisation afin qu\'il puisse le rechercher.</string>
+    <string name="onboarding_bluetooth_subtitle">Votre téléphone va demander l\'accès Bluetooth dans un instant.</string>
     <string name="onboarding_bluetooth_local_body">NOOP parle directement à ton bracelet en Bluetooth. Aucun serveur entre les deux : chaque mesure reste sur cet appareil.</string>
     <string name="onboarding_bluetooth_permission">Lorsque Android vous le demande, autorisez le Bluetooth afin que NOOP puisse rechercher votre bracelet et s\'y connecter.</string>
     <string name="onboarding_whoop_pairing_mode">Le WHOOP 5.0/MG peut devoir être placé en mode d\'association la première fois, avec l\'application WHOOP officielle fermée.</string>
-    <string name="onboarding_wear_subtitle">Le capteur doit être en contact avec la peau pour que les données commencent à être exploitables.</string>
+    <string name="onboarding_wear_subtitle">Et assurez-vous qu\'il est chargé.</string>
     <string name="onboarding_wear_snug">Portez-le bien ajusté au poignet ou au biceps, le capteur contre la peau.</string>
     <string name="onboarding_wear_charge">Si la batterie est faible, laissez-le charger quelques minutes.</string>
     <string name="onboarding_wear_nearby">Gardez-le près de ce téléphone pendant l\'association et la première synchronisation.</string>
@@ -1785,11 +1785,11 @@
     <string name="onboarding_health_connect_denied">L\'accès à Health Connect n\'a pas été accordé.</string>
     <string name="onboarding_import_subtitle">Facultatif : importez vos données maintenant ou ignorez cette étape et revenez à Sources de données plus tard.</string>
     <string name="onboarding_import_history_body">Un export WHOOP ajoute les anciennes données de récupération, d\'effort, de sommeil et d\'entraînement. Health Connect peut ajouter les pas, la FC, la VFC, le sommeil et le poids depuis des sources Android.</string>
-    <string name="onboarding_notifications_subtitle">NOOP maintient votre bracelet connecté en arrière-plan. Lorsque vous continuez, autorisez les notifications afin qu\'il puisse afficher l\'état de la connexion et vous avertir au poignet.</string>
+    <string name="onboarding_notifications_subtitle">NOOP peut tapoter votre poignet lorsque votre téléphone a besoin de vous. Aucun coup d\'œil à l\'écran n\'est nécessaire.</string>
     <string name="onboarding_notifications_status_body">NOOP maintient la connexion Bluetooth ouverte en arrière-plan pour que vos données restent à jour. Une seule notification de faible priorité indique que le bracelet est connecté, sans vous déranger.</string>
-    <string name="onboarding_notifications_alerts">Les alertes au poignet, comme les rappels d\'effort et votre alarme intelligente, arrivent également sous forme de notifications.</string>
+    <string name="onboarding_notifications_alerts">Les rappels d\'effort et votre alarme intelligente tapotent votre poignet de la même façon.</string>
     <string name="onboarding_notifications_permission">Lorsque Android vous le demande, autorisez les notifications afin que NOOP puisse vous tenir informé.</string>
-    <string name="onboarding_appearance_subtitle">Par défaut, NOOP suit le thème du système, mais vous pouvez aussi choisir Clair ou Sombre. Vous pouvez modifier ce réglage à tout moment dans Paramètres → Apparence.</string>
+    <string name="onboarding_appearance_subtitle">Choisissez l\'apparence de NOOP. Toute l\'application se met à jour au fur et à mesure. Vous pouvez changer cela à tout moment dans Paramètres → Apparence.</string>
     <string name="onboarding_system">Système</string>
     <string name="onboarding_theme_follow_system">Le réglage clair ou sombre de votre téléphone est utilisé.</string>
     <string name="onboarding_theme_light_description">Des accents bleu profond sur un fond clair et chaleureux.</string>
@@ -8994,4 +8994,14 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="ws_close">Fermer</string>
     <string name="ws_outdoor">Extérieur</string>
     <string name="ob_your_name">Ton prénom</string>
+    <string name="onboarding_cta_get_started">Commencer</string>
+    <string name="onboarding_cta_understand">Compris</string>
+    <string name="onboarding_cta_wearing">Je le porte</string>
+    <string name="onboarding_cta_set_up_today">Préparer mon Aujourd\'hui</string>
+    <string name="onboarding_cta_skip">Passer pour l\'instant</string>
+    <string name="onboarding_notifications_buzz_title">Une vibration, pas une bannière</string>
+    <string name="onboarding_notifications_buzz_body">Quand les applications du téléphone que vous choisissez envoient une notification, NOOP fait vibrer votre bracelet : Slack, Calendrier, Messages, tout ce qui compte. Tout reste sur votre téléphone.</string>
+    <string name="onboarding_notifications_pick_apps">Choisissez quelles apps atteignent votre poignet dans Paramètres → Notifications.</string>
+    <string name="cx_add_workout_subtitle">Enregistrez une séance suivie ailleurs.</string>
+    <string name="cx_edit_workout_subtitle">Ajustez les détails de cette séance.</string>
 </resources>

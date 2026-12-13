@@ -347,7 +347,7 @@ internal fun ForgeInstrumentsCard(instruments: CoreTrainingGuidance.Instruments?
 
 /** Focus, the pulse that does not show effort, the morning advice and the Lab markers (Q3, Q7, Q16, Q19). */
 @Composable
-internal fun ForgeGuidanceSettings(onChanged: () -> Unit) {
+internal fun ForgeGuidanceSettings(onChanged: () -> Unit, afterFocus: @Composable () -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember { NoopPrefs.of(context) }
     val colors = Forge.colors
@@ -368,6 +368,12 @@ internal fun ForgeGuidanceSettings(onChanged: () -> Unit) {
                 }
             }
             Text(stringResource(R.string.forge_tg_focus_caption), style = Forge.type.footnote, color = colors.textSecondary)
+        }
+    }
+    // iOS's order: the focus, then how much detail and the templates, then the switches.
+    afterFocus()
+    ForgeCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingSwitch(stringResource(R.string.forge_tg_pulse_title), stringResource(R.string.forge_tg_pulse_caption), pulse) {
                 pulse = it; prefs.edit().putBoolean(TrainingGuidancePrefs.PULSE_UNRELIABLE, it).apply(); onChanged()
             }

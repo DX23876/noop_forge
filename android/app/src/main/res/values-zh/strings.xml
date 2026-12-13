@@ -1649,11 +1649,11 @@
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 已经过测试，端到端可用。WHOOP 5.0/MG 较新：实时心率现已可用，但 5/MG 的深层指标（恢复、强度和睡眠）仍在研究中。NOOP 始终会告诉你哪些功能已可用、哪些仍在开发。</string>
     <string name="onboarding_expectation_scores_body">实时心率可立即查看。随着 NOOP 在最初几晚的佩戴中了解你的基线，恢复、强度和睡眠数据会越来越准确。想立即查看历史数据？请在“数据来源”中导入 WHOOP 导出文件，大约一分钟即可回填。</string>
     <string name="onboarding_expectation_local_body">无需账号、无需云端、无需同步。NOOP 只与你的手环通信，一切都保留在本地。你的数据只属于你。</string>
-    <string name="onboarding_bluetooth_subtitle">NOOP 使用 Bluetooth 查找你的手环。继续时，请授予权限以便进行扫描。</string>
+    <string name="onboarding_bluetooth_subtitle">手机稍后会请求蓝牙权限。</string>
     <string name="onboarding_bluetooth_local_body">NOOP 通过蓝牙直接连接你的腕带。中间没有服务器：每个读数都留在这台设备上。</string>
     <string name="onboarding_bluetooth_permission">当 Android 提示时，请允许使用 Bluetooth，以便 NOOP 扫描并连接你的手环。</string>
     <string name="onboarding_whoop_pairing_mode">首次连接 WHOOP 5.0/MG 时，可能需要在关闭官方 WHOOP 应用后让手环进入配对模式。</string>
-    <string name="onboarding_wear_subtitle">传感器需要接触皮肤，数据才开始具有参考意义。</string>
+    <string name="onboarding_wear_subtitle">并确保它已充好电。</string>
     <string name="onboarding_wear_snug">将手环贴合地戴在手腕或上臂，确保传感器紧贴皮肤。</string>
     <string name="onboarding_wear_charge">如果电量较低，请先充电几分钟。</string>
     <string name="onboarding_wear_nearby">配对和首次同步期间，请让手环靠近这台手机。</string>
@@ -1685,11 +1685,11 @@
     <string name="onboarding_health_connect_denied">未授予 Health Connect 访问权限。</string>
     <string name="onboarding_import_subtitle">可选：现在导入数据，或跳过并稍后返回“数据来源”。</string>
     <string name="onboarding_import_history_body">WHOOP 导出文件可回填恢复、强度、睡眠和锻炼数据。Health Connect 可从 Android 数据来源添加步数、心率、HRV、睡眠和体重。</string>
-    <string name="onboarding_notifications_subtitle">NOOP 会在后台保持手环连接。继续时，请允许通知，以便显示连接状态并在手腕上提醒你。</string>
+    <string name="onboarding_notifications_subtitle">当你的手机需要你时，NOOP 可以轻拍你的手腕。无需看屏幕。</string>
     <string name="onboarding_notifications_status_body">NOOP 会在后台保持 Bluetooth 连接，让数据持续更新。一条低优先级通知会显示手环已连接，不会打扰你。</string>
-    <string name="onboarding_notifications_alerts">手腕提醒（例如强度提示和智能闹钟）也会以通知形式送达。</string>
+    <string name="onboarding_notifications_alerts">强度提醒和智能闹钟以同样的方式轻叩你的手腕。</string>
     <string name="onboarding_notifications_permission">当 Android 提示时，请允许通知，以便 NOOP 及时向你提供信息。</string>
-    <string name="onboarding_appearance_subtitle">NOOP 默认跟随系统主题，你也可以选择浅色或深色。之后可随时在“设置 → 外观”中更改。</string>
+    <string name="onboarding_appearance_subtitle">选择 NOOP 的外观。点按即可全局生效。之后随时可在设置 → 外观中更改。</string>
     <string name="onboarding_system">系统</string>
     <string name="onboarding_theme_follow_system">跟随手机的浅色或深色设置。</string>
     <string name="onboarding_theme_light_description">深蓝色点缀搭配温暖的浅色背景。</string>
@@ -8801,4 +8801,14 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="ws_close">关闭</string>
     <string name="ws_outdoor">户外</string>
     <string name="ob_your_name">你的名字</string>
+    <string name="onboarding_cta_get_started">开始使用</string>
+    <string name="onboarding_cta_understand">我明白了</string>
+    <string name="onboarding_cta_wearing">我正戴着</string>
+    <string name="onboarding_cta_set_up_today">设置我的“今天”</string>
+    <string name="onboarding_cta_skip">暂时跳过</string>
+    <string name="onboarding_notifications_buzz_title">一次震动，而非横幅</string>
+    <string name="onboarding_notifications_buzz_body">当你选择的手机应用发出通知时，NOOP 会轻震你的手环：Slack、日历、信息，任何重要的应用。一切都留在手机上。</string>
+    <string name="onboarding_notifications_pick_apps">在设置 → 通知中选择哪些应用可以送达你的手腕。</string>
+    <string name="cx_add_workout_subtitle">记录一次你在别处追踪的会话。</string>
+    <string name="cx_edit_workout_subtitle">调整本次会话的详情。</string>
 </resources>

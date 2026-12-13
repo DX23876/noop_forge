@@ -1763,11 +1763,11 @@
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 протестирован и работает полностью. WHOOP 5.0/MG новее: живой пульс работает уже сегодня, но более глубокие метрики (восстановление, нагрузка, сон) для 5/MG всё ещё разбираются. NOOP всегда сообщает, что работает, а что ещё в разработке.</string>
     <string name="onboarding_expectation_scores_body">Пульс в реальном времени доступен сразу. Восстановление, нагрузка и сон становятся точнее по мере того, как NOOP изучает вашу норму за первые ночи ношения. Хотите получить историю прямо сейчас? Импортируйте экспорт WHOOP в разделе «Источники данных» — она подгрузится примерно за минуту.</string>
     <string name="onboarding_expectation_local_body">Ни аккаунта, ни облака, ни синхронизации. NOOP общается только с вашим браслетом и хранит всё локально. Ваши данные принадлежат только вам.</string>
-    <string name="onboarding_bluetooth_subtitle">NOOP использует Bluetooth, чтобы найти ваш браслет. Продолжив, выдайте разрешение, чтобы он мог выполнить поиск.</string>
+    <string name="onboarding_bluetooth_subtitle">Телефон сейчас запросит доступ к Bluetooth.</string>
     <string name="onboarding_bluetooth_local_body">NOOP общается с браслетом напрямую по Bluetooth. Никакого сервера посередине: каждое измерение остаётся на этом устройстве.</string>
     <string name="onboarding_bluetooth_permission">Когда Android спросит, разрешите Bluetooth, чтобы NOOP мог искать и подключаться.</string>
     <string name="onboarding_whoop_pairing_mode">WHOOP 5.0/MG может потребовать режим сопряжения в первый раз, при закрытом официальном приложении WHOOP.</string>
-    <string name="onboarding_wear_subtitle">Датчику нужен контакт с кожей, прежде чем данные начнут что-то значить.</string>
+    <string name="onboarding_wear_subtitle">И убедитесь, что он заряжен.</string>
     <string name="onboarding_wear_snug">Наденьте плотно на запястье или бицепс, датчиком к коже.</string>
     <string name="onboarding_wear_charge">Дайте ему зарядиться несколько минут, если заряд низкий.</string>
     <string name="onboarding_wear_nearby">Держите его рядом с телефоном во время сопряжения и первой синхронизации.</string>
@@ -1799,11 +1799,11 @@
     <string name="onboarding_health_connect_denied">Доступ к Health Connect не предоставлен.</string>
     <string name="onboarding_import_subtitle">Необязательно: импортируйте сейчас или пропустите и вернитесь в «Источники данных» позже.</string>
     <string name="onboarding_import_history_body">Выгрузка WHOOP заполнит восстановление, нагрузку, сон и тренировки. Health Connect может добавить шаги, пульс, ВСР, сон и вес из источников Android.</string>
-    <string name="onboarding_notifications_subtitle">NOOP держит браслет подключённым в фоне. Продолжив, разрешите уведомления, чтобы он мог показывать эту связь и достучаться до вашего запястья.</string>
+    <string name="onboarding_notifications_subtitle">NOOP может слегка постучать по вашему запястью, когда телефону что-то от вас нужно. Смотреть на экран не придётся.</string>
     <string name="onboarding_notifications_status_body">NOOP держит Bluetooth-соединение открытым в фоне, чтобы данные оставались актуальными. Одно уведомление с низким приоритетом показывает, что связь есть. Ничего назойливого.</string>
-    <string name="onboarding_notifications_alerts">Оповещения на запястье (подсказки по нагрузке и умный будильник) тоже приходят как уведомления.</string>
+    <string name="onboarding_notifications_alerts">Подсказки по Нагрузке и умный будильник вибрируют на запястье одинаково.</string>
     <string name="onboarding_notifications_permission">Когда Android спросит, разрешите уведомления, чтобы NOOP мог держать вас в курсе.</string>
-    <string name="onboarding_appearance_subtitle">NOOP по умолчанию следует системе, либо выберите светлую или тёмную тему. Это можно изменить в любой момент в Настройках → Внешний вид.</string>
+    <string name="onboarding_appearance_subtitle">Выберите внешний вид NOOP. Всё приложение обновляется при нажатии. Изменить это можно в любой момент в Настройках → Внешний вид.</string>
     <string name="onboarding_system">Системная</string>
     <string name="onboarding_theme_follow_system">Следует светлой/тёмной настройке вашего телефона.</string>
     <string name="onboarding_theme_light_description">Глубокий синий акцент на тёплой бумаге.</string>
@@ -9065,4 +9065,14 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="ws_close">Закрыть</string>
     <string name="ws_outdoor">На улице</string>
     <string name="ob_your_name">Твоё имя</string>
+    <string name="onboarding_cta_get_started">Начать</string>
+    <string name="onboarding_cta_understand">Понятно</string>
+    <string name="onboarding_cta_wearing">Я его ношу</string>
+    <string name="onboarding_cta_set_up_today">Настроить «Сегодня»</string>
+    <string name="onboarding_cta_skip">Пропустить пока</string>
+    <string name="onboarding_notifications_buzz_title">Вибрация, а не баннер</string>
+    <string name="onboarding_notifications_buzz_body">Когда выбранные вами приложения на телефоне отправляют уведомление, NOOP постукивает браслетом: Slack, Календарь, Сообщения — что угодно важное. Всё остаётся на телефоне.</string>
+    <string name="onboarding_notifications_pick_apps">Выберите, какие приложения могут отправлять уведомления на запястье, в разделе «Настройки → Уведомления».</string>
+    <string name="cx_add_workout_subtitle">Запишите сессию, отслеженную в другом месте.</string>
+    <string name="cx_edit_workout_subtitle">Измените детали этой сессии.</string>
 </resources>

@@ -103,6 +103,13 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
         catalog = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrainingLibrary.catalog(com.noop.core.CoreTraining.effectiveEquipment(context, availablePayload).toList()) }
         loaded = true
     }
+    // The exercises with a recorded session, read after the catalog so the list shows at once.
+    var done by remember { mutableStateOf<List<CoreTrainingLibrary.Done>>(emptyList()) }
+    LaunchedEffect(revision) {
+        done = withContext(Dispatchers.IO) {
+            CoreRead.open(context); CoreTrainingLibrary.doneBefore(dismissedTrainingWorkouts(context))
+        }
+    }
     fun toggleFavorite(id: String) {
         val values = favorites.toMutableSet()
         if (!values.add(id)) values.remove(id)
@@ -177,6 +184,12 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
     val filtersActive = region != null || muscle != null || mode != null || equipment != null || favoritesOnly
     val favoriteRows = remember(c, favorites) { c?.exercises.orEmpty().filter { it.id in favorites } }
     val showFavorites = !favoritesOnly && favoriteRows.isNotEmpty() && query.isBlank() && !filtersActive
+    val doneRows = remember(c, done) {
+        val byId = c?.exercises.orEmpty().associateBy { it.id }
+        done.mapNotNull { d -> byId[d.id]?.let { it to d } }.sortedBy { it.first.title.lowercase() }
+    }
+    val showDone = !favoritesOnly && doneRows.isNotEmpty() && query.isBlank() && !filtersActive
+    val units = strengthUnits()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     LazyColumn(Modifier.fillMaxHeight().widthIn(max = ForgeMetrics.maxContentWidth).fillMaxWidth()
             .statusBarsPadding().navigationBarsPadding().imePadding(), contentPadding = PaddingValues(ForgeMetrics.screenPadding)) {
@@ -251,6 +264,17 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                 section { LibrarySectionTitle(stringResource(R.string.forge_library_favorites)) }
                 itemsIndexed(favoriteRows, key = { _, row -> "fav-" + row.id }) { index, row ->
                     LibraryRow(row, libraryMetadata(row, muscleLabels, equipmentLabels), true, index, favoriteRows.size,
+                        onOpen = { selected = row.id }, onPick = if (onPicked != null) ({ choose(row.id) }) else null,
+                        picked = row.id in picked)
+                }
+            }
+            // What this wearer has done before, with their own record instead of the catalogue's description.
+            if (showDone) {
+                section { LibrarySectionTitle(com.noop.core.StudioText.t("Done before")) }
+                itemsIndexed(doneRows, key = { _, pair -> "done-" + pair.first.id }) { index, (row, record) ->
+                    LibraryRow(row, record.heaviestKg?.let { UnitFormatter.massFromKilograms(it, units) }
+                                   ?: com.noop.core.StudioText.t("%lld sessions", record.sessions),
+                        row.id in favorites, index, doneRows.size,
                         onOpen = { selected = row.id }, onPick = if (onPicked != null) ({ choose(row.id) }) else null,
                         picked = row.id in picked)
                 }

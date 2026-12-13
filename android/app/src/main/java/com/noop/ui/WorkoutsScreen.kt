@@ -2206,8 +2206,12 @@ internal fun ManualWorkoutDialog(
                     )
                 }
                 Spacer(Modifier.width(10.dp))
-                Text(if (editing == null) uiString(R.string.cx_add_workout) else uiString(R.string.cx_edit_workout),
-                    style = NoopType.title2, color = Palette.textPrimary)
+                Column {
+                    Text(if (editing == null) uiString(R.string.cx_add_workout) else uiString(R.string.cx_edit_workout),
+                        style = NoopType.title2, color = Palette.textPrimary)
+                    Text(uiString(if (editing == null) R.string.cx_add_workout_subtitle else R.string.cx_edit_workout_subtitle),
+                        style = NoopType.footnote, color = Palette.textSecondary)
+                }
             }
         },
         text = {
@@ -2240,16 +2244,26 @@ internal fun ManualWorkoutDialog(
                         durationMin = WorkoutEditing.spanDurationMin(startMillis / 1000L, picked / 1000L).toString()
                     },
                 )
-                DialogField(
-                    "Duration (minutes)", durationMin,
-                    onChange = { typed ->
-                        durationMin = typed
-                        typed.trim().toIntOrNull()?.takeIf { it > 0 }?.let { m ->
-                            endMillis = WorkoutEditing.endForDuration(startMillis / 1000L, m) * 1000L
-                        }
-                    },
-                    numeric = true,
-                )
+                // Minus and plus in steps of five, as iOS's duration stepper.
+                val minutes = durationMin.toIntOrNull() ?: 45
+                val setMinutes = { m: Int ->
+                    val next = m.coerceIn(1, 24 * 60)
+                    durationMin = next.toString()
+                    endMillis = WorkoutEditing.endForDuration(startMillis / 1000L, next) * 1000L
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(com.noop.core.StudioText.t("Duration"), style = NoopType.body, color = Palette.textPrimary,
+                         modifier = Modifier.weight(1f))
+                    Text(if (minutes < 60) androidx.compose.ui.res.stringResource(R.string.forge_tw_min, minutes)
+                         else androidx.compose.ui.res.stringResource(R.string.forge_day_h_min, minutes / 60, minutes % 60),
+                         style = NoopType.body, color = Palette.textSecondary)
+                    androidx.compose.material3.TextButton(enabled = minutes > 1, onClick = { setMinutes(minutes - 5) }) {
+                        Text("−", style = NoopType.title2)
+                    }
+                    androidx.compose.material3.TextButton(enabled = minutes < 24 * 60, onClick = { setMinutes(minutes + 5) }) {
+                        Text("+", style = NoopType.title2)
+                    }
+                }
                 DialogField("Distance ($distUnit, optional)", distance, onChange = { distance = it }, numeric = true)
                 DialogField("Avg HR (bpm, optional)", avgHr, onChange = { avgHr = it }, numeric = true)
                 DialogField("Calories (kcal, optional)", kcal, onChange = { kcal = it }, numeric = true)

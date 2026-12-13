@@ -1888,11 +1888,11 @@
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 is tested and works end to end. WHOOP 5.0/MG is newer: live heart rate works today, but deeper metrics (recovery, strain, sleep) for 5/MG are still being figured out. NOOP always tells you what\'s live versus still building.</string>
     <string name="onboarding_expectation_scores_body">Live heart rate is instant. Recovery, strain and sleep sharpen as NOOP learns your baseline over your first nights of wear. Want your history now? Import your WHOOP export in Data Sources and it backfills in about a minute.</string>
     <string name="onboarding_expectation_local_body">No account, no cloud, no sync. NOOP talks only to your strap and keeps everything local. Your data is yours alone.</string>
-    <string name="onboarding_bluetooth_subtitle">NOOP uses Bluetooth to find your strap. When you continue, allow the permission so it can scan.</string>
+    <string name="onboarding_bluetooth_subtitle">Your phone will ask for Bluetooth in a moment.</string>
     <string name="onboarding_bluetooth_local_body">NOOP talks to your strap directly over Bluetooth. No server in between: every reading stays on this device.</string>
     <string name="onboarding_bluetooth_permission">When Android asks, allow Bluetooth so NOOP can scan and connect.</string>
     <string name="onboarding_whoop_pairing_mode">WHOOP 5.0/MG may need pairing mode the first time, with the official WHOOP app closed.</string>
-    <string name="onboarding_wear_subtitle">The sensor needs skin contact before data starts to mean anything.</string>
+    <string name="onboarding_wear_subtitle">And make sure it\'s charged.</string>
     <string name="onboarding_wear_snug">Wear it snug on your wrist or bicep, sensor against skin.</string>
     <string name="onboarding_wear_charge">Give it a few minutes of charge if the battery is low.</string>
     <string name="onboarding_wear_nearby">Keep it near this phone while pairing and during the first sync.</string>
@@ -1924,11 +1924,11 @@
     <string name="onboarding_health_connect_denied">Health Connect access not granted.</string>
     <string name="onboarding_import_subtitle">Optional: import now, or skip and return to Data Sources later.</string>
     <string name="onboarding_import_history_body">A WHOOP export backfills recovery, strain, sleep and workouts. Health Connect can add steps, HR, HRV, sleep and weight from Android sources.</string>
-    <string name="onboarding_notifications_subtitle">NOOP keeps your strap connected in the background. When you continue, allow notifications so it can show that link and reach your wrist.</string>
+    <string name="onboarding_notifications_subtitle">NOOP can tap your wrist when your phone needs you. No glance at the screen required.</string>
     <string name="onboarding_notifications_status_body">NOOP holds the Bluetooth link open in the background so your data stays current. One low-priority notification shows it\'s connected. Nothing noisy.</string>
-    <string name="onboarding_notifications_alerts">Wrist alerts (strain nudges and your smart alarm) arrive as notifications too.</string>
+    <string name="onboarding_notifications_alerts">Strain nudges and your smart alarm tap your wrist the same way.</string>
     <string name="onboarding_notifications_permission">When Android asks, allow notifications so NOOP can keep you informed.</string>
-    <string name="onboarding_appearance_subtitle">Pick a look, and light or dark. The app changes as you tap. You find all of it later under Settings → Appearance.</string>
+    <string name="onboarding_appearance_subtitle">Choose how NOOP looks. The whole app updates as you tap. You can change this any time in Settings → Appearance.</string>
     <string name="onboarding_system">System</string>
     <string name="onboarding_theme_follow_system">Following your phone\'s light/dark setting.</string>
     <string name="onboarding_theme_light_description">Deep blue accent on warm paper.</string>
@@ -8977,4 +8977,14 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="ws_close">Close</string>
     <string name="ws_outdoor">Outdoor</string>
     <string name="ob_your_name">Your name</string>
+    <string name="onboarding_cta_get_started">Get Started</string>
+    <string name="onboarding_cta_understand">I understand</string>
+    <string name="onboarding_cta_wearing">I\'m wearing it</string>
+    <string name="onboarding_cta_set_up_today">Set up my Today</string>
+    <string name="onboarding_cta_skip">Skip for now</string>
+    <string name="onboarding_notifications_buzz_title">A buzz, not a banner</string>
+    <string name="onboarding_notifications_buzz_body">When the phone apps you choose send a notification, NOOP taps your strap: Slack, Calendar, Messages, whatever matters. Everything stays on your phone.</string>
+    <string name="onboarding_notifications_pick_apps">Pick which apps reach your wrist in Settings → Notifications.</string>
+    <string name="cx_add_workout_subtitle">Log a session you tracked elsewhere.</string>
+    <string name="cx_edit_workout_subtitle">Adjust this session\'s details.</string>
 </resources>

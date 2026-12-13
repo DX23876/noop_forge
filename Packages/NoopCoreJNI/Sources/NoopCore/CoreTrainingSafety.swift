@@ -81,6 +81,7 @@ enum CoreTrainingSafety {
         var yourPlan, yourBody, walkPlanPitch, runPlanPitch, walkPlanIntro, runPlanIntro, planKind, daysCaption: String
         var otherAnswer, doneToday, skippedToday, noSessionThisWeek, comingDays, howItGrowsTitle, howItGrows: String
         var endPlanQuestion, endPlanDetail, unwellRowCaption, goEasyRowCaption, bodyPart, howLong: String
+        var planSettings, done: String
         var tierAmbitious, raceDay, raceDistanceTitle, weeklyMinutesNow, raceIntro: String
         var distances: [String: String]
     }
@@ -123,7 +124,8 @@ enum CoreTrainingSafety {
                      comingDays: T.comingDays, howItGrowsTitle: T.howItGrowsTitle, howItGrows: T.howItGrows,
                      endPlanQuestion: T.endPlanQuestion, endPlanDetail: T.endPlanDetail,
                      unwellRowCaption: T.unwellRowCaption, goEasyRowCaption: T.goEasyRowCaption,
-                     bodyPart: T.bodyPart, howLong: T.howLong, tierAmbitious: T.tierName(.ambitious),
+                     bodyPart: T.bodyPart, howLong: T.howLong,
+                     planSettings: T.planSettings, done: TrainingGuidanceText.done, tierAmbitious: T.tierName(.ambitious),
                      raceDay: T.raceDay, raceDistanceTitle: T.raceDistanceTitle, weeklyMinutesNow: T.weeklyMinutesNow,
                      raceIntro: T.raceIntro,
                      distances: Dictionary(uniqueKeysWithValues: RunAnchor.RaceDistance.allCases.map {
@@ -144,9 +146,12 @@ enum CoreTrainingSafety {
         let tier = (args["tier"] as? String).flatMap(LadderPlan.Tier.init(rawValue:)) ?? .beginner
         let days = (args["weekdays"] as? [NSNumber] ?? []).compactMap { TrainingWeekday(rawValue: $0.intValue) }
         guard !days.isEmpty else { return nil }
-        let start = (args["startStep"] as? NSNumber)?.intValue ?? 0
+        // A changed plan keeps its start and stage while its kind stays; a new kind starts over today, as on iOS.
+        let existing = LadderPlan.decode(args["existing"] as? String)
+        let keep = existing.flatMap { $0.tier == tier ? $0 : nil }
+        let start = keep?.startStep ?? (existing == nil ? (args["startStep"] as? NSNumber)?.intValue ?? 0 : 0)
         let race = kind == .run && tier == .ambitious
-        return LadderPlan(kind: kind, tier: tier, weekdays: days, startedOn: args["startedOn"] as? String ?? today,
+        return LadderPlan(kind: kind, tier: tier, weekdays: days, startedOn: keep?.startedOn ?? args["startedOn"] as? String ?? today,
                           startStep: start, raceDay: race ? args["raceDay"] as? String : nil,
                           raceDistance: race ? args["raceDistance"] as? String : nil,
                           startMinutes: race ? (args["startMinutes"] as? NSNumber)?.intValue : nil).encoded()

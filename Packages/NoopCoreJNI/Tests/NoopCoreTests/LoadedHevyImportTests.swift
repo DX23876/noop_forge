@@ -57,5 +57,9 @@ final class LoadedHevyImportTests: XCTestCase {
         let detail = await CoreTrainingLibrary.detail(reader: reader, id: plan.routines[0].exercises[0].exerciseId, dismissedWorkouts: [])
         XCTAssertEqual(detail?.records.heaviestKg, 20)
         XCTAssertNil(detail?.records.estimatedOneRepMaxKg)
+        // The library's "Done before" section names exactly the trained exercises (`training.doneBefore`).
+        let done = await CoreTrainingLibrary.doneBefore(reader: reader, dismissedWorkouts: [])
+        XCTAssertEqual(Set(done.map(\.id)), Set(plan.routines[0].exercises.map(\.exerciseId)))
+        XCTAssertEqual(done.first { $0.id == plan.routines[0].exercises[0].exerciseId }?.heaviestKg, 20)
     }
 }

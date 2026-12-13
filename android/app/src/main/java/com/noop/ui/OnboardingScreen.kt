@@ -287,7 +287,9 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
 
             OnboardingFooter(
                 canGoBack = pageIndex > 0,
-                cta = uiString(page.ctaRes),
+                // With nothing picked the priorities page is skipped, and its button says so, as on iOS.
+                cta = uiString(if (page == OnboardingPage.Priorities && picked.isEmpty()) R.string.onboarding_cta_skip
+                               else page.ctaRes),
                 onBack = {
                     var target = pageIndex - 1
                     // Skip the bonded celebration going back when nothing is bonded.
@@ -308,16 +310,16 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
 }
 
 private enum class OnboardingPage(val ctaRes: Int) {
-    Welcome(R.string.onboarding_cta_begin),
+    Welcome(R.string.onboarding_cta_get_started),
     WhatItDoes(R.string.onboarding_cta_continue),
-    Expectations(R.string.onboarding_cta_continue),
+    Expectations(R.string.onboarding_cta_understand),
     Bluetooth(R.string.onboarding_cta_continue),
-    Wear(R.string.onboarding_cta_continue),
+    Wear(R.string.onboarding_cta_wearing),
     Connect(R.string.onboarding_cta_continue),
     Bonded(R.string.onboarding_cta_continue),
     Profile(R.string.onboarding_cta_save_continue),
     Priorities(R.string.onboarding_cta_continue),
-    Tiles(R.string.onboarding_cta_continue),
+    Tiles(R.string.onboarding_cta_set_up_today),
     Import(R.string.onboarding_cta_continue),
     Backup(R.string.onboarding_cta_continue),
     Memory(R.string.onboarding_cta_continue),
@@ -1148,6 +1150,14 @@ private fun NotificationsStep() {
                 title = uiString(R.string.l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44),
                 message = uiString(R.string.onboarding_notifications_status_body),
             )
+            // What the permission is for on the wrist, as the iPhone's page says it.
+            InfoCard(
+                icon = Icons.Filled.Notifications,
+                role = "green",
+                title = uiString(R.string.onboarding_notifications_buzz_title),
+                message = uiString(R.string.onboarding_notifications_buzz_body),
+            )
+            Checkline(uiString(R.string.onboarding_notifications_pick_apps))
             Checkline(uiString(R.string.onboarding_notifications_alerts))
             Checkline(uiString(R.string.onboarding_notifications_permission))
         }

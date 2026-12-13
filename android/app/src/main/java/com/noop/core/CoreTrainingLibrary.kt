@@ -20,6 +20,17 @@ object CoreTrainingLibrary {
                       val unilateral: Boolean, val hasDraft: Boolean, val records: Records, val recent: List<Recent>)
 
     fun catalog(availableEquipment: List<String> = emptyList()): Catalog? = call("training.library", JSONObject().put("availableEquipment", JSONArray(availableEquipment)))?.let(::parseCatalog)
+    data class Done(val id: String, val sessions: Int, val heaviestKg: Double?)
+
+    fun doneBefore(dismissedWorkouts: List<String>): List<Done> = runCatching {
+        val a = JSONArray(com.noop.core.SwiftCore.call("training.doneBefore",
+            JSONObject().put("dismissedWorkouts", JSONArray(dismissedWorkouts)).toString()))
+        (0 until a.length()).map { i ->
+            val o = a.getJSONObject(i)
+            Done(o.getString("id"), o.getInt("sessions"), if (o.isNull("heaviestKg")) null else o.optDouble("heaviestKg"))
+        }
+    }.getOrDefault(emptyList())
+
     fun detail(id: String, dismissedWorkouts: List<String>): Detail? = call("training.exerciseDetail",
         JSONObject().put("id", id).put("dismissedWorkouts", JSONArray(dismissedWorkouts)))?.let(::parseDetail)
     fun create(title: String, mode: String, primary: String, equipment: String, instruction: String, unilateral: Boolean): String? =

@@ -156,8 +156,7 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
         goals?.let { ForgeGoalNotesCard(it) }
         guidance?.let { ForgeEnoughCard(it) }
         if (lab) ForgeInstrumentsCard(instruments)
-        ForgeGuidanceSettings { reload++ }
-        ForgeModeSettings(guidance?.detailMode ?: "detailed") { reload++ }
+        ForgeGuidanceSettings({ reload++ }) { ForgeModeSettings(guidance?.detailMode ?: "detailed") { reload++ } }
         ForgeSafetySettings { reload++ }
         if (ForgeDesign.preview) {
             // The new design as iOS's `forgeBody`: where the week stands, what is left of it, how it got here and

@@ -1755,11 +1755,11 @@
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 ist durchgetestet und läuft komplett. Beim neueren WHOOP 5.0/MG klappt der Live-Puls schon, Erholung, Belastung und Schlaf sind noch in Arbeit. NOOP sagt dir immer, was schon geht.</string>
     <string name="onboarding_expectation_scores_body">Der Live-Puls ist sofort da. Erholung, Belastung und Schlaf werden in den ersten Nächten genauer, während NOOP lernt, was bei dir normal ist. Deinen früheren Verlauf holst du über einen WHOOP-Export unter „Datenquellen“, das dauert etwa eine Minute.</string>
     <string name="onboarding_expectation_local_body">Kein Konto, keine Cloud. NOOP spricht nur mit deinem Strap und speichert alles bei dir.</string>
-    <string name="onboarding_bluetooth_subtitle">NOOP verwendet Bluetooth, um deinen Strap zu finden. Erlaube beim Fortfahren den Bluetooth-Zugriff, damit NOOP danach suchen kann.</string>
+    <string name="onboarding_bluetooth_subtitle">Dein Handy fragt gleich nach Bluetooth.</string>
     <string name="onboarding_bluetooth_local_body">NOOP spricht direkt per Bluetooth mit deinem Strap. Kein Server dazwischen: Jeder Messwert bleibt auf diesem Gerät.</string>
     <string name="onboarding_bluetooth_permission">Erlaube NOOP den Bluetooth-Zugriff, wenn Android danach fragt, damit die App nach deinem Strap suchen und sich damit verbinden kann.</string>
     <string name="onboarding_whoop_pairing_mode">Beim ersten Verbinden musst du dein WHOOP 5.0/MG möglicherweise in den Kopplungsmodus versetzen. Die offizielle WHOOP-App sollte dabei geschlossen sein.</string>
-    <string name="onboarding_wear_subtitle">Erst bei Hautkontakt liefert der Sensor aussagekräftige Messwerte.</string>
+    <string name="onboarding_wear_subtitle">Und lade ihn, falls nötig.</string>
     <string name="onboarding_wear_snug">Trage deinen Strap eng am Handgelenk oder Oberarm, sodass der Sensor direkt auf der Haut liegt.</string>
     <string name="onboarding_wear_charge">Wenn der Akku fast leer ist, lade deinen Strap zunächst einige Minuten auf.</string>
     <string name="onboarding_wear_nearby">Halte deinen Strap während der Kopplung und der ersten Synchronisierung in der Nähe dieses Smartphones.</string>
@@ -1791,11 +1791,11 @@
     <string name="onboarding_health_connect_denied">Der Zugriff auf Health Connect wurde nicht gewährt.</string>
     <string name="onboarding_import_subtitle">Optional: Importiere deine Daten jetzt oder hole das später unter „Datenquellen“ nach.</string>
     <string name="onboarding_import_history_body">Mit einem WHOOP-Export kannst du bisherige Daten zu Erholung, Belastung, Schlaf und Workouts übernehmen. Über Health Connect kannst du Schritte, Herzfrequenz, HRV, Schlaf und Gewicht aus Android-Datenquellen importieren.</string>
-    <string name="onboarding_notifications_subtitle">NOOP hält die Verbindung zu deinem Strap im Hintergrund aufrecht. Erlaube beim Fortfahren Benachrichtigungen, damit NOOP den Verbindungsstatus anzeigen und dich über deinen Strap informieren kann.</string>
+    <string name="onboarding_notifications_subtitle">NOOP kann dir ans Handgelenk tippen, wenn dein Handy etwas von dir will. Ganz ohne Blick aufs Display.</string>
     <string name="onboarding_notifications_status_body">NOOP hält die Bluetooth-Verbindung im Hintergrund aufrecht, damit deine Daten aktuell bleiben. Eine einzelne, lautlose Statusbenachrichtigung zeigt dir, dass dein Strap verbunden ist – ohne dich zu stören.</string>
-    <string name="onboarding_notifications_alerts">Auch Hinweise zu deinem Strap und deinen Daten – etwa zu deiner Belastung oder vom smarten Wecker – werden als Benachrichtigungen auf deinem Smartphone angezeigt.</string>
+    <string name="onboarding_notifications_alerts">Belastungs-Anstöße und dein Smart-Wecker tippen dein Handgelenk genauso an.</string>
     <string name="onboarding_notifications_permission">Erlaube Benachrichtigungen, wenn Android danach fragt, damit NOOP dich auf dem Laufenden halten kann.</string>
-    <string name="onboarding_appearance_subtitle">Wähle einen Look und hell oder dunkel. Die App ändert sich sofort mit. Später findest du das unter Einstellungen → Erscheinungsbild.</string>
+    <string name="onboarding_appearance_subtitle">Wähle einen Look. Die App ändert sich sofort mit. Später findest du das unter Einstellungen → Erscheinungsbild.</string>
     <string name="onboarding_system">System</string>
     <string name="onboarding_theme_follow_system">Die Hell-/Dunkel-Einstellung deines Smartphones wird übernommen.</string>
     <string name="onboarding_theme_light_description">Tiefblaue Akzente auf einem warmen, hellen Hintergrund.</string>
@@ -8917,4 +8917,14 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="ws_close">Schließen</string>
     <string name="ws_outdoor">Draußen</string>
     <string name="ob_your_name">Dein Name</string>
+    <string name="onboarding_cta_get_started">Los geht\'s</string>
+    <string name="onboarding_cta_understand">Verstanden</string>
+    <string name="onboarding_cta_wearing">Ich trage ihn</string>
+    <string name="onboarding_cta_set_up_today">Mein Heute einrichten</string>
+    <string name="onboarding_cta_skip">Vorerst überspringen</string>
+    <string name="onboarding_notifications_buzz_title">Vibrieren statt Banner</string>
+    <string name="onboarding_notifications_buzz_body">Wenn die Handy-Apps deiner Wahl eine Benachrichtigung senden, tippt NOOP deinen Strap an: Slack, Kalender, Nachrichten, was immer zählt. Alles bleibt auf deinem Handy.</string>
+    <string name="onboarding_notifications_pick_apps">Wähle unter Einstellungen → Mitteilungen, welche Apps dein Handgelenk erreichen.</string>
+    <string name="cx_add_workout_subtitle">Erfasse eine Sitzung, die du woanders aufgezeichnet hast.</string>
+    <string name="cx_edit_workout_subtitle">Passe die Details dieser Sitzung an.</string>
 </resources>

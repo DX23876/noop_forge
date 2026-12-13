@@ -82,6 +82,34 @@ public enum CoreTrainingLibrary {
             groups: groups(exercises))
     }
 
+    /// One exercise the wearer has trained before, for the library's "Done before" section.
+    public struct Done: Codable, Sendable {
+        public let id: String
+        public let sessions: Int
+        public let heaviestKg: Double?
+    }
+
+    /// `training.doneBefore`: the exercises with at least one recorded session, as the iPhone's library lists them.
+    public static func doneBefore(reader: StoreReader, dismissedWorkouts: [String],
+                                  now: Int = Int(Date().timeIntervalSince1970)) async -> [Done] {
+        await CoreTraining.prepare(store: reader.store)
+        guard let exercises = try? await reader.store.trainingExercises() else { return [] }
+        let from = now - TrainingHistoryWindow.allDays * 86_400
+        async let native = StrengthHistoryReader.pagedNativeWorkouts(store: reader.store, from: from, to: now + 86_400)
+        let history = await StrengthHistoryReader.read(store: reader.store, days: TrainingHistoryWindow.allDays, now: now) {
+            await TrainingSessionResolver.read(reader: reader, from: from, to: now + 86_400,
+                dismissedDetectedSpans: dismissedWorkouts)
+        }
+        let performance = await TrainingPerformanceHistory(native: native, resolved: history, exercises: exercises)
+        // One row per lift: the same exercise from two catalogues shares its history (`ExerciseIdentity`).
+        var seen = Set<String>()
+        return exercises.compactMap { exercise in
+            let records = performance.records(for: exercise.id, mode: exercise.mode)
+            return records.sessionCount > 0 && seen.insert(ExerciseIdentity.historyKey(exercise) ?? exercise.id).inserted
+                ? Done(id: exercise.id, sessions: records.sessionCount, heaviestKg: records.heaviestSetKg) : nil
+        }
+    }
+
     public static func detail(reader: StoreReader, id: String, dismissedWorkouts: [String],
                               now: Int = Int(Date().timeIntervalSince1970)) async -> Detail? {
         await CoreTraining.prepare(store: reader.store)
