@@ -822,3 +822,6 @@ progress" has neither the iPhone's progress section for chosen lifts and sports 
 Owner's findings after that round, fixed on Android: worked muscles were still drawn graphite (rows, routine
 figures, muscle map, exercise page) where the iPhone draws them in the Training orange since 2026-12-05; a metric
 tile without a value or a line was shorter than its neighbour. Checked with emulator photos.
+
+13.1.0 release preparation is complete on this branch (notes, What's new in both apps, version and build 335).
+Open before publishing: the full local run on this tree, then the owner's yes for the push and the release.
