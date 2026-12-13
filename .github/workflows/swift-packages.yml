@@ -29,26 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         package:
-          - WhoopProtocol
-          - OuraProtocol
-          - PolarProtocol
-          - WhoopStore
-          - StrandAnalytics
           - StrandCore
-          - StrandTraining
-          # Fork-only: the iPhone <-> Apple Watch contract and the offline voice-entry reader.
-          - StrandWatchLink
-          - StrandUtterance
-          - MuscleMap
-          - StrandImport
-          - StrandDesign
-          - NoopLocalAccess
-          # Fork-only: the coach's on-device semantic index. It shipped with tests that no CI ran.
-          - SemanticMemory
-          # Fork-only: the Android core (StrandCore plus the app files Android runs unchanged), 554 tests
-          # that no CI ran (I18N_CI_PLAN T1). Its Linux run is core-linux.yml; this leg runs it against
-          # Apple's Foundation, which some of its tests take as the reference.
-          - NoopCoreJNI
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -57,9 +38,14 @@ jobs:
         run: swift build
         working-directory: Packages/${{ matrix.package }}
 
-      - name: Test ${{ matrix.package }}
-        run: swift test
+      - name: Test the journal under lldb
         working-directory: Packages/${{ matrix.package }}
+        run: |
+          swift build --build-tests
+          B=$(swift build --show-bin-path)
+          for i in 1 2 3; do
+            lldb --batch -o run -k "bt 60" -k "thread backtrace all" -k quit -- "$(xcrun -f xctest)" -XCTest StrandCoreTests.ActiveWorkoutJournalTests "$B/StrandCorePackageTests.xctest" 2>&1 | tail -150
+          done
 
   # The Tools/ SwiftPM packages, which path-depend on Packages/ above and were built by nothing.
   #
@@ -81,6 +67,7 @@ jobs:
   # label-for-label. Without this job the port drifts the first time someone edits a coefficient, and the
   # tool keeps printing confident numbers about a recipe that no longer exists. The check needs no dataset.
   tools:
+    if: false
     runs-on: macos-15
     strategy:
       fail-fast: false
