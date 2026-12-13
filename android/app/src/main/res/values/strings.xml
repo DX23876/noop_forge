@@ -9052,7 +9052,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="goal_notifications">Goal notifications</string>
     <string name="training_notifications">Training notifications</string>
     <string name="target_zone_wrist_alerts">Target zone wrist alerts</string>
-    <string name="target_zone_wrist_help">Buzz when you reach your target heart rate zone or move above or below it. Quiet Hours apply.</string>
+    <string name="target_zone_wrist_help">Buzz when you reach your target heart rate zone or move above or below it.</string>
     <string name="training_wrist_alerts">Training wrist alerts</string>
     <string name="training_wrist_disabled">Turn on Wrist Alerts in Settings to use these cues.</string>
     <string name="notif_manage_app_alerts">Manage alerts for app notifications</string>

@@ -9142,7 +9142,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="goal_notifications">Уведомления о целях</string>
     <string name="training_notifications">Уведомления о тренировках</string>
     <string name="target_zone_wrist_alerts">Вибрация при смене зоны пульса</string>
-    <string name="target_zone_wrist_help">Браслет вибрирует, когда пульс достигает целевой зоны или выходит за её верхнюю или нижнюю границу. В тихие часы вибрация отключена.</string>
+    <string name="target_zone_wrist_help">Браслет вибрирует, когда пульс достигает целевой зоны или выходит за её верхнюю или нижнюю границу.</string>
     <string name="training_wrist_alerts">Оповещения на запястье во время тренировки</string>
     <string name="training_wrist_disabled">Чтобы получать эти сигналы, включите уведомления на запястье в настройках.</string>
     <string name="notif_manage_app_alerts">Управление оповещениями об уведомлениях приложений</string>

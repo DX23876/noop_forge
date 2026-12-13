@@ -45,23 +45,13 @@ class WristCueTest {
     }
 
     @Test
-    fun targetZoneIsIndependentOfWorkoutCuesAndRespectsQuietHours() {
+    fun targetZoneIsIndependentOfWorkoutCues() {
         assertTrue(HapticPrefs.enabled(context, HapticPrefs.TARGET_ZONE))
         HapticPrefs.setEnabled(context, HapticPrefs.WORKOUT, true)
         HapticPrefs.setEnabled(context, HapticPrefs.TARGET_ZONE, false)
         assertFalse(HapticPrefs.enabled(context, HapticPrefs.TARGET_ZONE))
         assertTrue(HapticPrefs.enabled(context, HapticPrefs.WORKOUT))
         HapticPrefs.setEnabled(context, HapticPrefs.TARGET_ZONE, true)
-        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
-        NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 22 * 60)
-        NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 7 * 60)
-        NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
-        fun allowed(hour: Int) = NotifPrefs.canBuzz(context, true,
-            Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, hour) }, HapticPrefs.TARGET_ZONE)
-        assertFalse(allowed(23))
-        assertTrue(allowed(12))
-        NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
-        assertFalse(allowed(12))
     }
 
     @Test
@@ -70,7 +60,8 @@ class WristCueTest {
         NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 22 * 60)
         NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 7 * 60)
         NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
-        for (gate in listOf(HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION, HapticPrefs.WORKOUT)) {
+        for (gate in listOf(HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION,
+                            HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE)) {
             NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
             assertFalse(NotifPrefs.canBuzz(context, true, midnight, gate))
             NotifPrefs.setBool(context, NotifPrefs.MASTER, true)

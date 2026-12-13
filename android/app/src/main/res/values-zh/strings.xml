@@ -8875,7 +8875,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="goal_notifications">目标通知</string>
     <string name="training_notifications">训练通知</string>
     <string name="target_zone_wrist_alerts">目标心率区间手腕提醒</string>
-    <string name="target_zone_wrist_help">心率进入、高于或低于目标区间时，手环会振动。静音时段内不振动。</string>
+    <string name="target_zone_wrist_help">心率进入、高于或低于目标区间时，手环会振动。</string>
     <string name="training_wrist_alerts">训练手腕提醒</string>
     <string name="training_wrist_disabled">请在设置中开启手腕震动提醒以使用这些提示。</string>
     <string name="notif_manage_app_alerts">管理应用通知提醒</string>
