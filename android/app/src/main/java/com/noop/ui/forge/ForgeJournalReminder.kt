@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.ui.WristChannelShortcut
+import com.noop.notif.JournalReminderWorker
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -42,6 +44,7 @@ internal fun JournalReminderRows() {
         ToggleRow(stringResource(R.string.journal_reminder), stringResource(R.string.journal_reminder_note), on,
                   onChange = toggle)
         if (on) {
+            WristChannelShortcut(JournalReminderWorker.CHANNEL)
             RowDivider()
             SettingRow(stringResource(R.string.journal_reminder_time)) {
                 TimeChip(minutes, stringResource(R.string.journal_reminder_time)) {

@@ -105,6 +105,29 @@ class WristAlertAppsTest {
     }
 
     @Test
+    fun shortcutObservesOnlyItsOwnChannelUntilDisposed() {
+        val id = ScheduledReportNotifier.CHANNEL_ID
+        val own = context.packageName
+        val updates = mutableListOf<Pair<Boolean, BuzzPattern>>()
+        val stop = NotifPrefs.observeOwnChannel(context, id) {
+            updates.add(NotifPrefs.channelEnabled(context, own, id) to NotifPrefs.channelPattern(context, own, id))
+        }
+        try {
+            assertEquals(1, updates.size)
+            updates.clear()
+            NotifPrefs.setChannelEnabled(context, APP, id, true)
+            NotifPrefs.setChannelEnabled(context, own, IllnessAlertNotifier.CHANNEL_ID, true)
+            NotifPrefs.setChannelEnabled(context, own, id, true)
+            NotifPrefs.setChannelPattern(context, own, id, BuzzPattern.UntilTapped)
+            assertEquals(listOf(true to BuzzPattern.Double, true to BuzzPattern.UntilTapped), updates)
+        } finally {
+            stop()
+        }
+        NotifPrefs.setChannelEnabled(context, own, id, false)
+        assertEquals(2, updates.size)
+    }
+
+    @Test
     fun indexPublishesOnlyTheChangedAppAndStopsAfterDisposal() {
         val other = "$APP.extra"
         for (id in listOf(APP, other)) NotifPrefs.rememberApp(context, id, "chat:direct", "Chat")

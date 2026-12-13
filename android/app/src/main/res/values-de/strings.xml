@@ -9001,6 +9001,10 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="target_zone_wrist_help">Das Band vibriert, wenn du deine Herzfrequenz-Zielzone erreichst, über- oder unterschreitest.</string>
     <string name="breathing_wrist_alerts">Vibrationen für den Atemrhythmus</string>
     <string name="training_wrist_alerts">Vibrationshinweise beim Training</string>
+    <string name="wrist_channel_link">Handgelenkalarm</string>
+    <string name="wrist_master_off">Handgelenkalarme deaktiviert</string>
+    <string name="wrist_shared_pattern">%1$s · Gemeinsamer Kanal</string>
+    <string name="wrist_shared_help">Änderungen gelten für alle Benachrichtigungen in diesem Kanal.</string>
     <string name="training_wrist_disabled">Aktiviere die Handgelenk-Hinweise in den Einstellungen, um diese Signale zu nutzen.</string>
     <string name="notif_manage_app_alerts">Hinweise für App-Benachrichtigungen verwalten</string>
     <string name="notif_search_apps">Apps suchen</string>

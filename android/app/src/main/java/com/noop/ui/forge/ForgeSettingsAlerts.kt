@@ -1,5 +1,12 @@
 package com.noop.ui.forge
 
+import com.noop.ui.WristChannelShortcut
+import com.noop.notif.StressCheckInNotifier
+import com.noop.notif.ScheduledReportNotifier
+import com.noop.notif.InactivityNotifier
+import com.noop.notif.IllnessAlertNotifier
+import com.noop.notif.BatteryAlertNotifier
+import com.noop.alarm.WindDownScheduler
 import android.Manifest
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -396,15 +403,16 @@ internal fun WristAlertsShortcut(master: Boolean) {
 }
 
 @Composable
-private fun FeatureShortcut(
+internal fun FeatureShortcut(
     label: Int,
     showLink: Boolean = true,
     title: String = stringResource(label),
+    detail: String? = null,
     content: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
     // Keep the open page in place when enabling alerts hides its shortcut.
-    if (showLink) LinkRow(title, null, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
+    if (showLink) LinkRow(title, detail, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
     if (open) {
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -480,6 +488,7 @@ internal fun FoodReminderRows() {
             prompt(value)
             FoodReminders.set(context, key, value)
         }
+        if (enabled) WristChannelShortcut(FoodReminderWorker.CHANNEL)
     }
 }
 
@@ -503,6 +512,7 @@ internal fun SleepAlertsCard(viewModel: AppViewModel, onAlarms: () -> Unit) {
             windDown,
             onChange = viewModel::setWindDownEnabled,
         )
+        if (windDown) WristChannelShortcut(WindDownScheduler.CHANNEL_ID)
     }
 }
 
@@ -795,6 +805,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
             onChange = viewModel::setIllnessWatchEnabled,
         )
         if (illnessWatch) Help(stringResource(R.string.fsp3_il_blurb))
+        if (illnessWatch) WristChannelShortcut(IllnessAlertNotifier.CHANNEL_ID)
         RowDivider()
         ToggleRow(stringResource(R.string.notif_stress_check_ins), stringResource(R.string.fsp3_hc_stress_help), stress) {
             stress = it
@@ -805,6 +816,7 @@ private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub)
             RowDivider()
             ToggleRow(stringResource(R.string.fsp3_hc_nudge), stringResource(R.string.fsp3_hc_nudge_help), nudge,
                       onChange = toggleNudge)
+            if (nudge) WristChannelShortcut(StressCheckInNotifier.CHANNEL_ID)
             RowDivider()
             ToggleRow(stringResource(R.string.fsp3_hc_resonance), stringResource(R.string.fsp3_hc_resonance_help), resonance) {
                 resonance = it; BiofeedbackPrefs.setUseResonancePace(context, it)
@@ -858,6 +870,7 @@ private fun BatteryCard(viewModel: AppViewModel) {
             RowDivider()
             ToggleRow(stringResource(R.string.l10n_automations_screen_predictive_runtime_warning_4d85f5a6),
                       stringResource(R.string.fsp3_ba_predictive_help), predictive) { viewModel.setPredictiveBatteryAlertsEnabled(it) }
+            WristChannelShortcut(BatteryAlertNotifier.CHANNEL_ID)
         }
     }
 }
@@ -878,6 +891,7 @@ private fun DailyReportsCard() {
             morning = it
             NoopPrefs.setMorningReportEnabled(context, it)
         }
+        if (morning) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)
     }
 }
 
@@ -898,6 +912,7 @@ private fun ReportNotificationsCard() {
     SettingsCard(stringResource(R.string.nav_support), null, active = on) {
         ToggleRow(stringResource(R.string.report_notice_switch), stringResource(R.string.report_notice_switch_detail), on,
                   onChange = toggle)
+        if (on) WristChannelShortcut(ReportAnswerNotifier.CHANNEL_ID)
     }
 }
 
@@ -923,6 +938,7 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
         ToggleRow(stringResource(R.string.fsp3_tl_title), stringResource(R.string.fsp3_tl_blurb), load,
                   onChange = toggleLoad)
         if (load) DependentSettings { Help(stringResource(R.string.fsp3_tl_toggle_help)) }
+        if (load) WristChannelShortcut(TrainingLoadNotifier.CHANNEL)
         RowDivider()
         ToggleRow(
             stringResource(R.string.l10n_notifications_settings_screen_post_workout_summary_13e488f5),
@@ -933,6 +949,7 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
             // Enabling summaries should only notify for future workouts.
             if (it) viewModel.seedWorkoutReportFrontier()
         }
+        if (workout) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)
         RowDivider()
         ToggleRow(
             stringResource(R.string.l10n_notifications_settings_screen_optimal_strain_reached_2862ec2b),
@@ -941,6 +958,7 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
             strain = it
             NoopPrefs.setStrainTargetEnabled(context, it)
         }
+        if (strain) WristChannelShortcut(ScheduledReportNotifier.CHANNEL_ID)
         RowDivider()
         ToggleRow(
             stringResource(R.string.l10n_automations_screen_inactivity_reminder_ca49b1ba),
@@ -950,6 +968,7 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
             InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, it)
         }
         if (inactivity) DependentSettings { InactivityOptions() }
+        if (inactivity) WristChannelShortcut(InactivityNotifier.CHANNEL_ID)
         RowDivider()
         val ratingIds = listOf("off", "whenUseful", "always")
         val ratingLabels = listOf(stringResource(R.string.forge_rating_reminder_off),
@@ -962,6 +981,7 @@ internal fun TrainingAlertsCard(viewModel: AppViewModel) {
             }
         }
         Help(stringResource(R.string.forge_st_rating_note))
+        if (rating != "off") WristChannelShortcut(SessionRatingReminderWorker.CHANNEL)
     }
 }
 

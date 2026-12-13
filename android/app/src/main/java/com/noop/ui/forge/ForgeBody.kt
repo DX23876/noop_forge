@@ -1,6 +1,8 @@
 package com.noop.ui.forge
 
 
+import com.noop.ui.WristChannelShortcut
+import com.noop.notif.BodyReminderWorker
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -619,6 +621,7 @@ internal fun BodyRemindersCard() {
         ToggleRow(stringResource(R.string.body_weekly), stringResource(R.string.body_weekly_note), weekly) { set(it, false) }
         RowDivider()
         ToggleRow(stringResource(R.string.body_daily), null, daily) { set(it, true) }
+        if (weekly || daily) WristChannelShortcut(BodyReminderWorker.CHANNEL)
         if (denied) Text(stringResource(R.string.body_reminder_denied), style = Forge.type.caption,
                          color = ForgeTokens.Color.systemOrange.resolve())
     }

@@ -70,6 +70,16 @@ internal object NoopWristChannels {
 
     // Filter after merging the catalogue, Android channels and remembered posts. A disabled
     // source can still have entries in all three, and its saved wrist pattern should survive.
+    fun label(id: String, text: (Int) -> String): String =
+        restTitles[id]?.let { text(it).format(text(R.string.forge_rest_channel)) } ?: text(titles.getValue(id))
+
+    fun shared(id: String): Boolean = when (id) {
+        ScheduledReportNotifier.CHANNEL_ID, BatteryAlertNotifier.CHANNEL_ID, CoachReminders.CHANNEL_ID,
+        BodyReminderWorker.CHANNEL, GoalNoticeNotifier.CHANNEL_ID, FoodReminderWorker.CHANNEL,
+        AppMessageNotifier.MESSAGES_CHANNEL -> true
+        else -> false
+    }
+
     fun hidden(context: Context): Set<String> = buildSet {
         titles.keys.filterTo(this) { isHidden(context, it) }
         val active = RestNotification.activeChannel(context)
@@ -159,8 +169,7 @@ internal object NoopWristChannels {
 
     fun labels(context: Context, text: (Int) -> String = { context.getString(it) }): Map<String, String> {
         val labels = titles.mapValuesTo(mutableMapOf()) { text(it.value) }
-        val rest = text(R.string.forge_rest_channel)
-        restTitles.forEach { (id, title) -> labels[id] = text(title).format(rest) }
+        restTitles.keys.forEach { id -> labels[id] = label(id, text) }
         val manager = context.getSystemService(NotificationManager::class.java)
         for (channel in manager?.notificationChannels.orEmpty()) {
             if (channel.id !in RestNotification.LEGACY_CHANNEL_IDS) {

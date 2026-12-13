@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.ui.WristChannelShortcut
+import com.noop.notif.ActivitySuggestionNotifier
 import android.content.Context
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -234,6 +236,7 @@ internal fun TrainingSettingsSection(
             early = it
             prefs.edit().putBoolean(RestTimerPrefs.EARLY, it).apply()
         }
+        if (feedback) WristChannelShortcut(RestNotification.channelId(sound, vibration))
     }
     SettingsShortcutTarget(scroll, target == NotificationTarget.Training) { TrainingAlertsCard(viewModel) }
     SettingsShortcutTarget(scroll, target == NotificationTarget.TargetZone) { TrainingWristCard() }
@@ -325,6 +328,7 @@ internal fun TrainingSettingsSection(
                 notify = on
                 activityPrefs.edit().putBoolean(com.noop.core.CoreActivity.KEY_NOTIFY, on).apply()
             }
+            if (notify) WristChannelShortcut(ActivitySuggestionNotifier.CHANNEL_ID)
         }
     }
 }

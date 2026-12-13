@@ -9061,6 +9061,10 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="target_zone_wrist_help">Buzz when you reach your target heart rate zone or move above or below it.</string>
     <string name="breathing_wrist_alerts">Breathing pacer wrist alerts</string>
     <string name="training_wrist_alerts">Training wrist alerts</string>
+    <string name="wrist_channel_link">Wrist alert</string>
+    <string name="wrist_master_off">Wrist Alerts disabled</string>
+    <string name="wrist_shared_pattern">%1$s · Shared channel</string>
+    <string name="wrist_shared_help">Changes apply to all notifications on this channel.</string>
     <string name="training_wrist_disabled">Turn on Wrist Alerts in Settings to use these cues.</string>
     <string name="notif_manage_app_alerts">Manage alerts for app notifications</string>
     <string name="notif_search_apps">Search apps</string>

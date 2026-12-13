@@ -8884,6 +8884,10 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="target_zone_wrist_help">心率进入、高于或低于目标区间时，手环会振动。</string>
     <string name="breathing_wrist_alerts">呼吸节奏手腕提醒</string>
     <string name="training_wrist_alerts">训练手腕提醒</string>
+    <string name="wrist_channel_link">腕部提醒</string>
+    <string name="wrist_master_off">腕部提醒已关闭</string>
+    <string name="wrist_shared_pattern">%1$s · 共享渠道</string>
+    <string name="wrist_shared_help">更改将应用于此渠道的所有通知。</string>
     <string name="training_wrist_disabled">请在设置中开启手腕震动提醒以使用这些提示。</string>
     <string name="notif_manage_app_alerts">管理应用通知提醒</string>
     <string name="notif_search_apps">搜索应用</string>

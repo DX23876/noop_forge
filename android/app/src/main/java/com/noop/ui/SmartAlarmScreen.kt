@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.alarm.SmartAlarmReceiver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.size
 import com.noop.core.StudioText
@@ -172,6 +173,7 @@ fun SmartAlarmScreen(vm: AppViewModel) {
                 )
             }
 
+            if (enabled && canSchedule) WristChannelShortcut(SmartAlarmReceiver.CHANNEL_ID)
             if (enabled) {
                 RowDividerLocal()
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.ui.WristChannelShortcut
+import com.noop.notif.GoalNoticeNotifier
 import android.content.Context
 import com.noop.ui.journalDisplayName
 import androidx.compose.ui.draw.alpha
@@ -369,6 +371,7 @@ internal fun GoalNotificationsCard() {
                 prompt(value)
             }
         }
+        if (on.values.any { it } || periodOn.values.any { it }) WristChannelShortcut(GoalNoticeNotifier.CHANNEL_ID)
     }
 }
 

@@ -9150,6 +9150,10 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="target_zone_wrist_help">Opaska wibruje, gdy tętno osiąga strefę docelową, przekracza ją lub spada poniżej niej.</string>
     <string name="breathing_wrist_alerts">Alerty rytmu oddechu na nadgarstku</string>
     <string name="training_wrist_alerts">Alerty na nadgarstku podczas treningu</string>
+    <string name="wrist_channel_link">Alert na nadgarstku</string>
+    <string name="wrist_master_off">Alerty na nadgarstku wyłączone</string>
+    <string name="wrist_shared_pattern">%1$s · Wspólny kanał</string>
+    <string name="wrist_shared_help">Zmiany dotyczą wszystkich powiadomień na tym kanale.</string>
     <string name="training_wrist_disabled">Aby korzystać z tych sygnałów, włącz alerty na nadgarstku w ustawieniach.</string>
     <string name="notif_manage_app_alerts">Zarządzaj alertami dla powiadomień z aplikacji</string>
     <string name="notif_search_apps">Szukaj aplikacji</string>

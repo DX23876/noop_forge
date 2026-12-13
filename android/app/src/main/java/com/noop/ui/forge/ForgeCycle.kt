@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.WristChannelShortcut
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -327,6 +328,7 @@ internal fun FertileReminderToggles() {
         } else { enabled = on; CyclePagePrefs.setReminder(context, on) }
     }
     if (enabled) {
+        WristChannelShortcut(FertileReminderWorker.CHANNEL)
         ToggleRow(stringResource(R.string.forge_cy_discreet_on_the_lock_screen), stringResource(R.string.forge_cy_shows_only_cycle_update_so), discreet) { on ->
             discreet = on; CyclePagePrefs.setDiscreet(context, on)
         }

@@ -9079,6 +9079,10 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="target_zone_wrist_help">La pulsera vibra cuando alcanzas tu zona de frecuencia cardíaca objetivo o te sitúas por encima o por debajo.</string>
     <string name="breathing_wrist_alerts">Alertas de respiración en la muñeca</string>
     <string name="training_wrist_alerts">Alertas de muñeca durante el entrenamiento</string>
+    <string name="wrist_channel_link">Alerta en la muñeca</string>
+    <string name="wrist_master_off">Alertas en la muñeca desactivadas</string>
+    <string name="wrist_shared_pattern">%1$s · Canal compartido</string>
+    <string name="wrist_shared_help">Los cambios afectan a todas las notificaciones de este canal.</string>
     <string name="training_wrist_disabled">Activa las alertas de muñeca en Ajustes para usar estos avisos.</string>
     <string name="notif_manage_app_alerts">Gestionar alertas de notificaciones de apps</string>
     <string name="notif_search_apps">Buscar apps</string>

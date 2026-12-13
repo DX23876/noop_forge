@@ -9151,6 +9151,10 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="target_zone_wrist_help">Браслет вибрирует, когда пульс достигает целевой зоны или выходит за её верхнюю или нижнюю границу.</string>
     <string name="breathing_wrist_alerts">Вибросигналы для ритма дыхания</string>
     <string name="training_wrist_alerts">Оповещения на запястье во время тренировки</string>
+    <string name="wrist_channel_link">Сигнал на запястье</string>
+    <string name="wrist_master_off">Сигналы на запястье отключены</string>
+    <string name="wrist_shared_pattern">%1$s · Общий канал</string>
+    <string name="wrist_shared_help">Изменения применяются ко всем уведомлениям этого канала.</string>
     <string name="training_wrist_disabled">Чтобы получать эти сигналы, включите уведомления на запястье в настройках.</string>
     <string name="notif_manage_app_alerts">Управление оповещениями об уведомлениях приложений</string>
     <string name="notif_search_apps">Поиск приложений</string>

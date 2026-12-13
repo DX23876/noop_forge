@@ -94,6 +94,7 @@ fun WorkoutFeedbackDialog(sport: Sport, gpsEnabled: Boolean, onDismiss: () -> Un
                     notify = on && allowed; notifyDenied = !allowed
                     WorkoutVoicePrefs.setBool(c, WorkoutVoicePrefs.NOTIFICATIONS, on && allowed)
                 }
+                if (notify) WristChannelShortcut(WorkoutVoice.WARNING_CHANNEL)
                 if (notifyDenied) Text(stringResource(R.string.wv_notif_off), style = NoopType.caption, color = Palette.statusWarning)
                 if (gpsEnabled) {
                     SwitchLine(stringResource(R.string.wv_motion), motion) { motion = it; WorkoutVoicePrefs.setBool(c, WorkoutVoicePrefs.MOTION_ALERT, it) }

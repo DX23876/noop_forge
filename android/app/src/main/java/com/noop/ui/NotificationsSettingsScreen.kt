@@ -4,6 +4,15 @@ import com.noop.R
 import com.noop.ble.LiveState
 import com.noop.notif.NoopWristChannels
 import com.noop.ui.forge.Forge
+import com.noop.ui.forge.FeatureShortcut
+import com.noop.ui.forge.ForgeBackdrop
+import com.noop.ui.forge.ForgeSceneBackdrop
+import com.noop.ui.forge.ForgeSettings
+import com.noop.ui.forge.ForgeSettingsPage
+import com.noop.ui.forge.PageTitle
+import com.noop.ui.forge.SettingsCard
+import com.noop.ui.forge.SettingsColumn
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.resolve
 import com.noop.ui.forge.forgeFieldColors
@@ -257,6 +266,19 @@ internal object NotifPrefs {
         if (id !in seen) edit.putStringSet(SEEN_APPS, seen + id)
         if (oldName != name) edit.putString(nameKey, name)
         edit.apply()
+    }
+
+    fun observeOwnChannel(ctx: Context, id: String, onChanged: () -> Unit): () -> Unit {
+        val prefs = prefs(ctx)
+        val suffix = "${ctx.packageName}:$id"
+        val choice = CHOICES + suffix
+        val pattern = PATTERNS + suffix
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == choice || key == pattern) onChanged()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onChanged()
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     fun observeMaster(ctx: Context, onChanged: (Boolean) -> Unit): () -> Unit {
@@ -792,14 +814,55 @@ private fun AppRow(
 }
 
 @Composable
+internal fun WristChannelShortcut(id: String) {
+    val context = LocalContext.current
+    val app = context.packageName
+    val master = rememberWristAlertsEnabled()
+    val label = NoopWristChannels.label(id) { context.getString(it) }
+    fun read() = WristAlertChannel(id, label, NotifPrefs.channelEnabled(context, app, id),
+        NotifPrefs.channelPattern(context, app, id))
+    var channel by remember(context, id, label) { mutableStateOf(read()) }
+    DisposableEffect(context, id, label) {
+        val stop = NotifPrefs.observeOwnChannel(context, id) { channel = read() }
+        onDispose { stop() }
+    }
+    val shared = NoopWristChannels.shared(id)
+    val pattern = if (channel.enabled) channel.pattern.localizedLabel() else stringResource(R.string.forge_st_off)
+    val detail = when {
+        !master -> stringResource(R.string.wrist_master_off)
+        shared -> stringResource(R.string.wrist_shared_pattern, pattern)
+        else -> pattern
+    }
+    FeatureShortcut(R.string.wrist_channel_link, detail = detail) { close ->
+        val vm = viewModel<AppViewModel>()
+        if (!master) {
+            ForgeSettings(vm, onClose = close, initialPage = ForgeSettingsPage.WristAlerts)
+        } else {
+            val status = rememberStrapStatus(vm)
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                SettingsColumn {
+                    PageTitle(stringResource(R.string.wrist_channel_link), close)
+                    SettingsCard(null, if (shared) stringResource(R.string.wrist_shared_help) else null) {
+                        AppChannelRow(app, channel, true,
+                            onTest = if (status == StrapStatus.Ready) vm::testChannelAlert else null,
+                            modifier = Modifier)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun AppChannelRow(
     appId: String,
     channel: WristAlertChannel,
     interactive: Boolean,
     onTest: ((String, String) -> Unit)?,
+    modifier: Modifier = Modifier.padding(start = Metrics.space16),
 ) {
     val context = LocalContext.current
-    Column(Modifier.padding(start = Metrics.space16)) {
+    Column(modifier) {
         val label = if (channel.label.isBlank()) stringResource(R.string.notif_default_channel) else channel.label
         FormToggleRow(
             label = label,
