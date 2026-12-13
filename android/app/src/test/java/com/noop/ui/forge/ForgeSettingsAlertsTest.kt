@@ -48,7 +48,8 @@ class ForgeSettingsAlertsTest {
 
     @Test
     fun reminderSearchOpensNotifications() {
-        for (query in listOf("session rating", "daily weigh-in", "weekly measurement", "journal reminder", "goal notifications")) {
+        for (query in listOf("session rating", "daily weigh-in", "weekly measurement", "journal reminder",
+                             "ask about yesterday", "goal notifications")) {
             assertEquals(query, ForgeSettingsPage.Notifications, matchingSettingsEntries(query) { "" }.single().page)
         }
     }

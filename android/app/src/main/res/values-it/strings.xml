@@ -8316,6 +8316,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_max_hr_history_title">Usare questa frequenza cardiaca massima per gli ultimi 21 giorni?</string>
     <string name="forge_max_hr_history_body">Una nuova frequenza cardiaca massima di solito vale da oggi. Questo ricalcola Strain, zone e allenamenti degli ultimi 21 giorni con %1$d bpm. I dati grezzi e le tue correzioni restano invariati.</string>
     <string name="forge_energy_digestion_in_burn">Digestione: circa %1$d kcal al giorno, già comprese nel consumo</string>
+    <string name="journal_reminders">Promemoria del diario</string>
     <string name="journal_reminder">Promemoria giornaliero</string>
     <string name="journal_reminder_note">Solo nei giorni senza una voce nel diario.</string>
     <string name="journal_reminder_body">Oggi non c’è ancora nulla. Basta un minuto.</string>
