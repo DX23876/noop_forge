@@ -95,6 +95,7 @@ struct ForgeArrangeBoard: View {
     @State private var dragged: String?
     @State private var wiggle = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
@@ -115,7 +116,7 @@ struct ForgeArrangeBoard: View {
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             ForEach(Array(store.layout.visible.enumerated()), id: \.element) { index, id in
                 row(id, hidden: false)
-                    .rotationEffect(.degrees(wiggle && !reduceMotion ? (index.isMultiple(of: 2) ? 0.8 : -0.8) : 0))
+                    .rotationEffect(.degrees(wiggle && !motion.poseStill(reduceMotion) ? (index.isMultiple(of: 2) ? 0.8 : -0.8) : 0))
                     .opacity(dragged == id ? 0.4 : 1)
                     .onDrag {
                         dragged = id
@@ -139,6 +140,7 @@ struct ForgeArrangeBoard: View {
         .sensoryFeedback(.impact, trigger: store.arranging)
         .sensoryFeedback(.selection, trigger: store.layout.order)
         .onAppear {
+            guard !motion.poseStill(reduceMotion) else { return }
             withAnimation(.easeInOut(duration: 0.14).repeatForever(autoreverses: true)) { wiggle = true }
         }
         // Leaving the page ends arranging, as on Android.

@@ -78,7 +78,7 @@ final class PlanAuditTests: XCTestCase {
                        [.chest: 3, .arms: 1.5, .shoulders: 1.5])
         XCTAssertEqual(a.hardSets, [[.chest: 3, .arms: 1.5, .shoulders: 1.5], [:]])
         // Load proxy: lift 60 min × zone 5; easy run 15 × 1 + 30 × 2; intervals 28 × 1 + 16 × 5.
-        XCTAssertEqual(a.weeklyLoad, [300 + 75 + 108, 75])
+        XCTAssertEqual(a.weeklyLoad, [483, 75] as [Double])
         // Monday 18:00 to Thursday 07:00.
         XCTAssertEqual(a.hardSpacingHours, [[61], []])
         // Endurance: minutes against 150 and one key session (three training days); muscle: chest sets against 6.

@@ -811573,7 +811573,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "studio.hero.exercises"
+            "value" : "exercises"
           }
         },
         "de" : {
@@ -811637,7 +811637,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "studio.hero.length"
+            "value" : "length"
           }
         },
         "de" : {
@@ -811701,7 +811701,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "studio.hero.sets"
+            "value" : "sets"
           }
         },
         "de" : {
@@ -811765,7 +811765,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "studio.hero.steps"
+            "value" : "steps"
           }
         },
         "de" : {
@@ -811829,7 +811829,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "studio.step.drill"
+            "value" : "Drill"
           }
         },
         "de" : {
@@ -812149,7 +812149,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "studio.hero.perWeek"
+            "value" : "per week"
           }
         },
         "de" : {
