@@ -317,6 +317,10 @@ internal fun ForgeColor.resolve(): Color = Color(if (Forge.colors.dark) dark els
 @Composable
 fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: ForgeSettingsPage? = null,
                   onSearch: (() -> Unit)? = null, initialSub: ForgeSettingsSub? = null) {
+    // The one search over the foot of the index, wherever Settings opens from: the caller's own, else the app's
+    // search (More, with its field focused), closing Settings first, as iOS's hub always offers it.
+    val appSearch = rememberOpenSearch()
+    val hubSearch: (() -> Unit)? = onSearch ?: appSearch?.let { open -> { onClose(); open() } }
     // Opened on one page (More's profile row, as iOS opens `SettingsView(initialPage: .profile)`), Back from it closes.
     // A help topic's "Show me" opens a subpage the same way (Backup & Sync, Data Sources).
     val opened: Route? = initialSub?.let { Route.Sub(it) } ?: initialPage?.let { Route.Page(it) }
@@ -344,7 +348,7 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
             pageStates.SaveableStateProvider(shown.encode()) {
             when (val top = shown.lastOrNull()) {
                 null -> if (ForgeDesign.preview) NewDesignHub(viewModel, onClose, onOpen = { push(Route.Page(it)) },
-                                                         onSub = { push(Route.Sub(it)) }, onSearch = onSearch)
+                                                         onSub = { push(Route.Sub(it)) }, onSearch = hubSearch)
                         else Hub(onClose, onOpen = { push(Route.Page(it)) })
                 is Route.Page ->
                     if (top.page.hosted) HostedPage(top.page, viewModel, onBack = ::pop)
@@ -403,8 +407,9 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
             rows.forEachIndexed { i, row -> row(); if (i < rows.lastIndex) HubDivider() }
         }
     }
-    fun page(p: ForgeSettingsPage, title: Int? = null): @Composable () -> Unit = {
-        HubRow(p.icon, p.tint(), stringResource(title ?: p.titleRes), "") { onOpen(p) }
+    // A page's row: its name and, in grey under it, what the page holds (iOS `pageRow` over `SettingsPage.subtitle`).
+    fun page(p: ForgeSettingsPage, title: Int? = null, value: String? = null): @Composable () -> Unit = {
+        HubRow(p.icon, p.tint(), stringResource(title ?: p.titleRes), stringResource(p.subtitleRes), value) { onOpen(p) }
     }
     Box(Modifier.fillMaxSize()) {
         SettingsColumn {
@@ -416,13 +421,19 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                          color = colors.accent)
                 }
             }
+            // What this page is, in one line, so the index reads as a map rather than a list of names.
+            Text(com.noop.core.StudioText.t("Set up your strap, your plan, how NOOP looks and what happens to your data."),
+                 style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.padding(horizontal = 6.dp))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onOpen(ForgeSettingsPage.Profile) }
                         .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
                     horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
                     com.noop.ui.ProfileAvatar(size = 30.dp, contentDescription = null)
-                    Text(stringResource(R.string.forge_set_your_profile), style = Forge.type.body, color = colors.text,
-                         modifier = Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.forge_set_your_profile), style = Forge.type.body, color = colors.text)
+                        Text(stringResource(ForgeSettingsPage.Profile.subtitleRes), style = Forge.type.subhead,
+                             color = colors.textSecondary, maxLines = 2)
+                    }
                     Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
                 }
             }
@@ -431,13 +442,12 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
             }
             group(R.string.forge_hub_plan_coach, listOf(
                 page(ForgeSettingsPage.Training),
-                { HubRow(ForgeSettingsPage.Coach.icon, ForgeSettingsPage.Coach.tint(), stringResource(ForgeSettingsPage.Coach.titleRes),
-                         stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off)) { onOpen(ForgeSettingsPage.Coach) } }))
+                page(ForgeSettingsPage.Coach, value = stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off))))
             group(R.string.forge_set_strap_devices, listOf(
                 // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
                 page(ForgeSettingsPage.StrapActions),
                 { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
-                         "") { onSub(ForgeSettingsSub.DevicesSources) } }))
+                         com.noop.core.StudioText.t("Devices, imports and where steps come from")) { onSub(ForgeSettingsSub.DevicesSources) } }))
             group(R.string.forge_hub_look_language, listOf(page(ForgeSettingsPage.Appearance), page(ForgeSettingsPage.TodayTrends),
                                                            page(ForgeSettingsPage.LanguageUnits)))
             group(R.string.forge_hub_reminders, listOf(page(ForgeSettingsPage.Notifications, R.string.forge_hub_alerts_reminders)))

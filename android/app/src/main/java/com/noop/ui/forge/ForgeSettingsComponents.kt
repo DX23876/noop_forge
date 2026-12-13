@@ -189,6 +189,11 @@ internal fun SettingsColumn(scroll: androidx.compose.foundation.ScrollState = re
 internal fun HubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onClick: () -> Unit) =
     HubRowLayout(icon, tint, title, subtitle, followsIconColors = false, onClick = onClick)
 
+/** As [HubRow], with the page's current setting at the end ([value], iOS `ForgeHubRowLabel`'s value). */
+@Composable
+internal fun HubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, value: String?, onClick: () -> Unit) =
+    HubRowLayout(icon, tint, title, subtitle, followsIconColors = false, value = value, onClick = onClick)
+
 /** A More row: as [HubRow], its icon following "Coloured icons" (iOS `appleInspiredMenuIcon`). */
 @Composable
 internal fun MoreHubRow(icon: ImageVector, tint: Color, title: String, onClick: () -> Unit) =
@@ -196,7 +201,7 @@ internal fun MoreHubRow(icon: ImageVector, tint: Color, title: String, onClick: 
 
 @Composable
 private fun HubRowLayout(icon: ImageVector, tint: Color, title: String, subtitle: String, followsIconColors: Boolean,
-                         onClick: () -> Unit) {
+                         value: String? = null, onClick: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
@@ -210,7 +215,12 @@ private fun HubRowLayout(icon: ImageVector, tint: Color, title: String, subtitle
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Text(title, style = Forge.type.body, color = colors.text)
-            if (subtitle.isNotEmpty()) Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary)
+            if (subtitle.isNotEmpty()) Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2)
+        }
+        // The page's current setting at the end, as iOS's `ForgeHubRowLabel` value ("On", "Colorful").
+        if (!value.isNullOrEmpty()) {
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Text(value, style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
         }
         Spacer(Modifier.width(ForgeMetrics.space2))
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
