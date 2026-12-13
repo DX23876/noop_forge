@@ -334,6 +334,7 @@ internal fun WristAlertsSection(
             enabled = master,
         ) { onOpen(ForgeSettingsSub.WristAlerts) }
     }
+    HealthWristCard(viewModel, master)
     SettingsCard(null, null) {
         NotificationShortcut(NotificationTarget.TargetZone, R.string.training_wrist_alerts)
         RowDivider()
@@ -345,7 +346,6 @@ internal fun WristAlertsSection(
             }
         }
     }
-    HealthWristCard(viewModel, master)
 }
 
 private data class TrainingCue(val key: String, val label: Int, val help: Int)
