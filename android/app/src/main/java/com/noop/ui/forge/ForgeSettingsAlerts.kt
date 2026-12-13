@@ -149,11 +149,6 @@ internal fun StrapActionsSection(
             if (master) onOpen(ForgeSettingsSub.WristAlerts) else onOpenPage(ForgeSettingsPage.WristAlerts)
         }
     }
-    // Android only (A-11): the nap review list has no iOS twin, so it keeps its own screen one row away.
-    SettingsCard(stringResource(R.string.l10n_automations_screen_nap_detection_ca2dedf5), null) {
-        LinkRow(stringResource(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
-                stringResource(R.string.fsp3_nap_detail)) { onOpen(ForgeSettingsSub.NapDetection) }
-    }
 }
 
 @Composable

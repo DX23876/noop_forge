@@ -117,8 +117,8 @@ class ForgeSettingsAlertsTest {
     @Test
     fun theScreensBelowThePagesAreRegisteredSoTheyCanBeOpenedAndRestored() {
         val names = ForgeSettingsSub.entries.map { it.name }
-        assertTrue(names.containsAll(listOf("WristAlerts", "NapDetection", "Rhythm")))
-        // The classic hosts the nap detection and the per-app wrist alerts keep their own screens.
+        assertTrue(names.containsAll(listOf("WristAlerts", "Rhythm")))
+        assertFalse("NapDetection" in names) // Sleep hosts nap review directly.
         assertEquals(null, ForgeSettingsSub.WristAlerts.cards)
         assertFalse(ForgeSettingsSub.WristAlerts.closes)
     }

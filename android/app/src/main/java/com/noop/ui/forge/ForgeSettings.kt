@@ -132,7 +132,6 @@ import com.noop.ble.PuffinExperiment
 import com.noop.core.CoreShadow
 import com.noop.push.SelfHostedPushScreen
 import com.noop.ui.AppViewModel
-import com.noop.ui.NapDetectionScreen
 import com.noop.ui.CardAppearance
 import com.noop.ui.BackupSyncScreen
 import com.noop.ui.ClassicSettingsCard
@@ -265,7 +264,6 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     RawDonation(R.string.donation_title, closes = false),
     // Settings parity, package 3: the screens the Strap Actions, Notifications and Wrist Alerts pages open one level down.
     WristAlerts(R.string.fsp3_wrist_apps, closes = false),
-    NapDetection(R.string.l10n_automations_screen_nap_detection_ca2dedf5),
     Rhythm(R.string.forge_more_heart_rhythm),
 }
 
@@ -798,7 +796,6 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
             RawDonationSection()
         }
         ForgeSettingsSub.WristAlerts -> Hosted(stringResource(sub.titleRes), onBack) { NotificationsSettingsScreen(viewModel) }
-        ForgeSettingsSub.NapDetection -> Hosted(stringResource(sub.titleRes), onBack) { NapDetectionScreen(viewModel) }
         ForgeSettingsSub.Rhythm -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.RhythmRoute(viewModel) }
         ForgeSettingsSub.Charge, ForgeSettingsSub.HealthWellness, ForgeSettingsSub.Advanced ->
             Hosted(stringResource(sub.titleRes), onBack) {

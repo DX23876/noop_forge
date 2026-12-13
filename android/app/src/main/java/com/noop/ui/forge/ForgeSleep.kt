@@ -387,6 +387,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
         }
         ForgeGoalsContextCard("sleep")
         notificationsCard()
+        NapDetectionCard(viewModel)
         // The arrangeable cards in the saved order, minus the hidden ones (`SleepLayoutDefaults`).
         sections.forEach { section ->
             when (section) {
@@ -906,7 +907,10 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         ForgeArrangeHint()
         val key = wakeDay?.toString()
         val shown = arrange.shown.filter { night != null && key != null || it == "tonight" || it == "history" }
-        if (temporaryCard && "tonight" !in shown) notificationsCard()
+        if (arrange.loaded && "tonight" !in shown) {
+            if (temporaryCard) notificationsCard()
+            NapDetectionCard(viewModel)
+        }
         shown.forEach { section ->
             Column(Modifier.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
                 when (section) {
@@ -950,6 +954,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         }
                         SleepDebtLedger(onDebt)
                         notificationsCard()
+                        NapDetectionCard(viewModel)
                         ForgeSleepMarkCard(viewModel)
                     }
                     "history" -> {
@@ -1024,6 +1029,20 @@ internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeT
                 Text(shown.title, style = Forge.type.headline, color = Forge.colors.text)
                 if (shown.message.isNotEmpty()) {
                     Text(shown.message, style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NapDetectionCard(viewModel: com.noop.ui.AppViewModel) {
+    val label = R.string.l10n_automations_screen_nap_detection_ca2dedf5
+    SettingsCard(null, null) {
+        FeatureShortcut(label, detail = stringResource(R.string.fsp3_nap_detail)) { close ->
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                Hosted(stringResource(label), close) {
+                    com.noop.ui.NapDetectionScreen(viewModel)
                 }
             }
         }
