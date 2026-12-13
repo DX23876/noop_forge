@@ -250,13 +250,13 @@ struct ForgeHealthView: View {
     /// The read-backs of the long view: the weekly report, and Daily rhythm while it is switched on in the Lab.
     /// Two sit side by side; one alone takes the row as a wide card.
     @ViewBuilder private var longTermLinks: some View {
-        let report = ForgeLongTermTile(route: AnyHashable(ForgeRoute.weeklyReport), symbol: "calendar", tint: ForgeColor.accent,
+        let report = ForgeLongTermTile(route: ForgeRoute.weeklyReport, symbol: "calendar", tint: ForgeColor.accent,
                                        title: String(localized: "Weekly report"), subtitle: String(localized: "Your week read back"),
                                        wide: !rhythmAgeEnabled)
         if rhythmAgeEnabled {
             HStack(alignment: .top, spacing: 10) {
                 report
-                ForgeLongTermTile(route: AnyHashable(MoreDestination.rhythmAge), symbol: "sun.and.horizon", tint: ForgeColor.food,
+                ForgeLongTermTile(route: MoreDestination.rhythmAge, symbol: "sun.and.horizon", tint: ForgeColor.food,
                                   title: String(localized: "Daily rhythm"),
                                   subtitle: String(localized: "Your rhythm age from movement over the day"))
             }
@@ -578,8 +578,10 @@ struct ForgeAreaTile: View {
 
 /// A read-back of the long view on the Health tab (weekly report, Daily rhythm): its symbol, name and one line of
 /// what it holds. Beside a second one it stands as a tile; alone it takes the row with the symbol at its side.
-struct ForgeLongTermTile: View {
-    let route: AnyHashable
+struct ForgeLongTermTile<Route: Hashable>: View {
+    /// The route in its own type: `navigationDestination(for:)` matches the value's type, so a route wrapped in
+    /// `AnyHashable` found no destination and the tile did nothing when tapped (tester report 2026-12-13).
+    let route: Route
     let symbol: String
     let tint: Color
     let title: String
