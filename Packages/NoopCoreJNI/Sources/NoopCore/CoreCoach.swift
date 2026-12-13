@@ -331,9 +331,9 @@ enum CoreCoach {
                                                      body: args["body"] as? String ?? "") else { return "null" }
             return CoreRead.json(["text": text])
         case "coach.dailyLetter":
-            // The morning or evening letter due now (`dailyLetterIfDue`), written and put in the inbox Kotlin hands
-            // in; `draft` null when none is due or the coach could not write. Kotlin posts the notification.
-            var inbox = AppMessageInbox.decode(args["inbox"] as? String)
+            // The morning or evening letter due now (`dailyLetterIfDue`), written but not yet posted; `draft` null
+            // when none is due or the coach could not write. The inbox handed in is only read for the last letters.
+            let inbox = AppMessageInbox.decode(args["inbox"] as? String)
             CoachTonightSleep.wakeTomorrow = (args["wakeTomorrow"] as? NSNumber)?.intValue
             // The profile's name lives in Android's own preferences; the letter calls the wearer by it.
             if let name = args["name"] as? String {
@@ -349,8 +349,18 @@ enum CoreCoach {
                                                           previous: inbox.recentDailyLetters()) else {
                 return #"{"draft":null}"#
             }
-            let isNew = inbox.postDailyLetter(draft, now: Int(now.timeIntervalSince1970))
-            return CoreStudio.object(["inbox": inbox.encoded(), "draft": [
+            guard let data = try? JSONEncoder().encode(draft) else { return #"{"draft":null}"# }
+            return CoreStudio.object(["draft": String(decoding: data, as: UTF8.self)])
+        case "coach.dailyLetter.post":
+            // Posted into the inbox as it is now, not the one the letter was written from: the model call takes
+            // long enough for other messages and read marks to change it.
+            guard let raw = args["draft"] as? String,
+                  let draft = try? JSONDecoder().decode(CoachDailyLetters.Draft.self, from: Data(raw.utf8)) else {
+                return #"{"draft":null}"#
+            }
+            var current = AppMessageInbox.decode(args["inbox"] as? String)
+            let isNew = current.postDailyLetter(draft, now: Int(Date().timeIntervalSince1970))
+            return CoreStudio.object(["inbox": current.encoded(), "draft": [
                 "kind": draft.kind.messageKind.rawValue, "id": draft.id, "title": draft.title,
                 "headline": draft.headline, "isNew": isNew,
                 "notify": CoachDailyLetters.isEnabled(draft.kind)] as [String: Any]])

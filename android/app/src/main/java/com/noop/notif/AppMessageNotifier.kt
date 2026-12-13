@@ -323,9 +323,9 @@ object DailyLetterNotifier {
             val alarms = com.noop.alarm.SmartAlarmStore.from(context)
             val tomorrow = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, 1) }
             val wake = if (alarms.hasSetWakeTime) alarms.targetFor(tomorrow.get(java.util.Calendar.DAY_OF_WEEK)) else null
-            val letter = com.noop.core.CoreCoach.dailyLetter(store.inboxJson(), eveningStart(context, wake), wake,
-                                                            com.noop.ui.ProfileStore.from(context).name) ?: return
-            store.storeInbox(letter.inbox)
+            val draft = com.noop.core.CoreCoach.dailyLetter(store.inboxJson(), eveningStart(context, wake), wake,
+                                                           com.noop.ui.ProfileStore.from(context).name) ?: return
+            val letter = store.postDailyLetter(draft) ?: return
             if (!letter.isNew || !letter.notify) return
             if (com.noop.ui.NoopPrefs.of(context).getBoolean(com.noop.core.CoreMessages.topicOffKey("coach"), false)) return
             AppMessageNotifier.deliver(context, letter.kind, letter.title, letter.headline, NOTIF_ID)

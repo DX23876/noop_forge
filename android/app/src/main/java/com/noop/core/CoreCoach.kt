@@ -403,21 +403,32 @@ object CoreCoach {
     fun letterSwitches(): Pair<Boolean, Boolean> =
         call("coach.letters", "{}")?.let { it.optBoolean("morning", true) to it.optBoolean("evening", true) } ?: (false to false)
 
-    /** A morning or evening letter written now, posted into [inbox] (`coach.dailyLetter`). */
+    /** A written letter as the core handed it out, not yet posted (`coach.dailyLetter`). */
+    data class DailyLetterDraft(val json: String)
+
+    /** A morning or evening letter posted into [inbox] (`coach.dailyLetter.post`). */
     data class DailyLetter(val inbox: String, val kind: String, val id: String, val title: String, val headline: String,
                            val isNew: Boolean, val notify: Boolean)
 
     /**
-     * The morning or evening letter due now, written by the shared coach and put in [inbox]; null when none is due or
+     * The morning or evening letter due now, written by the shared coach (post it with [postDailyLetter]); null when none is due or
      * the coach could not write. [eveningStart] is in epoch seconds and [wakeTomorrow] in minutes after midnight.
      * May wait for the coach to reply. Call off the main thread.
      */
-    fun dailyLetter(inbox: String?, eveningStart: Long, wakeTomorrow: Int?, name: String = ""): DailyLetter? {
+    fun dailyLetter(inbox: String?, eveningStart: Long, wakeTomorrow: Int?, name: String = ""): DailyLetterDraft? {
         // Quiet hours are the core's own rule (`ForgeCoachNotes.isQuiet`), so they are not handed in.
         val args = JSONObject().put("inbox", inbox ?: "").put("eveningStart", eveningStart)
         wakeTomorrow?.let { args.put("wakeTomorrow", it) }
         args.put("name", name)
-        val o = call("coach.dailyLetter", args.toString()) ?: return null
+        val written = call("coach.dailyLetter", args.toString()) ?: return null
+        val draft = written.optString("draft").takeIf { !written.isNull("draft") && it.isNotEmpty() } ?: return null
+        return DailyLetterDraft(draft)
+    }
+
+    /** Puts a written letter into [inbox] as it is now. */
+    fun postDailyLetter(inbox: String?, draft: DailyLetterDraft): DailyLetter? {
+        val args = JSONObject().put("inbox", inbox ?: "").put("draft", draft.json)
+        val o = call("coach.dailyLetter.post", args.toString()) ?: return null
         val d = o.optJSONObject("draft") ?: return null
         return DailyLetter(o.optString("inbox"), d.optString("kind"), d.optString("id"), d.optString("title"),
                            d.optString("headline"), d.optBoolean("isNew"), d.optBoolean("notify"))

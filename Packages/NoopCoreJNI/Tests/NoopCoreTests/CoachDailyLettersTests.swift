@@ -62,6 +62,8 @@ final class CoachDailyLettersTests: XCTestCase {
     func testTheHeadlineIsTheFirstSentence() {
         XCTAssertEqual(CoachDailyLetters.headline("\nA calm night. Then more.\nSecond line"), "A calm night.")
         XCTAssertEqual(CoachDailyLetters.headline("No stop here"), "No stop here")
+        XCTAssertEqual(CoachDailyLetters.headline("Your effort was 12.4, well above usual. Sleep well."),
+                       "Your effort was 12.4, well above usual.")
     }
 
     func testALetterAndItsAnswerStayInTheSharedList() {
@@ -101,5 +103,28 @@ final class CoachDailyLettersTests: XCTestCase {
                        "I have been through your night and I like it.")
         XCTAssertEqual(CoachDailyLetters.headline("A calm long night behind you. Then more."), "A calm long night behind you.")
         XCTAssertEqual(CoachDailyLetters.headline("Morning."), "Morning.")
+    }
+
+    func testAFailedLetterStaysDueForAFewTries() {
+        let defaults = UserDefaults(suiteName: "CoachDailyLettersTests.retry")!
+        defaults.removePersistentDomain(forName: "CoachDailyLettersTests.retry")
+        let kind = CoachDailyLetters.Kind.morning
+        for attempt in 1...CoachDailyLetters.maxAttempts {
+            defaults.set("2026-12-13", forKey: kind.lastDayKey)
+            CoachDailyLetters.reopenAfterFailure(kind, day: "2026-12-13", defaults: defaults)
+            XCTAssertEqual(defaults.string(forKey: kind.lastDayKey) == nil, attempt < CoachDailyLetters.maxAttempts)
+        }
+        // The next day starts counting again.
+        defaults.set("2026-12-14", forKey: kind.lastDayKey)
+        CoachDailyLetters.reopenAfterFailure(kind, day: "2026-12-14", defaults: defaults)
+        XCTAssertNil(defaults.string(forKey: kind.lastDayKey))
+    }
+
+    @MainActor func testTheUnattendedLetterGetsNoToolThatChangesAnything() {
+        for tool in [CoachTool.forgetFact, .rememberFact, .updateFact, .reviseTrainingPlan, .importTrainingPlan,
+                     .proposeTrainingPlan, .logWeight] {
+            XCTAssertFalse(AICoachEngine.isReadOnlyTool(tool), "\(tool.rawValue)")
+        }
+        XCTAssertTrue(AICoachEngine.isReadOnlyTool(.tonightSleep))
     }
 }

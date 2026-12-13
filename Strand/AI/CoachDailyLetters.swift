@@ -20,7 +20,7 @@ import WhoopStore
 // Analysis migration required: no. Coach words only; the journal answer is the wearer's own input.
 
 enum CoachDailyLetters {
-    enum Kind: String, CaseIterable, Sendable {
+    enum Kind: String, Codable, CaseIterable, Sendable {
         case morning, evening
 
         var messageKind: AppMessageKind { self == .morning ? .morningLetter : .eveningLetter }
@@ -83,6 +83,18 @@ enum CoachDailyLetters {
     static func earliestMinutes(defaults: UserDefaults = .standard) -> Int {
         let v = defaults.object(forKey: earliestKey) as? Int ?? defaultEarliestMinutes
         return min(max(v, 0), 24 * 60 - 1)
+    }
+
+    /// How often a letter that could not be written is tried on one day.
+    static let maxAttempts = 3
+
+    /// A letter that could not be written stays due for a few more checks: one lost connection must not cost the day.
+    static func reopenAfterFailure(_ kind: Kind, day: String, defaults: UserDefaults = .standard) {
+        let key = "coachLetters.\(kind.rawValue).failures"
+        let parts = (defaults.string(forKey: key) ?? "").split(separator: ":")
+        let failures = (parts.count == 2 && parts[0] == day ? Int(parts[1]) ?? 0 : 0) + 1
+        defaults.set("\(day):\(failures)", forKey: key)
+        if failures < maxAttempts { defaults.removeObject(forKey: kind.lastDayKey) }
     }
 
     /// One letter per kind and logical day.
@@ -184,20 +196,15 @@ enum CoachDailyLetters {
     /// The letter's first sentence: the line the notification and Today show.
     static func headline(_ text: String) -> String {
         let first = text.components(separatedBy: "\n").first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? ""
-        var rest = Substring(first.trimmingCharacters(in: .whitespaces))
-        var sentences: [String] = []
-        while !rest.isEmpty {
-            let end = rest.firstIndex(where: { ".!?".contains($0) }).map { rest.index(after: $0) } ?? rest.endIndex
-            sentences.append(rest[..<end].trimmingCharacters(in: .whitespaces))
-            rest = rest[end...].drop(while: { $0 == " " })
-        }
+        // The sentence rule of the figure check: a stop ends a sentence only before a space, so "12.4" stays whole.
+        let sentences = ForgeNoteFigures.sentences(first)
         // A trainer opens with a greeting ("Morning.", "Guten Abend, Marv!"); Today shows the first sentence with
         // something in it, so a short opener is skipped while another sentence follows.
         return sentences.first { $0.split(separator: " ").count > 3 } ?? sentences.first ?? ""
     }
 
     /// A letter ready for the inbox.
-    struct Draft: Equatable, Sendable {
+    struct Draft: Codable, Equatable, Sendable {
         let kind: Kind
         let id: String
         let day: String
@@ -269,15 +276,21 @@ extension AICoachEngine {
                                         lastDay: defaults.string(forKey: CoachDailyLetters.Kind.morning.lastDayKey),
                                         today: today, eveningStart: eveningStart),
            await unconfirmedWakeNeedingReview(now: now) == nil {
+            // Stamped first, so a second check during the model call does not write it twice.
             defaults.set(today, forKey: CoachDailyLetters.Kind.morning.lastDayKey)
-            return await writeDailyLetter(.morning, now: now, previous: previous, defaults: defaults)
+            let draft = await writeDailyLetter(.morning, now: now, previous: previous, defaults: defaults)
+            if draft == nil { CoachDailyLetters.reopenAfterFailure(.morning, day: today, defaults: defaults) }
+            return draft
         }
         if CoachDailyLetters.isEnabled(.evening, defaults: defaults),
            CoachDailyLetters.eveningDue(now: now, start: eveningStart,
                                         lastDay: defaults.string(forKey: CoachDailyLetters.Kind.evening.lastDayKey),
                                         today: today, quiet: quiet) {
+            // Stamped first, so a second check during the model call does not write it twice.
             defaults.set(today, forKey: CoachDailyLetters.Kind.evening.lastDayKey)
-            return await writeDailyLetter(.evening, now: now, previous: previous, defaults: defaults)
+            let draft = await writeDailyLetter(.evening, now: now, previous: previous, defaults: defaults)
+            if draft == nil { CoachDailyLetters.reopenAfterFailure(.evening, day: today, defaults: defaults) }
+            return draft
         }
         return nil
     }

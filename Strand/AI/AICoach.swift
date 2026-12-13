@@ -1104,7 +1104,9 @@ final class AICoachEngine: ObservableObject {
     /// A tool that only reads: no proposal, no log entry, no memory write. The morning note gets these alone.
     static func isReadOnlyTool(_ tool: CoachTool) -> Bool {
         let name = tool.rawValue
-        return !(name.hasPrefix("propose_") || name.hasPrefix("log_") || name == "remember_fact" || name == "update_fact")
+        let writers: Set<String> = ["remember_fact", "update_fact", "forget_fact", "revise_training_plan",
+                                    "import_training_plan"]
+        return !(name.hasPrefix("propose_") || name.hasPrefix("log_") || writers.contains(name))
     }
 
     /// The default prompt used by app-driven requests that are not narrowed by a user question.
