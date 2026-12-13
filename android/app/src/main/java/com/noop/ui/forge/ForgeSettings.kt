@@ -553,7 +553,9 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
                 ForgeSettingsPage.StrapActions -> StrapActionsSection(viewModel, onOpen, scroll, fromTraining)
                 ForgeSettingsPage.Notifications -> NotificationsSection(viewModel, onOpen, scroll, notificationTarget)
                 ForgeSettingsPage.QuietHours -> QuietHoursSection()
-                ForgeSettingsPage.WristAlerts -> WristAlertsSection(viewModel, onOpen, scroll, fromTraining)
+                ForgeSettingsPage.WristAlerts -> WristAlertsSection(
+                    viewModel, onOpen, scroll, fromTraining || notificationTarget == NotificationTarget.TargetZone,
+                )
                 ForgeSettingsPage.Training -> {
                     TrainingSettingsSection(onOpenPage = onOpenPage,
                                             onOpenMedia = { onOpen(ForgeSettingsSub.ExerciseMedia) },

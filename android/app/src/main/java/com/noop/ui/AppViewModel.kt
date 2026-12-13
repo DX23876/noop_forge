@@ -2089,7 +2089,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val state = live.value
         val nowMs = System.currentTimeMillis()
         val bpm = w.samples.lastOrNull()?.takeIf { nowMs / 1000 - it.ts <= 5 }?.bpm
-        val gate = w.targetZone != null && state.bonded && state.worn && w.pausedAtMs == null
+        val gate = w.targetZone != null && state.bonded && state.worn && w.pausedAtMs == null &&
+            HapticPrefs.enabled(appContext, HapticPrefs.TARGET_ZONE)
         val zones = profileStore.hrZoneSet.zones
         val args = org.json.JSONObject().put("now", nowMs / 1000.0).put("enabled", gate)
             .put("lower", org.json.JSONArray(zones.map { it.lower })).put("upper", org.json.JSONArray(zones.map { it.upper }))
@@ -2108,7 +2109,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val at = b.optLong("atMs")
                 kotlinx.coroutines.delay((at - waited).coerceAtLeast(0)); waited = at
                 if (hrCeilingMonitor.episodeActive || _activeWorkout.value?.targetZone == null) return@launch
-                ble.buzzCue(b.optInt("loops", 1))
+                buzz(b.optInt("loops", 1), HapticPrefs.TARGET_ZONE)
             }
         }
         for (i in 0 until buzzes.length()) lastMs = maxOf(lastMs, buzzes.optJSONObject(i)?.optLong("atMs") ?: 0L)

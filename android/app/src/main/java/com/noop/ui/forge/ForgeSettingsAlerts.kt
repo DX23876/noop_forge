@@ -347,12 +347,19 @@ internal fun WristAlertsSection(
 @Composable
 private fun TrainingWristCard(master: Boolean) {
     val context = LocalContext.current
+    var zone by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.TARGET_ZONE)) }
     var intervals by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.INTERVALS)) }
     var live by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.LIVE_SESSION)) }
     var workout by remember { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.WORKOUT)) }
     SettingsCard(stringResource(R.string.forge_training),
                  if (master) null else stringResource(R.string.training_wrist_disabled),
-                 active = master && (intervals || live || workout)) {
+                 active = master && (zone || intervals || live || workout)) {
+        ToggleRow(stringResource(R.string.target_zone_wrist_alerts), stringResource(R.string.target_zone_wrist_help),
+                  zone, enabled = master) {
+            zone = it
+            HapticPrefs.setEnabled(context, HapticPrefs.TARGET_ZONE, it)
+        }
+        RowDivider()
         ToggleRow(stringResource(R.string.haptics_intervals_label), stringResource(R.string.fsp3_haptics_intervals_help), intervals, enabled = master) {
             intervals = it; HapticPrefs.setEnabled(context, HapticPrefs.INTERVALS, it)
         }
@@ -367,7 +374,9 @@ private fun TrainingWristCard(master: Boolean) {
     }
 }
 
-enum class NotificationTarget { Training, Nutrition, Sleep, Body, Journal, Goals }
+enum class NotificationTarget(val page: ForgeSettingsPage = ForgeSettingsPage.Notifications) {
+    Training, Nutrition, Sleep, Body, Journal, Goals, TargetZone(ForgeSettingsPage.WristAlerts)
+}
 
 @Composable
 internal fun NotificationShortcut(target: NotificationTarget, label: Int) {
@@ -377,7 +386,7 @@ internal fun NotificationShortcut(target: NotificationTarget, label: Int) {
         val app = viewModel<AppViewModel>()
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            ForgeSettings(app, onClose = close, initialPage = ForgeSettingsPage.Notifications,
+            ForgeSettings(app, onClose = close, initialPage = target.page,
                           notificationTarget = target)
         }
     }

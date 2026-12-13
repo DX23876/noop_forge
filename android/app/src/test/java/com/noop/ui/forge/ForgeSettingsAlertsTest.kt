@@ -47,6 +47,14 @@ class ForgeSettingsAlertsTest {
     }
 
     @Test
+    fun targetZoneShortcutAndSearchOpenWristAlerts() {
+        assertEquals(ForgeSettingsPage.WristAlerts, NotificationTarget.TargetZone.page)
+        val entry = matchingSettingsEntries("target zone") { "" }.single()
+        assertEquals(ForgeSettingsPage.WristAlerts, entry.page)
+        assertEquals(R.string.target_zone_wrist_alerts, entry.titleRes)
+    }
+
+    @Test
     fun reminderSearchOpensNotifications() {
         for (query in listOf("session rating", "daily weigh-in", "weekly measurement", "journal reminder",
                              "ask about yesterday", "goal notifications")) {

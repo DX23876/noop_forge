@@ -10,7 +10,7 @@ import android.content.Context
  * Each cue defaults on within Wrist alerts. Its saved choice is independent of the master,
  * quiet hours and wear checks applied when the cue is delivered.
  *
- * Byte-parity twin of the Apple `HapticPrefs` (same key strings, same default-on).
+ * Target-zone coaching has a separate Android preference.
  */
 object HapticPrefs {
     private const val NAME = "noop_haptics_prefs"
@@ -23,6 +23,7 @@ object HapticPrefs {
     const val INTERVALS = "haptics.intervals"
     const val LIVE_SESSION = "haptics.liveSession"
     const val WORKOUT = "haptics.workout"
+    const val TARGET_ZONE = "haptics.targetZone"
 
     /** Saved choice for this cue, even while wrist alerts are disabled. */
     fun enabled(ctx: Context, key: String): Boolean = p(ctx).getBoolean(key, true)
