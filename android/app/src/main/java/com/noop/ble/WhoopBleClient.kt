@@ -5060,8 +5060,7 @@ class WhoopBleClient(
      * "buzz the strap now" action use [buzzStrapOnce] instead (#921).
      */
     fun buzz(loops: Int = 2) {
-        val payload = buzzPayload(loops, connectedFamily)
-        send(CommandNumber.RUN_HAPTICS_PATTERN, payload)
+        send(CommandNumber.RUN_HAPTICS_PATTERN, buzzPayload(loops, connectedFamily))
         log("Buzz: patternId=2 requestedPulses=$loops")
     }
 
