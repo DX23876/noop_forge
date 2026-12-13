@@ -729,6 +729,7 @@ Stress in the phone's language, the sleep debt chart's curve, marks and dates, t
 and title, the Your data routes, and a `battery` start route. Rephotographed and matching: Compare, Stress,
 the strap battery page, the sleep debt page. Larger gaps left for their own rounds: the Android Trends page
 (iPhone: Charge/Effort/Rest chips, weekly averages, "More values" list, metric explorer; Android: daily points,
-English weekly digest sentences, PDF card), the Settings hub (intro, search, row subtitles), the Stress
-header (info, ask the coach, gauge, 14-day bars, "STRESS MONITOR"), the Sleep tab's weekly sleep goal card and
-"Edit sleep stages" link, and English text on the Android Alarms page.
+English weekly digest sentences, PDF card), the Settings hub (intro, search, row subtitles), the Sleep tab's weekly sleep goal card and
+"Edit sleep stages" link, and English text on the Android Alarms page. The stress page is rebuilt in the new design (75a89816c) and
+matches the iPhone except the page picture beside the title, which iOS shows on about 30 pages
+(`.pagePicture`, `CoachPicture`) and Android on none.
