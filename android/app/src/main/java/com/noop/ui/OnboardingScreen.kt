@@ -1761,7 +1761,7 @@ private fun onboardingSymbol(symbol: String): androidx.compose.ui.graphics.vecto
 private val DAY_PICTURES = listOf(R.drawable.onboarding_day1, R.drawable.onboarding_day2, R.drawable.onboarding_day3,
                                   R.drawable.onboarding_day4, R.drawable.onboarding_day5, R.drawable.onboarding_day6)
 
-/** One landscape at six times of day (`Tools/paint_onboarding_day.py`), crossfading as the wearer goes on. */
+/** Six photos through a day of movement and recovery, crossfading with onboarding progress. */
 @Composable
 private fun OnboardingDayPicture(progress: Float, hero: Boolean) {
     val index = (progress * 5).roundToInt().coerceIn(0, 5)

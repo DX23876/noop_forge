@@ -1921,13 +1921,12 @@ private struct WelcomeSoundInvite: View {
 }
 
 #if os(iOS)
-/// The picture behind the onboarding: one landscape at six times of day (`Tools/paint_onboarding_day.py`), chosen by
-/// how far the wearer has come, crossfading from step to step and drifting very slowly unless motion is reduced. A
-/// veil keeps the content legible: the sky shows behind the title, the rest sits on the app's own background.
+/// Six photos through a day of movement and recovery, chosen by onboarding progress. The images crossfade
+/// and drift slowly unless motion is reduced. A veil keeps the content legible against the photos.
 private struct OnboardingDayPicture: View {
     let progress: Double
     let still: Bool
-    /// The first and the last page show the landscape; the pages with content veil it more.
+    /// The welcome and finish pages let more of the photo show.
     let hero: Bool
     @State private var drift = false
 
