@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.ListAlt
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -163,9 +164,7 @@ private sealed interface TrainingPage {
     data object HevyRoutines : TrainingPage
     data object Import : TrainingPage
     data object Library : TrainingPage
-    data object Intervals : TrainingPage
     data object Breathe : TrainingPage
-    data object Live : TrainingPage
     /** The new design's "Plan and library", as iOS's training page behind Tools: plan, routines, library, past sessions. */
     data object PlanLibrary : TrainingPage
     /** The plans the wearer holds, and one plan's own page. */
@@ -300,7 +299,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // The tab opens on its one action, as iOS's `startHero` (design round 2026-12-02); a session in progress resumes below.
         if (showW && ForgeDesign.preview && !s.hasDraft && activeWorkout == null) {
             TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
-                              onLive = { page = TrainingPage.Live }, onIntervals = { page = TrainingPage.Intervals })
+                              onImported = { viewModel.loadWorkouts() })
         }
         // The new design opens on the week's workouts, then starting, as iOS's `weekHero` over `startRow`.
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
@@ -641,10 +640,6 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     TrainingPage.Import -> ForgeLiftingImport(onClose = close)
                     TrainingPage.History -> ForgeTrainingHistoryPage(onClose = close)
                     TrainingPage.Workouts -> ForgeWorkoutsPage(viewModel, onBack = close)
-                    TrainingPage.Intervals -> Hosted(stringResource(R.string.forge_th_interval_timer), close) {
-                        com.noop.ui.IntervalsScreen(viewModel)
-                    }
-                    TrainingPage.Live -> Hosted(stringResource(R.string.nav_live), close) { com.noop.ui.LiveScreen(viewModel) }
                     TrainingPage.Breathe -> Hosted(stringResource(R.string.nav_breathe), close) {
                         com.noop.ui.BreatheScreen(viewModel)
                     }
@@ -757,11 +752,37 @@ private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
  * single quiet chip whose menu holds adding a session that already happened, live heart rate and the interval timer.
  */
 @Composable
-private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onLive: () -> Unit, onIntervals: () -> Unit) {
+private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported: () -> Unit) {
     val dark = Forge.colors.dark
     val fill = if (dark) Color(0xFFFF7A00) else Color(0xFFF05A00)
     val ink = if (dark) Color.Black else Color.White
-    var menu by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val vm: com.noop.ui.AppViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var importing by remember { mutableStateOf(false) }
+    var summary by remember { mutableStateOf<com.noop.core.CoreImport.ActivityBatch?>(null) }
+    // Several workout files at once (GPX, TCX or FIT), stored by the core's `ActivityFileImport`, as iOS (#99, #113).
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        importing = true
+        scope.launch {
+            val batch = com.noop.core.CoreImport.importActivityFiles(context, uris)
+                ?: com.noop.core.CoreImport.ActivityBatch(0, uris.map { it.lastPathSegment ?: "?" })
+            if (batch.imported > 0) {
+                // The files' source as a device, so a strap-less day can take its heart rate (#137 B1); paired, never
+                // active, as the iPhone registers it.
+                val now = System.currentTimeMillis() / 1000
+                vm.registerDevice(com.noop.data.PairedDeviceRow(
+                    id = "activity-file", brand = "Workout files", model = "", nickname = null, peripheralId = null,
+                    sourceKind = com.noop.data.SourceKind.activityFile.name, capabilities = com.noop.data.Metric.hr.name,
+                    status = com.noop.data.DeviceStatus.paired.name, addedAt = now, lastSeenAt = now), makeActive = false)
+                onImported()
+            }
+            importing = false
+            summary = batch
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).background(fill, CircleShape)
                 .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onStart)
@@ -775,32 +796,44 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onLive: ()
                  color = ink, modifier = Modifier.weight(1f))
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
         }
-        Box {
-            StartChip(stringResource(R.string.l10n_workouts_screen_add_workout_a196a2cc), Icons.Rounded.Add) { menu = true }
-            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.l10n_workouts_screen_add_workout_a196a2cc)) },
-                    leadingIcon = { Icon(Icons.Rounded.Add, null) }, onClick = { menu = false; onAdd() })
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.nav_live)) },
-                    leadingIcon = { Icon(Icons.Rounded.Favorite, null) }, onClick = { menu = false; onLive() })
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.forge_th_interval_timer)) },
-                    leadingIcon = { Icon(Icons.Rounded.Timer, null) }, onClick = { menu = false; onIntervals() })
+        // Two buttons with one job each (owner 2026-12-12), as iOS: workout files, and a session that was not recorded.
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StartChip(stringResource(if (importing) R.string.forge_tr_importing else R.string.forge_tr_import),
+                      Icons.Rounded.Download, Modifier.weight(1f)) {
+                if (!importing) picker.launch(arrayOf("*/*"))
             }
+            StartChip(stringResource(R.string.forge_tr_log_past_workout), Icons.Rounded.Add, Modifier.weight(1f), onAdd)
         }
+    }
+    summary?.let { batch ->
+        AlertDialog(
+            onDismissRequest = { summary = null },
+            title = { Text(stringResource(if (batch.failedNames.isEmpty()) R.string.forge_tr_import_done
+                                          else R.string.forge_tr_import_partly_done)) },
+            text = {
+                Text(buildString {
+                    append(stringResource(R.string.forge_tr_import_count, batch.imported))
+                    if (batch.failedNames.isNotEmpty()) {
+                        append("\n")
+                        append(stringResource(R.string.forge_tr_import_failed, batch.failedNames.joinToString(", ")))
+                    }
+                })
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { summary = null }) { Text("OK") } },
+        )
     }
 }
 
 /** iOS's quick-start chip: a light capsule with a dark icon and title, at least 46 dp tall. */
 @Composable
-private fun StartChip(label: String, icon: ImageVector, onClick: () -> Unit) {
-    Row(Modifier.heightIn(min = 46.dp).background(Forge.colors.surface.copy(alpha = 0.75f), CircleShape)
+private fun StartChip(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(modifier.heightIn(min = 46.dp).background(Forge.colors.surface.copy(alpha = 0.75f), CircleShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 1)
+        Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 1,
+             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -1758,6 +1791,17 @@ private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onD
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
             Text(stringResource(R.string.forge_th_workout_settings), style = Forge.type.headline, color = Forge.colors.text)
             ForgeGuidanceSettings(onChanged)
+            // The wearer's own interval templates (owner 2026-12-12), as iOS's training settings row.
+            var templatesOpen by remember { mutableStateOf(false) }
+            val templatesTitle = remember { com.noop.ui.IntervalCore.words().optString("templates") }
+            ForgeCard {
+                Row(Modifier.fillMaxWidth().clickable { templatesOpen = true }.padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(templatesTitle, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textSecondary)
+                }
+            }
+            if (templatesOpen) com.noop.ui.IntervalTemplatesDialog { templatesOpen = false }
             ForgeModeSettings(detailMode) { onChanged() }
             ForgeSafetySettings(onChanged)
         }

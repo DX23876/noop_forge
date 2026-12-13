@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -395,6 +396,26 @@ internal fun HealthLongTermLinks(rhythm: Boolean, onWeekly: () -> Unit, onRhythm
     } else {
         HealthLongTermTile(Icons.Rounded.CalendarMonth, colors.accent, R.string.forge_hv_weekly, R.string.forge_hv_weekly_sub,
                            true, Modifier.fillMaxWidth(), onWeekly)
+    }
+}
+
+/**
+ * "Live readings" as one slim row at the top of Health, as iOS's `ForgeLiveReadingsRow` (owner 2026-12-12): it shows
+ * nothing live and streams nothing itself; the page behind it streams as before.
+ */
+@Composable
+internal fun HealthLiveReadingsRow(onClick: () -> Unit) {
+    val colors = Forge.colors
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(forgeCardSurface(colors.surface))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(30.dp).background(colors.food.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = colors.food, modifier = Modifier.size(17.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(R.string.forge_hh_live_readings), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+             color = colors.text, modifier = Modifier.weight(1f))
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
     }
 }
 

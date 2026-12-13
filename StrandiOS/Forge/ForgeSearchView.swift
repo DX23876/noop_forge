@@ -38,7 +38,6 @@ struct ForgeSearchView: View {
             Screen(title: String(localized: "Goals"), place: training, symbol: "flag.fill", target: .tab(.goals), keywords: ["target", "milestone"]),
             Screen(title: String(localized: "Endurance"), place: training, symbol: "figure.run", target: .tab(.cardio), keywords: ["cardio", "running", "pace", "ride"]),
             Screen(title: String(localized: "Training load"), place: training, symbol: "chart.bar.fill", target: .tab(.trainingLoad), keywords: ["load", "injury", "acute"]),
-            Screen(title: String(localized: "Interval timer"), place: training, symbol: "timer", target: .more(.intervals), keywords: ["intervals", "rounds", "rest timer"]),
             Screen(title: String(localized: "Live heart rate"), place: training, symbol: "heart.fill", target: .more(.live), keywords: ["live", "zones", "bpm"]),
             Screen(title: String(localized: "Breathe"), place: health, symbol: "wind", target: .more(.breathe), keywords: ["breathing", "calm", "relax"]),
             Screen(title: String(localized: "Stress"), place: health, symbol: "waveform.path.ecg", target: .tab(.stress), keywords: ["tension", "calm"]),

@@ -107,7 +107,6 @@ import com.noop.ui.HealthScreen
 import com.noop.ui.InsightsHubScreen
 import com.noop.ui.InsightsScreen
 import com.noop.ui.IntelligenceScreen
-import com.noop.ui.IntervalsScreen
 import com.noop.ui.LabBookScreen
 import com.noop.ui.LiveScreen
 import com.noop.ui.RhythmRoute
@@ -173,10 +172,9 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
                listOf("beat rhythm", "beat-to-beat", "R-R", "regularity", "experimental")),
     Ecg(MoreCategory.HealthBody, R.string.forge_ecg_title, Icons.Rounded.MonitorHeart,
         listOf("ECG", "EKG", "electrocardiogram", "WHOOP MG", "atrial fibrillation", "experimental")),
-    Live(MoreCategory.Tools, R.string.nav_live, Icons.Rounded.MonitorHeart, listOf("heart rate", "BPM", "live console", "now")),
+    Live(MoreCategory.Tools, R.string.forge_hh_live_readings, Icons.Rounded.MonitorHeart, listOf("heart rate", "BPM", "live console", "now", "live")),
     Breathe(MoreCategory.Tools, R.string.nav_breathe, Icons.Rounded.Air,
             listOf("breathing", "box breathing", "calm", "biofeedback")),
-    Intervals(MoreCategory.Tools, R.string.nav_intervals, Icons.Rounded.Timer, listOf("interval timer", "rounds", "HIIT")),
     Settings(null, R.string.nav_settings, Icons.Rounded.Settings, listOf("preferences", "options", "configuration")),
     Alarms(null, R.string.nav_alarms, Icons.Rounded.Alarm, listOf("smart alarm", "wake", "wake-up window")),
     // Found by the search only. iOS reaches the coach through its button and Today card, and its settings
@@ -205,7 +203,7 @@ internal val MORE_GROUPS: Map<MoreCategory, List<MoreDest>> = mapOf(
     MoreCategory.HealthBody to listOf(MoreDest.Training, MoreDest.Body, MoreDest.Food, MoreDest.Energy, MoreDest.Health,
                                       MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Biomarkers, MoreDest.Stress,
                                       MoreDest.BeatRhythm, MoreDest.Ecg),
-    MoreCategory.Tools to listOf(MoreDest.Live, MoreDest.Breathe, MoreDest.Intervals),
+    MoreCategory.Tools to listOf(MoreDest.Live, MoreDest.Breathe),
 )
 
 /** The "Quick access" rows under the categories (`MoreCatalog.rootEntries`). */
@@ -593,7 +591,6 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Live -> LiveScreen(viewModel)
             MoreDest.Hydration -> com.noop.ui.HydrationScreen(viewModel)
             MoreDest.Breathe -> BreatheScreen(viewModel)
-            MoreDest.Intervals -> IntervalsScreen(viewModel)
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
             MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
@@ -656,7 +653,6 @@ private fun MoreDest.picture(): PagePicture? {
         MoreDest.Fused -> PagePicture(Icons.Rounded.Layers, Icons.Rounded.Verified, ForgeTokens.Color.systemIndigo.resolve())
         MoreDest.Stress -> PagePicture(Icons.Rounded.Eco, Icons.Rounded.Air, ForgeTokens.StrandPalette.metricCyan.resolve())
         MoreDest.Live -> PagePicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart, ForgeTokens.StrandPalette.metricRose.resolve())
-        MoreDest.Intervals -> PagePicture(Icons.Rounded.Timer, Icons.Rounded.LocalFireDepartment, ForgeTokens.Color.systemOrange.resolve())
         MoreDest.Alarms -> PagePicture(Icons.Rounded.Alarm, Icons.Rounded.Bedtime, c.rest)
         MoreDest.Workouts -> PagePicture(Icons.Rounded.DirectionsRun, Icons.Rounded.LocalFireDepartment, c.effort)
         MoreDest.Goals -> PagePicture(Icons.Rounded.EmojiEvents, Icons.Rounded.Star, ForgeTokens.Color.systemYellow.resolve())

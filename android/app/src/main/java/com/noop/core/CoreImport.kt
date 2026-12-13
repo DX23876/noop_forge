@@ -48,6 +48,39 @@ object CoreImport {
             }
         }
 
+    /** What became of each picked workout file: imported, or the name of one that failed. */
+    data class ActivityBatch(val imported: Int, val failedNames: List<String>)
+
+    /**
+     * Several workout files (GPX, TCX or FIT) through the core's `ActivityFileImport`, one after the other, as the
+     * iPhone's Training tab imports them. Null when this build has no core. A file that fails leaves the others
+     * untouched; its name comes back in [ActivityBatch.failedNames].
+     */
+    suspend fun importActivityFiles(context: Context, uris: List<Uri>): ActivityBatch? = withContext(Dispatchers.IO) {
+        if (!SwiftCore.available || !CoreShadow.openStore(context)) return@withContext null
+        var imported = 0
+        val failed = mutableListOf<String>()
+        for (uri in uris) {
+            val name = displayName(context, uri) ?: "workout"
+            val dir = File(context.cacheDir, "core-import").apply { deleteRecursively(); mkdirs() }
+            val staged = File(dir, safeName(name))
+            try {
+                val input = context.contentResolver.openInputStream(uri)
+                if (input == null) { failed += name; continue }
+                input.use { src -> staged.outputStream().use { src.copyTo(it) } }
+                val args = JSONObject().put("kind", "activity").put("path", staged.path).put("deviceId", "")
+                val answer = SwiftCore.call("import.file", args.toString())?.let(::JSONObject)
+                if (answer?.optString("outcome") == "imported") imported++ else failed += name
+            } catch (e: Exception) {
+                failed += name
+            } finally {
+                dir.deleteRecursively()
+            }
+        }
+        if (imported > 0) CoreShadow.noteDataChanged()
+        ActivityBatch(imported, failed)
+    }
+
     internal fun summary(answer: JSONObject, label: String): ImportSummary {
         val countsJson = answer.optJSONObject("counts")
         val counts = countsJson?.keys()?.asSequence()?.associateWith { countsJson.optInt(it) }.orEmpty()

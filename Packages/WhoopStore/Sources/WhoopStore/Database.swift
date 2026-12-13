@@ -2594,6 +2594,35 @@ extension WhoopStore {
                 )
                 """)
         }
+
+        // Intervals in every workout (fork, 2026-12-13): the wearer's own interval templates, each the whole
+        // `IntervalTemplate` as JSON, and the laps a guided workout ran (one row per phase: what it was, how long it
+        // took, the metres it covered, whether it was skipped), so Android keeps them as the iPhone's recording does.
+        // Wearer input and a record of the session, two new tables, nothing existing touched.
+        // Analysis migration required: no.
+        migrator.registerMigration("v121-interval-templates-and-laps") { db in
+            try db.execute(sql: """
+                CREATE TABLE intervalTemplate (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  json TEXT NOT NULL,
+                  updatedAt INTEGER NOT NULL
+                )
+                """)
+            try db.execute(sql: """
+                CREATE TABLE workoutLap (
+                  deviceId TEXT NOT NULL,
+                  startTs INTEGER NOT NULL,
+                  sport TEXT NOT NULL,
+                  idx INTEGER NOT NULL,
+                  kind TEXT NOT NULL,
+                  seconds REAL NOT NULL,
+                  meters REAL NOT NULL,
+                  skipped INTEGER NOT NULL,
+                  targetZone INTEGER,
+                  PRIMARY KEY (deviceId, startTs, sport, idx)
+                )
+                """)
+        }
         return migrator
     }
 }

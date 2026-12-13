@@ -3,7 +3,7 @@ import StrandDesign
 
 // MARK: - WatchIntervalView — silent haptic HIIT, on the wrist
 //
-// The watch-native sibling of the phone's Interval Timer (Strand/Screens/IntervalTimerView.swift). Same
+// The watch-native interval timer (the phone folded its own into workouts on 2026-12-13). Same
 // model: a WORK / REST state machine over a number of rounds with the session total derived from
 // work*rounds + rest*(rounds-1). The difference is where the buzz lands. On the phone the strap (or the
 // phone's own Taptic engine) cues the transitions; here the watch IS on your wrist, so we fire WatchKit

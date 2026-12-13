@@ -177,8 +177,6 @@ enum MoreCatalog {
                       keywords: ["heart rate", "BPM", "live console", "now"]),
             MoreEntry("Breathe", "wind", .breathe,
                       keywords: ["breathing", "box breathing", "calm", "biofeedback"]),
-            MoreEntry("Intervals", "timer", .intervals,
-                      keywords: ["interval timer", "rounds", "HIIT"]),
         ]),
     ]
 

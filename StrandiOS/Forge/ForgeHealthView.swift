@@ -92,6 +92,7 @@ struct ForgeHealthView: View {
                             ForgeArrangeBoard(store: layoutStore)
                         } else {
                             ForgeArrangeHint()
+                            ForgeLiveReadingsRow()
                             ForEach(layoutStore.layout.visible, id: \.self) { section in
                                 healthSection(section, readings: readings, scored: scored, all: all)
                             }
@@ -643,6 +644,32 @@ struct ForgeLongTermTile<Route: Hashable>: View {
             Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .lineLimit(2, reservesSpace: !wide)
         }
+    }
+}
+/// "Live readings" as one slim row at the top of Health (owner 2026-12-12): it shows nothing live and streams nothing
+/// itself, so opening Health never starts the strap's realtime feed. The page behind it streams as before. The live
+/// pulse as a figure stays available as a Dashboard tile.
+struct ForgeLiveReadingsRow: View {
+    var body: some View {
+        NavigationLink(value: MoreDestination.live) {
+            HStack(spacing: 12) {
+                Image(systemName: "waveform.path.ecg")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(ForgeColor.food)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(ForgeColor.food.opacity(0.14)))
+                    .accessibilityHidden(true)
+                Text("Live readings").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.system(.caption, weight: .bold))
+                    .foregroundStyle(ForgeColor.secondary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous).fill(ForgeColor.card))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 #endif

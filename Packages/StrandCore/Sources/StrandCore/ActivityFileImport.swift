@@ -1,0 +1,133 @@
+import Foundation
+import StrandImport
+import WhoopProtocol
+import WhoopStore
+
+/// Exported workout files (GPX, TCX or FIT, from any brand) into the store, the same way on every platform: the
+/// iPhone's Training tab and Data Sources call it directly, Android through the core's `import.file` with kind
+/// `activity`. One file becomes one workout row under `ActivityFileImporter.sourceId`, with the climb the file
+/// carries, its timestamped heart rate and, for foot sports, the day's summed steps. Registering the source as a
+/// device stays with each app's registry.
+///
+/// Analysis migration required: no. The rows are the ones the single-file import already wrote; nothing derived
+/// changes meaning.
+public enum ActivityFileImport {
+
+    /// What became of one file.
+    public enum Outcome: Equatable, Sendable {
+        /// Stored as a workout of this sport, starting at this unix second.
+        case imported(sport: String, startTs: Int)
+        /// Over `ActivityFileImporter.maxBytes`.
+        case tooLarge
+        /// Parsed, but no workout with a duration in it.
+        case noActivity
+        /// The store refused the write.
+        case failed(String)
+
+        public var succeeded: Bool { if case .imported = self { return true } else { return false } }
+    }
+
+    /// One picked file: its name (for format detection and the summary) and its bytes.
+    public struct File: Sendable {
+        public let name: String
+        public let data: Data
+        public init(name: String, data: Data) { self.name = name; self.data = data }
+    }
+
+    /// A finished batch: what became of every file, in the order given.
+    public struct Batch: Sendable {
+        public let results: [(name: String, outcome: Outcome)]
+        public var importedCount: Int { results.filter { $0.outcome.succeeded }.count }
+        public var failedNames: [String] { results.filter { !$0.outcome.succeeded }.map(\.name) }
+    }
+
+    /// Import every file, one after the other. A file that fails leaves the others untouched.
+    public static func importFiles(_ files: [File], store: WhoopStore, calendar: Calendar = .current) async -> Batch {
+        var results: [(name: String, outcome: Outcome)] = []
+        for file in files {
+            results.append((file.name, await importFile(file, store: store, calendar: calendar)))
+        }
+        return Batch(results: results)
+    }
+
+    /// Import one file. Re-importing the same file replaces its row rather than adding a second one (the row is
+    /// keyed on start and sport, the heart rate on its timestamps).
+    public static func importFile(_ file: File, store: WhoopStore, calendar: Calendar = .current) async -> Outcome {
+        if file.data.count > ActivityFileImporter.maxBytes { return .tooLarge }
+        let parsed = ActivityFileImporter.parse(data: file.data, filename: file.name)
+        guard let activity = parsed.activity, let seconds = activity.durationS, seconds > 0 else { return .noActivity }
+        let source = ActivityFileImporter.sourceId
+        let sport = ActivityFileImporter.workoutSport(from: activity.sport)
+        let row = WorkoutRow(
+            startTs: Int(activity.start.timeIntervalSince1970),
+            endTs: Int(activity.end.timeIntervalSince1970),
+            sport: sport,
+            source: source,
+            durationS: activity.durationS,
+            energyKcal: activity.energyKcal,
+            avgHr: activity.avgHr,
+            maxHr: activity.maxHr,
+            strain: nil,                         // never a fabricated cardiovascular strain
+            distanceM: activity.distanceM,
+            zonesJSON: nil,
+            notes: activity.importNote(),
+            steps: activity.steps
+        )
+        do {
+            try await store.upsertDevice(id: source, mac: nil, name: "Workout files")
+            try await store.upsertWorkouts([row], deviceId: source)
+            let key = WorkoutKey(deviceId: source, startTs: row.startTs, sport: row.sport)
+            if let ascent = activity.ascentM {
+                try await store.upsertWorkoutElevations([WorkoutElevationRow(
+                    key: key, ascentM: ascent, descentM: nil, source: WorkoutElevationSource.file,
+                    updatedAtTs: Int(Date().timeIntervalSince1970))])
+            }
+            // The route for Android's map (Apple keeps its routes in files and never reads the column).
+            if activity.route.count >= 2 {
+                try await store.setWorkoutRoutePolyline(encodePolyline(activity.route), key: key)
+            }
+            if !activity.hrSamples.isEmpty {
+                let hr = activity.hrSamples.map { HRSample(ts: $0.ts, bpm: $0.bpm) }
+                try await store.insert(Streams(hr: hr), deviceId: source)
+            }
+            // The day's file steps are the sum over all that day's sessions, so a second file adds to the first.
+            if (activity.steps ?? 0) > 0 {
+                let dayStart = calendar.startOfDay(for: activity.start)
+                let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
+                let daySteps = try await store.sumWorkoutSteps(deviceId: source,
+                                                               from: Int(dayStart.timeIntervalSince1970),
+                                                               to: Int(dayEnd.timeIntervalSince1970))
+                if daySteps > 0 {
+                    let metric = DailyMetric(day: StoreReader.localDayKey(activity.start), totalSleepMin: nil,
+                                             efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil,
+                                             disturbances: nil, restingHr: nil, avgHrv: nil, recovery: nil,
+                                             strain: nil, exerciseCount: nil, steps: daySteps)
+                    _ = try await store.upsertDailyMetrics([metric], deviceId: source)
+                }
+            }
+            return .imported(sport: sport, startTs: row.startTs)
+        } catch {
+            return .failed(String(describing: error))
+        }
+    }
+
+    /// Google's encoded polyline at five decimals, the format Android's `RouteMath.decode` reads.
+    static func encodePolyline(_ points: [RoutePoint]) -> String {
+        var out = ""
+        var previousLat = 0, previousLon = 0
+        func append(_ delta: Int) {
+            var value = delta < 0 ? ~(delta << 1) : delta << 1
+            while value >= 0x20 {
+                out.unicodeScalars.append(Unicode.Scalar(UInt8((0x20 | (value & 0x1f)) + 63)))
+                value >>= 5
+            }
+            out.unicodeScalars.append(Unicode.Scalar(UInt8(value + 63)))
+        }
+        for point in points {
+            let lat = Int((point.lat * 1e5).rounded()), lon = Int((point.lon * 1e5).rounded())
+            append(lat - previousLat); append(lon - previousLon)
+            previousLat = lat; previousLon = lon
+        }
+        return out
+    }
+}

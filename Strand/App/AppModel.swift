@@ -391,6 +391,8 @@ final class AppModel: ObservableObject {
         self.ble = BLEManager(state: live, deviceId: deviceId)
         self.repo = Repository(deviceId: deviceId)
         JournalReminder.repository = self.repo
+        // The coach's evening letter and `get_tonight_sleep` read tomorrow's wake time from Alarms.
+        CoachTonightSleep.wakeMinutes = { WindDownNudge.hasSetWakeTime ? WindDownNudge.wakeMinutes(forWeekday: $0) : nil }
         #if DEBUG
         // A demo build's account needs a body as much as it needs a history: the calorie goal, the
         // heart-rate zones, the body composition and AgeLess all start from the profile, and an empty one
@@ -1259,7 +1261,11 @@ final class AppModel: ObservableObject {
             splitLengthM: activeWorkoutIsGps ? (imperial ? 1609.344 : 1000) : nil,
             zoneUpperBPM: profile.hrZoneSet.zones.map(\.upper),
             zoneLowerBPM: profile.hrZoneSet.zones.map(\.lower))
-        workoutRecording.guidance = WorkoutGuidancePreferences.plan(gpsEnabled: activeWorkoutIsGps)
+        // Intervals run in endurance and HIIT workouts only, and a pick serves one workout: the next start offers
+        // "No intervals" again (owner 2026-12-12).
+        workoutRecording.guidance = IntervalTemplate.offered(forSport: resolved)
+            ? WorkoutGuidancePreferences.plan(gpsEnabled: activeWorkoutIsGps) : nil
+        if workoutRecording.guidance != nil { defaults.set(false, forKey: WorkoutGuidancePreferences.enabledKey) }
         workoutRecording.startUnixSeconds = started.timeIntervalSince1970
         if workoutRecording.guidance == nil {
             workoutRecording.pacer = WorkoutGuidancePreferences.pacer(gpsEnabled: activeWorkoutIsGps)
@@ -1640,6 +1646,18 @@ final class AppModel: ObservableObject {
                 let data = try JSONEncoder().encode([recording])
                 let payload = String(decoding: data, as: UTF8.self)
                 try await store.saveWorkoutRecording(recording.row, deviceId: recording.deviceId, payloadJSON: payload)
+                // The phases of a guided workout as its laps, the one record both phones read (`workoutLap`).
+                if let guidance = recording.timeline.guidance {
+                    await IntervalLibrary.recordLaps(guidance,
+                                                     seconds: max(recording.row.durationS ?? 0,
+                                                                  guidance.phaseStartedSeconds),
+                                                     meters: max(recording.timeline.distanceM,
+                                                                 guidance.phaseStartedMeters),
+                                                     key: WorkoutKey(deviceId: recording.deviceId,
+                                                                     startTs: recording.row.startTs,
+                                                                     sport: recording.row.sport),
+                                                     store: store)
+                }
                 if let elevation = Repository.recordedElevation([recording], row: recording.row,
                                                                  deviceId: recording.deviceId) {
                     try await store.upsertWorkoutElevations([elevation])
@@ -1690,9 +1708,20 @@ final class AppModel: ObservableObject {
         guard let workout = activeWorkout, var guidance = workoutRecording.guidance else { return }
         let fresh = workoutGPSIsFresh(at: now)
         if guidance.update(seconds: workout.elapsed(at: now), meters: workoutRecording.distanceM,
-                           distanceFresh: fresh, paused: workout.isPaused) {
+                           distanceFresh: fresh, paused: workout.isPaused, heartRate: live.connected ? bpm : nil) {
             workoutRecording.guidance = guidance
             workoutPhaseChanged(guidance, at: now)
+        }
+        // The 3-2-1 before a timed phase ends, once per number: the voice says it and the phone taps.
+        if !workout.isPaused,
+           let n = guidance.countdown(seconds: workout.elapsed(at: now), meters: workoutRecording.distanceM) {
+            if n != workoutCountdownSpoken {
+                workoutCountdownSpoken = n
+                voiceCoach.paceCue("\(n)", at: now)
+                StrandHaptic.light.play()
+            }
+        } else {
+            workoutCountdownSpoken = nil
         }
         // Pace targets per phase: the coach waits, rate-limits and stays silent without a fresh speed.
         if !workout.isPaused, let cue = workoutPaceCoach.update(target: guidance.current?.targetPace,
@@ -1704,6 +1733,19 @@ final class AppModel: ObservableObject {
 
     /// The pace coach of the running guided workout (`WorkoutPaceCoach`), reset at every phase change.
     private var workoutPaceCoach = WorkoutPaceCoach()
+    /// The countdown number last said, so each of 3, 2, 1 is said once.
+    private var workoutCountdownSpoken: Int?
+
+    /// "Longer": thirty more seconds (or one hundred metres) for the running phase.
+    func extendWorkoutPhase() {
+        guard let workout = activeWorkout, !workout.isPaused, var guidance = workoutRecording.guidance,
+              guidance.extendCurrent() else { return }
+        workoutRecording.guidance = guidance
+        workoutCountdownSpoken = nil
+        objectWillChange.send()
+        persistActiveWorkout()
+        StrandHaptic.selection.play()
+    }
 
     func skipWorkoutPhase() {
         guard let workout = activeWorkout, !workout.isPaused, var guidance = workoutRecording.guidance else { return }
@@ -1734,9 +1776,10 @@ final class AppModel: ObservableObject {
             ?? GuidedWorkoutText.planComplete
         voiceCoach.phaseChanged(text, at: now)
         StrandHaptic.commit.play()
-        // Q41: the strap marks the change too, under the intervals cue, and the phase's zone becomes the zone
-        // coach's target (back to the workout's own target once the plan is done).
-        buzz(loops: 2, gate: HapticPrefs.intervals)
+        // Q41: the strap marks the change too, under the intervals cue: once at every change, three times when the
+        // plan is done (owner 2026-12-12). The phase's zone becomes the zone coach's target (back to the workout's
+        // own target once the plan is done).
+        buzz(loops: guidance.isComplete ? 3 : 1, gate: HapticPrefs.intervals)
         let zone = guidance.current?.targetZone ?? activeWorkout?.targetZone
         if zone != zoneTrainingTargetZone {
             zoneTrainingTargetZone = zone

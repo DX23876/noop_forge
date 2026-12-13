@@ -14,6 +14,10 @@ struct ForgeTrainingView: View {
     let onStartWorkout: () -> Void
     @State private var addingWorkout = false
     @State private var settingsOpen = false
+    /// The Training tab's several-file import: running while true, its summary once done.
+    @State private var importing = false
+    @State private var importSummary: ForgeWorkoutImport.Summary?
+    @EnvironmentObject private var model: AppModel
     /// A recent workout opened for editing from its long press.
     @State private var editing: ForgeWorkoutEditor.Target?
     var onAsk: (String) -> Void = { _ in }
@@ -143,6 +147,9 @@ struct ForgeTrainingView: View {
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .task(id: "\(repo.refreshSeq)|\(weekStartRaw)") { await load() }
         .sheet(isPresented: $addingWorkout) { ForgeWorkoutEditor() }
+        .alert(item: $importSummary) { summary in
+            Alert(title: Text(summary.title), message: Text(summary.message), dismissButton: .default(Text("OK")))
+        }
         .sheet(isPresented: $settingsOpen) { TrainingSettingsSheet() }
         .sheet(item: $editing) { ForgeWorkoutEditor(target: $0) }
         .onChange(of: session.hasLiveSession) { _, live in
@@ -230,7 +237,7 @@ struct ForgeTrainingView: View {
     }
 
     /// "Start training" as the tab's one big button (owner 2026-12-02): it opens the shared start sheet that picks
-    /// the activity. Adding a session that already happened and live heart rate sit under it as quiet chips.
+    /// the activity. Importing workout files and logging a past session sit under it, side by side.
     private var startHero: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button(action: onStartWorkout) {
@@ -253,16 +260,24 @@ struct ForgeTrainingView: View {
                 .contentShape(Capsule())
             }
             .buttonStyle(LiquidPressStyle())
-            // One quiet chip, not two: Live heart rate sits in the same menu (design round 2026-12-05).
-            Menu {
-                // A session that already happened, for one the strap missed or that was forgotten.
-                Button { addingWorkout = true } label: { Label("Add workout", systemImage: "plus") }
-                NavigationLink(value: MoreDestination.live) { Label("Live", systemImage: "heart.fill") }
-                // A way to start a session, so it sits with the others rather than on a page of tools.
-                NavigationLink(value: MoreDestination.intervals) { Label("Interval timer", systemImage: "timer") }
-            } label: {
-                chipLabel("Add workout", "plus")
+            // Two buttons with one job each (owner 2026-12-12): workout files from a watch or another app, and a
+            // session that already happened but was not recorded. Live readings moved to Health; intervals are
+            // part of starting a workout.
+            HStack(spacing: 10) {
+                Button {
+                    guard !importing else { return }
+                    importing = true
+                    Task {
+                        importSummary = await ForgeWorkoutImport.run(repo: repo, model: model)
+                        importing = false
+                    }
+                } label: {
+                    chipLabel(importing ? "Importing…" : "Import", "square.and.arrow.down")
+                }
+                .disabled(importing)
+                Button { addingWorkout = true } label: { chipLabel("Log past workout", "plus") }
             }
+            .buttonStyle(.plain)
         }
     }
 
@@ -271,8 +286,11 @@ struct ForgeTrainingView: View {
         Label(title, systemImage: image)
             .font(.system(.subheadline, weight: .semibold))
             .foregroundStyle(ForgeColor.text)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 46)
+            // Two lines rather than an ellipsis: "Vergangenes Training protokollieren" does not fit one.
+            .lineLimit(2).minimumScaleFactor(0.85)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 46)
             .background(Capsule().fill(ForgeColor.card.opacity(0.75)))
     }
 

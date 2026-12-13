@@ -8,7 +8,7 @@ import WhoopStore
 //
 // A glanceable presence in the macOS menu bar. The label shows a tiny heart-dot
 // tinted by the current HR zone plus the live HR (or "—" when not streaming).
-// The popover gives a compact recovery ring, the live HR, the strap battery, and
+// The popover gives the three rings (Charge, Effort, Rest), last night's stages, the live HR, the strap battery, and
 // a small action area to start/stop the live feed or reconnect.
 //
 // The MenuBarExtra Scene itself is wired in StrandApp centrally; this file only
@@ -84,7 +84,12 @@ public struct MenuBarContent: View {
         MenuBarReading.displayHR(bpm: model.bpm, heartRate: live.heartRate, lastRR: live.rr.last)
     }
 
-    private var recovery: Double? { repo.today?.recovery }
+
+    /// The day the three rings describe, anchored the way Today and the widget anchor it (`widgetAnchor`).
+    private var anchor: DailyMetric? { Repository.widgetAnchor(days: repo.days) }
+
+    /// Rest for that day, read the way the Today Rest tile reads it (`TodayView.freshRestScore`).
+    @State private var rest: Double?
 
     /// True when the pill should read the green "STREAMING" state. A live Oura ring has no WHOOP-style
     /// encrypted bond, so it signals via `streamingLiveHR`; the WHOOP path still keys off `bonded` (its
@@ -130,7 +135,8 @@ public struct MenuBarContent: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
-            recoveryBlock
+            ringsBlock
+            sleepStagesBar
             Divider().overlay(StrandPalette.hairline)
             statsRow
             Divider().overlay(StrandPalette.hairline)
@@ -141,6 +147,15 @@ public struct MenuBarContent: View {
         .frame(width: 268)
         .background(NoopChromeSurface())
         .preferredColorScheme(AppearanceMode.resolve(appearanceRaw).colorScheme)
+        .task(id: anchor?.day) { await loadRest() }
+    }
+
+    private func loadRest() async {
+        guard let day = anchor?.day else { rest = nil; return }
+        let series = await repo.exploreSeries(key: "sleep_performance", source: model.deviceId)
+        let byDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+        rest = TodayView.freshRestScore(todayValue: byDay[day], lastDay: series.last?.day, lastValue: series.last?.value,
+                                        isTodaySelected: day == Repository.localDayKey(Date()), todayKey: day)
     }
 
     // MARK: Header
@@ -161,51 +176,104 @@ public struct MenuBarContent: View {
         }
     }
 
-    // MARK: Recovery + HR
+    // MARK: Three rings + sleep stages (2026-12-12)
 
-    private var recoveryBlock: some View {
-        HStack(spacing: 16) {
-            if let recovery {
-                RecoveryRing(score: recovery, diameter: 96, lineWidth: 9, showsLabel: true)
-            } else {
-                emptyRing
+    /// Charge, Effort and Rest side by side as Today shows them, the live pulse under them.
+    private var ringsBlock: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 0) {
+                scoreRing(String(localized: "Charge"), value: anchor?.recovery, fraction: (anchor?.recovery ?? 0) / 100,
+                          color: StrandPalette.chargeColor, unit: "%") { "\(Int($0.rounded()))" }
+                scoreRing(String(localized: "Effort"), value: anchor?.strain, fraction: (anchor?.strain ?? 0) / 21,
+                          color: StrandPalette.effortColor, unit: nil) { String(format: "%.1f", $0) }
+                scoreRing(String(localized: "Rest"), value: rest, fraction: (rest ?? 0) / 100,
+                          color: StrandPalette.restColor, unit: "%") { "\(Int($0.rounded()))" }
             }
-            Spacer(minLength: 0)
-            VStack(alignment: .trailing, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("HEART RATE")
                     .font(StrandFont.overline)
                     .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(displayHR.map(String.init) ?? "—")
-                        .font(StrandFont.number(40))
-                        .foregroundStyle(displayHR == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
-                        .contentTransition(.numericText())
-                        .animation(StrandMotion.gentle, value: displayHR)
-                    Text("bpm")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                }
+                Spacer(minLength: 4)
+                Text(displayHR.map(String.init) ?? "—")
+                    .font(StrandFont.number(22))
+                    .foregroundStyle(displayHR == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
+                    .contentTransition(.numericText())
+                    .animation(StrandMotion.gentle, value: displayHR)
+                Text("bpm")
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textTertiary)
             }
         }
     }
 
-    private var emptyRing: some View {
-        ZStack {
-            Circle()
-                .stroke(StrandPalette.hairline.opacity(0.55), style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                .frame(width: 96, height: 96)
-            VStack(spacing: 2) {
-                Text("—")
-                    .font(StrandFont.number(28))
-                    .foregroundStyle(StrandPalette.textTertiary)
-                Text("NO DATA")
-                    .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
-                    .foregroundStyle(StrandPalette.textTertiary)
+    private func scoreRing(_ title: String, value: Double?, fraction: Double, color: Color, unit: String?,
+                           format: @escaping (Double) -> String) -> some View {
+        VStack(spacing: 4) {
+            if let value {
+                FlatScoreRing(fraction: fraction, value: value, format: format, color: color,
+                              diameter: 62, lineWidth: 6, unit: unit)
+            } else {
+                Circle()
+                    .stroke(StrandPalette.hairline.opacity(0.55), lineWidth: 6)
+                    .frame(width: 62, height: 62)
+                    .overlay(Text("—").font(StrandFont.number(18)).foregroundStyle(StrandPalette.textTertiary))
             }
+            Text(title)
+                .font(StrandFont.caption)
+                .foregroundStyle(StrandPalette.textSecondary)
         }
-        .frame(width: 96, height: 96)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text(value.map { format($0) + (unit ?? "") } ?? "—"))
+    }
+
+    /// "1h 36m" in the reader's language.
+    private static func duration(minutes: Double) -> String {
+        let f = DateComponentsFormatter()
+        f.allowedUnits = [.hour, .minute]
+        f.unitsStyle = .abbreviated
+        f.zeroFormattingBehavior = .dropLeading
+        return f.string(from: minutes.rounded() * 60) ?? ""
+    }
+
+    /// Last night's stages as one coloured bar, deep, REM and light in their share of the time asleep.
+    @ViewBuilder
+    private var sleepStagesBar: some View {
+        let stages: [(String, Double, Color)] = [
+            (String(localized: "Deep"), anchor?.deepMin ?? 0, StrandPalette.sleepDeep),
+            (String(localized: "REM"), anchor?.remMin ?? 0, StrandPalette.sleepREM),
+            (String(localized: "Light"), anchor?.lightMin ?? 0, StrandPalette.sleepLight),
+        ]
+        let total = stages.reduce(0) { $0 + $1.1 }
+        if total > 0 {
+            VStack(alignment: .leading, spacing: 5) {
+                GeometryReader { geo in
+                    HStack(spacing: 2) {
+                        ForEach(stages, id: \.0) { stage in
+                            if stage.1 > 0 {
+                                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                    .fill(stage.2)
+                                    .frame(width: max(2, (geo.size.width - 4) * stage.1 / total))
+                            }
+                        }
+                    }
+                }
+                .frame(height: 8)
+                HStack(spacing: 10) {
+                    ForEach(stages, id: \.0) { stage in
+                        HStack(spacing: 4) {
+                            Circle().fill(stage.2).frame(width: 6, height: 6)
+                            Text(stage.0 + " " + Self.duration(minutes: stage.1))
+                                .font(StrandFont.caption)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                        }
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 
     // MARK: Stats row

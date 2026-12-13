@@ -1781,7 +1781,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     data class GuideView(val title: String?, val index: Int, val count: Int, val remaining: Double?,
                          val remainingIsMeters: Boolean, val paceText: String?, val complete: Boolean,
                          val hasPlan: Boolean = true, val pacerTitle: String? = null, val pacerGoal: String? = null,
-                         val pacerLine: String? = null, val pacerAhead: Double? = null)
+                         val pacerLine: String? = null, val pacerAhead: Double? = null,
+                         /** The pulse a pulse phase waits for, nil for a timed or distance phase. */
+                         val untilBpm: Int? = null,
+                         /** That pulse as the screen says it ("Until pulse 120"), worded by the core. */
+                         val untilLine: String? = null)
 
     private val _activeWorkout = MutableStateFlow<ActiveWorkout?>(null)
     val activeWorkout: StateFlow<ActiveWorkout?> = _activeWorkout.asStateFlow()
@@ -1891,8 +1895,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { RawDonationRecorder.begin(sport.name) }
         buzz(1, HapticPrefs.WORKOUT)
         startWorkoutVoice()
-        // The guided plan, when the wearer switched it on: its first phase is announced from the core.
-        GuidedPlanPrefs.startJson(appContext, gpsEnabled)?.let { plan ->
+        // The guided plan, when the wearer picked intervals for an endurance or HIIT workout: its first phase is
+        // announced from the core. A pick serves one workout; the next start offers "No intervals" again.
+        GuidedPlanPrefs.startJson(appContext, gpsEnabled)?.takeIf { IntervalCore.offered(sport.name) }?.let { plan ->
+            GuidedPlanPrefs.setEnabled(appContext, false)
             viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
                 _activeWorkout.value?.let { runCatching { guideTick(it, skip = false, start = plan) } }
             }
@@ -1967,13 +1973,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) { runCatching { guideTick(w, skip = true) } }
     }
 
+    /** "Longer": thirty more seconds (or one hundred metres) for the running phase, as iOS's `extendWorkoutPhase`. */
+    fun extendWorkoutPhase() {
+        val w = _activeWorkout.value ?: return
+        if (w.pausedAtMs != null || w.guidance == null) return
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) { runCatching { guideTick(w, skip = false, extend = true) } }
+    }
+
+    /** The countdown number last said, so each of 3, 2, 1 is said once (iOS `workoutCountdownSpoken`). */
+    @Volatile private var guideCountdownSpoken: Int? = null
+
     /**
      * One second of the guided plan (Training Load plan §9.3 Paket 3), as iOS's `advanceWorkoutGuidance`: the core
      * (`workout.guide`) moves through the phases and decides when to say "faster" or "slower"; here the answer is
      * kept, spoken, and the strap buzzes twice at a phase change, which also hands the phase's zone to the zone coach.
      * With `start` the saved phases begin a new plan.
      */
-    private fun guideTick(w: ActiveWorkout, skip: Boolean, start: String? = null) {
+    private fun guideTick(w: ActiveWorkout, skip: Boolean, start: String? = null, extend: Boolean = false) {
         val pacer = GuidedPlanPrefs.pacer(appContext, w.gpsEnabled)
         if (!com.noop.core.SwiftCore.available || (w.guidance == null && start == null && pacer == null)) return
         val nowMs = System.currentTimeMillis()
@@ -1981,13 +1997,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val seconds = ((nowMs - w.startMs - w.pausedDurationMs - pausedNow) / 1000.0).coerceAtLeast(0.0)
         val fresh = w.gpsEnabled && w.track.size > 1 && w.paceSecPerKm != null
         val args = org.json.JSONObject().put("seconds", seconds).put("meters", w.distanceM).put("distanceFresh", fresh)
-            .put("paused", w.pausedAtMs != null).put("skip", skip)
+            .put("paused", w.pausedAtMs != null).put("skip", skip).put("extend", extend)
             .put("imperial", UnitPrefs.distanceSystem(appContext) == UnitSystem.IMPERIAL)
             .apply {
                 start?.let { put("phases", it) } ?: put("guidance", w.guidance)
                 w.guideCoach?.let { put("coach", it) }
                 pacer?.let { put("pacerMeters", it.first).put("pacerSeconds", it.second) }
                 if (fresh) w.paceSecPerKm?.takeIf { it > 0 }?.let { put("speedMps", 1000.0 / it) }
+                // The pulse for a phase that ends when it falls, only a reading from the last five seconds.
+                w.samples.lastOrNull()?.takeIf { nowMs / 1000 - it.ts <= 5 }?.bpm?.let { put("heartRate", it) }
             }
         val o = com.noop.core.SwiftCore.call("workout.guide", args.toString())
             ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return
@@ -2000,7 +2018,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                       o.optBoolean("remainingIsMeters"), str("paceText"), o.optBoolean("complete"),
                       hasPlan = guidance != null, pacerTitle = str("pacerTitle"), pacerGoal = str("pacerGoal"),
                       pacerLine = pacerLine,
-                      pacerAhead = if (o.has("pacerAhead") && !o.isNull("pacerAhead")) o.optDouble("pacerAhead") else null)
+                      pacerAhead = if (o.has("pacerAhead") && !o.isNull("pacerAhead")) o.optDouble("pacerAhead") else null,
+                      untilBpm = if (o.has("untilBpm") && !o.isNull("untilBpm")) o.optInt("untilBpm") else null,
+                      untilLine = if (o.has("untilLine") && !o.isNull("untilLine")) o.optString("untilLine") else null)
         val changed = o.optBoolean("changed")
         val zone = if (o.has("targetZone") && !o.isNull("targetZone")) o.optInt("targetZone") else null
         _activeWorkout.update { cur ->
@@ -2010,13 +2030,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (changed) {
             o.optString("announcement").takeIf { it.isNotEmpty() && !o.isNull("announcement") }?.let { workoutVoice.guidance(it) }
-            if (start == null) buzzStrapPhase()
+            if (start == null) buzzStrapPhase(complete = o.optBoolean("complete"))
         }
+        // The 3-2-1 before a timed phase ends, once per number: the voice says it and the phone taps.
+        val countdown = if (o.has("countdown") && !o.isNull("countdown")) o.optInt("countdown") else null
+        if (countdown != null && countdown != guideCountdownSpoken) {
+            workoutVoice.guidance(countdown.toString())
+            phoneTap()
+        }
+        guideCountdownSpoken = countdown
         o.optString("cue").takeIf { o.has("cue") && !o.isNull("cue") && it.isNotEmpty() }?.let { workoutVoice.guidance(it) }
     }
 
-    /** Two buzzes on the strap at a phase change, under the intervals cue, as iOS's `buzz(loops: 2)`. */
-    private fun buzzStrapPhase() { buzz(2, HapticPrefs.INTERVALS) }
+    /** The strap at a phase change, under the intervals cue, as iOS: once, three times when the plan is done. */
+    private fun buzzStrapPhase(complete: Boolean) { buzz(if (complete) 3 else 1, HapticPrefs.INTERVALS) }
+
+    /** A short tap of the phone itself for the countdown, under the same intervals cue. */
+    private fun phoneTap() {
+        if (!HapticPrefs.enabled(appContext, HapticPrefs.INTERVALS)) return
+        runCatching {
+            val vibrator = appContext.getSystemService(android.os.Vibrator::class.java) ?: return
+            vibrator.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_TICK))
+        }
+    }
 
     /** The buzzes of the last target-zone cue, cancelled when a newer cue or the ceiling takes over. */
     private var zoneHapticJob: kotlinx.coroutines.Job? = null
@@ -2290,6 +2326,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         buzz(2, HapticPrefs.WORKOUT)
         viewModelScope.launch {
             val saved = runCatching { repository.upsertWorkouts(listOf(row)) }.isSuccess
+            // The phases of a guided workout as its laps, the one record both phones read (core `workoutLap`).
+            if (saved && w.guidance != null) withContext(Dispatchers.Default) {
+                IntervalCore.saveLaps(w.guidance, row, activeDurationMs / 1000.0, distanceM)
+            }
             // The fixes with their times and heights, beside the row's polyline, for exports and Health Connect.
             if (saved && row.routePolyline != null) {
                 withContext(Dispatchers.IO) {

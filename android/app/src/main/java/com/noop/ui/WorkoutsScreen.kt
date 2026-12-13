@@ -1665,6 +1665,20 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 HeartRateRecoveryCard(it)
             }
 
+            // The intervals of a guided workout, one line per phase, as the iPhone's training phases (core laps).
+            val lapsContext = androidx.compose.ui.platform.LocalContext.current
+            var laps by remember(row.startTs) { mutableStateOf<org.json.JSONObject?>(null) }
+            LaunchedEffect(row.startTs, row.sport) {
+                laps = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    IntervalCore.laps(row.deviceId, row.startTs, row.sport,
+                                      UnitPrefs.distanceSystem(lapsContext) == UnitSystem.IMPERIAL)
+                }
+            }
+            laps?.let { l ->
+                CardDivider()
+                WorkoutLapsCard(l)
+            }
+
             // Export the recorded GPS route as a GPX/FIT file (Strava / Garmin Connect / any GPS app).
             // Only when a route with a drawable path was recorded; the file is built on-device and shared.
             row.routePolyline?.let { poly ->
@@ -1735,6 +1749,27 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
 
 /** Per-workout HRR readout (#516). Values are signed bpm changes from the exercise-end HR; missing
  *  minute windows remain dashes rather than being interpolated across a strap disconnect. */
+@Composable
+private fun WorkoutLapsCard(laps: org.json.JSONObject) {
+    val list = laps.optJSONArray("laps") ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(title = laps.optString("title"))
+        NoopCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (i in 0 until list.length()) {
+                    val lap = list.optJSONObject(i) ?: continue
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(lap.optString("title"), style = NoopType.subhead, color = Palette.textPrimary,
+                             modifier = Modifier.weight(1f))
+                        Text(lap.optString("line"), style = NoopType.caption,
+                             color = if (lap.optBoolean("skipped")) Palette.textTertiary else Palette.textSecondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun HeartRateRecoveryCard(result: HeartRateRecovery.Result) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

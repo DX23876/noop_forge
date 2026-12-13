@@ -30,6 +30,38 @@ enum DocumentPicker {
         }
     }
 
+    /// Present the picker to import several files of `types` at once (the Training tab's workout import). Local
+    /// copies as with `importFile`; an empty list when cancelled or when UIKit declined to show the picker.
+    @MainActor
+    static func importFiles(_ types: [UTType]) async -> [URL] {
+        guard let root = topViewController() else { return [] }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<[URL], Never>) in
+            let coordinator = MultiCoordinator(continuation: continuation)
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
+            picker.allowsMultipleSelection = true
+            picker.delegate = coordinator
+            objc_setAssociatedObject(picker, &MultiCoordinator.assocKey, coordinator, .OBJC_ASSOCIATION_RETAIN)
+            root.present(picker, animated: true) {
+                if picker.view.window == nil && picker.presentingViewController == nil { coordinator.finish([]) }
+            }
+        }
+    }
+
+    /// Resumes `importFiles` exactly once with every picked URL.
+    private final class MultiCoordinator: NSObject, UIDocumentPickerDelegate {
+        static var assocKey = 0
+        private let continuation: CheckedContinuation<[URL], Never>
+        private var resumed = false
+        init(continuation: CheckedContinuation<[URL], Never>) { self.continuation = continuation }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { finish(urls) }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish([]) }
+        func finish(_ urls: [URL]) {
+            guard !resumed else { return }
+            resumed = true
+            continuation.resume(returning: urls)
+        }
+    }
+
     /// Present a folder picker (Backup & Sync). Returns the chosen folder, or nil.
     ///
     /// To let the user actually SELECT a directory (not just dive into it), the picker must be built for

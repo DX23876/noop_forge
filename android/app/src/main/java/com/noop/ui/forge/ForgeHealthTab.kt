@@ -166,6 +166,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
             ForgeArrangeBoard(arrange)
         } else {
             ForgeArrangeHint()
+            HealthLiveReadingsRow { open(MoreDest.Live) }
             // The cycle leaves no gap behind its hold while it has nothing to show.
             arrange.shown.filter { it != "cycle" || (cycleOn && periodStarts.isNotEmpty()) }.forEach { section ->
                 when (section) {

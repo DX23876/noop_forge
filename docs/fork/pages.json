@@ -995,15 +995,6 @@
       "android": {"status": "opens", "launch": "route:breathe"}
     },
     {
-      "id": "intervals",
-      "title": "Intervals",
-      "group": null,
-      "tier": "extended",
-      "scrolls": true,
-      "ios": {"status": "opens", "launch": "route:intervals", "aliases": ["route:more-intervals"]},
-      "android": {"status": "opens", "launch": "route:intervals"}
-    },
-    {
       "id": "alarms",
       "title": "Alarms",
       "group": null,

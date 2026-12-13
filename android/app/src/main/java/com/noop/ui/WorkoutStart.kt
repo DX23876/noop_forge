@@ -158,6 +158,9 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit) {
                         }
                     }
                 }
+                // Intervals for endurance sports and HIIT, picked for this one workout (owner 2026-12-12), as iOS.
+                val offersIntervals = remember(selected) { IntervalCore.offered(selected.name) }
+                if (offersIntervals) IntervalStartPicker(gpsOn)
                 // Voice feedback and training warnings for this workout, as iOS's start panel opens them.
                 androidx.compose.material3.TextButton(onClick = { feedbackOpen = true }) {
                     Text(androidx.compose.ui.res.stringResource(R.string.wv_voice), color = Palette.accent)

@@ -12,7 +12,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
     case goalJourney = "Goal & Journey"
     case live = "Live"
     case breathe = "Breathe"
-    case intervals = "Intervals"
     case explore = "Explore"
     case compare = "Compare"
     case insights = "Insights"
@@ -57,9 +56,8 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .insightsHub: return "What works"
         case .coach: return "Coach"
         case .goalJourney: return "Goals"
-        case .live: return "Live"
+        case .live: return "Live readings"
         case .breathe: return "Breathe"
-        case .intervals: return "Intervals"
         case .explore: return "Explore"
         case .compare: return "Compare"
         case .insights: return "Journal"
@@ -111,9 +109,8 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .insightsHub: return String(localized: "What works")
         case .coach: return String(localized: "Coach")
         case .goalJourney: return String(localized: "Goals")
-        case .live: return String(localized: "Live")
+        case .live: return String(localized: "Live readings")
         case .breathe: return String(localized: "Breathe")
-        case .intervals: return String(localized: "Intervals")
         case .explore: return String(localized: "Explore")
         case .compare: return String(localized: "Compare")
         case .insights: return String(localized: "Journal")
@@ -159,7 +156,6 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .goalJourney: return "target"
         case .live: return "waveform.path.ecg"
         case .breathe: return "lungs.fill"
-        case .intervals: return "timer"
         case .explore: return "square.grid.2x2.fill"
         case .compare: return "chart.line.uptrend.xyaxis"
         case .insights: return "lightbulb.fill"
@@ -218,7 +214,9 @@ struct NavGroup: Identifiable {
             // Workouts lists the sessions; Strength and Cardio say what those sessions were made of.
             // Both were previously reachable on macOS only through a Today card's push, which meant a
             // whole analysis screen existed with no way to open it from the sidebar.
-            .training, .workouts, .strength, .cardio, .trainingLoad, .body, .energyPlan, .live, .health, .stress, .intervals,
+            // Live readings sit with Health (owner 2026-12-12); intervals are part of starting a workout, so the
+            // stand-alone interval timer is gone.
+            .training, .workouts, .strength, .cardio, .trainingLoad, .body, .energyPlan, .health, .live, .stress,
             .breathe,
         ]),
         // S6: the overlapping insight surfaces (Intelligence / What Moves You / Insights / Insights Hub)
@@ -538,7 +536,6 @@ struct RootView: View {
         case .goalJourney: NavigationStack { CoachGoalJourneyScreen() }
         case .live: liveDetail
         case .breathe: BreathingView()
-        case .intervals: IntervalTimerView()
         case .explore: MetricExplorerView()
         case .compare: CompareView()
         case .insights: InsightsView()

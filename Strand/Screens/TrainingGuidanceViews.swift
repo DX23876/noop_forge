@@ -178,6 +178,10 @@ struct TrainingSettingsSheet: View {
                     Text(TrainingFlagshipText.modeCaption)
                 }
                 Section {
+                    // The wearer's own interval templates (owner 2026-12-12); the start panel picks among them.
+                    NavigationLink(IntervalText.templatesTitle) { IntervalTemplatesView() }
+                }
+                Section {
                     Toggle(TrainingGuidanceText.pulseTitle, isOn: $pulseUnreliable)
                 } footer: {
                     Text(TrainingGuidanceText.pulseCaption)

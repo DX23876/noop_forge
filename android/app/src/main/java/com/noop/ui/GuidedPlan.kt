@@ -42,8 +42,11 @@ data class GuidedPhase(
     val targetZone: Int? = null,
     /** Middle of the pace range in seconds per kilometre; the range reaches 10 seconds either way, as on iOS. */
     val paceMiddle: Double? = null,
+    /** A phase that ends when the pulse falls to this, with `seconds` as its longest time (interval templates). */
+    val untilBpm: Int? = null,
 ) {
     fun json(): JSONObject = JSONObject().put("id", id).put("kind", kind).apply {
+        untilBpm?.let { put("untilBpm", it) }
         seconds?.let { put("seconds", it) }
         meters?.let { put("meters", it) }
         targetZone?.let { put("targetZone", it) }
@@ -56,7 +59,8 @@ data class GuidedPhase(
             o.optString("id", UUID.randomUUID().toString().uppercase()), o.optString("kind", "work"),
             if (o.has("seconds")) o.optDouble("seconds") else null, if (o.has("meters")) o.optDouble("meters") else null,
             if (o.has("targetZone")) o.optInt("targetZone") else null,
-            o.optJSONObject("targetPace")?.let { (it.optDouble("fastSecPerKm") + it.optDouble("slowSecPerKm")) / 2 })
+            o.optJSONObject("targetPace")?.let { (it.optDouble("fastSecPerKm") + it.optDouble("slowSecPerKm")) / 2 },
+            if (o.has("untilBpm") && !o.isNull("untilBpm")) o.optInt("untilBpm") else null)
     }
 }
 
@@ -91,6 +95,17 @@ object GuidedPlanPrefs {
     fun save(c: Context, phases: List<GuidedPhase>) =
         NoopPrefs.of(c).edit().putString(PHASES, JSONArray(phases.map { it.json() }).toString()).apply()
 
+    /** The interval template picked in the start sheet (iOS `selectedTemplateKey`); its phases are `PHASES`. */
+    const val SELECTED = "workout.intervals.selected"
+    fun selected(c: Context): String? = NoopPrefs.of(c).getString(SELECTED, null)
+
+    /** Picks a template: its phases (the core's JSON array) become the next workout's plan. */
+    fun pick(c: Context, id: String, phasesJson: String) {
+        val a = runCatching { JSONArray(phasesJson) }.getOrNull() ?: return
+        save(c, (0 until a.length()).map { GuidedPhase.from(a.getJSONObject(it)) })
+        NoopPrefs.of(c).edit().putString(SELECTED, id).putBoolean(ENABLED, true).apply()
+    }
+
     /** The plan to start a workout with: the saved phases as the core reads them, or null when off, empty, or
      *  needing GPS the workout does not record. */
     fun startJson(c: Context, gpsEnabled: Boolean): String? {
@@ -101,104 +116,33 @@ object GuidedPlanPrefs {
     }
 }
 
+/** The pacer, as iOS's `WorkoutPacerView`: a goal time for a distance while a workout without intervals runs.
+ *  Interval plans are picked in the start sheet since 2026-12-13 (`IntervalStartPicker`). */
 @Composable
 fun GuidedPlanDialog(gpsEnabled: Boolean, onDismiss: () -> Unit) {
     val c = LocalContext.current
-    var on by remember { mutableStateOf(GuidedPlanPrefs.enabled(c)) }
-    var phases by remember { mutableStateOf(GuidedPlanPrefs.phases(c).ifEmpty {
-        listOf(GuidedPhase(kind = "warmup", seconds = 600.0), GuidedPhase(kind = "work", seconds = 240.0, targetZone = 4),
-               GuidedPhase(kind = "recovery", seconds = 120.0), GuidedPhase(kind = "cooldown", seconds = 600.0))
-    }) }
-    fun update(list: List<GuidedPhase>) { phases = list; GuidedPlanPrefs.save(c, list) }
     fun clock(s: Double) = "%d:%02d".format(s.toInt() / 60, s.toInt() % 60)
-    val kindName = mapOf("warmup" to stringResource(R.string.gp_warmup), "work" to stringResource(R.string.gp_work),
-                         "recovery" to stringResource(R.string.gp_recovery), "cooldown" to stringResource(R.string.gp_cooldown))
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.gp_title)) },
+        title = { Text(stringResource(R.string.gp_pacer)) },
         text = {
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                var pacer by remember { mutableStateOf(GuidedPlanPrefs.pacerOn(c)) }
+                var pm by remember { mutableStateOf(GuidedPlanPrefs.pacerMeters(c)) }
+                var ps by remember { mutableStateOf(GuidedPlanPrefs.pacerSeconds(c)) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.gp_use), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
-                    Switch(checked = on, onCheckedChange = { on = it; GuidedPlanPrefs.setEnabled(c, it) })
+                    Text(stringResource(R.string.gp_pacer), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                    Switch(checked = pacer, enabled = gpsEnabled, onCheckedChange = { pacer = it; GuidedPlanPrefs.setPacer(c, on = it) })
                 }
-                Text(stringResource(R.string.gp_note), style = NoopType.caption, color = Palette.textSecondary)
-                phases.forEachIndexed { i, p ->
-                    HorizontalDivider()
-                    fun set(n: GuidedPhase) = update(phases.toMutableList().also { it[i] = n })
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = {
-                            set(p.copy(kind = GuidedPhase.kinds[(GuidedPhase.kinds.indexOf(p.kind) + 1) % 4]))
-                        }, modifier = Modifier.weight(1f)) { Text(kindName[p.kind] ?: p.kind, color = Palette.textPrimary) }
-                        TextButton(onClick = { update(phases.filterIndexed { k, _ -> k != i }) }) {
-                            Text(stringResource(R.string.gp_remove), color = Palette.statusWarning)
-                        }
-                    }
-                    if (gpsEnabled) Row {
-                        TextButton(onClick = { set(p.copy(seconds = 60.0, meters = null)) }) {
-                            Text(stringResource(R.string.gp_duration), color = if (p.meters == null) Palette.accent else Palette.textSecondary)
-                        }
-                        TextButton(onClick = { set(p.copy(seconds = null, meters = 400.0)) }) {
-                            Text(stringResource(R.string.gp_distance), color = if (p.meters != null) Palette.accent else Palette.textSecondary)
-                        }
-                    }
-                    val amount = p.meters ?: p.seconds ?: 60.0
-                    StepLine(if (p.meters != null) UnitFormatter.distanceFromMeters(amount, UnitPrefs.distanceSystem(c)) else clock(amount),
-                             { set(if (p.meters != null) p.copy(meters = (amount - 50).coerceIn(50.0, 10_000.0))
-                                   else p.copy(seconds = (amount - 30).coerceIn(30.0, 3600.0))) },
-                             { set(if (p.meters != null) p.copy(meters = (amount + 50).coerceIn(50.0, 10_000.0))
-                                   else p.copy(seconds = (amount + 30).coerceIn(30.0, 3600.0))) })
-                    StepLine(p.targetZone?.let { stringResource(R.string.gp_zone, it) } ?: stringResource(R.string.gp_no_zone),
-                             { set(p.copy(targetZone = p.targetZone?.let { if (it <= 1) null else it - 1 })) },
-                             { set(p.copy(targetZone = ((p.targetZone ?: 0) + 1).coerceAtMost(5))) })
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.gp_pace), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
-                        Switch(checked = p.paceMiddle != null, onCheckedChange = { set(p.copy(paceMiddle = if (it) 360.0 else null)) })
-                    }
-                    p.paceMiddle?.let { m ->
-                        val mi = UnitPrefs.distanceSystem(c) == UnitSystem.IMPERIAL
-                        val f = if (mi) 1.609344 else 1.0
-                        StepLine(stringResource(if (mi) R.string.gp_pace_range_mi else R.string.gp_pace_range,
-                                                clock((m - 10) * f), clock((m + 10) * f)),
-                                 { set(p.copy(paceMiddle = (m - 5).coerceIn(180.0, 900.0))) },
-                                 { set(p.copy(paceMiddle = (m + 5).coerceIn(180.0, 900.0))) })
-                    }
-                }
-                if (phases.size < 64) TextButton(onClick = { update(phases + GuidedPhase()) }) {
-                    Text(stringResource(R.string.gp_add), color = Palette.accent)
-                }
-                // Q41: repeat the last two phases as a block, as the iPhone's editor does, through the core.
-                if (phases.size >= 2) {
-                    var repeats by remember { mutableStateOf(6) }
-                    StepLine(stringResource(R.string.gp_repeat_times, repeats),
-                             { repeats = (repeats - 1).coerceAtLeast(2) }, { repeats = (repeats + 1).coerceAtMost(20) })
-                    TextButton(onClick = {
-                        val args = JSONObject().put("phases", JSONArray(phases.map { it.json() }).toString())
-                            .put("block", 2).put("times", repeats)
-                        com.noop.core.SwiftCore.call("workout.repeatBlock", args.toString())
-                            ?.let { runCatching { JSONArray(it) }.getOrNull() }
-                            ?.let { a -> update((0 until a.length()).map { GuidedPhase.from(a.getJSONObject(it)) }) }
-                    }) { Text(stringResource(R.string.gp_repeat_block), color = Palette.accent) }
-                }
-                if (gpsEnabled) {
-                    HorizontalDivider()
-                    var pacer by remember { mutableStateOf(GuidedPlanPrefs.pacerOn(c)) }
-                    var pm by remember { mutableStateOf(GuidedPlanPrefs.pacerMeters(c)) }
-                    var ps by remember { mutableStateOf(GuidedPlanPrefs.pacerSeconds(c)) }
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.gp_pacer), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
-                        Switch(checked = pacer, onCheckedChange = { pacer = it; GuidedPlanPrefs.setPacer(c, on = it) })
-                    }
-                    Text(stringResource(R.string.gp_pacer_note), style = NoopType.caption, color = Palette.textSecondary)
-                    if (pacer) {
-                        StepLine(UnitFormatter.distanceFromMeters(pm, UnitPrefs.distanceSystem(c)),
-                                 { pm = (pm - 1000).coerceIn(1000.0, 100_000.0); GuidedPlanPrefs.setPacer(c, meters = pm) },
-                                 { pm = (pm + 1000).coerceIn(1000.0, 100_000.0); GuidedPlanPrefs.setPacer(c, meters = pm) })
-                        StepLine(clock(ps).let { if (ps >= 3600) "%d:%02d:%02d".format(ps.toInt() / 3600, ps.toInt() % 3600 / 60, ps.toInt() % 60) else it },
-                                 { ps = (ps - 60).coerceIn(600.0, 21_600.0); GuidedPlanPrefs.setPacer(c, seconds = ps) },
-                                 { ps = (ps + 60).coerceIn(600.0, 21_600.0); GuidedPlanPrefs.setPacer(c, seconds = ps) })
-                    }
+                Text(stringResource(R.string.gp_pacer_note), style = NoopType.caption, color = Palette.textSecondary)
+                if (pacer) {
+                    StepLine(UnitFormatter.distanceFromMeters(pm, UnitPrefs.distanceSystem(c)),
+                             { pm = (pm - 1000).coerceIn(1000.0, 100_000.0); GuidedPlanPrefs.setPacer(c, meters = pm) },
+                             { pm = (pm + 1000).coerceIn(1000.0, 100_000.0); GuidedPlanPrefs.setPacer(c, meters = pm) })
+                    StepLine(clock(ps).let { if (ps >= 3600) "%d:%02d:%02d".format(ps.toInt() / 3600, ps.toInt() % 3600 / 60, ps.toInt() % 60) else it },
+                             { ps = (ps - 60).coerceIn(600.0, 21_600.0); GuidedPlanPrefs.setPacer(c, seconds = ps) },
+                             { ps = (ps + 60).coerceIn(600.0, 21_600.0); GuidedPlanPrefs.setPacer(c, seconds = ps) })
                 }
             }
         },

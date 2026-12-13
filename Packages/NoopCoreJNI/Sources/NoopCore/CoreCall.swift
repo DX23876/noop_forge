@@ -1410,7 +1410,12 @@ public enum CoreCall {
                 speedMps: (args["speedMps"] as? NSNumber)?.doubleValue, skip: args["skip"] as? Bool ?? false,
                 imperial: args["imperial"] as? Bool ?? false,
                 pacerMeters: (args["pacerMeters"] as? NSNumber)?.doubleValue,
-                pacerSeconds: (args["pacerSeconds"] as? NSNumber)?.doubleValue))
+                pacerSeconds: (args["pacerSeconds"] as? NSNumber)?.doubleValue,
+                heartRate: (args["heartRate"] as? NSNumber)?.intValue, extend: args["extend"] as? Bool ?? false))
+        case "intervals.list", "intervals.save", "intervals.delete", "intervals.phases", "intervals.laps",
+             "intervals.saveLaps", "intervals.blank", "intervals.words", "intervals.describe",
+             "intervals.offered":
+            return await CoreIntervals.run(op, args, store: store) ?? #"{"error":"unknown"}"#
         case "fitness.whatWorks":
             return CoreRead.json(await CoreFitness.whatWorks(reader: reader, today: StoreReader.localDayKey(Date()),
                                                              now: Int(Date().timeIntervalSince1970)))

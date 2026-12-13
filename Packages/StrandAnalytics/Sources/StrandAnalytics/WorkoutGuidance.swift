@@ -14,17 +14,22 @@ public struct WorkoutGuidance: Codable, Equatable, Sendable {
         /// The pace range the phase aims for (Training Load plan §9.3 Paket 3, pace targets per phase), in seconds per
         /// kilometre, nil without one. `WorkoutPaceCoach` says "faster" or "slower" when the wearer stays outside it.
         public var targetPace: PaceTarget?
+        /// A phase that ends once the pulse falls to this many beats per minute (interval templates, owner
+        /// 2026-12-12), with `seconds` as its longest time; nil for a phase that ends by time or distance alone.
+        public var untilBpm: Int?
 
         public init(kind: Kind, seconds: Double? = nil, meters: Double? = nil, targetZone: Int? = nil,
-                    targetPace: PaceTarget? = nil) {
+                    targetPace: PaceTarget? = nil, untilBpm: Int? = nil) {
             id = UUID(); self.kind = kind; self.seconds = seconds; self.meters = meters
             self.targetZone = targetZone.flatMap { (1...5).contains($0) ? $0 : nil }
             self.targetPace = targetPace.flatMap { $0.isValid ? $0 : nil }
+            self.untilBpm = untilBpm.flatMap { (60...200).contains($0) ? $0 : nil }
         }
 
         public var isValid: Bool {
             if let z = targetZone, !(1...5).contains(z) { return false }
             if let p = targetPace, !p.isValid { return false }
+            if let b = untilBpm, !(60...200).contains(b) || seconds == nil { return false }
             if let seconds { return meters == nil && seconds.isFinite && (1...86400).contains(seconds) }
             if let meters { return meters.isFinite && (10...100000).contains(meters) }
             return false
@@ -90,7 +95,8 @@ public struct WorkoutGuidance: Codable, Equatable, Sendable {
 
     /// A fresh copy of a phase with a new identity: the same kind, target, zone and pace.
     public static func copy(_ p: Phase) -> Phase {
-        Phase(kind: p.kind, seconds: p.seconds, meters: p.meters, targetZone: p.targetZone, targetPace: p.targetPace)
+        Phase(kind: p.kind, seconds: p.seconds, meters: p.meters, targetZone: p.targetZone, targetPace: p.targetPace,
+              untilBpm: p.untilBpm)
     }
 
     /// A repetition block (Training Load plan Q41): the last `block` phases repeated until they appear `times`
@@ -107,13 +113,19 @@ public struct WorkoutGuidance: Codable, Equatable, Sendable {
     }
 
     /// Active time advances timed phases. Missing GPS stalls distance phases, never converts them to time.
+    /// A pulse phase ends at the first reading at or below its pulse, or at its longest time; without a reading it
+    /// runs to that time.
     @discardableResult
-    public mutating func update(seconds: Double, meters: Double, distanceFresh: Bool, paused: Bool) -> Bool {
+    public mutating func update(seconds: Double, meters: Double, distanceFresh: Bool, paused: Bool,
+                                heartRate: Int? = nil) -> Bool {
         guard isValid, !paused, seconds.isFinite, seconds >= phaseStartedSeconds,
               meters.isFinite, meters >= phaseStartedMeters else { return false }
         let originalIndex = index
         while let phase = current {
-            if let duration = phase.seconds, seconds - phaseStartedSeconds >= duration {
+            if let target = phase.untilBpm, let bpm = heartRate, bpm > 0, bpm <= target, index == originalIndex,
+               seconds - phaseStartedSeconds >= Self.pulsePhaseMinimumSeconds {
+                advance(seconds: seconds, meters: meters, skipped: false)
+            } else if let duration = phase.seconds, seconds - phaseStartedSeconds >= duration {
                 advance(seconds: phaseStartedSeconds + duration, meters: meters, skipped: false)
             } else if let length = phase.meters, distanceFresh, meters - phaseStartedMeters >= length {
                 // Only measured distance is counted; no crossing time is fabricated across a gap.
@@ -129,6 +141,32 @@ public struct WorkoutGuidance: Codable, Equatable, Sendable {
               meters.isFinite, meters >= phaseStartedMeters else { return false }
         advance(seconds: seconds, meters: meters, skipped: true)
         return true
+    }
+
+    /// A pulse phase runs at least this long, so a pulse that was already low when it began does not skip it.
+    public static let pulsePhaseMinimumSeconds = 10.0
+    /// What "Longer" adds to the running phase: thirty seconds to a timed phase, one hundred metres to a distance.
+    public static let extendSeconds = 30.0
+    public static let extendMeters = 100.0
+
+    /// Makes the running phase longer by `extendSeconds` or `extendMeters`, never past the phase limits.
+    @discardableResult
+    public mutating func extendCurrent() -> Bool {
+        guard isValid, phases.indices.contains(index) else { return false }
+        var p = phases[index]
+        if let s = p.seconds { p.seconds = min(86400, s + Self.extendSeconds) }
+        else if let m = p.meters { p.meters = min(100000, m + Self.extendMeters) }
+        else { return false }
+        phases[index] = p
+        return true
+    }
+
+    /// The 3-2-1 before a timed phase ends (owner 2026-12-12: voice and phone count down, the strap buzzes at the
+    /// change): the whole seconds left when three or fewer remain, nil otherwise and for distance and pulse phases.
+    public func countdown(seconds: Double, meters: Double) -> Int? {
+        guard let current, current.meters == nil, current.untilBpm == nil, current.seconds != nil,
+              let left = remaining(seconds: seconds, meters: meters), left > 0, left <= 3 else { return nil }
+        return Int(left.rounded(.up))
     }
 
     public func remaining(seconds: Double, meters: Double) -> Double? {

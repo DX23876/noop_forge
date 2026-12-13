@@ -73,7 +73,7 @@ object ForgeDemoStart {
         "ageless" to MoreDest.AgeLess, "forgeageless" to MoreDest.AgeLess,
         "rhythmage" to MoreDest.RhythmAge, "rhythm" to MoreDest.BeatRhythm,
         "labbook" to MoreDest.Biomarkers, "stress" to MoreDest.Stress, "ecg" to MoreDest.Ecg,
-        "live" to MoreDest.Live, "breathe" to MoreDest.Breathe, "intervals" to MoreDest.Intervals,
+        "live" to MoreDest.Live, "breathe" to MoreDest.Breathe,
         "hydration" to MoreDest.Hydration, "alarms" to MoreDest.Alarms,
         "intelligence" to MoreDest.Scoring, "journal" to MoreDest.Journal,
     )
