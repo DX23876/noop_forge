@@ -89,6 +89,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
@@ -1733,7 +1735,11 @@ fun noopFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.col
 
 
 
-/** A modal page whose background extends behind the system bars, with its controls inset. */
+/**
+ * A full page on the page ground, as iOS's sheets. Drawn by the overlay host in the app's own window: a dialog
+ * window stopped short of the screen's height and left a strip of the page underneath in view. Only a caller that
+ * is itself in another window (a dialog, a bottom sheet) gets a dialog, or the page would lie under it.
+ */
 @Composable
 @Suppress("DEPRECATION")
 fun NoopPageSurface(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
@@ -1741,6 +1747,21 @@ fun NoopPageSurface(onDismissRequest: () -> Unit, content: @Composable () -> Uni
         com.noop.ui.forge.forgeColors(com.noop.ui.forge.forgeDark()).canvas
     } else {
         Palette.surfaceBase
+    }
+    val host = LocalView.current
+    var context = host.context
+    while (context is android.content.ContextWrapper && context !is android.app.Activity) context = context.baseContext
+    val inAppWindow = host.rootView === (context as? android.app.Activity)?.window?.decorView
+    if (com.noop.ui.forge.ForgeDesign.preview && inAppWindow) {
+        com.noop.ui.forge.ForgeOverlayPage(onDismiss = onDismissRequest) {
+            Box(
+                Modifier.fillMaxSize().background(ground)
+                    // Takes every touch, so nothing reaches the page underneath.
+                    .pointerInput(Unit) { detectTapGestures {} }
+                    .safeDrawingPadding(),
+            ) { content() }
+        }
+        return
     }
     Dialog(
         onDismissRequest = onDismissRequest,

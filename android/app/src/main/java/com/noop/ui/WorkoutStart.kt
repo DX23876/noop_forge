@@ -188,11 +188,10 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 }
             }
             // The start panel (iOS `WorkoutStartConfigurationPanel`): route, intervals, voice and the start button.
-            Column(
+            if (picked) Column(
                 Modifier.fillMaxWidth().background(Palette.surfaceRaised).padding(horizontal = Metrics.screenPadding, vertical = 12.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
             ) {
-                if (!picked) return@Column
                 if (selected.isDistanceSport) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(uiString(R.string.l10n_workout_start_track_gps_route_133861c5), style = NoopType.body, color = Palette.textPrimary)
                     Spacer(Modifier.weight(1f))

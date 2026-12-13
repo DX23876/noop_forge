@@ -21,10 +21,13 @@ Last updated: 2026-12-13 (13.1 release preparation on `feature/gedaechtnis-coach
 
 - Six new onboarding photographs and five Training Studio photographs ship on both phones. The Studio mappings
   also use the existing activity photos wherever those describe the selected goal or session.
-- Android training forms keep their own full-screen modal window, including when opened from a Forge overlay.
+- Android training forms are pages of the overlay host in the app window (`NoopPageSurface`): the dialog window
+  left a strip of the page underneath and a dimmed status bar in the emulator. A caller in another window still
+  gets a dialog. Start page (with and without a picked sport), past workout and walking plan were photographed.
   The walk/run stage counter appears once its preview is ready and uses the shared translation.
 - The last Android emulator log recorded a process start timeout and a separate earlier job timeout. It did not
-  establish a cause. Simulator and emulator checks are deferred, including the new imagery and Android forms.
+  establish a cause. The later emulator
+  run started the app normally. The new imagery has not been looked at on a device or simulator.
 - The iOS release workflow builds the dispatched revision, allows 90 minutes and checks that the separately
   downloaded coach model stays out of the IPA. On 2026-12-13 the download returned HTTP 200 and GitHub's
   asset digest matched the checksum pinned in the apps.
@@ -73,8 +76,7 @@ one test round at the end (owner, 2026-12-13).
   push. Analysis migration required: no.
 - Name (2026-12-13): the letters use the profile name; setup asks for it on the "About you" step on both
   phones. Android forms that were small dialogs (start page, past workout, feeling unwell, body part, walk/run
-  plan, self tests) are full pages (`NoopPageSurface`). Most were photographed against iOS before the final
-  window changes. The self tests and final modal presentation still need a visual check.
+  plan, self tests) are full pages (`NoopPageSurface`), compared with iOS except the self tests.
 - Known parity gap, older than this branch: iOS sets a past workout's span on the heart rate curve
   (`WorkoutSpanPicker`, 79c8a9f0c); Android has no such control.
 
