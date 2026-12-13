@@ -366,6 +366,8 @@ internal fun TrainingWristCard() {
     SettingsCard(stringResource(R.string.l10n_notifications_settings_screen_wrist_alerts_75581d51),
                  if (master) null else stringResource(R.string.training_wrist_disabled),
                  active = master && cues.any { it.second.value }) {
+        WristAlertsShortcut(master)
+        if (!master) RowDivider()
         cues.forEachIndexed { index, (cue, checked) ->
             if (index > 0) RowDivider()
             ToggleRow(stringResource(cue.label), stringResource(cue.help), checked.value, enabled = master) {
@@ -390,9 +392,17 @@ internal fun NotificationShortcut(target: NotificationTarget, label: Int) {
 }
 
 @Composable
-private fun FeatureShortcut(label: Int, content: @Composable (close: () -> Unit) -> Unit) {
+internal fun WristAlertsShortcut(master: Boolean) {
+    FeatureShortcut(R.string.l10n_notifications_settings_screen_enable_wrist_alerts_462b9e0f, showLink = !master) { close ->
+        ForgeSettings(viewModel<AppViewModel>(), onClose = close, initialPage = ForgeSettingsPage.WristAlerts)
+    }
+}
+
+@Composable
+private fun FeatureShortcut(label: Int, showLink: Boolean = true, content: @Composable (close: () -> Unit) -> Unit) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
-    LinkRow(stringResource(label), null, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
+    // Keep the open page in place when enabling alerts hides its shortcut.
+    if (showLink) LinkRow(stringResource(label), null, trailingIcon = Icons.Rounded.OpenInNew) { open = true }
     if (open) {
         val close = { open = false }
         Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {

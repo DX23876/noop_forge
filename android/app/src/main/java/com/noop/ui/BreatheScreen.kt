@@ -2,6 +2,7 @@ package com.noop.ui
 
 import com.noop.R
 import com.noop.ui.forge.ToggleRow
+import com.noop.ui.forge.WristAlertsShortcut
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -799,7 +800,7 @@ private fun BreathingWristToggle(reveal: Boolean, onRevealed: () -> Unit) {
     var checked by remember(context) { mutableStateOf(HapticPrefs.enabled(context, HapticPrefs.BREATHING)) }
     val requester = remember { BringIntoViewRequester() }
     var placed by remember { mutableStateOf(false) }
-    Box(Modifier.bringIntoViewRequester(requester).onSizeChanged { placed = true }) {
+    Column(Modifier.bringIntoViewRequester(requester).onSizeChanged { placed = true }) {
         ToggleRow(
             uiString(R.string.breathing_wrist_alerts),
             uiString(if (master) R.string.fsp3_haptics_breathing_help else R.string.training_wrist_disabled),
@@ -808,6 +809,7 @@ private fun BreathingWristToggle(reveal: Boolean, onRevealed: () -> Unit) {
             checked = it
             HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, it)
         }
+        WristAlertsShortcut(master)
     }
     if (reveal && placed) LaunchedEffect(requester) {
         requester.bringIntoView()
