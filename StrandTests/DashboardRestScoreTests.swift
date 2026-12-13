@@ -43,4 +43,18 @@ final class DashboardRestScoreTests: XCTestCase {
         XCTAssertEqual(DashboardRestScore.value(day: day, days: [],
                                                 importedSleep: [day: imported], restTraits: .empty), 87)
     }
+
+    /// The widget and the watch ask the same question as Today's ring: the night's own figure beats the
+    /// stored series.
+    func testAnImportedNightBeatsTheStoredSeries() {
+        let day = "2026-09-07"
+        var imported = ImportedSleepFigures()
+        imported.performancePct = 95
+        func rest(_ sleep: [String: ImportedSleepFigures]) -> Double? {
+            DashboardRestScore.today(todayKey: day, displayDay: nil, days: [], importedSleep: sleep,
+                                     restTraits: .empty, series: [(day: day, value: 92)])
+        }
+        XCTAssertEqual(rest([day: imported]), 95)
+        XCTAssertEqual(rest([:]), 92)
+    }
 }

@@ -26,7 +26,7 @@ extension WidgetSnapshot {
     /// Build a glance snapshot from the live app state and publish it to the shared App Group, then
     /// ask WidgetKit to refresh. Called when the app becomes active and after a Health sync.
     ///
-    /// `async` because the Rest score (#446) lives in a computed metric series, not a `DailyMetric`
+    /// `async` because the Rest score (#446) may come from a computed metric series, not a `DailyMetric`
     /// column, so it needs an `exploreSeries` read. The sole caller already runs inside a `Task`, so it
     /// just gains an `await`. Charge / HRV / Resting HR read off the recovery row; Rest / Effort read off
     /// TODAY's row. They can legitimately describe different nights while today is still unscored — that
@@ -49,19 +49,9 @@ extension WidgetSnapshot {
         let rows = Repository.widgetRows(days: days, now: now)
         let recoveryRow = rows.recoveryRow
         let metricRow = rows.metricRow
-        // Rest (sleep_performance) for TODAY's row. exploreSeries merges imported + on-device, exactly
-        // like the Today Rest tile. The tail fallback (restSeries.last) is ONLY valid when the metric row
-        // IS the local today: early in a fresh day today's Rest row may not exist yet, so we borrow the
-        // latest value. For a carried row that is NOT today, borrowing the tail would surface a DIFFERENT
-        // day's Rest as this day's (the cross-day bug), so we leave it nil. Mirrors TodayView's
-        // `restByDay[selectedDayKey] ?? (selectedDayOffset == 0 ? restSeries.last?.value : nil)`.
-        var restScore: Double?
-        if let metricRow {
-            let restSeries = await model.repo.exploreSeries(key: "sleep_performance", source: "my-whoop")
-            let restByDay = Dictionary(restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-            let metricIsToday = metricRow.day == Repository.localDayKey(now)
-            restScore = restByDay[metricRow.day] ?? (metricIsToday ? restSeries.last?.value : nil)
-        }
+        // Today's own resolver, so the widget's ring says what Today's says: a corrected or imported night
+        // wins over the stored series, which only moves with the daily pass.
+        let restScore = await DashboardRestScore.today(repo: model.repo, now: now)
         // #313: honour the user's Effort scale at publish time. The widget extension cannot read the
         // app's plain `@AppStorage(UnitPrefs.effortScaleKey)` (it is not in the App Group), so we
         // pre-format the display string here and keep the 0–100 int for the ring fill (the fill

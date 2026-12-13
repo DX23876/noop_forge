@@ -2056,10 +2056,9 @@ struct ForgeTodayView: View {
         next.firstWeekDismissible = firstWeek?.dismissible ?? false
         let restSeries = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 30)
         let restByDay = Dictionary(restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-        next.rest = DashboardRestScore.value(day: todayKey, days: allDays, importedSleep: repo.importedSleep, restTraits: repo.restTraits)
-            ?? TodayView.freshRestScore(todayValue: displayDay.flatMap { restByDay[$0.day] },
-                                        lastDay: restSeries.last?.day, lastValue: restSeries.last?.value,
-                                        isTodaySelected: true, todayKey: todayKey)
+        next.rest = DashboardRestScore.today(todayKey: todayKey, displayDay: displayDay, days: allDays,
+                                             importedSleep: repo.importedSleep, restTraits: repo.restTraits,
+                                             series: restSeries)
         next.effortDay = todayKey
         // Keeps today's ring while the live figure is worked out below: a reload never blanks it to a dash.
         if snapshot.effortDay == todayKey { next.effortStored = snapshot.effortStored }
