@@ -225,7 +225,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         val tall = width != ForgeWidth.Compact
         // iOS `scoreCard`: Charge, Effort and Rest in one card, chosen with the capsules on top.
         var scoreName by rememberSaveable { mutableStateOf(TrendScore.Charge.name) }
-        ScoreCard(TrendScore.valueOf(scoreName), { scoreName = it.name }, ::window, range, today, summary, summaryDays,
+        ScoreCard(TrendScore.valueOf(scoreName), { scoreName = it.name }, all, range, today, summary, summaryDays,
                   basis, tall, effortFormat, onMore = { detail = it })
         // iOS `heartSignals`: heart rate variability and resting heart rate side by side, each with its range average,
         // the move against the window before (the summary's own row, as iOS's `moveBadge`) and its line. A tap opens
@@ -338,15 +338,17 @@ private fun moveBadge(row: CoreTrendsChange.Row): String {
  * stands behind it, and the way to the score's own page.
  */
 @Composable
-private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, window: (CoreRead.Metric) -> List<CoreRead.Point>,
+private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map<CoreRead.Metric, List<CoreRead.Point>>,
                       range: TrendRange, today: LocalDate, summary: CoreTrendsChange.Summary?, summaryDays: Int,
                       basis: CoreDataBasis.Lines?, tall: Boolean, effortFormat: (Double) -> String,
                       onMore: (CoreRead.Metric) -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     val locale = Locale.getDefault()
-    val pts = window(score.metric)
-    val weekly = (range.days ?: 366) >= 90
+    // The window falls back to the next wider range that holds a reading; the chart's span and dates follow the
+    // range actually shown, never the one picked, so a widened month is not squeezed into a week's axis.
+    val (pts, shownRange) = resolveWindow(all[score.metric].orEmpty(), range, today)
+    val weekly = (shownRange.days ?: 366) >= 90
     val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
     val shown by produceState(pts, pts, weekly, firstWeekday) {
         value = if (weekly) withContext(Dispatchers.IO) { CoreTrendWindow.weekly(pts, firstWeekday) } else pts
@@ -354,7 +356,8 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, window: 
     val format: (Double) -> String = if (score == TrendScore.Effort) effortFormat else WHOLE_NUMBER
     // Charge and Effort read the summary's own rows; Rest, which the summary does not carry, goes through the same
     // resolver over the same two spans (iOS `changeBadge`).
-    val restAll = window(TrendScore.Rest.metric)
+    // The whole Rest series: the span before the window lies outside it, so the windowed points could never answer.
+    val restAll = all[TrendScore.Rest.metric].orEmpty()
     val restMove by produceState<CoreTrendWindow.Change?>(null, restAll, summaryDays) {
         value = withContext(Dispatchers.IO) { CoreTrendWindow.span(restAll, summaryDays, today.toString()) }
     }
@@ -422,7 +425,7 @@ private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, window: 
             val values = pts.map { it.value }
             val lo = if (score == TrendScore.Effort) floor(values.min() / 5) * 5 else 0.0
             val hi = if (score == TrendScore.Effort) ceil(values.max() / 5) * 5 + (if (values.max() == values.min()) 5 else 0) else 100.0
-            val first = range.days?.let { today.minusDays(it - 1L) } ?: LocalDate.parse(pts.first().day)
+            val first = shownRange.days?.let { today.minusDays(it - 1L) } ?: LocalDate.parse(pts.first().day)
             val span = (today.toEpochDay() - first.toEpochDay() + 1).toInt()
             Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 170.dp)) {
                 Column(Modifier.widthIn(min = 32.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {

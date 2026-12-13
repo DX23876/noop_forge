@@ -290,8 +290,10 @@ private fun NextWakeHero(vm: AppViewModel) {
         else null
     }
     val next = nextEpochSec?.let { java.util.Calendar.getInstance().apply { timeInMillis = it * 1000L } }
+    // Without an armed strap alarm the figure is the usual wake and says so: a time beside no countdown must not
+    // read as an alarm that will go off (an unarmed 5/MG alarm, or no alarm at all).
     val wakeMinutes = next?.let { it.get(java.util.Calendar.HOUR_OF_DAY) * 60 + it.get(java.util.Calendar.MINUTE) }
-        ?: if (smartAlarm) alarmMinutes else usualWake
+        ?: usualWake
 
     NoopCard(padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -319,8 +321,13 @@ private fun NextWakeHero(vm: AppViewModel) {
                     Text(stamp, style = NoopType.footnote, color = Palette.textSecondary)
                 }
             }
+            if (next == null) {
+                Text(StudioText.t("Usual wake"), style = NoopType.subhead, color = Palette.textSecondary)
+            }
             if (windDownOn) {
-                val nudge = remember(usualWake) { com.noop.alarm.WindDownStore.from(context).nudgeMinuteOfDay(usualWake) }
+                // Read on every composition: the Evening card below changes the store's lead and sleep need, which a
+                // remember keyed on the wake time alone would not see.
+                val nudge = com.noop.alarm.WindDownStore.from(context).nudgeMinuteOfDay(usualWake)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Bedtime, contentDescription = null, tint = Palette.textSecondary,
                          modifier = Modifier.size(16.dp))
@@ -329,8 +336,6 @@ private fun NextWakeHero(vm: AppViewModel) {
                          modifier = Modifier.weight(1f))
                     Text(hhmm(nudge), style = NoopType.number(17f), color = Palette.textPrimary)
                 }
-            } else {
-                Text(StudioText.t("Usual wake"), style = NoopType.subhead, color = Palette.textSecondary)
             }
         }
     }

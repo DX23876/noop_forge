@@ -4,6 +4,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import com.noop.core.StudioText
+import com.noop.ui.forge.ForgeTokens
+import com.noop.ui.forge.resolve
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
@@ -451,7 +453,7 @@ internal class InsightsHubViewModel {
 
     /** One stored comparison as a card: the entry's name and the row. */
     data class Mover(val name: String, val row: CoreJournal.Effect, val symbol: String? = null,
-                     val tint: Color = Palette.metricPurple)
+                     val lookKey: String = "")
 
     data class Snapshot(
         val loaded: Boolean = false,
@@ -469,7 +471,7 @@ internal class InsightsHubViewModel {
         fun entry(key: String) = names[key] ?: names[key.substringBefore('.')]
         fun name(key: String): String = entry(key)?.name ?: key
         val movers = effects.filter { it.shown && it.kind == "occurrence" }.map {
-            Mover(name(it.behaviourId), it, entry(it.behaviourId)?.symbol, behaviourTint(it.behaviourId + " " + name(it.behaviourId)))
+            Mover(name(it.behaviourId), it, entry(it.behaviourId)?.symbol, it.behaviourId + " " + name(it.behaviourId))
         }
 
         // The wearer's latest Charge and HRV, the anchor of the evening what-if.
@@ -581,7 +583,7 @@ private fun ForgeMoverCard(r: InsightsHubViewModel.Mover, outcome: InsightsOutco
     NoopCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(r.tint), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(behaviourTint(r.lookKey)), contentAlignment = Alignment.Center) {
                     Icon(journalSymbol(r.symbol), contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -616,6 +618,7 @@ private fun ForgeMoverCard(r: InsightsHubViewModel.Mover, outcome: InsightsOutco
 }
 
 /** A behaviour's colour by what it is about (iOS `BehaviourLook.of`), matched on its id and its name. */
+@Composable
 private fun behaviourTint(question: String): Color {
     val q = question.lowercase(Locale.ROOT)
     fun has(vararg words: String) = words.any { q.contains(it) }
@@ -623,15 +626,15 @@ private fun behaviourTint(question: String): Color {
         has("caffeine", "coffee", "koffein", "kaffee") -> Palette.metricAmber
         has("alcohol", "alkohol", "wine", "beer", "drink") -> Palette.metricRose
         has("stress") -> Palette.metricCyan
-        has("screen", "phone", "bildschirm") -> Color(0xFF5856D6)
+        has("screen", "phone", "bildschirm") -> ForgeTokens.Color.systemIndigo.resolve()
         has("sauna", "hot") -> DomainTheme.Effort.color
-        has("meal", "eat", "food", "essen", "dinner") -> Color(0xFFFF9500)
+        has("meal", "eat", "food", "essen", "dinner") -> ForgeTokens.Color.systemOrange.resolve()
         has("exercise", "workout", "train", "sport", "run") -> DomainTheme.Charge.color
-        has("sick", "ill", "krank", "unwell") -> Color(0xFFFF3B30)
-        has("travel", "reise", "flight") -> Color(0xFF007AFF)
-        has("meditat", "breath", "atem", "relax") -> Color(0xFF30B0C7)
-        has("sun", "outside", "outdoor", "daylight") -> Color(0xFFFFCC00)
-        has("water", "hydrat", "wasser") -> Color(0xFF32ADE6)
+        has("sick", "ill", "krank", "unwell") -> ForgeTokens.Color.systemRed.resolve()
+        has("travel", "reise", "flight") -> ForgeTokens.Color.systemBlue.resolve()
+        has("meditat", "breath", "atem", "relax") -> ForgeTokens.Color.systemTeal.resolve()
+        has("sun", "outside", "outdoor", "daylight") -> ForgeTokens.Color.systemYellow.resolve()
+        has("water", "hydrat", "wasser") -> ForgeTokens.Color.systemCyan.resolve()
         has("sleep", "nap", "bed", "schlaf") -> DomainTheme.Rest.color
         else -> Palette.metricPurple
     }

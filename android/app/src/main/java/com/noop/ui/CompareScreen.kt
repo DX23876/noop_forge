@@ -1252,7 +1252,7 @@ private const val COMPARE_SHIFT_KEY = "compare.shiftDays"
 internal object CoreCompare {
     data class Pair(val a: Int, val b: Int, val n: Int, val r: Double?, val verdict: String, val caption: String,
                     val sentence: String, val points: List<kotlin.Pair<Double, Double>> = emptyList(),
-                    val showsFitLine: Boolean = false)
+                    val fit: List<Double>? = null)
     data class Reading(val runs: List<List<Int>>, val shared: String?, val gapNote: String?, val overlaySummary: String,
                        val shiftTitle: String, val shiftLabels: List<String>, val offersShift: Boolean, val empty: String,
                        val pairs: List<Pair>)
@@ -1277,7 +1277,7 @@ internal object CoreCompare {
                      it.optString("verdict"), it.optString("caption"), it.optString("sentence"),
                      it.optJSONArray("points")?.let { pts -> (0 until pts.length()).map { k ->
                          pts.getJSONArray(k).let { p -> p.getDouble(0) to p.getDouble(1) } } }.orEmpty(),
-                     it.optBoolean("showsFitLine"))
+                     it.optJSONArray("fit")?.takeIf { f -> f.length() == 4 }?.let { f -> (0 until 4).map { k -> f.getDouble(k) } })
             },
         )
     }
@@ -1297,9 +1297,9 @@ private data class PairResult(
     val sentence: String? = null,
     /** False for a pair with too few days to compute a relation: its card shows no r. */
     val hasR: Boolean = true,
-    /** The paired days as (a, b), one dot each on the scatter, and whether the fit line is drawn. */
+    /** The paired days as (a, b), one dot each on the scatter, and the core's fit line where one is drawn. */
     val points: List<kotlin.Pair<Double, Double>> = emptyList(),
-    val showsFitLine: Boolean = false,
+    val fit: List<Double>? = null,
 ) {
     val id: String get() = "${a.id}~${b.id}"
 }
@@ -1335,7 +1335,7 @@ private fun CorrelationSection(series: List<CompareSeries>, range: CompareRange,
         val a = series.getOrNull(p.a) ?: return@mapNotNull null
         val b = series.getOrNull(p.b) ?: return@mapNotNull null
         PairResult(a, b, p.r ?: 0.0, p.n, clear = p.verdict == "clear", caption = p.caption, sentence = p.sentence,
-                   hasR = p.r != null, points = p.points, showsFitLine = p.showsFitLine)
+                   hasR = p.r != null, points = p.points, fit = p.fit)
     } ?: scanned
 
     // iOS `forgeRelationships`: the strongest pair drawn day by day and said in a sentence, the others one tap away.
@@ -1377,7 +1377,7 @@ private fun PairCard(p: PairResult) {
                 Text(StudioText.t("one dot per day"), style = NoopType.caption, color = Palette.textTertiary)
             }
             if (p.points.size >= 2) {
-                PairScatter(p.points, Palette.chargeColor, p.showsFitLine,
+                PairScatter(p.points, Palette.chargeColor, p.fit,
                             Modifier.fillMaxWidth().height(170.dp).clearAndSetSemantics {})
             }
             Text(p.sentence ?: insightSentence(p), style = NoopType.subhead, color = Palette.textPrimary)
@@ -1391,9 +1391,12 @@ private fun PairCard(p: PairResult) {
     }
 }
 
-/** One dot per paired day, the fit line dashed through a relation the core calls clear (iOS `ForgePairScatter`). */
+/**
+ * One dot per paired day, the fit line dashed through a relation the core calls clear (iOS `ForgePairScatter`). The
+ * line's two ends come from the core (`CoreCompare.fitLine`); this only draws.
+ */
 @Composable
-private fun PairScatter(points: List<kotlin.Pair<Double, Double>>, tint: Color, showsFitLine: Boolean, modifier: Modifier) {
+private fun PairScatter(points: List<kotlin.Pair<Double, Double>>, tint: Color, fit: List<Double>?, modifier: Modifier) {
     val line = Palette.textTertiary
     androidx.compose.foundation.Canvas(modifier) {
         val loA = points.minOf { it.first }; val hiA = points.maxOf { it.first }
@@ -1402,14 +1405,9 @@ private fun PairScatter(points: List<kotlin.Pair<Double, Double>>, tint: Color, 
         val inset = 8.dp.toPx()
         fun x(v: Double) = inset + ((v - loA) / (hiA - loA)).toFloat() * (size.width - inset * 2)
         fun y(v: Double) = size.height - inset - ((v - loB) / (hiB - loB)).toFloat() * (size.height - inset * 2)
-        val n = points.size.toDouble()
-        val meanA = points.sumOf { it.first } / n
-        val meanB = points.sumOf { it.second } / n
-        val spread = points.sumOf { (it.first - meanA) * (it.first - meanA) }
-        if (showsFitLine && spread > 0) {
-            val slope = points.sumOf { (it.first - meanA) * (it.second - meanB) } / spread
-            drawLine(line, androidx.compose.ui.geometry.Offset(x(loA), y(meanB + slope * (loA - meanA))),
-                     androidx.compose.ui.geometry.Offset(x(hiA), y(meanB + slope * (hiA - meanA))), strokeWidth = 1.dp.toPx(),
+        if (fit != null) {
+            drawLine(line, androidx.compose.ui.geometry.Offset(x(fit[0]), y(fit[1])),
+                     androidx.compose.ui.geometry.Offset(x(fit[2]), y(fit[3])), strokeWidth = 1.dp.toPx(),
                      pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
         }
         points.forEach { p ->

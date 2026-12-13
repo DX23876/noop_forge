@@ -17,5 +17,9 @@ final class CoreCompareTests: XCTestCase {
         // The scatter's dots are the paired days; a pairing too thin to read draws no fit line.
         XCTAssertEqual(shifted.pairs.first?.points, [[1, 5], [2, 6]])
         XCTAssertEqual(shifted.pairs.first?.showsFitLine, false)
+        XCTAssertNil(shifted.pairs.first?.fit, "no line is drawn, so none is sent")
+        // The fit runs from the lowest to the highest a through the least-squares line.
+        XCTAssertEqual(CoreCompare.fitLine([(1, 2), (2, 4), (3, 6)]), [1, 2, 3, 6])
+        XCTAssertNil(CoreCompare.fitLine([(1, 2), (1, 4)]))
     }
 }

@@ -20,7 +20,23 @@ enum CoreCompare {
         /// line is drawn (`CompareReading.Reading.showsFitLine`: only through a clear relation).
         var points: [[Double]] = []
         var showsFitLine: Bool = false
+        /// The least-squares line through the dots as `[aLow, bAtLow, aHigh, bAtHigh]`, only where it is drawn, so
+        /// Android draws the line and computes nothing (iOS `ForgePairScatter`).
+        var fit: [Double]? = nil
     }
+    /// The least-squares line through `points` from the lowest to the highest `a`, as the iPhone's scatter draws it;
+    /// nil when the points have no spread along `a`.
+    static func fitLine(_ points: [(Double, Double)]) -> [Double]? {
+        guard points.count >= 2, let loA = points.map(\.0).min(), let hiA = points.map(\.0).max(), hiA > loA else { return nil }
+        let n = Double(points.count)
+        let meanA = points.reduce(0) { $0 + $1.0 } / n
+        let meanB = points.reduce(0) { $0 + $1.1 } / n
+        let spread = points.reduce(0) { $0 + ($1.0 - meanA) * ($1.0 - meanA) }
+        guard spread > 0 else { return nil }
+        let slope = points.reduce(0) { $0 + ($1.0 - meanA) * ($1.1 - meanB) } / spread
+        return [loA, meanB + slope * (loA - meanA), hiA, meanB + slope * (hiA - meanA)]
+    }
+
     struct Output: Encodable {
         /// Per series, the unbroken stretch of each row (`CompareReading.runs`).
         let runs: [[Int]]
@@ -71,7 +87,8 @@ enum CoreCompare {
             Pair(a: f.a, b: f.b, n: reading.n, r: reading.correlation?.r, verdict: reading.verdict.rawValue,
                  caption: caption(titles[f.a], titles[f.b], n: reading.n, shift: shift),
                  sentence: sentence(titles[f.a], titles[f.b], r: reading.correlation?.r ?? 0, verdict: reading.verdict),
-                 points: f.days.map { [$0.a, $0.b] }, showsFitLine: reading.showsFitLine)
+                 points: f.days.map { [$0.a, $0.b] }, showsFitLine: reading.showsFitLine,
+                 fit: reading.showsFitLine ? fitLine(f.days.map { ($0.a, $0.b) }) : nil)
         }
         // Clear relationships first, then the strongest; pairs with too few days last (iOS `pairResults`).
         pairs.sort { l, r in

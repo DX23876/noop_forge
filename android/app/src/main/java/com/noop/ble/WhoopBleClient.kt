@@ -1250,6 +1250,8 @@ class WhoopBleClient(
         // disconnect/reconnect fixes is really a missing keep-alive. We re-arm + poll battery every
         // 30s, and bounce a truly silent link after 120s (the auto version of disconnect+reconnect).
         private const val KEEPALIVE_INTERVAL_MS = 30_000L
+        /** No live pulse sample for this long blanks the shown pulse (iOS `LiveState.heartRateSilenceSeconds`). */
+        private const val LIVE_HR_SILENCE_MS = 10_000L
         /** Delay after the 5/MG connect handshake before the first battery read (0x2A19), so it does not
          *  race the clock writes on a slow stack while still populating the ring within a couple of seconds
          *  of connect. */
@@ -9898,6 +9900,19 @@ class WhoopBleClient(
     private fun noteLiveHr() {
         lastLiveHrAtMs = System.currentTimeMillis()
         realtimeReArmedSinceHr = false
+        handler.removeCallbacks(liveHrSilenceRunnable)
+        handler.postDelayed(liveHrSilenceRunnable, LIVE_HR_SILENCE_MS)
+    }
+
+    // A strap that simply goes quiet (off the wrist with the link up, or a stream that stopped) sends no 0 bpm and no
+    // WRIST_OFF, and nothing else would ever clear the last number: Today read "Now 144 bpm" hours after a workout
+    // (tester report, 2026-12-13). As iOS `LiveState.heartRateSilenceSeconds`, the live pulse and the latest R-R are
+    // blanked after ten seconds without a live sample; the link, rrRecent and the stall clock are left alone, and the
+    // next sample sets the pulse again. Normal gaps between samples are at most two seconds.
+    private val liveHrSilenceRunnable = Runnable {
+        if (_state.value.heartRate != null || _state.value.rr.isNotEmpty()) {
+            _state.update { it.copy(heartRate = null, rr = emptyList()) }
+        }
     }
 
     /**
