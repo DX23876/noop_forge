@@ -162,7 +162,7 @@ internal fun TrainingSettingsSection(
     var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
     var sound by remember { mutableStateOf(RestTimerPrefs.sound(context)) }
     var vibration by remember { mutableStateOf(RestTimerPrefs.haptics(context)) }
-    var strapBuzz by remember { mutableStateOf(RestTimerPrefs.strapBuzz(context)) }
+    var early by remember { mutableStateOf(RestTimerPrefs.early(context)) }
     var keepOn by remember { mutableStateOf(RestTimerPrefs.keepScreenOn(context)) }
     var workoutView by remember { mutableStateOf(prefs.getString(WORKOUT_LAYOUT, "list") ?: "list") }
     var media by remember { mutableStateOf(prefs.getString("training.mediaPresentation", "large") ?: "large") }
@@ -251,7 +251,10 @@ internal fun TrainingSettingsSection(
             sound = it; prefs.edit().putBoolean(RestTimerPrefs.SOUND, it).apply()
         }
         ToggleRow(stringResource(R.string.forge_st_vibration), null, vibration) { vibration = it; prefs.edit().putBoolean(RestTimerPrefs.HAPTICS, it).apply() }
-        ToggleRow(stringResource(R.string.forge_st_strap_buzz), null, strapBuzz) { strapBuzz = it; RestTimerPrefs.setStrapBuzz(context, it) }
+        ToggleRow(stringResource(R.string.forge_st_notify_early), null, early) {
+            early = it
+            prefs.edit().putBoolean(RestTimerPrefs.EARLY, it).apply()
+        }
     }
     // Only the Wrist Alerts shortcut jumps here. Preserve manual scrolling on Back and rotation.
     var jumpPending by rememberSaveable { mutableStateOf(fromWristAlerts) }

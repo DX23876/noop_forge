@@ -4480,7 +4480,8 @@
     <string name="forge_st_timer_ends">计时结束时</string>
     <string name="forge_st_sound">播放声音</string>
     <string name="forge_st_vibration">振动</string>
-    <string name="forge_st_strap_buzz">提前 5 秒手环振动</string>
+    <string name="forge_st_notify_early">提前 5 秒提醒</string>
+    <string name="forge_rest_ending">休息即将结束，请准备下一组。</string>
     <string name="forge_st_keep_screen">锻炼期间保持屏幕常亮</string>
     <string name="forge_st_keep_screen_note">仅在记录训练时保持屏幕常亮。这会消耗更多电量，并让未锁定的屏幕保持可见。</string>
     <string name="forge_ef_0">毫无余力，力竭</string>
@@ -4528,7 +4529,7 @@
     <string name="forge_drop_set">递减组</string>
     <string name="forge_rest_pause">暂停休息组</string>
     <string name="forge_st_show_notification">显示通知</string>
-    <string name="forge_st_timer_note">训练界面打开时，计时结束只播放声音，不显示横幅。训练最小化时，通知照常显示。</string>
+    <string name="forge_st_timer_note">训练界面打开时，休息计时器通知渠道可让手环振动，无需显示通知。手机仍在计时结束时发声和振动。</string>
     <string name="forge_st_strap">手环</string>
     <string name="forge_wl_focus">单个动作</string>
     <string name="forge_wl_list">所有练习</string>

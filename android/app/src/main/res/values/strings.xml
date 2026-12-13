@@ -4614,7 +4614,8 @@
     <string name="forge_st_timer_ends">When a timer ends</string>
     <string name="forge_st_sound">Play a sound</string>
     <string name="forge_st_vibration">Vibration</string>
-    <string name="forge_st_strap_buzz">Buzz the strap 5 seconds early</string>
+    <string name="forge_st_notify_early">Notify 5 seconds early</string>
+    <string name="forge_rest_ending">Rest ends soon. Get ready for your next set.</string>
     <string name="forge_st_keep_screen">Keep screen on during a workout</string>
     <string name="forge_st_keep_screen_note">Keeps the display awake only while a workout is recording. This uses more battery and leaves the unlocked screen visible.</string>
     <string name="forge_ef_0">Nothing left, went to failure</string>
@@ -4663,7 +4664,7 @@
     <string name="forge_drop_set">Drop set</string>
     <string name="forge_rest_pause">Rest-pause</string>
     <string name="forge_st_show_notification">Show a notification</string>
-    <string name="forge_st_timer_note">While the workout is open, a timer ends with the sound only, without a banner. While it is minimized, the notification shows as usual.</string>
+    <string name="forge_st_timer_note">While the workout is open, the Rest timer channel can buzz your wrist without showing a notification. Phone sound and vibration stay at the end of the timer.</string>
     <string name="forge_st_strap">Strap</string>
     <string name="forge_wl_focus">One exercise</string>
     <string name="forge_wl_list">All exercises</string>

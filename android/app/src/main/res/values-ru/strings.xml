@@ -4497,7 +4497,8 @@
     <string name="forge_st_timer_ends">Когда таймер заканчивается</string>
     <string name="forge_st_sound">Воспроизводить звук</string>
     <string name="forge_st_vibration">Вибрация</string>
-    <string name="forge_st_strap_buzz">Вибрация браслета за 5 секунд</string>
+    <string name="forge_st_notify_early">Уведомлять на 5 секунд раньше</string>
+    <string name="forge_rest_ending">Отдых скоро закончится. Приготовьтесь к следующему подходу.</string>
     <string name="forge_st_keep_screen">Не выключать экран во время тренировки</string>
     <string name="forge_st_keep_screen_note">Экран не выключается только во время записи тренировки. Это расходует больше заряда и оставляет разблокированный экран видимым.</string>
     <string name="forge_ef_0">Больше ничего, до отказа</string>
@@ -4545,7 +4546,7 @@
     <string name="forge_drop_set">Дроп-сет</string>
     <string name="forge_rest_pause">Рест-пауза</string>
     <string name="forge_st_show_notification">Показывать уведомление</string>
-    <string name="forge_st_timer_note">Когда тренировка открыта, по окончании таймера раздаётся только звук, без баннера. Когда она свёрнута, уведомление показывается как обычно.</string>
+    <string name="forge_st_timer_note">Когда открыт экран тренировки, канал таймера отдыха может включить вибрацию браслета без показа уведомления. Звук и вибрация телефона остаются в конце отсчёта.</string>
     <string name="forge_st_strap">Браслет</string>
     <string name="forge_wl_focus">Одно упражнение</string>
     <string name="forge_wl_list">Все упражнения</string>

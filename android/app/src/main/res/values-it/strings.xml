@@ -4523,7 +4523,8 @@
     <string name="forge_st_timer_ends">Alla fine di un timer</string>
     <string name="forge_st_sound">Riproduci un suono</string>
     <string name="forge_st_vibration">Vibrazione</string>
-    <string name="forge_st_strap_buzz">Vibrazione del bracciale 5 secondi prima</string>
+    <string name="forge_st_notify_early">Avvisa 5 secondi prima</string>
+    <string name="forge_rest_ending">Il recupero sta per finire. Preparati per la prossima serie.</string>
     <string name="forge_st_keep_screen">Mantieni lo schermo acceso durante un allenamento</string>
     <string name="forge_st_keep_screen_note">Mantiene lo schermo attivo solo durante la registrazione di un allenamento. Consuma più batteria e lascia visibile lo schermo sbloccato.</string>
     <string name="forge_ef_0">Niente più, fino a cedimento</string>
@@ -4571,7 +4572,7 @@
     <string name="forge_drop_set">Serie a scalare</string>
     <string name="forge_rest_pause">Rest-pause</string>
     <string name="forge_st_show_notification">Mostra una notifica</string>
-    <string name="forge_st_timer_note">Con l\'allenamento aperto, alla fine di un timer si sente solo il suono, senza banner. Quando è ridotto a icona, la notifica appare come al solito.</string>
+    <string name="forge_st_timer_note">Con la sessione aperta, il canale del timer di recupero può far vibrare il cinturino senza mostrare una notifica. Il telefono suona e vibra a fine recupero.</string>
     <string name="forge_st_strap">Fascia</string>
     <string name="forge_wl_focus">Un esercizio</string>
     <string name="forge_wl_list">Tutti gli esercizi</string>

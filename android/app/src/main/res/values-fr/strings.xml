@@ -4554,7 +4554,8 @@
     <string name="forge_st_timer_ends">À la fin d\'un minuteur</string>
     <string name="forge_st_sound">Émettre un son</string>
     <string name="forge_st_vibration">Vibration</string>
-    <string name="forge_st_strap_buzz">Faire vibrer le bracelet 5 secondes avant</string>
+    <string name="forge_st_notify_early">Prévenir 5 secondes avant la fin</string>
+    <string name="forge_rest_ending">Le repos se termine bientôt. Préparez-vous pour la série suivante.</string>
     <string name="forge_st_keep_screen">Garder l\'écran allumé pendant un entraînement</string>
     <string name="forge_st_keep_screen_note">Maintient l’écran allumé uniquement pendant l’enregistrement d’un entraînement. Cela consomme plus de batterie et laisse l’écran déverrouillé visible.</string>
     <string name="forge_ef_0">Plus rien, jusqu’à l’échec</string>
@@ -4602,7 +4603,7 @@
     <string name="forge_drop_set">Série dégressive</string>
     <string name="forge_rest_pause">Repos-pause</string>
     <string name="forge_st_show_notification">Afficher une notification</string>
-    <string name="forge_st_timer_note">Quand la séance est ouverte, la fin d\'un minuteur émet seulement le son, sans bannière. Quand elle est réduite, la notification s\'affiche normalement.</string>
+    <string name="forge_st_timer_note">Quand la séance est ouverte, le canal du minuteur de repos peut faire vibrer le bracelet sans afficher de notification. Le son et la vibration du téléphone restent prévus à la fin du repos.</string>
     <string name="forge_st_strap">Bracelet</string>
     <string name="forge_wl_focus">Un exercice</string>
     <string name="forge_wl_list">Tous les exercices</string>

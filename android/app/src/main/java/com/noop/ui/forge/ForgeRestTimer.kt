@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import com.noop.NoopApplication
+import com.noop.ui.NotifPrefs
 import com.noop.R
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.delay
@@ -58,14 +60,13 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 /**
  * Fork (DX23876), Android parity plan 2.3: the running rest after a completed set, as iOS's native logger draws it
  * (`LiftSessionView.restBand`): an amber "Rest period" band under the set that ended, the time left, −15 s, +15 s and
- * Skip. When it ends the phone plays a sound and vibrates, each as the Training settings say (the Apple keys); with
- * "Buzz the strap 5 seconds early" on, the strap buzzes three times five seconds before the end.
+ * Skip. Phone feedback stays at zero. The optional early reminder uses the rest notification channel.
  */
 internal object RestTimerPrefs {
     const val SOUND = "training.timerSound"
     const val HAPTICS = "training.timerHaptics"
     const val KEEP_SCREEN_ON = "workoutKeepScreenOn"
-    const val STRAP_BUZZ = "haptics.liftRest"
+    const val EARLY = "training.restNotifyEarly"
     const val FEEDBACK = "training.timerFeedback"
     const val STRAP_DOUBLE_TAP = "training.strapDoubleTapLogsSet"
     fun feedback(c: Context) = NoopPrefs.of(c).getBoolean(FEEDBACK, true)
@@ -73,9 +74,7 @@ internal object RestTimerPrefs {
     fun sound(c: Context) = NoopPrefs.of(c).getBoolean(SOUND, true)
     fun haptics(c: Context) = NoopPrefs.of(c).getBoolean(HAPTICS, true)
     fun keepScreenOn(c: Context) = NoopPrefs.of(c).getBoolean(KEEP_SCREEN_ON, false)
-    // In HapticPrefs, the store `AppViewModel.buzz(loops, gate)` checks, so one switch decides.
-    fun strapBuzz(c: Context) = com.noop.ui.HapticPrefs.enabled(c, STRAP_BUZZ)
-    fun setStrapBuzz(c: Context, on: Boolean) = com.noop.ui.HapticPrefs.setEnabled(c, STRAP_BUZZ, on)
+    fun early(c: Context) = NoopPrefs.of(c).getBoolean(EARLY, false)
 }
 
 /** The rest in progress: which set it follows, when it started and ends (epoch ms), and the time left while paused. */
@@ -108,7 +107,7 @@ internal data class RunningRest(val setId: String, val endsAtMs: Long, val start
  * (its alarm fires now); otherwise a rest skipped, changed or left early does.
  */
 internal fun restDisposeCancels(changingConfigurations: Boolean, paused: Boolean, nowMs: Long, endsAtMs: Long): Boolean =
-    !changingConfigurations && (paused || nowMs < endsAtMs - 500)
+    !changingConfigurations && (paused || nowMs < endsAtMs)
 
 private tailrec fun Context.activity(): android.app.Activity? = when (this) {
     is android.app.Activity -> this
@@ -121,27 +120,29 @@ private tailrec fun Context.activity(): android.app.Activity? = when (this) {
  * "Rest" over the time left, −15, +15, pause and Skip, and the share of the rest gone as a bar.
  */
 @Composable
-internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit, onStrapBuzz: () -> Unit,
+internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
                       modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var buzzed by remember(rest.setId) { androidx.compose.runtime.mutableStateOf(false) }
+    val alertAt = remember(rest) { RestNotification.alertTime(rest.endsAtMs, RestTimerPrefs.early(context)) }
     val paused = rest.pausedLeftMs != null
-    // The notification that announces the end while NOOP is in the background (`TrainingRestNotification`).
     DisposableEffect(rest) {
-        if (!paused) RestNotification.schedule(context, rest.endsAtMs)
-        // A rest changed, skipped or left early withdraws it; one that ran out keeps its alarm, which fires now, and
-        // a recreation for a rotation, dark mode or a language keeps it, since the saved rest resumes.
+        if (!paused) RestNotification.schedule(context, rest.endsAtMs, alertAt)
         onDispose {
             val recreating = context.activity()?.isChangingConfigurations == true
             if (restDisposeCancels(recreating, paused, System.currentTimeMillis(), rest.endsAtMs)) RestNotification.cancel(context)
         }
     }
     LaunchedEffect(rest) {
+        var alerted = false
         while (!paused) {
             now = System.currentTimeMillis()
             val left = rest.endsAtMs - now
-            if (!buzzed && left in 1..5_000 && RestTimerPrefs.strapBuzz(context)) { buzzed = true; onStrapBuzz() }
+            // AlarmManager may be inexact. The live countdown and receiver share one delivery.
+            if (!alerted && now >= alertAt) {
+                alerted = true
+                RestNotification.deliver(context, rest.endsAtMs)
+            }
             if (left <= 0) { restEnded(context); onChange(null); break }
             delay(250)
         }
@@ -205,11 +206,7 @@ private fun restEnded(context: Context) {
     }
 }
 
-/**
- * The end of a rest announced by the system while the logger is not on screen (iOS `TrainingRestNotification`): an
- * alarm at the end time posts "Rest complete" with the sound as Settings › Training says. With the logger on screen
- * the band itself plays the sound and vibrates, so no notification is posted then.
- */
+/** A visible workout uses the channel directly. Background posts go through the notification listener. */
 internal object RestNotification {
     /**
      * A channel's sound and vibration are fixed once it exists, so each combination of the two Training settings has
@@ -223,22 +220,35 @@ internal object RestNotification {
     private const val NOTIFICATION_ID = 7310
     @Volatile var loggerOnScreen = false
 
-    private fun pending(context: Context) = PendingIntent.getBroadcast(context, NOTIFICATION_ID,
-        Intent(context, RestEndReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    private const val PENDING_END = "pendingEnd"
+    private const val DELIVERED_END = "deliveredEnd"
 
-    fun schedule(context: Context, atMs: Long) {
+    internal fun alertTime(endMs: Long, early: Boolean) = if (early) endMs - 5_000L else endMs
+
+    // Keep transient alarm state separate from user preferences across process recreation.
+    private fun state(context: Context) = context.getSharedPreferences("rest_timer_alarm", Context.MODE_PRIVATE)
+
+    private fun pending(context: Context, endMs: Long) = PendingIntent.getBroadcast(context, NOTIFICATION_ID,
+        Intent(context, RestEndReceiver::class.java).putExtra(PENDING_END, endMs),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    fun schedule(context: Context, endMs: Long, atMs: Long) {
+        val state = state(context)
+        if (state.getLong(DELIVERED_END, 0L) == endMs) return
+        state.edit().putLong(PENDING_END, endMs).apply()
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         runCatching {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
-                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pending(context))
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pending(context, endMs))
             } else {
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pending(context))
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pending(context, endMs))
             }
         }
     }
 
     fun cancel(context: Context) {
-        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending(context))
+        state(context).edit().remove(PENDING_END).apply()
+        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending(context, 0L))
     }
 
     /** Creates the channel for these settings (a no-op when it exists) and drops the pre-split ones; its id. */
@@ -258,15 +268,41 @@ internal object RestNotification {
         return id
     }
 
+    fun receive(context: Context, intent: Intent) {
+        deliver(context, intent.getLongExtra(PENDING_END, 0L))
+    }
+
+    // Both the receiver and the Compose countdown run on the main thread.
+    private fun claim(context: Context, endMs: Long): Boolean {
+        val state = state(context)
+        if (endMs <= 0L || state.getLong(PENDING_END, 0L) != endMs) return false
+        state.edit().remove(PENDING_END).putLong(DELIVERED_END, endMs).apply()
+        return true
+    }
+
+    internal fun activeChannel(context: Context) =
+        channelId(RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context))
+
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled()
-    fun post(context: Context) {
-        if (loggerOnScreen || !RestTimerPrefs.feedback(context) ||
-            !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+    fun deliver(context: Context, endMs: Long, playChannel: (String) -> Unit = { id ->
+        (context.applicationContext as? NoopApplication)?.ble?.playChannelAlert(context.packageName, id)
+    }) {
+        if (!claim(context, endMs)) return
+        if (loggerOnScreen) {
+            val id = activeChannel(context)
+            if (NotifPrefs.getBool(context, NotifPrefs.MASTER, false) &&
+                NotifPrefs.channelEnabled(context, context.packageName, id)) {
+                playChannel(id)
+            }
+            return
+        }
+        if (!RestTimerPrefs.feedback(context) || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        val early = System.currentTimeMillis() < endMs
         val channel = ensureChannel(context, RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context))
         val n = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_heart)
-            .setContentTitle(context.getString(R.string.forge_rest_done_title))
-            .setContentText(context.getString(R.string.forge_rest_done_body))
+            .setContentTitle(context.getString(if (early) R.string.forge_rest_channel else R.string.forge_rest_done_title))
+            .setContentText(context.getString(if (early) R.string.forge_rest_ending else R.string.forge_rest_done_body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(PendingIntent.getActivity(context, NOTIFICATION_ID, com.noop.ui.appLaunchIntent(context),
@@ -278,7 +314,7 @@ internal object RestNotification {
 }
 
 class RestEndReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = RestNotification.post(context)
+    override fun onReceive(context: Context, intent: Intent) = RestNotification.receive(context, intent)
 }
 
 /** Marks the logger as seen while its page is resumed, so a rest ending then needs no notification. */

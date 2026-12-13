@@ -4536,7 +4536,8 @@
     <string name="forge_st_timer_ends">Wenn ein Timer endet</string>
     <string name="forge_st_sound">Ton abspielen</string>
     <string name="forge_st_vibration">Vibration</string>
-    <string name="forge_st_strap_buzz">Strap vibriert 5 Sekunden vorher</string>
+    <string name="forge_st_notify_early">5 Sekunden früher benachrichtigen</string>
+    <string name="forge_rest_ending">Die Pause endet bald. Mach dich bereit für den nächsten Satz.</string>
     <string name="forge_st_keep_screen">Bildschirm während eines Workouts anlassen</string>
     <string name="forge_st_keep_screen_note">Hält das Display nur während einer laufenden Trainingsaufzeichnung aktiv. Das verbraucht mehr Akku und lässt den entsperrten Bildschirm sichtbar.</string>
     <string name="forge_ef_0">Nichts mehr drin, bis zum Muskelversagen</string>
@@ -4584,7 +4585,7 @@
     <string name="forge_drop_set">Dropsatz</string>
     <string name="forge_rest_pause">Rest-Pause</string>
     <string name="forge_st_show_notification">Mitteilung zeigen</string>
-    <string name="forge_st_timer_note">Ist das Training geöffnet, kommt am Timerende nur der Ton, ohne Banner. Ist es verkleinert, erscheint die Mitteilung wie gewohnt.</string>
+    <string name="forge_st_timer_note">Bei geöffnetem Training kann der Pausentimer das Armband ohne Benachrichtigung vibrieren lassen. Ton und Vibration am Telefon bleiben am Timerende.</string>
     <string name="forge_st_strap">Strap</string>
     <string name="forge_wl_focus">Eine Übung</string>
     <string name="forge_wl_list">Alle Übungen</string>

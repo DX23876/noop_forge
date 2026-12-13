@@ -23,7 +23,6 @@ import com.noop.ui.WorkoutVoicePrefs
 import com.noop.ui.forge.FoodReminderWorker
 import com.noop.ui.forge.FoodReminders
 import com.noop.ui.forge.RestNotification
-import com.noop.ui.forge.RestTimerPrefs
 import com.noop.ui.forge.studio.StudioReminderScheduler
 import com.noop.ui.forge.studio.StudioReminderWorker
 
@@ -107,8 +106,8 @@ internal object NoopWristChannels {
         WindDownScheduler.CHANNEL_ID -> !WindDownStore.from(context).enabled
         WorkoutVoice.WARNING_CHANNEL -> !WorkoutVoicePrefs.notifications(context)
         in RestNotification.LEGACY_CHANNEL_IDS -> true
-        in restTitles -> !RestTimerPrefs.feedback(context) ||
-            id != RestNotification.channelId(RestTimerPrefs.sound(context), RestTimerPrefs.haptics(context))
+        // An open workout can deliver this channel even when phone banners are off.
+        in restTitles -> id != RestNotification.activeChannel(context)
         else -> false
     }
 

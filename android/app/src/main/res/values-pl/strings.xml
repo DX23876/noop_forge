@@ -4562,7 +4562,8 @@
     <string name="forge_st_timer_ends">Gdy minutnik się skończy</string>
     <string name="forge_st_sound">Odtwórz dźwięk</string>
     <string name="forge_st_vibration">Wibracje</string>
-    <string name="forge_st_strap_buzz">Wibracja opaski 5 sekund wcześniej</string>
+    <string name="forge_st_notify_early">Powiadom 5 sekund wcześniej</string>
+    <string name="forge_rest_ending">Przerwa wkrótce się skończy. Przygotuj się do następnej serii.</string>
     <string name="forge_st_keep_screen">Trzymaj ekran włączony podczas treningu</string>
     <string name="forge_st_keep_screen_note">Ekran pozostaje aktywny tylko podczas rejestrowania treningu. Zużywa to więcej baterii i pozostawia odblokowany ekran widoczny.</string>
     <string name="forge_ef_0">Nic więcej, do upadku mięśniowego</string>
@@ -4610,7 +4611,7 @@
     <string name="forge_drop_set">Seria ze zmniejszanym ciężarem</string>
     <string name="forge_rest_pause">Rest-pause</string>
     <string name="forge_st_show_notification">Pokaż powiadomienie</string>
-    <string name="forge_st_timer_note">Gdy trening jest otwarty, koniec minutnika sygnalizuje tylko dźwięk, bez banera. Gdy jest zminimalizowany, powiadomienie pojawia się jak zwykle.</string>
+    <string name="forge_st_timer_note">Gdy ekran treningu jest otwarty, kanał minutnika odpoczynku może uruchomić wibracje opaski bez wyświetlania powiadomienia. Dźwięk i wibracje telefonu pozostają na koniec przerwy.</string>
     <string name="forge_st_strap">Pasek</string>
     <string name="forge_wl_focus">Jedno ćwiczenie</string>
     <string name="forge_wl_list">Wszystkie ćwiczenia</string>
