@@ -3,6 +3,7 @@ package com.noop.ui
 import com.noop.R
 import com.noop.ble.LiveState
 import com.noop.notif.NoopWristChannels
+import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.resolve
 import com.noop.ui.forge.forgeFieldColors
@@ -898,11 +899,12 @@ private fun TestIconButton(enabled: Boolean, appName: String, onClick: () -> Uni
 @Composable
 private fun PillButton(label: String, icon: ImageVector, enabled: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
-    val tint = if (enabled) Palette.accent else Palette.textTertiary
+    val colors = Forge.colors
+    val tint = if (enabled) colors.accent else colors.textTertiary
     Row(
         modifier = Modifier
             .clip(shape)
-            .background(Palette.accent.copy(alpha = if (enabled) 0.12f else 0.04f))
+            .background(colors.accent.copy(alpha = if (enabled) 0.12f else 0.04f))
             .border(1.dp, tint.copy(alpha = 0.30f), shape)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
