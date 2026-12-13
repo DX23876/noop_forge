@@ -1,7 +1,6 @@
 package com.noop.ui
 
 import com.noop.R
-import com.noop.ui.forge.ToggleRow
 import com.noop.ui.forge.WristAlertsShortcut
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -25,7 +24,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Bolt
@@ -67,8 +71,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -669,7 +671,10 @@ fun BreatheScreen(viewModel: AppViewModel, showWristAlert: Boolean = false) {
                 }
 
                 // Opt-in audio pacer toggle — soft tone on each phase, honours the ringer mode.
-                AudioCueToggle(
+                PacerCueToggle(
+                    icon = if (audioCues) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                    title = uiString(R.string.l10n_breathe_screen_audio_cues_74430aec),
+                    detail = uiString(R.string.l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284),
                     checked = audioCues,
                     onChange = {
                         audioCues = it
@@ -801,10 +806,12 @@ private fun BreathingWristToggle(reveal: Boolean, onRevealed: () -> Unit) {
     val requester = remember { BringIntoViewRequester() }
     var placed by remember { mutableStateOf(false) }
     Column(Modifier.bringIntoViewRequester(requester).onSizeChanged { placed = true }) {
-        ToggleRow(
-            uiString(R.string.breathing_wrist_alerts),
-            uiString(if (master) R.string.fsp3_haptics_breathing_help else R.string.training_wrist_disabled),
-            checked, enabled = master,
+        PacerCueToggle(
+            icon = Icons.Filled.Vibration,
+            title = uiString(R.string.breathing_wrist_alerts),
+            detail = uiString(if (master) R.string.fsp3_haptics_breathing_help else R.string.training_wrist_disabled),
+            checked = checked,
+            enabled = master,
         ) {
             checked = it
             HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, it)
@@ -818,24 +825,34 @@ private fun BreathingWristToggle(reveal: Boolean, onRevealed: () -> Unit) {
 }
 
 @Composable
-private fun AudioCueToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+private fun PacerCueToggle(
+    icon: ImageVector,
+    title: String,
+    detail: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().toggleable(
+            value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange,
+        ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Icon(
-            if (checked) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+            icon,
             contentDescription = null,
-            tint = if (checked) Palette.restBright else Palette.textTertiary,
-            modifier = Modifier.size(16.dp).padding(end = 10.dp),
+            tint = if (enabled && checked) Palette.restBright else Palette.textTertiary,
+            modifier = Modifier.padding(end = Metrics.gap).size(16.dp),
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(uiString(R.string.l10n_breathe_screen_audio_cues_74430aec), style = NoopType.footnote, color = Palette.textSecondary)
-            Text(
-                uiString(R.string.l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284),
-                style = NoopType.caption, color = Palette.textTertiary, maxLines = 1,
-            )
+        Column(modifier = Modifier.weight(1f).alpha(if (enabled) 1f else Palette.disabledOpacity)) {
+            Text(title, style = NoopType.footnote, color = Palette.textSecondary)
+            Text(detail, style = NoopType.caption, color = Palette.textTertiary)
         }
         Switch(
             checked = checked,
-            onCheckedChange = onChange,
+            enabled = enabled,
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Palette.surfaceBase,
                 checkedTrackColor = Palette.accent,
@@ -843,7 +860,6 @@ private fun AudioCueToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
                 uncheckedTrackColor = Palette.surfaceInset,
                 uncheckedBorderColor = Palette.hairline,
             ),
-            modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_breathe_screen_audio_cues_74430aec) },
         )
     }
 }
