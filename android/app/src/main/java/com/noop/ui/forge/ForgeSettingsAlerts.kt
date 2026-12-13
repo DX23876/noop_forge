@@ -333,7 +333,7 @@ internal fun WristAlertsSection(
             },
         )
     }
-    val count = rememberEnabledChannels().values.sum()
+    val count = rememberEnabledChannels()
     SettingsCard(null, null) {
         LinkRow(
             stringResource(R.string.notif_manage_app_alerts),

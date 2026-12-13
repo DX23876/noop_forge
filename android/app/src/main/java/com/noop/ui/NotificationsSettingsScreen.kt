@@ -57,6 +57,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -67,6 +68,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -278,7 +280,7 @@ internal object NotifPrefs {
     }
 
     // The parent needs only enabled IDs. Keep the set current without rescanning all preferences per edit.
-    fun observeEnabledChannels(ctx: Context, onChanged: (Map<String, Int>) -> Unit): () -> Unit {
+    fun observeEnabledChannels(ctx: Context, onChanged: (Int) -> Unit): () -> Unit {
         val prefs = prefs(ctx)
         val ownPrefix = "$CHOICES${ctx.packageName}:"
         var hidden = emptySet<String>()
@@ -288,10 +290,7 @@ internal object NotifPrefs {
             prefs.all.forEach { (key, value) -> if (key.startsWith(CHOICES) && value == true) enabled.add(key) }
         }
         fun publish() {
-            onChanged(enabled.asSequence()
-                .filterNot { it.startsWith(ownPrefix) && it.removePrefix(ownPrefix) in hidden }
-                .groupingBy { it.removePrefix(CHOICES).substringBefore(':') }
-                .eachCount())
+            onChanged(enabled.size - hidden.count { ownPrefix + it in enabled })
         }
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == null) {
@@ -311,67 +310,100 @@ internal object NotifPrefs {
         }
     }
 
-    /** One index for the whole app list. Only the changed package needs new rows. */
-    fun observeChannelIndex(
+    private val channelOrder = compareBy(String.CASE_INSENSITIVE_ORDER) { row: WristAlertChannel -> row.label }
+        .thenBy { it.id }
+
+    private fun channelIndex(prefs: SharedPreferences, own: String, labels: Map<String, String>)
+        : MutableMap<String, List<WristAlertChannel>> {
+        val snapshot = prefs.all
+        val names = mutableMapOf(own to labels.toMutableMap())
+        for ((key, value) in snapshot) {
+            if (!key.startsWith(NAMES) || value !is String) continue
+            val suffix = key.removePrefix(NAMES)
+            names.getOrPut(suffix.substringBefore(':')) { mutableMapOf() }
+                .putIfAbsent(suffix.substringAfter(':'), value)
+        }
+        return names.mapValuesTo(mutableMapOf()) { (app, channels) ->
+            channels.map { (id, label) ->
+                val suffix = "$app:$id"
+                WristAlertChannel(id, label, snapshot[CHOICES + suffix] == true,
+                    BuzzPattern.fromStored(snapshot[PATTERNS + suffix] as? String))
+            }.sortedWith(channelOrder)
+        }
+    }
+
+    /** Subscribe on the main thread before loading so a concurrent notification cannot be lost. */
+    suspend fun observeChannelIndex(
         ctx: Context,
         initialLabels: Map<String, String>,
         onChanged: (String, List<WristAlertChannel>) -> Unit,
     ): () -> Unit {
         val prefs = prefs(ctx)
         val own = ctx.packageName
-        val names = mutableMapOf<String, MutableMap<String, String>>()
         var hidden = emptySet<String>()
-        val order = compareBy(String.CASE_INSENSITIVE_ORDER) { row: WristAlertChannel -> row.label }.thenBy { it.id }
+        var index = mutableMapOf<String, List<WristAlertChannel>>()
         fun publish(app: String) {
-            val rows = names[app].orEmpty().mapNotNull { (id, label) ->
-                if (app == own && id in hidden) return@mapNotNull null
-                val suffix = "$app:$id"
-                WristAlertChannel(id, label, prefs.getBoolean(CHOICES + suffix, false),
-                    BuzzPattern.fromStored(prefs.getString(PATTERNS + suffix, null)))
-            }.sortedWith(order)
-            onChanged(app, rows)
+            val rows = index[app].orEmpty()
+            onChanged(app, if (app == own) rows.filterNot { it.id in hidden } else rows)
         }
-        fun load() {
-            names.clear()
-            names[own] = initialLabels.toMutableMap()
-            for ((key, value) in prefs.all) {
-                if (!key.startsWith(NAMES) || value !is String) continue
-                val suffix = key.removePrefix(NAMES)
-                names.getOrPut(suffix.substringBefore(':')) { mutableMapOf() }
-                    .putIfAbsent(suffix.substringAfter(':'), value)
-            }
-        }
+        var loading = true
+        var dirty = false
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null) {
-                val previous = names.keys.toSet()
-                load()
-                (previous + names.keys).forEach(::publish)
-                return@OnSharedPreferenceChangeListener
-            }
-            val prefix = when {
-                key.startsWith(NAMES) -> NAMES
-                key.startsWith(CHOICES) -> CHOICES
-                key.startsWith(PATTERNS) -> PATTERNS
+            val suffix = when {
+                key == null -> null
+                key.startsWith(NAMES) -> key.removePrefix(NAMES)
+                key.startsWith(CHOICES) -> key.removePrefix(CHOICES)
+                key.startsWith(PATTERNS) -> key.removePrefix(PATTERNS)
                 else -> return@OnSharedPreferenceChangeListener
             }
-            val suffix = key.removePrefix(prefix)
-            val app = suffix.substringBefore(':')
-            if (app != own && app !in prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()) {
-                if (names.remove(app) != null) onChanged(app, emptyList())
+            if (loading) {
+                dirty = true
                 return@OnSharedPreferenceChangeListener
             }
-            if (prefix == NAMES) {
-                val id = suffix.substringAfter(':')
-                val label = (if (app == own) initialLabels[id] else null) ?: prefs.getString(key, null)
-                if (label == null) names[app]?.remove(id)
-                else names.getOrPut(app) { mutableMapOf() }[id] = label
+            if (suffix == null) {
+                val previous = index.keys
+                index = channelIndex(prefs, own, initialLabels)
+                (previous + index.keys).forEach(::publish)
+                return@OnSharedPreferenceChangeListener
+            }
+            val app = suffix.substringBefore(':')
+            if (app != own && app !in prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()) {
+                if (index.remove(app) != null) onChanged(app, emptyList())
+                return@OnSharedPreferenceChangeListener
+            }
+            val id = suffix.substringAfter(':')
+            val rows = index[app].orEmpty()
+            val position = rows.indexOfFirst { it.id == id }
+            val old = rows.getOrNull(position)
+            val label = (if (app == own) initialLabels[id] else null) ?: prefs.getString(NAMES + suffix, null)
+            val next = label?.let {
+                WristAlertChannel(id, it, prefs.getBoolean(CHOICES + suffix, false),
+                    BuzzPattern.fromStored(prefs.getString(PATTERNS + suffix, null)))
+            }
+            if (old == next) return@OnSharedPreferenceChangeListener
+            index[app] = rows.toMutableList().apply {
+                when {
+                    next == null -> removeAt(position)
+                    old == null -> add(next)
+                    else -> set(position, next)
+                }
+                if (next != null && old?.label != next.label) sortWith(channelOrder)
             }
             publish(app)
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
-        load()
-        names.keys.filterNot { it == own }.forEach(::publish)
-        val stop = NoopWristChannels.observeHidden(ctx, prefs) { hidden = it; publish(own) }
+        val stop = try {
+            do {
+                dirty = false
+                index = withContext(Dispatchers.IO) { channelIndex(prefs, own, initialLabels) }
+            } while (dirty)
+            loading = false
+            index.keys.filterNot { it == own }.forEach(::publish)
+            NoopWristChannels.observeHidden(ctx, prefs) { hidden = it; publish(own) }
+        } catch (error: Throwable) {
+            prefs.unregisterOnSharedPreferenceChangeListener(listener)
+            throw error
+        }
         return {
             stop()
             prefs.unregisterOnSharedPreferenceChangeListener(listener)
@@ -509,19 +541,17 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
     val locales = LocalConfiguration.current.locales
     val channels = remember(context, locales) { mutableStateMapOf<String, List<WristAlertChannel>>() }
     var indexed by remember(context, locales) { mutableStateOf(false) }
-    val ownLabels by key(context, locales) {
-        produceState<Map<String, String>?>(null) {
-            value = withContext(Dispatchers.IO) { NoopWristChannels.labels(context) }
+    LaunchedEffect(context, locales) {
+        val labels = withContext(Dispatchers.IO) { NoopWristChannels.labels(context) }
+        val stop = NotifPrefs.observeChannelIndex(context, labels) { app, rows ->
+            if (rows.isEmpty()) channels.remove(app) else channels[app] = rows
         }
-    }
-    DisposableEffect(context, ownLabels, locales) {
-        val stop = ownLabels?.let { labels ->
-            NotifPrefs.observeChannelIndex(context, labels) { app, rows ->
-                if (rows.isEmpty()) channels.remove(app) else channels[app] = rows
-            }
+        try {
+            indexed = true
+            awaitCancellation()
+        } finally {
+            stop()
         }
-        indexed = stop != null
-        onDispose { stop?.invoke() }
     }
     // Scope cached names to this page and locale. A new package only needs one extra lookup.
     val ids = appIds
@@ -542,9 +572,9 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
 }
 
 @Composable
-internal fun rememberEnabledChannels(): Map<String, Int> {
+internal fun rememberEnabledChannels(): Int {
     val context = LocalContext.current
-    var counts by remember(context) { mutableStateOf(emptyMap<String, Int>()) }
+    var counts by remember(context) { mutableStateOf(0) }
     DisposableEffect(context) {
         val stopObserving = NotifPrefs.observeEnabledChannels(context) { counts = it }
         onDispose { stopObserving() }

@@ -37,7 +37,7 @@ class WristAlertAppsTest {
 
     private fun observeChannels(
         app: String, labels: Map<String, String> = emptyMap(), update: (List<WristAlertChannel>) -> Unit,
-    ) = NotifPrefs.observeChannelIndex(context, labels) { id, rows -> if (id == app) update(rows) }
+    ) = kotlinx.coroutines.runBlocking { NotifPrefs.observeChannelIndex(context, labels) { id, rows -> if (id == app) update(rows) } }
 
     @Test
     fun everyPatternChecksSourceVisibilityWithoutBlockingOtherAppsWithTheSameChannelId() {
@@ -109,7 +109,7 @@ class WristAlertAppsTest {
         val other = "$APP.extra"
         for (id in listOf(APP, other)) NotifPrefs.rememberApp(context, id, "chat:direct", "Chat")
         val changes = mutableListOf<Pair<String, List<WristAlertChannel>>>()
-        val stop = NotifPrefs.observeChannelIndex(context, emptyMap()) { id, rows -> changes.add(id to rows) }
+        val stop = kotlinx.coroutines.runBlocking { NotifPrefs.observeChannelIndex(context, emptyMap()) { id, rows -> changes.add(id to rows) } }
         try {
             assertEquals(setOf(APP, other, context.packageName), changes.map { it.first }.toSet())
             changes.clear()
@@ -226,20 +226,20 @@ class WristAlertAppsTest {
         }
         NotifPrefs.setChannelPattern(context, own, id, BuzzPattern.Triple)
         var rows = emptyList<WristAlertChannel>()
-        var counts = emptyMap<String, Int>()
+        var counts = 0
         val labels = NoopWristChannels.labels(context) { it.toString() }
         val stopRows = observeChannels(own, labels) { rows = it }
         val stopCounts = NotifPrefs.observeEnabledChannels(context) { counts = it }
         try {
             assertTrue(rows.none { it.id == id })
-            assertEquals(mapOf(APP to 1), counts)
+            assertEquals(1, counts)
             NoopPrefs.setIllnessWatch(context, true)
-            assertEquals(mapOf(APP to 1, own to 1), counts)
+            assertEquals(2, counts)
             assertEquals(BuzzPattern.Triple, rows.single { it.id == id && it.enabled }.pattern)
             NoopPrefs.setIllnessWatch(context, false)
             NotifPrefs.rememberApp(context, own, id, "Updated name")
             assertTrue(rows.none { it.id == id })
-            assertEquals(mapOf(APP to 1), counts)
+            assertEquals(1, counts)
             assertTrue(NotifPrefs.channelEnabled(context, own, id))
         } finally {
             stopRows()
@@ -267,16 +267,16 @@ class WristAlertAppsTest {
         ReportAnswerNotifier.setOn(context, false)
         NotifPrefs.setChannelEnabled(context, own, InactivityNotifier.CHANNEL_ID, true)
         NotifPrefs.setChannelEnabled(context, own, ReportAnswerNotifier.CHANNEL_ID, true)
-        var counts = emptyMap<String, Int>()
+        var counts = 0
         val stop = NotifPrefs.observeEnabledChannels(context) { counts = it }
         try {
-            assertTrue(counts.isEmpty())
+            assertEquals(0, counts)
             InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, true)
-            assertEquals(mapOf(own to 1), counts)
+            assertEquals(1, counts)
             ReportAnswerNotifier.setOn(context, true)
-            assertEquals(mapOf(own to 2), counts)
+            assertEquals(2, counts)
             InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, false)
-            assertEquals(mapOf(own to 1), counts)
+            assertEquals(1, counts)
         } finally {
             stop()
         }
@@ -443,6 +443,25 @@ class WristAlertAppsTest {
     }
 
     @Test
+    fun togglingOneChannelPreservesItsSiblingAndRenamingResortsTheList() {
+        NotifPrefs.rememberApp(context, APP, "one", "Alpha")
+        NotifPrefs.rememberApp(context, APP, "two", "Beta")
+        var rows = emptyList<WristAlertChannel>()
+        val stop = observeChannels(APP) { rows = it }
+        try {
+            val sibling = rows.last()
+            NotifPrefs.setChannelEnabled(context, APP, "one", true)
+            assertTrue(rows.first().enabled)
+            assertTrue(sibling === rows.last())
+            NotifPrefs.rememberApp(context, APP, "one", "Zulu")
+            assertEquals(listOf("two", "one"), rows.map { it.id })
+            assertTrue(rows.last().enabled)
+        } finally {
+            stop()
+        }
+    }
+
+    @Test
     fun channelChangesUpdateTheRowAndSurviveAnotherPost() {
         var channels = emptyList<WristAlertChannel>()
         val stop = observeChannels(APP) { channels = it }
@@ -461,33 +480,33 @@ class WristAlertAppsTest {
 
     @Test
     fun patternsAndSwitchesAreScopedByBothPackageAndChannel() {
-        var counts = emptyMap<String, Int>()
+        var counts = 0
         val stop = NotifPrefs.observeEnabledChannels(context) { counts = it }
         try {
-            assertTrue(counts.isEmpty())
+            assertEquals(0, counts)
             for (id in listOf("one", "two")) {
                 NotifPrefs.rememberApp(context, APP, id)
                 NotifPrefs.setChannelEnabled(context, APP, id, true)
             }
-            assertEquals(mapOf(APP to 2), counts)
+            assertEquals(2, counts)
             NotifPrefs.setChannelPattern(context, APP, "one", BuzzPattern.Single)
             NotifPrefs.setChannelPattern(context, APP, "two", BuzzPattern.Triple)
             NotifPrefs.setChannelEnabled(context, APP, "one", false)
-            assertEquals(mapOf(APP to 1), counts)
+            assertEquals(1, counts)
             assertTrue(NotifPrefs.channelEnabled(context, APP, "two"))
             assertFalse(NotifPrefs.channelEnabled(context, "other", "two"))
             assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, "other", "two"))
             assertEquals(BuzzPattern.Triple, NotifPrefs.channelPattern(context, APP, "two"))
             assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "one"))
             NotifPrefs.removeApp(context, APP)
-            assertTrue(counts.isEmpty())
+            assertEquals(0, counts)
         } finally {
             stop()
         }
     }
 
     @Test
-    fun activeAppsAreAvailableOnOpenAndStayActiveUntilTheirLastChannelIsOff() {
+    fun initialTotalTracksIndividualChannelsAcrossApps() {
         val other = "$APP.extra"
         for (app in listOf(APP, other)) {
             NotifPrefs.rememberApp(context, app, "chat:direct")
@@ -495,15 +514,14 @@ class WristAlertAppsTest {
         }
         NotifPrefs.rememberApp(context, APP, "group")
         NotifPrefs.setChannelEnabled(context, APP, "group", true)
-        var counts = emptyMap<String, Int>()
+        var counts = 0
         val stop = NotifPrefs.observeEnabledChannels(context) { counts = it }
         try {
-            assertEquals(mapOf(APP to 2, other to 1), counts)
-            assertEquals(3, counts.values.sum())
+            assertEquals(3, counts)
             NotifPrefs.setChannelEnabled(context, APP, "group", false)
-            assertTrue(APP in counts)
+            assertEquals(2, counts)
             NotifPrefs.setChannelEnabled(context, APP, "chat:direct", false)
-            assertEquals(mapOf(other to 1), counts)
+            assertEquals(1, counts)
         } finally {
             stop()
         }
