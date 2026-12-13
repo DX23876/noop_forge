@@ -8992,4 +8992,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="ws_activities">Activités</string>
     <string name="ws_explainer">La musculation enregistre vos séries. Les autres activités enregistrent la durée, la fréquence cardiaque et le parcours lorsqu\'ils sont disponibles.</string>
     <string name="ws_close">Fermer</string>
+    <string name="ws_outdoor">Extérieur</string>
+    <string name="ob_your_name">Ton prénom</string>
 </resources>

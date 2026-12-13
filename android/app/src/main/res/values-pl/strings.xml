@@ -9062,4 +9062,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="ws_activities">Aktywności</string>
     <string name="ws_explainer">Trening siłowy zapisuje Twoje serie. Inne aktywności rejestrują czas, tętno i trasę, gdy są dostępne.</string>
     <string name="ws_close">Zamknij</string>
+    <string name="ws_outdoor">Na zewnątrz</string>
+    <string name="ob_your_name">Twoje imię</string>
 </resources>

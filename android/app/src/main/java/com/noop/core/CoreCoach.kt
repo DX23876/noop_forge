@@ -335,8 +335,6 @@ object CoreCoach {
         val morningLetter: Boolean = true, val eveningLetter: Boolean = true, val letterEarliest: Int = 360,
         /** How detailed both letters are (`CoachDailyLetters.Length`) and its choices. */
         val letterLength: String = "normal", val letterLengths: List<Choice> = emptyList(),
-        /** The name the coach calls the wearer by in the letters. */
-        val wearerName: String = "",
     )
     /** One usage line of the settings (`tokenUsageBar`, `cumulativeUsageBar`). */
     data class Usage(val title: String, val line: String, val detail: String?)
@@ -387,7 +385,6 @@ object CoreCoach {
             morningLetter = o.optBoolean("morningLetter", true), eveningLetter = o.optBoolean("eveningLetter", true),
             letterEarliest = o.optInt("letterEarliest", 360),
             letterLength = o.optString("letterLength", "normal"), letterLengths = choices("letterLengths"),
-            wearerName = o.optString("wearerName"),
         )
     }
 
@@ -415,10 +412,11 @@ object CoreCoach {
      * the coach could not write. [eveningStart] in epoch seconds, [wakeTomorrow] in minutes after midnight. Blocking
      * (one cheap model call); off the main thread.
      */
-    fun dailyLetter(inbox: String?, eveningStart: Long, wakeTomorrow: Int?): DailyLetter? {
+    fun dailyLetter(inbox: String?, eveningStart: Long, wakeTomorrow: Int?, name: String = ""): DailyLetter? {
         // Quiet hours are the core's own rule (`ForgeCoachNotes.isQuiet`), so they are not handed in.
         val args = JSONObject().put("inbox", inbox ?: "").put("eveningStart", eveningStart)
         wakeTomorrow?.let { args.put("wakeTomorrow", it) }
+        args.put("name", name)
         val o = call("coach.dailyLetter", args.toString()) ?: return null
         val d = o.optJSONObject("draft") ?: return null
         return DailyLetter(o.optString("inbox"), d.optString("kind"), d.optString("id"), d.optString("title"),

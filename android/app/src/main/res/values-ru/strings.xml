@@ -9063,4 +9063,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="ws_activities">Активности</string>
     <string name="ws_explainer">Силовая тренировка записывает ваши подходы. Другие активности записывают время, пульс и маршрут, если они доступны.</string>
     <string name="ws_close">Закрыть</string>
+    <string name="ws_outdoor">На улице</string>
+    <string name="ob_your_name">Твоё имя</string>
 </resources>

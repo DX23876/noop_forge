@@ -47,7 +47,8 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                             ProfileAvatarView(imageData: profile.avatarImageData, size: SettingsListMetrics.tile,
                                               fallbackTint: ForgeColor.accent)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Your profile").font(.system(.body)).foregroundStyle(ForgeColor.text)
+                                Text(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                     ? String(localized: "Your profile") : profile.name).font(.system(.body)).foregroundStyle(ForgeColor.text)
                                 Text(SettingsPage.profile.subtitle)
                                     .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
                                     .lineLimit(2)

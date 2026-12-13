@@ -78,7 +78,8 @@ struct ForgeYouView: View {
             NavigationLink(value: MoreDestination.settingsPage(.profile)) {
                 HStack(spacing: NoopMetrics.space4) {
                     ProfileAvatarView(imageData: profile.avatarImageData, size: 64, fallbackTint: ForgeColor.accent)
-                    Text("Your profile")
+                    Text(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                         ? String(localized: "Your profile") : profile.name)
                         .font(.system(.title3, weight: .semibold)).foregroundStyle(ForgeColor.text)
                     Spacer(minLength: NoopMetrics.space2)
                 }

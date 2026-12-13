@@ -112,7 +112,8 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onProfile),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
                 ProfileAvatar(64.dp)
-                Text(stringResource(R.string.forge_you_profile), style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
+                // The wearer's name once given, as iOS's header.
+                Text(ProfileStore.from(LocalContext.current).name.ifBlank { stringResource(R.string.forge_you_profile) }, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.text, modifier = Modifier.weight(1f))
                 // The strap's runtime left beside its ring, as iOS's `ForgeYouStrapRuntime`: the battery page's own
                 // estimate and wording, hidden while charging or before an estimate can be trusted.

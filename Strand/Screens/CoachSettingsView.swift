@@ -80,7 +80,6 @@ struct CoachSettingsView: View {
     @State private var briefOn: Bool = CoachBriefScheduler.isEnabled
     @AppStorage(CoachDailyLetters.Kind.morning.enabledKey) private var morningLetterOn = true
     @AppStorage(CoachDailyLetters.Kind.evening.enabledKey) private var eveningLetterOn = true
-    @AppStorage(CoachDailyLetters.nameKey) private var wearerName = ""
     @AppStorage(CoachDailyLetters.lengthKey) private var letterLength = CoachDailyLetters.Length.normal.rawValue
     @State private var briefTime: Date = CoachBriefScheduler.timeAsDate
     @State private var briefDenied: Bool = false
@@ -2185,14 +2184,6 @@ struct CoachSettingsView: View {
                 .onChangeCompat(of: eveningLetterOn) { _ in WindDownNudge.applyLetterSwitch() }
                 if morningLetterOn || eveningLetterOn {
                     Divider()
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Your name").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        Text("Your coach addresses you by it in the letters.")
-                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                        TextField("Your name", text: $wearerName)
-                            .textFieldStyle(.roundedBorder)
-                            .autocorrectionDisabled()
-                    }
                     Text("Length of the letters").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     Picker("Length of the letters", selection: $letterLength) {
                         ForEach(CoachDailyLetters.Length.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }

@@ -8961,4 +8961,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="ws_activities">Attività</string>
     <string name="ws_explainer">La forza registra le tue serie. Le altre attività registrano tempo, frequenza cardiaca e percorso quando disponibili.</string>
     <string name="ws_close">Chiudi</string>
+    <string name="ws_outdoor">All\'aperto</string>
+    <string name="ob_your_name">Il tuo nome</string>
 </resources>

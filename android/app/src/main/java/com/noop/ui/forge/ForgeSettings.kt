@@ -431,7 +431,8 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
                     horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
                     com.noop.ui.ProfileAvatar(size = 30.dp, contentDescription = null)
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.forge_set_your_profile), style = Forge.type.body, color = colors.text)
+                        Text(com.noop.ui.ProfileStore.from(androidx.compose.ui.platform.LocalContext.current).name
+                                 .ifBlank { stringResource(R.string.forge_set_your_profile) }, style = Forge.type.body, color = colors.text)
                         Text(stringResource(ForgeSettingsPage.Profile.subtitleRes), style = Forge.type.subhead,
                              color = colors.textSecondary, maxLines = 2)
                     }

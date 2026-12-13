@@ -91,9 +91,6 @@ internal fun CoachSharedSettingsCards(vm: CoachViewModel, part: CoachSharedPart 
             ToggleRow(l["eveningLetter"].orEmpty(), l["eveningLetterDetail"], s.eveningLetter) {
                 set("eveningLetter", it)
             }
-            if (s.morningLetter || s.eveningLetter) {
-                RoleModelField(l["wearerName"], l["wearerNameDetail"], s.wearerName, null) { set("wearerName", it) }
-            }
             if ((s.morningLetter || s.eveningLetter) && s.letterLengths.isNotEmpty()) {
                 Text(l["letterLength"].orEmpty(), style = NoopType.subhead, color = Palette.textPrimary)
                 Segmented(s.letterLengths, s.letterLength) { set("letterLength", it) }

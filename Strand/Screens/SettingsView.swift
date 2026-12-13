@@ -714,6 +714,16 @@ private struct SettingsPageContent: View, Equatable {
                     profilePhotoRow
                     rowDivider
                 }
+                // What the app and the coach call the wearer (the Today greeting, the coach's letters), as Android.
+                profileField("The greeting on Today and your coach's letters use it.") {
+                    FormRow(icon: SettingsIcon("person.text.rectangle"), label: "Name") {
+                        TextField("Name", text: $profile.name)
+                            .multilineTextAlignment(.trailing)
+                            .autocorrectionDisabled()
+                            .disabled(!profileEditing)
+                    }
+                }
+                rowDivider
                 profileField("For calories at rest, the max heart rate estimate and AgeLess.") {
                     FormRow(icon: SettingsIcon("calendar"), label: "Date of birth") {
                         HStack(spacing: 12) {

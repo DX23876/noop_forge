@@ -2185,9 +2185,9 @@ internal fun ManualWorkoutDialog(
         WorkoutEditing.preservingCaptured(base, editing)
     }
 
-    AlertDialog(
+    // A full page with Cancel and Add on top, as iOS's `ForgeWorkoutEditor` sheet (owner 2026-12-13).
+    NoopPageDialog(
         onDismissRequest = onDismiss,
-        containerColor = Palette.surfaceOverlay,
         title = {
             // A small Effort-world glyph so the dialog reads as part of the workouts (amber) world.
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2211,7 +2211,7 @@ internal fun ManualWorkoutDialog(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SportPickerField(sport, onChange = { sport = it })
                 SpanTimeField(
                     uiString(R.string.l10n_workouts_screen_started_faa9e7e7),

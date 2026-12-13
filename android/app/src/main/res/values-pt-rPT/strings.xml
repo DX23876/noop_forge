@@ -8985,4 +8985,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="ws_activities">Atividades</string>
     <string name="ws_explainer">A força regista as suas séries. Outras atividades registam tempo, frequência cardíaca e percurso quando disponíveis.</string>
     <string name="ws_close">Fechar</string>
+    <string name="ws_outdoor">Exterior</string>
+    <string name="ob_your_name">O teu nome</string>
 </resources>

@@ -8915,4 +8915,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="ws_activities">Aktivitäten</string>
     <string name="ws_explainer">Krafttraining zeichnet deine Sätze auf. Andere Aktivitäten erfassen Zeit, Herzfrequenz und Route, sofern verfügbar.</string>
     <string name="ws_close">Schließen</string>
+    <string name="ws_outdoor">Draußen</string>
+    <string name="ob_your_name">Dein Name</string>
 </resources>

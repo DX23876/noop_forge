@@ -8993,4 +8993,6 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="ws_activities">Actividades</string>
     <string name="ws_explainer">La fuerza registra tus series. Otras actividades registran tiempo, frecuencia cardíaca y ruta cuando están disponibles.</string>
     <string name="ws_close">Cerrar</string>
+    <string name="ws_outdoor">Exterior</string>
+    <string name="ob_your_name">Tu nombre</string>
 </resources>

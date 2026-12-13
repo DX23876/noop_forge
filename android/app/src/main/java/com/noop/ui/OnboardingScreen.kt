@@ -834,6 +834,17 @@ private fun ProfileStep() {
     ) {
         NoopCard(padding = 18.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                // The name the app and the coach call the wearer by (owner 2026-12-13), as iOS's setup.
+                var name by remember { mutableStateOf(profile.name) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Overline(androidx.compose.ui.res.stringResource(R.string.ob_your_name), color = Palette.textTertiary)
+                    androidx.compose.material3.OutlinedTextField(
+                        value = name, onValueChange = { name = it; profile.name = it }, singleLine = true,
+                        colors = noopFieldColors(), modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(androidx.compose.ui.res.stringResource(R.string.forge_profile_name_hint), color = Palette.textTertiary) },
+                    )
+                }
+                ThinDivider()
                 ProfileFieldRow(label = uiString(R.string.l10n_onboarding_screen_age_ff9f1ff3)) {
                     WheelPickerField(
                         value = "${profile.age}",

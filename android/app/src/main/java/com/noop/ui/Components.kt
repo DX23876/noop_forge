@@ -1723,3 +1723,45 @@ fun noopFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.col
     disabledContainerColor = Palette.surfaceInset,
 )
 
+
+
+/**
+ * A full-page form in the place of a small dialog, as iOS shows its editing sheets: the dismiss action on the left
+ * and the confirm action on the right of a top bar, the title under it and the form below. Same slots as
+ * `AlertDialog`, so a form moves over by its name alone.
+ */
+@androidx.compose.runtime.Composable
+fun NoopPageDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @androidx.compose.runtime.Composable () -> Unit,
+    dismissButton: @androidx.compose.runtime.Composable () -> Unit,
+    title: @androidx.compose.runtime.Composable () -> Unit,
+    text: @androidx.compose.runtime.Composable () -> Unit,
+) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        androidx.compose.foundation.layout.Column(
+            androidx.compose.ui.Modifier.fillMaxSize().background(Palette.surfaceBase)
+                .padding(horizontal = Metrics.screenPadding, vertical = 12.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+        ) {
+            androidx.compose.foundation.layout.Row(
+                androidx.compose.ui.Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                dismissButton()
+                androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.weight(1f))
+                confirmButton()
+            }
+            // A dialog window has no surface of its own, so the title size and the text colour are set here.
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides Palette.textPrimary,
+            ) {
+                androidx.compose.material3.ProvideTextStyle(NoopType.title2) { title() }
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f).fillMaxWidth()) { text() }
+            }
+        }
+    }
+}

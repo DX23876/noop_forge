@@ -585,11 +585,11 @@ private fun dayName(day: String): String = runCatching {
 @Composable
 private fun UnwellDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit, onSave: (List<String>) -> Unit) {
     var picked by remember { mutableStateOf(setOf<String>()) }
-    AlertDialog(
+    com.noop.ui.NoopPageDialog(
         onDismissRequest = onDismiss,
         title = { Text(t.unwellTitle) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 Text(t.unwellPrompt, style = Forge.type.body, color = Forge.colors.text)
                 t.signs.forEach { (key, label) ->
                     ToggleRow(label, null, key in picked) { on -> picked = if (on) picked + key else picked - key }
@@ -616,7 +616,7 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRa
         value = withContext(Dispatchers.IO) { CoreTrainingFlagship.preview(kind, tier) }
     }
     LaunchedEffect(tier) { start = 0 }
-    AlertDialog(
+    com.noop.ui.NoopPageDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (kind == "walk") t.walkPlanName else t.runPlanName) },
         text = {
@@ -769,7 +769,7 @@ internal fun ForgeModeSettings(current: String, onChanged: () -> Unit) {
 private fun BodyCareDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit, onSave: (String, Int?) -> Unit) {
     var part by remember { mutableStateOf("knee") }
     var days by remember { mutableStateOf<Int?>(7) }
-    AlertDialog(
+    com.noop.ui.NoopPageDialog(
         onDismissRequest = onDismiss,
         title = { Text(t.goEasyOn) },
         text = {
@@ -1119,7 +1119,7 @@ private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStar
         Text(v.note, style = Forge.type.footnote, color = colors.textSecondary, modifier = Modifier.padding(top = 8.dp))
     }
     counting?.let { r ->
-        AlertDialog(
+        com.noop.ui.NoopPageDialog(
             onDismissRequest = { counting = null },
             title = { Text(r.name) },
             text = {

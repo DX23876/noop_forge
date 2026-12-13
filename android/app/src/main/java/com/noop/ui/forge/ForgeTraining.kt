@@ -665,7 +665,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         val today = snapshot?.week?.firstOrNull { it.isToday }?.routineIds.orEmpty()
         val titles = snapshot?.routines?.filter { it.id in today }?.map { it.title }.orEmpty()
         StartWorkoutSheet(vm = viewModel, onDismiss = { showAll = false; reload() },
-                          strength = com.noop.ui.StrengthStart(titles) { start(today) })
+                          strength = com.noop.ui.StrengthStart(titles, { start(today) },
+                              snapshot?.routines.orEmpty().map { com.noop.ui.StrengthStart.Routine(it.id, it.title, it.exerciseCount) },
+                              { id -> start(listOf(id)) }))
     }
     if (addingWorkout) com.noop.ui.ManualWorkoutDialog(editing = null, onDismiss = { addingWorkout = false },
         onSave = { row, replacing -> viewModel.saveManualWorkout(row, replacing); addingWorkout = false; reload() })

@@ -335,6 +335,11 @@ enum CoreCoach {
             // in; `draft` null when none is due or the coach could not write. Kotlin posts the notification.
             var inbox = AppMessageInbox.decode(args["inbox"] as? String)
             CoachTonightSleep.wakeTomorrow = (args["wakeTomorrow"] as? NSNumber)?.intValue
+            // The profile's name lives in Android's own preferences; the letter calls the wearer by it.
+            if let name = args["name"] as? String {
+                UserDefaults.standard.set(String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)),
+                                          forKey: CoachDailyLetters.nameKey)
+            }
             let now = Date()
             let start = (args["eveningStart"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
                 ?? Calendar.current.date(bySettingHour: ForgeCoachNotes.eveningStartHour, minute: 0, second: 0, of: now)
@@ -425,10 +430,6 @@ enum CoreCoach {
             // The daily letters (2026-12-12): each on its own switch, the morning one never before its time.
             if let v = args["morningLetter"] as? Bool { UserDefaults.standard.set(v, forKey: CoachDailyLetters.Kind.morning.enabledKey) }
             if let v = args["eveningLetter"] as? Bool { UserDefaults.standard.set(v, forKey: CoachDailyLetters.Kind.evening.enabledKey) }
-            if let v = args["wearerName"] as? String {
-                UserDefaults.standard.set(String(v.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)),
-                                          forKey: CoachDailyLetters.nameKey)
-            }
             if let v = args["letterLength"] as? String, CoachDailyLetters.Length(rawValue: v) != nil {
                 UserDefaults.standard.set(v, forKey: CoachDailyLetters.lengthKey)
             }
@@ -1133,8 +1134,6 @@ struct SettingsState: Encodable {
     var letterEarliest = CoachDailyLetters.earliestMinutes()
     /// How detailed both letters are (`CoachDailyLetters.Length`).
     var letterLength = CoachDailyLetters.length().rawValue
-    /// The name the coach calls the wearer by in the letters.
-    var wearerName = CoachDailyLetters.wearerName()
     var letterLengths = CoachDailyLetters.Length.allCases.map { Choice(id: $0.rawValue, label: $0.label, detail: "") }
     var usage: [Usage] = []
     struct Usage: Encodable { var title: String, line: String, detail: String? }
@@ -1182,8 +1181,6 @@ struct SettingsState: Encodable {
             "eveningLetter": "Evening letter",
             "eveningLetterDetail": "Your coach looks back on the day, says what tonight needs and asks one journal question. Takes the wind-down reminder's place.",
             "letterLength": "Length of the letters",
-            "wearerName": "Your name",
-            "wearerNameDetail": "Your coach addresses you by it in the letters.",
         ]
         labels = words.mapValues { $0.localizedCatalogValue }
         // The floating button's corners (`CoachButtonCorner`) and the line naming the pinned one.

@@ -8799,4 +8799,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="ws_activities">活动</string>
     <string name="ws_explainer">力量训练记录你的每组动作。其他活动会在可用时记录时间、心率和路线。</string>
     <string name="ws_close">关闭</string>
+    <string name="ws_outdoor">户外</string>
+    <string name="ob_your_name">你的名字</string>
 </resources>

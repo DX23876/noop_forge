@@ -64,8 +64,9 @@ enum CoachDailyLetters {
     }
 
     static let lengthKey = "coachLetters.length"
-    /// The name the coach calls the wearer by (owner 2026-12-13), the same key on both phones; empty when not given.
-    static let nameKey = "coach.wearerName"
+    /// The name the coach calls the wearer by (owner 2026-12-13): the profile's name (`ProfileStore.name`, asked
+    /// during setup). Android hands it in with `coach.dailyLetter`. Empty when not given.
+    static let nameKey = "profile.name"
 
     static func wearerName(defaults: UserDefaults = .standard) -> String {
         (defaults.string(forKey: nameKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

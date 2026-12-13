@@ -3,6 +3,9 @@ package com.noop.ui
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -58,7 +61,11 @@ import kotlinx.coroutines.delay
  * the workout has started (or the user cancels).
  */
 /** Strength on top of the start page, as iOS's `StrengthStartSection`: today's plan or a freestyle session. */
-data class StrengthStart(val todayTitles: List<String>, val onStart: () -> Unit)
+data class StrengthStart(val todayTitles: List<String>, val onStart: () -> Unit,
+                         val routines: List<Routine> = emptyList(), val onRoutine: (String) -> Unit = {}) {
+    /** One routine card: its id, title and number of exercises. */
+    data class Routine(val id: String, val title: String, val exercises: Int)
+}
 
 /**
  * The one start page (iOS `WorkoutSelectionScreen`, owner 2026-12-13: the same page on both phones): a full page with
@@ -70,6 +77,8 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<Sport>(WorkoutSport.default) }
+    // As iOS, the start panel shows once an activity is picked, not for a preselected default.
+    var picked by remember { mutableStateOf(false) }
     var gpsOn by remember(selected) { mutableStateOf(selected.isDistanceSport) }
     var feedbackOpen by remember { mutableStateOf(false) }
     if (feedbackOpen) WorkoutFeedbackDialog(selected, gpsOn) { feedbackOpen = false }
@@ -133,14 +142,16 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 if (strength != null) {
                     Overline(androidx.compose.ui.res.stringResource(R.string.ws_strength))
                     val plan = strength.todayTitles.isNotEmpty()
-                    NoopCard(padding = 14.dp, modifier = Modifier.fillMaxWidth().clickable { onDismiss(); strength.onStart() }) {
-                        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)) {
-                            Text(androidx.compose.ui.res.stringResource(if (plan) R.string.forge_th_start_today else R.string.forge_th_freestyle),
-                                 style = NoopType.headline, color = Palette.textPrimary)
-                            Text(if (plan) strength.todayTitles.joinToString(" · ")
-                                 else androidx.compose.ui.res.stringResource(R.string.forge_th_freestyle_detail),
-                                 style = NoopType.footnote, color = Palette.textSecondary)
-                        }
+                    StartCard(Icons.Rounded.FitnessCenter,
+                              androidx.compose.ui.res.stringResource(if (plan) R.string.forge_th_start_today else R.string.forge_th_freestyle),
+                              if (plan) strength.todayTitles.joinToString(" · ")
+                              else androidx.compose.ui.res.stringResource(R.string.forge_th_freestyle_detail),
+                              Palette.accent) { onDismiss(); strength.onStart() }
+                    // Every routine as its own card, as iOS lists them under freestyle.
+                    strength.routines.forEach { r ->
+                        StartCard(Icons.Rounded.FitnessCenter, r.title,
+                                  androidx.compose.ui.res.stringResource(R.string.forge_training_exercises_count, r.exercises),
+                                  Palette.accent) { onDismiss(); strength.onRoutine(r.id) }
                     }
                     Overline(androidx.compose.ui.res.stringResource(R.string.ws_activities), modifier = Modifier.padding(top = 6.dp))
                 }
@@ -173,12 +184,12 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 if (recents.isNotEmpty()) {
                     Overline(uiString(R.string.cx_recent))
                     recents.forEach { sp ->
-                        StartSportRow(sp, isSelected = sp == selected) { selected = sp; gpsOn = sp.isDistanceSport }
+                        StartSportRow(sp, isSelected = sp == selected) { selected = sp; gpsOn = sp.isDistanceSport; picked = true }
                     }
                     Overline(uiString(R.string.cx_all_sports))
                 }
                 filtered.forEach { sp ->
-                    StartSportRow(sp, isSelected = sp == selected) { selected = sp; gpsOn = sp.isDistanceSport }
+                    StartSportRow(sp, isSelected = sp == selected) { selected = sp; gpsOn = sp.isDistanceSport; picked = true }
                 }
             }
             // The start panel (iOS `WorkoutStartConfigurationPanel`): route, intervals, voice and the start button.
@@ -186,6 +197,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 Modifier.fillMaxWidth().background(Palette.surfaceRaised).padding(horizontal = Metrics.screenPadding, vertical = 12.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
             ) {
+                if (!picked) return@Column
                 if (selected.isDistanceSport) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(uiString(R.string.l10n_workout_start_track_gps_route_133861c5), style = NoopType.body, color = Palette.textPrimary)
                     Spacer(Modifier.weight(1f))
@@ -208,28 +220,36 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
 /** One tappable sport row — shared by the #297 Recent block and the full catalogue list. */
 @Composable
 private fun StartSportRow(sp: Sport, isSelected: Boolean, onPick: () -> Unit) {
+    // A card per activity with its glyph on a tinted tile, as iOS's `WorkoutSelectionCard`.
+    val tags = if (!sp.isDistanceSport) null
+               else androidx.compose.ui.res.stringResource(R.string.forge_th_route) + " · " +
+                    androidx.compose.ui.res.stringResource(R.string.ws_outdoor)
+    StartCard(sportIcon(sp.name), WorkoutEditing.localizedSport(sp.name), tags, Palette.effortColor, isSelected, onPick)
+}
+
+/** One start card: a tinted icon tile, a title, an optional detail line and a chevron. */
+@Composable
+private fun StartCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, detail: String?,
+                      tint: androidx.compose.ui.graphics.Color, isSelected: Boolean = false, onTap: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
-            .clickable(onClick = onPick)
-            .padding(vertical = 10.dp),
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(Metrics.cardRadius))
+            .background(if (isSelected) tint.copy(alpha = 0.12f) else Palette.surfaceRaised)
+            .clickable(onClick = onTap)
+            .padding(14.dp),
     ) {
-        // Per-sport glyph (shared sportIcon catalogue), so the picker reads by icon like the iOS
-        // workout selection screen and the Workouts list rows — not a bare text list.
-        Icon(
-            sportIcon(sp.name), contentDescription = null,
-            tint = if (isSelected) Palette.accent else Palette.textSecondary,
-            modifier = Modifier.size(20.dp),
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(
-            WorkoutEditing.localizedSport(sp.name), style = NoopType.body,
-            color = if (isSelected) Palette.accent else Palette.textPrimary,
-        )
-        if (sp.isDistanceSport) {
-            Spacer(Modifier.width(6.dp))
-            Text(uiString(R.string.l10n_workout_start_gps_124667d8), style = NoopType.footnote, color = Palette.textTertiary)
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(48.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .background(tint.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp)) }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = NoopType.headline, color = Palette.textPrimary)
+            if (detail != null) Text(detail, style = NoopType.footnote, color = Palette.textSecondary)
         }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Palette.textTertiary)
     }
 }
 

@@ -868,6 +868,16 @@ private struct ProfileStep: View {
             VStack(spacing: 16) {
                 StrandCard {
                     VStack(spacing: 18) {
+                        // The name the app and the coach call the wearer by (owner 2026-12-13), as Android's setup.
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Your name").strandOverline()
+                            TextField("Your name", text: $profile.name)
+                                .textFieldStyle(.roundedBorder)
+                                .autocorrectionDisabled()
+                        }
+
+                        Divider().overlay(StrandPalette.hairline)
+
                         // #146: capture a date of birth so age advances on its own instead of going stale.
                         DatePicker(selection: $profile.dateOfBirth,
                                    in: ProfileStore.dateOfBirthRange,
