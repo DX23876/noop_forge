@@ -398,7 +398,7 @@ internal object NotifPrefs {
     fun canBuzz(ctx: Context, worn: Boolean, at: Calendar? = null, gate: String? = null): Boolean {
         if (!getBool(ctx, MASTER, false) || (!worn && getBool(ctx, WORN, true))) return false
         return when (gate) {
-            HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION, HapticPrefs.WORKOUT -> true
+            HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION, HapticPrefs.WORKOUT -> true
             else -> !inQuietHours(ctx, at)
         }
     }

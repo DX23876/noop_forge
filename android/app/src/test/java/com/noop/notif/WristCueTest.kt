@@ -45,12 +45,12 @@ class WristCueTest {
     }
 
     @Test
-    fun onlyTrainingCuesBypassQuietHoursAndStillRequireMasterAndWearPermission() {
+    fun trainingAndBreathingBypassQuietHoursAndStillRequireMasterAndWearPermission() {
         val midnight = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 0) }
         NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 22 * 60)
         NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 7 * 60)
         NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
-        for (gate in listOf(HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION, HapticPrefs.WORKOUT)) {
+        for (gate in listOf(HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION, HapticPrefs.WORKOUT)) {
             NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
             assertFalse(NotifPrefs.canBuzz(context, true, midnight, gate))
             NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
@@ -60,7 +60,7 @@ class WristCueTest {
             NotifPrefs.setBool(context, NotifPrefs.WORN, false)
             assertTrue(NotifPrefs.canBuzz(context, false, midnight, gate))
         }
-        assertFalse(NotifPrefs.canBuzz(context, true, midnight, HapticPrefs.BREATHING))
+        assertFalse(NotifPrefs.canBuzz(context, true, midnight, "unknown"))
         assertFalse(NotifPrefs.canBuzz(context, true, midnight))
     }
 

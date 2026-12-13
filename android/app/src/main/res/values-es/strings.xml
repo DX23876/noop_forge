@@ -9077,7 +9077,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_access_title">¿Permitir el acceso a las notificaciones?</string>
     <string name="notif_access_explanation">En los ajustes de Android, permite que NOOP acceda a las notificaciones. NOOP usa los nombres de las apps y los canales para que elijas qué alertas hacen vibrar la pulsera. No lee el texto de los mensajes.</string>
     <string name="notif_access_unavailable">No se pudieron abrir los ajustes de acceso a las notificaciones de Android. Las alertas de muñeca están desactivadas.</string>
-    <string name="notif_quiet_detail">Silencia las alertas de la pulsera excepto las de entrenamiento. Las notificaciones del teléfono mantienen su horario habitual.</string>
+    <string name="notif_quiet_detail">Silencia las alertas de la pulsera excepto las de entrenamiento y respiración guiada. Las notificaciones del teléfono mantienen su horario habitual.</string>
     <string name="notif_own_activity">Detección de actividad</string>
     <string name="notif_own_coach">Recordatorios del entrenador</string>
     <string name="notif_own_studio">Recordatorios de Studio</string>
