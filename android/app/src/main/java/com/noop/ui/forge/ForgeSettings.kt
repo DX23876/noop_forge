@@ -575,20 +575,28 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
 
 /** A classic screen under a Forge back bar. Screens that carry their own title get the bar without one. */
 @Composable
-internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage? = null, content: @Composable () -> Unit) {
+internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage? = null, picture: PagePicture? = null,
+                    content: @Composable () -> Unit) {
     // Every Settings page has one look, as on iOS: the classic screen takes the Forge colours (no beige canvas),
     // draws nothing behind itself so the backdrop runs through, and puts the Forge title at the top of its own
     // scroll instead of under a fixed bar.
     val colors = Forge.colors
     val ink = Forge.sceneInk
     val tokens = remember(colors) { hostedTokens(colors) }
-    val chrome = remember(title, onBack, ink, head) {
+    val chrome = remember(title, onBack, ink, head, picture) {
         HostedChrome(
             horizontalPadding = ForgeMetrics.screenPadding, maxContentWidth = ForgeMetrics.maxContentWidth,
             rowSpacing = ForgeMetrics.gap, cardRadius = ForgeMetrics.groupedRadius,
         ) { pageTitle, subtitle, trailing ->
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                PageTitle(title ?: pageTitle, onBack, trailing)
+                // The page's picture at the end of its title row, after any action, as iOS's scaffold draws it.
+                val end: (@Composable () -> Unit)? = if (picture == null) trailing else {
+                    {
+                        trailing?.invoke()
+                        ForgeCoachPicture(picture.main, picture.accent, picture.tint, Modifier.size(CoachPictureSize.medium))
+                    }
+                }
+                PageTitle(title ?: pageTitle, onBack, end)
                 // A Settings page says what it is for in its head, which replaces the classic subtitle.
                 if (head != null) {
                     SettingsPageHead(head)

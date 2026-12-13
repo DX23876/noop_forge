@@ -1,5 +1,11 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -564,7 +570,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         ForgeWorkoutsPage(viewModel, onBack)
         return
     }
-    Hosted(title, onBack) {
+    Hosted(title, onBack, picture = dest.picture()) {
         when (dest) {
             MoreDest.Insights -> InsightsHubScreen(viewModel)
             MoreDest.Scoring -> IntelligenceScreen(viewModel)
@@ -636,4 +642,24 @@ internal object SearchRecents {
         prefs(context).edit().putString(KEY, list.joinToString("|")).apply()
     }
     fun clear(context: android.content.Context) { prefs(context).edit().remove(KEY).apply() }
+}
+
+/** Each hosted page's picture beside its title, the symbol, badge and colour its iOS page names (`.pagePicture`). */
+@Composable
+private fun MoreDest.picture(): PagePicture? {
+    val c = Forge.colors
+    return when (this) {
+        MoreDest.Insights -> PagePicture(Icons.Rounded.Lightbulb, Icons.Rounded.AutoAwesome, ForgeTokens.Color.systemYellow.resolve())
+        MoreDest.Scoring -> PagePicture(Icons.Rounded.Psychology, Icons.Rounded.AutoAwesome, ForgeTokens.StrandPalette.metricPurple.resolve())
+        MoreDest.Explore -> PagePicture(Icons.Rounded.GridView, Icons.Rounded.Search, ForgeTokens.Color.systemBlue.resolve())
+        MoreDest.Compare -> PagePicture(Icons.Rounded.CompareArrows, Icons.Rounded.ShowChart, ForgeTokens.Color.systemBlue.resolve())
+        MoreDest.Fused -> PagePicture(Icons.Rounded.Layers, Icons.Rounded.Verified, ForgeTokens.Color.systemIndigo.resolve())
+        MoreDest.Stress -> PagePicture(Icons.Rounded.Eco, Icons.Rounded.Air, ForgeTokens.StrandPalette.metricCyan.resolve())
+        MoreDest.Live -> PagePicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart, ForgeTokens.StrandPalette.metricRose.resolve())
+        MoreDest.Intervals -> PagePicture(Icons.Rounded.Timer, Icons.Rounded.LocalFireDepartment, ForgeTokens.Color.systemOrange.resolve())
+        MoreDest.Alarms -> PagePicture(Icons.Rounded.Alarm, Icons.Rounded.Bedtime, c.rest)
+        MoreDest.Workouts -> PagePicture(Icons.Rounded.DirectionsRun, Icons.Rounded.LocalFireDepartment, c.effort)
+        MoreDest.Goals -> PagePicture(Icons.Rounded.EmojiEvents, Icons.Rounded.Star, ForgeTokens.Color.systemYellow.resolve())
+        else -> null
+    }
 }
