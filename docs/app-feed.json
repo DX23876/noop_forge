@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 1,
+    "reported": 2,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Android: App permanently hangs after enabling weigh-in reminder"
     }
   ],
-  "generated": "2026-12-14T10:10:42Z",
+  "generated": "2026-12-14T10:13:43Z",
   "issues": [
+    {
+      "n": 126,
+      "opened": "2026-12-14",
+      "status": "reported",
+      "title": "Live screen’s Manage devices action does not open device management"
+    },
     {
       "n": 125,
       "opened": "2026-12-14",
