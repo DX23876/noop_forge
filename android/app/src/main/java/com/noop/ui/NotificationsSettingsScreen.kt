@@ -122,10 +122,11 @@ internal sealed class BuzzPattern(val name: String, val loops: Int) {
         init { require(count in 1..MAX_PULSES) }
     }
     object UntilTapped : BuzzPattern("UntilTapped", 1)
+    object UntilDismissed : BuzzPattern("UntilDismissed", 3)
 
     companion object {
         const val MAX_PULSES = 8
-        val entries: List<BuzzPattern> by lazy { listOf(Single, Double, Triple, Custom(5), UntilTapped) }
+        val entries: List<BuzzPattern> by lazy { listOf(Single, Double, Triple, Custom(5), UntilTapped, UntilDismissed) }
 
         fun parseCount(input: String): Int? = input.toIntOrNull()?.takeIf { it in 1..MAX_PULSES }
 
@@ -303,15 +304,25 @@ internal object NotifPrefs {
     fun setChannelPattern(ctx: Context, appId: String, channelId: String, pattern: BuzzPattern) =
         prefs(ctx).edit().putString("$PATTERNS$appId:$channelId", pattern.name).apply()
 
+    fun legacyCallsEnabled(ctx: Context, phone: Boolean): Boolean {
+        val source = if (phone) "notif.calls.phoneEnabled" else "notif.calls.voipEnabled"
+        val prefs = prefs(ctx)
+        return prefs.getBoolean("notif.calls.masterEnabled", false) && prefs.getBoolean(source, false)
+    }
+
     @Synchronized
-    fun rememberApp(ctx: Context, id: String, channelId: String, channelName: String? = null) {
+    fun rememberApp(ctx: Context, id: String, channelId: String, channelName: String? = null,
+                    migrateCall: Boolean = false) {
         if (id.isBlank()) return
         val prefs = prefs(ctx)
         val seen = prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()
         val nameKey = "$NAMES$id:$channelId"
         val oldName = prefs.getString(nameKey, null)
         val name = channelName?.takeIf { it.isNotBlank() } ?: oldName ?: channelId
-        if (id in seen && oldName == name) return
+        val suffix = "$id:$channelId"
+        val inheritCall = migrateCall && id != ctx.packageName && !prefs.contains(CHOICES + suffix) &&
+            !prefs.contains(PATTERNS + suffix)
+        if (id in seen && oldName == name && !inheritCall) return
         val edit = prefs.edit()
         if (id !in seen) edit.putStringSet(SEEN_APPS, seen + id)
         if (oldName == null && id != ctx.packageName) {
@@ -320,11 +331,14 @@ internal object NotifPrefs {
                 edit.putString(APP_DEFAULT_PATTERN + id, BuzzPattern.Double.name)
                 BuzzPattern.Double.name
             } else prefs.getString(APP_DEFAULT_PATTERN + id, null)
-            defaultPattern?.let { pattern ->
-                val suffix = "$id:$channelId"
+            if (!inheritCall) defaultPattern?.let { pattern ->
                 if (!prefs.contains(CHOICES + suffix)) edit.putBoolean(CHOICES + suffix, true)
                 if (!prefs.contains(PATTERNS + suffix)) edit.putString(PATTERNS + suffix, pattern)
             }
+        }
+        if (inheritCall) {
+            edit.putBoolean(CHOICES + suffix, true)
+            edit.putString(PATTERNS + suffix, BuzzPattern.UntilDismissed.name)
         }
         if (oldName != name) edit.putString(nameKey, name)
         edit.apply()
@@ -985,9 +999,14 @@ private fun AppChannelRow(
                 }
                 if (onTest != null) TestIconButton(interactive, label) { onTest(appId, channel.id) }
             }
-            if (channel.pattern == BuzzPattern.UntilTapped) {
+            val help = when (channel.pattern) {
+                BuzzPattern.UntilTapped -> R.string.notif_until_tapped_help
+                BuzzPattern.UntilDismissed -> R.string.notif_until_dismissed_help
+                else -> null
+            }
+            if (help != null) {
                 Text(
-                    stringResource(R.string.notif_until_tapped_help),
+                    stringResource(help),
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                 )
@@ -1001,6 +1020,7 @@ private fun AppChannelRow(
 @Composable
 private fun BuzzPattern.localizedLabel(menu: Boolean = false): String = when (this) {
     BuzzPattern.UntilTapped -> stringResource(R.string.notif_until_tapped)
+    BuzzPattern.UntilDismissed -> stringResource(R.string.notif_until_dismissed)
     is BuzzPattern.Custom -> if (menu) stringResource(R.string.forge_ap_custom)
         else stringResource(R.string.forge_ap_custom) + " ($count)"
     else -> pluralStringResource(R.plurals.notif_buzz_count, loops, loops)

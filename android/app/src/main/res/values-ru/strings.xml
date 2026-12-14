@@ -9142,6 +9142,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="other">%1$d вибраций</item>
     </plurals>
     <string name="strap_actions_stop_alert">Дважды коснитесь браслета, чтобы остановить сигналы в режиме «%1$s».</string>
+    <string name="notif_until_dismissed">До закрытия</string>
+    <string name="notif_until_dismissed_help">Три вибрации каждые восемь секунд до закрытия уведомления. При проверке серия звучит один раз.</string>
     <string name="notif_until_tapped">До двойного касания</string>
     <string name="notif_until_tapped_help">Одна вибрация каждые две секунды. Двойное касание браслета остановит вибрацию вместо обычного действия.</string>
     <string name="notif_app_channels">Каналы уведомлений</string>

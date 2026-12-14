@@ -4,7 +4,7 @@ import android.os.Handler
 import android.os.SystemClock
 import com.noop.ui.BuzzPattern
 
-/** Only Until Tapped keeps a phone timer. One-shot patterns leave any existing timer alone. */
+/** Strap double taps stop this timer. Notification dismissal is handled by the listener. */
 internal class RepeatingWristAlert(private val handler: Handler, private val buzz: (Int) -> Unit) : Runnable {
     private var repeating: (() -> BuzzPattern?)? = null
     private var dueAt = 0L

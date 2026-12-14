@@ -9062,6 +9062,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
         <item quantity="other">%1$d vibrações</item>
     </plurals>
     <string name="strap_actions_stop_alert">Toca duas vezes na pulseira para parar os alertas definidos como «%1$s».</string>
+    <string name="notif_until_dismissed">Até dispensar</string>
+    <string name="notif_until_dismissed_help">Vibra três vezes a cada oito segundos até dispensar a notificação. O teste reproduz uma sequência.</string>
     <string name="notif_until_tapped">Até ao toque duplo</string>
     <string name="notif_until_tapped_help">Vibra uma vez a cada dois segundos. Toque duas vezes na pulseira para parar a vibração em vez de executar a ação habitual.</string>
     <string name="notif_app_channels">Canais de notificação</string>

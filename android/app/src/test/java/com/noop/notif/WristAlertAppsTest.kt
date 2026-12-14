@@ -558,6 +558,26 @@ class WristAlertAppsTest {
     }
 
     @Test
+    fun legacyCallsRequireBothSwitchesAndKeepManualChannelChoices() {
+        NotifPrefs.setBool(context, "notif.calls.phoneEnabled", true)
+        assertFalse(NotifPrefs.legacyCallsEnabled(context, phone = true))
+        NotifPrefs.setBool(context, "notif.calls.masterEnabled", true)
+        assertTrue(NotifPrefs.legacyCallsEnabled(context, phone = true))
+        assertFalse(NotifPrefs.legacyCallsEnabled(context, phone = false))
+        NotifPrefs.setBool(context, "notif.calls.voipEnabled", true)
+        assertTrue(NotifPrefs.legacyCallsEnabled(context, phone = false))
+        NotifPrefs.rememberApp(context, APP, "ring")
+        NotifPrefs.rememberApp(context, APP, "ring", migrateCall = true)
+        assertTrue(NotifPrefs.channelEnabled(context, APP, "ring"))
+        assertEquals(BuzzPattern.UntilDismissed, NotifPrefs.channelPattern(context, APP, "ring"))
+        NotifPrefs.setChannelPattern(context, APP, "ring", BuzzPattern.Single)
+        NotifPrefs.setChannelEnabled(context, APP, "ring", false)
+        NotifPrefs.rememberApp(context, APP, "ring", migrateCall = true)
+        assertFalse(NotifPrefs.channelEnabled(context, APP, "ring"))
+        assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "ring"))
+    }
+
+    @Test
     fun callsAndAlarmsUseIndependentChannelChoicesEvenWithLegacySettings() {
         NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
         NotifPrefs.setBool(context, "notif.alarmTimer", true)

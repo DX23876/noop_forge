@@ -24,6 +24,30 @@ class RepeatingWristAlertTest {
     private val alert = RepeatingWristAlert(Handler(main)) { bursts.add(it) }
 
     @Test
+    fun dismissalTracksIndividualPostsAndUpdatesShareTheEightSecondTimer() {
+        val timer = DismissalAlerts(Handler(main))
+        var allowed = true
+        fun post(key: String) = timer.start(key, { allowed }) { bursts.add(BuzzPattern.UntilDismissed.loops) }
+        post("a")
+        post("a")
+        post("b")
+        timer.remove("a")
+        shadowOf(main).idleFor(Duration.ofMillis(7999))
+        assertEquals(listOf(3), bursts)
+        shadowOf(main).idleFor(Duration.ofMillis(1))
+        assertEquals(listOf(3, 3), bursts)
+        timer.remove("b")
+        shadowOf(main).idleFor(Duration.ofSeconds(8))
+        assertEquals(listOf(3, 3), bursts)
+        post("c")
+        allowed = false
+        shadowOf(main).idleFor(Duration.ofSeconds(8))
+        allowed = true
+        shadowOf(main).idleFor(Duration.ofSeconds(8))
+        assertEquals(listOf(3, 3, 3), bursts)
+    }
+
+    @Test
     fun delayedCallbacksStayOnTheOriginalScheduleAndSkipMissedPulses() {
         val first = 10_000L
         val next = RepeatingWristAlert.nextPulseAt(first, first + 150)

@@ -9141,6 +9141,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
         <item quantity="other">%1$d wibracji</item>
     </plurals>
     <string name="strap_actions_stop_alert">Stuknij dwukrotnie w opaskę, aby zatrzymać alerty z ustawieniem „%1$s”.</string>
+    <string name="notif_until_dismissed">Do odrzucenia</string>
+    <string name="notif_until_dismissed_help">Wibruje trzy razy co osiem sekund do odrzucenia powiadomienia. Test odtwarza jedną serię.</string>
     <string name="notif_until_tapped">Do dwukrotnego stuknięcia</string>
     <string name="notif_until_tapped_help">Wibruje raz na dwie sekundy. Dwukrotne stuknięcie w opaskę zatrzymuje wibracje zamiast wykonywać zwykłą czynność.</string>
     <string name="notif_app_channels">Kanały powiadomień</string>
