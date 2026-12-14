@@ -10,7 +10,9 @@ import android.os.Process
 import android.service.notification.StatusBarNotification
 import com.noop.analytics.SedentaryDetector
 import com.noop.ble.LiveState
+import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.BuzzPattern
+import com.noop.ui.forge.RestNotification
 import com.noop.ui.HapticPrefs
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.NoopPrefs
@@ -229,7 +231,9 @@ class WristAlertAppsTest {
             val visible = rows.size
             assertTrue(visible < labels.size)
             assertTrue(rows.any { it.id == "extra" })
-            assertTrue(rows.none { it.enabled })
+            val timer = rows.single { it.enabled }
+            assertEquals(RestNotification.activeChannel(context), timer.id)
+            assertEquals(BuzzPattern.Triple, timer.pattern)
             NotifPrefs.setChannelEnabled(context, own, id, true)
             NotifPrefs.setChannelPattern(context, own, id, BuzzPattern.Triple)
             NotifPrefs.rememberApp(context, own, id, "Daily reports")
@@ -265,14 +269,14 @@ class WristAlertAppsTest {
         val stopCounts = NotifPrefs.observeEnabledChannels(context) { counts = it }
         try {
             assertTrue(rows.none { it.id == id })
-            assertEquals(1, counts)
-            NoopPrefs.setIllnessWatch(context, true)
             assertEquals(2, counts)
+            NoopPrefs.setIllnessWatch(context, true)
+            assertEquals(3, counts)
             assertEquals(BuzzPattern.Triple, rows.single { it.id == id && it.enabled }.pattern)
             NoopPrefs.setIllnessWatch(context, false)
             NotifPrefs.rememberApp(context, own, id, "Updated name")
             assertTrue(rows.none { it.id == id })
-            assertEquals(1, counts)
+            assertEquals(2, counts)
             assertTrue(NotifPrefs.channelEnabled(context, own, id))
         } finally {
             stopRows()
@@ -281,7 +285,36 @@ class WristAlertAppsTest {
     }
 
     @Test
+    fun builtInCuesMigrateOnceAndRespectExplicitChoices() {
+        val own = context.packageName
+        val stress = StressCheckInNotifier.CHANNEL_ID
+        val inactivity = InactivityNotifier.CHANNEL_ID
+        HapticPrefs.setEnabled(context, "haptics.liftRest", false)
+        InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, true)
+        InactivityPrefs.setInt(context, "inactivity.buzzLoops", 4)
+        BiofeedbackPrefs.setCheckInEnabled(context, true)
+        BiofeedbackPrefs.setAutoNudge(context, true)
+        val timer = RestNotification.activeChannel(context)
+        context.getSharedPreferences("noop_notif_prefs", 0).edit()
+            .putBoolean("notif.channelSettingsV1", true)
+            .putBoolean("notif.channelEnabled.$own:$timer", true)
+            .putString("notif.channelPattern.$own:$timer", "UntilTapped").apply()
+        assertTrue(NotifPrefs.channelEnabled(context, own, inactivity))
+        assertEquals(BuzzPattern.Custom(4), NotifPrefs.channelPattern(context, own, inactivity))
+        assertTrue(NotifPrefs.channelEnabled(context, own, stress))
+        assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, own, stress))
+        assertEquals(BuzzPattern.UntilTapped, NotifPrefs.channelPattern(context, own, timer))
+        for (id in NoopWristChannels.restChannelIds) {
+            assertEquals(id == timer, NotifPrefs.channelEnabled(context, own, id))
+        }
+        NotifPrefs.setChannelEnabled(context, own, stress, false)
+        assertFalse(NotifPrefs.channelEnabled(context, own, stress))
+        assertFalse(NotifPrefs.getBool(context, NotifPrefs.MASTER, false))
+    }
+
+    @Test
     fun phoneReminderDoesNotRequireWristAlertsOrChannelOptIn() {
+        assertFalse(NotifPrefs.channelEnabled(context, context.packageName, InactivityNotifier.CHANNEL_ID))
         InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, true)
         InactivityPrefs.setBool(context, InactivityPrefs.ACTIVE_HOURS_ENABLED, false)
         NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
@@ -303,13 +336,13 @@ class WristAlertAppsTest {
         var counts = 0
         val stop = NotifPrefs.observeEnabledChannels(context) { counts = it }
         try {
-            assertEquals(0, counts)
+            assertEquals(1, counts)
             InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, true)
-            assertEquals(1, counts)
-            ReportAnswerNotifier.setOn(context, true)
             assertEquals(2, counts)
+            ReportAnswerNotifier.setOn(context, true)
+            assertEquals(3, counts)
             InactivityPrefs.setBool(context, InactivityPrefs.ENABLED, false)
-            assertEquals(1, counts)
+            assertEquals(2, counts)
         } finally {
             stop()
         }
@@ -516,23 +549,23 @@ class WristAlertAppsTest {
         var counts = 0
         val stop = NotifPrefs.observeEnabledChannels(context) { counts = it }
         try {
-            assertEquals(0, counts)
+            assertEquals(1, counts)
             for (id in listOf("one", "two")) {
                 NotifPrefs.rememberApp(context, APP, id)
                 NotifPrefs.setChannelEnabled(context, APP, id, true)
             }
-            assertEquals(2, counts)
+            assertEquals(3, counts)
             NotifPrefs.setChannelPattern(context, APP, "one", BuzzPattern.Single)
             NotifPrefs.setChannelPattern(context, APP, "two", BuzzPattern.Triple)
             NotifPrefs.setChannelEnabled(context, APP, "one", false)
-            assertEquals(1, counts)
+            assertEquals(2, counts)
             assertTrue(NotifPrefs.channelEnabled(context, APP, "two"))
             assertFalse(NotifPrefs.channelEnabled(context, "other", "two"))
             assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, "other", "two"))
             assertEquals(BuzzPattern.Triple, NotifPrefs.channelPattern(context, APP, "two"))
             assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "one"))
             NotifPrefs.removeApp(context, APP)
-            assertEquals(0, counts)
+            assertEquals(1, counts)
         } finally {
             stop()
         }
@@ -550,11 +583,11 @@ class WristAlertAppsTest {
         var counts = 0
         val stop = NotifPrefs.observeEnabledChannels(context) { counts = it }
         try {
-            assertEquals(3, counts)
+            assertEquals(4, counts)
             NotifPrefs.setChannelEnabled(context, APP, "group", false)
-            assertEquals(2, counts)
+            assertEquals(3, counts)
             NotifPrefs.setChannelEnabled(context, APP, "chat:direct", false)
-            assertEquals(1, counts)
+            assertEquals(2, counts)
         } finally {
             stop()
         }

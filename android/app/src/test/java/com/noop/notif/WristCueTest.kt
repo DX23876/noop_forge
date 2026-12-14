@@ -80,6 +80,7 @@ class WristCueTest {
         HapticPrefs.setEnabled(context, HapticPrefs.BREATHING, false)
         HapticPrefs.setEnabled(context, HapticPrefs.INTERVALS, true)
         val id = StressCheckInNotifier.CHANNEL_ID
+        assertFalse(NotifPrefs.channelEnabled(context, context.packageName, id))
         BiofeedbackPrefs.setCheckInEnabled(context, true)
         assertTrue(id in NoopWristChannels.hidden(context))
         BiofeedbackPrefs.setAutoNudge(context, true)

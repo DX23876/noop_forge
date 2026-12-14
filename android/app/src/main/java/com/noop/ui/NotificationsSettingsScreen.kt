@@ -2,7 +2,9 @@ package com.noop.ui
 
 import com.noop.R
 import com.noop.ble.LiveState
+import com.noop.notif.InactivityNotifier
 import com.noop.notif.NoopWristChannels
+import com.noop.notif.StressCheckInNotifier
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.FeatureShortcut
 import com.noop.ui.forge.ForgeBackdrop
@@ -185,6 +187,7 @@ internal object NotifPrefs {
     const val QUIET_START = "notif.quietStartMinutes"
     const val QUIET_END = "notif.quietEndMinutes"
     private const val CHANNELS_MIGRATED = "notif.channelSettingsV1"
+    private const val BUILT_INS_MIGRATED = "notif.builtInWristAlertsV1"
     private const val NAMES = "notif.channelName."
     private const val CHOICES = "notif.channelEnabled."
     private const val PATTERNS = "notif.channelPattern."
@@ -192,10 +195,34 @@ internal object NotifPrefs {
     private fun prefs(ctx: Context): SharedPreferences {
         val prefs = ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         if (!prefs.getBoolean(CHANNELS_MIGRATED, false)) migrateChannels(prefs)
+        if (!prefs.getBoolean(BUILT_INS_MIGRATED, false)) migrateBuiltIns(ctx, prefs)
         return prefs
     }
 
-    // Carry forward the effective choices for known channels once. New channels always start off.
+    // These cues used to buzz directly. Seed each channel once, including hidden timer variants.
+    @Synchronized
+    private fun migrateBuiltIns(ctx: Context, prefs: SharedPreferences) {
+        if (prefs.getBoolean(BUILT_INS_MIGRATED, false)) return
+        val edit = prefs.edit()
+        fun seed(id: String, enabled: Boolean, pattern: BuzzPattern) {
+            val suffix = "${ctx.packageName}:$id"
+            if (!prefs.contains(CHOICES + suffix)) edit.putBoolean(CHOICES + suffix, enabled)
+            if (!prefs.contains(PATTERNS + suffix)) edit.putString(PATTERNS + suffix, pattern.name)
+        }
+        val strength = when (InactivityPrefs.getInt(ctx, "inactivity.buzzLoops", 2)) {
+            1 -> BuzzPattern.Single
+            3 -> BuzzPattern.Triple
+            4 -> BuzzPattern.Custom(4)
+            else -> BuzzPattern.Double
+        }
+        seed(InactivityNotifier.CHANNEL_ID, InactivityPrefs.enabled(ctx), strength)
+        seed(StressCheckInNotifier.CHANNEL_ID, BiofeedbackPrefs.automaticCheckIns(ctx), BuzzPattern.Single)
+        val restEnabled = HapticPrefs.enabled(ctx, "haptics.liftRest")
+        for (id in NoopWristChannels.restChannelIds) seed(id, restEnabled, BuzzPattern.Triple)
+        edit.putBoolean(BUILT_INS_MIGRATED, true).apply()
+    }
+
+    // Carry forward the effective choices for known channels once.
     @Synchronized
     private fun migrateChannels(prefs: SharedPreferences) {
         if (prefs.getBoolean(CHANNELS_MIGRATED, false)) return

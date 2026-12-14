@@ -68,6 +68,8 @@ internal object NoopWristChannels {
         RestNotification.channelId(sound = true, haptics = true) to R.string.notif_rest_both,
     )
 
+    val restChannelIds: Set<String> get() = restTitles.keys
+
     // Filter after merging the catalogue, Android channels and remembered posts. A disabled
     // source can still have entries in all three, and its saved wrist pattern should survive.
     fun label(id: String, text: (Int) -> String): String =

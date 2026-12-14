@@ -45,6 +45,7 @@ class RestTimerTest {
         RestNotification.loggerOnScreen = true
         try {
             NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+            NotifPrefs.setChannelEnabled(context, context.packageName, id, false)
             RestNotification.schedule(context, end, end)
             fire(end)
             assertTrue(played.isEmpty())
