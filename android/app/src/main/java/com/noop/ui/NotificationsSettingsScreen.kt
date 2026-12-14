@@ -224,6 +224,17 @@ internal object NotifPrefs {
         edit.putBoolean(BUILT_INS_MIGRATED, true).apply()
     }
 
+    // Main saved a pattern only when the picker changed. Otherwise use its displayed category default.
+    private fun legacyAppPattern(app: String, saved: String?): BuzzPattern {
+        if (saved != null) return BuzzPattern.fromStored(saved)
+        return when (app) {
+            "com.whatsapp", "com.google.android.apps.messaging", "com.Slack",
+            "org.telegram.messenger", "com.microsoft.teams" -> BuzzPattern.Single
+            "us.zoom.videomeetings" -> BuzzPattern.Triple
+            else -> BuzzPattern.Double
+        }
+    }
+
     // Carry forward the effective choices for known channels once.
     @Synchronized
     private fun migrateChannels(prefs: SharedPreferences) {
@@ -248,7 +259,7 @@ internal object NotifPrefs {
                     // Main stored one switch per app, with no channel IDs. Keep its delivery
                     // pattern for discovery. Later versions already had individual channel choices.
                     if (old[key] == true && app !in appsWithChannels) {
-                        val pattern = BuzzPattern.fromStored(old["app.$app.pattern"] as? String)
+                        val pattern = legacyAppPattern(app, old["app.$app.pattern"] as? String)
                         edit.putString(APP_DEFAULT_PATTERN + app, pattern.name)
                     }
                     edit.remove(key)

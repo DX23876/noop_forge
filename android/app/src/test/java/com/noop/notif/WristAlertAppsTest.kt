@@ -473,10 +473,38 @@ class WristAlertAppsTest {
             NotifPrefs.rememberApp(context, teams, "chat", "Chat")
             assertEquals(listOf(context.packageName, teams), apps)
             assertEquals("chat", channels.single().id)
+            assertEquals(1, channels.single().pattern.loops)
             assertTrue(channels.single().enabled)
         } finally {
             stopChannels()
             stop()
+        }
+    }
+
+    @Test
+    fun upgradeKeepsSavedCountsAndUntouchedPickerDefaultsForEveryLegacyApp() {
+        val defaults = mapOf(
+            "com.google.android.gm" to 2, "com.microsoft.office.outlook" to 2,
+            "com.whatsapp" to 1, "com.google.android.apps.messaging" to 1, "com.Slack" to 1,
+            "org.telegram.messenger" to 1, "com.microsoft.teams" to 1,
+            "us.zoom.videomeetings" to 3, "com.google.android.calendar" to 2,
+        )
+        val prefs = context.getSharedPreferences("noop_notif_prefs", 0)
+        for ((pattern, count) in listOf(null to 0, "Single" to 1, "Double" to 2, "Triple" to 3, "Long" to 5)) {
+            val edit = prefs.edit().clear().putBoolean("notif.allOtherApps", true)
+            for (app in defaults.keys) {
+                edit.putBoolean("app.$app.enabled", true)
+                if (pattern != null) edit.putString("app.$app.pattern", pattern)
+            }
+            edit.apply()
+            for ((app, defaultCount) in defaults) {
+                for (channel in listOf("first", "second")) {
+                    NotifPrefs.rememberApp(context, app, channel)
+                    assertTrue(NotifPrefs.channelEnabled(context, app, channel))
+                    val expected = if (pattern == null) defaultCount else count
+                    assertEquals("$app $pattern $channel", expected, NotifPrefs.channelPattern(context, app, channel).loops)
+                }
+            }
         }
     }
 
