@@ -91,6 +91,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -885,6 +886,7 @@ private fun AppNotificationsCard(
                             stringResource(R.string.notif_access_other_apps),
                             Icons.Filled.NotificationsActive,
                             masterEnabled,
+                            accent = Palette.statusWarning,
                         ) { accessPrompt = true }
                     }
                 }
@@ -1197,14 +1199,20 @@ private fun TestIconButton(enabled: Boolean, appName: String, onClick: () -> Uni
 }
 
 @Composable
-private fun PillButton(label: String, icon: ImageVector, enabled: Boolean, onClick: () -> Unit) {
+private fun PillButton(
+    label: String,
+    icon: ImageVector,
+    enabled: Boolean,
+    accent: Color = Forge.colors.accent,
+    onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(50)
     val colors = Forge.colors
-    val tint = if (enabled) colors.accent else colors.textTertiary
+    val tint = if (enabled) accent else colors.textTertiary
     Row(
         modifier = Modifier
             .clip(shape)
-            .background(colors.accent.copy(alpha = if (enabled) 0.12f else 0.04f))
+            .background(accent.copy(alpha = if (enabled) 0.12f else 0.04f))
             .border(1.dp, tint.copy(alpha = 0.30f), shape)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
