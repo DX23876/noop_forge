@@ -8224,6 +8224,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="quiet_lead">Empezar antes de acostarse</string>
     <string name="wrist_follow_dnd">Respetar el modo No molestar</string>
     <string name="wrist_follow_dnd_help">Activa el horario de silencio mientras No molestar esté activado, incluso fuera del horario programado.</string>
+    <string name="quiet_dnd_heading">No molestar</string>
     <string name="quiet_dnd">No molestar</string>
     <string name="quiet_dnd_schedule">Horario de silencio en Android</string>
     <string name="quiet_dnd_detail">Activa No molestar durante las horas de silencio con las excepciones de Android.</string>

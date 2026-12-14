@@ -8176,6 +8176,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="quiet_lead">Beginn vor dem Zubettgehen</string>
     <string name="wrist_follow_dnd">„Nicht stören“ beachten</string>
     <string name="wrist_follow_dnd_help">Aktiviert die Ruhezeiten bei „Nicht stören“, auch außerhalb des Zeitplans.</string>
+    <string name="quiet_dnd_heading">Nicht stören</string>
     <string name="quiet_dnd">Nicht stören</string>
     <string name="quiet_dnd_schedule">Ruhezeiten in Android</string>
     <string name="quiet_dnd_detail">Während der Ruhezeiten gilt „Nicht stören“ mit deinen Android-Ausnahmen.</string>

@@ -565,7 +565,7 @@ internal fun QuietHoursSection() {
         }
     }
     SettingsCard(null, null) { QuietHoursRows(enabled = quiet) }
-    SettingsCard(null, null) {
+    SettingsCard(stringResource(R.string.quiet_dnd_heading), null) {
         ToggleRow(stringResource(R.string.wrist_follow_dnd), stringResource(R.string.wrist_follow_dnd_help), followDnd) {
             followDnd = it
             NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, it)

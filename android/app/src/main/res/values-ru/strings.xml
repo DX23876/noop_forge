@@ -8257,6 +8257,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="quiet_lead">Начинать до сна</string>
     <string name="wrist_follow_dnd">Учитывать режим «Не беспокоить»</string>
     <string name="wrist_follow_dnd_help">Включает тихие часы, пока активен режим «Не беспокоить», даже вне расписания.</string>
+    <string name="quiet_dnd_heading">Не беспокоить</string>
     <string name="quiet_dnd">Не беспокоить</string>
     <string name="quiet_dnd_schedule">Расписание тихих часов в Android</string>
     <string name="quiet_dnd_detail">Включать режим «Не беспокоить» в тихие часы с учётом исключений Android.</string>
