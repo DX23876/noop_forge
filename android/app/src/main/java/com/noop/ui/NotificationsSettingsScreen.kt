@@ -312,7 +312,7 @@ internal object NotifPrefs {
 
     @Synchronized
     fun rememberApp(ctx: Context, id: String, channelId: String, channelName: String? = null,
-                    migrateCall: Boolean = false) {
+                    legacyPattern: BuzzPattern? = null) {
         if (id.isBlank()) return
         val prefs = prefs(ctx)
         val seen = prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()
@@ -320,9 +320,10 @@ internal object NotifPrefs {
         val oldName = prefs.getString(nameKey, null)
         val name = channelName?.takeIf { it.isNotBlank() } ?: oldName ?: channelId
         val suffix = "$id:$channelId"
-        val inheritCall = migrateCall && id != ctx.packageName && !prefs.contains(CHOICES + suffix) &&
-            !prefs.contains(PATTERNS + suffix)
-        if (id in seen && oldName == name && !inheritCall) return
+        val inherited = legacyPattern?.takeIf {
+            id != ctx.packageName && !prefs.contains(CHOICES + suffix) && !prefs.contains(PATTERNS + suffix)
+        }
+        if (id in seen && oldName == name && inherited == null) return
         val edit = prefs.edit()
         if (id !in seen) edit.putStringSet(SEEN_APPS, seen + id)
         if (oldName == null && id != ctx.packageName) {
@@ -331,14 +332,14 @@ internal object NotifPrefs {
                 edit.putString(APP_DEFAULT_PATTERN + id, BuzzPattern.Double.name)
                 BuzzPattern.Double.name
             } else prefs.getString(APP_DEFAULT_PATTERN + id, null)
-            if (!inheritCall) defaultPattern?.let { pattern ->
+            if (inherited == null) defaultPattern?.let { pattern ->
                 if (!prefs.contains(CHOICES + suffix)) edit.putBoolean(CHOICES + suffix, true)
                 if (!prefs.contains(PATTERNS + suffix)) edit.putString(PATTERNS + suffix, pattern)
             }
         }
-        if (inheritCall) {
+        if (inherited != null) {
             edit.putBoolean(CHOICES + suffix, true)
-            edit.putString(PATTERNS + suffix, BuzzPattern.UntilDismissed.name)
+            edit.putString(PATTERNS + suffix, inherited.name)
         }
         if (oldName != name) edit.putString(nameKey, name)
         edit.apply()

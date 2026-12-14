@@ -567,18 +567,18 @@ class WristAlertAppsTest {
         NotifPrefs.setBool(context, "notif.calls.voipEnabled", true)
         assertTrue(NotifPrefs.legacyCallsEnabled(context, phone = false))
         NotifPrefs.rememberApp(context, APP, "ring")
-        NotifPrefs.rememberApp(context, APP, "ring", migrateCall = true)
+        NotifPrefs.rememberApp(context, APP, "ring", legacyPattern = BuzzPattern.UntilDismissed)
         assertTrue(NotifPrefs.channelEnabled(context, APP, "ring"))
         assertEquals(BuzzPattern.UntilDismissed, NotifPrefs.channelPattern(context, APP, "ring"))
         NotifPrefs.setChannelPattern(context, APP, "ring", BuzzPattern.Single)
         NotifPrefs.setChannelEnabled(context, APP, "ring", false)
-        NotifPrefs.rememberApp(context, APP, "ring", migrateCall = true)
+        NotifPrefs.rememberApp(context, APP, "ring", legacyPattern = BuzzPattern.UntilDismissed)
         assertFalse(NotifPrefs.channelEnabled(context, APP, "ring"))
         assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "ring"))
     }
 
     @Test
-    fun callsAndAlarmsUseIndependentChannelChoicesEvenWithLegacySettings() {
+    fun legacyAlarmsEnableOnlyExternalAlarmChannelsAndRespectSubsequentEdits() {
         NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
         NotifPrefs.setBool(context, "notif.alarmTimer", true)
         val listener = Robolectric.buildService(NoopNotificationListener::class.java).create()
@@ -590,8 +590,15 @@ class WristAlertAppsTest {
                 assertEquals(setOf(Notification.CATEGORY_CALL, Notification.CATEGORY_ALARM), channels.map { it.id }.toSet())
             }
             stop()
-            NotifPrefs.setChannelEnabled(context, APP, Notification.CATEGORY_CALL, true)
-            assertTrue(NotifPrefs.channelEnabled(context, APP, Notification.CATEGORY_CALL))
+            assertFalse(NotifPrefs.channelEnabled(context, APP, Notification.CATEGORY_CALL))
+            assertTrue(NotifPrefs.channelEnabled(context, APP, Notification.CATEGORY_ALARM))
+            assertEquals(BuzzPattern.Triple, NotifPrefs.channelPattern(context, APP, Notification.CATEGORY_ALARM))
+            NotifPrefs.rememberApp(context, context.packageName, "own", legacyPattern = BuzzPattern.Triple)
+            assertFalse(NotifPrefs.channelEnabled(context, context.packageName, "own"))
+            NotifPrefs.setChannelEnabled(context, APP, Notification.CATEGORY_ALARM, false)
+            listener.get().onNotificationPosted(post(channelId = Notification.CATEGORY_ALARM).apply {
+                notification.category = Notification.CATEGORY_ALARM
+            })
             assertFalse(NotifPrefs.channelEnabled(context, APP, Notification.CATEGORY_ALARM))
         } finally {
             listener.destroy()

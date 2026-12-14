@@ -52,7 +52,13 @@ class NoopNotificationListener : NotificationListenerService() {
                 NotifPrefs.legacyCallsEnabled(ctx, phone = true) && NotifPrefs.legacyCallsEnabled(ctx, phone = false)
             } else NotifPrefs.legacyCallsEnabled(ctx, phone = app == dialler)
         } else false
-        NotifPrefs.rememberApp(ctx, app, channelId, channel?.name?.toString(), migrateCall)
+        val legacyPattern = when {
+            migrateCall -> BuzzPattern.UntilDismissed
+            n.category == Notification.CATEGORY_ALARM && NotifPrefs.getBool(ctx, "notif.alarmTimer", false) ->
+                BuzzPattern.Triple
+            else -> null
+        }
+        NotifPrefs.rememberApp(ctx, app, channelId, channel?.name?.toString(), legacyPattern)
         val key = sbn.key
         if (!NotifPrefs.channelEnabled(ctx, app, channelId)) return dismissedAlerts.remove(key)
 
