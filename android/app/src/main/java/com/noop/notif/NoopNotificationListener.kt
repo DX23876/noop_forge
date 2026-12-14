@@ -1,8 +1,10 @@
 package com.noop.notif
 
 import android.app.Notification
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.telecom.TelecomManager
@@ -14,17 +16,21 @@ import com.noop.ui.NotifPrefs
 class NoopNotificationListener : NotificationListenerService() {
 
     private val dismissedAlerts = DismissalAlerts(Handler(Looper.getMainLooper()))
+    private val ringingSince = mutableMapOf<String, Long>()
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        ringingSince.remove(sbn.key)
         dismissedAlerts.remove(sbn.key)
     }
 
     override fun onListenerDisconnected() {
+        ringingSince.clear()
         dismissedAlerts.clear()
         super.onListenerDisconnected()
     }
 
     override fun onDestroy() {
+        ringingSince.clear()
         dismissedAlerts.clear()
         super.onDestroy()
     }
@@ -43,9 +49,9 @@ class NoopNotificationListener : NotificationListenerService() {
         val channel = if (rankingMap?.getRanking(sbn.key, ranking) == true) ranking.channel else null
         val channelId = channel?.id ?: n.channelId.orEmpty()
         val app = sbn.packageName
-        val call = n.category == Notification.CATEGORY_CALL
-        val incoming = call && n.flags and Notification.FLAG_GROUP_SUMMARY == 0 &&
-            (n.fullScreenIntent != null || (!sbn.isOngoing && n.flags and Notification.FLAG_FOREGROUND_SERVICE == 0))
+        val key = sbn.key
+        val call = callNotification(n)
+        val incoming = call == CallNotification.INCOMING
         val migrateCall = if (incoming) {
             val dialler = runCatching { ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage }.getOrNull()
             // If Android cannot identify the dialler, only migrate an unambiguous opt-in.
@@ -60,21 +66,42 @@ class NoopNotificationListener : NotificationListenerService() {
             else -> null
         }
         NotifPrefs.rememberApp(ctx, app, channelId, channel?.name?.toString(), legacyPattern)
-        val key = sbn.key
+        if (!incoming) {
+            val wasRinging = ringingSince.remove(key) != null
+            if (call == CallNotification.OTHER_CALL || wasRinging) return dismissedAlerts.remove(key)
+        }
         if (!NotifPrefs.channelEnabled(ctx, app, channelId)) return dismissedAlerts.remove(key)
 
         val ble = (application as? NoopApplication)?.ble ?: return
-        if (NotifPrefs.channelPattern(ctx, app, channelId) == BuzzPattern.UntilDismissed) {
-            // A call can reuse the ringing notification for the connected call.
-            if (call && !incoming) return dismissedAlerts.remove(key)
+        val pattern = NotifPrefs.channelPattern(ctx, app, channelId)
+        val ringStarted = if (incoming) ringingSince.getOrPut(key, SystemClock::elapsedRealtime) else null
+        if (pattern == BuzzPattern.UntilDismissed || (incoming && pattern == BuzzPattern.UntilTapped)) {
             dismissedAlerts.start(key, eligible = {
-                NotifPrefs.playablePattern(ctx, app, channelId, ble.state.value, test = false) == BuzzPattern.UntilDismissed
+                (ringStarted == null || SystemClock.elapsedRealtime() - ringStarted < MAX_RING_MS) &&
+                    NotifPrefs.playablePattern(ctx, app, channelId, ble.state.value, test = false) == pattern
             }, buzz = { ble.buzzWristAlert(BuzzPattern.UntilDismissed.loops) })
         } else {
             dismissedAlerts.remove(key)
             ble.playChannelAlert(app, channelId)
         }
     }
+
+    private companion object {
+        const val MAX_RING_MS = 60_000L
+    }
+}
+
+internal enum class CallNotification { INCOMING, OTHER_CALL, NON_CALL }
+
+internal fun callNotification(notification: Notification): CallNotification {
+    val callType = if (Build.VERSION.SDK_INT >= 34) {
+        notification.extras?.getInt(Notification.EXTRA_CALL_TYPE) ?: Notification.CallStyle.CALL_TYPE_UNKNOWN
+    } else 0
+    if (Build.VERSION.SDK_INT >= 34 && callType == Notification.CallStyle.CALL_TYPE_INCOMING &&
+        notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
+    ) return CallNotification.INCOMING
+    return if (callType != 0 || notification.category == Notification.CATEGORY_CALL) CallNotification.OTHER_CALL
+    else CallNotification.NON_CALL
 }
 
 /** Callers and the timer run on the main thread. Concurrent posts share one cadence. */

@@ -1,6 +1,8 @@
 package com.noop.notif
 
 import android.app.Application
+import android.app.Notification
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import com.noop.ui.BuzzPattern
@@ -22,6 +24,25 @@ class RepeatingWristAlertTest {
     private val main = Looper.getMainLooper()
     private val bursts = mutableListOf<Int>()
     private val alert = RepeatingWristAlert(Handler(main)) { bursts.add(it) }
+
+    @Test
+    fun callAlertsRequireAnExplicitIncomingType() {
+        val notification = Notification().apply {
+            category = Notification.CATEGORY_CALL
+            extras = Bundle()
+        }
+        assertEquals(CallNotification.OTHER_CALL, callNotification(notification))
+
+        notification.extras.putInt(Notification.EXTRA_CALL_TYPE, Notification.CallStyle.CALL_TYPE_ONGOING)
+        assertEquals(CallNotification.OTHER_CALL, callNotification(notification))
+
+        notification.extras.putInt(Notification.EXTRA_CALL_TYPE, Notification.CallStyle.CALL_TYPE_INCOMING)
+        notification.flags = Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE
+        assertEquals(CallNotification.INCOMING, callNotification(notification))
+
+        notification.flags = Notification.FLAG_GROUP_SUMMARY
+        assertEquals(CallNotification.OTHER_CALL, callNotification(notification))
+    }
 
     @Test
     fun dismissalTracksIndividualPostsAndUpdatesShareTheEightSecondTimer() {
