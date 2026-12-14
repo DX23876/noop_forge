@@ -5,6 +5,7 @@ import com.noop.ble.LiveState
 import com.noop.notif.InactivityNotifier
 import com.noop.notif.NoopWristChannels
 import com.noop.notif.StressCheckInNotifier
+import com.noop.ui.forge.AppNotificationAccess
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.FeatureShortcut
 import com.noop.ui.forge.ForgeBackdrop
@@ -951,7 +952,7 @@ internal fun WristChannelShortcut(id: String) {
         } else {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 Hosted(stringResource(R.string.fsp3_wrist_apps), close) {
-                    NotificationsSettingsScreen(vm, targetChannel = id)
+                    AppNotificationAccess(close) { NotificationsSettingsScreen(vm, targetChannel = id) }
                 }
             }
         }

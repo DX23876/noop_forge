@@ -8,13 +8,12 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
-import com.noop.ui.NotifPrefs
 
 /** Notification listener access is independent of permission to post NOOP's own notifications. */
 internal object WristAlertAccess {
     private fun listener(context: Context) = ComponentName(context, NoopNotificationListener::class.java)
 
-    private fun granted(context: Context): Boolean = try {
+    fun granted(context: Context): Boolean = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             context.getSystemService(NotificationManager::class.java)
                 ?.isNotificationListenerAccessGranted(listener(context)) == true
@@ -24,20 +23,6 @@ internal object WristAlertAccess {
         }
     } catch (_: SecurityException) {
         false
-    }
-
-    /** Only a user request may turn alerts on, including the return from Android settings. */
-    fun setEnabled(context: Context, requested: Boolean): Boolean {
-        val enabled = requested && granted(context)
-        NotifPrefs.setBool(context, NotifPrefs.MASTER, enabled)
-        return enabled
-    }
-
-    /** A temporary listener disconnect with the grant intact must preserve the user's choice. */
-    fun reconcile(context: Context) {
-        if (NotifPrefs.getBool(context, NotifPrefs.MASTER, false) && !granted(context)) {
-            NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
-        }
     }
 
     fun openSettings(context: Context, launch: (Intent) -> Unit): Boolean {

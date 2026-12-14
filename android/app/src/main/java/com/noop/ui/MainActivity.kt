@@ -88,7 +88,6 @@ class MainActivity : ComponentActivity() {
     /** The weight widgets follow the app to the front, as iOS's do (`WeightWidgets.refresh`). */
     override fun onResume() {
         super.onResume()
-        com.noop.notif.WristAlertAccess.reconcile(this)
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.WeightWidgets.refresh(applicationContext) } }
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }

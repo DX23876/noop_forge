@@ -9102,7 +9102,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_quiet_end">Fin des heures calmes</string>
     <string name="notif_access_title">Autoriser l’accès aux notifications ?</string>
     <string name="notif_access_explanation">Dans les paramètres Android, autorisez NOOP à accéder aux notifications. NOOP utilise les noms des applis et des canaux pour vous laisser choisir les alertes qui font vibrer le bracelet. NOOP ne lit pas le texte des messages.</string>
-    <string name="notif_access_unavailable">Impossible d’ouvrir les paramètres d’accès aux notifications Android. Les alertes au poignet sont désactivées.</string>
+    <string name="notif_access_unavailable">Impossible d’ouvrir les paramètres d’accès aux notifications Android.</string>
     <string name="notif_quiet_detail">Désactivez les vibrations du bracelet sauf pour les signaux d’entraînement et de respiration guidée. Les notifications du téléphone gardent leur horaire habituel.</string>
     <string name="notif_own_activity">Détection d’activité</string>
     <string name="notif_own_coach">Rappels du coach</string>

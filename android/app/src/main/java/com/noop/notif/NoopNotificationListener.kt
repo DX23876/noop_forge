@@ -8,11 +8,6 @@ import com.noop.ui.NotifPrefs
 /** Mirrors selected notification channels using only the posting package and channel metadata. */
 class NoopNotificationListener : NotificationListenerService() {
 
-    override fun onListenerDisconnected() {
-        super.onListenerDisconnected()
-        WristAlertAccess.reconcile(applicationContext)
-    }
-
     override fun onNotificationPosted(sbn: StatusBarNotification) = onNotificationPosted(sbn, null)
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap?) {

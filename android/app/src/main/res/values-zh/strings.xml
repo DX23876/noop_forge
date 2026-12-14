@@ -8907,7 +8907,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="notif_quiet_end">免打扰结束时间</string>
     <string name="notif_access_title">允许访问通知？</string>
     <string name="notif_access_explanation">请在 Android 设置中允许 NOOP 访问通知。NOOP 会根据应用和通知渠道的名称，让你选择哪些提醒会触发手环振动。NOOP 不读取消息正文。</string>
-    <string name="notif_access_unavailable">无法打开 Android 通知使用权设置。腕上提醒已关闭。</string>
+    <string name="notif_access_unavailable">无法打开 Android 通知使用权设置。</string>
     <string name="notif_quiet_detail">除训练和呼吸节奏提醒外，其他手环提醒均静音。手机通知仍按原计划发送。</string>
     <string name="notif_own_activity">活动检测</string>
     <string name="notif_own_coach">教练提醒</string>

@@ -9085,7 +9085,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="notif_quiet_end">Quiet hours end</string>
     <string name="notif_access_title">Allow notification access?</string>
     <string name="notif_access_explanation">In Android settings, allow NOOP wrist alerts to access notifications. NOOP uses app and channel names to let you choose which alerts buzz your wrist. It does not read message text.</string>
-    <string name="notif_access_unavailable">Could not open Android notification access settings. Wrist alerts are off.</string>
+    <string name="notif_access_unavailable">Could not open Android notification access settings.</string>
     <string name="notif_quiet_detail">Mute wrist alerts except training and breathing pacer cues. Phone notifications keep their usual schedule.</string>
     <string name="notif_own_activity">Activity detection</string>
     <string name="notif_own_coach">Coach reminders</string>

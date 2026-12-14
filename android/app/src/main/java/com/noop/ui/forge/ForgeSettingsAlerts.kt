@@ -307,32 +307,8 @@ internal fun WristAlertsSection(
 ) {
     val context = LocalContext.current
     val master = rememberWristAlertsEnabled()
-    var prompt by rememberSaveable { mutableStateOf(false) }
-    val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        // Android Settings does not report the grant in its activity result.
-        WristAlertAccess.setEnabled(context, true)
-    }
     WristAlertsCard(viewModel, master) { requested ->
-        val enabled = WristAlertAccess.setEnabled(context, requested)
-        prompt = requested && !enabled
-    }
-    if (prompt) {
-        AlertDialog(
-            onDismissRequest = { prompt = false },
-            title = { Text(stringResource(R.string.notif_access_title)) },
-            text = { Text(stringResource(R.string.notif_access_explanation)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    prompt = false
-                    if (!WristAlertAccess.openSettings(context) { settings.launch(it) }) {
-                        android.widget.Toast.makeText(context, R.string.notif_access_unavailable, android.widget.Toast.LENGTH_LONG).show()
-                    }
-                }) { Text(stringResource(R.string.onboarding_cta_continue)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { prompt = false }) { Text(stringResource(R.string.forge_cancel)) }
-            },
-        )
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, requested)
     }
     val count = rememberEnabledChannels()
     SettingsCard(null, null) {
@@ -353,6 +329,41 @@ internal fun WristAlertsSection(
                 }
             }
         }
+    }
+}
+
+/** Every route to the app list requires listener access, including shortcuts to individual channels. */
+@Composable
+internal fun AppNotificationAccess(onBack: () -> Unit, content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    var granted by remember(context) { mutableStateOf(WristAlertAccess.granted(context)) }
+    LifecycleResumeEffect(context) {
+        granted = WristAlertAccess.granted(context)
+        onPauseOrDispose { }
+    }
+    val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        granted = WristAlertAccess.granted(context)
+        if (!granted) onBack()
+    }
+    if (granted) {
+        content()
+    } else {
+        AlertDialog(
+            onDismissRequest = onBack,
+            title = { Text(stringResource(R.string.notif_access_title)) },
+            text = { Text(stringResource(R.string.notif_access_explanation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (!WristAlertAccess.openSettings(context) { settings.launch(it) }) {
+                        android.widget.Toast.makeText(context, R.string.notif_access_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                        onBack()
+                    }
+                }) { Text(stringResource(R.string.onboarding_cta_continue)) }
+            },
+            dismissButton = {
+                TextButton(onClick = onBack) { Text(stringResource(R.string.forge_cancel)) }
+            },
+        )
     }
 }
 

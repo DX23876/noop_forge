@@ -12,7 +12,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -31,76 +30,21 @@ class WristAlertAccessTest {
     }
 
     @Test
-    fun absentOrDeniedAccessLeavesMasterOffUntilGrantIsConfirmed() {
+    fun listenerAccessIsIndependentOfMasterAndChannelChoices() {
         grant(false)
-        assertFalse(WristAlertAccess.setEnabled(context, true))
-        assertFalse(enabled)
-        WristAlertAccess.setEnabled(context, true)
-        assertFalse(enabled)
-        grant(true)
-        assertTrue(WristAlertAccess.setEnabled(context, true))
-        assertTrue(enabled)
-    }
-
-    @Test
-    fun revocationClearsSavedMasterAndUpdatesObserversWithoutErasingChannels() {
-        grant(true)
-        WristAlertAccess.setEnabled(context, true)
-        NotifPrefs.rememberApp(context, "example", "news")
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
         NotifPrefs.setChannelEnabled(context, "example", "news", true)
-        val changes = mutableListOf<Boolean>()
-        val stop = NotifPrefs.observeMaster(context) { changes.add(it) }
-        try {
-            grant(false)
-            WristAlertAccess.reconcile(context)
-            assertFalse(enabled)
-            grant(true)
-            WristAlertAccess.reconcile(context)
-            assertEquals(listOf(true, false), changes)
-            assertFalse(enabled)
-            assertTrue(NotifPrefs.channelEnabled(context, "example", "news"))
-        } finally {
-            stop()
-        }
-    }
-
-    @Test
-    fun listenerDisconnectOnlyDisablesAlertsWhenAccessIsLost() {
-        val service = Robolectric.buildService(NoopNotificationListener::class.java).create()
-        try {
-            grant(true)
-            WristAlertAccess.setEnabled(context, true)
-            service.get().onListenerDisconnected()
-            assertTrue(enabled)
-            grant(false)
-            service.get().onListenerDisconnected()
-            assertFalse(enabled)
-        } finally {
-            service.destroy()
-        }
-    }
-
-    @Test
-    fun phoneReportNotificationsAndWristAccessAreIndependent() {
-        ReportAnswerNotifier.setOn(context, true)
-        grant(false)
-        assertFalse(WristAlertAccess.setEnabled(context, true))
-        assertTrue(ReportAnswerNotifier.isOn(context))
-        grant(true)
-        WristAlertAccess.setEnabled(context, true)
-        ReportAnswerNotifier.setOn(context, false)
+        assertFalse(WristAlertAccess.granted(context))
         assertTrue(enabled)
-        grant(false)
-        WristAlertAccess.reconcile(context)
-        assertFalse(ReportAnswerNotifier.isOn(context))
-    }
-
-    @Test
-    fun manualOffStaysOffEvenWhenAccessIsGranted() {
         grant(true)
-        WristAlertAccess.setEnabled(context, true)
-        WristAlertAccess.setEnabled(context, false)
-        WristAlertAccess.reconcile(context)
+        assertTrue(WristAlertAccess.granted(context))
+        grant(false)
+        assertFalse(WristAlertAccess.granted(context))
+        assertTrue(enabled)
+        assertTrue(NotifPrefs.channelEnabled(context, "example", "news"))
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
+        grant(true)
+        assertTrue(WristAlertAccess.granted(context))
         assertFalse(enabled)
     }
 
@@ -119,8 +63,9 @@ class WristAlertAccessTest {
     }
 
     @Test
-    fun unavailableSettingsLeaveAlertsOff() {
+    fun unavailableSettingsPreserveMaster() {
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
         assertFalse(WristAlertAccess.openSettings(context) { throw SecurityException() })
-        assertFalse(enabled)
+        assertTrue(enabled)
     }
 }
