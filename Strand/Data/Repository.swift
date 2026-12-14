@@ -270,6 +270,20 @@ final class Repository: ObservableObject {
     @Published private(set) var hydrationSeq = 0
     func noteHydrationChanged() { hydrationSeq += 1 }
 
+    /// Bumped at the end of every daily-analysis pass. The pass writes derived series (AgeLess, training load,
+    /// what works, the diet plan's inputs) that none of the merged caches hold, so when it scored no new day
+    /// `refresh()` finds nothing changed and `refreshSeq` stays put: the Today widgets that read those series
+    /// sat empty until the next launch. Widgets over derived data reload on `derivedReload` instead.
+    @Published private(set) var analysisRevision = 0
+    func noteAnalysisPassFinished() { analysisRevision &+= 1 }
+
+    /// What a view over derived series reloads on: a data refresh, a finished analysis pass or a committed
+    /// energy-model window (the food targets and the energy card are priced from it).
+    struct DerivedReload: Hashable { let data: Int; let analysis: Int; let energy: Int }
+    var derivedReload: DerivedReload {
+        DerivedReload(data: refreshSeq, analysis: analysisRevision, energy: energyPresentationRevision)
+    }
+
     /// Bumped after an energy-model window commits. Energy is stored outside the merged daily caches,
     /// so `refreshSeq` cannot describe this change; dashboards use this narrow signal to refresh calories.
     @Published private(set) var energyPresentationRevision = 0

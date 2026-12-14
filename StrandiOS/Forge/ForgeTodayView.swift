@@ -194,7 +194,10 @@ struct ForgeTodayView: View {
                                     .id(tourDone)
                                     .transition(.opacity)
                             }
-                            if snapshot.loaded && repo.days.isEmpty {
+                            // `repo.loaded`, not only the page's own snapshot: the snapshot can finish before the store's
+                            // first refresh has published the days, and the card then showed "No biometric data yet"
+                            // for a few seconds on every launch of a phone full of history.
+                            if snapshot.loaded && repo.loaded && repo.days.isEmpty {
                                 // First run: nothing recorded or imported yet. The same calm state Health and
                                 // Live show, with the one next step. The card reads the link itself (in its
                                 // own leaf, so this body does not tick with the live stream): a strap can be
@@ -351,12 +354,12 @@ struct ForgeTodayView: View {
         // Charge takes the colour of its band, as Liquid Today and the widgets draw it: the colour says how
         // recovered, not only which score.
         let charge = ringFace(metric: .charge, label: DomainTheme.charge.productName, score: chargeScore,
-                              tint: chargeScore.map { StrandPalette.chargeRingColor($0) } ?? StrandPalette.organicMissing)
+                              tint: livingRingTint(.charge, score: chargeScore))
         let effort = ringFace(metric: .effort, label: DomainTheme.effort.productName, score: effortScore,
-                              tint: StrandPalette.organicEffort,
+                              tint: livingRingTint(.effort, score: effortScore),
                               maxValue: effortScale == .whoop ? 21 : 100, decimals: effortScale == .whoop ? 1 : 0)
         let rest = ringFace(metric: .rest, label: DomainTheme.rest.productName, score: snapshot.loaded ? snapshot.rest : nil,
-                            tint: StrandPalette.organicRest)
+                            tint: livingRingTint(.rest, score: snapshot.loaded ? snapshot.rest : nil))
         let effortRoute = ForgeRoute.effort(stored: snapshot.effortStored, charge: chargeScore)
         let restRoute = ForgeRoute.rest(snapshot.loaded ? snapshot.rest : nil)
         return OrganicScoreHeroClock(dataReady: snapshot.loaded || effortScore != nil) { frame in
@@ -392,15 +395,14 @@ struct ForgeTodayView: View {
     /// are in the rings' colours: the page's own, or the fixed ones of the coloured rings.
     private var pinnedBar: some View {
         let rest = snapshot.loaded ? snapshot.rest : nil
-        let colored = ScoreRingStyle.resolve(ringStyleRaw) == .colored
         return HStack(spacing: 16) {
             pinnedValue(DomainTheme.charge.productName, chargeScore.map { "\(Int($0.rounded()))" },
-                        colored ? StrandPalette.coloredRingTint(metric: .charge, score: chargeScore) : ForgeColor.charge)
+                        ringDotTint(.charge, score: chargeScore))
             pinnedValue(DomainTheme.effort.productName,
                         snapshot.effortStored.map { ForgeToday.effortText($0, scale: effortScale) },
-                        colored ? StrandPalette.coloredRingTint(metric: .effort, score: effortScore) : ForgeColor.effort)
+                        ringDotTint(.effort, score: effortScore))
             pinnedValue(DomainTheme.rest.productName, rest.map { "\(Int($0.rounded()))" },
-                        colored ? StrandPalette.coloredRingTint(metric: .rest, score: rest) : ForgeColor.rest)
+                        ringDotTint(.rest, score: rest))
         }
         .padding(.horizontal, 16)
         .frame(height: 44)
@@ -413,6 +415,24 @@ struct ForgeTodayView: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint(Text("Back to the rings"))
+    }
+
+    /// The colour a ring is drawn in by the living style: Charge in the colour of its band, Effort and Rest in their
+    /// own. The rings and the pinned bar both read it here, so a dot can never name a score in another colour than
+    /// its ring (the bar used the fixed Charge green beside an orange ring at 27).
+    private func livingRingTint(_ metric: OrganicScoreMetric, score: Double?) -> Color {
+        switch metric {
+        case .charge: return score.map { StrandPalette.chargeRingColor($0) } ?? StrandPalette.organicMissing
+        case .effort: return StrandPalette.organicEffort
+        case .rest: return StrandPalette.organicRest
+        }
+    }
+
+    /// The pinned bar's dot: the colour the ring above is drawn in, in either ring style.
+    private func ringDotTint(_ metric: OrganicScoreMetric, score: Double?) -> Color {
+        ScoreRingStyle.resolve(ringStyleRaw) == .colored
+            ? StrandPalette.coloredRingTint(metric: metric, score: score)
+            : livingRingTint(metric, score: score)
     }
 
     private func pinnedValue(_ label: String, _ value: String?, _ tint: Color) -> some View {

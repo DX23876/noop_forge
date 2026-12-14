@@ -34,7 +34,7 @@ struct LiquidTrainingLoadSection: View {
 
     /// The snapshot reads seven weeks of sessions and cardio loads. Today recreates this card on every
     /// scroll back into view, so one read serves the card for a few minutes.
-    @MainActor private static var cache: (day: String, at: Date, payload: Payload)?
+    @MainActor private static var cache: (day: String, analysis: Int, at: Date, payload: Payload)?
     private static let cacheLifetime: TimeInterval = 5 * 60
 
     var body: some View {
@@ -50,7 +50,7 @@ struct LiquidTrainingLoadSection: View {
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
             }
             .buttonStyle(LiquidPressStyle())
-            .task(id: repo.today?.day) { await load() }
+            .task(id: TrainingLoadReload(day: repo.today?.day, derived: repo.derivedReload)) { await load() }
         } else {
             classic
         }
@@ -84,7 +84,7 @@ struct LiquidTrainingLoadSection: View {
             NavigationLink(value: TabRoute.trainingLoad) { card }
                 .buttonStyle(LiquidPressStyle())
         }
-        .task(id: repo.today?.day) { await load() }
+        .task(id: TrainingLoadReload(day: repo.today?.day, derived: repo.derivedReload)) { await load() }
     }
 
     private var card: some View {
@@ -173,7 +173,8 @@ struct LiquidTrainingLoadSection: View {
 
     private func load() async {
         let day = repo.today?.day ?? Repository.localDayKey(Date())
-        if let cached = Self.cache, cached.day == day, Date().timeIntervalSince(cached.at) < Self.cacheLifetime {
+        if let cached = Self.cache, cached.day == day, cached.analysis == repo.analysisRevision,
+           Date().timeIntervalSince(cached.at) < Self.cacheLifetime {
             payload = cached.payload
             return
         }
@@ -189,9 +190,15 @@ struct LiquidTrainingLoadSection: View {
             lanes: [row(.strength, prepared.strength, prepared.strengthVerdict),
                     row(.cardio, prepared.cardio, prepared.cardioVerdict)].compactMap { $0 },
             recovery: prepared.recovery.state)
-        Self.cache = (day, Date(), next)
+        Self.cache = (day, repo.analysisRevision, Date(), next)
         payload = next
     }
+}
+
+/// What the training-load card reloads on: the day, a data refresh or a finished analysis pass.
+private struct TrainingLoadReload: Hashable {
+    let day: String?
+    let derived: Repository.DerivedReload
 }
 
 /// Four segments (below, usual, higher, well above usual). Only the current band's segment is tinted;

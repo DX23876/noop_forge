@@ -584119,7 +584119,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast heute weniger Schlaf."
+            "value" : "Dir fehlt diese Woche Schlaf"
           }
         },
         "es" : {
@@ -584155,7 +584155,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы находитесь на недостатке сна этой недели"
+            "value" : "Вам не хватает сна на этой неделе"
           }
         },
         "zh-Hans" : {

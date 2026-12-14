@@ -316,12 +316,13 @@ struct ForgeStageStrip: View {
     let awake: Double
 
     var body: some View {
-        // Tones of Rest, deepest darkest, so the strip sits in the sand beside the page instead of a rainbow of
-        // four hues; the awake part is a quiet neutral.
-        let parts: [(Double, Color)] = [(deep, ForgeColor.rest),
-                                        (light, ForgeColor.rest.opacity(0.35)),
-                                        (rem, ForgeColor.rest.opacity(0.65)),
-                                        (awake, ForgeColor.tertiary)]
+        // The stage colours of the Sleep page and of every legend beside a strip, as Android draws it. Tones of
+        // Rest were tried here, but the legend under the Last night widget named the stages in their own colours,
+        // so a dot and its bar disagreed (light was teal in the legend and pale violet in the bar).
+        let parts: [(Double, Color)] = [(deep, StrandPalette.sleepStageColor(.deep)),
+                                        (light, StrandPalette.sleepStageColor(.light)),
+                                        (rem, StrandPalette.sleepStageColor(.rem)),
+                                        (awake, StrandPalette.sleepStageColor(.awake))]
         let total = max(parts.map(\.0).reduce(0, +), 1)
         GeometryReader { geo in
             HStack(spacing: 2) {

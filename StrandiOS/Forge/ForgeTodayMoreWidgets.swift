@@ -226,7 +226,7 @@ struct ForgeNextSessionWidget: View {
                 }, tint: ForgeColor.trainingData)
             }
         }
-        .task(id: repo.refreshSeq) {
+        .task(id: repo.derivedReload) {
             let plan = await repo.nativeTrainingPlan()
             names = Dictionary((await repo.nativeTrainingExercises()).map { ($0.id, $0.title) }, uniquingKeysWith: { a, _ in a })
             let cal = Calendar.current
@@ -306,7 +306,7 @@ struct ForgeChangesWidget: View {
                 }
             }
         }
-        .task(id: repo.refreshSeq) {
+        .task(id: repo.derivedReload) {
             rows = await TrendsChangeSummary.rows(repo: repo, span: 7)
             loaded = true
         }
@@ -366,7 +366,7 @@ struct ForgeWhatWorksWidget: View {
                 }
             }
         }
-        .task(id: repo.refreshSeq) { await model.load(repo: repo) }
+        .task(id: repo.derivedReload) { await model.load(repo: repo) }
     }
 
     private func row(_ r: InsightsHubViewModel.Mover, widest: Double) -> some View {

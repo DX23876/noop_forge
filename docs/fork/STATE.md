@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-14 (13.1.0 released)
+Last updated: 2026-12-14 (Today polish round, branch `feature/forge-polish`)
 
 ## Release
 
@@ -15,6 +15,20 @@ Last updated: 2026-12-14 (13.1.0 released)
 
 `feature/gedaechtnis-coach` holds the local 13.1 work. The original Training Studio branch
 (`feature/training-studio`) is on `origin/main`; `feature/strapless-devices` stays local and unmerged.
+
+## Checkpoint 2026-12-14 later (Today polish round, branch `feature/forge-polish`, local only)
+
+- Audit of Today with every widget, light, dark and card transparency 0, 78 and 100 (unslop). Seven faults
+  fixed on iOS and Android: the pinned bar's Charge dot now takes its ring's band colour; the Last night strip
+  uses the stage colours its legend names (Android already did); the sleep-debt line reads "this week" in
+  German and Russian; the first-run card waits for the store's first refresh; widgets over derived series
+  reload when an analysis pass finishes (`Repository.analysisRevision`, `derivedReload`) or the energy model
+  commits; the week plan widget counts the training plan's routines as planned; the food targets are no
+  longer cached past an energy-model commit.
+- Next, decided with the owner: a walk through every tab (light, dark, transparency 0) into one finding list,
+  then one direction for the whole app, applied to the shared components first and to both platforms.
+  The design findings on Today (tile washes, five tinted header buttons, tracked caps, three night formats,
+  glows in dark mode, the daytime sky in dark mode) wait for that round.
 
 ## Checkpoint 2026-12-14 (13.1.0 released)
 

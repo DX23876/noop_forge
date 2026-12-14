@@ -14,6 +14,8 @@ final class AppAnalysisHost: AnalysisHost {
     /// Where strap-log lines go. `AppModel` wires it to `live.append(log:domain:)`; nil drops them, which
     /// keeps an engine built for a test or preview silent.
     var diagnosticSink: ((String, TestDomain?) -> Void)?
+    /// Told when a pass has finished writing, so the app can reload what reads derived series.
+    var passFinishedSink: (@MainActor () -> Void)?
 
     private let defaults: UserDefaults
 
@@ -68,6 +70,7 @@ final class AppAnalysisHost: AnalysisHost {
             cpuSeconds: cpu, elapsedSeconds: elapsedSeconds,
             assertionExpiries: RescoreBackgroundScheduler.assertionExpiries - ticket.assertionExpiriesAtStart,
             backgroundedAtEnd: RescoreBackgroundScheduler.isBackgrounded)
+        passFinishedSink?()
         return AnalysisPassReport(settled: settled, costLine: line)
     }
 

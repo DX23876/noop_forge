@@ -638,7 +638,9 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
     if (!visible || scores == null) return
     val colors = Forge.colors
     val names = listOf(R.string.trends_charge, R.string.trends_effort, R.string.trends_rest)
-    val tints = listOf(colors.charge, colors.effort, colors.rest)
+    // The colour each ring above is drawn in (iOS `ringDotTint`): Charge in its band's colour, so the dot beside 27
+    // is the orange of its ring and not the fixed Charge green.
+    val tints = listOf(scores[0]?.let { colors.chargeRing(it) } ?: colors.charge, colors.effort, colors.rest)
     Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp)
             .background(colors.surface.copy(alpha = 0.98f), CircleShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)

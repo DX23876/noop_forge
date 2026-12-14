@@ -169,7 +169,18 @@ internal fun TodayWeekPlanForge(viewModel: AppViewModel, onOpen: () -> Unit) {
         value = withContext(Dispatchers.IO) {
             runCatching {
                 CoreRead.open(context)
-                CoreCoach.plan(scale)?.agreed.orEmpty().mapNotNull { runCatching { LocalDate.parse(it.day) }.getOrNull() }.toSet()
+                val agreed = CoreCoach.plan(scale)?.agreed.orEmpty()
+                    .mapNotNull { runCatching { LocalDate.parse(it.day) }.getOrNull() }.toSet()
+                // Days with a routine from the training plan count as planned too, as the week plan page and the
+                // next-session tile count them (iOS `ForgeWeekPlanWidget.routineDays`): with the coach's commitments
+                // alone the strip showed an empty week beside a tile listing four planned days.
+                val training = com.noop.core.CoreTraining.snapshot(days = 14)
+                val byDay = training?.week.orEmpty().associate { it.day to it.routineIds }
+                val routineDays = if (training == null) emptySet() else days.filter { day ->
+                    (byDay[day.toString()] ?: training.routines.filter { day.dayOfWeek.value in it.weekdays }.map { it.id })
+                        .isNotEmpty()
+                }.toSet()
+                agreed + routineDays
             }.getOrDefault(emptySet())
         }
     }
