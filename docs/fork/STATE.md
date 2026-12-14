@@ -3,12 +3,11 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-13 (13.1 release preparation on `feature/gedaechtnis-coach`)
+Last updated: 2026-12-14 (13.1.0 released)
 
 ## Release
 
-- Shipped: **13.0.0** (`v13.0.0-dx`), analysis recipe AI-39.
-- In progress: **13.1.0**, not released. It ships only on the owner's word.
+- Shipped: **13.1.0** (`v13.1.0-dx`, 2026-12-14, run 49176537815 on `99244c51c`), analysis recipe AI-40. Before it 13.0.0.
 - Analysis recipe on `main`: **AI-40** (`b0df330b2`), unreleased. Every 13.1 analysis change rides on AI-40;
   no further bump before 13.1 ships.
 
@@ -16,6 +15,14 @@ Last updated: 2026-12-13 (13.1 release preparation on `feature/gedaechtnis-coach
 
 `feature/gedaechtnis-coach` holds the local 13.1 work. The original Training Studio branch
 (`feature/training-studio`) is on `origin/main`; `feature/strapless-devices` stays local and unmerged.
+
+## Checkpoint 2026-12-14 (13.1.0 released)
+
+- Second release run 49176537815 passed: package tests, iOS IPA, macOS zip, Android APK, sideload source
+  (`4f68a5737`). The journal crash was a test helper (`attributesOfItem[.size] as! Int`) faulting under the
+  runner's older Swift runtime; it now reads `URLResourceValues.fileSize`. App code was not affected.
+- Still open: replies on #69, #111 and #114; the temporary page /forge/13-1/ to be removed on the owner's word;
+  `ci/journal-crash` and `ci/13-1-check` test branches left on origin (push deletions are not allowed here).
 
 ## Checkpoint 2026-12-13 late (first 13.1 release run)
 
