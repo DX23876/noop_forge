@@ -8994,10 +8994,14 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     </plurals>
     <string name="strap_actions_stop_alert">Tippe zweimal auf das Armband, um Alarme mit dem Muster „%1$s“ zu stoppen.</string>
     <string name="notif_until_dismissed">Bis zum Wegwischen</string>
-    <string name="notif_until_dismissed_help">Vibriert alle acht Sekunden dreimal, bis die Benachrichtigung entfernt wird. Der Test läuft einmal.</string>
+    <string name="notif_pattern_type">Typ</string>
+    <string name="notif_once">Einmal</string>
+    <string name="notif_delay">Pause zwischen Wiederholungen (Sekunden)</string>
+    <string name="notif_timeout">Zeitlimit (Sekunden)</string>
+    <string name="notif_until_dismissed_help">Stoppt beim Entfernen der Benachrichtigung oder nach Ablauf des Zeitlimits.</string>
     <string name="notif_tap_to_dismiss">Vibrierende Benachrichtigungen durch Doppeltippen auf das Band beenden</string>
     <string name="notif_until_tapped">Bis zum Doppeltippen</string>
-    <string name="notif_until_tapped_help">Vibriert alle zwei Sekunden einmal. Doppeltes Tippen auf das Band stoppt die Vibration anstelle der üblichen Aktion.</string>
+    <string name="notif_until_tapped_help">Zum Stoppen zweimal auf das Band tippen.</string>
     <string name="notif_app_channels">Benachrichtigungskanäle</string>
     <string name="notif_app_channels_empty">Die Kanäle erscheinen, sobald diese App eine Benachrichtigung sendet.</string>
     <string name="goal_notifications">Zielbenachrichtigungen</string>
@@ -9021,7 +9025,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     </plurals>
     <string name="notif_default_channel">Standard</string>
     <string name="notif_remove_app">%1$s entfernen?</string>
-    <string name="notif_remove_app_detail">Die Einstellungen für Handgelenkalarme dieser App werden gelöscht. Bei der nächsten Benachrichtigung kann sie mit deaktivierten Alarmen wieder erscheinen.</string>
+    <string name="notif_remove_app_detail">Die Einstellungen für Handgelenkalarme dieser App werden gelöscht. Bei der nächsten Benachrichtigung können die Standardeinstellungen oder frühere Anruf- und Alarmeinstellungen die Alarme wieder aktivieren.</string>
     <string name="notif_daily_reports_detail">NOOP sendet diese Benachrichtigungen nach der Synchronisierung deines Straps an dein Smartphone.</string>
     <string name="notif_morning_recap_detail">Sieh jeden Morgen deine Werte für Erholung und Schlaf.</string>
     <string name="notif_workout_summary_detail">Sieh Trainingsdauer, Belastung und durchschnittliche Herzfrequenz, sofern verfügbar.</string>

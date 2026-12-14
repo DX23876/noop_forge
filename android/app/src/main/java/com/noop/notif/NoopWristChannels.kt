@@ -128,6 +128,19 @@ internal object NoopWristChannels {
     // Keep the wrist alert count in sync with the notification settings.
     // Settings from other screens are read afresh when entering this screen.
     fun observeHidden(context: Context, notifications: SharedPreferences, onChanged: (Set<String>) -> Unit): () -> Unit {
+        var current = hidden(context)
+        val stop = observeSources(context, notifications) {
+            val next = hidden(context)
+            if (current != next) {
+                current = next
+                onChanged(next)
+            }
+        }
+        onChanged(current)
+        return stop
+    }
+
+    fun observeSources(context: Context, notifications: SharedPreferences, onChanged: () -> Unit): () -> Unit {
         // Only settings read by isHidden can affect the catalogue. Ignore sync and delivery bookkeeping.
         val settings = NoopPrefs.of(context)
         val watched = mapOf(
@@ -151,19 +164,10 @@ internal object NoopWristChannels {
             },
         )
         val stores = watched.keys
-        var current = hidden(context)
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { store, key ->
-            if (key != null && key !in watched[store].orEmpty()) {
-                return@OnSharedPreferenceChangeListener
-            }
-            val next = hidden(context)
-            if (current != next) {
-                current = next
-                onChanged(next)
-            }
+            if (key == null || key in watched[store].orEmpty()) onChanged()
         }
         stores.forEach { it.registerOnSharedPreferenceChangeListener(listener) }
-        onChanged(current)
         return { stores.forEach { it.unregisterOnSharedPreferenceChangeListener(listener) } }
     }
 

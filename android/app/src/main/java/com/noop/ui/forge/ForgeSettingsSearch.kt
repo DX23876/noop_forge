@@ -69,7 +69,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(ForgeSettingsPage.QuietHours, R.string.l10n_notifications_settings_screen_quiet_hours_706b24d0,
         listOf("quiet hours", "sync do not disturb", "do not disturb", "dnd", "sleep window", "before bedtime", "wake time", "end when awake", "wake detection")),
     SettingsSearchEntry(ForgeSettingsPage.WristAlerts, R.string.fsp3_wrist_apps,
-        listOf("app notifications", "manage app alerts", "channels", "buzz pattern", "until tapped")),
+        listOf("app notifications", "manage app alerts", "channels", "buzz pattern", "until tapped", "until dismissed", "double tap to dismiss", "delay between repeats", "timeout")),
     SettingsSearchEntry(ForgeSettingsPage.Training, R.string.target_zone_wrist_alerts,
         listOf("target zone", "heart rate zone", "target heart-rate zone", "zone coaching")),
     SettingsSearchEntry(ForgeSettingsPage.Training, R.string.training_wrist_alerts,

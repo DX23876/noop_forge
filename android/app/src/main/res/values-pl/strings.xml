@@ -9143,10 +9143,14 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     </plurals>
     <string name="strap_actions_stop_alert">Stuknij dwukrotnie w opaskę, aby zatrzymać alerty z ustawieniem „%1$s”.</string>
     <string name="notif_until_dismissed">Do odrzucenia</string>
-    <string name="notif_until_dismissed_help">Wibruje trzy razy co osiem sekund do odrzucenia powiadomienia. Test odtwarza jedną serię.</string>
+    <string name="notif_pattern_type">Typ</string>
+    <string name="notif_once">Jednorazowo</string>
+    <string name="notif_delay">Odstęp między powtórzeniami (sekundy)</string>
+    <string name="notif_timeout">Limit czasu (sekundy)</string>
+    <string name="notif_until_dismissed_help">Wibracje ustają po usunięciu powiadomienia lub upływie limitu czasu.</string>
     <string name="notif_tap_to_dismiss">Stuknij dwukrotnie w opaskę, aby zatrzymać wibracje powiadomień</string>
     <string name="notif_until_tapped">Do dwukrotnego stuknięcia</string>
-    <string name="notif_until_tapped_help">Wibruje raz na dwie sekundy. Dwukrotne stuknięcie w opaskę zatrzymuje wibracje zamiast wykonywać zwykłą czynność.</string>
+    <string name="notif_until_tapped_help">Stuknij dwukrotnie w opaskę, aby zatrzymać wibracje.</string>
     <string name="notif_app_channels">Kanały powiadomień</string>
     <string name="notif_app_channels_empty">Kanały pojawią się, gdy ta aplikacja wyśle powiadomienie.</string>
     <string name="goal_notifications">Powiadomienia o celach</string>
@@ -9172,7 +9176,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     </plurals>
     <string name="notif_default_channel">Domyślny</string>
     <string name="notif_remove_app">Usunąć %1$s?</string>
-    <string name="notif_remove_app_detail">Ustawienia alertów na nadgarstku dla tej aplikacji zostaną usunięte. Po kolejnym powiadomieniu aplikacja może pojawić się ponownie z wyłączonymi alertami.</string>
+    <string name="notif_remove_app_detail">Ustawienia alertów na nadgarstku dla tej aplikacji zostaną usunięte. Przy następnym powiadomieniu ustawienia domyślne lub wcześniejsze ustawienia połączeń i alarmów mogą ponownie włączyć alerty.</string>
     <string name="notif_daily_reports_detail">NOOP wysyła te powiadomienia na telefon po synchronizacji opaski.</string>
     <string name="notif_morning_recap_detail">Każdego ranka sprawdzaj wyniki regeneracji i snu.</string>
     <string name="notif_workout_summary_detail">Sprawdź czas treningu, obciążenie i średnie tętno, jeśli dane są dostępne.</string>

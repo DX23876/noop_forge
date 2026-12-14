@@ -9144,10 +9144,14 @@ NOOP не задаёт фиксированный порог, а берёт ег
     </plurals>
     <string name="strap_actions_stop_alert">Дважды коснитесь браслета, чтобы остановить сигналы в режиме «%1$s».</string>
     <string name="notif_until_dismissed">До закрытия</string>
-    <string name="notif_until_dismissed_help">Три вибрации каждые восемь секунд до закрытия уведомления. При проверке серия звучит один раз.</string>
+    <string name="notif_pattern_type">Тип</string>
+    <string name="notif_once">Однократно</string>
+    <string name="notif_delay">Интервал между повторами (секунды)</string>
+    <string name="notif_timeout">Лимит времени (секунды)</string>
+    <string name="notif_until_dismissed_help">Вибрация прекратится при удалении уведомления или по истечении времени.</string>
     <string name="notif_tap_to_dismiss">Двойное касание браслета останавливает вибрацию уведомлений</string>
     <string name="notif_until_tapped">До двойного касания</string>
-    <string name="notif_until_tapped_help">Одна вибрация каждые две секунды. Двойное касание браслета остановит вибрацию вместо обычного действия.</string>
+    <string name="notif_until_tapped_help">Дважды коснитесь браслета, чтобы остановить вибрацию.</string>
     <string name="notif_app_channels">Каналы уведомлений</string>
     <string name="notif_app_channels_empty">Каналы появляются, когда это приложение отправляет уведомление.</string>
     <string name="goal_notifications">Уведомления о целях</string>
@@ -9173,7 +9177,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     </plurals>
     <string name="notif_default_channel">По умолчанию</string>
     <string name="notif_remove_app">Удалить %1$s?</string>
-    <string name="notif_remove_app_detail">Настройки оповещений на запястье для этого приложения будут сброшены. При следующем уведомлении оно может снова появиться в списке с отключёнными оповещениями.</string>
+    <string name="notif_remove_app_detail">Настройки оповещений на запястье для этого приложения будут сброшены. При следующем уведомлении оповещения могут включиться снова из-за настроек по умолчанию или прежних настроек звонков и будильников.</string>
     <string name="notif_daily_reports_detail">NOOP отправляет эти уведомления на телефон после синхронизации браслета.</string>
     <string name="notif_morning_recap_detail">Каждое утро получайте оценки восстановления и сна.</string>
     <string name="notif_workout_summary_detail">Узнайте длительность тренировки, нагрузку и средний пульс, если данные доступны.</string>

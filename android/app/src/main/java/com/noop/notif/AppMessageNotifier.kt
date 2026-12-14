@@ -72,7 +72,7 @@ object AppMessageNotifier {
     fun withdraw(context: Context, kind: String, notifId: Int) {
         UpdateStore.from(context).removeMessages(kind)
         WorkManager.getInstance(context.applicationContext).cancelUniqueWork("$HELD_TAG-$kind")
-        runCatching { NotificationManagerCompat.from(context).cancel(notifId) }
+        runCatching { WristNotifications.cancel(context, notifId) }
     }
 
     internal const val MESSAGES_CHANNEL = "noop_messages"

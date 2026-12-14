@@ -60,8 +60,7 @@ object CoachBriefScheduler {
             // A brief already posted stays in the shade until it is swiped away, and tapping it opens Coach.
             // Same leak as the widget, one surface over: AI output still on display, and still interactive,
             // after the AI was switched off.
-            NotificationManagerCompat.from(context).cancel(NOTIF_ID)
-            NotificationManagerCompat.from(context).cancel(NOTIF_ID_UNAVAILABLE)
+            com.noop.notif.WristNotifications.cancelChannel(context, CHANNEL_ID, NOTIF_ID, NOTIF_ID_UNAVAILABLE)
             return
         }
         if (!settings.enabled) {
@@ -209,7 +208,7 @@ object CoachBriefScheduler {
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .build()
-            com.noop.notif.WristNotifications.post(context, NOTIF_ID, n)
+            com.noop.notif.WristNotifications.post(context, CHANNEL_ID, NOTIF_ID, n)
         }
     }
 
@@ -232,7 +231,7 @@ object CoachBriefScheduler {
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .build()
-            com.noop.notif.WristNotifications.post(context, NOTIF_ID_UNAVAILABLE, n)
+            com.noop.notif.WristNotifications.post(context, CHANNEL_ID, NOTIF_ID_UNAVAILABLE, n)
         }
     }
 

@@ -9,7 +9,6 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.noop.R
-import com.noop.ui.NotifPrefs
 import com.noop.ui.appLaunchIntent
 
 /**

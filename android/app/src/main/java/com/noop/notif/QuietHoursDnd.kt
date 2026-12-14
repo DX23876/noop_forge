@@ -15,7 +15,6 @@ import android.provider.Settings
 import android.service.notification.Condition
 import android.service.notification.ConditionProviderService
 import com.noop.R
-import com.noop.ui.NotifPrefs
 import java.time.ZonedDateTime
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
@@ -113,9 +112,9 @@ internal object QuietHoursDnd {
     fun restore(context: Context) {
         if (NotifPrefs.getBool(context, OPT_IN, false)) {
             refresh(context)
-        } else if (NotifPrefs.getBool(context, NotifPrefs.QUIET, false) && NotifPrefs.followsSleep(context)) {
+        } else if (NotifPrefs.getBool(context, NotifPrefs.QUIET, false) && WristAlertPolicy.followsSleep(context)) {
             worker.execute {
-                NotifPrefs.alertWindow(context)
+                WristAlertPolicy.alertWindow(context)
                 QuietWake.configure(context)
             }
         }
@@ -167,7 +166,7 @@ internal object QuietHoursDnd {
             return
         }
         val on = NotifPrefs.getBool(c, OPT_IN, false) && NotifPrefs.getBool(c, NotifPrefs.QUIET, false)
-        val (start, end) = if (on) NotifPrefs.alertWindow(c) else 0 to 0
+        val (start, end) = if (on) WristAlertPolicy.alertWindow(c) else 0 to 0
         val now = ZonedDateTime.now()
         val active = on && QuietWake.active(c, now, start, end)
         val next = nextBoundary(now, start, end)

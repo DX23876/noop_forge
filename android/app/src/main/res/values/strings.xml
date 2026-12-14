@@ -9047,17 +9047,21 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Calmer, with your phone\'s alarm</string>
     <string name="notif_app_gestures">Tap an app to see its channels. Touch and hold to remove it.</string>
     <string name="notif_discovered_apps_empty">Tap NOOP Forge to see its channels.</string>
-    <string name="notif_custom_buzz_count">Number of buzzes (1–%1$d)</string>
+    <string name="notif_pattern_type">Type</string>
+    <string name="notif_once">One off</string>
+    <string name="notif_delay">Delay between repeats (seconds)</string>
+    <string name="notif_timeout">Timeout (seconds)</string>
+    <string name="notif_custom_buzz_count">Buzzes (1–%1$d)</string>
     <plurals name="notif_buzz_count">
         <item quantity="one">%1$d buzz</item>
         <item quantity="other">%1$d buzzes</item>
     </plurals>
     <string name="strap_actions_stop_alert">Double-tap the strap to stop alerts set to “%1$s”.</string>
     <string name="notif_until_dismissed">Until Dismissed</string>
-    <string name="notif_until_dismissed_help">Buzzes three times every eight seconds until the notification is dismissed. A test plays once.</string>
+    <string name="notif_until_dismissed_help">Buzzing stops when the notification is dismissed or the timeout expires. A test plays once.</string>
     <string name="notif_tap_to_dismiss">Strap double tap to dismiss buzzing notifications</string>
     <string name="notif_until_tapped">Until Tapped</string>
-    <string name="notif_until_tapped_help">Buzzes once every two seconds. Double-tap the strap to stop instead of running your usual tap action.</string>
+    <string name="notif_until_tapped_help">Double-tap the strap to stop buzzing. Enable dismissal to also clear the phone notification.</string>
     <string name="notif_app_channels">Notification channels</string>
     <string name="notif_app_channels_empty">Channels appear after this app sends a notification.</string>
     <string name="goal_notifications">Goal notifications</string>
@@ -9081,7 +9085,7 @@ Plotting each series as change from its own first reading puts them on one scale
     </plurals>
     <string name="notif_default_channel">Default</string>
     <string name="notif_remove_app">Remove %1$s?</string>
-    <string name="notif_remove_app_detail">This clears its wrist alert settings. The app can return with alerts off when it sends another notification.</string>
+    <string name="notif_remove_app_detail">This clears the wrist alert settings for this app. When it sends another notification, it may reappear with alerts enabled by your defaults or previous call and alarm settings.</string>
     <string name="notif_daily_reports_detail">NOOP sends these phone notifications after your strap syncs.</string>
     <string name="notif_morning_recap_detail">See your recovery and sleep scores each morning.</string>
     <string name="notif_workout_summary_detail">See workout duration, strain and average heart rate when available.</string>

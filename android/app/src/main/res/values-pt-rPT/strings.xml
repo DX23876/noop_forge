@@ -9064,10 +9064,14 @@ Traçar cada série como variação face à sua própria primeira medição colo
     </plurals>
     <string name="strap_actions_stop_alert">Toca duas vezes na pulseira para parar os alertas definidos como «%1$s».</string>
     <string name="notif_until_dismissed">Até dispensar</string>
-    <string name="notif_until_dismissed_help">Vibra três vezes a cada oito segundos até dispensar a notificação. O teste reproduz uma sequência.</string>
+    <string name="notif_pattern_type">Tipo</string>
+    <string name="notif_once">Uma vez</string>
+    <string name="notif_delay">Intervalo entre repetições (segundos)</string>
+    <string name="notif_timeout">Tempo limite (segundos)</string>
+    <string name="notif_until_dismissed_help">A vibração para quando dispensa a notificação ou quando o tempo termina.</string>
     <string name="notif_tap_to_dismiss">Toque duas vezes na pulseira para parar a vibração das notificações</string>
     <string name="notif_until_tapped">Até ao toque duplo</string>
-    <string name="notif_until_tapped_help">Vibra uma vez a cada dois segundos. Toque duas vezes na pulseira para parar a vibração em vez de executar a ação habitual.</string>
+    <string name="notif_until_tapped_help">Toque duas vezes na pulseira para parar a vibração.</string>
     <string name="notif_app_channels">Canais de notificação</string>
     <string name="notif_app_channels_empty">Os canais aparecem quando esta app envia uma notificação.</string>
     <string name="goal_notifications">Notificações de objetivos</string>
@@ -9091,7 +9095,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     </plurals>
     <string name="notif_default_channel">Predefinido</string>
     <string name="notif_remove_app">Remover %1$s?</string>
-    <string name="notif_remove_app_detail">As definições de alertas no pulso desta aplicação serão apagadas. A aplicação pode voltar a aparecer com os alertas desativados ao enviar outra notificação.</string>
+    <string name="notif_remove_app_detail">As definições de alertas no pulso desta aplicação serão apagadas. Na próxima notificação, as predefinições ou as definições anteriores de chamadas e alarmes poderão reativar os alertas.</string>
     <string name="notif_daily_reports_detail">O NOOP envia estas notificações para o telemóvel após a sincronização da pulseira.</string>
     <string name="notif_morning_recap_detail">Consulte as pontuações de recuperação e sono todas as manhãs.</string>
     <string name="notif_workout_summary_detail">Consulte a duração do treino, o esforço e a frequência cardíaca média, quando disponíveis.</string>

@@ -1,11 +1,11 @@
 package com.noop.ui.forge
 
+import com.noop.notif.NotifPrefs
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import com.noop.notif.NoopWristChannels
 import com.noop.ui.NoopPrefs
-import com.noop.ui.NotifPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals

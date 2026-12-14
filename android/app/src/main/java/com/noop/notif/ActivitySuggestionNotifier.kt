@@ -87,7 +87,7 @@ object ActivitySuggestionNotifier {
         val state = runCatching { JSONObject(prefs.getString(STATE_KEY, "{}")!!) }.getOrDefault(JSONObject())
         state.optJSONObject("notified")?.remove(id)
         prefs.edit().putString(STATE_KEY, state.toString()).apply()
-        NotificationManagerCompat.from(context).cancel(notificationId(id))
+        WristNotifications.cancel(context, notificationId(id))
     }
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching

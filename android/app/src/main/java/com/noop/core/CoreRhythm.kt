@@ -1,5 +1,6 @@
 package com.noop.core
 
+import com.noop.notif.WristAlertPolicy
 import android.content.Context
 import com.noop.ui.NoopPrefs
 import org.json.JSONObject
@@ -149,7 +150,7 @@ object CoreRhythm {
     }
 
     /** Include the Android alert lead without moving the underlying sleep window. */
-    fun isQuietNow(context: Context): Boolean = com.noop.ui.NotifPrefs.inQuietHours(context)
+    fun isQuietNow(context: Context): Boolean = WristAlertPolicy.inQuietHours(context)
 
     /**
      * Whether a training notification of [kind] ("morningAdvice", "trainingLoad", "strainTarget",

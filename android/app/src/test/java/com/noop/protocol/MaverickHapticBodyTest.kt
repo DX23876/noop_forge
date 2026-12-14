@@ -1,7 +1,8 @@
 package com.noop.protocol
 
+import com.noop.notif.sampleBuzzPatterns
+import com.noop.notif.BuzzPattern
 import com.noop.ble.WhoopBleClient
-import com.noop.ui.BuzzPattern
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -46,11 +47,11 @@ class MaverickHapticBodyTest {
     @Test
     fun wristAlertSettingsEncodeTheRepeatCountOnBothFamilies() {
         // Until tapped sends one pulse per phone timer tick, with no repeats on the strap.
-        val repeats = listOf(0, 1, 2, 4, 0)
-        assertEquals(repeats, BuzzPattern.entries.map {
+        val repeats = listOf(0, 1, 2, 4, 0, 2)
+        assertEquals(repeats, sampleBuzzPatterns.map {
             WhoopBleClient.buzzPayload(it.loops, DeviceFamily.WHOOP4)[1].toInt()
         })
-        assertEquals(repeats, BuzzPattern.entries.map {
+        assertEquals(repeats, sampleBuzzPatterns.map {
             val payload = WhoopBleClient.buzzPayload(it.loops, DeviceFamily.WHOOP5)
             WhoopBleClient.maverickHapticBody(payload)[11].toInt()
         })

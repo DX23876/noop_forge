@@ -217,10 +217,10 @@ object GoalNoticeNotifier {
                 val day = intent.getStringExtra("day") ?: return
                 if (!CoreRead.isOpen) CoreRead.open(context)
                 CoreGoals.toggleAction(goal, day)
-                NotificationManagerCompat.from(context).cancel(id)
+                WristNotifications.cancel(context, id)
             }
             ACTION_SNOOZE -> {
-                NotificationManagerCompat.from(context).cancel(id)
+                WristNotifications.cancel(context, id)
                 val fire = java.util.Calendar.getInstance().apply { add(java.util.Calendar.HOUR_OF_DAY, 1) }
                 val minute = fire.get(java.util.Calendar.HOUR_OF_DAY) * 60 + fire.get(java.util.Calendar.MINUTE)
                 if (!snoozeMayFire(minute)) return

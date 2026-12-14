@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.notif.WristAlertPolicy
 import android.content.Context
 import android.media.RingtoneManager
 import android.os.VibrationEffect
@@ -26,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import com.noop.NoopApplication
-import com.noop.ui.NotifPrefs
 import com.noop.R
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.delay
@@ -290,8 +290,7 @@ internal object RestNotification {
         if (!claim(context, endMs)) return
         if (loggerOnScreen) {
             val id = activeChannel(context)
-            if (NotifPrefs.getBool(context, NotifPrefs.MASTER, false) &&
-                NotifPrefs.channelEnabled(context, context.packageName, id)) {
+            if (WristAlertPolicy.enabled(context, context.packageName, id)) {
                 playChannel(id)
             }
             return

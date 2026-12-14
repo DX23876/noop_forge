@@ -3,7 +3,6 @@ package com.noop.notif
 import android.app.Application
 import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.HapticPrefs
-import com.noop.ui.NotifPrefs
 import java.util.Calendar
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,7 +19,7 @@ class WristCueTest {
 
     @Test
     fun queuedCuesRespectCurrentWearStateAndQuietHoursAtBothBoundaries() {
-        fun allowed(hour: Int, worn: Boolean = true) = NotifPrefs.canBuzz(context, worn, Calendar.getInstance().apply {
+        fun allowed(hour: Int, worn: Boolean = true) = WristAlertPolicy.canBuzz(context, worn, Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, hour)
             set(Calendar.MINUTE, 0)
         })
@@ -63,16 +62,16 @@ class WristCueTest {
         for (gate in listOf(HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION,
                             HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE)) {
             NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
-            assertFalse(NotifPrefs.canBuzz(context, true, midnight, gate))
+            assertFalse(WristAlertPolicy.canBuzz(context, true, midnight, gate))
             NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
-            assertTrue(NotifPrefs.canBuzz(context, true, midnight, gate))
+            assertTrue(WristAlertPolicy.canBuzz(context, true, midnight, gate))
             NotifPrefs.setBool(context, NotifPrefs.WORN, true)
-            assertFalse(NotifPrefs.canBuzz(context, false, midnight, gate))
+            assertFalse(WristAlertPolicy.canBuzz(context, false, midnight, gate))
             NotifPrefs.setBool(context, NotifPrefs.WORN, false)
-            assertTrue(NotifPrefs.canBuzz(context, false, midnight, gate))
+            assertTrue(WristAlertPolicy.canBuzz(context, false, midnight, gate))
         }
-        assertFalse(NotifPrefs.canBuzz(context, true, midnight, "unknown"))
-        assertFalse(NotifPrefs.canBuzz(context, true, midnight))
+        assertFalse(WristAlertPolicy.canBuzz(context, true, midnight, "unknown"))
+        assertFalse(WristAlertPolicy.canBuzz(context, true, midnight))
     }
 
     @Test

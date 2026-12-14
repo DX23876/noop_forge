@@ -1,5 +1,7 @@
 package com.noop.ble
 
+import com.noop.notif.WristAlertPolicy
+import com.noop.notif.BuzzPattern
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -86,15 +88,13 @@ import com.noop.data.NapStore
 import com.noop.ingest.HealthConnectWriter
 import com.noop.notif.InactivityNotifier
 import com.noop.notif.StressCheckInNotifier
-import com.noop.notif.RepeatingWristAlert
-import com.noop.notif.NoopNotificationListener
-import com.noop.notif.WristNotifications
-import com.noop.ui.BuzzPattern
+import com.noop.notif.WristAlertRepeater
+import com.noop.notif.AlertKey
+import com.noop.notif.AlertSource
 import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.HrvWindow
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.NoopPrefs
-import com.noop.ui.NotifPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.StressNudgeCenter
 import com.noop.ui.StressStateStore
@@ -2188,7 +2188,7 @@ class WhoopBleClient(
 
         // #927: Continuous HRV "overnight only" window (pure, unit-tested in ContinuousHrvWindowTest).
         //
-        // The window reuses the app's quiet-hours convention byte-for-byte (NotifPrefs.inQuietHours /
+        // The window reuses the app's quiet-hours convention byte-for-byte (WristAlertPolicy.inQuietHours /
         // SedentaryDetector.windowContains): minutes since LOCAL midnight, inclusive start, exclusive
         // end, and the window may wrap midnight (22:00 → 07:00 by default). Local wall time keeps it
         // DST-agnostic the same way quiet hours are: a DST jump moves the wall clock, the window
@@ -3214,7 +3214,9 @@ class WhoopBleClient(
 
     /** All BLE work hops onto the main looper, matching CBCentralManager(queue: .main). */
     private val handler = Handler(Looper.getMainLooper())
-    private val repeatingAlert = RepeatingWristAlert(handler, ::buzzWristAlert)
+    internal val wristAlerts = WristAlertRepeater(handler, ::buzzWristAlert) { invalidate ->
+        WristAlertPolicy.observeEligibility(context, invalidate)
+    }
 
     /**
      * Mirror the strap log to logcat (`Log.d`). Default OFF — a normal user has no reason to write the
@@ -4382,7 +4384,7 @@ class WhoopBleClient(
      */
     @SuppressLint("MissingPermission")
     fun disconnect() {
-        repeatingAlert.stop()
+        wristAlerts.clear()
         noteLocalTeardown("userDisconnect")   // #1020
         intentionalDisconnect = true
         handler.removeCallbacks(scanTimeoutRunnable)
@@ -5072,15 +5074,19 @@ class WhoopBleClient(
     }
 
     internal fun playChannelAlert(
-        appId: String, channelId: String, test: Boolean = false, onDismiss: (() -> Unit)? = null,
+        appId: String, channelId: String, test: Boolean = false,
+        key: AlertKey = AlertKey(if (test) AlertSource.Test else AlertSource.Direct, channelId, appId),
+        fresh: Boolean = false,
+        present: () -> Boolean = { true },
+        dismiss: (() -> Unit)? = null,
     ) {
-        repeatingAlert.play(onDismiss) {
-            NotifPrefs.playablePattern(context, appId, channelId, _state.value, test)
+        wristAlerts.play(key, channelId, fresh, present, dismiss) {
+            WristAlertPolicy.playablePattern(context, appId, channelId, _state.value, test)
         }
     }
 
     internal fun buzzCue(loops: Int, gate: String? = null) {
-        if (NotifPrefs.canBuzz(context, _state.value.worn, gate = gate)) buzz(loops)
+        if (WristAlertPolicy.canBuzz(context, _state.value.worn, gate = gate)) buzz(loops)
     }
 
     fun buzzWristAlert(pulses: Int) {
@@ -9745,11 +9751,7 @@ class WhoopBleClient(
                         if (fresh) {
                             // Consume a dismissal before publishing the gesture to workout and shortcut handlers.
                             val handledTap = if (ev.startsWith("DOUBLE_TAP")) {
-                                val dismissAndroidNotification = NotifPrefs.tapToDismiss(context)
-                                val handledTapPattern = repeatingAlert.onDoubleTap(dismissAndroidNotification)
-                                val handledOwn = WristNotifications.onDoubleTap(dismissAndroidNotification)
-                                val handledExternal = NoopNotificationListener.onDoubleTap(dismissAndroidNotification)
-                                handledTapPattern || handledOwn || handledExternal
+                                wristAlerts.onDoubleTap()
                             } else false
                             if (!handledTap) _state.update { it.copy(lastEvent = ev) }
                             when {
@@ -9763,6 +9765,7 @@ class WhoopBleClient(
                                     wristEventThisLink = false
                                     if (_state.value.worn || _state.value.wristThisLink != false) {
                                         _state.update { it.copy(worn = false, wristThisLink = false) }
+                                        wristAlerts.revalidate()
                                     }
                                 }
                             }
@@ -10282,9 +10285,9 @@ class WhoopBleClient(
         }
         val cal = java.util.Calendar.getInstance()
         val minuteOfDay = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
-        // The night as every reader resolves it (`QuietHours` in the core, through `NotifPrefs.quietWindow`): the
+        // The night as every reader resolves it (`QuietHours` in the core, through `WristAlertPolicy.quietWindow`): the
         // sleep window's unless the wearer set their own times, as the iPhone's `QuietHoursReader.times()`.
-        val (quietStart, quietEnd) = NotifPrefs.quietWindow(context)
+        val (quietStart, quietEnd) = WristAlertPolicy.quietWindow(context)
         return continuousHrvStreamWanted(
             continuousHrv = true,
             overnightOnly = NoopPrefs.continuousHrvOvernight(context),
@@ -12861,7 +12864,7 @@ class WhoopBleClient(
 
     @SuppressLint("MissingPermission")
     private fun handleDisconnect(status: Int) {
-        repeatingAlert.stop()
+        wristAlerts.clear()
         ecgReading.disconnected()
         // ALWAYS-ON, and deliberately before every guard below. A link ending is rare-event evidence,
         // which the house rule keeps out of the Test Centre gate precisely because it is what is missing

@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import com.noop.ui.TimeChip
+import com.noop.notif.WristAlertPolicy
+import com.noop.notif.NotifPrefs
 import com.noop.ui.WristChannelShortcut
 import com.noop.notif.StressCheckInNotifier
 import com.noop.notif.ScheduledReportNotifier
@@ -23,8 +26,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,15 +35,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,16 +55,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.analytics.ClockFormat
-import com.noop.notif.CyclePagePrefs
 import com.noop.core.CoreRhythm
 import com.noop.notif.QuietHoursDnd
 import com.noop.notif.QuietWake
@@ -89,7 +81,6 @@ import com.noop.ui.MomentsStore
 import com.noop.ui.NoopPrefs
 import com.noop.ui.NotificationAccessPrompt
 import com.noop.ui.Palette
-import com.noop.ui.NotifPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.RhythmConsent
 import com.noop.ui.cycleOptInApplies
@@ -141,9 +132,6 @@ internal fun StrapActionsSection(
         LinkRow(stringResource(R.string.forge_tap_setting), null,
                 trailingIcon = Icons.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.Training) }
         RowDivider()
-        LinkRow(stringResource(R.string.notif_tap_to_dismiss), null,
-                trailingIcon = Icons.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.WristAlerts) }
-        RowDivider()
         LinkRow(
             stringResource(R.string.notif_manage_app_alerts),
             if (master) null else stringResource(R.string.wrist_master_off),
@@ -184,7 +172,7 @@ private fun DoubleTapCard(viewModel: AppViewModel) {
                      color = if (canTest) Forge.colors.accent else Forge.colors.textSecondary.copy(alpha = 0.5f))
             }
             Spacer(Modifier.weight(1f))
-            Box(Modifier.size(8.dp).background(if (bonded) ForgeTokens.Color.systemGreen.resolve() else ForgeTokens.Color.systemOrange.resolve(), CircleShape))
+            Box(Modifier.size(ForgeMetrics.space2).background(if (bonded) ForgeTokens.Color.systemGreen.resolve() else ForgeTokens.Color.systemOrange.resolve(), CircleShape))
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(stringResource(if (bonded) R.string.fsp3_dt_bonded else R.string.forge_w_strap_not_connected),
                  style = Forge.type.footnote, color = Forge.colors.textSecondary)
@@ -531,18 +519,12 @@ private fun WristAlertsCard(
 private fun WristAlertBehaviour(enabled: Boolean) {
     val context = LocalContext.current
     var worn by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.WORN, true)) }
-    var tapToDismiss by remember { mutableStateOf(NotifPrefs.tapToDismiss(context)) }
-
     ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_only_buzz_when_worn_6211cee3),
               null, worn, enabled = enabled) {
         worn = it
         NotifPrefs.setBool(context, NotifPrefs.WORN, it)
     }
-    RowDivider()
-    ToggleRow(stringResource(R.string.notif_tap_to_dismiss), null, tapToDismiss, enabled = enabled) {
-        tapToDismiss = it
-        NotifPrefs.setBool(context, NotifPrefs.TAP_TO_DISMISS, it)
-    }
+
 }
 
 @Composable
@@ -614,7 +596,7 @@ internal fun QuietHoursSection() {
 @Composable
 private fun QuietHoursRows(enabled: Boolean) {
     val context = LocalContext.current
-    var followsSleep by remember { mutableStateOf(NotifPrefs.followsSleep(context)) }
+    var followsSleep by remember { mutableStateOf(WristAlertPolicy.followsSleep(context)) }
     ToggleRow(stringResource(R.string.notif_quiet_follow_sleep), stringResource(R.string.notif_quiet_follow_sleep_help),
               followsSleep, enabled = enabled) {
         followsSleep = it
@@ -624,9 +606,9 @@ private fun QuietHoursRows(enabled: Boolean) {
     RowDivider()
     val controls = Modifier.fillMaxWidth().alpha(if (enabled) 1f else Palette.disabledOpacity)
     if (followsSleep) {
-        var lead by remember { mutableIntStateOf(NotifPrefs.bedtimeLead(context)) }
+        var lead by remember { mutableIntStateOf(WristAlertPolicy.bedtimeLead(context)) }
         fun adjust(delta: Int) {
-            val value = (lead + delta).coerceIn(0, NotifPrefs.MAX_LEAD)
+            val value = (lead + delta).coerceIn(0, WristAlertPolicy.MAX_LEAD)
             if (lead == value) return
             lead = value
             NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, value)
@@ -635,7 +617,7 @@ private fun QuietHoursRows(enabled: Boolean) {
         Column(controls) {
             SettingRow(stringResource(R.string.quiet_lead)) {
                 Stepper("$lead ${stringResource(R.string.forge_unit_min)}", enabled = enabled,
-                    onMinus = { adjust(-NotifPrefs.LEAD_STEP) }, onPlus = { adjust(NotifPrefs.LEAD_STEP) })
+                    onMinus = { adjust(-WristAlertPolicy.LEAD_STEP) }, onPlus = { adjust(WristAlertPolicy.LEAD_STEP) })
             }
         }
         RowDivider()
@@ -665,15 +647,15 @@ private fun QuietHoursRows(enabled: Boolean) {
         }
         var window by remember { mutableStateOf<Pair<Int, Int>?>(null) }
         LaunchedEffect(context) {
-            window = withContext(Dispatchers.IO) { NotifPrefs.sleepWindow(context) }
+            window = withContext(Dispatchers.IO) { WristAlertPolicy.sleepWindow(context) }
         }
         window?.let { (bedtime, wake) ->
-            val (start, end) = NotifPrefs.withBedtimeLead(bedtime, wake, lead)
+            val (start, end) = WristAlertPolicy.sleepAlertWindow(bedtime, wake, lead, detectWake, extra)
             val format = DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(context)))
             fun time(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(format)
             if (detectWake) {
                 RowDivider()
-                Help(stringResource(R.string.quiet_wake_range, time(start), time(QuietWake.deadline(start, end, extra))))
+                Help(stringResource(R.string.quiet_wake_range, time(start), time(end)))
             } else Help("${time(start)} – ${time(end)}")
         }
     } else {
@@ -751,32 +733,6 @@ private fun InactivityOptions() {
 }
 
 /** A time of day as a chip that opens the clock picker (iOS's compact `DatePicker`), in the wearer's 12 or 24 hour clock. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun TimeChip(minutes: Int, description: String, enabled: Boolean = true, onPicked: (Int) -> Unit) {
-    val context = LocalContext.current
-    val uses24 = ClockPrefs.uses24Hour(context)
-    var open by remember(enabled) { mutableStateOf(false) }
-    val text = LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofPattern(ClockFormat.hourMinutePattern(uses24)))
-    Text(text, style = Forge.type.bodyNumber, color = Forge.colors.accent,
-         modifier = Modifier.background(Forge.colors.inset, RoundedCornerShape(8.dp))
-             .clickable(enabled = enabled, role = Role.Button) { open = true }
-             .padding(horizontal = 12.dp, vertical = 8.dp)
-             .semantics { contentDescription = description })
-    if (open) {
-        val state = rememberTimePickerState(minutes / 60, minutes % 60, uses24)
-        AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text(description) },
-            text = { TimePicker(state) },
-            confirmButton = {
-                TextButton(onClick = { open = false; onPicked(state.hour * 60 + state.minute) }) { Text(stringResource(R.string.forge_library_ok)) }
-            },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.l10n_backup_sync_screen_cancel_77dfd213)) } },
-        )
-    }
-}
-
 @Composable
 private fun HealthAlertsCard(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
     val context = LocalContext.current

@@ -3,7 +3,6 @@ package com.noop.notif
 import android.content.Context
 import com.noop.core.CoreRhythm
 import com.noop.ui.InactivityPrefs
-import com.noop.ui.NotifPrefs
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,9 +65,9 @@ class GoalNoticePassTest {
             set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute)
         }
         // Snoozed at 18:30: not quiet now, quiet when it would fire at 19:30.
-        assertFalse(NotifPrefs.inQuietHours(context, at(18, 30)))
+        assertFalse(WristAlertPolicy.inQuietHours(context, at(18, 30)))
         val fire = at(19, 30)
-        assertTrue(NotifPrefs.inQuietHours(context, fire))
+        assertTrue(WristAlertPolicy.inQuietHours(context, fire))
         assertTrue(GoalNoticeNotifier.snoozeMayFire(19 * 60 + 30))
         assertTrue(GoalNoticeNotifier.snoozeMayFire(20 * 60 + 30))
         assertFalse("never past 21:00", GoalNoticeNotifier.snoozeMayFire(21 * 60))
@@ -92,8 +91,8 @@ class GoalNoticePassTest {
     }
 
     @Test fun aQuietWindowAcrossMidnightWraps() {
-        assertTrue(NotifPrefs.quietAt(23 * 60, 22 * 60, 7 * 60))
-        assertTrue(NotifPrefs.quietAt(6 * 60, 22 * 60, 7 * 60))
-        assertFalse(NotifPrefs.quietAt(12 * 60, 22 * 60, 7 * 60))
+        assertTrue(WristAlertPolicy.quietAt(23 * 60, 22 * 60, 7 * 60))
+        assertTrue(WristAlertPolicy.quietAt(6 * 60, 22 * 60, 7 * 60))
+        assertFalse(WristAlertPolicy.quietAt(12 * 60, 22 * 60, 7 * 60))
     }
 }

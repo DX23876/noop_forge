@@ -1,13 +1,11 @@
 package com.noop.notif
 
-import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import com.noop.R
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.appLaunchIntent
@@ -20,7 +18,6 @@ object InactivityNotifier {
     internal const val CHANNEL_ID = "noop_inactivity"
     private const val NOTIF_ID = 4203   // 4201 = ongoing connection, 4202 = illness watch
 
-    @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
     fun onNudged(context: Context, minutes: Int) {
         if (!InactivityPrefs.enabled(context)) return
         val body = if (minutes > 0) context.getString(R.string.notif_inactivity_body_minutes, minutes)
@@ -33,7 +30,6 @@ object InactivityNotifier {
         }
         // Defensive: never let a notify() throw (revoked POST_NOTIFICATIONS, OEM quirk) crash the offload.
         runCatching {
-            if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             ensureChannel(context)
             val openApp = PendingIntent.getActivity(
                 context, 5,
@@ -49,7 +45,7 @@ object InactivityNotifier {
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .build()
-            WristNotifications.post(context, NOTIF_ID, n)
+            WristNotifications.nudge(context, NOTIF_ID, n)
         }
     }
 

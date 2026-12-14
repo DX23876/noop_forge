@@ -10,7 +10,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.noop.R
 import com.noop.core.SwiftCore
-import com.noop.ui.NotifPrefs
 import com.noop.ui.appLaunchIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -107,7 +106,7 @@ object ReportAnswerNotifier {
                     .setAutoCancel(true)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .build()
-                WristNotifications.post(context, NOTIF_BASE + index, n)
+                WristNotifications.post(context, CHANNEL_ID, NOTIF_BASE + index, n)
             }
         }
     }

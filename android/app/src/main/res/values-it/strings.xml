@@ -9040,10 +9040,14 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     </plurals>
     <string name="strap_actions_stop_alert">Tocca due volte il cinturino per interrompere gli avvisi impostati su «%1$s».</string>
     <string name="notif_until_dismissed">Fino alla rimozione</string>
-    <string name="notif_until_dismissed_help">Vibra tre volte ogni otto secondi finché la notifica non viene rimossa. Il test viene eseguito una volta.</string>
+    <string name="notif_pattern_type">Tipo</string>
+    <string name="notif_once">Una volta</string>
+    <string name="notif_delay">Intervallo tra ripetizioni (secondi)</string>
+    <string name="notif_timeout">Durata massima (secondi)</string>
+    <string name="notif_until_dismissed_help">Le vibrazioni terminano alla rimozione della notifica o allo scadere del tempo.</string>
     <string name="notif_tap_to_dismiss">Tocca due volte il cinturino per interrompere la vibrazione delle notifiche</string>
     <string name="notif_until_tapped">Fino al doppio tocco</string>
-    <string name="notif_until_tapped_help">Vibra una volta ogni due secondi. Tocca due volte il cinturino per interrompere la vibrazione al posto della solita azione.</string>
+    <string name="notif_until_tapped_help">Tocca due volte il cinturino per fermare le vibrazioni.</string>
     <string name="notif_app_channels">Canali di notifica</string>
     <string name="notif_app_channels_empty">I canali appaiono quando questa app invia una notifica.</string>
     <string name="goal_notifications">Notifiche degli obiettivi</string>
@@ -9067,7 +9071,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     </plurals>
     <string name="notif_default_channel">Predefinito</string>
     <string name="notif_remove_app">Rimuovere %1$s?</string>
-    <string name="notif_remove_app_detail">Le impostazioni degli avvisi al polso per questa app verranno cancellate. Alla prossima notifica potrà riapparire con gli avvisi disattivati.</string>
+    <string name="notif_remove_app_detail">Le impostazioni degli avvisi al polso per questa app verranno cancellate. Alla prossima notifica, le impostazioni predefinite o quelle precedenti per chiamate e sveglie potrebbero riattivare gli avvisi.</string>
     <string name="notif_daily_reports_detail">NOOP invia queste notifiche al telefono dopo la sincronizzazione del cinturino.</string>
     <string name="notif_morning_recap_detail">Consulta i punteggi di recupero e sonno ogni mattina.</string>
     <string name="notif_workout_summary_detail">Consulta durata, sforzo e frequenza cardiaca media dell’allenamento, se disponibili.</string>

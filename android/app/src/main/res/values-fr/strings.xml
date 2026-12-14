@@ -9071,10 +9071,14 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     </plurals>
     <string name="strap_actions_stop_alert">Touchez deux fois le bracelet pour arrêter les alertes réglées sur « %1$s ».</string>
     <string name="notif_until_dismissed">Jusqu’à suppression</string>
-    <string name="notif_until_dismissed_help">Vibre trois fois toutes les huit secondes jusqu’à la suppression de la notification. Le test se joue une fois.</string>
+    <string name="notif_pattern_type">Type de vibration</string>
+    <string name="notif_once">Une fois</string>
+    <string name="notif_delay">Délai entre les répétitions (secondes)</string>
+    <string name="notif_timeout">Durée maximale (secondes)</string>
+    <string name="notif_until_dismissed_help">Les vibrations cessent à la suppression de la notification ou à la fin du délai.</string>
     <string name="notif_tap_to_dismiss">Toucher deux fois le bracelet pour arrêter les vibrations des notifications</string>
     <string name="notif_until_tapped">Jusqu’au double tapotement</string>
-    <string name="notif_until_tapped_help">Vibre une fois toutes les deux secondes. Tapotez deux fois le bracelet pour arrêter la vibration à la place de l’action habituelle.</string>
+    <string name="notif_until_tapped_help">Touchez deux fois le bracelet pour arrêter les vibrations.</string>
     <string name="notif_app_channels">Canaux de notification</string>
     <string name="notif_app_channels_empty">Les canaux apparaissent quand cette application envoie une notification.</string>
     <string name="goal_notifications">Notifications d’objectifs</string>
@@ -9098,7 +9102,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     </plurals>
     <string name="notif_default_channel">Par défaut</string>
     <string name="notif_remove_app">Retirer %1$s ?</string>
-    <string name="notif_remove_app_detail">Les réglages des alertes au poignet de cette appli seront effacés. Elle pourra réapparaître à la prochaine notification, avec les alertes désactivées.</string>
+    <string name="notif_remove_app_detail">Les réglages des alertes au poignet de cette appli seront effacés. À la prochaine notification, vos réglages par défaut ou vos anciens réglages des appels et des alarmes pourront réactiver ces alertes.</string>
     <string name="notif_daily_reports_detail">NOOP envoie ces notifications sur votre téléphone après la synchronisation du bracelet.</string>
     <string name="notif_morning_recap_detail">Consultez vos scores de récupération et de sommeil chaque matin.</string>
     <string name="notif_workout_summary_detail">Consultez la durée de la séance, l’effort et la fréquence cardiaque moyenne, selon les données disponibles.</string>

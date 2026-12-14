@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.notif.NotifPrefs
 import com.noop.core.CoreHealthWrite
 import com.noop.core.CoreFitness
 

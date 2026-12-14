@@ -1,6 +1,5 @@
 package com.noop.notif
 
-import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -26,11 +25,9 @@ internal object StressCheckInNotifier {
         }
     }
 
-    @SuppressLint("MissingPermission")
     fun post(context: Context) {
         if (!BiofeedbackPrefs.automaticCheckIns(context)) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        if (!manager.areNotificationsEnabled()) return
         val title = context.getString(R.string.notif_stress_check_ins)
         manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, title, NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(
@@ -46,14 +43,10 @@ internal object StressCheckInNotifier {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .build()
-        try {
-            WristNotifications.post(context, ID, notification)
-        } catch (_: SecurityException) {
-            // Posting permission can change while the in-app prompt is being shown.
-        }
+        WristNotifications.nudge(context, ID, notification)
     }
 
     fun cancel(context: Context) {
-        context.getSystemService(NotificationManager::class.java)?.cancel(ID)
+        WristNotifications.cancel(context, ID)
     }
 }

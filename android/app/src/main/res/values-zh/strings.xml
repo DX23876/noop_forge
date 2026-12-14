@@ -8877,10 +8877,14 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     </plurals>
     <string name="strap_actions_stop_alert">轻点两下手环即可停止设为“%1$s”的提醒。</string>
     <string name="notif_until_dismissed">直到清除通知</string>
-    <string name="notif_until_dismissed_help">每八秒振动三次，直到通知被清除。测试时仅振动一组。</string>
+    <string name="notif_pattern_type">类型</string>
+    <string name="notif_once">单次</string>
+    <string name="notif_delay">重复间隔（秒）</string>
+    <string name="notif_timeout">超时（秒）</string>
+    <string name="notif_until_dismissed_help">清除通知或超时后停止振动。</string>
     <string name="notif_tap_to_dismiss">轻敲腕带两次以停止通知振动</string>
     <string name="notif_until_tapped">直到轻点两下</string>
-    <string name="notif_until_tapped_help">每两秒振动一次。轻点手环两下即可停止振动，此时不会执行平时的轻点操作。</string>
+    <string name="notif_until_tapped_help">轻点两下手环即可停止振动。</string>
     <string name="notif_app_channels">通知渠道</string>
     <string name="notif_app_channels_empty">此应用发送通知后，相关渠道会显示在这里。</string>
     <string name="goal_notifications">目标通知</string>
@@ -8903,7 +8907,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     </plurals>
     <string name="notif_default_channel">默认</string>
     <string name="notif_remove_app">移除 %1$s？</string>
-    <string name="notif_remove_app_detail">这会清除此应用的腕上提醒设置。下次收到通知时，该应用可能会重新出现在列表中，提醒默认关闭。</string>
+    <string name="notif_remove_app_detail">这会清除此应用的腕上提醒设置。下次收到通知时，默认设置或之前的来电和闹钟设置可能会重新启用提醒。</string>
     <string name="notif_daily_reports_detail">手环同步后，NOOP 会在手机上发送这些通知。</string>
     <string name="notif_morning_recap_detail">每天早晨查看恢复和睡眠评分。</string>
     <string name="notif_workout_summary_detail">查看训练时长、负荷和平均心率（如有数据）。</string>

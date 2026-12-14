@@ -163,7 +163,7 @@ object ImportProgress {
         slotHeld.set(false)
         if (_state.value == null) return
         _state.value = null
-        runCatching { NotificationManagerCompat.from(context).cancel(NOTIF_ID) }
+        runCatching { com.noop.notif.WristNotifications.cancel(context, NOTIF_ID, CHANNEL_ID) }
     }
 
     /**
@@ -212,7 +212,7 @@ object ImportProgress {
                 .setCategory(NotificationCompat.CATEGORY_PROGRESS)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build()
-            com.noop.notif.WristNotifications.post(context, NOTIF_ID, notification)
+            com.noop.notif.WristNotifications.post(context, CHANNEL_ID, NOTIF_ID, notification)
         }
     }
 

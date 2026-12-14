@@ -6,7 +6,6 @@ import android.content.Intent
 import android.provider.Settings
 import com.noop.core.CoreRead
 import com.noop.core.CoreRhythm
-import com.noop.ui.NotifPrefs
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,34 +57,41 @@ class QuietHoursTest {
     }
 
     @Test fun bedtimeLeadDefaultsToZeroAndOnlyMovesTheStart() {
-        assertEquals(0, NotifPrefs.bedtimeLead(context))
-        assertEquals(5, NotifPrefs.LEAD_STEP)
-        assertEquals(240, NotifPrefs.MAX_LEAD)
+        assertEquals(0, WristAlertPolicy.bedtimeLead(context))
+        assertEquals(5, WristAlertPolicy.LEAD_STEP)
+        assertEquals(240, WristAlertPolicy.MAX_LEAD)
         for (lead in 0..240 step 5) {
             NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, lead)
-            assertEquals(lead, NotifPrefs.bedtimeLead(context))
-            val (start, end) = NotifPrefs.withBedtimeLead(15, 420, lead)
+            assertEquals(lead, WristAlertPolicy.bedtimeLead(context))
+            val (start, end) = WristAlertPolicy.withBedtimeLead(15, 420, lead)
             assertEquals(Math.floorMod(15 - lead, 1440), start)
             assertEquals(420, end)
-            assertTrue(NotifPrefs.quietAt(start, start, end))
-            assertFalse(NotifPrefs.quietAt(end, start, end))
+            assertTrue(WristAlertPolicy.quietAt(start, start, end))
+            assertFalse(WristAlertPolicy.quietAt(end, start, end))
         }
         NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, 243)
-        assertEquals(240, NotifPrefs.bedtimeLead(context))
+        assertEquals(240, WristAlertPolicy.bedtimeLead(context))
         NotifPrefs.setInt(context, NotifPrefs.QUIET_LEAD, -5)
-        assertEquals(0, NotifPrefs.bedtimeLead(context))
+        assertEquals(0, WristAlertPolicy.bedtimeLead(context))
+    }
+
+    @Test fun sleepAlertWindowAppliesLeadAndWakeLimitOnlyToAlerts() {
+        val sleep = 15 to 420
+        assertEquals(1395 to 420, WristAlertPolicy.sleepAlertWindow(sleep.first, sleep.second, 60, false, 90))
+        assertEquals(1395 to 510, WristAlertPolicy.sleepAlertWindow(sleep.first, sleep.second, 60, true, 90))
+        assertEquals(15 to 420, WristAlertPolicy.sleepAlertWindow(sleep.first, sleep.second, 0, false, 0))
     }
 
     @Test fun legacyAndExplicitCustomTimesIgnoreTheLead() {
-        assertTrue(NotifPrefs.followsSleep(context))
+        assertTrue(WristAlertPolicy.followsSleep(context))
         NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 1330)
         NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 410)
-        assertFalse(NotifPrefs.followsSleep(context))
-        assertEquals(1330 to 410, NotifPrefs.alertWindow(context))
+        assertFalse(WristAlertPolicy.followsSleep(context))
+        assertEquals(1330 to 410, WristAlertPolicy.alertWindow(context))
         CoreRhythm.setQuietFollowsSleep(context, true)
-        assertTrue(NotifPrefs.followsSleep(context))
+        assertTrue(WristAlertPolicy.followsSleep(context))
         CoreRhythm.setQuietFollowsSleep(context, false)
-        assertEquals(1330 to 410, NotifPrefs.alertWindow(context))
+        assertEquals(1330 to 410, WristAlertPolicy.alertWindow(context))
     }
 
     @Test fun wakeDetectionIsOptInAndCustomTimesIgnoreIt() {
@@ -104,7 +110,7 @@ class QuietHoursTest {
         assertEquals(0, QuietWake.extension(context))
         CoreRhythm.setQuietFollowsSleep(context, false)
         assertFalse(QuietWake.enabled(context))
-        assertEquals(1320 to 420, NotifPrefs.alertWindow(context))
+        assertEquals(1320 to 420, WristAlertPolicy.alertWindow(context))
     }
 
     @Test fun confirmedWakeEndsOnlyThisWindowAndKeepsTheNextBedtime() {

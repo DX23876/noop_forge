@@ -3,7 +3,6 @@ package com.noop.notif
 import android.content.Context
 import com.noop.core.CoreRead
 import com.noop.core.CoreShadow
-import com.noop.ui.NotifPrefs
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +21,7 @@ internal object QuietWake {
     const val MAX = 240
     private const val CONFIRM_SECONDS = 10 * 60L
 
-    fun enabled(context: Context) = NotifPrefs.getBool(context, ENABLED, false) && NotifPrefs.followsSleep(context)
+    fun enabled(context: Context) = NotifPrefs.getBool(context, ENABLED, false) && WristAlertPolicy.followsSleep(context)
 
     fun extension(context: Context) = NotifPrefs.getInt(context, EXTENSION, 60).coerceIn(0, MAX) / STEP * STEP
 
@@ -39,7 +38,7 @@ internal object QuietWake {
     }
 
     fun active(context: Context, now: ZonedDateTime, start: Int, end: Int): Boolean {
-        if (!NotifPrefs.quietAt(now.hour * 60 + now.minute, start, end)) return false
+        if (!WristAlertPolicy.quietAt(now.hour * 60 + now.minute, start, end)) return false
         if (!enabled(context)) return true
         val wake = NotifPrefs.getLong(context, LAST_WAKE, 0L)
         return wake !in windowStart(now, start)..now.toEpochSecond()
@@ -89,7 +88,7 @@ internal object QuietWake {
 
     private fun checkNight(context: Context) {
         val now = ZonedDateTime.now()
-        val (start, end) = NotifPrefs.alertWindow(context)
+        val (start, end) = WristAlertPolicy.alertWindow(context)
         if (!active(context, now, start, end)) return
         val from = windowStart(now, start)
         val until = now.toEpochSecond()

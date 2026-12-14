@@ -11,13 +11,10 @@ import android.service.notification.StatusBarNotification
 import com.noop.analytics.SedentaryDetector
 import com.noop.ble.LiveState
 import com.noop.ui.BiofeedbackPrefs
-import com.noop.ui.BuzzPattern
 import com.noop.ui.forge.RestNotification
 import com.noop.ui.HapticPrefs
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.NoopPrefs
-import com.noop.ui.NotifPrefs
-import com.noop.ui.WristAlertChannel
 import com.noop.ui.notificationAppLabel
 import com.noop.ui.notificationApps
 import com.noop.ui.ownChannelListIndex
@@ -42,6 +39,61 @@ class WristAlertAppsTest {
         app: String, labels: Map<String, String> = emptyMap(), update: (List<WristAlertChannel>) -> Unit,
     ) = kotlinx.coroutines.runBlocking { NotifPrefs.observeChannelIndex(context, labels) { id, rows -> if (id == app) update(rows) } }
 
+    private fun NotificationManager.activeKey(tag: String?, id: Int, channel: String) =
+        activeNotifications.firstOrNull { it.id == id && it.tag == tag && it.notification.channelId == channel }?.key
+
+    @Test
+    fun bulkCancelIncludesOldUntaggedPostsButNotUnrelatedChannels() {
+        val manager = context.getSystemService(NotificationManager::class.java)!!
+        fun notification(channel: String): Notification {
+            manager.createNotificationChannel(NotificationChannel(channel, channel, NotificationManager.IMPORTANCE_DEFAULT))
+            return Notification.Builder(context, channel).setSmallIcon(android.R.drawable.ic_dialog_info).build()
+        }
+        WristNotifications.post(context, 1, notification("coach"))
+        WristNotifications.post(context, "coach", 2, notification("coach"))
+        WristNotifications.post(context, 2, notification("other"))
+        WristNotifications.cancelChannel(context, "coach", 1, 2)
+        assertNull(manager.activeKey(null, 1, "coach"))
+        assertNull(manager.activeKey("coach", 2, "coach"))
+        assertTrue(manager.activeKey(null, 2, "other") != null)
+    }
+
+    @Test
+    fun blockedPhoneNudgesStillUseTheWristChannelWithoutDoubleDelivery() {
+        val manager = context.getSystemService(NotificationManager::class.java)!!
+        val channels = listOf(InactivityNotifier.CHANNEL_ID, StressCheckInNotifier.CHANNEL_ID)
+        val direct = mutableListOf<String>()
+        for ((id, channel) in channels.withIndex()) {
+            manager.createNotificationChannel(NotificationChannel(channel, channel, NotificationManager.IMPORTANCE_DEFAULT))
+            val notification = Notification.Builder(context, channel).setSmallIcon(android.R.drawable.ic_dialog_info).build()
+            shadowOf(manager).setNotificationsEnabled(false)
+            WristNotifications.nudge(context, id, notification) { direct.add(it) }
+            assertNull(manager.activeKey(null, id, channel))
+            shadowOf(manager).setNotificationsEnabled(true)
+            WristNotifications.nudge(context, id, notification) { direct.add(it) }
+            assertTrue(manager.activeKey(null, id, channel) != null)
+        }
+        assertEquals(channels, direct)
+    }
+
+    @Test
+    fun channelTagSeparatesFoodRemindersFromConnectionAndIllnessIds() {
+        val manager = context.getSystemService(NotificationManager::class.java)!!
+        val food = com.noop.ui.forge.FoodReminderWorker.CHANNEL
+        fun notification(channel: String): Notification {
+            manager.createNotificationChannel(NotificationChannel(channel, channel, NotificationManager.IMPORTANCE_DEFAULT))
+            return Notification.Builder(context, channel).setSmallIcon(android.R.drawable.ic_dialog_info).build()
+        }
+        for (id in listOf(4201, 4202)) {
+            WristNotifications.post(context, id, notification("existing"))
+            WristNotifications.post(context, food, id, notification(food))
+            assertTrue(manager.activeKey(food, id, food) != null)
+            WristNotifications.cancel(context, id, food)
+            assertNull(manager.activeKey(food, id, food))
+            assertTrue(manager.activeKey(null, id, "existing") != null)
+        }
+    }
+
     @Test
     fun ownPostsCanBeTrackedByTagWithoutListenerAccess() {
         val manager = context.getSystemService(NotificationManager::class.java)!!
@@ -50,11 +102,11 @@ class WristAlertAppsTest {
         val notification = Notification.Builder(context, channel).setSmallIcon(android.R.drawable.ic_dialog_info).build()
         WristNotifications.post(context, "first", 0, notification)
         WristNotifications.post(context, "second", 0, notification)
-        assertTrue(WristNotifications.activeKey(manager, "first", 0, channel) != null)
-        assertNull(WristNotifications.activeKey(manager, "first", 0, "other"))
+        assertTrue(manager.activeKey("first", 0, channel) != null)
+        assertNull(manager.activeKey("first", 0, "other"))
         manager.cancel("first", 0)
-        assertNull(WristNotifications.activeKey(manager, "first", 0, channel))
-        assertTrue(WristNotifications.activeKey(manager, "second", 0, channel) != null)
+        assertNull(manager.activeKey("first", 0, channel))
+        assertTrue(manager.activeKey("second", 0, channel) != null)
     }
 
     @Test
@@ -88,14 +140,14 @@ class WristAlertAppsTest {
         val live = LiveState(connected = true, bonded = true)
         NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
         for (app in listOf(own, APP)) NotifPrefs.setChannelEnabled(context, app, id, true)
-        for (pattern in BuzzPattern.entries) {
+        for (pattern in sampleBuzzPatterns) {
             for (app in listOf(own, APP)) NotifPrefs.setChannelPattern(context, app, id, pattern)
             NoopPrefs.setIllnessWatch(context, false)
-            assertNull(NotifPrefs.playablePattern(context, own, id, live, test = false))
-            assertNull(NotifPrefs.playablePattern(context, own, id, live, test = true))
-            assertEquals(pattern, NotifPrefs.playablePattern(context, APP, id, live, test = false))
+            assertNull(WristAlertPolicy.playablePattern(context, own, id, live, test = false))
+            assertNull(WristAlertPolicy.playablePattern(context, own, id, live, test = true))
+            assertEquals(pattern, WristAlertPolicy.playablePattern(context, APP, id, live, test = false))
             NoopPrefs.setIllnessWatch(context, true)
-            assertEquals(pattern, NotifPrefs.playablePattern(context, own, id, live, test = false))
+            assertEquals(pattern, WristAlertPolicy.playablePattern(context, own, id, live, test = false))
         }
     }
 
@@ -107,12 +159,12 @@ class WristAlertAppsTest {
         NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
         NotifPrefs.setChannelEnabled(context, APP, "chat", true)
         NotifPrefs.setChannelPattern(context, APP, "chat", BuzzPattern.UntilTapped)
-        fun pattern(test: Boolean = false) = NotifPrefs.playablePattern(context, APP, "chat", live, test)
+        fun pattern(test: Boolean = false) = WristAlertPolicy.playablePattern(context, APP, "chat", live, test)
         manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-        assertFalse(NotifPrefs.inQuietHours(context))
+        assertFalse(WristAlertPolicy.inQuietHours(context))
         assertEquals(BuzzPattern.UntilTapped, pattern())
         NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, true)
-        assertFalse(NotifPrefs.inQuietHours(context))
+        assertFalse(WristAlertPolicy.inQuietHours(context))
         NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 0)
         NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 0)
         NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
@@ -120,33 +172,33 @@ class WristAlertAppsTest {
                               NotificationManager.INTERRUPTION_FILTER_ALARMS,
                               NotificationManager.INTERRUPTION_FILTER_NONE)) {
             manager.setInterruptionFilter(filter)
-            assertTrue(NotifPrefs.inQuietHours(context))
+            assertTrue(WristAlertPolicy.inQuietHours(context))
             assertNull(pattern())
             assertEquals(BuzzPattern.UntilTapped, pattern(test = true))
-            assertFalse(NotifPrefs.canBuzz(context, true))
+            assertFalse(WristAlertPolicy.canBuzz(context, true))
             for (gate in listOf(HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION,
                                 HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE)) {
-                assertTrue(NotifPrefs.canBuzz(context, true, gate = gate))
+                assertTrue(WristAlertPolicy.canBuzz(context, true, gate = gate))
             }
         }
         manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-        assertFalse(NotifPrefs.inQuietHours(context))
+        assertFalse(WristAlertPolicy.inQuietHours(context))
         assertEquals(BuzzPattern.UntilTapped, pattern())
-        assertTrue(NotifPrefs.canBuzz(context, true, gate = HapticPrefs.TARGET_ZONE))
+        assertTrue(WristAlertPolicy.canBuzz(context, true, gate = HapticPrefs.TARGET_ZONE))
     }
 
     @Test
     fun channelTestsBypassWearButStillRequireLinkMasterAndChannel() {
         val live = LiveState(connected = true, bonded = true, worn = false)
         fun resolve(state: LiveState = live, test: Boolean = true) =
-            NotifPrefs.playablePattern(context, APP, "chat", state, test)
+            WristAlertPolicy.playablePattern(context, APP, "chat", state, test)
         NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
         assertNull(resolve())
         NotifPrefs.setChannelEnabled(context, APP, "chat", true)
         assertNull(resolve(live.copy(connected = false)))
         assertNull(resolve(live.copy(bonded = false)))
         assertNull(resolve(test = false))
-        assertEquals(BuzzPattern.Double, resolve())
+        assertEquals(BuzzPattern.Single, resolve())
         NotifPrefs.setBool(context, NotifPrefs.MASTER, false)
         assertNull(resolve())
     }
@@ -175,7 +227,7 @@ class WristAlertAppsTest {
             NotifPrefs.setChannelEnabled(context, own, IllnessAlertNotifier.CHANNEL_ID, true)
             NotifPrefs.setChannelEnabled(context, own, id, true)
             NotifPrefs.setChannelPattern(context, own, id, BuzzPattern.UntilTapped)
-            assertEquals(listOf(true to BuzzPattern.Double, true to BuzzPattern.UntilTapped), updates)
+            assertEquals(listOf(true to BuzzPattern.Single, true to BuzzPattern.UntilTapped), updates)
         } finally {
             stop()
         }
@@ -224,20 +276,20 @@ class WristAlertAppsTest {
 
     @Test
     fun customBuzzCountsStayWithTheirChannelAndPreserveOldLongPatterns() {
-        assertEquals(BuzzPattern.Custom(5), BuzzPattern.fromStored("Long"))
+        assertEquals(BuzzPattern(loops = 5), BuzzPattern.fromStored("Long"))
         assertEquals(BuzzPattern.Double, BuzzPattern.fromStored("Custom:0"))
         assertEquals(BuzzPattern.Double, BuzzPattern.fromStored("Custom:2147483648"))
         assertNull(BuzzPattern.parseCount("0"))
         for (value in listOf(9, 123, Int.MAX_VALUE)) {
             assertNull(BuzzPattern.parseCount(value.toString()))
-            assertEquals(BuzzPattern.Custom(8), BuzzPattern.fromStored("Custom:$value"))
+            assertEquals(BuzzPattern(loops = 8), BuzzPattern.fromStored("Custom:$value"))
         }
         for (value in 1..8) {
             assertEquals(value, BuzzPattern.parseCount(value.toString()))
-            val pattern = BuzzPattern.Custom(value)
+            val pattern = BuzzPattern(loops = value)
             NotifPrefs.setChannelPattern(context, APP, "messages", pattern)
             assertEquals(pattern, NotifPrefs.channelPattern(context, APP, "messages"))
-            assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, APP, "other"))
+            assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "other"))
         }
     }
 
@@ -344,7 +396,7 @@ class WristAlertAppsTest {
             .putBoolean("notif.channelEnabled.$own:$timer", true)
             .putString("notif.channelPattern.$own:$timer", "UntilTapped").apply()
         assertTrue(NotifPrefs.channelEnabled(context, own, inactivity))
-        assertEquals(BuzzPattern.Custom(4), NotifPrefs.channelPattern(context, own, inactivity))
+        assertEquals(BuzzPattern(loops = 4), NotifPrefs.channelPattern(context, own, inactivity))
         assertTrue(NotifPrefs.channelEnabled(context, own, stress))
         assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, own, stress))
         assertEquals(BuzzPattern.UntilTapped, NotifPrefs.channelPattern(context, own, timer))
@@ -478,6 +530,19 @@ class WristAlertAppsTest {
     }
 
     @Test
+    fun repeatOptionsRoundTripIndependentlyPerChannel() {
+        val chat = BuzzPattern.UntilTapped.copy(loops = 8, delaySeconds = 7, timeoutSeconds = 61, dismiss = false)
+        val calls = BuzzPattern.UntilDismissed.copy(loops = 1, dismiss = true)
+        NotifPrefs.setChannelPattern(context, APP, "chat", chat)
+        NotifPrefs.setChannelPattern(context, APP, "calls", calls)
+        assertEquals(chat, NotifPrefs.channelPattern(context, APP, "chat"))
+        assertEquals(calls, NotifPrefs.channelPattern(context, APP, "calls"))
+        assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "other"))
+        assertEquals(BuzzPattern.UntilTapped, BuzzPattern.fromStored("UntilTapped"))
+        assertEquals(BuzzPattern.UntilDismissed, BuzzPattern.fromStored("UntilDismissed"))
+    }
+
+    @Test
     fun newAppDefaultFollowsLegacySwitchAndOnlyAppliesOnDiscovery() {
         val own = context.packageName
         assertFalse(NotifPrefs.getBool(context, NotifPrefs.ENABLE_NEW_APPS, false))
@@ -561,7 +626,7 @@ class WristAlertAppsTest {
             .apply()
         NotifPrefs.rememberApp(context, APP, "first")
         assertTrue(NotifPrefs.channelEnabled(context, APP, "first"))
-        assertEquals(BuzzPattern.Custom(5), NotifPrefs.channelPattern(context, APP, "first"))
+        assertEquals(BuzzPattern(loops = 5), NotifPrefs.channelPattern(context, APP, "first"))
         NotifPrefs.setChannelEnabled(context, APP, "first", false)
         NotifPrefs.rememberApp(context, APP, "first", "Renamed")
         assertFalse(NotifPrefs.channelEnabled(context, APP, "first"))
@@ -596,20 +661,45 @@ class WristAlertAppsTest {
         assertFalse(NotifPrefs.channelEnabled(context, "other", "messages"))
         NotifPrefs.rememberApp(context, APP, "new")
         assertFalse(NotifPrefs.channelEnabled(context, APP, "new"))
-        assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, APP, "new"))
+        assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "new"))
         NotifPrefs.setChannelEnabled(context, APP, "messages", false)
         assertFalse(NotifPrefs.channelEnabled(context, APP, "messages"))
     }
 
     @Test
+    fun onlyIncomingCallsInheritLegacyOptInAndOtherCallsFollowTheirChannel() {
+        for (key in listOf("masterEnabled", "phoneEnabled", "voipEnabled")) {
+            NotifPrefs.setBool(context, "notif.calls.$key", true)
+        }
+        val notification = Notification().apply {
+            category = Notification.CATEGORY_CALL
+            extras = android.os.Bundle()
+        }
+        fun post(channel: String): Boolean {
+            discoverChannel(context, APP, channel, null, notification, callNotification(notification))
+            return NotifPrefs.channelEnabled(context, APP, channel)
+        }
+        assertFalse(post("outgoing"))
+        NotifPrefs.setChannelEnabled(context, APP, "outgoing", true)
+        assertTrue(post("outgoing"))
+        notification.extras.putInt(Notification.EXTRA_CALL_TYPE, Notification.CallStyle.CALL_TYPE_INCOMING)
+        assertTrue(post("ring"))
+        notification.extras.putInt(Notification.EXTRA_CALL_TYPE, Notification.CallStyle.CALL_TYPE_ONGOING)
+        assertFalse(post("ongoing"))
+        NotifPrefs.setChannelEnabled(context, APP, "ongoing", true)
+        assertTrue(post("ongoing"))
+        assertTrue(post("ring"))
+    }
+
+    @Test
     fun legacyCallsRequireBothSwitchesAndKeepManualChannelChoices() {
         NotifPrefs.setBool(context, "notif.calls.phoneEnabled", true)
-        assertFalse(NotifPrefs.legacyCallsEnabled(context, phone = true))
+        assertFalse(NotificationMigration.legacyCallsEnabled(context, phone = true))
         NotifPrefs.setBool(context, "notif.calls.masterEnabled", true)
-        assertTrue(NotifPrefs.legacyCallsEnabled(context, phone = true))
-        assertFalse(NotifPrefs.legacyCallsEnabled(context, phone = false))
+        assertTrue(NotificationMigration.legacyCallsEnabled(context, phone = true))
+        assertFalse(NotificationMigration.legacyCallsEnabled(context, phone = false))
         NotifPrefs.setBool(context, "notif.calls.voipEnabled", true)
-        assertTrue(NotifPrefs.legacyCallsEnabled(context, phone = false))
+        assertTrue(NotificationMigration.legacyCallsEnabled(context, phone = false))
         NotifPrefs.rememberApp(context, APP, "ring")
         NotifPrefs.rememberApp(context, APP, "ring", legacyPattern = BuzzPattern.UntilDismissed)
         assertTrue(NotifPrefs.channelEnabled(context, APP, "ring"))
@@ -655,7 +745,7 @@ class WristAlertAppsTest {
         for (id in listOf(APP, other)) {
             NotifPrefs.rememberApp(context, id, "old", "Old")
             NotifPrefs.setChannelEnabled(context, id, "old", true)
-            NotifPrefs.setChannelPattern(context, id, "old", BuzzPattern.Custom(5))
+            NotifPrefs.setChannelPattern(context, id, "old", BuzzPattern(loops = 5))
         }
         var apps = emptySet<String>()
         val stop = NotifPrefs.observeApps(context) { apps = it }
@@ -663,13 +753,13 @@ class WristAlertAppsTest {
             NotifPrefs.removeApp(context, APP)
             assertEquals(setOf(other), apps)
             assertTrue(NotifPrefs.channelEnabled(context, other, "old"))
-            assertEquals(BuzzPattern.Custom(5), NotifPrefs.channelPattern(context, other, "old"))
+            assertEquals(BuzzPattern(loops = 5), NotifPrefs.channelPattern(context, other, "old"))
             NotifPrefs.rememberApp(context, APP, "new", "New")
             assertEquals(setOf(APP, other), apps)
             assertFalse(NotifPrefs.channelEnabled(context, APP, "old"))
-            assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, APP, "old"))
+            assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "old"))
             val stopChannels = observeChannels(APP) {
-                assertEquals(listOf(WristAlertChannel("new", "New", false, BuzzPattern.Double)), it)
+                assertEquals(listOf(WristAlertChannel("new", "New", false, BuzzPattern.Single)), it)
             }
             stopChannels()
         } finally {
@@ -702,7 +792,7 @@ class WristAlertAppsTest {
         val stop = observeChannels(APP) { channels = it }
         try {
             NotifPrefs.rememberApp(context, APP, "messages")
-            assertEquals(listOf(WristAlertChannel("messages", "messages", false, BuzzPattern.Double)), channels)
+            assertEquals(listOf(WristAlertChannel("messages", "messages", false, BuzzPattern.Single)), channels)
             NotifPrefs.rememberApp(context, APP, "messages", "Messages")
             NotifPrefs.setChannelEnabled(context, APP, "messages", true)
             NotifPrefs.setChannelPattern(context, APP, "messages", BuzzPattern.Single)
@@ -730,7 +820,7 @@ class WristAlertAppsTest {
             assertEquals(2, counts)
             assertTrue(NotifPrefs.channelEnabled(context, APP, "two"))
             assertFalse(NotifPrefs.channelEnabled(context, "other", "two"))
-            assertEquals(BuzzPattern.Double, NotifPrefs.channelPattern(context, "other", "two"))
+            assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, "other", "two"))
             assertEquals(BuzzPattern.Triple, NotifPrefs.channelPattern(context, APP, "two"))
             assertEquals(BuzzPattern.Single, NotifPrefs.channelPattern(context, APP, "one"))
             NotifPrefs.removeApp(context, APP)
