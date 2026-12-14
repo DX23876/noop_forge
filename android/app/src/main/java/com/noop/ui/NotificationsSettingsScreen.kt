@@ -178,6 +178,7 @@ internal object NotifPrefs {
     private const val FILE = "noop_notif_prefs"
     private const val APP_PREFIX = "app."
     private const val ENABLED_SUFFIX = ".enabled"
+    const val ENABLE_NEW_APPS = "notif.allOtherApps"
     const val MASTER = "notif.masterEnabled"
     private const val SEEN_APPS = "notif.seenApps"
     const val FOLLOW_DND = "notif.followDnd"
@@ -188,7 +189,7 @@ internal object NotifPrefs {
     const val QUIET_END = "notif.quietEndMinutes"
     private const val CHANNELS_MIGRATED = "notif.channelSettingsV1"
     private const val BUILT_INS_MIGRATED = "notif.builtInWristAlertsV1"
-    private const val LEGACY_APP_PATTERN = "notif.legacyAppPattern."
+    private const val APP_DEFAULT_PATTERN = "notif.legacyAppPattern."
     private const val NAMES = "notif.channelName."
     private const val CHOICES = "notif.channelEnabled."
     private const val PATTERNS = "notif.channelPattern."
@@ -248,14 +249,14 @@ internal object NotifPrefs {
                     // pattern for discovery. Later versions already had individual channel choices.
                     if (old[key] == true && app !in appsWithChannels) {
                         val pattern = BuzzPattern.fromStored(old["app.$app.pattern"] as? String)
-                        edit.putString(LEGACY_APP_PATTERN + app, pattern.name)
+                        edit.putString(APP_DEFAULT_PATTERN + app, pattern.name)
                     }
                     edit.remove(key)
                 }
                 key.startsWith(APP_PREFIX) && key.endsWith(".pattern") -> edit.remove(key)
             }
         }
-        edit.putStringSet(SEEN_APPS, seen).remove("notif.allOtherApps").putBoolean(CHANNELS_MIGRATED, true).apply()
+        edit.putStringSet(SEEN_APPS, seen).putBoolean(CHANNELS_MIGRATED, true).apply()
     }
 
     fun getBool(ctx: Context, key: String, default: Boolean) =
@@ -302,7 +303,12 @@ internal object NotifPrefs {
         val edit = prefs.edit()
         if (id !in seen) edit.putStringSet(SEEN_APPS, seen + id)
         if (oldName == null && id != ctx.packageName) {
-            prefs.getString(LEGACY_APP_PATTERN + id, null)?.let { pattern ->
+            // Take the default once per app so later channels follow the same choice.
+            val defaultPattern = if (id !in seen && prefs.getBoolean(ENABLE_NEW_APPS, false)) {
+                edit.putString(APP_DEFAULT_PATTERN + id, BuzzPattern.Double.name)
+                BuzzPattern.Double.name
+            } else prefs.getString(APP_DEFAULT_PATTERN + id, null)
+            defaultPattern?.let { pattern ->
                 val suffix = "$id:$channelId"
                 if (!prefs.contains(CHOICES + suffix)) edit.putBoolean(CHOICES + suffix, true)
                 if (!prefs.contains(PATTERNS + suffix)) edit.putString(PATTERNS + suffix, pattern)
@@ -483,7 +489,7 @@ internal object NotifPrefs {
         val prefs = prefs(ctx)
         val seen = prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()
         val edit = prefs.edit().putStringSet(SEEN_APPS, seen - id)
-        edit.remove(LEGACY_APP_PATTERN + id)
+        edit.remove(APP_DEFAULT_PATTERN + id)
         val prefixes = listOf("$NAMES$id:", "$CHOICES$id:", "$PATTERNS$id:")
         for (key in prefs.all.keys) {
             if (prefixes.any { key.startsWith(it) }) edit.remove(key)
@@ -702,7 +708,11 @@ private fun AppNotificationsCard(
     val gap = chrome?.rowSpacing ?: Metrics.gap
     val radius = chrome?.cardRadius ?: Metrics.cardRadius
     // Expansion belongs to the package, including when filtering or recycling off-screen rows.
-    val own = LocalContext.current.packageName
+    val context = LocalContext.current
+    val own = context.packageName
+    var enableNewApps by remember(context) {
+        mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.ENABLE_NEW_APPS, false))
+    }
     var expandedApps by rememberSaveable {
         val active = channels.filterValues { rows -> rows.any { it.enabled } }.keys.toSet()
         mutableStateOf(if (targetChannel == null) active else active + own)
@@ -740,6 +750,14 @@ private fun AppNotificationsCard(
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.padding(bottom = gap)) {
                 chrome?.header?.invoke(null, null, null)
+                FormToggleRow(
+                    label = stringResource(R.string.notif_enable_new_apps),
+                    checked = enableNewApps,
+                    enabled = masterEnabled,
+                ) { enabled ->
+                    NotifPrefs.setBool(context, NotifPrefs.ENABLE_NEW_APPS, enabled)
+                    enableNewApps = enabled
+                }
                 Text(stringResource(R.string.notif_apps_discovery), style = NoopType.subhead, color = Palette.textSecondary)
                 AppSearch(query) { query = it }
             }

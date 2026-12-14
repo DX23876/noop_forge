@@ -9159,6 +9159,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="training_wrist_disabled">Чтобы получать эти сигналы, включите уведомления на запястье в настройках.</string>
     <string name="notif_manage_app_alerts">Управление оповещениями об уведомлениях приложений</string>
     <string name="notif_search_apps">Поиск приложений</string>
+    <string name="notif_enable_new_apps">Включать оповещения на браслете для новых приложений</string>
     <string name="notif_apps_discovery">Не видите приложение или канал? Они должны появиться в списке, как только вы получите от них уведомление.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d оповещение включено</item>

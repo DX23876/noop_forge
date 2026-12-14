@@ -8892,6 +8892,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="training_wrist_disabled">请在设置中开启手腕震动提醒以使用这些提示。</string>
     <string name="notif_manage_app_alerts">管理应用通知提醒</string>
     <string name="notif_search_apps">搜索应用</string>
+    <string name="notif_enable_new_apps">为新应用启用手腕提醒</string>
     <string name="notif_apps_discovery">找不到应用或通知渠道？收到来自该应用或渠道的通知后，它应该就会出现在这里。</string>
     <plurals name="notif_channels_enabled">
         <item quantity="other">%1$d 个提醒已开启</item>

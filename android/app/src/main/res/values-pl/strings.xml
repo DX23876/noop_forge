@@ -9158,6 +9158,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="training_wrist_disabled">Aby korzystać z tych sygnałów, włącz alerty na nadgarstku w ustawieniach.</string>
     <string name="notif_manage_app_alerts">Zarządzaj alertami dla powiadomień z aplikacji</string>
     <string name="notif_search_apps">Szukaj aplikacji</string>
+    <string name="notif_enable_new_apps">Włącz alerty na nadgarstku dla nowych aplikacji</string>
     <string name="notif_apps_discovery">Brakuje aplikacji lub kanału? Po otrzymaniu powiadomienia z tej aplikacji lub tego kanału wpis powinien pojawić się na liście.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d aktywny alert</item>

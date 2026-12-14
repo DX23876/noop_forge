@@ -434,6 +434,27 @@ class WristAlertAppsTest {
     }
 
     @Test
+    fun newAppDefaultFollowsLegacySwitchAndOnlyAppliesOnDiscovery() {
+        val own = context.packageName
+        assertFalse(NotifPrefs.getBool(context, NotifPrefs.ENABLE_NEW_APPS, false))
+        NotifPrefs.rememberApp(context, APP, "existing")
+        NotifPrefs.setBool(context, NotifPrefs.ENABLE_NEW_APPS, true)
+        NotifPrefs.rememberApp(context, APP, "later")
+        assertFalse(NotifPrefs.channelEnabled(context, APP, "later"))
+        NotifPrefs.rememberApp(context, own, "internal")
+        assertFalse(NotifPrefs.channelEnabled(context, own, "internal"))
+        NotifPrefs.rememberApp(context, "new", "first")
+        assertTrue(NotifPrefs.channelEnabled(context, "new", "first"))
+        NotifPrefs.setChannelEnabled(context, "new", "first", false)
+        NotifPrefs.setBool(context, NotifPrefs.ENABLE_NEW_APPS, false)
+        NotifPrefs.rememberApp(context, "new", "second")
+        assertTrue(NotifPrefs.channelEnabled(context, "new", "second"))
+        assertFalse(NotifPrefs.channelEnabled(context, "new", "first"))
+        NotifPrefs.rememberApp(context, "another", "first")
+        assertFalse(NotifPrefs.channelEnabled(context, "another", "first"))
+    }
+
+    @Test
     fun mainAppOptInAppliesOnDiscoveryUntilAppRemoval() {
         context.getSharedPreferences("noop_notif_prefs", 0).edit()
             .putBoolean("app.$APP.enabled", true)
@@ -468,6 +489,7 @@ class WristAlertAppsTest {
             .putBoolean("notif.channelEnabled.other:messages", true)
             .putBoolean("notif.allOtherApps", true)
             .apply()
+        assertTrue(NotifPrefs.getBool(context, NotifPrefs.ENABLE_NEW_APPS, false))
         val stop = NotifPrefs.observeApps(context) { assertEquals(setOf(APP, "other"), it) }
         stop()
         assertTrue(NotifPrefs.channelEnabled(context, APP, "messages"))

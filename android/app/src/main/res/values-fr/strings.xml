@@ -9086,6 +9086,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="training_wrist_disabled">Activez les alertes au poignet dans les réglages pour utiliser ces signaux.</string>
     <string name="notif_manage_app_alerts">Gérer les alertes pour les notifications des apps</string>
     <string name="notif_search_apps">Rechercher une app</string>
+    <string name="notif_enable_new_apps">Activer les alertes au poignet pour les nouvelles applications</string>
     <string name="notif_apps_discovery">Une appli ou un canal manque à la liste ? Il devrait apparaître ici dès que vous recevez une notification de cette appli ou de ce canal.</string>
     <plurals name="notif_channels_enabled">
         <item quantity="one">%1$d alerte active</item>
