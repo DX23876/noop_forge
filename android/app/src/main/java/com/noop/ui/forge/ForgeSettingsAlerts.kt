@@ -73,7 +73,6 @@ import com.noop.notif.QuietHoursDnd
 import com.noop.notif.QuietWake
 import com.noop.notif.ReportAnswerNotifier
 import com.noop.notif.TrainingLoadNotifier
-import com.noop.notif.WristAlertAccess
 import com.noop.ui.AppViewModel
 import com.noop.ui.CoachSettingsScreen
 import com.noop.ui.CoachSettingsSection
@@ -329,41 +328,6 @@ internal fun WristAlertsSection(
                 }
             }
         }
-    }
-}
-
-/** Every route to the app list requires listener access, including shortcuts to individual channels. */
-@Composable
-internal fun AppNotificationAccess(onBack: () -> Unit, content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    var granted by remember(context) { mutableStateOf(WristAlertAccess.granted(context)) }
-    LifecycleResumeEffect(context) {
-        granted = WristAlertAccess.granted(context)
-        onPauseOrDispose { }
-    }
-    val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        granted = WristAlertAccess.granted(context)
-        if (!granted) onBack()
-    }
-    if (granted) {
-        content()
-    } else {
-        AlertDialog(
-            onDismissRequest = onBack,
-            title = { Text(stringResource(R.string.notif_access_title)) },
-            text = { Text(stringResource(R.string.notif_access_explanation)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (!WristAlertAccess.openSettings(context) { settings.launch(it) }) {
-                        android.widget.Toast.makeText(context, R.string.notif_access_unavailable, android.widget.Toast.LENGTH_LONG).show()
-                        onBack()
-                    }
-                }) { Text(stringResource(R.string.onboarding_cta_continue)) }
-            },
-            dismissButton = {
-                TextButton(onClick = onBack) { Text(stringResource(R.string.forge_cancel)) }
-            },
-        )
     }
 }
 

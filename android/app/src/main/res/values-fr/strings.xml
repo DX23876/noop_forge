@@ -9102,6 +9102,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_workout_summary_detail">Consultez la durée de la séance, l’effort et la fréquence cardiaque moyenne, selon les données disponibles.</string>
     <string name="notif_quiet_start">Début des heures calmes</string>
     <string name="notif_quiet_end">Fin des heures calmes</string>
+    <string name="notif_access_other_apps">Autoriser l’accès aux notifications des autres applications</string>
     <string name="notif_access_title">Autoriser l’accès aux notifications ?</string>
     <string name="notif_access_explanation">Dans les paramètres Android, autorisez NOOP à accéder aux notifications. NOOP utilise les noms des applis et des canaux pour vous laisser choisir les alertes qui font vibrer le bracelet. NOOP ne lit pas le texte des messages.</string>
     <string name="notif_access_unavailable">Impossible d’ouvrir les paramètres d’accès aux notifications Android.</string>

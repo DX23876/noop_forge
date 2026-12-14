@@ -9176,6 +9176,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_workout_summary_detail">Sprawdź czas treningu, obciążenie i średnie tętno, jeśli dane są dostępne.</string>
     <string name="notif_quiet_start">Początek godzin ciszy</string>
     <string name="notif_quiet_end">Koniec godzin ciszy</string>
+    <string name="notif_access_other_apps">Zezwól na dostęp do powiadomień innych aplikacji</string>
     <string name="notif_access_title">Zezwolić na dostęp do powiadomień?</string>
     <string name="notif_access_explanation">W ustawieniach Androida zezwól NOOP na dostęp do powiadomień. NOOP używa nazw aplikacji i kanałów, aby umożliwić wybór alertów wywołujących wibracje opaski. Nie odczytuje treści wiadomości.</string>
     <string name="notif_access_unavailable">Nie można otworzyć ustawień dostępu do powiadomień Androida.</string>

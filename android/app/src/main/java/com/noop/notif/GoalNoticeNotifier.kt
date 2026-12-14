@@ -194,7 +194,7 @@ object GoalNoticeNotifier {
                 }
                 builder.addAction(0, context.getString(R.string.forge_gn_snooze), actionIntent(context, id, ACTION_SNOOZE, message))
             }
-            NotificationManagerCompat.from(context).notify(id, builder.build())
+            WristNotifications.post(context, id, builder.build())
         }.onFailure { android.util.Log.w("GoalNotice", "post failed: ${it.javaClass.simpleName} ${it.message}") }
     }
 

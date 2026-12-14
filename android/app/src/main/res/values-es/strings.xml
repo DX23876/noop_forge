@@ -9103,6 +9103,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_workout_summary_detail">Consulta la duración del ejercicio, el esfuerzo y la frecuencia cardíaca media cuando estén disponibles.</string>
     <string name="notif_quiet_start">Inicio de las horas de silencio</string>
     <string name="notif_quiet_end">Fin de las horas de silencio</string>
+    <string name="notif_access_other_apps">Permitir el acceso a notificaciones de otras apps</string>
     <string name="notif_access_title">¿Permitir el acceso a las notificaciones?</string>
     <string name="notif_access_explanation">En los ajustes de Android, permite que NOOP acceda a las notificaciones. NOOP usa los nombres de las apps y los canales para que elijas qué alertas hacen vibrar la pulsera. No lee el texto de los mensajes.</string>
     <string name="notif_access_unavailable">No se pudieron abrir los ajustes de acceso a las notificaciones de Android.</string>

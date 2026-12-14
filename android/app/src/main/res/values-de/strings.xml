@@ -9025,6 +9025,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_workout_summary_detail">Sieh Trainingsdauer, Belastung und durchschnittliche Herzfrequenz, sofern verfügbar.</string>
     <string name="notif_quiet_start">Beginn der Ruhezeit</string>
     <string name="notif_quiet_end">Ende der Ruhezeit</string>
+    <string name="notif_access_other_apps">Benachrichtigungszugriff für andere Apps erlauben</string>
     <string name="notif_access_title">Benachrichtigungszugriff erlauben?</string>
     <string name="notif_access_explanation">Erlaube NOOP in den Android-Einstellungen den Zugriff auf Benachrichtigungen. Anhand der App- und Kanalnamen kannst du auswählen, was am Handgelenk vibriert. NOOP liest keine Nachrichtentexte.</string>
     <string name="notif_access_unavailable">Die Android-Einstellungen für den Benachrichtigungszugriff lassen sich nicht öffnen.</string>

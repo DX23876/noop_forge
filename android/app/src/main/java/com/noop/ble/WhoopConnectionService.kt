@@ -737,6 +737,7 @@ class WhoopConnectionService : Service() {
                 0
             }
         ServiceCompat.startForeground(this, NOTIF_ID, notification, type)
+        com.noop.notif.WristNotifications.posted(this, NOTIF_ID, notification)
     }.isSuccess
 
     /** Signature of the fields the notification actually renders (#216). The live HR stream emits ~1 Hz
@@ -761,8 +762,7 @@ class WhoopConnectionService : Service() {
         // Defensive: a notify() throw (OEM quirk, revoked POST_NOTIFICATIONS on some ROMs) must not
         // crash the collector and tear down the connection we exist to keep alive.
         runCatching {
-            val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            mgr.notify(NOTIF_ID, buildNotification(state, recoveryPct))
+            com.noop.notif.WristNotifications.post(this, NOTIF_ID, buildNotification(state, recoveryPct))
         }
     }
 

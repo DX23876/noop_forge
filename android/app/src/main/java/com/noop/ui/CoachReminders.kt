@@ -137,7 +137,7 @@ object CoachReminders {
                     android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
                 .build()
-            NotificationManagerCompat.from(context).notify(id, n)
+            com.noop.notif.WristNotifications.post(context, id, n)
         }
     }
 

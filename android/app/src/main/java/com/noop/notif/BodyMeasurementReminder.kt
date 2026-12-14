@@ -130,7 +130,7 @@ class BodyReminderWorker(context: Context, parameters: WorkerParameters) : Corou
                 .setStyle(NotificationCompat.BigTextStyle().bigText(localized.getString(
                     if (daily) R.string.body_reminder_weigh_body else R.string.body_reminder_measure_body)))
                 .setContentIntent(pending).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER).build()
-            notifications.notify(if (daily) BodyMeasurementReminder.DAILY_ID else BodyMeasurementReminder.WEEKLY_ID, 0, notification)
+            WristNotifications.post(context, if (daily) BodyMeasurementReminder.DAILY_ID else BodyMeasurementReminder.WEEKLY_ID, 0, notification)
         }
     }
 

@@ -95,7 +95,7 @@ object MorningAdviceNotifier {
             .setContentIntent(open).setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS).setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
-        NotificationManagerCompat.from(context).notify(ID, n)
+        WristNotifications.post(context, ID, n)
     }
 
     private fun ensureChannel(context: Context) {

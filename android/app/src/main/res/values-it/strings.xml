@@ -9071,6 +9071,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_workout_summary_detail">Consulta durata, sforzo e frequenza cardiaca media dell’allenamento, se disponibili.</string>
     <string name="notif_quiet_start">Inizio ore di silenzio</string>
     <string name="notif_quiet_end">Fine ore di silenzio</string>
+    <string name="notif_access_other_apps">Consenti accesso alle notifiche di altre app</string>
     <string name="notif_access_title">Consentire l’accesso alle notifiche?</string>
     <string name="notif_access_explanation">Nelle impostazioni di Android, consenti a NOOP di accedere alle notifiche. NOOP usa i nomi delle app e dei canali per farti scegliere quali avvisi fanno vibrare il cinturino. Non legge il testo dei messaggi.</string>
     <string name="notif_access_unavailable">Impossibile aprire le impostazioni di accesso alle notifiche di Android.</string>

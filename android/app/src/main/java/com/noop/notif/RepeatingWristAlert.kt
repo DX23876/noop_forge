@@ -4,7 +4,7 @@ import android.os.Handler
 import android.os.SystemClock
 import com.noop.ui.BuzzPattern
 
-/** Strap double taps stop this timer. Notification dismissal is handled by the listener. */
+/** Strap double taps stop this timer. Dismissal-based patterns use DismissalAlerts. */
 internal class RepeatingWristAlert(private val handler: Handler, private val buzz: (Int) -> Unit) : Runnable {
     private var repeating: (() -> BuzzPattern?)? = null
     private var dueAt = 0L

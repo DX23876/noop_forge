@@ -107,7 +107,7 @@ object ReportAnswerNotifier {
                     .setAutoCancel(true)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .build()
-                NotificationManagerCompat.from(context).notify(NOTIF_BASE + index, n)
+                WristNotifications.post(context, NOTIF_BASE + index, n)
             }
         }
     }

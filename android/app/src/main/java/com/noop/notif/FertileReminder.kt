@@ -115,7 +115,7 @@ class FertileReminderWorker(context: Context, parameters: WorkerParameters) : Co
                     .setVisibility(if (quiet) NotificationCompat.VISIBILITY_PRIVATE else NotificationCompat.VISIBILITY_PUBLIC)
                     .setContentIntent(pending).setAutoCancel(true)
                     .setCategory(NotificationCompat.CATEGORY_REMINDER).build()
-                notifications.notify(if (eve) EVE else START, 0, notification)
+                WristNotifications.post(context, if (eve) EVE else START, 0, notification)
             }
         }
     }

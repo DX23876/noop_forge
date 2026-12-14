@@ -98,7 +98,7 @@ class SessionRatingReminderWorker(context: Context, parameters: WorkerParameters
                     .setContentText(localized.getString(R.string.forge_rating_reminder_body, candidate.sport))
                     .setContentIntent(pending).setAutoCancel(true)
                     .setCategory(NotificationCompat.CATEGORY_REMINDER).build()
-                notifications.notify(candidate.id, 0, notification)
+                WristNotifications.post(context, candidate.id, 0, notification)
             }
         }
     }

@@ -187,7 +187,7 @@ class WorkoutVoice(context: Context) {
                                                 android.app.NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null) })
             val pending = android.app.PendingIntent.getActivity(app, 0, appLaunchIntent(app),
                 android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
-            n.notify(WARNING_ID, 0, androidx.core.app.NotificationCompat.Builder(app, WARNING_CHANNEL)
+            com.noop.notif.WristNotifications.post(app, WARNING_ID, 0, androidx.core.app.NotificationCompat.Builder(app, WARNING_CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_heart).setContentTitle(r.getString(R.string.wv_warnings)).setContentText(text)
                 .setContentIntent(pending).setAutoCancel(true).setSilent(true).build())
         }

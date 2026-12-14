@@ -14,7 +14,7 @@ import com.noop.ui.appLaunchIntent
 
 /**
  * Posts the phone reminder when the detector finds an eligible sedentary stretch.
- * The notification listener independently decides whether to buzz the strap.
+ * The channel settings independently control wrist alerts.
  */
 object InactivityNotifier {
     internal const val CHANNEL_ID = "noop_inactivity"
@@ -49,7 +49,7 @@ object InactivityNotifier {
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .build()
-            NotificationManagerCompat.from(context).notify(NOTIF_ID, n)
+            WristNotifications.post(context, NOTIF_ID, n)
         }
     }
 

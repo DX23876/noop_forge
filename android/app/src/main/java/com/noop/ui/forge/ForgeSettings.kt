@@ -795,9 +795,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
             PageTitle(stringResource(R.string.donation_title), onBack)
             RawDonationSection()
         }
-        ForgeSettingsSub.WristAlerts -> AppNotificationAccess(onBack) {
-            Hosted(stringResource(sub.titleRes), onBack) { NotificationsSettingsScreen(viewModel) }
-        }
+        ForgeSettingsSub.WristAlerts -> Hosted(stringResource(sub.titleRes), onBack) { NotificationsSettingsScreen(viewModel) }
         ForgeSettingsSub.Rhythm -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.RhythmRoute(viewModel) }
         ForgeSettingsSub.Charge, ForgeSettingsSub.HealthWellness, ForgeSettingsSub.Advanced ->
             Hosted(stringResource(sub.titleRes), onBack) {

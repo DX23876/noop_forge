@@ -116,7 +116,7 @@ class JournalReminderWorker(context: Context, parameters: WorkerParameters) : Co
                 NotificationChannel(CHANNEL, localized.getString(R.string.journal_reminder_title), NotificationManager.IMPORTANCE_DEFAULT))
             val pending = PendingIntent.getActivity(context, REQUEST, appLaunchIntent(context).putExtra(JournalNavigation.EXTRA, true),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            notifications.notify(JournalReminder.ID, 0, NotificationCompat.Builder(context, CHANNEL)
+            WristNotifications.post(context, JournalReminder.ID, 0, NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(localized.getString(R.string.journal_reminder_title))
                 .setContentText(localized.getString(R.string.journal_reminder_body))

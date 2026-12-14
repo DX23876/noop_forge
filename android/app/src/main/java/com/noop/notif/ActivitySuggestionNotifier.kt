@@ -116,7 +116,7 @@ object ActivitySuggestionNotifier {
                 .addAction(0, r.label("notTraining"), action(ACTION_NOT_TRAINING, 2))
                 .setAutoCancel(true)
                 .build()
-            NotificationManagerCompat.from(context).notify(id, n)
+            WristNotifications.post(context, id, n)
         }
     }
 

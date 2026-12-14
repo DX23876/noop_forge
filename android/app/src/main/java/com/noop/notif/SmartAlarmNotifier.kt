@@ -50,7 +50,7 @@ object SmartAlarmNotifier {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()
-            NotificationManagerCompat.from(context).notify(NOTIF_ID, n)
+            WristNotifications.post(context, NOTIF_ID, n)
         }
     }
 

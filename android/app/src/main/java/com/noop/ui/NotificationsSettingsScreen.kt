@@ -5,7 +5,8 @@ import com.noop.ble.LiveState
 import com.noop.notif.InactivityNotifier
 import com.noop.notif.NoopWristChannels
 import com.noop.notif.StressCheckInNotifier
-import com.noop.ui.forge.AppNotificationAccess
+import com.noop.notif.WristAlertAccess
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.FeatureShortcut
 import com.noop.ui.forge.ForgeBackdrop
@@ -381,14 +382,15 @@ internal object NotifPrefs {
     }
 
     // The parent needs only enabled IDs. Keep the set current without rescanning all preferences per edit.
-    fun observeEnabledChannels(ctx: Context, onChanged: (Int) -> Unit): () -> Unit {
+    fun observeEnabledChannels(ctx: Context, includeExternal: Boolean = true, onChanged: (Int) -> Unit): () -> Unit {
         val prefs = prefs(ctx)
         val ownPrefix = "$CHOICES${ctx.packageName}:"
         var hidden = emptySet<String>()
         val enabled = mutableSetOf<String>()
+        fun tracked(key: String) = key.startsWith(if (includeExternal) CHOICES else ownPrefix)
         fun reload() {
             enabled.clear()
-            prefs.all.forEach { (key, value) -> if (key.startsWith(CHOICES) && value == true) enabled.add(key) }
+            prefs.all.forEach { (key, value) -> if (tracked(key) && value == true) enabled.add(key) }
         }
         fun publish() {
             onChanged(enabled.size - hidden.count { ownPrefix + it in enabled })
@@ -397,7 +399,7 @@ internal object NotifPrefs {
             if (key == null) {
                 reload()
                 publish()
-            } else if (key.startsWith(CHOICES)) {
+            } else if (tracked(key)) {
                 val changed = if (prefs.getBoolean(key, false)) enabled.add(key) else enabled.remove(key)
                 if (changed) publish()
             }
@@ -681,11 +683,50 @@ fun NotificationsSettingsScreen(vm: AppViewModel, targetChannel: String? = null)
 internal fun rememberEnabledChannels(): Int {
     val context = LocalContext.current
     var counts by remember(context) { mutableStateOf(0) }
-    DisposableEffect(context) {
-        val stopObserving = NotifPrefs.observeEnabledChannels(context) { counts = it }
+    val access = rememberNotificationAccess()
+    DisposableEffect(context, access) {
+        val stopObserving = NotifPrefs.observeEnabledChannels(context, access) { counts = it }
         onDispose { stopObserving() }
     }
     return counts
+}
+
+@Composable
+private fun rememberNotificationAccess(): Boolean {
+    val context = LocalContext.current
+    var granted by remember(context) { mutableStateOf(WristAlertAccess.granted(context)) }
+    LifecycleResumeEffect(context) {
+        granted = WristAlertAccess.granted(context)
+        onPauseOrDispose { }
+    }
+    return granted
+}
+
+@Composable
+private fun NotificationAccessButton(enabled: Boolean) {
+    val context = LocalContext.current
+    var prompt by rememberSaveable { mutableStateOf(false) }
+    PillButton(stringResource(R.string.notif_access_other_apps), Icons.Filled.NotificationsActive, enabled) {
+        prompt = true
+    }
+    if (prompt) {
+        AlertDialog(
+            onDismissRequest = { prompt = false },
+            title = { Text(stringResource(R.string.notif_access_title)) },
+            text = { Text(stringResource(R.string.notif_access_explanation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    prompt = false
+                    if (!WristAlertAccess.openSettings(context) { context.startActivity(it) }) {
+                        android.widget.Toast.makeText(context, R.string.notif_access_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(stringResource(R.string.onboarding_cta_continue)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { prompt = false }) { Text(stringResource(R.string.forge_cancel)) }
+            },
+        )
+    }
 }
 
 // MARK: - Strap status
@@ -737,6 +778,7 @@ private fun AppNotificationsCard(
     // Expansion belongs to the package, including when filtering or recycling off-screen rows.
     val context = LocalContext.current
     val own = context.packageName
+    val access = rememberNotificationAccess()
     var enableNewApps by remember(context) {
         mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.ENABLE_NEW_APPS, false))
     }
@@ -777,15 +819,16 @@ private fun AppNotificationsCard(
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.padding(bottom = gap)) {
                 chrome?.header?.invoke(null, null, null)
+                if (!access) NotificationAccessButton(masterEnabled)
                 FormToggleRow(
                     label = stringResource(R.string.notif_enable_new_apps),
                     checked = enableNewApps,
-                    enabled = masterEnabled,
+                    enabled = masterEnabled && access,
                 ) { enabled ->
                     NotifPrefs.setBool(context, NotifPrefs.ENABLE_NEW_APPS, enabled)
                     enableNewApps = enabled
                 }
-                Text(stringResource(R.string.notif_apps_discovery), style = NoopType.subhead, color = Palette.textSecondary)
+                if (access) Text(stringResource(R.string.notif_apps_discovery), style = NoopType.subhead, color = Palette.textSecondary)
                 AppSearch(query) { query = it }
             }
         }
@@ -798,13 +841,14 @@ private fun AppNotificationsCard(
         }
         matches.forEachIndexed { index, app ->
             val rows = channels[app.id].orEmpty()
-            val active = rows.any { it.enabled }
+            val interactive = masterEnabled && (app.id == own || access)
+            val active = interactive && rows.any { it.enabled }
             val expanded = app.id in expandedApps
             val last = index == matches.lastIndex
             item(key = "app:${app.id}", contentType = "app") {
-                AlertListRow(last && (!expanded || rows.isEmpty()), masterEnabled) {
+                AlertListRow(last && (!expanded || rows.isEmpty()), interactive) {
                     if (index > 0) RowDivider()
-                    AppRow(app, active, expanded) {
+                    AppRow(app, active, expanded, interactive) {
                         expandedApps = if (expanded) expandedApps - app.id else expandedApps + app.id
                     }
                     if (expanded) {
@@ -820,9 +864,9 @@ private fun AppNotificationsCard(
             if (expanded) {
                 items(rows, key = { "channel:${app.id}:${it.id}" }, contentType = { "channel" }) { channel ->
                     val target = app.id == own && channel.id == targetChannel
-                    AlertListRow(last && channel.id == rows.last().id, masterEnabled,
+                    AlertListRow(last && channel.id == rows.last().id, interactive,
                         highlighted = target && highlighted == channel.id) {
-                        AppChannelRow(app.id, channel, masterEnabled, onTest)
+                        AppChannelRow(app.id, channel, interactive, onTest)
                         if (target && NoopWristChannels.shared(channel.id)) {
                             Text(stringResource(R.string.wrist_shared_help), style = NoopType.footnote,
                                 color = Palette.textSecondary, modifier = Modifier.padding(start = Metrics.space16))
@@ -872,6 +916,7 @@ private fun AppRow(
     app: NotifApp,
     active: Boolean,
     channelsExpanded: Boolean,
+    interactive: Boolean,
     onToggle: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -900,6 +945,7 @@ private fun AppRow(
             .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(10.dp))
             .combinedClickable(
+                enabled = interactive,
                 onClickLabel = stringResource(R.string.notif_app_channels),
                 onClick = onToggle,
                 onLongClickLabel = if (removable) removeLabel else null,
@@ -967,7 +1013,7 @@ internal fun WristChannelShortcut(id: String) {
         } else {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 Hosted(stringResource(R.string.fsp3_wrist_apps), close) {
-                    AppNotificationAccess(close) { NotificationsSettingsScreen(vm, targetChannel = id) }
+                    NotificationsSettingsScreen(vm, targetChannel = id)
                 }
             }
         }

@@ -206,7 +206,7 @@ private fun restEnded(context: Context) {
     }
 }
 
-/** A visible workout uses the channel directly. Background posts go through the notification listener. */
+/** A visible workout uses the channel directly. Background posts use the shared NOOP notification path. */
 internal object RestNotification {
     /**
      * A channel's sound and vibration are fixed once it exists, so each combination of the two Training settings has
@@ -309,7 +309,7 @@ internal object RestNotification {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setAutoCancel(true)
             .build()
-        runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, n) }
+        runCatching { com.noop.notif.WristNotifications.post(context, NOTIFICATION_ID, n) }
     }
 }
 

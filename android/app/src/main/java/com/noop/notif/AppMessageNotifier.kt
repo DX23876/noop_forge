@@ -116,7 +116,7 @@ object AppMessageNotifier {
                 // The channel is IMPORTANCE_HIGH; an urgent message keeps the heads-up, the rest stay quieter.
                 .setPriority(if (urgent) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
                 .build()
-            NotificationManagerCompat.from(context).notify(notifId, n)
+            WristNotifications.post(context, notifId, n)
         }
     }
 }

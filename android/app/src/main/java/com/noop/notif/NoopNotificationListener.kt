@@ -33,6 +33,7 @@ class NoopNotificationListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap?) {
         val ctx = applicationContext
+        if (sbn.packageName == ctx.packageName) return
         val n = sbn.notification ?: return
 
         if (!NotifPrefs.getBool(ctx, NotifPrefs.MASTER, false)) return dismissedAlerts.clear()
@@ -76,7 +77,7 @@ class NoopNotificationListener : NotificationListenerService() {
     }
 }
 
-/** Listener callbacks and the timer run on the main thread. Concurrent posts share one cadence. */
+/** Callers and the timer run on the main thread. Concurrent posts share one cadence. */
 internal class DismissalAlerts(private val handler: Handler) : Runnable {
     private val active = mutableMapOf<String, () -> Boolean>()
     private var emit: (() -> Unit)? = null

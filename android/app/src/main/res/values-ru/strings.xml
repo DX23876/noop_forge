@@ -9177,6 +9177,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_workout_summary_detail">Узнайте длительность тренировки, нагрузку и средний пульс, если данные доступны.</string>
     <string name="notif_quiet_start">Начало часов тишины</string>
     <string name="notif_quiet_end">Конец часов тишины</string>
+    <string name="notif_access_other_apps">Разрешить доступ к уведомлениям других приложений</string>
     <string name="notif_access_title">Разрешить доступ к уведомлениям?</string>
     <string name="notif_access_explanation">В настройках Android разрешите NOOP доступ к уведомлениям. По названиям приложений и каналов вы сможете выбрать, какие уведомления вызовут вибрацию браслета. NOOP не читает текст сообщений.</string>
     <string name="notif_access_unavailable">Не удалось открыть настройки доступа к уведомлениям Android.</string>

@@ -43,6 +43,45 @@ class WristAlertAppsTest {
     ) = kotlinx.coroutines.runBlocking { NotifPrefs.observeChannelIndex(context, labels) { id, rows -> if (id == app) update(rows) } }
 
     @Test
+    fun ownPostsCanBeTrackedByTagWithoutListenerAccess() {
+        val manager = context.getSystemService(NotificationManager::class.java)!!
+        val channel = "own-test"
+        manager.createNotificationChannel(NotificationChannel(channel, "Own", NotificationManager.IMPORTANCE_DEFAULT))
+        val notification = Notification.Builder(context, channel).setSmallIcon(android.R.drawable.ic_dialog_info).build()
+        WristNotifications.post(context, "first", 0, notification)
+        WristNotifications.post(context, "second", 0, notification)
+        assertTrue(WristNotifications.activeKey(manager, "first", 0, channel) != null)
+        assertNull(WristNotifications.activeKey(manager, "first", 0, "other"))
+        manager.cancel("first", 0)
+        assertNull(WristNotifications.activeKey(manager, "first", 0, channel))
+        assertTrue(WristNotifications.activeKey(manager, "second", 0, channel) != null)
+    }
+
+    @Test
+    fun withoutAccessOnlyOwnEnabledChannelsCountAndTheListenerIgnoresOwnPosts() {
+        val own = context.packageName
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+        NotifPrefs.setChannelEnabled(context, APP, "news", true)
+        var count = 0
+        val stop = NotifPrefs.observeEnabledChannels(context, includeExternal = false) { count = it }
+        val service = Robolectric.buildService(NoopNotificationListener::class.java).create()
+        try {
+            val initial = count
+            NotifPrefs.setChannelEnabled(context, APP, "chat", true)
+            assertEquals(initial, count)
+            NotifPrefs.setChannelEnabled(context, own, "local", true)
+            assertEquals(initial + 1, count)
+            service.get().onNotificationPosted(StatusBarNotification(own, own, 1, null, 10001, 0, 0,
+                Notification.Builder(context, "local").build(), Process.myUserHandle(), 0L))
+            NotifPrefs.observeApps(context) { assertFalse(own in it) }.invoke()
+            assertTrue(NotifPrefs.channelEnabled(context, APP, "news"))
+        } finally {
+            service.destroy()
+            stop()
+        }
+    }
+
+    @Test
     fun everyPatternChecksSourceVisibilityWithoutBlockingOtherAppsWithTheSameChannelId() {
         val own = context.packageName
         val id = IllnessAlertNotifier.CHANNEL_ID

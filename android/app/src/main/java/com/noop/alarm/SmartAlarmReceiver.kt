@@ -49,8 +49,7 @@ class SmartAlarmReceiver : BroadcastReceiver() {
         // Defensive: a notify() throw (OEM quirk / revoked POST_NOTIFICATIONS) must not crash the
         // broadcast. The system alarm sound below is the fallback-of-the-fallback audible cue.
         runCatching {
-            val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            mgr.notify(NOTIF_ID, buildNotification(context, smart))
+            com.noop.notif.WristNotifications.post(context, NOTIF_ID, buildNotification(context, smart))
         }
     }
 

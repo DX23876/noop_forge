@@ -220,7 +220,7 @@ object ScheduledReportNotifier {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
-        NotificationManagerCompat.from(context).notify(id, n)
+        WristNotifications.post(context, id, n)
     }
 
     private fun ensureChannel(context: Context) {

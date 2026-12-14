@@ -98,7 +98,7 @@ object TrainingLoadNotifier {
                 .setCategory(NotificationCompat.CATEGORY_STATUS).setPriority(NotificationCompat.PRIORITY_LOW)
                 .build()
             // One id per lane, so a second lane's alert never replaces the first's.
-            NotificationManagerCompat.from(context).notify(if (strength) 4211 else 4212, n)
+            WristNotifications.post(context, if (strength) 4211 else 4212, n)
         }
     }
 

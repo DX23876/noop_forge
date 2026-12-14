@@ -12,7 +12,7 @@ import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.appLaunchIntent
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Optional phone notification for the breathing prompt. Wrist mirroring is handled by the listener. */
+/** Optional phone notification for the breathing prompt. The channel settings control wrist alerts. */
 internal object StressCheckInNotifier {
     const val CHANNEL_ID = "noop_stress_check_in"
     private const val ID = 4251
@@ -47,7 +47,7 @@ internal object StressCheckInNotifier {
             .setAutoCancel(true)
             .build()
         try {
-            manager.notify(ID, notification)
+            WristNotifications.post(context, ID, notification)
         } catch (_: SecurityException) {
             // Posting permission can change while the in-app prompt is being shown.
         }

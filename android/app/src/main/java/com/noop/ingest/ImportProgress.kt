@@ -212,7 +212,7 @@ object ImportProgress {
                 .setCategory(NotificationCompat.CATEGORY_PROGRESS)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build()
-            manager.notify(NOTIF_ID, notification)
+            com.noop.notif.WristNotifications.post(context, NOTIF_ID, notification)
         }
     }
 
