@@ -546,7 +546,7 @@ internal object NotifPrefs {
         return channelPattern(ctx, appId, channelId)
     }
 
-    fun tapToDismiss(ctx: Context): Boolean = getBool(ctx, TAP_TO_DISMISS, true)
+    fun tapToDismiss(ctx: Context): Boolean = getBool(ctx, TAP_TO_DISMISS, false)
 
     /** Read at delivery time so queued cues follow changes to wrist settings and wear state. */
     fun canBuzz(ctx: Context, worn: Boolean, at: Calendar? = null, gate: String? = null): Boolean {
