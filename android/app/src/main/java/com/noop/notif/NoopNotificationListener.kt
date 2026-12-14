@@ -75,7 +75,7 @@ class NoopNotificationListener : NotificationListenerService() {
         val ble = (application as? NoopApplication)?.ble ?: return
         val pattern = NotifPrefs.channelPattern(ctx, app, channelId)
         val ringStarted = if (incoming) ringingSince.getOrPut(key, SystemClock::elapsedRealtime) else null
-        val dismiss = {
+        val dismiss: () -> Unit = {
             try {
                 cancelNotification(key)
             } catch (_: SecurityException) {
