@@ -741,7 +741,7 @@ private fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric
     val colors = Forge.colors
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         // The label keeps its domain's colour; only the ring follows the value (`DigestOrganicRingRow.cell`).
-        Text(stringResource(labelRes).uppercase(), style = Forge.type.overline, color = labelTint, maxLines = 1)
+        Text(stringResource(labelRes), style = Forge.type.overline, color = labelTint, maxLines = 1)
         Box(Modifier.fillMaxWidth().height(diameter), contentAlignment = Alignment.Center) {
             OrganicRing(s?.thisWeek?.takeIf { it.n > 0 }?.mean, tint, diameter, metric, Modifier.requiredSize(diameter), format)
         }
@@ -811,7 +811,7 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(title.uppercase(), style = Forge.type.overline, color = colors.textSecondary, maxLines = 1,
+                Text(title, style = Forge.type.overline, color = colors.textSecondary, maxLines = 1,
                      overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary)
             }
@@ -911,7 +911,7 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
     val colors = Forge.colors
     val locale = Locale.getDefault()
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(titleRes).uppercase(), style = Forge.type.overline, color = colors.textSecondary,
+        Text(stringResource(titleRes), style = Forge.type.overline, color = colors.textSecondary,
              maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(ForgeMetrics.space1))
         val avg = average
@@ -1163,7 +1163,7 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
         // The caption under the title, as on the iPhone: beside it, a long worn caption squeezed the title into a
         // break in the middle of the word.
         Column {
-            Text(stringResource(R.string.forge_tr_calendar).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+            Text(stringResource(R.string.forge_tr_calendar), style = Forge.type.overline, color = colors.textSecondary)
             Text(title, style = Forge.type.headline, color = colors.text, maxLines = 1)
             Text(if (worn && wc != null) wc.caption else stringResource(R.string.forge_tr_n_days, scored),
                  style = Forge.type.footnote, color = colors.textTertiary)

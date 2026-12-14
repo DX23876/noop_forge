@@ -755,7 +755,7 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
             // The hero's provenance, a quiet caption in its top corner as on iOS: who supplied the inputs, from the
             // core's resolver (`ScoreProvenance`). Each ring already speaks its value, so screen readers skip it.
             heroSourceLabel(day?.heroSource.orEmpty())?.let { label ->
-                Text(label.uppercase(), style = Forge.type.overline, color = colors.textTertiary, maxLines = 1,
+                Text(label, style = Forge.type.overline, color = colors.textTertiary, maxLines = 1,
                      modifier = Modifier.align(Alignment.TopEnd)
                          .padding(top = ForgeMetrics.space2, end = ForgeMetrics.space4)
                          .clearAndSetSemantics {})
@@ -992,7 +992,7 @@ internal fun TodayEnergy(compact: TileSize? = null) {
     }
     ForgeCard(Modifier.fillMaxWidth().clickable { open = true }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_ed_title).uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary,
+            Text(stringResource(R.string.forge_ed_title), style = Forge.type.overline, color = Forge.colors.textSecondary,
                  modifier = Modifier.weight(1f))
             Text(stringResource(when (s.confidence) {
                 "solid" -> R.string.forge_et_measured

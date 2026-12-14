@@ -245,7 +245,7 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
                                     hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
                                     lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = colors.text,
                                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-            else Text(label.uppercase(), style = Forge.type.overline.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+            else Text(label, style = Forge.type.overline.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
                       lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = colors.textSecondary, maxLines = 2,
                       overflow = TextOverflow.Ellipsis)
         }
@@ -312,7 +312,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     // The new design heads its sections as iOS's ForgeSectionTitle (`ForgeFont.section`, 20 pt bold), in sentence case.
     if (ForgeDesign.preview) Text(text, style = Forge.type.title2, color = Forge.colors.text,
                                   modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
-    else Text(text.uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary,
+    else Text(text, style = Forge.type.overline, color = Forge.colors.textSecondary,
               modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
 }
 

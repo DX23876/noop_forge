@@ -296,7 +296,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                     }
                     heroSourceLabel(sources)?.let { label ->
                         Spacer(Modifier.height(ForgeMetrics.space3))
-                        Text(label.uppercase(), style = Forge.type.overline, color = Forge.colors.rest, maxLines = 1,
+                        Text(label, style = Forge.type.overline, color = Forge.colors.rest, maxLines = 1,
                              modifier = Modifier.background(Forge.colors.rest.copy(alpha = 0.12f), RoundedCornerShape(50))
                                  .border(1.dp, Forge.colors.rest.copy(alpha = 0.35f), RoundedCornerShape(50))
                                  .padding(horizontal = ForgeMetrics.space3, vertical = 4.dp))
@@ -478,7 +478,7 @@ private fun Header(night: CoreRead.Night?, zone: ZoneId, canBack: Boolean, canFo
                                                                             end = ForgeMetrics.space1),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title.uppercase(), style = Forge.type.overline, color = Forge.sceneInk.secondary, maxLines = 1,
+            Text(title, style = Forge.type.overline, color = Forge.sceneInk.secondary, maxLines = 1,
                  overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.forge_sleep_performance), style = Forge.type.title2, color = Forge.sceneInk.text,
                  maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -593,7 +593,7 @@ private fun TimeColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
         Icon(icon, contentDescription = null, tint = tint)
         Spacer(Modifier.width(ForgeMetrics.space2))
         Column {
-            Text(label.uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary, maxLines = 1)
+            Text(label, style = Forge.type.overline, color = Forge.colors.textSecondary, maxLines = 1)
             Text(time, style = Forge.type.title2, color = Forge.colors.text, maxLines = 1)
         }
     }
@@ -613,7 +613,7 @@ private fun Breakdown(night: CoreRead.Night, zone: ZoneId, days: List<com.noop.d
     // than 0.95 read "9500 %" here while the card a tap away read "95 %".
     val efficiency = rememberNightFacts(night, days)?.efficiencyPct?.roundToInt()
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.forge_stage_breakdown).uppercase(), style = Forge.type.overline,
+        Text(stringResource(R.string.forge_stage_breakdown), style = Forge.type.overline,
              color = colors.textSecondary)
         Text(if (efficiency == null) stringResource(R.string.forge_sl_in_bed_only, hm(summary.inBedMin))
              else stringResource(R.string.forge_in_bed, hm(summary.inBedMin), efficiency),
@@ -622,12 +622,12 @@ private fun Breakdown(night: CoreRead.Night, zone: ZoneId, days: List<com.noop.d
         Row {
             Column(Modifier.weight(1f)) {
                 Text(hm(summary.asleepMin), style = Forge.type.title1, color = colors.text, maxLines = 1)
-                Text(stringResource(R.string.forge_hours_of_sleep).uppercase(), style = Forge.type.overline,
+                Text(stringResource(R.string.forge_hours_of_sleep), style = Forge.type.overline,
                      color = colors.textSecondary, maxLines = 2)
             }
             Column(Modifier.weight(1f)) {
                 Text(hm(summary.restorativeMin), style = Forge.type.title1, color = colors.sleepRem, maxLines = 1)
-                Text(stringResource(R.string.forge_restorative).uppercase(), style = Forge.type.overline,
+                Text(stringResource(R.string.forge_restorative), style = Forge.type.overline,
                      color = colors.textSecondary, maxLines = 2)
             }
         }
@@ -672,7 +672,7 @@ private fun StageLane(night: CoreRead.Night, stage: String, minutes: Int, pct: I
     Column(Modifier.fillMaxWidth().background(colors.inset.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
                .padding(horizontal = 12.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label.uppercase(), style = Forge.type.overline, color = colors.text, maxLines = 1)
+            Text(label, style = Forge.type.overline, color = colors.text, maxLines = 1)
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(stringResource(R.string.forge_percent, pct), style = Forge.type.captionNumber, color = color, maxLines = 1)
             Spacer(Modifier.weight(1f))

@@ -134,7 +134,7 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         val editLabel = stringResource(R.string.forge_lay_edit_key_metrics)
         Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_key_metrics).uppercase(), style = Forge.type.overline, color = colors.textSecondary,
+            Text(stringResource(R.string.forge_key_metrics), style = Forge.type.overline, color = colors.textSecondary,
                  modifier = Modifier.weight(1f))
             // The window label only while detailed tiles draw a trend; otherwise nothing here shows one.
             if (detailed) {
@@ -144,7 +144,7 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
                     else -> R.string.forge_lay_14_day_trend
                 }), style = Forge.type.caption, color = colors.textTertiary, modifier = Modifier.padding(end = ForgeMetrics.space3))
             }
-            Text(stringResource(R.string.forge_lay_edit).uppercase(), style = Forge.type.overline, color = colors.accent,
+            Text(stringResource(R.string.forge_lay_edit), style = Forge.type.overline, color = colors.accent,
                  modifier = Modifier.clickable(role = Role.Button, onClick = onEdit).padding(ForgeMetrics.space2)
                      .semantics { contentDescription = editLabel })
         }

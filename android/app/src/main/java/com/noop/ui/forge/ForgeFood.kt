@@ -552,7 +552,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                           onTune = stringResource(R.string.food_data_title) to { settings = true })
             } else {
                 PageTitle(stringResource(R.string.food_title), onBack) { foodButtons() }
-                Text(dayTitle(day).uppercase(Locale.getDefault()), style = Forge.type.overline, color = Forge.sceneInk.secondary)
+                Text(dayTitle(day), style = Forge.type.overline, color = Forge.sceneInk.secondary)
             }
             FoodDayJump(day) { day = it }
             ForgeSegmented(listOf(stringResource(R.string.food_view_day), stringResource(R.string.food_view_history)),

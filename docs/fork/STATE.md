@@ -22,7 +22,12 @@ tile washes off, plain symbols instead of coloured squares and tinted discs, bel
 pulse, sentence case for ring labels and live heart rate, Today scene and Food photo at 70 % saturation. Checked:
 iOS simulator and macOS builds, Android compile, Tools tests, i18n gate, doc lint; Today and Health looked at in the
 simulator (light). Not checked: dark mode after the change, Android on a device or emulator, `Tools/local-tests.sh`.
-Open: Android Sleep and Training still carry tracked overline labels; multicoloured SF symbols on Health tiles.
+Photo round afterwards (same day): iOS light and dark (Today, Food, Training, Health) and Android Today in the
+emulator. Fixed in it: Android section labels in sentence case everywhere (shared overline style, 66 forced capitals
+removed), seven filled squares on Android advice and training rows, empty states without a disc on both platforms,
+the Training tab in its page's orange on iOS and per-tab colours on Android as on iOS. Seen but open: the Android
+demo app hangs ("isn't responding") in the emulator, also before this round (first record 16:43 with the old build);
+not looked into further, no root to read the trace.
 
 ## Checkpoint 2026-12-14 later (Today polish round, branch `feature/forge-polish`, local only)
 

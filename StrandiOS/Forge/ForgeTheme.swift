@@ -130,7 +130,8 @@ enum ForgeColor {
         guard NoopVisualStyle.forgeProfile == .colorful else { return accent }
         switch tab {
         case .today: return dyn(0x007AFF, 0x0A84FF)
-        case .training: return dyn(0x248A3D, 0x30D158)   // the shipped design's Training green
+        // The page's own orange (calm-chrome round, 2026-12-14): the bar was green while the page spoke orange.
+        case .training: return trainingAccent
         case .sleep: return dyn(0x5856D6, 0x7D7AFF)
         case .health: return dyn(0x13896B, 0x3DDC97)
         case .nutrition: return food

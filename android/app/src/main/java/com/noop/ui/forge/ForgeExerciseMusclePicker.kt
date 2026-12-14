@@ -123,7 +123,7 @@ internal fun ForgeExerciseMusclePicker(catalog: CoreTrainingLibrary.Catalog, onC
                 section {
                     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2, start = 4.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.forge_library_exercises_for, group.title).uppercase(), style = Forge.type.overline,
+                        Text(stringResource(R.string.forge_library_exercises_for, group.title), style = Forge.type.overline,
                              color = colors.textTertiary, modifier = Modifier.weight(1f))
                         Text(stringResource(R.string.forge_provider_clear_selection),
                              style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,

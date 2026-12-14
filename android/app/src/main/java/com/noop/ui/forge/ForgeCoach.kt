@@ -282,7 +282,7 @@ private fun PlanHeader(row: CoreCoach.PlanRow) {
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
         Text(row.summary, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(ForgeMetrics.space2))
-        Text(row.dayLabel.uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary)
+        Text(row.dayLabel, style = Forge.type.overline, color = Forge.colors.textSecondary)
     }
 }
 
@@ -397,7 +397,7 @@ private fun SwapDialog(row: CoreCoach.PlanRow, intents: List<Pair<String, String
                             Icon(Icons.Rounded.Info, contentDescription = null, tint = Forge.colors.accent,
                                  modifier = Modifier.size(18.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(title.uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary)
+                                Text(title, style = Forge.type.overline, color = Forge.colors.textTertiary)
                                 Text(sentence, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                             }
                         }

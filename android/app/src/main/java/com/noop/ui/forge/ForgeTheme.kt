@@ -286,7 +286,9 @@ val forgeType = ForgeType(
     bodyNumber = ForgeTokens.StrandFont.bodyNumber.style(), subhead = ForgeTokens.StrandFont.subhead.style(),
     caption = ForgeTokens.StrandFont.caption.style(), captionNumber = ForgeTokens.StrandFont.captionNumber.style(),
     footnote = ForgeTokens.StrandFont.footnote.style(),
-    overline = ForgeTokens.StrandFont.overline.style().copy(letterSpacing = ForgeTokens.StrandFont.overlineTracking.sp),
+    // A section label in sentence case, 13 sp semibold with no tracking (calm-chrome round, owner 2026-12-14): the Forge
+    // pages on iOS name sections this way; the small tracked capitals read as dated.
+    overline = ForgeTokens.StrandFont.footnote.style().copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
     heroNumber = ForgeTokens.StrandFont.heroNumber.style(),
 )
 

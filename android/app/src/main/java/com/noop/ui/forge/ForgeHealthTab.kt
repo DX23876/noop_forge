@@ -644,7 +644,7 @@ private fun VitalTilePicker(replacing: String?, placed: List<String>, vitals: Li
             listOf(R.string.forge_vt_vitals to VitalTilePrefs.vitalKeys.filter { k -> vitals.any { it.key == k } },
                    R.string.forge_vt_measures to VitalTilePrefs.measureKeys.filter { it != "ageless" || MoreDest.AgeLess.shown(LocalContext.current) })
                 .forEach { (header, keys) ->
-                    Text(stringResource(header).uppercase(), style = Forge.type.overline, color = colors.textSecondary,
+                    Text(stringResource(header), style = Forge.type.overline, color = colors.textSecondary,
                          modifier = Modifier.padding(top = ForgeMetrics.space4, bottom = ForgeMetrics.space2))
                     keys.forEach { k ->
                         val isPlaced = k in placed

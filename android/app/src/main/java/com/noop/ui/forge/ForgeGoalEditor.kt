@@ -221,7 +221,7 @@ internal fun GoalEditorPage(goalId: String, onClose: (saved: Boolean) -> Unit) {
 }
 
 @Composable
-private fun Overline(text: String) = Text(text.uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary)
+private fun Overline(text: String) = Text(text, style = Forge.type.overline, color = Forge.colors.textTertiary)
 
 /** An informational card with its icon (`sameRangeCard`, `paceCard`, `volumeCard`). */
 @Composable

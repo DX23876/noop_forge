@@ -385,9 +385,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                 Column(Modifier.fillMaxWidth().background(colors.systemFill, RoundedCornerShape(10.dp)).padding(12.dp),
                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(32.dp).background(colors.accent, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Flag, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(18.dp))
-                        }
+                        ForgeCategoryMark(Icons.Rounded.Flag, colors.accent, 32.dp)
                         Spacer(Modifier.width(ForgeMetrics.space3))
                         Column {
                             Text(p.sport.ifEmpty { p.summary }, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
@@ -413,9 +411,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                     shownHints.forEach { h ->
                         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { act(h) }, verticalAlignment = Alignment.CenterVertically) {
                             val (icon, tint) = hintLook(h.source)
-                            Box(Modifier.size(32.dp).background(tint, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
-                                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                            }
+                            ForgeCategoryMark(icon, tint, 32.dp)
                             Spacer(Modifier.width(ForgeMetrics.space3))
                             Text(h.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text, maxLines = 2,
                                  modifier = Modifier.weight(1f))
@@ -530,9 +526,7 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
         else -> Icons.Rounded.DirectionsWalk to colors.accent
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).background(tint, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-        }
+        ForgeCategoryMark(icon, tint, 40.dp)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column {
             Text(stringResource(R.string.forge_tg_overline), style = Forge.type.caption, color = colors.textSecondary)

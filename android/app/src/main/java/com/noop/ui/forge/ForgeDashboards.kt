@@ -551,7 +551,7 @@ internal fun DashboardGlanceCard(day: CoreRead.Day?, effortFormat: (Double) -> S
     val warning = (charge != null && charge < 50) || (rest ?: 0.0) < 70
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.forge_db_glance).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+            Text(stringResource(R.string.forge_db_glance), style = Forge.type.overline, color = colors.textSecondary)
             Row(Modifier.height(IntrinsicSize.Min)) {
                 GlanceRing(stringResource(R.string.forge_db_recovery), charge, charge?.roundToInt()?.toString(), "%", null, colors.charge,
                     charge?.let { stringResource(chargeWordRes(it)) },
@@ -628,7 +628,7 @@ internal fun DashboardFocusRow(items: List<String>, d: DashboardDay, stepGoal: I
                                onSleep: () -> Unit, onCoach: () -> Unit) {
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        Text(stringResource(R.string.forge_db_focus).uppercase(), style = Forge.type.overline, color = Forge.sceneInk.secondary)
+        Text(stringResource(R.string.forge_db_focus), style = Forge.type.overline, color = Forge.sceneInk.secondary)
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items.forEach { item ->
                 val card = DashboardCard.entries.firstOrNull { it.raw == item }
@@ -684,7 +684,7 @@ internal fun DashboardHealthList(cards: List<DashboardCard>, d: DashboardDay, hi
                                  onOpen: (DashboardCard) -> Unit, onAll: () -> Unit) {
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        Text(stringResource(R.string.forge_db_health).uppercase(), style = Forge.type.overline, color = Forge.sceneInk.secondary)
+        Text(stringResource(R.string.forge_db_health), style = Forge.type.overline, color = Forge.sceneInk.secondary)
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             Column {
                 cards.forEachIndexed { i, card ->

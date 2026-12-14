@@ -82,7 +82,7 @@ internal fun ForgeEcgCapturePage(viewModel: AppViewModel, onSaved: () -> Unit, o
                          color = if (state.phase == "failed") ForgeTokens.Color.systemOrange.resolve() else Forge.colors.textSecondary)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Text(stringResource(R.string.forge_ecg_wrist).uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary)
+                    Text(stringResource(R.string.forge_ecg_wrist), style = Forge.type.overline, color = Forge.colors.textTertiary)
                     ForgeSegmented(listOf(stringResource(R.string.forge_ecg_left), stringResource(R.string.forge_ecg_right)),
                                    if (wrist == "right") 1 else 0, Modifier.fillMaxWidth()) {
                         wrist = if (it == 1) "right" else "left"

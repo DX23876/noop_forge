@@ -279,7 +279,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                           onTune = stringResource(R.string.forge_th_workout_settings) to { tuning = true })
         else Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.forge_training_overline).uppercase(), style = Forge.type.overline,
+            Text(stringResource(R.string.forge_training_overline), style = Forge.type.overline,
                  color = Forge.sceneInk.secondary)
             Text(stringResource(R.string.forge_training), style = Forge.type.title1, color = Forge.sceneInk.text)
             }
@@ -729,7 +729,7 @@ internal fun Section(title: String, overline: String?, trailing: (@Composable ()
             Column(Modifier.weight(1f).padding(horizontal = ForgeMetrics.space1),
                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // The new design heads a section with its title alone, as iOS's Training tab.
-                if (overline != null && !ForgeDesign.preview) Text(overline.uppercase(), style = Forge.type.overline, color = Forge.sceneInk.secondary)
+                if (overline != null && !ForgeDesign.preview) Text(overline, style = Forge.type.overline, color = Forge.sceneInk.secondary)
                 Text(title, style = Forge.type.title2, color = Forge.sceneInk.text)
             }
             trailing?.invoke()
@@ -1680,7 +1680,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 Text(stringResource(R.string.forge_fin_sub), style = Forge.type.caption, color = Forge.colors.textSecondary)
                 ForgeCard(Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                        Text(stringResource(R.string.forge_fin_question).uppercase(), style = Forge.type.overline,
+                        Text(stringResource(R.string.forge_fin_question), style = Forge.type.overline,
                              color = Forge.colors.textSecondary)
                         SessionEffortPicker(rpe) { rpe = it }
                         Text(stringResource(R.string.forge_fin_note), style = Forge.type.footnote,

@@ -489,7 +489,7 @@ internal fun ForgeTitledCard(title: String?, blurb: String?, icon: ImageVector? 
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space5) {
         // `Section2` on iOS: an active automation says ON above its title.
         if (active) {
-            Text(stringResource(R.string.forge_sp_on).uppercase(), style = Forge.type.overline, color = Forge.colors.accent)
+            Text(stringResource(R.string.forge_sp_on), style = Forge.type.overline, color = Forge.colors.accent)
         }
         if (title != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {

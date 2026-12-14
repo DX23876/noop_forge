@@ -170,7 +170,7 @@ private fun EcgReadingRows(list: List<CoreEcg.Reading>, onOpen: (CoreEcg.Reading
 @Composable
 private fun EcgSection(title: String, content: @Composable () -> Unit) {
     Column(Modifier.padding(top = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Text(title.uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary)
+        Text(title, style = Forge.type.overline, color = Forge.colors.textSecondary)
         content()
     }
 }
@@ -433,7 +433,7 @@ internal fun EcgMeasurements(a: CoreEcg.Analysis?) {
 @Composable
 private fun Stat(label: String, value: String, unit: String) {
     Column {
-        Text(label.uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary)
+        Text(label, style = Forge.type.overline, color = Forge.colors.textSecondary)
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value, style = Forge.type.title2, color = Forge.colors.text)
             if (unit.isNotEmpty()) Text(stringResource(R.string.forge_join_space, "", unit), style = Forge.type.caption, color = Forge.colors.textTertiary, modifier = Modifier.padding(bottom = 3.dp))

@@ -152,7 +152,8 @@ internal fun ForgeWeekStrip(days: List<ForgeWeekDay>, tint: Color) {
 @Composable
 internal fun ForgeTileEmpty(icon: ImageVector, text: String, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(36.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
+        // In the measure's colour without a disc (calm-chrome round, 2026-12-14, as iOS).
+        Box(Modifier.size(width = 24.dp, height = 36.dp), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(ForgeMetrics.space3))

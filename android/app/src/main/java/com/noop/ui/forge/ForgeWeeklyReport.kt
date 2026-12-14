@@ -121,7 +121,7 @@ internal fun ForgeWeeklyReportPage(viewModel: AppViewModel, onBack: () -> Unit, 
         PageTitle(null, onBack)
         val first = LocalDate.parse(thisWeek.days.first()); val last = LocalDate.parse(thisWeek.days.last())
         Column(Modifier.padding(horizontal = ForgeMetrics.space1)) {
-            Text(stringResource(R.string.forge_wr_range, first.format(dayMonth), last.format(dayMonth)).uppercase(locale),
+            Text(stringResource(R.string.forge_wr_range, first.format(dayMonth), last.format(dayMonth)),
                  style = Forge.type.overline, color = Forge.sceneInk.secondary)
             Text(stringResource(R.string.forge_wr_week, first.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)),
                  style = Forge.type.title1, color = Forge.sceneInk.text)

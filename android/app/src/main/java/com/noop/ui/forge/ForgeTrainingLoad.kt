@@ -350,9 +350,7 @@ private fun DevelopmentRow(icon: ImageVector, tint: Color, title: String, subtit
     Box(Modifier.padding(start = 68.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).background(tint, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-        }
+        ForgeCategoryMark(icon, tint, 40.dp)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
@@ -562,7 +560,7 @@ private fun TintedCard(tint: Color, content: @Composable ColumnScope.() -> Unit)
 private fun StatementCard(o: CoreTrainingLoad.Output) {
     val a = advice(o)
     TintedCard(a.color) {
-        Text(stringResource(R.string.forge_tl_what_it_means).uppercase(), style = Forge.type.overline,
+        Text(stringResource(R.string.forge_tl_what_it_means), style = Forge.type.overline,
              color = Forge.colors.textSecondary)
         Row(verticalAlignment = Alignment.Top) {
             StatusBadge(a.icon, a.color, 40.dp)
@@ -593,7 +591,7 @@ private fun VerdictTile(title: String, verdict: CoreTrainingLoad.Verdict?, lane:
 private fun RoomCard(o: CoreTrainingLoad.Output) {
     if (o.strengthRoom == null && o.cardioRoom == null && o.strengthSettles == null && o.cardioSettles == null) return
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.forge_tl_personal_range).uppercase(), style = Forge.type.overline,
+        Text(stringResource(R.string.forge_tl_personal_range), style = Forge.type.overline,
              color = Forge.colors.textSecondary)
         Text(stringResource(R.string.forge_tl_room_today), style = Forge.type.headline, color = Forge.colors.text)
         Spacer(Modifier.height(ForgeMetrics.space2))

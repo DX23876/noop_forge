@@ -542,7 +542,7 @@ internal fun PeriodHistoryCard(goal: CoreGoals.Period) {
                     EmphasizedLine(reached.toString(), line)
                     if (goal.bestStreak > 1 && streak != null) Text(streak, style = Forge.type.footnote, color = colors.textSecondary)
                 } else {
-                    Text(stringResource(if (week) R.string.forge_goals_last_weeks else R.string.forge_goals_last_months).uppercase(),
+                    Text(stringResource(if (week) R.string.forge_goals_last_weeks else R.string.forge_goals_last_months),
                          style = Forge.type.overline, color = colors.textSecondary)
                     if (goal.bestStreak > 1 && streak != null) Text(streak, style = Forge.type.footnote, color = colors.textSecondary)
                 }
@@ -587,7 +587,7 @@ internal fun PeriodCountedCard(goal: CoreGoals.Period) {
     var showNot by rememberSaveable(goal.id) { mutableStateOf(false) }
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_goals_counted).uppercase(), style = Forge.type.overline, color = colors.textSecondary,
+            Text(stringResource(R.string.forge_goals_counted), style = Forge.type.overline, color = colors.textSecondary,
                  modifier = Modifier.weight(1f))
             Text(goal.counted.size.toString(), style = Forge.type.bodyNumber, color = colors.textSecondary)
             Spacer(Modifier.width(ForgeMetrics.space1))
@@ -646,7 +646,7 @@ internal fun PeriodPlanCard(goal: CoreGoals.Period) {
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             val word = stringResource(if (goal.period == "week") R.string.forge_goals_word_week else R.string.forge_goals_word_month)
-            Text(stringResource(R.string.forge_goals_plan_title, word).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+            Text(stringResource(R.string.forge_goals_plan_title, word), style = Forge.type.overline, color = colors.textSecondary)
             if (goal.suggestedDays.isNotEmpty()) {
                 // When the suggestion is every day that is left, "suggested" would be a pretence.
                 Text(stringResource(if (goal.suggestedDays.size >= openPlanned) R.string.forge_goals_plan_every_day else R.string.forge_goals_plan_suggested,
@@ -673,7 +673,7 @@ internal fun PeriodRampCard(goal: CoreGoals.Period, onTake: (Double) -> Unit, on
     val context = LocalContext.current
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Text(stringResource(R.string.forge_goals_next_step).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+            Text(stringResource(R.string.forge_goals_next_step), style = Forge.type.overline, color = colors.textSecondary)
             Text(stringResource(R.string.forge_goals_ramp_line, goalAmount(context, suggested, goal.metric),
                                 goalAmount(context, goal.target, goal.metric)),
                  style = Forge.type.footnote, color = colors.text)

@@ -181,7 +181,7 @@ private fun CompactMomentumCard(message: CoreMomentum.Message, tint: androidx.co
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(momentumIcon(message.kind), contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
                 androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.forge_momentum_title).uppercase(), style = Forge.type.overline,
+                Text(stringResource(R.string.forge_momentum_title), style = Forge.type.overline,
                      color = colors.textSecondary, modifier = Modifier.weight(1f).semantics { heading() })
                 Text(stringResource(R.string.forge_momentum_all), style = Forge.type.footnote, color = colors.accent)
                 Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))

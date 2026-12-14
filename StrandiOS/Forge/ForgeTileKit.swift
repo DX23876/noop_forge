@@ -270,9 +270,9 @@ struct ForgeTileEmpty: View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.system(.subheadline, weight: .semibold))
+                // In the measure's colour without a disc (calm-chrome round, 2026-12-14).
                 .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
+                .frame(width: 24, height: 36)
                 .accessibilityHidden(true)
             Text(verbatim: text)
                 .font(ForgeFont.caption)

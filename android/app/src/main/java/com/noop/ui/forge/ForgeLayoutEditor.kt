@@ -167,7 +167,7 @@ internal fun EditorGroup(title: String?, footer: String?, content: @Composable C
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         // On the sky, so in the scene's ink; the card below carries the page's own colours.
         if (title != null) {
-            Text(title.uppercase(), style = Forge.type.overline, color = Forge.sceneInk.secondary,
+            Text(title, style = Forge.type.overline, color = Forge.sceneInk.secondary,
                  modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
         }
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp, content = content)

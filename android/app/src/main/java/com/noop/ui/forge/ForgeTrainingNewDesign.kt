@@ -154,9 +154,7 @@ internal fun TrainingPlannedToday(routine: CoreTraining.Routine?, plan: com.noop
                 if (routine != null && routine.muscles.values.any { it > 0 }) {
                     MiniMusclePreview(routine.muscles, height = 52.dp)
                 } else {
-                    Box(Modifier.size(44.dp).background(colors.effort, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.FitnessCenter, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-                    }
+                    ForgeCategoryMark(Icons.Rounded.FitnessCenter, colors.effort, 44.dp)
                 }
                 Spacer(Modifier.width(ForgeMetrics.space3))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -286,7 +284,7 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
             thisWeek.minusWeeks(1) -> com.noop.core.StudioText.t("Last week")
             else -> start.format(shortDay) + " – " + start.plusDays(6).format(shortDay)
         }
-        Text(name.uppercase(), style = Forge.type.overline, color = colors.textSecondary, modifier = Modifier.weight(1f))
+        Text(name, style = Forge.type.overline, color = colors.textSecondary, modifier = Modifier.weight(1f))
         Text((if (week.size == 1) com.noop.core.StudioText.t("1 workout")
               else com.noop.core.StudioText.t("%lld workouts", week.size)) + " · " +
                  com.noop.core.StudioText.t("%lld min", Math.round(total).toInt()),
