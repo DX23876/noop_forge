@@ -69,19 +69,17 @@ class RepeatingWristAlertTest {
     }
 
     @Test
-    fun strapTapStopsDismissalAlertsAndSilencesUpdatesUntilRemoval() {
+    fun untilDismissedKeepsBuzzingWhenAndroidLeavesTheNotificationInPlace() {
         val timer = DismissalAlerts(Handler(main))
         val dismissed = mutableListOf<String>()
-        fun post() = timer.start("call", { true }, onDismiss = { dismissed.add("call") }) { bursts.add(3) }
-        post()
-        assertTrue(timer.dismissBuzzing())
-        assertFalse(timer.dismissBuzzing())
-        post()
+        timer.start("call", { true }, onDismiss = { dismissed.add("call") }) { bursts.add(3) }
+        assertFalse(timer.onDoubleTap(dismissAndroidNotification = false))
+        assertTrue(timer.onDoubleTap(dismissAndroidNotification = true))
         shadowOf(main).idleFor(Duration.ofSeconds(8))
-        assertEquals(listOf(3), bursts)
+        assertEquals(listOf(3, 3), bursts)
         assertEquals(listOf("call"), dismissed)
         timer.remove("call")
-        post()
+        shadowOf(main).idleFor(Duration.ofSeconds(8))
         assertEquals(listOf(3, 3), bursts)
     }
 
@@ -90,10 +88,20 @@ class RepeatingWristAlertTest {
         val dismissed = mutableListOf<String>()
         alert.play(onDismiss = { dismissed.add("older") }) { BuzzPattern.UntilTapped }
         alert.play(onDismiss = { dismissed.add("current") }) { BuzzPattern.UntilTapped }
-        assertTrue(alert.dismiss())
-        assertFalse(alert.dismiss())
+        assertTrue(alert.onDoubleTap(dismissAndroidNotification = true))
+        assertFalse(alert.onDoubleTap(dismissAndroidNotification = true))
         shadowOf(main).idleFor(Duration.ofSeconds(4))
         assertEquals(listOf("current"), dismissed)
+        assertEquals(listOf(1), bursts)
+    }
+
+    @Test
+    fun untilTappedStopsEvenWhenAndroidDismissalIsOff() {
+        val dismissed = mutableListOf<String>()
+        alert.play(onDismiss = { dismissed.add("message") }) { BuzzPattern.UntilTapped }
+        assertTrue(alert.onDoubleTap(dismissAndroidNotification = false))
+        shadowOf(main).idleFor(Duration.ofSeconds(4))
+        assertTrue(dismissed.isEmpty())
         assertEquals(listOf(1), bursts)
     }
 

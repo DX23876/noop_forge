@@ -86,7 +86,8 @@ class NoopNotificationListener : NotificationListenerService() {
             dismissedAlerts.start(key, eligible = {
                 (ringStarted == null || SystemClock.elapsedRealtime() - ringStarted < MAX_RING_MS) &&
                     NotifPrefs.playablePattern(ctx, app, channelId, ble.state.value, test = false) == pattern
-            }, onDismiss = dismiss, buzz = { ble.buzzWristAlert(BuzzPattern.UntilDismissed.loops) })
+            }, onDismiss = dismiss, stopOnTap = pattern == BuzzPattern.UntilTapped,
+                buzz = { ble.buzzWristAlert(BuzzPattern.UntilDismissed.loops) })
         } else {
             dismissedAlerts.remove(key)
             ble.playChannelAlert(app, channelId, onDismiss = dismiss)
@@ -97,7 +98,8 @@ class NoopNotificationListener : NotificationListenerService() {
         private const val MAX_RING_MS = 60_000L
         private val dismissedAlerts = DismissalAlerts(Handler(Looper.getMainLooper()))
 
-        internal fun dismissBuzzing(): Boolean = dismissedAlerts.dismissBuzzing()
+        internal fun onDoubleTap(dismissAndroidNotification: Boolean): Boolean =
+            dismissedAlerts.onDoubleTap(dismissAndroidNotification)
     }
 }
 
@@ -116,19 +118,26 @@ internal fun callNotification(notification: Notification): CallNotification {
 
 /** Concurrent posts share one cadence. The strap callback can dismiss from another thread. */
 internal class DismissalAlerts(private val handler: Handler) : Runnable {
-    private data class Alert(val eligible: () -> Boolean, val onDismiss: (() -> Unit)?)
+    private data class Alert(
+        val eligible: () -> Boolean,
+        val onDismiss: (() -> Unit)?,
+        val stopOnTap: Boolean,
+    )
 
     private val active = mutableMapOf<String, Alert>()
     private val silenced = mutableMapOf<String, () -> Boolean>()
     private var emit: (() -> Unit)? = null
 
     @Synchronized
-    fun start(key: String, eligible: () -> Boolean, onDismiss: (() -> Unit)? = null, buzz: () -> Unit) {
+    fun start(
+        key: String, eligible: () -> Boolean, onDismiss: (() -> Unit)? = null,
+        stopOnTap: Boolean = false, buzz: () -> Unit,
+    ) {
         silenced.entries.removeAll { !it.value() }
         if (key in silenced) return
         if (!eligible()) return remove(key)
         val first = active.isEmpty()
-        active[key] = Alert(eligible, onDismiss)
+        active[key] = Alert(eligible, onDismiss, stopOnTap)
         if (first) {
             emit = buzz
             pulse()
@@ -153,13 +162,18 @@ internal class DismissalAlerts(private val handler: Handler) : Runnable {
     }
 
     @Synchronized
-    fun dismissBuzzing(silenceUpdates: Boolean = true): Boolean {
+    fun onDoubleTap(dismissAndroidNotification: Boolean): Boolean {
         if (active.isEmpty()) return false
-        if (silenceUpdates) active.forEach { (key, alert) -> silenced[key] = alert.eligible }
-        val callbacks = active.values.mapNotNull { it.onDismiss }
-        stopRepeating()
+        val callbacks = if (dismissAndroidNotification) active.values.mapNotNull { it.onDismiss } else emptyList()
+        // Until Dismissed stays active until the listener or the next eligibility check observes removal.
+        val stopped = active.entries.removeAll { (key, alert) ->
+            if (!alert.stopOnTap) return@removeAll false
+            silenced[key] = alert.eligible
+            true
+        }
+        if (active.isEmpty()) stopRepeating()
         if (callbacks.isNotEmpty()) handler.post { callbacks.forEach { it() } }
-        return true
+        return stopped || callbacks.isNotEmpty()
     }
 
     @Synchronized

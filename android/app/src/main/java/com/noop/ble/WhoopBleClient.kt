@@ -5075,9 +5075,7 @@ class WhoopBleClient(
         appId: String, channelId: String, test: Boolean = false, onDismiss: (() -> Unit)? = null,
     ) {
         repeatingAlert.play(onDismiss) {
-            val pattern = NotifPrefs.playablePattern(context, appId, channelId, _state.value, test)
-            if (pattern == BuzzPattern.UntilTapped && !NotifPrefs.tapToDismiss(context)) BuzzPattern.Single
-            else pattern
+            NotifPrefs.playablePattern(context, appId, channelId, _state.value, test)
         }
     }
 
@@ -9746,16 +9744,14 @@ class WhoopBleClient(
                             kotlin.math.abs(nowSec - ts) <= LIVE_GESTURE_WINDOW_SECONDS)
                         if (fresh) {
                             // Consume a dismissal before publishing the gesture to workout and shortcut handlers.
-                            val dismissed = if (ev.startsWith("DOUBLE_TAP") && NotifPrefs.tapToDismiss(context)) {
-                                val stoppedTap = repeatingAlert.dismiss()
-                                val stoppedOwn = WristNotifications.dismissBuzzing()
-                                val stoppedExternal = NoopNotificationListener.dismissBuzzing()
-                                stoppedTap || stoppedOwn || stoppedExternal
+                            val handledTap = if (ev.startsWith("DOUBLE_TAP")) {
+                                val dismissAndroidNotification = NotifPrefs.tapToDismiss(context)
+                                val handledTapPattern = repeatingAlert.onDoubleTap(dismissAndroidNotification)
+                                val handledOwn = WristNotifications.onDoubleTap(dismissAndroidNotification)
+                                val handledExternal = NoopNotificationListener.onDoubleTap(dismissAndroidNotification)
+                                handledTapPattern || handledOwn || handledExternal
                             } else false
-                            if (dismissed) {
-                                if (connectedFamily == DeviceFamily.WHOOP4) stopHaptics()
-                                log("Strap double tap stopped notification wrist alerts")
-                            } else _state.update { it.copy(lastEvent = ev) }
+                            if (!handledTap) _state.update { it.copy(lastEvent = ev) }
                             when {
                                 ev.startsWith("WRIST_ON") -> {
                                     wristEventThisLink = true

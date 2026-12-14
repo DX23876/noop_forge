@@ -1076,7 +1076,7 @@ private fun AppChannelRow(
                 if (onTest != null) TestIconButton(interactive, label) { onTest(appId, channel.id) }
             }
             val help = when (channel.pattern) {
-                BuzzPattern.UntilTapped -> R.string.notif_until_tapped_help.takeIf { NotifPrefs.tapToDismiss(context) }
+                BuzzPattern.UntilTapped -> R.string.notif_until_tapped_help
                 BuzzPattern.UntilDismissed -> R.string.notif_until_dismissed_help
                 else -> null
             }

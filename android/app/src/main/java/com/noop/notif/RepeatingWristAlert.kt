@@ -44,8 +44,8 @@ internal class RepeatingWristAlert(private val handler: Handler, private val buz
     }
 
     @Synchronized
-    fun dismiss(): Boolean {
-        val dismiss = dismissNotification
+    fun onDoubleTap(dismissAndroidNotification: Boolean): Boolean {
+        val dismiss = dismissNotification.takeIf { dismissAndroidNotification }
         if (!stop()) return false
         if (dismiss != null) handler.post { dismiss() }
         return true
