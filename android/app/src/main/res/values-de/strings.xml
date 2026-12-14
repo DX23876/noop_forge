@@ -9033,8 +9033,4 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_own_activity">Aktivitätserkennung</string>
     <string name="notif_own_coach">Coach-Erinnerungen</string>
     <string name="notif_own_studio">Studio-Erinnerungen</string>
-    <string name="notif_rest_silent">%1$s · Lautlos</string>
-    <string name="notif_rest_vibrate">%1$s · Nur Vibration</string>
-    <string name="notif_rest_sound">%1$s · Nur Ton</string>
-    <string name="notif_rest_both">%1$s · Ton und Vibration</string>
 </resources>

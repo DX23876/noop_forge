@@ -9185,8 +9185,4 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_own_activity">Определение активности</string>
     <string name="notif_own_coach">Напоминания тренера</string>
     <string name="notif_own_studio">Напоминания студии</string>
-    <string name="notif_rest_silent">%1$s · Без звука и вибрации</string>
-    <string name="notif_rest_vibrate">%1$s · Только вибрация</string>
-    <string name="notif_rest_sound">%1$s · Только звук</string>
-    <string name="notif_rest_both">%1$s · Звук и вибрация</string>
 </resources>

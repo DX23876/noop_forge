@@ -9093,8 +9093,4 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="notif_own_activity">Activity detection</string>
     <string name="notif_own_coach">Coach reminders</string>
     <string name="notif_own_studio">Studio reminders</string>
-    <string name="notif_rest_silent">%1$s · Silent</string>
-    <string name="notif_rest_vibrate">%1$s · Vibration only</string>
-    <string name="notif_rest_sound">%1$s · Sound only</string>
-    <string name="notif_rest_both">%1$s · Sound and vibration</string>
 </resources>

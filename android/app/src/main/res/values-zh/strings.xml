@@ -8915,8 +8915,4 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="notif_own_activity">活动检测</string>
     <string name="notif_own_coach">教练提醒</string>
     <string name="notif_own_studio">训练工作室提醒</string>
-    <string name="notif_rest_silent">%1$s · 静音无振动</string>
-    <string name="notif_rest_vibrate">%1$s · 仅振动</string>
-    <string name="notif_rest_sound">%1$s · 仅声音</string>
-    <string name="notif_rest_both">%1$s · 声音和振动</string>
 </resources>

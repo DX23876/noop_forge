@@ -9184,8 +9184,4 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_own_activity">Wykrywanie aktywności</string>
     <string name="notif_own_coach">Przypomnienia trenera</string>
     <string name="notif_own_studio">Przypomnienia ze Studia</string>
-    <string name="notif_rest_silent">%1$s · Bez dźwięku i wibracji</string>
-    <string name="notif_rest_vibrate">%1$s · Tylko wibracje</string>
-    <string name="notif_rest_sound">%1$s · Tylko dźwięk</string>
-    <string name="notif_rest_both">%1$s · Dźwięk i wibracje</string>
 </resources>

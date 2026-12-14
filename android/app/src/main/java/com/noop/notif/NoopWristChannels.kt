@@ -61,19 +61,17 @@ internal object NoopWristChannels {
         WorkoutVoice.WARNING_CHANNEL to R.string.wv_warnings,
     )
 
-    private val restTitles = mapOf(
-        RestNotification.channelId(sound = false, haptics = false) to R.string.notif_rest_silent,
-        RestNotification.channelId(sound = false, haptics = true) to R.string.notif_rest_vibrate,
-        RestNotification.channelId(sound = true, haptics = false) to R.string.notif_rest_sound,
-        RestNotification.channelId(sound = true, haptics = true) to R.string.notif_rest_both,
+    val restChannelIds: Set<String> = setOf(
+        RestNotification.channelId(sound = false, haptics = false),
+        RestNotification.channelId(sound = false, haptics = true),
+        RestNotification.channelId(sound = true, haptics = false),
+        RestNotification.channelId(sound = true, haptics = true),
     )
-
-    val restChannelIds: Set<String> get() = restTitles.keys
 
     // Filter after merging the catalogue, Android channels and remembered posts. A disabled
     // source can still have entries in all three, and its saved wrist pattern should survive.
     fun label(id: String, text: (Int) -> String): String =
-        restTitles[id]?.let { text(it).format(text(R.string.forge_rest_channel)) } ?: text(titles.getValue(id))
+        text(if (id in restChannelIds) R.string.forge_rest_channel else titles.getValue(id))
 
     fun shared(id: String): Boolean = when (id) {
         ScheduledReportNotifier.CHANNEL_ID, BatteryAlertNotifier.CHANNEL_ID, CoachReminders.CHANNEL_ID,
@@ -85,7 +83,7 @@ internal object NoopWristChannels {
     fun hidden(context: Context): Set<String> = buildSet {
         titles.keys.filterTo(this) { isHidden(context, it) }
         val active = RestNotification.activeChannel(context)
-        restTitles.keys.filterTo(this) { it != active }
+        restChannelIds.filterTo(this) { it != active }
         addAll(RestNotification.LEGACY_CHANNEL_IDS)
     }
 
@@ -123,7 +121,7 @@ internal object NoopWristChannels {
         WorkoutVoice.WARNING_CHANNEL -> !WorkoutVoicePrefs.notifications(context)
         in RestNotification.LEGACY_CHANNEL_IDS -> true
         // An open workout can deliver this channel even when phone banners are off.
-        in restTitles -> id != RestNotification.activeChannel(context)
+        in restChannelIds -> id != RestNotification.activeChannel(context)
         else -> false
     }
 
@@ -171,7 +169,7 @@ internal object NoopWristChannels {
 
     fun labels(context: Context, text: (Int) -> String = { context.getString(it) }): Map<String, String> {
         val labels = titles.mapValuesTo(mutableMapOf()) { text(it.value) }
-        restTitles.keys.forEach { id -> labels[id] = label(id, text) }
+        restChannelIds.forEach { id -> labels[id] = label(id, text) }
         val manager = context.getSystemService(NotificationManager::class.java)
         for (channel in manager?.notificationChannels.orEmpty()) {
             if (channel.id !in RestNotification.LEGACY_CHANNEL_IDS) {

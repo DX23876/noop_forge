@@ -9110,8 +9110,4 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_own_activity">Détection d’activité</string>
     <string name="notif_own_coach">Rappels du coach</string>
     <string name="notif_own_studio">Rappels de Studio</string>
-    <string name="notif_rest_silent">%1$s · Silencieux</string>
-    <string name="notif_rest_vibrate">%1$s · Vibration seule</string>
-    <string name="notif_rest_sound">%1$s · Son seul</string>
-    <string name="notif_rest_both">%1$s · Son et vibration</string>
 </resources>

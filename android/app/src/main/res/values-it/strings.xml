@@ -9079,8 +9079,4 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_own_activity">Rilevamento attività</string>
     <string name="notif_own_coach">Promemoria del coach</string>
     <string name="notif_own_studio">Promemoria di Studio</string>
-    <string name="notif_rest_silent">%1$s · Silenzioso</string>
-    <string name="notif_rest_vibrate">%1$s · Solo vibrazione</string>
-    <string name="notif_rest_sound">%1$s · Solo suono</string>
-    <string name="notif_rest_both">%1$s · Suono e vibrazione</string>
 </resources>
