@@ -15,6 +15,9 @@ struct FoodHeroPicture: View {
             .frame(maxWidth: .infinity, maxHeight: height, alignment: .trailing)
             .frame(height: height)
             .clipped()
+            // Calmer than the photo itself, as Today's scene (calm-chrome round, 2026-12-14): the plate below
+            // carries the page's colour.
+            .saturation(0.7)
             .mask {
                 LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.3),
                                        .init(color: .black.opacity(0.3), location: 0.58), .init(color: .clear, location: 0.8)],

@@ -468,12 +468,11 @@ struct ForgeTodayView: View {
                 ScoreRing(model: face.model, tint: face.tint, score: face.score, decimals: face.decimals, frame: frame,
                                  diameter: diameter, hitDiameter: hit)
                     .frame(width: hit, height: diameter)
-                // Small tracked capitals in grey with a chevron, as Liquid Today writes them: quiet beside the
-                // glowing rings, and they say the ring opens its page.
+                // The ring's name in sentence case, grey, with a chevron: quiet beside the rings, and it says the
+                // ring opens its page. Tracked capitals went in the calm-chrome round (2026-12-14).
                 HStack(spacing: 4) {
-                    Text(face.label.uppercased(with: AppLanguage.activeLocale))
-                        .font(.system(.footnote, weight: .semibold))
-                        .tracking(1.5)
+                    Text(face.label)
+                        .font(.system(.subheadline, weight: .medium))
                     Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
                 }
                 .foregroundStyle(ForgeColor.secondary)
@@ -1306,8 +1305,7 @@ struct ForgeTodayView: View {
                 MomentumSwipeHint()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // A wash of the advice's own colour from the top, so the card speaks in the same colours as the rings
-            // above it instead of standing as a grey block (owner 2026-11-28). Drawn in the card's shape.
+            // The advice's colour is passed as the wash; cards draw none since the calm-chrome round (2026-12-14).
             .forgeCard(radius: ForgeRadius.card, padding: 16, wash: tint)
             .padding(.top, 4)
             .environment(\.forgeAdviceTint, tint)
@@ -1542,7 +1540,7 @@ struct ForgeTodayView: View {
         case .proposal: ("calendar.badge.plus", ForgeColor.accent)
         case .weighIn: ("figure.stand", ForgeColor.rest)
         }
-        // The widgets' mark: white on a rounded square in the hint's colour, one icon style on the page.
+        // The widgets' mark: the symbol in the hint's colour, one icon style on the page.
         return TrendsChangeSummary.categoryMark(look.symbol, tint: look.tint, size: size)
     }
 

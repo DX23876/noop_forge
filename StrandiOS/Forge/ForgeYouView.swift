@@ -286,9 +286,8 @@ struct ForgeYouFeatureTile: View {
         NavigationLink(value: route) {
             Group { if tall { large } else { small } }
                 .background {
+                    // Neutral, the colour on the symbol only (calm-chrome round, 2026-12-14).
                     ForgeCardSurface(radius: tall ? 24 : 20, tone: StrandPalette.surfaceRaised)
-                        .overlay(shape.fill(LinearGradient(colors: [item.tint.opacity(0.16), item.tint.opacity(0.02)],
-                                                           startPoint: .top, endPoint: .bottom)))
                 }
                 .contentShape(shape)
         }

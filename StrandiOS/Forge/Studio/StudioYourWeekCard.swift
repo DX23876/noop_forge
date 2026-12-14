@@ -241,7 +241,6 @@ struct StudioWeekRing: View {
                                         endAngle: .degrees(360 * max(fraction, 0.01))),
                         style: StrokeStyle(lineWidth: 10, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .shadow(color: ForgeColor.charge.opacity(fraction > 0 ? 0.45 : 0), radius: 6)
                 .opacity(fraction > 0 ? 1 : 0)
             VStack(spacing: 0) {
                 if good {

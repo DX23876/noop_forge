@@ -75,6 +75,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.ui.CardAppearance
 
+/** Whether card washes are drawn at all (off since the calm-chrome round, iOS `ForgeCardModifier.drawsWash`). */
+private const val DRAWS_CARD_WASH = false
+
 /**
  * A card as the iOS screens draw it (`NoopCardChrome` with iOS's quiet edges and quiet rims): an opaque raised
  * surface with no rim, resting on a soft shadow in the light appearance and on its fill alone in the dark. A
@@ -162,8 +165,9 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
                     style = androidx.compose.ui.graphics.drawscope.Stroke(w))
             })
         }
-        // A wash of `wash` from the top edge over the surface, in the card's own shape (iOS `ForgeCardModifier.wash`).
-        if (wash != null) {
+        // A wash of `wash` from the top edge over the surface, in the card's own shape (iOS `ForgeCardModifier.wash`). Not
+        // drawn since the calm-chrome round (owner 2026-12-14), as iOS's `drawsWash`; callers keep passing it.
+        if (wash != null && DRAWS_CARD_WASH) {
             Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
                 0f to wash.copy(alpha = 0.22f), 0.6f to wash.copy(alpha = 0f))))
         }

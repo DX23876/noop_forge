@@ -180,14 +180,13 @@ public struct TodayMetricTile<Accessory: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: dense ? 5 : 6) {
             HStack(alignment: .center, spacing: dense ? 6 : 8) {
-                ZStack {
-                    Circle().fill(tint.opacity(0.13))
-                    Image(systemName: systemImage)
-                        .font(.system(size: dense ? 11 : 13, weight: .semibold))
-                        .foregroundStyle(tint)
-                }
-                .frame(width: dense ? 26 : 30, height: dense ? 26 : 30)
-                .accessibilityHidden(true)
+                // The symbol alone in the measure's colour (calm-chrome round, 2026-12-14): the tinted disc
+                // behind it made every tile head a coloured badge.
+                Image(systemName: systemImage)
+                    .font(.system(size: dense ? 13 : 15, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: dense ? 18 : 20)
+                    .accessibilityHidden(true)
 
                 // The new design names a tile in plain 13 pt: 9 to 10 pt tracked labels sat below the
                 // readable minimum on a phone.
@@ -290,7 +289,7 @@ public struct TodayMetricTile<Accessory: View>: View {
         // the content only, inside a taller frame.
         .frame(maxWidth: .infinity, minHeight: NoopMetrics.tileHeight, maxHeight: .infinity,
                alignment: .topLeading)
-        .background(TodayCardSurface(tint: tintsSurface ? tint : nil, wash: tint, cornerRadius: NoopMetrics.groupedRadius,
+        .background(TodayCardSurface(tint: tintsSurface ? tint : nil, wash: tintsSurface ? tint : nil, cornerRadius: NoopMetrics.groupedRadius,
                                      surfaceOpacity: surfaceOpacity))
         .accessibilityElement(children: .combine)
         // The chip is drawn without a caption and hidden from VoiceOver, so its text is spoken here.

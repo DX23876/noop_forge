@@ -355,8 +355,6 @@ struct MomentumView: View {
 
     private func iconTile(_ m: MomentumMessage, size: CGFloat, symbolSize: CGFloat) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                .fill(tint(m).opacity(0.16))
             Image(systemName: MomentumSymbol.name(for: m.kind))
                 .font(.system(size: symbolSize, weight: .semibold))
                 .foregroundStyle(tint(m))

@@ -45,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -250,8 +249,8 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
     val colors = Forge.colors
     val tint = item.tint()
     val shape = RoundedCornerShape(if (tall) 24.dp else 20.dp)
+    // Neutral, the colour on the symbol only (calm-chrome round, 2026-12-14, as iOS).
     Box(modifier.clip(shape).background(forgeCardSurface())
-            .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.02f))))
             .clickable(role = Role.Button, onClick = onClick)) {
         if (tall) {
             Column(Modifier.fillMaxWidth().heightIn(min = 190.dp).padding(ForgeMetrics.space4), verticalArrangement = Arrangement.SpaceBetween) {

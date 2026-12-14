@@ -7,7 +7,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.rounded.CompareArrows
@@ -412,7 +410,7 @@ internal fun HealthLiveReadingsRow(onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(forgeCardSurface(colors.surface))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(30.dp).background(colors.food.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 24.dp, height = 30.dp), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = colors.food, modifier = Modifier.size(17.dp))
         }
         Spacer(Modifier.width(12.dp))
@@ -422,14 +420,14 @@ internal fun HealthLiveReadingsRow(onClick: () -> Unit) {
     }
 }
 
-/** A tile in the surface with a wash of its colour from the top, as iOS's `ForgeLongTermTile` and `ForgeAreaTile`. */
+/** A tile on the plain surface, as iOS's `ForgeLongTermTile` and `ForgeAreaTile`. */
 @Composable
 private fun WashTile(tint: Color, radius: androidx.compose.ui.unit.Dp, modifier: Modifier, onClick: () -> Unit,
                      content: @Composable () -> Unit) {
     val colors = Forge.colors
     val shape = RoundedCornerShape(radius)
+    // Neutral, the colour on the symbol only (calm-chrome round, 2026-12-14, as iOS).
     Box(modifier.clip(shape).background(forgeCardSurface(colors.surface))
-            .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.02f))))
             .clickable(role = Role.Button, onClick = onClick)) { content() }
 }
 

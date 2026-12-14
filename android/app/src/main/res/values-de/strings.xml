@@ -8906,7 +8906,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_ih_lag_counts">%1$s · %2$s</string>
     <string name="forge_tr_import">Importieren</string>
     <string name="forge_tr_importing">Importiere …</string>
-    <string name="forge_tr_log_past_workout">Nacherfassen</string>
+    <string name="forge_tr_log_past_workout">Training nachtragen</string>
     <string name="forge_tr_import_done">Import abgeschlossen</string>
     <string name="forge_tr_import_partly_done">Import teilweise abgeschlossen</string>
     <string name="forge_tr_import_count">Importierte Workouts: %1$d</string>

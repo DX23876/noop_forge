@@ -791,8 +791,7 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
                             drawArc(tint.copy(alpha = 0.2f), 0f, 360f, false, topLeft, box, style = Stroke(w))
                             val sweep = (360 * min(1.0, max(0.0, share))).toFloat()
                             if (sweep > 0) {
-                                // A soft glow under the arc, then the arc deepening towards its tip.
-                                drawArc(tint.copy(alpha = 0.22f), -90f, sweep, false, topLeft, box, style = Stroke(w * 1.9f, cap = StrokeCap.Round))
+                                // The arc alone: the glow under it went in the calm-chrome round (2026-12-14, as iOS).
                                 drawArc(tint, -90f, sweep, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
                             }
                             // Past a full turn a second lap in a deeper shade, as iOS `GlowRing(overflow:)` draws it.

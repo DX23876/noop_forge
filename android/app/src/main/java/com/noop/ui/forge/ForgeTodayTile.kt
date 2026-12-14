@@ -71,9 +71,9 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                    verticalArrangement = if (figureOnly) Arrangement.spacedBy(if (dense) 5.dp else 6.dp, Alignment.Top)
                                          else Arrangement.spacedBy(if (dense) 5.dp else 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(if (dense) 26.dp else 30.dp).background(tint.copy(alpha = 0.13f), CircleShape),
-                        contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(if (dense) 13.dp else 15.dp))
+                    // The symbol alone in the measure's colour, no tinted disc (calm-chrome round, 2026-12-14, as iOS).
+                    Box(Modifier.width(if (dense) 18.dp else 20.dp), contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(if (dense) 15.dp else 17.dp))
                     }
                     Spacer(Modifier.width(if (dense) 6.dp else 8.dp))
                     ShrinkText(label, (if (dense) Forge.type.caption else Forge.type.footnote).copy(fontWeight = FontWeight.SemiBold),

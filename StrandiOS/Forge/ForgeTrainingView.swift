@@ -286,7 +286,7 @@ struct ForgeTrainingView: View {
         Label(title, systemImage: image)
             .font(.system(.subheadline, weight: .semibold))
             .foregroundStyle(ForgeColor.text)
-            // Two lines rather than an ellipsis: "Vergangenes Training protokollieren" does not fit one.
+            // Two lines rather than an ellipsis where a translation is long.
             .lineLimit(2).minimumScaleFactor(0.85)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 14).padding(.vertical, 6)
@@ -401,7 +401,7 @@ struct ForgeTrainingView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(weekTitle(week.start))
-                            .font(StrandFont.caption.weight(.semibold)).tracking(1.2).textCase(.uppercase)
+                            .font(StrandFont.subhead.weight(.semibold))
                             .foregroundStyle(ForgeColor.secondary)
                         Spacer(minLength: 8)
                         Text(weekSummary(week.rows))

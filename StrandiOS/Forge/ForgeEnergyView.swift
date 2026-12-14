@@ -647,7 +647,6 @@ struct ForgeEnergyRing: View {
     var compact = false
     @State private var drawn = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
 
     private var line: CGFloat { compact ? 11 : 16 }
 
@@ -670,16 +669,8 @@ struct ForgeEnergyRing: View {
     var body: some View {
         ZStack {
             Circle().stroke(StrandPalette.forgeEnergyTrack, lineWidth: line)
-            // A soft glow under the arcs, as the score rings carry one.
-            Group {
-                arc(from: 0, to: restFraction, color: StrandPalette.forgeEnergyResting)
-                arc(from: restFraction, to: restFraction + everydayFraction, color: StrandPalette.forgeEnergyEveryday)
-                arc(from: restFraction + everydayFraction, to: restFraction + everydayFraction + activeFraction,
-                    color: StrandPalette.forgeEnergyActive)
-            }
-            .blur(radius: compact ? 5 : 9)
-            .opacity(colorScheme == .dark ? 0.6 : 0.35)
-            .accessibilityHidden(true)
+            // The arcs alone: the glow under them went in the calm-chrome round (owner 2026-12-14), only the score
+            // rings keep theirs.
             arc(from: 0, to: restFraction, color: StrandPalette.forgeEnergyResting)
             arc(from: restFraction, to: restFraction + everydayFraction, color: StrandPalette.forgeEnergyEveryday)
             arc(from: restFraction + everydayFraction, to: restFraction + everydayFraction + activeFraction,

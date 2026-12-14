@@ -282,7 +282,8 @@ struct ForgeHealthView: View {
     /// and its recent nights large, with the coach's questions when the coach is on. Works with it off.
     private func offRangeCard(_ r: BodyVitalReading) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Outside your usual range", systemImage: "waveform.path.ecg")
+            // The headline below says "outside your usual range"; the label only names the area, so it is not said twice.
+            Label("Vitals", systemImage: "waveform.path.ecg")
                 .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
             Text("\(Self.plainLabel(r)) is outside your usual range").font(.system(.title3, weight: .bold))
                 .foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
@@ -538,8 +539,7 @@ extension ForgeHealthView {
 #endif
 
 #if os(iOS)
-/// One of the three areas at the foot of the Health tab: its symbol in its colour, its name, and a soft wash of
-/// the same colour from the top, as the tiles on the profile page, so the two pages read as one family.
+/// One of the three areas at the foot of the Health tab: its symbol in its colour and its name on the neutral card.
 struct ForgeAreaTile: View {
     let area: ForgeFocusArea
     @ScaledMetric(relativeTo: .title2) private var markSize: CGFloat = 26
@@ -565,9 +565,8 @@ struct ForgeAreaTile: View {
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
         .background {
+            // Neutral, the area's colour on its symbol only (calm-chrome round, 2026-12-14).
             ForgeCardSurface(radius: 22)
-                .overlay(shape.fill(LinearGradient(colors: [area.tint.opacity(0.18), area.tint.opacity(0.03)],
-                                                   startPoint: .top, endPoint: .bottom)))
         }
         .contentShape(shape)
         .accessibilityElement(children: .ignore)
@@ -615,9 +614,8 @@ struct ForgeLongTermTile<Route: Hashable>: View {
                 }
             }
             .background {
+                // Neutral, the colour on the symbol only (calm-chrome round, 2026-12-14).
                 ForgeCardSurface(radius: 22)
-                    .overlay(shape.fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.02)],
-                                                       startPoint: .top, endPoint: .bottom)))
             }
             .contentShape(shape)
         }
@@ -656,8 +654,7 @@ struct ForgeLiveReadingsRow: View {
                 Image(systemName: "waveform.path.ecg")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(ForgeColor.food)
-                    .frame(width: 30, height: 30)
-                    .background(Circle().fill(ForgeColor.food.opacity(0.14)))
+                    .frame(width: 24, height: 30)
                     .accessibilityHidden(true)
                 Text("Live readings").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
@@ -666,7 +663,8 @@ struct ForgeLiveReadingsRow: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous).fill(ForgeColor.card))
+            // The same surface as every other card on the page (it was a flat fill that read whiter than its neighbours).
+            .background(ForgeCardSurface(radius: ForgeRadius.card))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -825,7 +825,8 @@ private fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: andr
             OrganicRing(score, tint, diameter, metric, Modifier.requiredSize(diameter), format)
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
-        Text(label.uppercase() + CHEVRON, style = Forge.type.overline, color = Forge.colors.textSecondary, maxLines = 1,
+        // Sentence case, no tracking (calm-chrome round, 2026-12-14, as iOS's ring labels).
+        Text(label + CHEVRON, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary, maxLines = 1,
              overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
@@ -878,11 +879,11 @@ internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Favorite, contentDescription = null, tint = colors.heart, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(R.string.forge_heart_rate).uppercase(), style = Forge.type.overline,
+            Text(stringResource(R.string.forge_heart_rate), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = colors.textSecondary, modifier = Modifier.weight(1f))
-            Text(if (streaming) stringResource(R.string.forge_live).uppercase()
+            Text(if (streaming) stringResource(R.string.forge_live)
                  else stringResource(R.string.forge_hr_at, at ?: ""),
-                 style = Forge.type.overline, color = if (streaming) colors.heart else colors.textTertiary)
+                 style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = if (streaming) colors.heart else colors.textTertiary)
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
         Row(verticalAlignment = Alignment.Bottom) {

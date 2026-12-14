@@ -478,7 +478,7 @@ private fun OffRangeCard(v: Vital, onAsk: ((String) -> Unit)?) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(6.dp))
-            Text(stringResource(R.string.forge_h_off_label), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+            Text(stringResource(R.string.forge_health_vitals), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = colors.accent)
         }
         Spacer(Modifier.height(ForgeMetrics.space2))

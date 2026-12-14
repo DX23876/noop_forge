@@ -1935,9 +1935,9 @@ struct ForgeLastWorkoutWidget: View {
         let minutes = (row.durationS ?? Double(max(row.endTs - row.startTs, 0))) / 60
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                WorkoutTypeIcon(workoutType: row.sport, size: 18, weight: .semibold, color: .white)
-                    .frame(width: 40, height: 40)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint))
+                // The sport's symbol in its colour, no square behind it (calm-chrome round, 2026-12-14).
+                WorkoutTypeIcon(workoutType: row.sport, size: 22, weight: .semibold, color: tint)
+                    .frame(width: 32, height: 40)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(Repository.sessionName(row, titles: repo.sessionTitles))
                         .font(.system(.headline)).foregroundStyle(ForgeColor.text).lineLimit(1)

@@ -16,6 +16,14 @@ Last updated: 2026-12-14 (Today polish round, branch `feature/forge-polish`)
 `feature/gedaechtnis-coach` holds the local 13.1 work. The original Training Studio branch
 (`feature/training-studio`) is on `origin/main`; `feature/strapless-devices` stays local and unmerged.
 
+2026-12-14 evening (calm chrome, branch `feature/forge-polish`, local only): the shared components follow
+`docs/fork/design/calm-chrome-2026-12-14.md` on iOS and Android. Tile glow off (only the score rings glow), card and
+tile washes off, plain symbols instead of coloured squares and tinted discs, bell with a small dot instead of glow and
+pulse, sentence case for ring labels and live heart rate, Today scene and Food photo at 70 % saturation. Checked:
+iOS simulator and macOS builds, Android compile, Tools tests, i18n gate, doc lint; Today and Health looked at in the
+simulator (light). Not checked: dark mode after the change, Android on a device or emulator, `Tools/local-tests.sh`.
+Open: Android Sleep and Training still carry tracked overline labels; multicoloured SF symbols on Health tiles.
+
 ## Checkpoint 2026-12-14 later (Today polish round, branch `feature/forge-polish`, local only)
 
 - Audit of Today with every widget, light, dark and card transparency 0, 78 and 100 (unslop). Seven faults
