@@ -109,14 +109,15 @@ class WristAlertAppsTest {
         NotifPrefs.setChannelPattern(context, APP, "chat", BuzzPattern.UntilTapped)
         fun pattern(test: Boolean = false) = NotifPrefs.playablePattern(context, APP, "chat", live, test)
         manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-        assertFalse(NotifPrefs.mutedByDnd(context))
+        assertFalse(NotifPrefs.inQuietHours(context))
         assertEquals(BuzzPattern.UntilTapped, pattern())
         NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, true)
         for (filter in listOf(NotificationManager.INTERRUPTION_FILTER_PRIORITY,
                               NotificationManager.INTERRUPTION_FILTER_ALARMS,
                               NotificationManager.INTERRUPTION_FILTER_NONE)) {
             manager.setInterruptionFilter(filter)
-            assertTrue(NotifPrefs.mutedByDnd(context))
+            assertTrue(NotifPrefs.inQuietHours(context))
+            assertFalse(NotifPrefs.getBool(context, NotifPrefs.QUIET, false))
             assertNull(pattern())
             assertEquals(BuzzPattern.UntilTapped, pattern(test = true))
             assertFalse(NotifPrefs.canBuzz(context, true))
@@ -126,6 +127,7 @@ class WristAlertAppsTest {
             }
         }
         manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        assertFalse(NotifPrefs.inQuietHours(context))
         assertEquals(BuzzPattern.UntilTapped, pattern())
         assertTrue(NotifPrefs.canBuzz(context, true, gate = HapticPrefs.TARGET_ZONE))
     }

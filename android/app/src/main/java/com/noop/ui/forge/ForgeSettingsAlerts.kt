@@ -535,19 +535,13 @@ private fun WristAlertBehaviour(enabled: Boolean) {
         worn = it
         NotifPrefs.setBool(context, NotifPrefs.WORN, it)
     }
-    RowDivider()
-    var followDnd by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.FOLLOW_DND, false)) }
-    ToggleRow(stringResource(R.string.wrist_follow_dnd), stringResource(R.string.wrist_follow_dnd_help),
-              followDnd, enabled = enabled) {
-        followDnd = it
-        NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, it)
-    }
 }
 
 @Composable
 internal fun QuietHoursSection() {
     val context = LocalContext.current
     var quiet by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.QUIET, false)) }
+    var followDnd by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.FOLLOW_DND, false)) }
     var dnd by remember { mutableStateOf(QuietHoursDnd.enabled(context)) }
     var prompt by rememberSaveable { mutableStateOf(false) }
     fun changeDnd(requested: Boolean) {
@@ -572,6 +566,11 @@ internal fun QuietHoursSection() {
     }
     SettingsCard(null, null) { QuietHoursRows(enabled = quiet) }
     SettingsCard(null, null) {
+        ToggleRow(stringResource(R.string.wrist_follow_dnd), stringResource(R.string.wrist_follow_dnd_help), followDnd) {
+            followDnd = it
+            NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, it)
+        }
+        RowDivider()
         ToggleRow(stringResource(R.string.quiet_dnd), stringResource(R.string.quiet_dnd_detail), dnd, enabled = quiet) {
             if (it && !QuietHoursDnd.granted(context)) prompt = true else changeDnd(it)
         }

@@ -527,9 +527,7 @@ internal object NotifPrefs {
         edit.apply()
     }
 
-    // Read the active phone filter on demand, including for each Until Tapped tick.
-    // This is independent of the optional Quiet Hours rule that controls Android DND.
-    fun mutedByDnd(ctx: Context): Boolean {
+    private fun followsActiveDnd(ctx: Context): Boolean {
         if (!getBool(ctx, FOLLOW_DND, false)) return false
         return when (ctx.getSystemService(NotificationManager::class.java)?.currentInterruptionFilter) {
             NotificationManager.INTERRUPTION_FILTER_PRIORITY,
@@ -553,7 +551,7 @@ internal object NotifPrefs {
         return when (gate) {
             HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION,
             HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE -> true
-            else -> !inQuietHours(ctx, at) && !mutedByDnd(ctx)
+            else -> !inQuietHours(ctx, at)
         }
     }
 
@@ -586,8 +584,9 @@ internal object NotifPrefs {
     private fun customTimes(ctx: Context) =
         getInt(ctx, QUIET_START, 22 * 60) to getInt(ctx, QUIET_END, 7 * 60)
 
-    /** Whether a wrist buzz is muted at [at] (now by default). */
+    /** Quiet Hours can follow the live Android DND state or the schedule evaluated at [at]. */
     fun inQuietHours(ctx: Context, at: Calendar? = null): Boolean {
+        if (followsActiveDnd(ctx)) return true
         if (!getBool(ctx, QUIET, false)) return false
         val (start, end) = alertWindow(ctx)
         val now = at?.let { it.toInstant().atZone(it.timeZone.toZoneId()) } ?: ZonedDateTime.now()
