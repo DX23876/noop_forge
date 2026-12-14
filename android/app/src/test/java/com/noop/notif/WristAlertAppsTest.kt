@@ -434,6 +434,28 @@ class WristAlertAppsTest {
     }
 
     @Test
+    fun mainAppOptInAppliesOnDiscoveryUntilAppRemoval() {
+        context.getSharedPreferences("noop_notif_prefs", 0).edit()
+            .putBoolean("app.$APP.enabled", true)
+            .putString("app.$APP.pattern", "Long")
+            .putBoolean("app.other.enabled", false)
+            .apply()
+        NotifPrefs.rememberApp(context, APP, "first")
+        assertTrue(NotifPrefs.channelEnabled(context, APP, "first"))
+        assertEquals(BuzzPattern.Custom(5), NotifPrefs.channelPattern(context, APP, "first"))
+        NotifPrefs.setChannelEnabled(context, APP, "first", false)
+        NotifPrefs.rememberApp(context, APP, "first", "Renamed")
+        assertFalse(NotifPrefs.channelEnabled(context, APP, "first"))
+        NotifPrefs.rememberApp(context, APP, "second")
+        assertTrue(NotifPrefs.channelEnabled(context, APP, "second"))
+        NotifPrefs.rememberApp(context, "other", "second")
+        assertFalse(NotifPrefs.channelEnabled(context, "other", "second"))
+        NotifPrefs.removeApp(context, APP)
+        NotifPrefs.rememberApp(context, APP, "first")
+        assertFalse(NotifPrefs.channelEnabled(context, APP, "first"))
+    }
+
+    @Test
     fun oldAppAndChannelChoicesMigrateOnceWithoutEnablingNewChannels() {
         context.getSharedPreferences("noop_notif_prefs", 0).edit()
             .putBoolean("app.$APP.enabled", true)

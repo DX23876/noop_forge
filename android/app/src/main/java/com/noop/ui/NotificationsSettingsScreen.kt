@@ -188,6 +188,7 @@ internal object NotifPrefs {
     const val QUIET_END = "notif.quietEndMinutes"
     private const val CHANNELS_MIGRATED = "notif.channelSettingsV1"
     private const val BUILT_INS_MIGRATED = "notif.builtInWristAlertsV1"
+    private const val LEGACY_APP_PATTERN = "notif.legacyAppPattern."
     private const val NAMES = "notif.channelName."
     private const val CHOICES = "notif.channelEnabled."
     private const val PATTERNS = "notif.channelPattern."
@@ -227,6 +228,8 @@ internal object NotifPrefs {
     private fun migrateChannels(prefs: SharedPreferences) {
         if (prefs.getBoolean(CHANNELS_MIGRATED, false)) return
         val old = prefs.all
+        val appsWithChannels = old.keys.filter { it.startsWith(NAMES) }
+            .mapTo(mutableSetOf()) { it.removePrefix(NAMES).substringBefore(':') }
         val seen = prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty().toMutableSet()
         val edit = prefs.edit()
         for (key in old.keys) {
@@ -239,7 +242,14 @@ internal object NotifPrefs {
                     (old["app.$app.pattern"] as? String)?.let { edit.putString(PATTERNS + suffix, it) }
                 }
                 key.startsWith(APP_PREFIX) && key.endsWith(ENABLED_SUFFIX) -> {
-                    seen.add(key.removePrefix(APP_PREFIX).removeSuffix(ENABLED_SUFFIX))
+                    val app = key.removePrefix(APP_PREFIX).removeSuffix(ENABLED_SUFFIX)
+                    seen.add(app)
+                    // Main stored one switch per app, with no channel IDs. Keep its delivery
+                    // pattern for discovery. Later versions already had individual channel choices.
+                    if (old[key] == true && app !in appsWithChannels) {
+                        val pattern = BuzzPattern.fromStored(old["app.$app.pattern"] as? String)
+                        edit.putString(LEGACY_APP_PATTERN + app, pattern.name)
+                    }
                     edit.remove(key)
                 }
                 key.startsWith(APP_PREFIX) && key.endsWith(".pattern") -> edit.remove(key)
@@ -291,6 +301,13 @@ internal object NotifPrefs {
         if (id in seen && oldName == name) return
         val edit = prefs.edit()
         if (id !in seen) edit.putStringSet(SEEN_APPS, seen + id)
+        if (oldName == null && id != ctx.packageName) {
+            prefs.getString(LEGACY_APP_PATTERN + id, null)?.let { pattern ->
+                val suffix = "$id:$channelId"
+                if (!prefs.contains(CHOICES + suffix)) edit.putBoolean(CHOICES + suffix, true)
+                if (!prefs.contains(PATTERNS + suffix)) edit.putString(PATTERNS + suffix, pattern)
+            }
+        }
         if (oldName != name) edit.putString(nameKey, name)
         edit.apply()
     }
@@ -466,6 +483,7 @@ internal object NotifPrefs {
         val prefs = prefs(ctx)
         val seen = prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()
         val edit = prefs.edit().putStringSet(SEEN_APPS, seen - id)
+        edit.remove(LEGACY_APP_PATTERN + id)
         val prefixes = listOf("$NAMES$id:", "$CHOICES$id:", "$PATTERNS$id:")
         for (key in prefs.all.keys) {
             if (prefixes.any { key.startsWith(it) }) edit.remove(key)
