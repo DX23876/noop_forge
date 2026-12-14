@@ -13,6 +13,7 @@ hold).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-14 | Calm chrome for the whole app ([`design/calm-chrome-2026-12-14.md`](design/calm-chrome-2026-12-14.md)): neutral tiles and cards, symbols in the secondary colour instead of coloured squares, no glow except the score rings, no tracked capitals, a calmer Today scene. Area colour moves to symbols, charts and the tab. Supersedes the tile glow (2026-12-07) and the glowing bell (2026-11-28) | The owner found Today dated; the audit traced it to photo, frosted cards, icon squares, washes, tracked capitals and glow, all in shared components |
 | 2026-07-23 | iOS/macOS-only; stop necessarily tracking upstream | Android target dropped; the fork is 779 commits ahead / 0 behind and diverges freely now |
 | 2026-07-23 | Cross-platform parity contract (byte-identical analytics, FNV-1a hashing, Room/GRDB agreement) is **retired** | No Android reimplementation to stay in sync with. Offline / no-server / no-account / anonymous constraints are separate and still binding |
 | 2026-07-23 | Redesign evolves existing shared screens + Palette **in place** (not additive new files under StrandiOS/Redesign/) | StrandDesign is already forked (gold→blue); screens are shared Strand/ code; LiquidTodayView already implements the mockup's core. Additive files would duplicate shared logic and stand up a second redesign |
