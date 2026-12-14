@@ -17,8 +17,11 @@ struct ForgeCoachButton: View {
                 HelpTour.mark(.coach)
                 openCoach(CoachEntryPage(kind: page, day: day, suggestions: Self.suggestions(for: page)))
             }) {
-                // The one control in the header's row that leads, on the accent (owner 2026-11-28).
-                ForgeHeaderIcon(symbol: "sparkles")
+                // The coach's own face, where a sparkle stood (calm-chrome round, 2026-12-14): the one header
+                // control that is a person, so it leads by being a face rather than by an accent fill.
+                CoachAvatarView(size: 36)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
                     .overlay(alignment: .topTrailing) { ForgeCoachUnseenDot().padding(4) }
             }
             .buttonStyle(.plain)

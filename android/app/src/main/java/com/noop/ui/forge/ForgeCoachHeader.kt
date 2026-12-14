@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -28,6 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.noop.ui.CoachIdentityAvatar
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreCoach
@@ -60,7 +62,7 @@ internal fun coachPageSuggestions(context: Context, kind: String): List<String> 
     else -> emptyList()
 }.map(context::getString)
 
-/** The header's coach button: a sparkle with a dot while the coach wrote something on its own that is unseen. */
+/** The header's coach button: the coach's face, with a dot while the coach wrote something on its own that is unseen. */
 @Composable
 internal fun ForgeHeaderCoachButton(kind: String, day: String?) {
     val open = LocalForgeOpenCoach.current ?: return
@@ -71,14 +73,16 @@ internal fun ForgeHeaderCoachButton(kind: String, day: String?) {
             delay(60_000)
         }
     }
+    // The coach's identity (Svea, Marv, a symbol or the wearer's own photo), read once; Svea until it is known.
+    val identity by produceState<CoreCoach.Identity?>(null) { value = withContext(Dispatchers.IO) { CoreCoach.identity() } }
     val label = stringResource(R.string.nav_coach)
     Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label) { open(CoachPage(kind, day)) },
         contentAlignment = Alignment.Center) {
-        // A round button like its neighbours (the strap, the plus, the search), as iOS's glass circle.
-        // The one control that leads, on the accent (owner 2026-11-28), as iOS's coach button.
-        HeaderCircle(prominent = true) { Icon(Icons.Rounded.AutoAwesome, contentDescription = label, tint = Forge.colors.onAccent, modifier = Modifier.size(18.dp)) }
+        // The coach's own face where a sparkle stood (calm-chrome round, 2026-12-14), as iOS's coach button.
+        Box(Modifier.semantics { contentDescription = label }) { CoachIdentityAvatar(identity, 36.dp) }
         if (unseen) {
             Box(Modifier.align(Alignment.TopEnd).offset(x = (-4).dp, y = 4.dp).size(9.dp)
+                    .border(1.5.dp, Forge.colors.canvas, CircleShape)
                     .background(Forge.colors.accent, CircleShape))
         }
     }

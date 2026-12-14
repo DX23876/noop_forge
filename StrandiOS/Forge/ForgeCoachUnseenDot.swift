@@ -11,6 +11,8 @@ struct ForgeCoachUnseenDot: View {
             Circle()
                 .fill(ForgeColor.accent)
                 .frame(width: 9, height: 9)
+                // A ring of the page's ground keeps the dot readable on the coach's portrait.
+                .overlay(Circle().strokeBorder(ForgeColor.canvas, lineWidth: 1.5))
                 .offset(x: -2, y: 2)
                 .accessibilityLabel(Text("New message from the coach"))
         }

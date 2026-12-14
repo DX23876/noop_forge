@@ -657,16 +657,17 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusCritical, modifier = Modifier.size(18.dp))
+                    // The red stays on the mark, as iOS (calm-chrome round, 2026-12-14).
                     Text(
                         errorMsg,
                         style = NoopType.subhead,
-                        color = Palette.statusCritical,
+                        color = Palette.textPrimary,
                         modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_coach_screen_coach_error_error_ad9c8c46, errorMsg) },
                     )
                 }
                 when (recovery?.first) {
                     "reauthenticate" -> Text(
-                        stringResource(R.string.coach_enter_key_again), style = NoopType.footnote, color = Palette.statusCritical,
+                        stringResource(R.string.coach_enter_key_again), style = NoopType.footnote, color = Palette.accent,
                         modifier = Modifier.clip(RoundedCornerShape(50)).clickable { showKeyEditor = true }.padding(vertical = 4.dp),
                     )
                     "retry", null -> RetryButton(recovery?.second, enabled = !sending) { vm.regenerate() }
@@ -1314,9 +1315,9 @@ private fun RetryButton(waitSeconds: Int?, enabled: Boolean, onRetry: () -> Unit
             .graphicsLayer { alpha = if (ready) 1f else 0.6f },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(Icons.Filled.Refresh, contentDescription = null, tint = Palette.statusCritical, modifier = Modifier.size(16.dp))
+        Icon(Icons.Filled.Refresh, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(16.dp))
         Text(if (ready) stringResource(R.string.coach_retry) else stringResource(R.string.coach_retry_in, left),
-             style = NoopType.footnote, color = Palette.statusCritical)
+             style = NoopType.footnote, color = Palette.accent)
     }
 }
 

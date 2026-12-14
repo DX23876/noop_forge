@@ -88,9 +88,10 @@ private val symbolIcons: Map<String, ImageVector> = mapOf(
 @Composable
 internal fun CoachIdentityAvatar(identity: CoreCoach.Identity?, size: Dp) {
     val context = LocalContext.current
-    val ring = Palette.textPrimary.copy(alpha = 0.22f)
+    // A hairline, not a frame (calm-chrome round, 2026-12-14, as `CoachAvatarView`).
+    val ring = Palette.textPrimary.copy(alpha = 0.12f)
     Box(
-        Modifier.size(size).clip(CircleShape).border(if (size >= 60.dp) 3.dp else 1.5.dp, ring, CircleShape),
+        Modifier.size(size).clip(CircleShape).border(1.dp, ring, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         when (identity?.avatarKind) {

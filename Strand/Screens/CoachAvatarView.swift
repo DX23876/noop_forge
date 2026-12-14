@@ -25,6 +25,9 @@ struct CoachAvatarView: View {
     /// (#R-bigger-avatar) — at the existing 26-28pt call sites this stays ≈1pt (unchanged), only exceeding
     /// 1pt above ~28.6pt.
     private var strokeWidth: CGFloat { max(1, size * 0.035) }
+    /// A portrait needs no frame, only the hairline that keeps it off a ground of the same tone (calm-chrome
+    /// round, 2026-12-14: the thick grey ring read as a frame around the coach).
+    private let photoStroke: CGFloat = 1
 
     var body: some View {
         Group {
@@ -42,7 +45,7 @@ struct CoachAvatarView: View {
                     .scaledToFill()
                     .frame(width: size, height: size)
                     .clipShape(Circle())
-                    .overlay(Circle().strokeBorder(StrandPalette.hairline, lineWidth: strokeWidth))
+                    .overlay(Circle().strokeBorder(StrandPalette.hairline, lineWidth: photoStroke))
             case .photo:
                 photoView
             }
@@ -61,7 +64,7 @@ struct CoachAvatarView: View {
                 .scaledToFill()
                 .frame(width: size, height: size)
                 .clipShape(Circle())
-                .overlay(Circle().strokeBorder(StrandPalette.hairline, lineWidth: strokeWidth))
+                .overlay(Circle().strokeBorder(StrandPalette.hairline, lineWidth: photoStroke))
         } else {
             Image(systemName: "person.crop.circle.fill")
                 .font(.system(size: size * 0.5, weight: .semibold))

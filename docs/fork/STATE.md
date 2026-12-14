@@ -29,6 +29,12 @@ the Training tab in its page's orange on iOS and per-tab colours on Android as o
 demo app hangs ("isn't responding") in the emulator, also before this round (first record 16:43 with the old build);
 not looked into further, no root to read the trace.
 
+Coach round (same day, calm chrome): the header's coach button shows the coach's own portrait instead of a
+sparkle on every page (iOS `ForgeCoachButton`, Android `ForgeHeaderCoachButton`), the chat's large portrait
+lost its blurred glow and thick ring (1 pt hairline on both platforms), the error note keeps red only on its
+mark with the retry in the accent, and the not-connected state shows the portrait instead of a sparkle. Checked
+in the simulator (light); Android compiled, not photographed.
+
 ## Checkpoint 2026-12-14 later (Today polish round, branch `feature/forge-polish`, local only)
 
 - Audit of Today with every widget, light, dark and card transparency 0, 78 and 100 (unslop). Seven faults
