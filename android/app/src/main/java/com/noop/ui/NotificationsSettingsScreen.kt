@@ -703,30 +703,24 @@ private fun rememberNotificationAccess(): Boolean {
 }
 
 @Composable
-private fun NotificationAccessButton(enabled: Boolean) {
+internal fun NotificationAccessPrompt(onDismiss: () -> Unit, launch: (Intent) -> Unit) {
     val context = LocalContext.current
-    var prompt by rememberSaveable { mutableStateOf(false) }
-    PillButton(stringResource(R.string.notif_access_other_apps), Icons.Filled.NotificationsActive, enabled) {
-        prompt = true
-    }
-    if (prompt) {
-        AlertDialog(
-            onDismissRequest = { prompt = false },
-            title = { Text(stringResource(R.string.notif_access_title)) },
-            text = { Text(stringResource(R.string.notif_access_explanation)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    prompt = false
-                    if (!WristAlertAccess.openSettings(context) { context.startActivity(it) }) {
-                        android.widget.Toast.makeText(context, R.string.notif_access_unavailable, android.widget.Toast.LENGTH_LONG).show()
-                    }
-                }) { Text(stringResource(R.string.onboarding_cta_continue)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { prompt = false }) { Text(stringResource(R.string.forge_cancel)) }
-            },
-        )
-    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.notif_access_title)) },
+        text = { Text(stringResource(R.string.notif_access_explanation)) },
+        confirmButton = {
+            TextButton(onClick = {
+                onDismiss()
+                if (!WristAlertAccess.openSettings(context, launch)) {
+                    android.widget.Toast.makeText(context, R.string.notif_access_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }) { Text(stringResource(R.string.onboarding_cta_continue)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_cancel)) }
+        },
+    )
 }
 
 // MARK: - Strap status
@@ -779,6 +773,10 @@ private fun AppNotificationsCard(
     val context = LocalContext.current
     val own = context.packageName
     val access = rememberNotificationAccess()
+    var accessPrompt by rememberSaveable { mutableStateOf(false) }
+    if (!access && accessPrompt) {
+        NotificationAccessPrompt(onDismiss = { accessPrompt = false }) { context.startActivity(it) }
+    }
     var enableNewApps by remember(context) {
         mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.ENABLE_NEW_APPS, false))
     }
@@ -819,7 +817,6 @@ private fun AppNotificationsCard(
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.padding(bottom = gap)) {
                 chrome?.header?.invoke(null, null, null)
-                if (!access) NotificationAccessButton(masterEnabled)
                 FormToggleRow(
                     label = stringResource(R.string.notif_enable_new_apps),
                     checked = enableNewApps,
@@ -872,6 +869,17 @@ private fun AppNotificationsCard(
                                 color = Palette.textSecondary, modifier = Modifier.padding(start = Metrics.space16))
                         }
                     }
+                }
+            }
+        }
+        if (!access) {
+            item(key = "notification-access") {
+                Box(Modifier.padding(top = gap)) {
+                    PillButton(
+                        stringResource(R.string.notif_access_other_apps),
+                        Icons.Filled.NotificationsActive,
+                        masterEnabled,
+                    ) { accessPrompt = true }
                 }
             }
         }

@@ -73,6 +73,7 @@ import com.noop.notif.QuietHoursDnd
 import com.noop.notif.QuietWake
 import com.noop.notif.ReportAnswerNotifier
 import com.noop.notif.TrainingLoadNotifier
+import com.noop.notif.WristAlertAccess
 import com.noop.ui.AppViewModel
 import com.noop.ui.CoachSettingsScreen
 import com.noop.ui.CoachSettingsSection
@@ -86,6 +87,7 @@ import com.noop.ui.HrCeilingPrefs
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.MomentsStore
 import com.noop.ui.NoopPrefs
+import com.noop.ui.NotificationAccessPrompt
 import com.noop.ui.Palette
 import com.noop.ui.NotifPrefs
 import com.noop.ui.ProfileStore
@@ -306,6 +308,15 @@ internal fun WristAlertsSection(
 ) {
     val context = LocalContext.current
     val master = rememberWristAlertsEnabled()
+    var accessPrompt by rememberSaveable { mutableStateOf(false) }
+    val accessSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (NotifPrefs.getBool(context, NotifPrefs.MASTER, false) && WristAlertAccess.granted(context)) {
+            onOpen(ForgeSettingsSub.WristAlerts)
+        }
+    }
+    if (accessPrompt) {
+        NotificationAccessPrompt(onDismiss = { accessPrompt = false }) { accessSettings.launch(it) }
+    }
     WristAlertsCard(viewModel, master) { requested ->
         NotifPrefs.setBool(context, NotifPrefs.MASTER, requested)
     }
@@ -315,7 +326,10 @@ internal fun WristAlertsSection(
             stringResource(R.string.notif_manage_app_alerts),
             pluralStringResource(R.plurals.notif_channels_enabled, count, count),
             enabled = master,
-        ) { onOpen(ForgeSettingsSub.WristAlerts) }
+        ) {
+            if (WristAlertAccess.granted(context)) onOpen(ForgeSettingsSub.WristAlerts)
+            else accessPrompt = true
+        }
     }
     HealthWristCard(viewModel, master)
     SettingsCard(null, null) {
