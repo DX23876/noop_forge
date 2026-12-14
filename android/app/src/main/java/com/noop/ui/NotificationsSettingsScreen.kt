@@ -244,7 +244,7 @@ internal object NotifPrefs {
                 }
                 key.startsWith(APP_PREFIX) && key.endsWith(ENABLED_SUFFIX) -> {
                     val app = key.removePrefix(APP_PREFIX).removeSuffix(ENABLED_SUFFIX)
-                    seen.add(app)
+                    if (old[key] == true || app in appsWithChannels) seen.add(app)
                     // Main stored one switch per app, with no channel IDs. Keep its delivery
                     // pattern for discovery. Later versions already had individual channel choices.
                     if (old[key] == true && app !in appsWithChannels) {

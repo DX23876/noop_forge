@@ -455,6 +455,32 @@ class WristAlertAppsTest {
     }
 
     @Test
+    fun upgradeListsEnabledTeamsBeforeItsFirstChannelArrives() {
+        val teams = "com.microsoft.teams"
+        context.getSharedPreferences("noop_notif_prefs", 0).edit()
+            .putBoolean("app.$teams.enabled", true)
+            .putBoolean("app.com.whatsapp.enabled", false)
+            .apply()
+        var apps = emptyList<String>()
+        val stop = NotifPrefs.observeApps(context) { ids ->
+            apps = notificationApps(context, ids, "NOOP Forge") { it }.map { it.id }
+        }
+        var channels = emptyList<WristAlertChannel>()
+        val stopChannels = observeChannels(teams) { channels = it }
+        try {
+            assertEquals(listOf(context.packageName, teams), apps)
+            assertTrue(channels.isEmpty())
+            NotifPrefs.rememberApp(context, teams, "chat", "Chat")
+            assertEquals(listOf(context.packageName, teams), apps)
+            assertEquals("chat", channels.single().id)
+            assertTrue(channels.single().enabled)
+        } finally {
+            stopChannels()
+            stop()
+        }
+    }
+
+    @Test
     fun mainAppOptInAppliesOnDiscoveryUntilAppRemoval() {
         context.getSharedPreferences("noop_notif_prefs", 0).edit()
             .putBoolean("app.$APP.enabled", true)
