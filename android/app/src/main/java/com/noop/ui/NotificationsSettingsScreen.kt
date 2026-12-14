@@ -765,7 +765,6 @@ private fun AppNotificationsCard(
     onTest: ((String, String) -> Unit)?,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val matches = remember(apps, query) { filterNotificationApps(apps, query) }
     val chrome = LocalHostedChrome.current
     val gap = chrome?.rowSpacing ?: Metrics.gap
     val radius = chrome?.cardRadius ?: Metrics.cardRadius
@@ -773,6 +772,9 @@ private fun AppNotificationsCard(
     val context = LocalContext.current
     val own = context.packageName
     val access = rememberNotificationAccess()
+    val matches = remember(apps, query, own, access) {
+        if (access) filterNotificationApps(apps, query) else apps.filter { it.id == own }
+    }
     var accessPrompt by rememberSaveable { mutableStateOf(false) }
     if (!access && accessPrompt) {
         NotificationAccessPrompt(onDismiss = { accessPrompt = false }) { context.startActivity(it) }
@@ -787,7 +789,7 @@ private fun AppNotificationsCard(
     val listState = rememberLazyListState()
     var pending by rememberSaveable(targetChannel) { mutableStateOf(targetChannel) }
     var highlighted by remember { mutableStateOf<String?>(null) }
-    val targetIndex = pending?.takeIf { query.isEmpty() && own in expandedApps }?.let {
+    val targetIndex = pending?.takeIf { (!access || query.isEmpty()) && own in expandedApps }?.let {
         ownChannelListIndex(channels[own].orEmpty(), it)
     }
     LaunchedEffect(targetIndex) {
@@ -805,7 +807,7 @@ private fun AppNotificationsCard(
     }
     val help = when {
         matches.isEmpty() -> R.string.forge_more_no_results
-        apps.size <= 1 -> R.string.notif_discovered_apps_empty
+        !access || apps.size <= 1 -> R.string.notif_discovered_apps_empty
         else -> R.string.notif_app_gestures
     }
     val modifier = if (chrome == null) Modifier else Modifier.widthIn(max = chrome.maxContentWidth)
@@ -817,20 +819,22 @@ private fun AppNotificationsCard(
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.padding(bottom = gap)) {
                 chrome?.header?.invoke(null, null, null)
-                FormToggleRow(
-                    label = stringResource(R.string.notif_enable_new_apps),
-                    checked = enableNewApps,
-                    enabled = masterEnabled && access,
-                ) { enabled ->
-                    NotifPrefs.setBool(context, NotifPrefs.ENABLE_NEW_APPS, enabled)
-                    enableNewApps = enabled
+                if (access) {
+                    FormToggleRow(
+                        label = stringResource(R.string.notif_enable_new_apps),
+                        checked = enableNewApps,
+                        enabled = masterEnabled,
+                    ) { enabled ->
+                        NotifPrefs.setBool(context, NotifPrefs.ENABLE_NEW_APPS, enabled)
+                        enableNewApps = enabled
+                    }
+                    Text(stringResource(R.string.notif_apps_discovery), style = NoopType.subhead, color = Palette.textSecondary)
+                    AppSearch(query) { query = it }
                 }
-                if (access) Text(stringResource(R.string.notif_apps_discovery), style = NoopType.subhead, color = Palette.textSecondary)
-                AppSearch(query) { query = it }
             }
         }
         item(key = "help") {
-            val shape = if (matches.isEmpty()) RoundedCornerShape(radius)
+            val shape = if (access && matches.isEmpty()) RoundedCornerShape(radius)
                 else RoundedCornerShape(topStart = radius, topEnd = radius)
             Text(stringResource(help), style = NoopType.subhead, color = Palette.textSecondary,
                  modifier = Modifier.fillMaxWidth().clip(shape).frostedCardSurface(cornerRadius = 0.dp)
@@ -838,10 +842,10 @@ private fun AppNotificationsCard(
         }
         matches.forEachIndexed { index, app ->
             val rows = channels[app.id].orEmpty()
-            val interactive = masterEnabled && (app.id == own || access)
+            val interactive = masterEnabled
             val active = interactive && rows.any { it.enabled }
             val expanded = app.id in expandedApps
-            val last = index == matches.lastIndex
+            val last = access && index == matches.lastIndex
             item(key = "app:${app.id}", contentType = "app") {
                 AlertListRow(last && (!expanded || rows.isEmpty()), interactive) {
                     if (index > 0) RowDivider()
@@ -874,12 +878,15 @@ private fun AppNotificationsCard(
         }
         if (!access) {
             item(key = "notification-access") {
-                Box(Modifier.padding(top = gap)) {
-                    PillButton(
-                        stringResource(R.string.notif_access_other_apps),
-                        Icons.Filled.NotificationsActive,
-                        masterEnabled,
-                    ) { accessPrompt = true }
+                AlertListRow(last = true, enabled = true) {
+                    RowDivider()
+                    Box(Modifier.padding(top = gap)) {
+                        PillButton(
+                            stringResource(R.string.notif_access_other_apps),
+                            Icons.Filled.NotificationsActive,
+                            masterEnabled,
+                        ) { accessPrompt = true }
+                    }
                 }
             }
         }
