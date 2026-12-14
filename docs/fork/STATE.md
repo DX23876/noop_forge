@@ -33,7 +33,11 @@ Coach round (same day, calm chrome): the header's coach button shows the coach's
 sparkle on every page (iOS `ForgeCoachButton`, Android `ForgeHeaderCoachButton`), the chat's large portrait
 lost its blurred glow and thick ring (1 pt hairline on both platforms), the error note keeps red only on its
 mark with the retry in the accent, and the not-connected state shows the portrait instead of a sparkle. Checked
-in the simulator (light); Android compiled, not photographed.
+in the simulator (light); Android compiled, not photographed. Follow-up the same day with a local stand-in provider (chat and settings seen with
+real replies): the chat portrait is about 70 % larger (176 pt / dp in an empty chat), the provider pill in the
+coach settings is a plain status line, the follow-up chip "Why is my charge low today?" became "Why is my
+Recovery low today?" (German said "deine Charge"), and Today's advice card turns a list item's dash into a
+bullet. Open: Android's Today advice text was not checked for raw list dashes.
 
 ## Checkpoint 2026-12-14 later (Today polish round, branch `feature/forge-polish`, local only)
 

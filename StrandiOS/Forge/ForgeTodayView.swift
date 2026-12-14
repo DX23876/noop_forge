@@ -1577,10 +1577,16 @@ struct ForgeTodayView: View {
         return measuredLastNight && VitalReadout.allInsideUsual(v.headline)
     }
 
-    /// The coach's emphasis rendered (bold figures), never raw asterisks.
+    /// The coach's emphasis rendered (bold figures), never raw asterisks. A list item's leading dash becomes a
+    /// bullet: the inline parser keeps "- " as text, and a brief written as a list showed its dashes raw.
     static func markdown(_ text: String) -> AttributedString {
-        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            ?? AttributedString(text)
+        let bulleted = text.split(separator: "\n", omittingEmptySubsequences: false).map { line -> String in
+            let trimmed = line.drop(while: { $0 == " " })
+            guard trimmed.hasPrefix("- ") || trimmed.hasPrefix("* ") else { return String(line) }
+            return "• " + trimmed.dropFirst(2)
+        }.joined(separator: "\n")
+        return (try? AttributedString(markdown: bulleted, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(bulleted)
     }
 
     // MARK: Figures under a coach note (read on the device, never written by the model)

@@ -97,7 +97,7 @@ internal fun CoachChatHeroAndroid(name: String, line: String, isPrivate: Boolean
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(contentAlignment = Alignment.BottomEnd) {
-            CoachAvatar(size = 132.dp, breathing = breathing)
+            CoachAvatar(size = 176.dp, breathing = breathing)
             if (isPrivate) {
                 Icon(Icons.Filled.VisibilityOff, contentDescription = null, tint = Palette.textPrimary,
                      modifier = Modifier.clip(CircleShape).background(Palette.surfaceInset).padding(6.dp).size(18.dp))

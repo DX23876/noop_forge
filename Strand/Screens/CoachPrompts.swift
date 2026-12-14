@@ -78,7 +78,7 @@ enum CoachPrompts {
         // not need to be asked why they are run down every single morning.
         if let charge = context.chargeToday, let baseline = context.chargeBaseline,
            charge < baseline - 8 {
-            out.append(String(localized: "Why is my charge low today?"))
+            out.append(String(localized: "Why is my Recovery low today?"))
         }
 
         // A decision is waiting. Surfacing it as a question is gentler than a badge and gets the same

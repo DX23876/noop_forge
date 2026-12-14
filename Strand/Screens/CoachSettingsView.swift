@@ -1881,10 +1881,22 @@ struct CoachSettingsView: View {
     // MARK: - Connected summary + disconnect
 
     private var connectedHeader: some View {
-        HStack(spacing: 10) {
-            StatePill("\(coach.provider.displayName) · \(coach.model)", tone: .accent, showsDot: true)
+        HStack(spacing: 8) {
+            if NoopVisualStyle.skin == .forge {
+                // A status, not a badge (calm-chrome round, 2026-12-14): a green dot and the provider in the
+                // secondary text colour, where a tinted capsule competed with the toggle above it.
+                Circle().fill(StrandPalette.statusPositive).frame(width: 8, height: 8).accessibilityHidden(true)
+                Text(verbatim: "\(coach.provider.displayName) · \(coach.model)")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            } else {
+                StatePill("\(coach.provider.displayName) · \(coach.model)", tone: .accent, showsDot: true)
+            }
             Spacer()
         }
+        .padding(.horizontal, NoopVisualStyle.skin == .forge ? 4 : 0)
     }
 
     /// Answers whether the connection actually worked before the user's first real question.

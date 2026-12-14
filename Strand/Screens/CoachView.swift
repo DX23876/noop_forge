@@ -643,7 +643,7 @@ struct CoachView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     CoachChatHero(name: identityStore.identity.name, status: heroStatus,
-                                  isPrivate: isPrivateChat, size: coach.messages.isEmpty ? 104 : 88)
+                                  isPrivate: isPrivateChat, size: coach.messages.isEmpty ? 176 : 150)
                         .padding(.bottom, coach.messages.isEmpty ? 16 : 18)
                         .onGeometryChange(for: Bool.self) { proxy in
                             proxy.frame(in: .named(Self.scrollSpace)).maxY > 24
