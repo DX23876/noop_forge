@@ -8995,6 +8995,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="strap_actions_stop_alert">Tippe zweimal auf das Armband, um Alarme mit dem Muster „%1$s“ zu stoppen.</string>
     <string name="notif_until_dismissed">Bis zum Wegwischen</string>
     <string name="notif_until_dismissed_help">Vibriert alle acht Sekunden dreimal, bis die Benachrichtigung entfernt wird. Der Test läuft einmal.</string>
+    <string name="notif_tap_to_dismiss">Vibrierende Benachrichtigungen durch Doppeltippen auf das Band beenden</string>
     <string name="notif_until_tapped">Bis zum Doppeltippen</string>
     <string name="notif_until_tapped_help">Vibriert alle zwei Sekunden einmal. Doppeltes Tippen auf das Band stoppt die Vibration anstelle der üblichen Aktion.</string>
     <string name="notif_app_channels">Benachrichtigungskanäle</string>

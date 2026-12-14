@@ -9073,6 +9073,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="strap_actions_stop_alert">Toca dos veces la pulsera para detener las alertas configuradas en «%1$s».</string>
     <string name="notif_until_dismissed">Hasta descartar</string>
     <string name="notif_until_dismissed_help">Vibra tres veces cada ocho segundos hasta que se descarte la notificación. La prueba se ejecuta una vez.</string>
+    <string name="notif_tap_to_dismiss">Toca dos veces la pulsera para detener las vibraciones de las notificaciones</string>
     <string name="notif_until_tapped">Hasta el doble toque</string>
     <string name="notif_until_tapped_help">Vibra una vez cada dos segundos. Toca dos veces la pulsera para detener la vibración en lugar de ejecutar la acción habitual.</string>
     <string name="notif_app_channels">Canales de notificación</string>

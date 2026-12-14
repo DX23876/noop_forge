@@ -186,6 +186,7 @@ internal object NotifPrefs {
     const val MASTER = "notif.masterEnabled"
     private const val SEEN_APPS = "notif.seenApps"
     const val FOLLOW_DND = "notif.followDnd"
+    const val TAP_TO_DISMISS = "notif.tapToDismiss"
     const val WORN = "notif.onlyWhenWorn"
     const val QUIET = "notif.quietHoursEnabled"
     const val QUIET_LEAD = "notif.quietBedtimeLead"
@@ -544,6 +545,8 @@ internal object NotifPrefs {
         if (!allowed || (appId == ctx.packageName && NoopWristChannels.isHidden(ctx, channelId))) return null
         return channelPattern(ctx, appId, channelId)
     }
+
+    fun tapToDismiss(ctx: Context): Boolean = getBool(ctx, TAP_TO_DISMISS, true)
 
     /** Read at delivery time so queued cues follow changes to wrist settings and wear state. */
     fun canBuzz(ctx: Context, worn: Boolean, at: Calendar? = null, gate: String? = null): Boolean {
@@ -1063,7 +1066,7 @@ private fun AppChannelRow(
                 if (onTest != null) TestIconButton(interactive, label) { onTest(appId, channel.id) }
             }
             val help = when (channel.pattern) {
-                BuzzPattern.UntilTapped -> R.string.notif_until_tapped_help
+                BuzzPattern.UntilTapped -> R.string.notif_until_tapped_help.takeIf { NotifPrefs.tapToDismiss(context) }
                 BuzzPattern.UntilDismissed -> R.string.notif_until_dismissed_help
                 else -> null
             }

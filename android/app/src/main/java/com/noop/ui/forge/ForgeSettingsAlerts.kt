@@ -143,8 +143,12 @@ internal fun StrapActionsSection(
         RowDivider()
         LinkRow(
             stringResource(R.string.notif_manage_app_alerts),
-            if (master) stringResource(R.string.strap_actions_stop_alert, stringResource(R.string.notif_until_tapped))
-            else stringResource(R.string.wrist_master_off),
+            when {
+                !master -> stringResource(R.string.wrist_master_off)
+                NotifPrefs.tapToDismiss(LocalContext.current) ->
+                    stringResource(R.string.strap_actions_stop_alert, stringResource(R.string.notif_until_tapped))
+                else -> null
+            },
             trailingIcon = Icons.Rounded.OpenInNew,
         ) {
             if (master) onOpen(ForgeSettingsSub.WristAlerts) else onOpenPage(ForgeSettingsPage.WristAlerts)
@@ -529,11 +533,17 @@ private fun WristAlertsCard(
 private fun WristAlertBehaviour(enabled: Boolean) {
     val context = LocalContext.current
     var worn by remember { mutableStateOf(NotifPrefs.getBool(context, NotifPrefs.WORN, true)) }
+    var tapToDismiss by remember { mutableStateOf(NotifPrefs.tapToDismiss(context)) }
 
     ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_only_buzz_when_worn_6211cee3),
               null, worn, enabled = enabled) {
         worn = it
         NotifPrefs.setBool(context, NotifPrefs.WORN, it)
+    }
+    RowDivider()
+    ToggleRow(stringResource(R.string.notif_tap_to_dismiss), null, tapToDismiss, enabled = enabled) {
+        tapToDismiss = it
+        NotifPrefs.setBool(context, NotifPrefs.TAP_TO_DISMISS, it)
     }
 }
 

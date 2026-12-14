@@ -15,7 +15,6 @@ import com.noop.ui.NotifPrefs
 /** Mirrors selected channels using notification metadata without reading message or caller text. */
 class NoopNotificationListener : NotificationListenerService() {
 
-    private val dismissedAlerts = DismissalAlerts(Handler(Looper.getMainLooper()))
     private val ringingSince = mutableMapOf<String, Long>()
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
@@ -86,8 +85,11 @@ class NoopNotificationListener : NotificationListenerService() {
         }
     }
 
-    private companion object {
-        const val MAX_RING_MS = 60_000L
+    companion object {
+        private const val MAX_RING_MS = 60_000L
+        private val dismissedAlerts = DismissalAlerts(Handler(Looper.getMainLooper()))
+
+        internal fun dismissBuzzing(): Boolean = dismissedAlerts.dismissBuzzing()
     }
 }
 
@@ -104,12 +106,16 @@ internal fun callNotification(notification: Notification): CallNotification {
     else CallNotification.NON_CALL
 }
 
-/** Callers and the timer run on the main thread. Concurrent posts share one cadence. */
+/** Concurrent posts share one cadence. The strap callback can dismiss from another thread. */
 internal class DismissalAlerts(private val handler: Handler) : Runnable {
     private val active = mutableMapOf<String, () -> Boolean>()
+    private val silenced = mutableMapOf<String, () -> Boolean>()
     private var emit: (() -> Unit)? = null
 
+    @Synchronized
     fun start(key: String, eligible: () -> Boolean, buzz: () -> Unit) {
+        silenced.entries.removeAll { !it.value() }
+        if (key in silenced) return
         if (!eligible()) return remove(key)
         val first = active.isEmpty()
         active[key] = eligible
@@ -119,9 +125,10 @@ internal class DismissalAlerts(private val handler: Handler) : Runnable {
         }
     }
 
+    @Synchronized
     override fun run() {
         active.entries.removeAll { !it.value() }
-        if (active.isEmpty()) clear() else pulse()
+        if (active.isEmpty()) stopRepeating() else pulse()
     }
 
     private fun pulse() {
@@ -129,11 +136,27 @@ internal class DismissalAlerts(private val handler: Handler) : Runnable {
         handler.postDelayed(this, 8_000L)
     }
 
+    @Synchronized
     fun remove(key: String) {
-        if (active.remove(key) != null && active.isEmpty()) clear()
+        silenced.remove(key)
+        if (active.remove(key) != null && active.isEmpty()) stopRepeating()
     }
 
+    @Synchronized
+    fun dismissBuzzing(silenceUpdates: Boolean = true): Boolean {
+        if (active.isEmpty()) return false
+        if (silenceUpdates) silenced.putAll(active)
+        stopRepeating()
+        return true
+    }
+
+    @Synchronized
     fun clear() {
+        silenced.clear()
+        stopRepeating()
+    }
+
+    private fun stopRepeating() {
         handler.removeCallbacks(this)
         active.clear()
         emit = null

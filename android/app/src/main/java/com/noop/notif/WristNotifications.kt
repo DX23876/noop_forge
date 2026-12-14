@@ -16,6 +16,9 @@ internal object WristNotifications {
     private val main = Handler(Looper.getMainLooper())
     private val repeats = DismissalAlerts(main)
 
+    // App-owned posts can reuse a key after dismissal without a listener removal callback.
+    fun dismissBuzzing(): Boolean = repeats.dismissBuzzing(silenceUpdates = false)
+
     fun post(context: Context, id: Int, notification: Notification) = post(context, null, id, notification)
 
     @SuppressLint("MissingPermission") // Each sender handles permission to post its phone notification.

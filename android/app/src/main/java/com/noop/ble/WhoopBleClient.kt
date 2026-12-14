@@ -87,6 +87,8 @@ import com.noop.ingest.HealthConnectWriter
 import com.noop.notif.InactivityNotifier
 import com.noop.notif.StressCheckInNotifier
 import com.noop.notif.RepeatingWristAlert
+import com.noop.notif.NoopNotificationListener
+import com.noop.notif.WristNotifications
 import com.noop.ui.BuzzPattern
 import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.HrvWindow
@@ -5071,7 +5073,9 @@ class WhoopBleClient(
 
     internal fun playChannelAlert(appId: String, channelId: String, test: Boolean = false) {
         repeatingAlert.play {
-            NotifPrefs.playablePattern(context, appId, channelId, _state.value, test)
+            val pattern = NotifPrefs.playablePattern(context, appId, channelId, _state.value, test)
+            if (pattern == BuzzPattern.UntilTapped && !NotifPrefs.tapToDismiss(context)) BuzzPattern.Single
+            else pattern
         }
     }
 
@@ -9740,7 +9744,12 @@ class WhoopBleClient(
                             kotlin.math.abs(nowSec - ts) <= LIVE_GESTURE_WINDOW_SECONDS)
                         if (fresh) {
                             // Consume a dismissal before publishing the gesture to workout and shortcut handlers.
-                            val dismissed = ev.startsWith("DOUBLE_TAP") && repeatingAlert.stop()
+                            val dismissed = if (ev.startsWith("DOUBLE_TAP") && NotifPrefs.tapToDismiss(context)) {
+                                val stoppedTap = repeatingAlert.stop()
+                                val stoppedOwn = WristNotifications.dismissBuzzing()
+                                val stoppedExternal = NoopNotificationListener.dismissBuzzing()
+                                stoppedTap || stoppedOwn || stoppedExternal
+                            } else false
                             if (!dismissed) _state.update { it.copy(lastEvent = ev) }
                             when {
                                 ev.startsWith("WRIST_ON") -> {

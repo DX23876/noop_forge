@@ -69,6 +69,21 @@ class RepeatingWristAlertTest {
     }
 
     @Test
+    fun strapTapStopsDismissalAlertsAndSilencesUpdatesUntilRemoval() {
+        val timer = DismissalAlerts(Handler(main))
+        fun post() = timer.start("call", { true }) { bursts.add(3) }
+        post()
+        assertTrue(timer.dismissBuzzing())
+        assertFalse(timer.dismissBuzzing())
+        post()
+        shadowOf(main).idleFor(Duration.ofSeconds(8))
+        assertEquals(listOf(3), bursts)
+        timer.remove("call")
+        post()
+        assertEquals(listOf(3, 3), bursts)
+    }
+
+    @Test
     fun delayedCallbacksStayOnTheOriginalScheduleAndSkipMissedPulses() {
         val first = 10_000L
         val next = RepeatingWristAlert.nextPulseAt(first, first + 150)
