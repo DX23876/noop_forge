@@ -57,8 +57,8 @@ class QuietHoursTest {
         assertFalse(QuietHoursDnd.openSettings(context) { throw ActivityNotFoundException() })
     }
 
-    @Test fun bedtimeLeadDefaultsToThirtyAndOnlyMovesTheStart() {
-        assertEquals(30, NotifPrefs.bedtimeLead(context))
+    @Test fun bedtimeLeadDefaultsToZeroAndOnlyMovesTheStart() {
+        assertEquals(0, NotifPrefs.bedtimeLead(context))
         assertEquals(5, NotifPrefs.LEAD_STEP)
         assertEquals(240, NotifPrefs.MAX_LEAD)
         for (lead in 0..240 step 5) {

@@ -5071,8 +5071,10 @@ class WhoopBleClient(
         log("Buzz: patternId=2 loops=$n")
     }
 
-    internal fun playChannelAlert(appId: String, channelId: String, test: Boolean = false) {
-        repeatingAlert.play {
+    internal fun playChannelAlert(
+        appId: String, channelId: String, test: Boolean = false, onDismiss: (() -> Unit)? = null,
+    ) {
+        repeatingAlert.play(onDismiss) {
             val pattern = NotifPrefs.playablePattern(context, appId, channelId, _state.value, test)
             if (pattern == BuzzPattern.UntilTapped && !NotifPrefs.tapToDismiss(context)) BuzzPattern.Single
             else pattern
@@ -9745,12 +9747,15 @@ class WhoopBleClient(
                         if (fresh) {
                             // Consume a dismissal before publishing the gesture to workout and shortcut handlers.
                             val dismissed = if (ev.startsWith("DOUBLE_TAP") && NotifPrefs.tapToDismiss(context)) {
-                                val stoppedTap = repeatingAlert.stop()
+                                val stoppedTap = repeatingAlert.dismiss()
                                 val stoppedOwn = WristNotifications.dismissBuzzing()
                                 val stoppedExternal = NoopNotificationListener.dismissBuzzing()
                                 stoppedTap || stoppedOwn || stoppedExternal
                             } else false
-                            if (!dismissed) _state.update { it.copy(lastEvent = ev) }
+                            if (dismissed) {
+                                if (connectedFamily == DeviceFamily.WHOOP4) stopHaptics()
+                                log("Strap double tap stopped notification wrist alerts")
+                            } else _state.update { it.copy(lastEvent = ev) }
                             when {
                                 ev.startsWith("WRIST_ON") -> {
                                     wristEventThisLink = true

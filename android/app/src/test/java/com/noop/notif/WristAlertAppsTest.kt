@@ -112,12 +112,15 @@ class WristAlertAppsTest {
         assertFalse(NotifPrefs.inQuietHours(context))
         assertEquals(BuzzPattern.UntilTapped, pattern())
         NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, true)
+        assertFalse(NotifPrefs.inQuietHours(context))
+        NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 0)
+        NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 0)
+        NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
         for (filter in listOf(NotificationManager.INTERRUPTION_FILTER_PRIORITY,
                               NotificationManager.INTERRUPTION_FILTER_ALARMS,
                               NotificationManager.INTERRUPTION_FILTER_NONE)) {
             manager.setInterruptionFilter(filter)
             assertTrue(NotifPrefs.inQuietHours(context))
-            assertFalse(NotifPrefs.getBool(context, NotifPrefs.QUIET, false))
             assertNull(pattern())
             assertEquals(BuzzPattern.UntilTapped, pattern(test = true))
             assertFalse(NotifPrefs.canBuzz(context, true))

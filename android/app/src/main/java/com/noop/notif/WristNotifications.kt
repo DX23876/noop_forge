@@ -50,14 +50,17 @@ internal object WristNotifications {
                     pending.remove(identity)
                     if (key == null) return
                     val ble = app.ble
+                    val dismiss = {
+                        if (activeKey(manager, tag, id, channel) == key) manager.cancel(tag, id)
+                    }
                     if (NotifPrefs.channelPattern(app, app.packageName, channel) == BuzzPattern.UntilDismissed) {
                         repeats.start(key, eligible = {
                             NotifPrefs.playablePattern(app, app.packageName, channel, ble.state.value, test = false) ==
                                 BuzzPattern.UntilDismissed && activeKey(manager, tag, id, channel) == key
-                        }, buzz = { ble.buzzWristAlert(BuzzPattern.UntilDismissed.loops) })
+                        }, onDismiss = dismiss, buzz = { ble.buzzWristAlert(BuzzPattern.UntilDismissed.loops) })
                     } else {
                         repeats.remove(key)
-                        ble.playChannelAlert(app.packageName, channel)
+                        ble.playChannelAlert(app.packageName, channel, onDismiss = dismiss)
                     }
                 }
             }

@@ -141,14 +141,12 @@ internal fun StrapActionsSection(
         LinkRow(stringResource(R.string.forge_tap_setting), null,
                 trailingIcon = Icons.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.Training) }
         RowDivider()
+        LinkRow(stringResource(R.string.notif_tap_to_dismiss), null,
+                trailingIcon = Icons.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.WristAlerts) }
+        RowDivider()
         LinkRow(
             stringResource(R.string.notif_manage_app_alerts),
-            when {
-                !master -> stringResource(R.string.wrist_master_off)
-                NotifPrefs.tapToDismiss(LocalContext.current) ->
-                    stringResource(R.string.strap_actions_stop_alert, stringResource(R.string.notif_until_tapped))
-                else -> null
-            },
+            if (master) null else stringResource(R.string.wrist_master_off),
             trailingIcon = Icons.Rounded.OpenInNew,
         ) {
             if (master) onOpen(ForgeSettingsSub.WristAlerts) else onOpenPage(ForgeSettingsPage.WristAlerts)
@@ -576,7 +574,8 @@ internal fun QuietHoursSection() {
     }
     SettingsCard(null, null) { QuietHoursRows(enabled = quiet) }
     SettingsCard(stringResource(R.string.quiet_dnd_heading), null) {
-        ToggleRow(stringResource(R.string.wrist_follow_dnd), stringResource(R.string.wrist_follow_dnd_help), followDnd) {
+        ToggleRow(stringResource(R.string.wrist_follow_dnd), stringResource(R.string.wrist_follow_dnd_help),
+                  followDnd, enabled = quiet) {
             followDnd = it
             NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, it)
         }

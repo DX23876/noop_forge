@@ -71,16 +71,30 @@ class RepeatingWristAlertTest {
     @Test
     fun strapTapStopsDismissalAlertsAndSilencesUpdatesUntilRemoval() {
         val timer = DismissalAlerts(Handler(main))
-        fun post() = timer.start("call", { true }) { bursts.add(3) }
+        val dismissed = mutableListOf<String>()
+        fun post() = timer.start("call", { true }, onDismiss = { dismissed.add("call") }) { bursts.add(3) }
         post()
         assertTrue(timer.dismissBuzzing())
         assertFalse(timer.dismissBuzzing())
         post()
         shadowOf(main).idleFor(Duration.ofSeconds(8))
         assertEquals(listOf(3), bursts)
+        assertEquals(listOf("call"), dismissed)
         timer.remove("call")
         post()
         assertEquals(listOf(3, 3), bursts)
+    }
+
+    @Test
+    fun strapTapDismissesTheNotificationDrivingUntilTapped() {
+        val dismissed = mutableListOf<String>()
+        alert.play(onDismiss = { dismissed.add("older") }) { BuzzPattern.UntilTapped }
+        alert.play(onDismiss = { dismissed.add("current") }) { BuzzPattern.UntilTapped }
+        assertTrue(alert.dismiss())
+        assertFalse(alert.dismiss())
+        shadowOf(main).idleFor(Duration.ofSeconds(4))
+        assertEquals(listOf("current"), dismissed)
+        assertEquals(listOf(1), bursts)
     }
 
     @Test
