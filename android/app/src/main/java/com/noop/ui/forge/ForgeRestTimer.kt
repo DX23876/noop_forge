@@ -74,7 +74,7 @@ internal object RestTimerPrefs {
     fun sound(c: Context) = NoopPrefs.of(c).getBoolean(SOUND, true)
     fun haptics(c: Context) = NoopPrefs.of(c).getBoolean(HAPTICS, true)
     fun keepScreenOn(c: Context) = NoopPrefs.of(c).getBoolean(KEEP_SCREEN_ON, false)
-    fun early(c: Context) = NoopPrefs.of(c).getBoolean(EARLY, false)
+    fun early(c: Context) = NoopPrefs.of(c).getBoolean(EARLY, true)
 }
 
 /** The rest in progress: which set it follows, when it started and ends (epoch ms), and the time left while paused. */

@@ -28,6 +28,8 @@ class RestTimerTest {
     private val manager get() = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     @Test fun earlyReminderMovesOnlyTheAlertDeadline() {
+        assertTrue(RestTimerPrefs.early(context))
+        NoopPrefs.of(context).edit().putBoolean(RestTimerPrefs.EARLY, false).apply()
         assertFalse(RestTimerPrefs.early(context))
         assertEquals(60_000L, RestNotification.alertTime(60_000L, early = false))
         assertEquals(55_000L, RestNotification.alertTime(60_000L, early = true))
