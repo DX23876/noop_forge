@@ -531,6 +531,15 @@ extension WhoopStore {
         }
     }
 
+    /// True when a backup restore replaced the database file under this open store and the app has not been
+    /// relaunched yet. Asked on the writer, which keeps the old file; a reader opened since already sees the
+    /// new one and cannot tell. A store that cannot be asked reads as not replaced.
+    public func databaseFileWasReplaced() -> Bool {
+        // No transaction: after a restore deleted the -wal and -shm files, BEGIN on the old connection can
+        // fail before the question is asked, and the file control needs no transaction.
+        (try? dbWriter.writeWithoutTransaction { db in Self.databaseFileHasMoved(db) }) ?? false
+    }
+
     /// True when the file at this connection's path is no longer the file the connection opened: it was
     /// unlinked or replaced, as a backup restore does to the live store before the app is relaunched.
     /// Asked through SQLite's own `SQLITE_FCNTL_HAS_MOVED`; a VFS that cannot answer (an in-memory
@@ -538,6 +547,10 @@ extension WhoopStore {
     static func databaseFileHasMoved(_ db: Database) -> Bool {
         var moved: Int32 = 0
         let status = sqlite3_file_control(db.sqliteConnection, "main", SQLITE_FCNTL_HAS_MOVED, &moved)
+        // The unix VFS answers an unlinked or swapped file with an I/O error from its own fstat check
+        // (checked on macOS: status 6922 once the path was removed or replaced) rather than with moved = 1.
+        // An in-memory database answers SQLITE_NOTFOUND and reads as not moved.
+        if status & 0xFF == SQLITE_IOERR { return true }
         return status == SQLITE_OK && moved != 0
     }
 

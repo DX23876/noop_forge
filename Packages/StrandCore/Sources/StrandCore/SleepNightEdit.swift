@@ -243,6 +243,14 @@ public enum SleepNightEdit {
         }
         guard !plan.clipped.isEmpty else { return .failure(.noOverlap) }
 
+        // A restore that has not been followed by a relaunch swapped the file under the open store: rows
+        // read now can come from either file, so resolving owners would already answer at random. Say so
+        // before reading anything; the transaction below asks again for the case that starts in between.
+        if await store.databaseFileWasReplaced() {
+            detail = SleepGroupEditError.storeFileReplaced.description
+            return .failure(.storeReplaced)
+        }
+
         // Resolve every immutable key to the namespace that owns it before mutating anything.
         //
         // The planner carries each fragment's namespace, so a fragment is looked up in the lane it was
