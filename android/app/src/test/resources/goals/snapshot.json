@@ -561,6 +561,7 @@
       "rangeHigh" : 14,
       "rangeLow" : 1,
       "remaining" : 0,
+      "requiredPerDay" : 1,
       "restDays" : [
 
       ],
