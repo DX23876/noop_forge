@@ -91,7 +91,7 @@ struct ForgeDevicesSourcesView: View {
                 (StepsSource.automatic.rawValue, Text("Automatic")),
                 (StepsSource.strap.rawValue, Text("Strap")),
                 (StepsSource.phone.rawValue, Text(verbatim: "Apple Health")),
-            ], selection: $stepsSourceRaw, tint: .teal)
+            ], selection: $stepsSourceRaw)
             .padding(.vertical, NoopMetrics.space1)
             .accessibilityLabel(Text("Steps from"))
         }

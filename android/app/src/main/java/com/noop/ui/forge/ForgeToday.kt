@@ -549,7 +549,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 val words = if (com.noop.ui.isCarryStale(day)) stringResource(R.string.score_state_title_latest_sleep, stamp)
                             else stringResource(R.string.forge_last_night) + " · " + stamp
                 Text(stringResource(R.string.trends_charge) + " · " + words,
-                     style = Forge.type.caption, color = Forge.sceneInk.secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                     style = Forge.type.caption,
+                     color = if (ForgeBackground.behindCards) Forge.sceneInk.secondary else Forge.colors.textSecondary,
+                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                      modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
             }
             if (shown == today) ForgeActivityPrompt()

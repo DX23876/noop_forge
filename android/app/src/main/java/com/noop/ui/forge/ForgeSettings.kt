@@ -28,6 +28,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,7 +107,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -336,7 +336,7 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
         else { pageStates.removeState(stack.encode()); stackRaw = stack.dropLast(1).encode() }
     }
     BackHandler(enabled = stack.isNotEmpty()) { pop() }
-    ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+    ForgeSceneBackdrop(if (ForgeDesign.preview) ForgeBackdrop.Canvas else ForgeBackdrop.Sky) {
         AnimatedContent(
             targetState = stack,
             transitionSpec = {
@@ -388,9 +388,7 @@ private fun Hub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit) {
 }
 
 /**
- * The new design's Settings, as iOS `ForgeSettingsView` opens them from the profile photo: the profile first, the one
- * search, then the pages in the prototype's groups. The strap keeps its three Android pages in its group, and
- * "All settings" stays last, since the classic screen still holds settings no page has.
+ * The Forge Settings index, in the same order as iOS: search, profile and strap, then the page categories.
  */
 @Composable
 private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit,
@@ -399,78 +397,69 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
     val colors = Forge.colors
     LaunchedEffect(Unit) { ForgeBackground.load(context) }
     val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
-    // As iOS `ForgeSettingsView`: plain groups with a heading each, the strap's row with its state at the head, and the
-    // one search floating over the foot.
+    val labelInset = ForgeMetrics.space4 + SettingsGlyphSize + ForgeMetrics.space3
     @Composable
     fun group(title: Int, rows: List<@Composable () -> Unit>) {
-        SettingsGroupHeader(stringResource(title))
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-            rows.forEachIndexed { i, row -> row(); if (i < rows.lastIndex) HubDivider() }
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            SettingsGroupHeader(stringResource(title))
+            SettingsGroupSurface(contentPadding = 0.dp) {
+                rows.forEachIndexed { i, row -> row(); if (i < rows.lastIndex) HubDivider(labelInset) }
+            }
         }
     }
     // A page's row: its name and, in grey under it, what the page holds (iOS `pageRow` over `SettingsPage.subtitle`).
     fun page(p: ForgeSettingsPage, title: Int? = null, value: String? = null): @Composable () -> Unit = {
         HubRow(p.icon, p.tint(), stringResource(title ?: p.titleRes), stringResource(p.subtitleRes), value) { onOpen(p) }
     }
-    Box(Modifier.fillMaxSize()) {
-        SettingsColumn {
-            Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.l10n_settings_screen_settings_c7f73bb5), style = Forge.type.title1,
-                     color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
-                androidx.compose.material3.TextButton(onClick = onClose) {
-                    Text(stringResource(R.string.forge_set_done), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
-                         color = colors.accent)
-                }
-            }
-            // What this page is, in one line, so the index reads as a map rather than a list of names.
-            Text(StudioText.t("Set up your strap, your plan, how NOOP looks and what happens to your data."),
-                 style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.padding(horizontal = 6.dp))
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onOpen(ForgeSettingsPage.Profile) }
-                        .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
-                    horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
-                    com.noop.ui.ProfileAvatar(size = 30.dp, contentDescription = null)
-                    Column(Modifier.weight(1f)) {
-                        Text(com.noop.ui.ProfileStore.from(androidx.compose.ui.platform.LocalContext.current).name
-                                 .ifBlank { stringResource(R.string.forge_set_your_profile) }, style = Forge.type.body, color = colors.text)
-                        Text(stringResource(ForgeSettingsPage.Profile.subtitleRes), style = Forge.type.subhead,
-                             color = colors.textSecondary, maxLines = 2)
-                    }
-                    Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
-                }
-            }
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                StrapHubRow(viewModel) { onOpen(ForgeSettingsPage.Strap) }
-            }
-            group(R.string.forge_hub_plan_coach, listOf(
-                page(ForgeSettingsPage.Training),
-                page(ForgeSettingsPage.Coach, value = stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off))))
-            group(R.string.forge_set_strap_devices, listOf(
-                // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
-                page(ForgeSettingsPage.StrapActions),
-                { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
-                         StudioText.t("Devices, imports and where steps come from")) { onSub(ForgeSettingsSub.DevicesSources) } }))
-            group(R.string.forge_hub_look_language, listOf(page(ForgeSettingsPage.Appearance), page(ForgeSettingsPage.TodayTrends),
-                                                           page(ForgeSettingsPage.LanguageUnits)))
-            group(R.string.forge_hub_reminders, listOf(page(ForgeSettingsPage.Notifications, R.string.forge_hub_alerts_reminders)))
-            // As iOS's hub: data and calculations only; how the scores work sits under Help ("How your scores work").
-            group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup), page(ForgeSettingsPage.Calculations)))
-            group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),
-                page(ForgeSettingsPage.Lab), page(ForgeSettingsPage.About)))
-            Spacer(Modifier.height(72.dp))
-        }
+    SettingsColumn {
+        PageTitle(stringResource(R.string.l10n_settings_screen_settings_c7f73bb5), onClose)
         if (onSearch != null) {
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, colors.canvas.copy(alpha = 0.94f))))
-                    .padding(horizontal = 20.dp, vertical = ForgeMetrics.space2)) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).background(colors.surfaceTop, RoundedCornerShape(50))
-                        .clickable(role = Role.Button, onClick = onSearch).padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
-                    Text(stringResource(R.string.forge_hub_search), style = Forge.type.body, color = colors.textSecondary)
-                }
+            val shape = RoundedCornerShape(ForgeMetrics.groupedRadius)
+            Row(Modifier.fillMaxWidth().heightIn(min = ForgeTokens.NoopMetrics.controlHeight.dp)
+                    .background(colors.surface, shape).border(ForgeMetrics.hairline, colors.divider, shape)
+                    .clickable(role = Role.Button, onClick = onSearch).padding(horizontal = ForgeMetrics.space4),
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.textSecondary,
+                     modifier = Modifier.size(ForgeMetrics.space5))
+                Text(stringResource(R.string.forge_hub_search), style = Forge.type.body, color = colors.textSecondary)
             }
         }
+        SettingsGroupSurface(contentPadding = 0.dp) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onOpen(ForgeSettingsPage.Profile) }
+                    .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
+                com.noop.ui.ProfileAvatar(size = SettingsGlyphSize, contentDescription = null)
+                Column(Modifier.weight(1f)) {
+                    Text(com.noop.ui.ProfileStore.from(androidx.compose.ui.platform.LocalContext.current).name
+                             .ifBlank { stringResource(R.string.forge_set_your_profile) },
+                         style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text)
+                    Text(stringResource(ForgeSettingsPage.Profile.subtitleRes), style = Forge.type.subhead,
+                         color = colors.textSecondary, maxLines = 2)
+                }
+                Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+            }
+            HubDivider(labelInset)
+            StrapHubRow(viewModel) { onOpen(ForgeSettingsPage.Strap) }
+        }
+        group(R.string.forge_hub_plan_coach, listOf(
+            page(ForgeSettingsPage.Training),
+            page(ForgeSettingsPage.Coach, value = stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off))))
+        group(R.string.forge_set_strap_devices, listOf(
+            // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
+            page(ForgeSettingsPage.StrapActions),
+            { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
+                     StudioText.t("Devices, imports and where steps come from")) { onSub(ForgeSettingsSub.DevicesSources) } }))
+        val language = AppLanguagePrefs.selected(context)
+        group(R.string.forge_hub_look_language, listOf(
+            page(ForgeSettingsPage.Appearance, value = stringResource(ForgeColorProfile.current.settingsLabelRes)),
+            page(ForgeSettingsPage.TodayTrends),
+            page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }),
+        ))
+        group(R.string.forge_hub_reminders, listOf(page(ForgeSettingsPage.Notifications, R.string.forge_hub_alerts_reminders)))
+        // As iOS's hub: data and calculations only; how the scores work sits under Help ("How your scores work").
+        group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup), page(ForgeSettingsPage.Calculations)))
+        group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),
+            page(ForgeSettingsPage.Lab), page(ForgeSettingsPage.About)))
     }
 }
 
@@ -484,11 +473,11 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
     val state = status?.summary ?: stringResource(R.string.forge_strap_disconnected)
     val fraction = status?.takeIf { it.active }?.percent?.let { (it / 100.0).coerceIn(0.0, 1.0).toFloat() }
     val ringAlpha = if (status?.isLive == true) 1f else 0.4f
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
-        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).drawBehind {
-            val w = 5.dp.toPx()
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(SettingsGlyphSize).drawBehind {
+            val w = ForgeMetrics.space1.toPx()
             val inset = w / 2
             val size = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
             val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
@@ -497,7 +486,8 @@ private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
                 style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
         })
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.l10n_settings_screen_strap_02b88eeb), style = Forge.type.headline, color = colors.text)
+            Text(stringResource(R.string.l10n_settings_screen_strap_02b88eeb),
+                 style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text)
             Text(state, style = Forge.type.subhead, color = colors.textSecondary)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
@@ -535,9 +525,8 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
     var profileEditing by remember { mutableStateOf(false) }
     SettingsColumn {
         PageTitle(stringResource(page.titleRes), onBack)
-        // The profile opens on the wearer, every other page on its head (iOS `SettingsPageBanner`).
-        // The Strap page opens on the device row, as iOS's grouped Strap page does.
-        if (page != ForgeSettingsPage.Profile && page != ForgeSettingsPage.Strap) SettingsPageHead(page)
+        // The Forge pages begin with their controls, as on iPhone.
+        if (!ForgeDesign.preview && page != ForgeSettingsPage.Profile && page != ForgeSettingsPage.Strap) SettingsPageHead(page)
         key(revision) {
             when (page) {
                 ForgeSettingsPage.Roadmap -> ProjectHubSection(

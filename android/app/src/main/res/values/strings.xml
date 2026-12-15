@@ -8775,7 +8775,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="chatgpt_plan_note">Replies count against your ChatGPT plan\'s limits. You can cap how much NOOP may use.</string>
     <string name="chatgpt_manage_usage">Manage usage</string>
     <string name="chatgpt_sign_out">Sign out</string>
-    <string name="chatgpt_intro">Use your ChatGPT plan instead of an API key. You sign in on OpenAI\'s own page, so NOOP never sees your password.</string>
+    <string name="chatgpt_intro">Use an eligible ChatGPT Plus or Pro plan instead of an API key. You sign in on OpenAI\'s own page, so NOOP never sees your password.</string>
     <string name="chatgpt_continue">Continue with ChatGPT</string>
     <string name="chatgpt_signing_in">Signing in…</string>
     <string name="chatgpt_sign_in_failed">Couldn\'t sign in with ChatGPT. Try again.</string>
@@ -8988,4 +8988,16 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="onboarding_notifications_pick_apps">Pick which apps reach your wrist in Settings → Notifications.</string>
     <string name="cx_add_workout_subtitle">Log a session you tracked elsewhere.</string>
     <string name="cx_edit_workout_subtitle">Adjust this session\'s details.</string>
+
+    <string name="forge_load_usual_range">Your usual range</string>
+    <string name="forge_load_history">Load history</string>
+    <string name="forge_load_comparison_history">Comparison history</string>
+    <string name="forge_load_unmeasured">Not measured</string>
+    <string name="forge_load_no_recorded">No recorded sessions yet</string>
+    <string name="forge_load_empty_day">No sessions recorded on this day</string>
+    <string name="forge_load_unavailable">Training data unavailable</string>
+    <string name="forge_load_training_options">Training options</string>
+    <string name="forge_load_cardio_amount">%s cardio points</string>
+    <string name="forge_load_cardio_unit">cardio points</string>
+    <string name="forge_load_minutes">%d min</string>
 </resources>

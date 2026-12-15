@@ -8838,7 +8838,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="chatgpt_plan_note">Ответы расходуют лимиты вашего плана ChatGPT. Можно ограничить, сколько может использовать NOOP.</string>
     <string name="chatgpt_manage_usage">Управлять использованием</string>
     <string name="chatgpt_sign_out">Выйти</string>
-    <string name="chatgpt_intro">Используйте план ChatGPT вместо ключа API. Вы входите на странице OpenAI, поэтому NOOP никогда не видит ваш пароль.</string>
+    <string name="chatgpt_intro">Используйте подходящую подписку ChatGPT Plus или Pro вместо ключа API. Вход происходит на сайте OpenAI, поэтому NOOP никогда не видит ваш пароль.</string>
     <string name="chatgpt_continue">Продолжить с ChatGPT</string>
     <string name="chatgpt_signing_in">Выполняется вход…</string>
     <string name="chatgpt_sign_in_failed">Не удалось войти через ChatGPT. Попробуйте ещё раз.</string>
@@ -9076,4 +9076,16 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="onboarding_notifications_pick_apps">Выберите, какие приложения могут отправлять уведомления на запястье, в разделе «Настройки → Уведомления».</string>
     <string name="cx_add_workout_subtitle">Запишите сессию, отслеженную в другом месте.</string>
     <string name="cx_edit_workout_subtitle">Измените детали этой сессии.</string>
+
+    <string name="forge_load_usual_range">Ваш обычный диапазон</string>
+    <string name="forge_load_history">История нагрузки</string>
+    <string name="forge_load_comparison_history">История сравнения</string>
+    <string name="forge_load_unmeasured">Нет измерения</string>
+    <string name="forge_load_no_recorded">Тренировок пока нет</string>
+    <string name="forge_load_empty_day">В этот день тренировки не записаны</string>
+    <string name="forge_load_unavailable">Данные тренировок недоступны</string>
+    <string name="forge_load_training_options">Параметры тренировок</string>
+    <string name="forge_load_cardio_amount">%s кардиобаллов</string>
+    <string name="forge_load_cardio_unit">кардиобаллы</string>
+    <string name="forge_load_minutes">%d мин.</string>
 </resources>

@@ -1284,7 +1284,7 @@ struct ForgeTodayView: View {
             let tint = top.map { $0.tone == .neutral ? ForgeColor.accent : MomentumTint.color(for: $0.tone) }
                 ?? guidance.map { adviceTint($0.advice.stance) } ?? ForgeColor.accent
             MomentumSwipeToHide(onHide: hide) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 if let top { momentumSection(top, waiting: feed.count - 1, target: guidance?.advice.effortTarget) }
                 // The training advice speaks when it decides something (push, easy, rest); a plain "steady" day is
                 // already said by the message above, so it is not repeated there.
@@ -1346,7 +1346,7 @@ struct ForgeTodayView: View {
                     if let id = UUID(uuidString: words.messageId) { coach.focusConversation(containing: id) }
                     onCoach()
                 } label: {
-                    Text(Self.markdown(words.text)).multilineTextAlignment(.leading)
+                    Self.advicePreview(words.text)
                 }
                 .buttonStyle(.plain)
             } else {
@@ -1362,6 +1362,38 @@ struct ForgeTodayView: View {
             Text(TrainingGuidanceText.ateTooLittle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private static func advicePreview(_ text: String) -> some View {
+        let bullets = text.split(whereSeparator: \.isNewline).compactMap { line -> String? in
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard let marker = trimmed.range(of: #"^(?:[-*+]|\d+[.)])\s+"#, options: .regularExpression),
+                  marker.upperBound < trimmed.endIndex else { return nil }
+            return String(trimmed[marker.upperBound...])
+        }.prefix(3)
+
+        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            if bullets.isEmpty {
+                Text(markdown(firstSentences(text, 1))).lineLimit(3)
+            } else {
+                ForEach(Array(bullets.enumerated()), id: \.offset) { _, item in
+                    HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+                        Text(verbatim: "•")
+                            .foregroundStyle(ForgeColor.secondary)
+                            .frame(width: NoopMetrics.space2, alignment: .leading)
+                            .accessibilityHidden(true)
+                        Text(markdown(item)).lineLimit(2)
+                    }
+                }
+            }
+            Text("Read more")
+                .font(ForgeFont.caption.weight(.semibold))
+                .foregroundStyle(ForgeColor.accent)
+        }
+        .foregroundStyle(ForgeColor.text)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     /// The day's message from Momentum: its headline, then a short paragraph in plain sentences: what the read says,
@@ -1386,19 +1418,20 @@ struct ForgeTodayView: View {
             }
             .buttonStyle(.plain)
             if waiting > 0 {
-                Text(verbatim: String(waiting).prependingPlus).font(.system(.footnote, design: .rounded, weight: .semibold))
-                    .foregroundStyle(tint).padding(.horizontal, 9).frame(minHeight: 26)
-                    .background(Capsule().fill(tint.opacity(ForgeOpacity.wash)))
+                Text(verbatim: String(waiting).prependingPlus)
+                    .font(ForgeFont.caption.monospacedDigit())
+                    .foregroundStyle(ForgeColor.secondary)
             }
             Button {
                 withAnimation(.snappy) {
                     momentumDoneRaw = MomentumDoneToday.raw(adding: m.kind, to: momentumDoneRaw, day: Repository.logicalDayKey(Date()))
                 }
             } label: {
-                Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(tint)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().strokeBorder(tint.opacity(0.55), lineWidth: 1.5))
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
+                Image(systemName: "checkmark").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    .frame(width: NoopMetrics.compactControlSize, height: NoopMetrics.compactControlSize)
+                    .background(Circle().strokeBorder(ForgeColor.separator))
+                    .frame(width: NoopButtonMetrics.minHitTarget, height: NoopButtonMetrics.minHitTarget)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.success, trigger: momentumDoneRaw)

@@ -61,15 +61,7 @@ internal fun ForgeVitalBandsSection(vitals: List<Vital>) {
     val missing = banded.filter { it.value == null }
     val bands by produceState(emptyMap<String, CoreForgeDisplay.UsualBand>(), shown) {
         value = withContext(Dispatchers.IO) {
-            shown.mapNotNull { v ->
-                val band = CoreForgeDisplay.usualBand(v.key, v.value ?: return@mapNotNull null, v.bandHistory)
-                    ?: return@mapNotNull null
-                // Kept only when it gives the tile's own verdict: a band that disagreed with "In your range" would be
-                // a second answer to one question (iOS `ForgeVitalsReadout.usualBand`).
-                val agrees = band.inside == (v.banding.band == VitalBands.Band.IN_RANGE) &&
-                    band.personal == (v.banding.basis == VitalBands.Basis.PERSONAL)
-                if (agrees) v.key to band else null
-            }.toMap()
+            shown.mapNotNull { v -> resolveVitalBand(v)?.let { v.key to it } }.toMap()
         }
     }
     val scored = shown.filter { it.banding.band != VitalBands.Band.NO_DATA }
@@ -108,17 +100,32 @@ internal fun ForgeVitalBandsSection(vitals: List<Vital>) {
     }
 }
 
+/** A band can be shown only when its verdict and reference agree with the reading. */
+internal fun resolveVitalBand(v: Vital): CoreForgeDisplay.UsualBand? {
+    val value = v.value ?: return null
+    val band = CoreForgeDisplay.usualBand(v.key, value, v.bandHistory) ?: return null
+    return band.takeIf {
+        it.inside == (v.banding.band == VitalBands.Band.IN_RANGE) &&
+            it.personal == (v.banding.basis == VitalBands.Basis.PERSONAL)
+    }
+}
+
 /** One vital on its band: the name quiet, the value large, how far it sits from the usual, and the dot on the band. */
 @Composable
-private fun VitalBandRow(v: Vital, band: CoreForgeDisplay.UsualBand?) {
+internal fun VitalBandRow(v: Vital, band: CoreForgeDisplay.UsualBand?, isAlert: Boolean = false) {
     val colors = Forge.colors
     val context = LocalContext.current
     val value = v.value ?: return
     val fahrenheit = v.key == "skin" && com.noop.ui.UnitPrefs.temperature(context) == TemperatureUnit.FAHRENHEIT
     // Not last night: the night it is from, as iOS's `recencyLine`.
-    val recency = v.readingDay?.let { day ->
-        runCatching { LocalDate.parse(day) }.getOrNull()?.takeIf { it.isBefore(LocalDate.now()) }
-            ?.let { stringResource(R.string.forge_vb_from, it.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))) }
+    val recency = v.readingDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.let { day ->
+        val today = LocalDate.now()
+        when {
+            day.isBefore(today) -> stringResource(R.string.forge_vb_from,
+                day.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())))
+            isAlert && day == today -> stringResource(R.string.forge_last_night)
+            else -> null
+        }
     }
     // One word, read before the number. The same inside the dot's colour reads, so the word and the dot cannot disagree.
     val verdict = band?.let { b ->
@@ -127,21 +134,23 @@ private fun VitalBandRow(v: Vital, band: CoreForgeDisplay.UsualBand?) {
             value > (b.usual ?: ((b.low + b.high) / 2)) -> stringResource(R.string.forge_vb_higher) to false
             else -> stringResource(R.string.forge_vb_lower) to false
         }
-    }
-    val deviation = deviationText(v, band, value, fahrenheit)
+    } ?: if (isAlert) stringResource(R.string.forge_h_off_typical) to false else null
+    val deviation = if (isAlert && band == null) "" else deviationText(v, band, value, fahrenheit)
     val label = v.label
-    Column(Modifier.padding(vertical = 14.dp).clearAndSetSemantics {
-        contentDescription = listOfNotNull(label, listOf(v.format(value), v.unit).joinToString(" "), deviation, verdict?.first, recency).joinToString(", ")
+    Column(Modifier.padding(vertical = if (isAlert) 0.dp else 14.dp).clearAndSetSemantics {
+        contentDescription = listOfNotNull(label, listOf(v.format(value), v.unit).joinToString(" "), deviation, verdict?.first, recency)
+            .filter { it.isNotBlank() }.joinToString(", ")
     }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary,
+            Text(label, style = if (isAlert) Forge.type.headline else Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
+                 color = if (isAlert) colors.text else colors.textSecondary,
                  modifier = Modifier.weight(1f))
-            recency?.let {
+            recency?.takeUnless { isAlert }?.let {
                 Text(it, style = Forge.type.caption, color = colors.textTertiary, maxLines = 1)
                 Spacer(Modifier.width(8.dp))
             }
             verdict?.let { (word, inside) ->
-                val ink = if (inside) colors.charge else colors.effort
+                val ink = if (isAlert) colors.text else if (inside) colors.charge else colors.effort
                 Text(word, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1,
                      modifier = Modifier.background(ink.copy(alpha = 0.14f), CircleShape).padding(horizontal = 8.dp, vertical = 3.dp))
             }
@@ -153,10 +162,13 @@ private fun VitalBandRow(v: Vital, band: CoreForgeDisplay.UsualBand?) {
                  modifier = Modifier.padding(bottom = 4.dp))
             Spacer(Modifier.weight(1f))
             Text(deviation, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), maxLines = 1,
-                 color = if (band != null && !band.inside) colors.effort else colors.textSecondary,
+                 color = if (isAlert) colors.text else if (band != null && !band.inside) colors.effort else colors.textSecondary,
                  modifier = Modifier.padding(bottom = 4.dp))
         }
-        band?.let { UsualBandTrack(it) }
+        band?.let { UsualBandTrack(it, usesAccent = isAlert) }
+        if (isAlert && recency != null) {
+            Text(recency, style = Forge.type.caption, color = colors.textSecondary)
+        }
     }
 }
 
@@ -182,11 +194,11 @@ private fun deviationText(v: Vital, band: CoreForgeDisplay.UsualBand?, value: Do
 /** A value on a shaded band, as iOS's `ForgeUsualBandTrack`: the track, the band, the usual as a short upright mark and
  *  the value as a dot, green inside the band and orange outside it. */
 @Composable
-private fun UsualBandTrack(band: CoreForgeDisplay.UsualBand) {
+private fun UsualBandTrack(band: CoreForgeDisplay.UsualBand, usesAccent: Boolean) {
     val colors = Forge.colors
     val fill = colors.inset
-    val ink = colors.charge
-    val dot = if (band.inside) colors.charge else colors.effort
+    val ink = if (usesAccent) colors.textSecondary else colors.charge
+    val dot = if (usesAccent) colors.accent else if (band.inside) colors.charge else colors.effort
     val ring = colors.surface
     Canvas(Modifier.fillMaxWidth().height(18.dp)) {
         val w = size.width

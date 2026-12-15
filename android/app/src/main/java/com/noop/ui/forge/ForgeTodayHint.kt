@@ -59,6 +59,7 @@ import com.noop.core.CoreMomentum
 import com.noop.core.CoreRead
 import com.noop.core.SwiftCore
 import com.noop.ui.AppViewModel
+import com.noop.ui.CoachMarkdown
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -325,12 +326,6 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
         }
         return
     }
-    val tint = when (guidance?.advice?.stance) {
-        "push" -> colors.charge
-        "easy" -> colors.effort
-        "rest" -> colors.rest
-        else -> colors.accent
-    }
     fun act(h: TodayHints.Hint) {
         when (val s = h.source) {
             TodayHints.Source.WeighIn -> onWeight()
@@ -356,7 +351,6 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
         },
     )
     androidx.compose.material3.SwipeToDismissBox(state = swipe, enableDismissFromStartToEnd = false, backgroundContent = {}) {
-    // A wash of the advice's own colour from the top, as on iOS, so the card speaks in the rings' colours.
     val hideLabel = stringResource(R.string.forge_momentum_hide)
     ForgeCard(Modifier.fillMaxWidth()
                   // The swipe has a twin TalkBack offers, as iOS's long press does.
@@ -369,10 +363,9 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                           MomentumSwipeHintState.markSeen(context)
                           true
                       })
-                  },
-              wash = tint) {
+                  }) {
         // The size animation lives inside the card: on the card itself it clipped the shadow to a rectangle.
-        Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             top?.let { m ->
                 MomentumSection(m, waiting = pending.size - 1, onDone = { MomentumDoneToday.add(context, m.kind, day) })
             }
@@ -489,18 +482,18 @@ private fun MomentumSection(m: com.noop.core.CoreMomentum.Message, waiting: Int,
         "critical" -> ForgeTokens.Color.systemRed.resolve()
         else -> ForgeTokens.StrandPalette.metricAmber.resolve()
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(40.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(momentumIcon(m.kind), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-        }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        ForgeCategoryMark(momentumIcon(m.kind), tint, ForgeTokens.NoopMetrics.space10.dp)
         Text(stringResource(topicRes(m.kind)), style = Forge.type.headline.copy(fontWeight = FontWeight.Medium), color = colors.text,
              modifier = Modifier.weight(1f))
-        if (waiting > 0) Text("+" + waiting, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint,
-                              modifier = Modifier.background(tint.copy(alpha = 0.14f), CircleShape).padding(horizontal = 9.dp, vertical = 4.dp))
+        if (waiting > 0) Text("+" + waiting, style = Forge.type.caption.copy(fontFeatureSettings = "tnum"),
+                              color = colors.textSecondary)
         val done = stringResource(R.string.forge_mt_done)
-        Box(Modifier.size(44.dp).clickable(role = Role.Button, onClickLabel = done, onClick = onDone), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(36.dp).border(1.5.dp, tint.copy(alpha = 0.55f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Check, contentDescription = done, tint = tint, modifier = Modifier.size(18.dp))
+        Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = done, onClick = onDone),
+            contentAlignment = Alignment.Center) {
+            Box(Modifier.size(ForgeTokens.NoopMetrics.compactControlSize.dp).border(ForgeMetrics.hairline, colors.divider, CircleShape),
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Check, contentDescription = done, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -534,8 +527,12 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
         }
     }
     if (coachWords != null) {
-        Text(coachWords.replace("**", ""), style = Forge.type.subhead, color = colors.textSecondary,
-             modifier = Modifier.clickable(role = Role.Button, onClick = onCoach))
+        CoachMarkdown(
+            coachWords,
+            color = colors.text,
+            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onCoach),
+            bodyStyle = Forge.type.subhead,
+        )
     } else {
         Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.subhead, color = colors.textSecondary)
     }

@@ -4,6 +4,7 @@ import com.noop.core.StudioText
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -66,6 +66,8 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -93,7 +95,7 @@ import java.util.Locale
  * The vitals come from [latestVitals], the same resolver the Health monitor draws its tiles from and the Kotlin
  * twin of iOS's `BodyVitalSigns.readings`, so the two screens always agree on what is in range.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppViewModel) {
     val context = LocalContext.current
@@ -165,28 +167,19 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         if (arrange.arranging) {
             ForgeArrangeBoard(arrange)
         } else {
-            ForgeArrangeHint()
-            HealthLiveReadingsRow { open(MoreDest.Live) }
+            val sections = arrange.shown
+            if ("vitals" !in sections) HealthLiveReadingsRow { open(MoreDest.Live) }
             // The cycle leaves no gap behind its hold while it has nothing to show.
-            arrange.shown.filter { it != "cycle" || (cycleOn && periodStarts.isNotEmpty()) }.forEach { section ->
+            sections.filter { it != "cycle" || (cycleOn && periodStarts.isNotEmpty()) }.forEach { section ->
                 when (section) {
                     "vitals" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        // One head for the vitals, as iOS's `vitalsHead`: how many sit in the wearer's own range, with Edit beside it, so
-                        // the tiles under it need no title of their own (the chip list naming each vital a second time is gone).
-                        Row(Modifier.arrangeHold(arrange), verticalAlignment = Alignment.Bottom) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
-                                     color = Forge.sceneInk.secondary)
-                                Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
-                                     else StudioText.t("%lld of %lld in your usual range", inRange, scored.size),
-                                     style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text)
-                            }
-                            if (!editingTiles) Text(stringResource(R.string.forge_hv_edit),
-                                                    style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
-                                                    modifier = Modifier.heightIn(min = 34.dp)
-                                                        .background(colors.surface.copy(alpha = 0.72f), CircleShape)
-                                                        .clickable(role = Role.Button) { editingTiles = true }
-                                                        .padding(horizontal = 14.dp).wrapContentHeight(Alignment.CenterVertically))
+                        Column(Modifier.fillMaxWidth().arrangeHold(arrange).padding(horizontal = ForgeMetrics.space1),
+                               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                            Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.headline,
+                                 color = Forge.sceneInk.text, modifier = Modifier.semantics { heading() })
+                            Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
+                                 else StudioText.t("%lld of %lld in your usual range", inRange, scored.size),
+                                 style = Forge.type.subhead, color = Forge.sceneInk.secondary)
                         }
                         // The first vital outside the range, told in a card of its own, as iOS's `offRangeCard`.
                         scored.firstOrNull { it.banding.band == VitalBands.Band.OUT_OF_RANGE }?.let {
@@ -196,12 +189,15 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                 } else null)
                             }
                         }
+                        HealthLiveReadingsRow { open(MoreDest.Live) }
 
                         val columns = tileColumns.coerceIn(2, 3)
                         if (editingTiles) VitalsEditHeader(columns, onColumns = { tileColumns = it; VitalTilePrefs.setColumns(context, it) },
                                                            onDone = { editingTiles = false })
                         // The wearer's tiles in their order (iOS `ForgeVitalTileStore`): until edited, the night's vitals as before.
                         val placed = (chosenTiles ?: vitals.map { it.key }).take(VitalTilePrefs.MAX)
+                        val editLabel = stringResource(R.string.forge_hv_edit_vitals)
+                        val onHold: (() -> Unit)? = if (editingTiles) null else ({ editingTiles = true })
                         fun save(list: List<String>) { chosenTiles = list.distinct().take(VitalTilePrefs.MAX); VitalTilePrefs.setChosen(context, chosenTiles!!) }
                         // Reordering by drag while editing, as iOS's `.draggable` tiles: hold a tile, carry it over another, and the two
                         // trade places at once. Bounds are measured in the window, unclipped, as on Today.
@@ -240,8 +236,10 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                             })) {
                                         val vital = vitals.firstOrNull { it.key == key }
                                         val tap = { if (editingTiles) tilePick = key else openMeasure(key) }
-                                        if (vital != null) VitalTile(vital, Modifier.fillMaxSize()) { tap() }
-                                        else MeasureTile(viewModel, key, Modifier.fillMaxSize()) { tap() }
+                                        val interaction = Modifier.fillMaxSize().combinedClickable(
+                                            role = Role.Button, onClick = tap, onLongClick = onHold, onLongClickLabel = editLabel)
+                                        if (vital != null) VitalTile(vital, interaction)
+                                        else MeasureTile(viewModel, key, interaction)
                                         if (editingTiles) {
                                             RemoveBadge(Modifier.align(Alignment.TopEnd)) { save(placed - key) }
                                             Row(Modifier.align(Alignment.BottomEnd).padding(4.dp)) {
@@ -268,6 +266,14 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                                 Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(6.dp))
                                 Text(stringResource(R.string.forge_hv_add), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+                            }
+                        }
+                        if (!editingTiles) {
+                            Box(Modifier.fillMaxWidth().heightIn(min = ForgeTokens.NoopMetrics.controlHeight.dp)
+                                .clickable(role = Role.Button, onClickLabel = editLabel) { editingTiles = true },
+                                contentAlignment = Alignment.Center) {
+                                Text(if (placed.isEmpty()) editLabel else StudioText.t("Hold a tile to edit the grid"),
+                                     style = Forge.type.caption, color = Forge.sceneInk.secondary)
                             }
                         }
                         tilePick?.let { replacing ->
@@ -467,39 +473,19 @@ private fun RangeChip(v: Vital) {
     }
 }
 
-/** A vital outside the wearer's range: which, last night's figure with the yardstick's word, and its course. */
+/** The first vital outside the range, using the same comparison as the Heart page. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OffRangeCard(v: Vital, onAsk: ((String) -> Unit)?) {
     val colors = Forge.colors
-    val state = stringResource(if (v.banding.basis == VitalBands.Basis.PERSONAL) R.string.forge_h_off_baseline
-                               else R.string.forge_h_off_typical)
+    val band = androidx.compose.runtime.key(v.key, v.value, v.bandHistory, v.banding) {
+        val comparison by produceState<com.noop.core.CoreForgeDisplay.UsualBand?>(null) {
+            value = withContext(Dispatchers.IO) { resolveVitalBand(v) }
+        }
+        comparison
+    }
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.size(6.dp))
-            Text(stringResource(R.string.forge_health_vitals), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.accent)
-        }
-        Spacer(Modifier.height(ForgeMetrics.space2))
-        Text(stringResource(R.string.forge_h_off_title, v.label), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
-             color = colors.text)
-        v.value?.let { value ->
-            val figure = v.format(value)
-            val sentence = stringResource(R.string.forge_h_off_last_night, figure, v.unit, state)
-            // The figure and its unit bold, wherever the language puts them in the sentence.
-            val bold = "$figure ${v.unit}".trim()
-            val at = sentence.indexOf(bold)
-            Spacer(Modifier.height(ForgeMetrics.space1))
-            Text(buildAnnotatedString {
-                append(sentence)
-                if (at >= 0) addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colors.text), at, at + bold.length)
-            }, style = Forge.type.body, color = colors.textSecondary)
-        }
-        if (v.sparkline.size > 1) {
-            Spacer(Modifier.height(ForgeMetrics.space3))
-            Sparkline(v.sparkline, color = colors.effort)
-        }
+        VitalBandRow(v, band, isAlert = true)
         // The coach's two questions while the coach is on, as iOS's `offRangeCard`.
         if (onAsk != null) {
             Spacer(Modifier.height(ForgeMetrics.space3))
@@ -521,9 +507,9 @@ private fun OffRangeCard(v: Vital, onAsk: ((String) -> Unit)?) {
 
 /** One vital: its name, the figure large with the unit small beside it, and its recent course. */
 @Composable
-private fun VitalTile(v: Vital, modifier: Modifier, onClick: () -> Unit) {
+private fun VitalTile(v: Vital, modifier: Modifier) {
     val colors = Forge.colors
-    ForgeCard(modifier.clickable(role = Role.Button, onClick = onClick), contentPadding = 14.dp) {
+    ForgeCard(modifier, contentPadding = 14.dp) {
         Text(v.label, style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
         Spacer(Modifier.height(ForgeMetrics.space1))
         Text(
@@ -586,7 +572,7 @@ private fun measureTitle(key: String): String = when (key) {
 
 /** A measure beside the vitals, its latest value and two months as a line (iOS `ForgeHealthMeasureTile`). */
 @Composable
-private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier, onClick: () -> Unit) {
+private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier) {
     val context = LocalContext.current
     val colors = Forge.colors
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
@@ -620,7 +606,7 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     val unit = when (key) { "weight" -> com.noop.ui.UnitFormatter.massUnit(units); "ageless" -> stringResource(R.string.forge_vt_years); else -> null }
     val tint = when (key) { "vo2max" -> colors.charge; "weight" -> colors.rest; "stress" -> colors.effort; "ageless" -> colors.accent; else -> colors.charge }
     MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, stringResource(R.string.forge_no_data),
-               modifier.clickable(role = Role.Button, onClick = onClick),
+               modifier,
                below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v.takeLast(60), tint) } })
 }
 

@@ -83,6 +83,7 @@ struct ForgeVitalBandRow: View {
     let band: VitalReadout.UsualBand?
     /// "from 3 Dec" when the value is not from last night.
     let recencyLine: String?
+    var isAlert = false
 
     private var value: Double? { reading.value }
 
@@ -90,18 +91,19 @@ struct ForgeVitalBandRow: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(ForgeHealthView.plainLabel(reading))
-                    .font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                    .font(isAlert ? .headline : .system(.subheadline, weight: .medium))
+                    .foregroundStyle(isAlert ? ForgeColor.text : ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                if let recencyLine {
+                if let recencyLine, !isAlert {
                     Text(recencyLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).lineLimit(1)
                 }
                 if let verdict {
-                    Text(verdict.word)
+                    Text(verbatim: verdict.word)
                         .font(.system(.caption, weight: .semibold))
-                        .foregroundStyle(verdict.inside ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                        .foregroundStyle(verdictInk(verdict.inside))
                         .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Capsule().fill((verdict.inside ? ForgeColor.chargeInk : ForgeColor.effortInk).opacity(0.14)))
+                        .background(Capsule().fill(verdictInk(verdict.inside).opacity(0.14)))
                         .lineLimit(1)
                 }
             }
@@ -113,33 +115,43 @@ struct ForgeVitalBandRow: View {
                 Spacer(minLength: 8)
                 Text(verbatim: deviationText)
                     .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(band.map { $0.isInside ? ForgeColor.secondary : ForgeColor.effortInk } ?? ForgeColor.secondary)
+                    .foregroundStyle(band.map { $0.isInside ? ForgeColor.secondary : verdictInk(false) } ?? ForgeColor.secondary)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             if let band, let value {
                 let placed = ForgeToday.place(value, low: band.low, high: band.high)
                 ForgeUsualBandTrack(position: placed.position, band: placed.band,
                                     usual: band.usualPosition(onTrack: placed.band),
-                                    inside: band.isInside)
+                                    inside: band.isInside, usesAccent: isAlert)
+            }
+            if let recencyLine, isAlert {
+                Text(recencyLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, isAlert ? 0 : 14)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: accessibilityText))
     }
 
+    private func verdictInk(_ inside: Bool) -> Color {
+        if isAlert { return ForgeColor.text }
+        return inside ? ForgeColor.chargeInk : ForgeColor.effortInk
+    }
+
     /// One word on the card, read before the number: inside the band is normal, outside it says which side.
     /// The same `isInside` the dot's colour reads, so the word and the dot cannot disagree.
-    private var verdict: (word: LocalizedStringKey, inside: Bool)? {
-        guard let band, let value else { return nil }
-        if band.isInside { return ("Normal", true) }
+    private var verdict: (word: String, inside: Bool)? {
+        guard let band, let value else {
+            return isAlert ? (String(localized: "Outside range"), false) : nil
+        }
+        if band.isInside { return (String(localized: "Normal"), true) }
         let above = value > (band.usual ?? (band.low + band.high) / 2)
-        return (above ? "Higher" : "Lower", false)
+        return (above ? String(localized: "Higher") : String(localized: "Lower"), false)
     }
 
     /// "+4 bpm vs usual", "Right at your usual", or the typical range while there is no usual yet.
     private var deviationText: String {
-        guard let band, let value else { return reading.stateText }
+        guard let band, let value else { return isAlert ? "" : reading.stateText }
         let fahrenheit = reading.key == "skin" && ForgeToday.readerTemperatureUnit == .fahrenheit
         if let offset = band.offset(of: value) {
             let shown = fahrenheit ? offset * 9 / 5 : offset
@@ -164,9 +176,9 @@ struct ForgeVitalBandRow: View {
     private var accessibilityText: String {
         let label = ForgeHealthView.plainLabel(reading)
         guard let value else { return label }
-        var parts = [label, "\(reading.format(value)) \(reading.unit)", deviationText, reading.stateText]
+        var parts = [label, "\(reading.format(value)) \(reading.unit)", deviationText, verdict?.word ?? reading.stateText]
         if let recencyLine { parts.append(recencyLine) }
-        return parts.joined(separator: ", ")
+        return parts.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     /// Whole numbers for heart figures and blood oxygen, one decimal for breathing and skin temperature.
@@ -193,20 +205,23 @@ struct ForgeUsualBandTrack: View {
     /// The usual on the same track, when there is one.
     var usual: Double? = nil
     let inside: Bool
+    var usesAccent = false
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
+            let bandInk = usesAccent ? ForgeColor.secondary : ForgeColor.chargeInk
+            let dotInk = usesAccent ? ForgeColor.accent : (inside ? ForgeColor.chargeInk : ForgeColor.effortInk)
             ZStack(alignment: .leading) {
                 Capsule().fill(ForgeColor.fill).frame(height: 6)
-                Capsule().fill(ForgeColor.chargeInk.opacity(ForgeOpacity.band))
+                Capsule().fill(bandInk.opacity(ForgeOpacity.band))
                     .frame(width: max(8, w * (band.upperBound - band.lowerBound) / 100), height: 12)
                     .offset(x: max(0, min(w - 8, w * band.lowerBound / 100)))
                 if let usual {
-                    Capsule().fill(ForgeColor.chargeInk.opacity(0.55)).frame(width: 3, height: 18)
+                    Capsule().fill(bandInk.opacity(0.55)).frame(width: 3, height: 18)
                         .offset(x: max(0, min(w - 3, w * usual / 100 - 1.5)))
                 }
-                Circle().fill(inside ? ForgeColor.chargeInk : ForgeColor.effortInk).frame(width: 16, height: 16)
+                Circle().fill(dotInk).frame(width: 16, height: 16)
                     .overlay(Circle().strokeBorder(ForgeColor.card, lineWidth: 2))
                     .offset(x: max(0, min(w - 16, w * position / 100 - 8)))
             }

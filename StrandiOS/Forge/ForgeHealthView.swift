@@ -91,9 +91,9 @@ struct ForgeHealthView: View {
                         if layoutStore.arranging {
                             ForgeArrangeBoard(store: layoutStore)
                         } else {
-                            ForgeArrangeHint()
-                            ForgeLiveReadingsRow()
-                            ForEach(layoutStore.layout.visible, id: \.self) { section in
+                            let sections = layoutStore.layout.visible
+                            if !sections.contains("vitals") { ForgeLiveReadingsRow() }
+                            ForEach(sections, id: \.self) { section in
                                 healthSection(section, readings: readings, scored: scored, all: all)
                             }
                             ForgeArrangeFoot(store: layoutStore)
@@ -136,6 +136,7 @@ struct ForgeHealthView: View {
                 if let off = scored.first(where: { $0.banding.band == .outOfRange }) {
                     offRangeCard(off).forgeArrangeHold(layoutStore)
                 }
+                ForgeLiveReadingsRow()
                 vitalTiles(readings, all: all)
             }
         case "cycle":
@@ -169,38 +170,22 @@ struct ForgeHealthView: View {
         }
     }
 
-    /// The vitals' head: one plain sentence on how they sit against the wearer's usual range (or why there is
-    /// nothing to count), and Edit beside it, so the tiles under it need no title of their own. Worded by
-    /// `ForgeVitalsReadout.head`, which the heart page's bands read too.
+    /// The section title and its compact summary, worded by the same resolver as the Heart page.
     private var vitalsHead: some View {
         let head = ForgeVitalsReadout.head(vitals.snapshot, recalculating: ForgeVitalsReadout.isRecalculating(engine))
-        return HStack(alignment: .bottom, spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Your vitals").font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.secondary)
-                Text(head.title)
-                    .font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
+        return VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            Text("Your vitals").font(.headline).foregroundStyle(ForgeColor.text)
+                .accessibilityAddTraits(.isHeader)
+            Text(head.title)
+                .font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let detail = head.detail {
+                Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if let detail = head.detail {
-                    Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            // The head takes the width before Edit does, so a short line is not hyphenated beside empty space.
-            .layoutPriority(1)
-            Spacer(minLength: NoopMetrics.space2)
-            if !editingTiles {
-                Button { withAnimation(.snappy) { editingTiles = true } } label: {
-                    Text("Edit").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-                        .lineLimit(1).fixedSize()
-                        .padding(.horizontal, 14).frame(minHeight: 34)
-                        .background(Capsule().fill(StrandPalette.surfaceRaised.opacity(0.72)))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, NoopMetrics.space1)
     }
 
     /// The last seven days' Charge, Effort and Rest as small stacked rings under the name of the page they open:
@@ -278,35 +263,17 @@ struct ForgeHealthView: View {
         return date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
     }
 
-    /// The first vital outside the wearer's range, as the prototype's card: what it is, last night's value
-    /// and its recent nights large, with the coach's questions when the coach is on. Works with it off.
+    /// The first vital outside the range, using the same comparison as the Heart page.
     private func offRangeCard(_ r: BodyVitalReading) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // The headline below says "outside your usual range"; the label only names the area, so it is not said twice.
-            Label("Vitals", systemImage: "waveform.path.ecg")
-                .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-            Text("\(Self.plainLabel(r)) is outside your usual range").font(.system(.title3, weight: .bold))
-                .foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
-            if let value = r.value {
-                // Which night, from the shared snapshot: an older value is dated rather than called last night.
-                let figure = "\(r.format(value)) \(r.unit)"
-                if let s = vitals.snapshot, case .earlier(let day) = s.recency(r.key),
-                   let date = ForgeVitalsReadout.dayText(day, todayKey: s.todayKey) {
-                    Text("**\(figure)** on \(date). \(r.stateText).")
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                } else {
-                    Text("**\(figure)** last night. \(r.stateText).")
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                }
-            }
-            if let line = r.sparkline, line.count > 1 {
-                Sparkline(values: line, gradient: Gradient(colors: [ForgeColor.effort.opacity(0.6), ForgeColor.effort]),
-                          lineWidth: 2, showsArea: true)
-                    .frame(height: 90)
-                    .padding(12)
-                    .background(ForgeCardSurface(radius: ForgeRadius.inner))
-                    .accessibilityHidden(true)
-            }
+        let snapshot = vitals.snapshot
+        let recency = snapshot?.recency(r.key)
+        let date = snapshot.flatMap {
+            ForgeVitalsReadout.recencyLine($0.recency(r.key), todayKey: $0.todayKey)
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            ForgeVitalBandRow(reading: r, band: snapshot?.bands[r.key],
+                              recencyLine: date ?? (recency == .lastNight ? String(localized: "Last night") : nil),
+                              isAlert: true)
             if coachFeatureEnabled {
                 FlowRows(spacing: 8) {
                     ForgeChip(title: String(localized: "What's causing it?")) {
@@ -439,6 +406,16 @@ extension ForgeHealthView {
                         .background(ForgeCardSurface(radius: 22))
                 }
                 .buttonStyle(.plain)
+            }
+            if !editingTiles {
+                Button { withAnimation(.snappy) { editingTiles = true } } label: {
+                    Text(tiles.isEmpty ? String(localized: "Edit Vitals") : String(localized: "Hold a tile to edit the grid"))
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .frame(maxWidth: .infinity, minHeight: NoopMetrics.controlHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Edit Vitals"))
             }
         }
         .sensoryFeedback(.impact, trigger: editingTiles)

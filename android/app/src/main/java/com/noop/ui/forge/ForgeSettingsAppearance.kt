@@ -27,6 +27,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +52,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.DirectionsRun
+import androidx.compose.material.icons.rounded.Straighten
+import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.DeviceHub
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Search
@@ -95,6 +101,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -107,6 +114,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -176,6 +184,15 @@ import kotlinx.coroutines.launch
 
 // Settings › Language and units, Appearance, Today cards and the background.
 
+internal val ForgeColorProfile.settingsLabelRes: Int
+    get() = when (this) {
+        ForgeColorProfile.Colorful -> R.string.forge_ap_colorful
+        ForgeColorProfile.Stone -> R.string.forge_ap_stone
+        ForgeColorProfile.Slate -> R.string.forge_ap_slate
+        ForgeColorProfile.Sage -> R.string.forge_ap_sage
+        ForgeColorProfile.Ember -> R.string.forge_ap_ember
+    }
+
 @Composable
 internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit) {
     val language = AppLanguagePrefs.selected(context)
@@ -213,18 +230,19 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
                 else -> systemDefault
             }
         }
-        SettingRow(stringResource(R.string.l10n_settings_screen_clock_04f6b3ea)) {
-            MenuPicker(clockLabel(clock), listOf(ClockFormatPreference.SYSTEM, ClockFormatPreference.TWELVE_HOUR,
-                                                 ClockFormatPreference.TWENTY_FOUR_HOUR),
-                       label = clockLabel, onSelect = { change { ClockPrefs.setPreference(context, it) } })
-        }
+        SettingsChoiceRow(
+            stringResource(R.string.l10n_settings_screen_clock_04f6b3ea), Icons.Rounded.AccessTime,
+            listOf(ClockFormatPreference.SYSTEM, ClockFormatPreference.TWELVE_HOUR, ClockFormatPreference.TWENTY_FOUR_HOUR),
+            clock, clockLabel,
+        ) { change { ClockPrefs.setPreference(context, it) } }
         RowDivider()
         // The first day of the week (iOS `TrainingWeekStart`): training, the weekly review and the week strips follow it.
         val weekLabel: @Composable (Boolean) -> String = { stringResource(if (it) R.string.fsp4_sunday else R.string.fsp4_monday) }
-        SettingRow(stringResource(R.string.fsp4_week_start)) {
-            MenuPicker(weekLabel(WeekStartPrefs.sundayFirst(context)), listOf(false, true), label = weekLabel,
-                       onSelect = { sunday -> change { WeekStartPrefs.set(context, sunday) } })
-        }
+        SettingsChoiceRow(
+            stringResource(R.string.fsp4_week_start), Icons.Rounded.CalendarToday,
+            listOf(false, true),
+            WeekStartPrefs.sundayFirst(context), weekLabel,
+        ) { change { WeekStartPrefs.set(context, it) } }
         Text(stringResource(R.string.fsp4_week_start_note), style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
     SettingsCard(title = stringResource(R.string.l10n_settings_screen_units_12748281),
@@ -232,18 +250,20 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
         val bodyLabel: @Composable (UnitSystem) -> String = {
             stringResource(if (it == UnitSystem.METRIC) R.string.onboarding_metric else R.string.onboarding_imperial)
         }
-        SettingRow(stringResource(R.string.units_body_measurements)) {
-            MenuPicker(bodyLabel(UnitPrefs.system(context)), listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL), label = bodyLabel,
-                       onSelect = { change { NoopPrefs.setUnitSystem(context, it) } })
-        }
+        SettingsChoiceRow(
+            stringResource(R.string.units_body_measurements), Icons.Rounded.Straighten,
+            listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
+            UnitPrefs.system(context), bodyLabel,
+        ) { change { NoopPrefs.setUnitSystem(context, it) } }
         RowDivider()
         val distanceLabel: @Composable (UnitSystem) -> String = {
             stringResource(if (it == UnitSystem.METRIC) R.string.units_kilometres else R.string.units_miles)
         }
-        SettingRow(stringResource(R.string.units_exercise_distance_pace)) {
-            MenuPicker(distanceLabel(UnitPrefs.distanceSystem(context)), listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
-                       label = distanceLabel, onSelect = { change { NoopPrefs.setDistanceUnitSystem(context, it) } })
-        }
+        SettingsChoiceRow(
+            stringResource(R.string.units_exercise_distance_pace), Icons.Rounded.DirectionsRun,
+            listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
+            UnitPrefs.distanceSystem(context), distanceLabel,
+        ) { change { NoopPrefs.setDistanceUnitSystem(context, it) } }
         RowDivider()
         // Unset follows the body measurements, which is what the first choice says.
         val temperatureRaw = NoopPrefs.of(context).getString(NoopPrefs.KEY_TEMPERATURE_UNIT, null)
@@ -255,25 +275,28 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
                 else -> stringResource(R.string.units_follow_body)
             }
         }
-        SettingRow(stringResource(R.string.l10n_settings_screen_temperature_0a9062a9)) {
-            MenuPicker(temperatureLabel(temperatureRaw), listOf("", TemperatureUnit.CELSIUS.raw, TemperatureUnit.FAHRENHEIT.raw),
-                       label = temperatureLabel, onSelect = { change { NoopPrefs.setTemperatureUnit(context, TemperatureUnit.fromRaw(it)) } })
-        }
+        SettingsChoiceRow(
+            stringResource(R.string.l10n_settings_screen_temperature_0a9062a9), Icons.Rounded.Thermostat,
+            listOf("", TemperatureUnit.CELSIUS.raw, TemperatureUnit.FAHRENHEIT.raw),
+            temperatureRaw, temperatureLabel,
+        ) { change { NoopPrefs.setTemperatureUnit(context, TemperatureUnit.fromRaw(it)) } }
         RowDivider()
         val skinLabel: @Composable (SkinTempDisplay.Kind) -> String = {
             stringResource(if (it == SkinTempDisplay.Kind.ABSOLUTE) R.string.l10n_settings_screen_temperature_0a9062a9
                            else R.string.skin_temp_vs_baseline)
         }
-        SettingRow(stringResource(R.string.l10n_settings_screen_skin_temperature_fc103030)) {
-            MenuPicker(skinLabel(UnitPrefs.skinTempPreferred(context)), listOf(SkinTempDisplay.Kind.ABSOLUTE, SkinTempDisplay.Kind.DEVIATION),
-                       label = skinLabel, onSelect = { change { NoopPrefs.setSkinTempDisplay(context, it) } })
-        }
+        SettingsChoiceRow(
+            stringResource(R.string.l10n_settings_screen_skin_temperature_fc103030), Icons.Rounded.TouchApp,
+            listOf(SkinTempDisplay.Kind.ABSOLUTE, SkinTempDisplay.Kind.DEVIATION),
+            UnitPrefs.skinTempPreferred(context), skinLabel,
+        ) { change { NoopPrefs.setSkinTempDisplay(context, it) } }
         RowDivider()
         val effortLabel: @Composable (EffortScale) -> String = { if (it == EffortScale.HUNDRED) "0–100" else "0–21" }
-        SettingRow(stringResource(R.string.l10n_settings_screen_effort_scale_81afa9ef)) {
-            MenuPicker(effortLabel(UnitPrefs.effortScale(context)), listOf(EffortScale.HUNDRED, EffortScale.WHOOP),
-                       label = effortLabel, onSelect = { change { UnitPrefs.setEffortScale(context, it) } })
-        }
+        SettingsChoiceRow(
+            stringResource(R.string.l10n_settings_screen_effort_scale_81afa9ef), Icons.Rounded.Speed,
+            listOf(EffortScale.HUNDRED, EffortScale.WHOOP),
+            UnitPrefs.effortScale(context), effortLabel,
+        ) { change { UnitPrefs.setEffortScale(context, it) } }
     }
 }
 
@@ -330,28 +353,12 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
                        })
         }
         RowDivider()
-        SettingRow(stringResource(R.string.l10n_settings_screen_theme_a797e309)) {
-            val themeLabel: @Composable (AppearanceMode) -> String = {
-                when (it) {
-                    AppearanceMode.LIGHT -> stringResource(R.string.settings_theme_light)
-                    AppearanceMode.DARK -> stringResource(R.string.settings_theme_dark)
-                    AppearanceMode.SYSTEM -> stringResource(R.string.fsw4_system)
-                }
-            }
-            MenuPicker(themeLabel(AppearancePrefs.mode), listOf(AppearanceMode.SYSTEM, AppearanceMode.LIGHT, AppearanceMode.DARK),
-                       label = themeLabel, onSelect = { change { AppearancePrefs.set(context, it) } })
-        }
+        AppearanceModeChoices { change { AppearancePrefs.set(context, it) } }
         // The new design's colour profiles, as iOS's Design card: colourful by default, Stone, Slate and Sage calm.
         if (ForgeDesign.preview) {
             RowDivider()
             SettingRow(stringResource(R.string.forge_ap_color_profile)) {
-                val profileLabel: @Composable (ForgeColorProfile) -> String = { stringResource(when (it) {
-                    ForgeColorProfile.Colorful -> R.string.forge_ap_colorful
-                    ForgeColorProfile.Stone -> R.string.forge_ap_stone
-                    ForgeColorProfile.Slate -> R.string.forge_ap_slate
-                    ForgeColorProfile.Sage -> R.string.forge_ap_sage
-                    ForgeColorProfile.Ember -> R.string.forge_ap_ember
-                }) }
+                val profileLabel: @Composable (ForgeColorProfile) -> String = { stringResource(it.settingsLabelRes) }
                 MenuPicker(profileLabel(ForgeColorProfile.current), ForgeColorProfile.entries.toList(), label = profileLabel,
                           onSelect = { profile ->
                               change {
@@ -456,6 +463,68 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
     SettingsCard(title = null, blurb = stringResource(R.string.fsp4_coach_animation_note)) {
         ToggleRow(stringResource(R.string.fsp4_coach_animation), null,
                   CoachBreathPrefs.enabled(context)) { on -> change { CoachBreathPrefs.set(context, on) } }
+    }
+}
+
+/** The light, dark and split system previews in the Style card, as on iOS. */
+@Composable
+private fun AppearanceModeChoices(onSelect: (AppearanceMode) -> Unit) {
+    val title = stringResource(R.string.l10n_settings_screen_theme_a797e309)
+    val modes = listOf(AppearanceMode.SYSTEM, AppearanceMode.LIGHT, AppearanceMode.DARK)
+    val label: @Composable (AppearanceMode) -> String = { stringResource(when (it) {
+        AppearanceMode.LIGHT -> R.string.settings_theme_light
+        AppearanceMode.DARK -> R.string.settings_theme_dark
+        AppearanceMode.SYSTEM -> R.string.fsw4_system
+    }) }
+    if (!ForgeDesign.preview) {
+        SettingRow(title) { MenuPicker(label(AppearancePrefs.mode), modes, label, onSelect) }
+        return
+    }
+
+    val colors = Forge.colors
+    val shape = RoundedCornerShape(ForgeMetrics.space4)
+    Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Text(title, style = Forge.type.body, color = colors.text)
+        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            for (mode in modes) {
+                val selected = mode == AppearancePrefs.mode
+                Column(
+                    Modifier.weight(1f).clip(shape).background(colors.inset)
+                        .then(if (selected) Modifier.border(ForgeMetrics.hairline, colors.accent, shape) else Modifier)
+                        .selectable(selected, role = Role.RadioButton, onClick = { onSelect(mode) })
+                        .padding(ForgeMetrics.space2),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+                ) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.space2))) {
+                        if (mode != AppearanceMode.DARK) AppearanceModeSample(false, Modifier.weight(1f))
+                        if (mode != AppearanceMode.LIGHT) AppearanceModeSample(true, Modifier.weight(1f))
+                    }
+                    Text(label(mode), style = Forge.type.footnote,
+                         color = if (selected) colors.text else colors.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppearanceModeSample(dark: Boolean, modifier: Modifier) {
+    val sample = forgeColors(dark, profile = ForgeColorProfile.Colorful)
+    Column(modifier.background(sample.canvas).padding(ForgeMetrics.space1),
+           horizontalAlignment = Alignment.CenterHorizontally,
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+        Canvas(Modifier.size(ForgeMetrics.space6)) {
+            val stroke = ForgeMetrics.space1.toPx()
+            drawArc(sample.charge, -90f, 260f, useCenter = false,
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        }
+        repeat(2) {
+            Box(Modifier.fillMaxWidth().height(ForgeMetrics.space1).background(sample.surfaceTop, CircleShape))
+        }
     }
 }
 

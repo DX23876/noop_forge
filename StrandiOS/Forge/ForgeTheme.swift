@@ -352,7 +352,7 @@ private struct ForgeTodayMotif: View {
     /// Taller than any iPhone, so the picture always reaches the sheet.
     private static let height: CGFloat = 960
     /// Down to just under the rings card, where the scene has faded out.
-    private static let heroHeight: CGFloat = 520
+    private static let heroHeight: CGFloat = 384
     /// How much of the painting's colour the page keeps.
     private static let saturation: Double = 0.7
 }

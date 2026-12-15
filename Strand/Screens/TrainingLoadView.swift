@@ -304,9 +304,8 @@ struct TrainingLoadView: View {
                 explainers.trainingCardEntrance().id("method")
             }
         }
-        // Fitness & progress opens on its own content, without the glowing picture beside the title (design round
-        // 2026-12-02); Training Load keeps its picture.
-        .environment(\.pagePicture, page == .fitness && NoopVisualStyle.skin == .forge ? nil
+        // Keep the Forge header quiet so the calendar is the first visual focus.
+        .environment(\.pagePicture, NoopVisualStyle.skin == .forge ? nil
                      : PagePicture(symbol: page == .fitness ? "chart.line.uptrend.xyaxis" : "chart.bar.fill",
                                    accent: page == .fitness ? "heart.fill" : "dumbbell.fill",
                                    // The Training tab's own orange in the new design (design round 2026-12-05).
@@ -389,40 +388,98 @@ struct TrainingLoadView: View {
     /// two lanes are measured differently, and a blended score would need an invented exchange rate.
     // MARK: - New design
 
-    /// Where the week stands first, what is left of it, how it got here and what it builds toward.
+    /// The rolling totals provide context; the selectable calendar explains where the load came from.
     @ViewBuilder private var forgeBody: some View {
-        // Today's advice is on Today and on the Training tab, the page this one opens from; a third copy here
-        // said the same day again (design review 2026-11-28). The load itself leads.
-        forgeStandingCard.id("hero")
+        forgeWeekSummary.id("hero")
         #if os(iOS)
-        // "Training load at a glance" (Paket 1): the week as a calendar, both lanes against their usual.
         ForgeLoadCalendar()
         #endif
-        // "Enough this week" lives on the iPhone's Training tab and the settings in its sheet (design round
-        // 2026-12-02): there this page explains the load and nothing else. The Mac has no such tab, so it keeps both.
-        #if os(macOS)
-        if let guidance = repo.trainingGuidance { TrainingEnoughCard(guidance: guidance) }
-        #endif
-        // Simple (§9.3) keeps the week and the verdict; Detailed adds the room, the method, the Lab and the long
-        // view. Both read the same data.
-        if repo.trainingGuidance?.detailMode != .simple {
-            if labInstruments { TrainingInstrumentsCard() }
-            roomCard
-            maturityLine
-            duplicateReviewCard
-            sustainedCard
-            historyCard
-            shapeCard.id("shape")
-            forgeDevelopment.id("lifts")
-            TrainingHistoryLink(focus: .all) {
-                TrainingHistoryRow(subtitle: String(localized: "Strength, cardio and session load over months and years"))
+        Text(advice.text)
+            .font(StrandFont.subhead)
+            .foregroundStyle(StrandPalette.textPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        duplicateReviewCard
+        sustainedCard
+        NoopCard {
+            DisclosureGroup("Your usual range") {
+                forgeStandingCard
+                roomCard
+                maturityLine
             }
+            .font(StrandFont.headline)
+            .tint(StrandPalette.textSecondary)
+        }
+        if repo.trainingGuidance?.detailMode != .simple {
+            NoopCard {
+                DisclosureGroup("Load history") {
+                    historyCard
+                    shapeCard.id("shape")
+                    TrainingHistoryLink(focus: .all) {
+                        TrainingHistoryRow(subtitle: String(localized: "Strength, cardio and session load over months and years"))
+                    }
+                }
+                .font(StrandFont.headline)
+                .tint(StrandPalette.textSecondary)
+            }
+            NoopCard {
+                DisclosureGroup("Development") { forgeDevelopment.id("lifts") }
+                    .font(StrandFont.headline)
+                    .tint(StrandPalette.textSecondary)
+            }
+            if labInstruments { TrainingInstrumentsCard() }
         }
         #if os(macOS)
+        if let guidance = repo.trainingGuidance { TrainingEnoughCard(guidance: guidance) }
         Button(TrainingFlagshipText.trainingSettings) { settingsOpen = true }
             .buttonStyle(.bordered)
         #endif
         explainers.id("method")
+    }
+
+    private var forgeWeekSummary: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            Text("Last 7 days")
+                .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                    forgeSummaryTile(.strength, lane: model.strength)
+                    forgeSummaryTile(.cardio, lane: model.cardio)
+                }
+                VStack(spacing: NoopMetrics.space3) {
+                    forgeSummaryTile(.strength, lane: model.strength)
+                    forgeSummaryTile(.cardio, lane: model.cardio)
+                }
+            }
+        }
+    }
+
+    private func forgeSummaryTile(_ kind: TrainingLane, lane: TrainingLoadModel.Lane?) -> some View {
+        let missing = lane == nil || (kind == .cardio && lane?.isLowerBound == true
+                                     && lane?.sevenDayTotal == 0 && cardioCaveat != nil)
+        let tint = kind == .strength ? StrandPalette.forgeTrainingAccent : StrandPalette.metricCyan
+        return laneLink(to: kind) {
+            NoopCard {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    HStack(spacing: NoopMetrics.space2) {
+                        Circle().fill(tint).frame(width: NoopMetrics.space2, height: NoopMetrics.space2)
+                        Text(kind.title).font(StrandFont.headline)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                    Text(missing ? "—" : lane.map { Self.laneAmount(kind, $0) } ?? "—")
+                        .font(StrandFont.title1.monospacedDigit())
+                    Text(kind == .strength ? String(localized: "weighted sets") : String(localized: "cardio points"))
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    Text(missing ? String(localized: "Not measured")
+                         : lane?.relative.band?.label ?? String(localized: "No comparison yet"))
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                }
+                .foregroundStyle(StrandPalette.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     /// "Fitness & progress": your fitness and tests, what works and the key values (iPhone), then strength and
@@ -437,10 +494,9 @@ struct TrainingLoadView: View {
         if NoopVisualStyle.skin == .forge { vo2maxCard } else { developmentCards }
     }
 
-    /// Both lanes on their own usual range, with the verdict sentence under them.
+    /// Both lanes on their own usual range.
     private var forgeStandingCard: some View {
-        let advice = advice
-        return NoopCard {
+        NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 laneLink(to: .strength) {
                     forgeLaneRow(.strength, lane: model.strength, verdict: model.strengthVerdict,
@@ -458,18 +514,7 @@ struct TrainingLoadView: View {
                                  figure: nil, evidence: cardioEvidence,
                                  caveat: cardioCaveat, note: capNote(model.cardio))
                 }
-                Divider().overlay(StrandPalette.hairline)
-                HStack(alignment: .top, spacing: NoopMetrics.space2) {
-                    Image(systemName: advice.symbol)
-                        .font(StrandFont.headline)
-                        .foregroundStyle(advice.color)
-                        .frame(width: 28)
-                        .accessibilityHidden(true)
-                    Text(advice.text)
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+
             }
         }
     }
@@ -496,7 +541,7 @@ struct TrainingLoadView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
-            if let lane {
+            if let lane, !(laneKind == .cardio && lane.isLowerBound && lane.sevenDayTotal == 0 && caveat != nil) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(verbatim: Self.laneAmount(laneKind, lane))
                         .font(StrandFont.number(28))
@@ -512,7 +557,20 @@ struct TrainingLoadView: View {
                 let top = max(range.usualUpperBound * 1.35, total, 1)
                 let typical = (range.usualLowerBound / top)...(range.usualUpperBound / top)
                 VStack(spacing: NoopMetrics.space1) {
-                    TypicalRangeBar(value: total / top, typical: typical, color: laneKind.color, height: 10)
+                    GeometryReader { geometry in
+                        let width = geometry.size.width
+                        let point = min(max(total / top, 0), 1)
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(StrandPalette.surfaceInset).frame(height: 6)
+                            Capsule().fill(StrandPalette.textSecondary.opacity(0.25))
+                                .frame(width: max(8, width * (typical.upperBound - typical.lowerBound)), height: 10)
+                                .offset(x: width * typical.lowerBound)
+                            Circle().fill(laneKind == .strength ? StrandPalette.forgeTrainingAccent : StrandPalette.metricCyan).frame(width: 14, height: 14)
+                                .offset(x: max(0, min(width - 14, width * point - 7)))
+                        }
+                        .frame(height: 14)
+                    }
+                    .frame(height: 14)
                     LaneScaleLabels(usualCentre: (typical.lowerBound + typical.upperBound) / 2)
                 }
                 .accessibilityHidden(true)

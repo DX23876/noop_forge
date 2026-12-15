@@ -8784,7 +8784,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="chatgpt_plan_note">Las respuestas cuentan para los límites de tu plan de ChatGPT. Puedes limitar cuánto puede usar NOOP.</string>
     <string name="chatgpt_manage_usage">Gestionar uso</string>
     <string name="chatgpt_sign_out">Cerrar sesión</string>
-    <string name="chatgpt_intro">Usa tu plan de ChatGPT en lugar de una clave de API. Inicias sesión en la propia página de OpenAI, así que NOOP nunca ve tu contraseña.</string>
+    <string name="chatgpt_intro">Usa un plan ChatGPT Plus o Pro compatible en lugar de una clave de API. Inicias sesión en la página de OpenAI, así que NOOP nunca ve tu contraseña.</string>
     <string name="chatgpt_continue">Continuar con ChatGPT</string>
     <string name="chatgpt_signing_in">Iniciando sesión…</string>
     <string name="chatgpt_sign_in_failed">No se pudo iniciar sesión con ChatGPT. Inténtalo de nuevo.</string>
@@ -9006,4 +9006,16 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="onboarding_notifications_pick_apps">Elige qué apps llegan a tu muñeca en Ajustes → Notificaciones.</string>
     <string name="cx_add_workout_subtitle">Registra una sesión que hayas seguido en otro sitio.</string>
     <string name="cx_edit_workout_subtitle">Ajusta los detalles de esta sesión.</string>
+
+    <string name="forge_load_usual_range">Tu rango habitual</string>
+    <string name="forge_load_history">Historial de carga</string>
+    <string name="forge_load_comparison_history">Historial de comparación</string>
+    <string name="forge_load_unmeasured">Sin medición</string>
+    <string name="forge_load_no_recorded">Aún no hay sesiones registradas</string>
+    <string name="forge_load_empty_day">No hay sesiones registradas este día</string>
+    <string name="forge_load_unavailable">Datos de entrenamiento no disponibles</string>
+    <string name="forge_load_training_options">Opciones de entrenamiento</string>
+    <string name="forge_load_cardio_amount">%s puntos de cardio</string>
+    <string name="forge_load_cardio_unit">puntos de cardio</string>
+    <string name="forge_load_minutes">%d min</string>
 </resources>

@@ -3001,7 +3001,7 @@ struct CoachSettingsView: View {
                     .accessibilityHint("Signs NOOP out of your ChatGPT account. Your conversations stay.")
                 }
             } else {
-                Text("Use your ChatGPT plan instead of an API key. You sign in on OpenAI's own page, so NOOP never sees your password.")
+                Text("Use an eligible ChatGPT Plus or Pro plan instead of an API key. You sign in on OpenAI's own page, so NOOP never sees your password.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

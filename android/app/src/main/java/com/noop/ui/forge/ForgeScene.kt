@@ -128,7 +128,7 @@ val blurSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.
 enum class ForgeBackdrop { Scene, Night, Sky, Canvas }
 
 /** How far down the screen Today's scene reaches before it has faded into the canvas. */
-val SCENE_HEIGHT = 600.dp
+private val SCENE_HEIGHT = 384.dp
 
 /** How far the scene reaches with "Sky behind cards" on (`SceneScreenBackground(height: 1100)` in `LiquidScaffoldSky`). */
 val SCENE_BEHIND_CARDS_HEIGHT = 1100.dp
