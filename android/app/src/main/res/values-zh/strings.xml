@@ -8921,4 +8921,11 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="notif_own_activity">活动检测</string>
     <string name="notif_own_coach">教练提醒</string>
     <string name="notif_own_studio">训练工作室提醒</string>
+    <string name="notif_phone_calls">来电提醒</string>
+    <string name="notif_phone_denied">请在 Android 设置中授予电话权限，以接收来电提醒。</string>
+    <string name="notif_phone_pattern_help">响铃结束或超时后停止振动。</string>
+    <string name="notif_legacy_settings">旧版设置</string>
+    <string name="notif_legacy_help">关闭新发现频道的自动提醒。现有频道的设置保持不变。</string>
+    <string name="notif_legacy_voip">网络电话</string>
+    <string name="notif_legacy_alarms">闹钟和计时器</string>
 </resources>

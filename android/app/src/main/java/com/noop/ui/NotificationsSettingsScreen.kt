@@ -594,7 +594,7 @@ private fun AppChannelRow(
 // MARK: - Test buttons
 
 @Composable
-private fun TestIconButton(enabled: Boolean, appName: String, onClick: () -> Unit) {
+internal fun TestIconButton(enabled: Boolean, appName: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(Metrics.space8)
     val tint = if (enabled) Palette.accent else Palette.textTertiary
     Box(

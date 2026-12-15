@@ -9,6 +9,7 @@ import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import com.noop.alarm.SmartAlarmReceiver
 import com.noop.ble.LiveState
 import com.noop.ui.HapticPrefs
 import com.noop.ui.NoopPrefs
@@ -42,6 +43,7 @@ internal object WristAlertPolicy {
                 key == null -> boundary.run()
                 store == settings -> if (key == com.noop.core.CoreRhythm.KEY_QUIET_TIMES) boundary.run()
                 key.startsWith(NotifPrefs.CHOICES) || key.startsWith(NotifPrefs.PATTERNS) ||
+                    key == NotifPrefs.PHONE_CALLS || key == NotifPrefs.PHONE_PATTERN ||
                     key == NotifPrefs.MASTER || key == NotifPrefs.WORN -> invalidate()
                 key.startsWith("notif.quiet") || key == NotifPrefs.FOLLOW_DND -> boundary.run()
             }
@@ -91,7 +93,11 @@ internal object WristAlertPolicy {
         if (!NotifPrefs.channelEnabled(prefs, appId, channelId)) return null
         if (test) {
             if (!prefs.getBoolean(NotifPrefs.MASTER, false)) return null
-        } else if (!canBuzz(ctx, live.worn, prefs = prefs)) return null
+        } else {
+            // Android may still report DND while the automatic rule is turning off.
+            val smartAlarm = appId == ctx.packageName && channelId == SmartAlarmReceiver.CHANNEL_ID
+            if (!canBuzz(ctx, live.worn, gate = if (smartAlarm) channelId else null, prefs = prefs)) return null
+        }
         if (appId == ctx.packageName && NoopWristChannels.isHidden(ctx, channelId)) return null
         return NotifPrefs.channelPattern(prefs, appId, channelId)
     }
@@ -104,7 +110,7 @@ internal object WristAlertPolicy {
         if (!prefs.getBoolean(NotifPrefs.MASTER, false) || (!worn && prefs.getBoolean(NotifPrefs.WORN, true))) return false
         return when (gate) {
             HapticPrefs.BREATHING, HapticPrefs.INTERVALS, HapticPrefs.LIVE_SESSION,
-            HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE -> true
+            HapticPrefs.WORKOUT, HapticPrefs.TARGET_ZONE, SmartAlarmReceiver.CHANNEL_ID -> true
             else -> !inQuietHours(ctx, at)
         }
     }

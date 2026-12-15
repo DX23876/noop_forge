@@ -26,6 +26,7 @@ object SmartAlarmNotifier {
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
     fun onFired(context: Context) {
+        QuietWake.onSmartAlarm(context)
         // On the messages page as on the iPhone (`AlertInbox`), whatever the notification settings say.
         runCatching {
             com.noop.ui.UpdateStore.from(context).postMessage("smart-alarm", title = context.getString(R.string.smart_alarm_title),

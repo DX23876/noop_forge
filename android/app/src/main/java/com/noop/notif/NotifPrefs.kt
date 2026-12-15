@@ -11,6 +11,9 @@ internal data class WristAlertChannel(val id: String, val label: String, val ena
 internal object NotifPrefs {
     private const val FILE = "noop_notif_prefs"
     const val ENABLE_NEW_APPS = "notif.allOtherApps"
+    const val PHONE_PATTERN = "notif.phoneCallPattern"
+    private const val NEW_APP_PATTERN = "notif.newAppPattern."
+    const val PHONE_CALLS = "notif.phoneCallAlerts"
     const val MASTER = "notif.masterEnabled"
     internal const val SEEN_APPS = "notif.seenApps"
     const val FOLLOW_DND = "notif.followDnd"
@@ -85,9 +88,9 @@ internal object NotifPrefs {
         if (oldName == null && id != ctx.packageName) {
             // Take the default once per app so later channels follow the same choice.
             val defaultPattern = if (id !in seen && prefs.getBoolean(ENABLE_NEW_APPS, false)) {
-                edit.putString(APP_DEFAULT_PATTERN + id, BuzzPattern.Single.encoded)
+                edit.putString(NEW_APP_PATTERN + id, BuzzPattern.Single.encoded)
                 BuzzPattern.Single.encoded
-            } else prefs.getString(APP_DEFAULT_PATTERN + id, null)
+            } else prefs.getString(NEW_APP_PATTERN + id, null) ?: prefs.getString(APP_DEFAULT_PATTERN + id, null)
             if (inherited == null) defaultPattern?.let { pattern ->
                 if (!prefs.contains(CHOICES + suffix)) edit.putBoolean(CHOICES + suffix, true)
                 if (!prefs.contains(PATTERNS + suffix)) edit.putString(PATTERNS + suffix, pattern)
@@ -273,7 +276,7 @@ internal object NotifPrefs {
         val prefs = prefs(ctx)
         val seen = prefs.getStringSet(SEEN_APPS, emptySet()).orEmpty()
         val edit = prefs.edit().putStringSet(SEEN_APPS, seen - id)
-        edit.remove(APP_DEFAULT_PATTERN + id)
+        edit.remove(APP_DEFAULT_PATTERN + id).remove(NEW_APP_PATTERN + id)
         val prefixes = listOf("$NAMES$id:", "$CHOICES$id:", "$PATTERNS$id:")
         for (key in prefs.all.keys) {
             if (prefixes.any { key.startsWith(it) }) edit.remove(key)

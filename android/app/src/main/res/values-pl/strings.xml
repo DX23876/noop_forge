@@ -9190,4 +9190,11 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="notif_own_activity">Wykrywanie aktywności</string>
     <string name="notif_own_coach">Przypomnienia trenera</string>
     <string name="notif_own_studio">Przypomnienia ze Studia</string>
+    <string name="notif_phone_calls">Powiadamiaj o połączeniach</string>
+    <string name="notif_phone_denied">Zezwól na dostęp do telefonu w ustawieniach Androida, aby otrzymywać powiadomienia o połączeniach przychodzących.</string>
+    <string name="notif_phone_pattern_help">Wibracje ustają po zakończeniu dzwonienia lub upływie limitu czasu.</string>
+    <string name="notif_legacy_settings">Poprzednie ustawienia</string>
+    <string name="notif_legacy_help">Wyłącz automatyczne alerty dla nowo wykrytych kanałów. Ustawienia istniejących kanałów pozostaną bez zmian.</string>
+    <string name="notif_legacy_voip">Połączenia VoIP</string>
+    <string name="notif_legacy_alarms">Alarmy i minutniki</string>
 </resources>

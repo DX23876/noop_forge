@@ -9085,4 +9085,11 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="notif_own_activity">Rilevamento attività</string>
     <string name="notif_own_coach">Promemoria del coach</string>
     <string name="notif_own_studio">Promemoria di Studio</string>
+    <string name="notif_phone_calls">Avvisa in caso di chiamate</string>
+    <string name="notif_phone_denied">Consenti l’accesso al telefono nelle impostazioni di Android per ricevere avvisi per le chiamate in arrivo.</string>
+    <string name="notif_phone_pattern_help">La vibrazione termina quando il telefono smette di squillare o scade il tempo.</string>
+    <string name="notif_legacy_settings">Impostazioni precedenti</string>
+    <string name="notif_legacy_help">Disattiva gli avvisi automatici per i nuovi canali. Le impostazioni dei canali esistenti restano invariate.</string>
+    <string name="notif_legacy_voip">Chiamate VoIP</string>
+    <string name="notif_legacy_alarms">Sveglie e timer</string>
 </resources>

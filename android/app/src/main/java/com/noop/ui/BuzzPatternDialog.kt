@@ -65,7 +65,7 @@ private fun BuzzNumber(label: String, input: String, valid: Boolean, update: (St
 }
 
 @Composable
-private fun BuzzDialog(pattern: BuzzPattern, title: String, close: () -> Unit, save: (BuzzPattern) -> Unit) {
+private fun BuzzDialog(pattern: BuzzPattern, title: String, phone: Boolean, close: () -> Unit, save: (BuzzPattern) -> Unit) {
     var type by rememberSaveable { mutableStateOf(pattern.type) }
     var count by rememberSaveable { mutableStateOf(pattern.loops.toString()) }
     var delay by rememberSaveable { mutableStateOf(pattern.delaySeconds.toString()) }
@@ -91,16 +91,22 @@ private fun BuzzDialog(pattern: BuzzPattern, title: String, close: () -> Unit, s
                 if (repeats) {
                     BuzzNumber(stringResource(R.string.notif_delay), delay, interval != null) { delay = it }
                     BuzzNumber(stringResource(R.string.notif_timeout), timeout, limit != null) { timeout = it }
-                    FormToggleRow(stringResource(R.string.notif_tap_to_dismiss), checked = dismiss) { dismiss = it }
-                    Text(stringResource(if (type == BuzzType.UntilTapped) R.string.notif_until_tapped_help
-                        else R.string.notif_until_dismissed_help), style = NoopType.footnote)
+                    if (!phone) {
+                        FormToggleRow(stringResource(R.string.notif_tap_to_dismiss), checked = dismiss) { dismiss = it }
+                    }
+                    val help = when {
+                        phone -> R.string.notif_phone_pattern_help
+                        type == BuzzType.UntilTapped -> R.string.notif_until_tapped_help
+                        else -> R.string.notif_until_dismissed_help
+                    }
+                    Text(stringResource(help), style = NoopType.footnote)
                 }
             }
         },
         confirmButton = {
             TextButton(enabled = loops != null && (!repeats || (interval != null && limit != null)), onClick = {
                 if (loops != null) save(BuzzPattern(type, loops, interval ?: pattern.delaySeconds,
-                    limit ?: pattern.timeoutSeconds, dismiss))
+                    limit ?: pattern.timeoutSeconds, !phone && dismiss))
             }) { Text(stringResource(R.string.forge_training_save)) }
         },
         dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.forge_cancel)) } },
@@ -108,10 +114,10 @@ private fun BuzzDialog(pattern: BuzzPattern, title: String, close: () -> Unit, s
 }
 
 @Composable
-internal fun BuzzPatternButton(pattern: BuzzPattern, enabled: Boolean, appName: String, onSelect: (BuzzPattern) -> Unit) {
+internal fun BuzzPatternButton(pattern: BuzzPattern, enabled: Boolean, appName: String, phone: Boolean = false, onSelect: (BuzzPattern) -> Unit) {
     var editing by rememberSaveable(enabled, appName) { mutableStateOf(false) }
     if (enabled && editing) {
-        BuzzDialog(pattern, appName, { editing = false }) {
+        BuzzDialog(pattern, appName, phone, { editing = false }) {
             editing = false
             onSelect(it)
         }

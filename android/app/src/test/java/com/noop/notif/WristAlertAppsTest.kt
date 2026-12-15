@@ -7,7 +7,10 @@ import android.app.NotificationManager
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.os.Process
+import android.telecom.TelecomManager
 import android.service.notification.StatusBarNotification
+import com.noop.alarm.SmartAlarmReceiver
+import com.noop.alarm.SmartAlarmStore
 import com.noop.analytics.SedentaryDetector
 import com.noop.ble.LiveState
 import com.noop.ui.BiofeedbackPrefs
@@ -149,6 +152,33 @@ class WristAlertAppsTest {
             NoopPrefs.setIllnessWatch(context, true)
             assertEquals(pattern, WristAlertPolicy.playablePattern(context, own, id, live, test = false))
         }
+    }
+
+    @Test
+    fun onlyOwnSmartAlarmBypassesQuietHoursAndPendingDndRelease() {
+        val manager = context.getSystemService(NotificationManager::class.java)!!
+        shadowOf(manager).setNotificationPolicyAccessGranted(true)
+        val id = SmartAlarmReceiver.CHANNEL_ID
+        val own = context.packageName
+        SmartAlarmStore.from(context).enabled = true
+        val live = LiveState(connected = true, bonded = true, worn = true)
+        fun pattern(app: String, state: LiveState = live) =
+            WristAlertPolicy.playablePattern(context, app, id, state, false)
+        NotifPrefs.setBool(context, NotifPrefs.MASTER, true)
+        NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
+        NotifPrefs.setBool(context, NotifPrefs.FOLLOW_DND, true)
+        NotifPrefs.setInt(context, NotifPrefs.QUIET_START, 0)
+        NotifPrefs.setInt(context, NotifPrefs.QUIET_END, 1439)
+        for (app in listOf(own, APP)) NotifPrefs.setChannelEnabled(context, app, id, true)
+        assertEquals(BuzzPattern.Single, pattern(own))
+        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+        QuietWake.onSmartAlarm(context)
+        assertTrue(WristAlertPolicy.inQuietHours(context))
+        assertEquals(BuzzPattern.Single, pattern(own))
+        assertNull(pattern(APP))
+        assertNull(pattern(own, live.copy(worn = false)))
+        NotifPrefs.setChannelEnabled(context, own, id, false)
+        assertNull(pattern(own))
     }
 
     @Test
@@ -668,7 +698,8 @@ class WristAlertAppsTest {
 
     @Test
     fun onlyIncomingCallsInheritLegacyOptInAndOtherCallsFollowTheirChannel() {
-        for (key in listOf("masterEnabled", "phoneEnabled", "voipEnabled")) {
+        shadowOf(context.getSystemService(TelecomManager::class.java)!!).setDefaultDialerPackage("phone")
+        for (key in listOf("masterEnabled", "voipEnabled")) {
             NotifPrefs.setBool(context, "notif.calls.$key", true)
         }
         val notification = Notification().apply {
@@ -683,6 +714,8 @@ class WristAlertAppsTest {
         NotifPrefs.setChannelEnabled(context, APP, "outgoing", true)
         assertTrue(post("outgoing"))
         notification.extras.putInt(Notification.EXTRA_CALL_TYPE, Notification.CallStyle.CALL_TYPE_INCOMING)
+        discoverChannel(context, "phone", "ring", null, notification, callNotification(notification))
+        assertFalse(NotifPrefs.channelEnabled(context, "phone", "ring"))
         assertTrue(post("ring"))
         notification.extras.putInt(Notification.EXTRA_CALL_TYPE, Notification.CallStyle.CALL_TYPE_ONGOING)
         assertFalse(post("ongoing"))
@@ -692,14 +725,25 @@ class WristAlertAppsTest {
     }
 
     @Test
+    fun legacyPhoneAlertsOnlyMigrateToTheNativeSwitch() {
+        shadowOf(context.getSystemService(TelecomManager::class.java)!!).setDefaultDialerPackage(APP)
+        context.getSharedPreferences("noop_notif_prefs", 0).edit()
+            .putBoolean("notif.calls.masterEnabled", true)
+            .putBoolean("notif.calls.phoneEnabled", true).apply()
+        assertTrue(NotifPrefs.getBool(context, NotifPrefs.PHONE_CALLS, false))
+        for (app in listOf(APP, "other")) {
+            assertNull(NotificationMigration.inheritedPattern(context, app, Notification(), CallNotification.INCOMING))
+        }
+    }
+
+    @Test
     fun legacyCallsRequireBothSwitchesAndKeepManualChannelChoices() {
-        NotifPrefs.setBool(context, "notif.calls.phoneEnabled", true)
-        assertFalse(NotificationMigration.legacyCallsEnabled(context, phone = true))
-        NotifPrefs.setBool(context, "notif.calls.masterEnabled", true)
-        assertTrue(NotificationMigration.legacyCallsEnabled(context, phone = true))
-        assertFalse(NotificationMigration.legacyCallsEnabled(context, phone = false))
-        NotifPrefs.setBool(context, "notif.calls.voipEnabled", true)
-        assertTrue(NotificationMigration.legacyCallsEnabled(context, phone = false))
+        context.getSharedPreferences("noop_notif_prefs", 0).edit()
+            .putBoolean("notif.calls.phoneEnabled", true)
+            .putBoolean("notif.calls.voipEnabled", true).apply()
+        assertFalse(NotifPrefs.getBool(context, NotifPrefs.PHONE_CALLS, true))
+        shadowOf(context.getSystemService(TelecomManager::class.java)!!).setDefaultDialerPackage("phone")
+        assertNull(NotificationMigration.inheritedPattern(context, APP, Notification(), CallNotification.INCOMING))
         NotifPrefs.rememberApp(context, APP, "ring")
         NotifPrefs.rememberApp(context, APP, "ring", legacyPattern = BuzzPattern.UntilDismissed)
         assertTrue(NotifPrefs.channelEnabled(context, APP, "ring"))
@@ -861,5 +905,31 @@ class WristAlertAppsTest {
 
     private companion object {
         const val APP = "com.example.notifying"
+    }
+
+    @Test
+    fun legacyMenuDisablesOnlySelectedDefaults() {
+        context.getSharedPreferences("noop_notif_prefs", 0).edit()
+            .putBoolean("app.$APP.enabled", true)
+            .putBoolean("notif.calls.masterEnabled", true)
+            .putBoolean("notif.calls.phoneEnabled", true)
+            .putBoolean("notif.calls.voipEnabled", true)
+            .putBoolean("notif.alarmTimer", true).apply()
+        NotifPrefs.rememberApp(context, APP, "existing")
+        NotifPrefs.setBool(context, NotifPrefs.ENABLE_NEW_APPS, true)
+        NotifPrefs.rememberApp(context, "new", "first")
+        val appKey = NotifPrefs.APP_DEFAULT_PATTERN + APP
+        assertEquals(listOf(NotificationMigration.VOIP, NotificationMigration.ALARMS, appKey),
+            NotificationMigration.activeDefaults(context))
+        NotificationMigration.disableDefaults(context, setOf(appKey, NotificationMigration.ALARMS))
+        assertEquals(listOf(NotificationMigration.VOIP), NotificationMigration.activeDefaults(context))
+        NotificationMigration.disableDefaults(context, setOf(NotificationMigration.VOIP))
+        assertTrue(NotificationMigration.activeDefaults(context).isEmpty())
+        assertTrue(NotifPrefs.getBool(context, NotifPrefs.PHONE_CALLS, false))
+        assertTrue(NotifPrefs.channelEnabled(context, APP, "existing"))
+        NotifPrefs.rememberApp(context, APP, "later")
+        assertFalse(NotifPrefs.channelEnabled(context, APP, "later"))
+        NotifPrefs.rememberApp(context, "new", "later")
+        assertTrue(NotifPrefs.channelEnabled(context, "new", "later"))
     }
 }

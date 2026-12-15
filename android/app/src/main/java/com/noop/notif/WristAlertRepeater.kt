@@ -4,7 +4,7 @@ import android.os.Handler
 import android.os.SystemClock
 
 /** Notification keys can survive channel changes. Direct cues and tests have no Android post. */
-internal enum class AlertSource { External, Own, Direct, Test }
+internal enum class AlertSource { External, Own, Phone, Direct, Test }
 internal data class AlertKey(val source: AlertSource, val id: String, val tag: String? = null)
 
 /** Each active post owns one timer. An update keeps its deadline only on the same channel. */
@@ -71,8 +71,9 @@ internal class WristAlertRepeater(
         val selection = Selection(channel, pattern)
         if (!fresh && (silenced[key] == selection || active[key]?.selection == selection)) return
         remove(key)
-        val hasPost = key.source == AlertSource.External || key.source == AlertSource.Own
-        if (pattern.type == BuzzType.Once || (!hasPost && pattern.type == BuzzType.UntilDismissed)) {
+        val oneShotSource = key.source == AlertSource.Direct || key.source == AlertSource.Test
+        if (pattern.type == BuzzType.Once || (oneShotSource && pattern.type == BuzzType.UntilDismissed)) {
+            if (key.source == AlertSource.Phone) silenced[key] = selection
             buzz(pattern.loops)
             return
         }
@@ -96,7 +97,8 @@ internal class WristAlertRepeater(
     private fun silence(alert: Alert) {
         remove(alert.key)
         // Only sources with in-place updates need to remember a previous stop.
-        if (alert.key.source == AlertSource.External || (alert.key.source == AlertSource.Own && !alert.fresh)) {
+        if (alert.key.source == AlertSource.External || alert.key.source == AlertSource.Phone ||
+            (alert.key.source == AlertSource.Own && !alert.fresh)) {
             silenced[alert.key] = alert.selection
         }
     }

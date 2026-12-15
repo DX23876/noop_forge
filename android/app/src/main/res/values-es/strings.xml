@@ -9117,4 +9117,11 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="notif_own_activity">Detección de actividad</string>
     <string name="notif_own_coach">Recordatorios del entrenador</string>
     <string name="notif_own_studio">Recordatorios de Studio</string>
+    <string name="notif_phone_calls">Avisar de llamadas telefónicas</string>
+    <string name="notif_phone_denied">Permite el acceso al teléfono en los ajustes de Android para recibir avisos de llamadas entrantes.</string>
+    <string name="notif_phone_pattern_help">La vibración se detiene al dejar de sonar o al agotarse el tiempo.</string>
+    <string name="notif_legacy_settings">Ajustes anteriores</string>
+    <string name="notif_legacy_help">Desactiva los avisos automáticos para canales nuevos. Los ajustes de los canales existentes se mantienen.</string>
+    <string name="notif_legacy_voip">Llamadas VoIP</string>
+    <string name="notif_legacy_alarms">Alarmas y temporizadores</string>
 </resources>

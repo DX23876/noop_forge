@@ -9109,4 +9109,11 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="notif_own_activity">Deteção de atividade</string>
     <string name="notif_own_coach">Lembretes do treinador</string>
     <string name="notif_own_studio">Lembretes do Studio</string>
+    <string name="notif_phone_calls">Alertar para chamadas telefónicas</string>
+    <string name="notif_phone_denied">Permita o acesso ao telefone nas definições do Android para receber alertas de chamadas.</string>
+    <string name="notif_phone_pattern_help">A vibração para quando o telefone deixa de tocar ou o tempo termina.</string>
+    <string name="notif_legacy_settings">Definições anteriores</string>
+    <string name="notif_legacy_help">Desative os alertas automáticos para novos canais. As definições dos canais existentes mantêm-se.</string>
+    <string name="notif_legacy_voip">Chamadas VoIP</string>
+    <string name="notif_legacy_alarms">Alarmes e temporizadores</string>
 </resources>

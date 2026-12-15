@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 internal object QuietWake {
     const val ENABLED = "notif.quietEndWhenAwake"
     const val EXTENSION = "notif.quietWakeExtension"
+    private const val ALARM_WAKE = "notif.quietAlarmWakeSec"
     internal const val LAST_WAKE = "notif.quietConfirmedWakeSec"
     const val STEP = 5
     const val MAX = 240
@@ -37,11 +38,21 @@ internal object QuietWake {
         return date.atTime(start / 60, start % 60).atZone(now.zone).toEpochSecond()
     }
 
+    fun onSmartAlarm(context: Context, now: ZonedDateTime = ZonedDateTime.now()) {
+        if (!NotifPrefs.getBool(context, NotifPrefs.QUIET, false)) return
+        val (start, end) = WristAlertPolicy.alertWindow(context)
+        if (!active(context, now, start, end)) return
+        NotifPrefs.setLong(context, ALARM_WAKE, now.toEpochSecond())
+        QuietHoursDnd.refresh(context)
+    }
+
     fun active(context: Context, now: ZonedDateTime, start: Int, end: Int): Boolean {
         if (!WristAlertPolicy.quietAt(now.hour * 60 + now.minute, start, end)) return false
+        val elapsedWindow = windowStart(now, start)..now.toEpochSecond()
+        if (NotifPrefs.getLong(context, ALARM_WAKE, Long.MIN_VALUE) in elapsedWindow) return false
         if (!enabled(context)) return true
         val wake = NotifPrefs.getLong(context, LAST_WAKE, 0L)
-        return wake !in windowStart(now, start)..now.toEpochSecond()
+        return wake !in elapsedWindow
     }
 
     // A sync can stop at the last sleeping sample. Require subsequent sensor coverage, not just

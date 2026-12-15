@@ -1,8 +1,16 @@
 package com.noop.ui.forge
 
 import com.noop.ui.TimeChip
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.noop.notif.NotificationMigration
+import com.noop.ui.BuzzPatternButton
+import com.noop.ui.notificationAppLabel
+import com.noop.ui.TestIconButton
+import androidx.compose.foundation.layout.Arrangement
 import com.noop.notif.WristAlertPolicy
 import com.noop.notif.NotifPrefs
+import com.noop.notif.PhoneCallAlerts
 import com.noop.ui.WristChannelShortcut
 import com.noop.notif.StressCheckInNotifier
 import com.noop.notif.ScheduledReportNotifier
@@ -133,12 +141,19 @@ internal fun StrapActionsSection(
                 trailingIcon = Icons.Rounded.OpenInNew) { onOpenPage(ForgeSettingsPage.Training) }
         RowDivider()
         LinkRow(
+            stringResource(R.string.notif_phone_calls),
+            null,
+            trailingIcon = Icons.Rounded.OpenInNew,
+        ) { onOpenPage(ForgeSettingsPage.WristAlerts) }
+        RowDivider()
+        LinkRow(
             stringResource(R.string.notif_manage_app_alerts),
             if (master) null else stringResource(R.string.wrist_master_off),
             trailingIcon = Icons.Rounded.OpenInNew,
         ) {
             if (master) onOpen(ForgeSettingsSub.WristAlerts) else onOpenPage(ForgeSettingsPage.WristAlerts)
         }
+        LegacyAlertsRow()
     }
 }
 
@@ -292,6 +307,94 @@ private fun Help(text: String) {
 // MARK: - Notifications
 
 @Composable
+private fun PhoneCallAlertRow(viewModel: AppViewModel, master: Boolean) {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(PhoneCallAlerts.enabled(context)) }
+    LifecycleResumeEffect(context) {
+        enabled = PhoneCallAlerts.enabled(context)
+        onPauseOrDispose { }
+    }
+    fun save(value: Boolean) {
+        NotifPrefs.setBool(context, NotifPrefs.PHONE_CALLS, value)
+        enabled = value
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        save(granted)
+        if (!granted) Toast.makeText(context, R.string.notif_phone_denied, Toast.LENGTH_LONG).show()
+    }
+    val title = stringResource(R.string.notif_phone_calls)
+    ToggleRow(title, null, enabled, enabled = master) { requested ->
+        if (requested && !PhoneCallAlerts.granted(context)) permission.launch(Manifest.permission.READ_PHONE_STATE)
+        else save(requested)
+    }
+    if (enabled) {
+        var pattern by remember(context) { mutableStateOf(PhoneCallAlerts.pattern(context)) }
+        val live by viewModel.live.collectAsStateWithLifecycle()
+        Row(
+            modifier = Modifier.padding(bottom = ForgeMetrics.space2),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+        ) {
+            BuzzPatternButton(pattern, master, title, phone = true) {
+                PhoneCallAlerts.setPattern(context, it)
+                pattern = it
+            }
+            if (live.connected && live.bonded) {
+                TestIconButton(master, title) { viewModel.buzzWristAlert(pattern.loops) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LegacyAlertsRow() {
+    val context = LocalContext.current
+    var defaults by remember(context) { mutableStateOf(NotificationMigration.activeDefaults(context)) }
+    LifecycleResumeEffect(context) {
+        defaults = NotificationMigration.activeDefaults(context)
+        onPauseOrDispose { }
+    }
+    if (defaults.isEmpty()) return
+    var open by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.notif_legacy_settings)
+    RowDivider()
+    LinkRow(title, null) { open = true }
+    if (!open) return
+    var disabled by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.notif_legacy_help))
+                defaults.forEach { key ->
+                    val label = when (key) {
+                        NotificationMigration.VOIP -> stringResource(R.string.notif_legacy_voip)
+                        NotificationMigration.ALARMS -> stringResource(R.string.notif_legacy_alarms)
+                        else -> remember(context, key) {
+                            notificationAppLabel(context.packageManager, key.removePrefix(NotifPrefs.APP_DEFAULT_PATTERN))
+                        }
+                    }
+                    ToggleRow(label, null, key !in disabled) { checked ->
+                        disabled = ArrayList(disabled).apply { if (checked) remove(key) else add(key) }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                NotificationMigration.disableDefaults(context, disabled.toSet())
+                defaults = NotificationMigration.activeDefaults(context)
+                open = false
+            }) { Text(stringResource(R.string.forge_training_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { open = false }) { Text(stringResource(R.string.forge_cancel)) }
+        },
+    )
+}
+
+@Composable
 internal fun WristAlertsSection(
     viewModel: AppViewModel,
     onOpen: (ForgeSettingsSub) -> Unit,
@@ -312,6 +415,8 @@ internal fun WristAlertsSection(
     }
     val count = rememberEnabledChannels()
     SettingsCard(null, null) {
+        PhoneCallAlertRow(viewModel, master)
+        RowDivider()
         LinkRow(
             stringResource(R.string.notif_manage_app_alerts),
             pluralStringResource(R.plurals.notif_channels_enabled, count, count),
@@ -320,6 +425,7 @@ internal fun WristAlertsSection(
             if (WristAlertAccess.granted(context)) onOpen(ForgeSettingsSub.WristAlerts)
             else accessPrompt = true
         }
+        LegacyAlertsRow()
     }
     HealthWristCard(viewModel, master)
     SettingsCard(null, null) {

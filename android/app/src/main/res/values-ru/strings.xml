@@ -9191,4 +9191,11 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="notif_own_activity">Определение активности</string>
     <string name="notif_own_coach">Напоминания тренера</string>
     <string name="notif_own_studio">Напоминания студии</string>
+    <string name="notif_phone_calls">Оповещать о звонках</string>
+    <string name="notif_phone_denied">Разрешите доступ к телефону в настройках Android, чтобы получать оповещения о входящих вызовах.</string>
+    <string name="notif_phone_pattern_help">Вибрация прекращается по окончании звонка или по истечении времени.</string>
+    <string name="notif_legacy_settings">Прежние настройки</string>
+    <string name="notif_legacy_help">Отключите автоматические оповещения для новых каналов. Настройки существующих каналов не изменятся.</string>
+    <string name="notif_legacy_voip">VoIP-звонки</string>
+    <string name="notif_legacy_alarms">Будильники и таймеры</string>
 </resources>

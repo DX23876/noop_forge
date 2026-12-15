@@ -9039,4 +9039,11 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="notif_own_activity">Aktivitätserkennung</string>
     <string name="notif_own_coach">Coach-Erinnerungen</string>
     <string name="notif_own_studio">Studio-Erinnerungen</string>
+    <string name="notif_phone_calls">Bei Anrufen benachrichtigen</string>
+    <string name="notif_phone_denied">Erlaube den Telefonzugriff in den Android-Einstellungen, um bei eingehenden Anrufen benachrichtigt zu werden.</string>
+    <string name="notif_phone_pattern_help">Die Vibration endet mit dem Klingeln oder nach Ablauf der Zeit.</string>
+    <string name="notif_legacy_settings">Frühere Einstellungen</string>
+    <string name="notif_legacy_help">Automatische Hinweise für neu erkannte Kanäle deaktivieren. Bestehende Kanaleinstellungen bleiben erhalten.</string>
+    <string name="notif_legacy_voip">VoIP-Anrufe</string>
+    <string name="notif_legacy_alarms">Wecker und Timer</string>
 </resources>

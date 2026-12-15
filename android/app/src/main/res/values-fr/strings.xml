@@ -9116,4 +9116,11 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="notif_own_activity">Détection d’activité</string>
     <string name="notif_own_coach">Rappels du coach</string>
     <string name="notif_own_studio">Rappels de Studio</string>
+    <string name="notif_phone_calls">Alerte en cas d’appel</string>
+    <string name="notif_phone_denied">Autorisez l’accès au téléphone dans les paramètres Android pour recevoir les alertes d’appels entrants.</string>
+    <string name="notif_phone_pattern_help">Les vibrations cessent à la fin de la sonnerie ou du délai.</string>
+    <string name="notif_legacy_settings">Anciens réglages</string>
+    <string name="notif_legacy_help">Désactivez les alertes automatiques pour les nouveaux canaux. Les réglages des canaux existants sont conservés.</string>
+    <string name="notif_legacy_voip">Appels VoIP</string>
+    <string name="notif_legacy_alarms">Alarmes et minuteurs</string>
 </resources>

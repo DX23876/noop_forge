@@ -6,6 +6,7 @@ import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import androidx.core.app.NotificationCompat
 import com.noop.NoopApplication
 
 /** Mirrors selected channels using notification metadata without reading message or caller text. */
@@ -21,21 +22,26 @@ class NoopNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return WristNotifications.removed(sbn)
+        PhoneCallAlerts.priority.cancel(sbn.key)
         ringingKeys.remove(sbn.key)
         alerts?.remove(AlertKey(AlertSource.External, sbn.key))
     }
 
-    override fun onListenerDisconnected() {
-        WristNotifications.listenerConnected(false)
+    private fun clearExternal() {
+        PhoneCallAlerts.priority.clearPending()
         ringingKeys.clear()
         alerts?.clear(AlertSource.External)
+    }
+
+    override fun onListenerDisconnected() {
+        WristNotifications.listenerConnected(false)
+        clearExternal()
         super.onListenerDisconnected()
     }
 
     override fun onDestroy() {
         WristNotifications.listenerConnected(false)
-        ringingKeys.clear()
-        alerts?.clear(AlertSource.External)
+        clearExternal()
         super.onDestroy()
     }
 
@@ -47,8 +53,7 @@ class NoopNotificationListener : NotificationListenerService() {
         val n = sbn.notification ?: return
 
         if (!NotifPrefs.getBool(ctx, NotifPrefs.MASTER, false)) {
-            ringingKeys.clear()
-            alerts?.clear(AlertSource.External)
+            clearExternal()
             return
         }
 
@@ -66,13 +71,19 @@ class NoopNotificationListener : NotificationListenerService() {
         val ble = (application as? NoopApplication)?.ble ?: return
         alerts = ble.wristAlerts
         if (incoming) ringingKeys.add(sbn.key)
-        ble.playChannelAlert(app, channelId, key = key, dismiss = {
-            try {
-                cancelNotification(key.id)
-            } catch (_: SecurityException) {
-                Log.w("WristAlerts", "Android denied notification dismissal")
-            }
-        })
+        val waitForPhone = n.mayBeRinging(call) && PhoneCallAlerts.enabled(ctx)
+        if (waitForPhone && PhoneCallAlerts.priority.ringing) alerts?.remove(key)
+        PhoneCallAlerts.priority.post(key.id, waitForPhone) {
+            ble.playChannelAlert(app, channelId, key = key, present = {
+                !waitForPhone || !PhoneCallAlerts.priority.ringing || !PhoneCallAlerts.enabled(ctx)
+            }, dismiss = {
+                try {
+                    cancelNotification(key.id)
+                } catch (_: SecurityException) {
+                    Log.w("WristAlerts", "Android denied notification dismissal")
+                }
+            })
+        }
     }
 }
 
@@ -96,3 +107,8 @@ internal fun callNotification(notification: Notification): CallNotification {
     return if (callType != 0 || notification.category == Notification.CATEGORY_CALL) CallNotification.OTHER_CALL
     else CallNotification.NON_CALL
 }
+
+// Some diallers share a channel and omit the call type. Explicit ongoing calls can play immediately.
+internal fun Notification.mayBeRinging(call: CallNotification): Boolean =
+    call == CallNotification.INCOMING || (call == CallNotification.OTHER_CALL &&
+        extras?.getInt(NotificationCompat.EXTRA_CALL_TYPE) == NotificationCompat.CallStyle.CALL_TYPE_UNKNOWN)

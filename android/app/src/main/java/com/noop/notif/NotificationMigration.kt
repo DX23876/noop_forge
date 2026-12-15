@@ -13,14 +13,18 @@ import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.HapticPrefs
 import com.noop.ui.InactivityPrefs
 
-/** Upgrade released preferences once. Calls and alarms acquire a channel ID only on discovery. */
+/** Upgrade released preferences once. VoIP calls and alarms acquire a channel ID only on discovery. */
 internal object NotificationMigration {
+    const val VOIP = "notif.calls.voipEnabled"
+    const val ALARMS = "notif.alarmTimer"
+    private const val CALLS_MASTER = "notif.calls.masterEnabled"
     private const val APP_PREFIX = "app."
     private const val ENABLED_SUFFIX = ".enabled"
     private const val CHANNELS_MIGRATED = "notif.channelSettingsV1"
     private const val BUILT_INS_MIGRATED = "notif.builtInWristAlertsV1"
 
     fun applyOnce(ctx: Context, prefs: SharedPreferences) {
+        if (!prefs.contains(NotifPrefs.PHONE_CALLS)) migratePhoneCalls(prefs)
         if (!prefs.getBoolean(CHANNELS_MIGRATED, false)) migrateChannels(prefs)
         if (!prefs.getBoolean(BUILT_INS_MIGRATED, false)) migrateBuiltIns(ctx, prefs)
     }
@@ -94,24 +98,45 @@ internal object NotificationMigration {
         edit.putStringSet(SEEN_APPS, seen).putBoolean(CHANNELS_MIGRATED, true).apply()
     }
 
-    fun legacyCallsEnabled(ctx: Context, phone: Boolean): Boolean {
-        val source = if (phone) "notif.calls.phoneEnabled" else "notif.calls.voipEnabled"
+    @Synchronized
+    private fun migratePhoneCalls(prefs: SharedPreferences) {
+        if (prefs.contains(NotifPrefs.PHONE_CALLS)) return
+        val enabled = prefs.getBoolean(CALLS_MASTER, false) && prefs.getBoolean("notif.calls.phoneEnabled", false)
+        prefs.edit().putBoolean(NotifPrefs.PHONE_CALLS, enabled).apply()
+    }
+
+    // Only include defaults still consulted when discovering channels.
+    fun activeDefaults(ctx: Context): List<String> {
+        val saved = NotifPrefs.prefs(ctx)
+        return buildList {
+            if (saved.getBoolean(CALLS_MASTER, false) && saved.getBoolean(VOIP, false)) add(VOIP)
+            if (saved.getBoolean(ALARMS, false)) add(ALARMS)
+            addAll(saved.all.keys.filter { it.startsWith(APP_DEFAULT_PATTERN) }.sorted())
+        }
+    }
+
+    fun disableDefaults(ctx: Context, keys: Set<String>) {
+        val edit = NotifPrefs.prefs(ctx).edit()
+        for (key in keys) {
+            if (key == VOIP || key == ALARMS) edit.putBoolean(key, false)
+            else if (key.startsWith(APP_DEFAULT_PATTERN)) edit.remove(key)
+        }
+        edit.apply()
+    }
+
+    private fun inheritVoip(ctx: Context, app: String): Boolean {
         val prefs = NotifPrefs.prefs(ctx)
-        return prefs.getBoolean("notif.calls.masterEnabled", false) && prefs.getBoolean(source, false)
+        if (!prefs.getBoolean(CALLS_MASTER, false) || !prefs.getBoolean(VOIP, false)) return false
+        // Without a known dialler, an incoming notification could be a native phone call.
+        val dialler = runCatching { ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage }.getOrNull()
+        return !dialler.isNullOrBlank() && app != dialler
     }
 
     fun inheritedPattern(ctx: Context, app: String, n: Notification, call: CallNotification): BuzzPattern? {
-        val migrateCall = if (call == CallNotification.INCOMING) {
-            val dialler = runCatching { ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage }.getOrNull()
-            // If Android cannot identify the dialler, only migrate an unambiguous opt-in.
-            if (dialler == null) {
-                legacyCallsEnabled(ctx, phone = true) && legacyCallsEnabled(ctx, phone = false)
-            } else legacyCallsEnabled(ctx, phone = app == dialler)
-        } else false
         return when {
-            migrateCall -> BuzzPattern.UntilDismissed
+            call == CallNotification.INCOMING && inheritVoip(ctx, app) -> BuzzPattern.UntilDismissed
             call == CallNotification.NON_CALL && n.category == Notification.CATEGORY_ALARM &&
-                NotifPrefs.getBool(ctx, "notif.alarmTimer", false) -> BuzzPattern.Triple
+                NotifPrefs.getBool(ctx, ALARMS, false) -> BuzzPattern.Triple
             else -> null
         }
     }

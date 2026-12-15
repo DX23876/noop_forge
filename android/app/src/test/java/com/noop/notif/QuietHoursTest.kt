@@ -113,6 +113,19 @@ class QuietHoursTest {
         assertEquals(1320 to 420, WristAlertPolicy.alertWindow(context))
     }
 
+    @Test fun smartAlarmEndsOnlyCurrentQuietHoursWithoutWakeDetection() {
+        val now = ZonedDateTime.parse("2026-12-13T06:30:00Z")
+        CoreRhythm.setQuietFollowsSleep(context, false)
+        NotifPrefs.setBool(context, NotifPrefs.QUIET, true)
+        val (start, end) = WristAlertPolicy.alertWindow(context)
+        assertTrue(QuietWake.active(context, now, start, end))
+        QuietWake.onSmartAlarm(context, now)
+        assertFalse(QuietWake.active(context, now, start, end))
+        assertFalse(QuietWake.active(context, now.plusMinutes(15), start, end))
+        assertTrue(NotifPrefs.getBool(context, NotifPrefs.QUIET, false))
+        assertTrue(QuietWake.active(context, now.withHour(22), start, end))
+    }
+
     @Test fun confirmedWakeEndsOnlyThisWindowAndKeepsTheNextBedtime() {
         val now = ZonedDateTime.parse("2026-12-13T06:30:00Z")
         val bedtime = now.minusDays(1).withHour(22)
