@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-14 (Today polish round, branch `feature/forge-polish`)
+Last updated: 2026-12-15 (Today advice and Settings polish, branch `feature/forge-polish`)
 
 ## Release
 
@@ -37,7 +37,90 @@ in the simulator (light); Android compiled, not photographed. Follow-up the same
 real replies): the chat portrait is about 70 % larger (176 pt / dp in an empty chat), the provider pill in the
 coach settings is a plain status line, the follow-up chip "Why is my charge low today?" became "Why is my
 Recovery low today?" (German said "deine Charge"), and Today's advice card turns a list item's dash into a
-bullet. Open: Android's Today advice text was not checked for raw list dashes.
+bullet. The Android list follow-up is covered in the Today advice round below.
+
+Today advice round: the default mountain scene fades out above the advice text. The coach's note reads in primary
+ink, and list continuations line up with their text. Android uses its existing Coach Markdown renderer for the
+note instead of stripping emphasis. The Momentum heading uses a quiet count and a plain check control on both
+phones. The iPhone simulator build and photos in light and dark passed under Xcode 27.2.
+The Android demo build and nine Coach Markdown tests passed, with a multiline sample note photographed
+in light and dark. The carried Recovery caption now uses the canvas text colour below the shorter scene.
+On 2026-12-15, the iPhone card gained a preview of up to three list items or a short excerpt, with
+Read more opening the original note in Coach. A four-item fixture confirmed the cap in the simulator.
+Analysis migration required: no.
+
+Settings round: the index opens on search, then one group for profile and strap. Navigation glyphs and
+group surfaces are neutral, with the strap ring still showing its live or last known level. Shared
+settings groups use the same flat surfaces, and Android follows the iPhone's page layout with controls
+directly under the header. Seven short choices in Language & Units use segmented controls on Android
+as on iPhone, and Appearance shows a preview for each theme mode.
+The updated iPhone simulator build and Android demo build passed. The Android emulator opened search
+from the Settings index, opened Training from its row and changed Appearance to its dark preview.
+The photo pass covered 27 paired Settings routes. The Android demo still showed the earlier emulator
+ANR on the Goals settings cold start, so that screen could not be visually confirmed there.
+All nine macOS Settings search tests and nine Android Coach Markdown tests passed, along with the
+translation gate and source checks.
+Analysis migration required: no.
+
+Health and icon colour follow-up (2026-12-15): on iOS and Android the Health tab starts with the
+vitals summary and any out-of-range card in the default layout. Live readings sit below the
+summary and remain available when vitals are hidden. The rearrange hint sits with the page controls.
+Forge Settings glyphs follow the Coloured icons preference on flat surfaces.
+The iPhone simulator showed a vitals alert above Live readings. The Android emulator showed the
+empty vitals summary above Live readings. Settings glyphs were photographed in both switch states
+on each platform. The iPhone build, Android demo build, and the Android Coach Markdown suite passed.
+Analysis migration required: no.
+
+Vital warning follow-up (2026-12-15): the Health warning card uses the Heart page's range display.
+The card names the vital and shows its measurement, direction and deviation, with the point placed
+against the verified range. When a matching range cannot be resolved, the card shows the measurement
+and an outside-range label. The measurement date and Coach actions remain available.
+The summary uses a smaller type hierarchy. A long press on a vital tile opens its editor, and a labelled
+control below the grid also opens it. The comparison uses a neutral band and the chosen accent for the
+point. The iPhone simulator and Android emulator builds passed and showed below- and above-range examples.
+Analysis migration required: no.
+
+Training Load polish (2026-12-15): the usual range is a neutral band with a dot for the current load,
+and an entirely unmeasured zero cardio total is omitted beside its explanation. Android opens with
+the strength and cardio standing and the weekly calendar, followed by its existing advice and settings.
+The iPhone and Android demo builds passed; both views were checked. The Android demo had no
+current training data, so its populated comparison bar was not visually checked.
+Analysis migration required: no.
+
+Training Load calendar redesign (2026-12-15): Forge opens with two rolling seven-day totals and a
+selectable calendar week. Strength and cardio keep separate rows, units and personal comparisons.
+Selecting a day reveals recorded sessions or the planned entry, using the existing training-week readout.
+The usual range, history and development open on demand below the calendar.
+The iOS build (Xcode 27.2), Android demo build, two Android week-reader tests, i18n and source checks
+passed. Simulator photos show the calendar and planned entry on both phones. The current demo week
+had no measured sessions and the interactive Simulator window was unavailable, so populated bars and
+day navigation were not visually checked.
+Analysis migration required: no.
+
+Populated calendar photo pass (2026-12-15): a temporary copy of the demo store supplied two lifting
+sessions and measured heart-rate traces in both lanes. iOS and Android showed daily bars and the
+same rolling totals (42.9 weighted sets and 674 cardio points). The photo pass caught a shifting
+bar baseline on iOS when a lane lacked a usual-day line; the iOS simulator rebuild and follow-up
+photo confirmed the fix. The original iPhone simulator store was restored and the emulator stopped.
+Analysis migration required: no.
+
+Forge load calendar polish (2026-12-15): iOS and Android display the localized date interval,
+distinguish the selected day by a quiet surface, and match the comparison key to the dashed line.
+The shorter chart and two-line session rows keep the selected day's details together.
+The iOS build, Android demo build and calendar reader tests passed. Both populated screenshots
+show the compact rows and localized interval. The demo run displays 57 cardio points on iOS and
+56 on Android, as in the earlier capture.
+Analysis migration required: no.
+
+13.1.0 report follow-up (same branch): the shared training plan tool declares the required exercise ID.
+Gemini sends the shared schema in the API's JSON Schema field, which supports the plan's open objects.
+Coach settings on Apple and Android explain the eligible ChatGPT Plus or Pro plan before sign-in.
+The Android sideload guide names the signed APK, device requirements and checksum for installer reports.
+The shared regression failed for all four tool request formats before the fix and passed afterwards.
+The focused macOS Gemini tests and iOS simulator build passed under Xcode 27.2.
+Android resource compilation and the i18n gate passed.
+Live provider requests and the reported APK install on the affected phone remain unverified.
+Analysis migration required: no.
 
 ## Checkpoint 2026-12-14 later (Today polish round, branch `feature/forge-polish`, local only)
 
