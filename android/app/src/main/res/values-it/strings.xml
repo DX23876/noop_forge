@@ -9018,4 +9018,15 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="strap_sync_reconnect">Riconnetti la fascia</string>
     <string name="strap_sync_open_devices">Apri Dispositivi</string>
     <string name="forge_sl_edit_failed_restart">Un backup ripristinato ha effetto dopo il riavvio di NOOP. Esci e riapri NOOP, poi cambia di nuovo gli orari. Non è stato cambiato nulla.</string>
+    <string name="forge_sl_graph_title">Grafico delle fasi</string>
+    <string name="forge_sl_chart_choice">Scegli il grafico delle fasi</string>
+    <string name="forge_sl_graph_hint">Tocca una fase per confrontarla con i tuoi valori abituali degli ultimi 30 giorni.</string>
+    <string name="forge_sl_graph_typical">%1$s · di solito da %2$s a %3$s, %4$s.</string>
+    <string name="forge_sl_graph_no_history">%1$s: %2$s. Non ci sono ancora abbastanza notti per un intervallo abituale.</string>
+    <string name="forge_sl_graph_above">sopra il tuo solito</string>
+    <string name="forge_sl_graph_below">sotto il tuo solito</string>
+    <string name="forge_sl_graph_about">circa come al solito</string>
+    <string name="forge_sl_graph_tap_hint">Evidenzia questa fase nel grafico del sonno</string>
+    <string name="forge_sl_graph_hr_desc">Frequenza cardiaca durante il sonno nel corso della notte</string>
+    <string name="forge_sl_graph_no_hr">Nessun dettaglio della frequenza cardiaca per questa notte</string>
 </resources>

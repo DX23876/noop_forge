@@ -9032,4 +9032,15 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="strap_sync_reconnect">Reconnect strap</string>
     <string name="strap_sync_open_devices">Open Devices</string>
     <string name="forge_sl_edit_failed_restart">A restored backup takes effect after NOOP restarts. Quit and reopen NOOP, then change the times again. Nothing was changed.</string>
+    <string name="forge_sl_graph_title">Stages graph</string>
+    <string name="forge_sl_chart_choice">Choose the stages chart</string>
+    <string name="forge_sl_graph_hint">Tap a stage to compare with your 30-day typical.</string>
+    <string name="forge_sl_graph_typical">%1$s · typically %2$s to %3$s, %4$s.</string>
+    <string name="forge_sl_graph_no_history">%1$s: %2$s. Not enough history yet for a typical range.</string>
+    <string name="forge_sl_graph_above">above your usual</string>
+    <string name="forge_sl_graph_below">below your usual</string>
+    <string name="forge_sl_graph_about">about your usual</string>
+    <string name="forge_sl_graph_tap_hint">Highlights this stage on the sleep chart</string>
+    <string name="forge_sl_graph_hr_desc">Sleeping heart rate through the night</string>
+    <string name="forge_sl_graph_no_hr">No heart-rate detail for this night</string>
 </resources>

@@ -9049,4 +9049,15 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="strap_sync_reconnect">Reconnecter le bracelet</string>
     <string name="strap_sync_open_devices">Ouvrir Appareils</string>
     <string name="forge_sl_edit_failed_restart">Une sauvegarde restaurée prend effet au redémarrage de NOOP. Quittez puis rouvrez NOOP, puis modifiez à nouveau les heures. Rien n\'a été modifié.</string>
+    <string name="forge_sl_graph_title">Graphique des phases</string>
+    <string name="forge_sl_chart_choice">Choisir le graphique des phases</string>
+    <string name="forge_sl_graph_hint">Touchez une phase pour la comparer à vos valeurs habituelles des 30 derniers jours.</string>
+    <string name="forge_sl_graph_typical">%1$s · habituellement %2$s à %3$s, %4$s.</string>
+    <string name="forge_sl_graph_no_history">%1$s : %2$s. Pas encore assez de nuits pour une plage habituelle.</string>
+    <string name="forge_sl_graph_above">au-dessus de votre habitude</string>
+    <string name="forge_sl_graph_below">en dessous de votre habitude</string>
+    <string name="forge_sl_graph_about">environ comme d\'habitude</string>
+    <string name="forge_sl_graph_tap_hint">Met en évidence cette phase sur le graphique du sommeil</string>
+    <string name="forge_sl_graph_hr_desc">Fréquence cardiaque pendant le sommeil, sur toute la nuit</string>
+    <string name="forge_sl_graph_no_hr">Pas de détail de fréquence cardiaque pour cette nuit</string>
 </resources>

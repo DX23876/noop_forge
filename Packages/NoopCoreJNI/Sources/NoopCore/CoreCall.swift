@@ -914,6 +914,27 @@ public enum CoreCall {
                                       restorativeMin: facts.restorativeMin, efficiencyPct: facts.efficiencyPct,
                                       typicalAsleepMin: facts.typicalAsleepMin,
                                       typicalRestorativeMin: facts.typicalRestorativeMin))
+        case "sleep.stageTypical":
+            // The stages graph's answer to a tapped stage: the wearer's usual range for each stage over the last
+            // thirty stored nights and where this night's minutes fall against it (`StageTypicalRange`, the
+            // resolver the Mac and iPhone graphs read). The day rows come from the screen, as for
+            // `sleep.nightFacts`; the night's own minutes too, so the verdict is about the night on screen.
+            func number(_ row: [String: Any], _ key: String) -> Double? { (row[key] as? NSNumber)?.doubleValue }
+            let nights = (args["nights"] as? [[String: Any]] ?? []).map {
+                StageTypicalRange.NightRow(asleepMin: number($0, "asleepMin"), lightMin: number($0, "lightMin"),
+                                           deepMin: number($0, "deepMin"), remMin: number($0, "remMin"),
+                                           efficiency: number($0, "efficiency"))
+            }
+            let minutes = args["minutes"] as? [String: Any] ?? [:]
+            struct Entry: Encodable { let lo: Double, hi: Double, mean: Double, verdict: String }
+            var out: [String: Entry] = [:]
+            for stage in StageTypicalRange.Stage.allCases {
+                guard let range = StageTypicalRange.range(stage, nights: nights) else { continue }
+                let tonight = (minutes[stage.rawValue] as? NSNumber)?.doubleValue ?? 0
+                out[stage.rawValue] = Entry(lo: range.lo, hi: range.hi, mean: range.mean,
+                                            verdict: StageTypicalRange.verdict(minutes: tonight, range: range).rawValue)
+            }
+            return CoreRead.json(out)
         case "energy.today":
             guard let s = await CoreEnergyDetail.today(reader: reader, settings: CoreGoalEnergy.settings(args)) else { return "null" }
             return CoreRead.json(s)
@@ -1154,7 +1175,7 @@ public enum CoreCall {
             guard let current = library.first(where: { $0.id == string("exerciseId") }) else { return "[]" }
             let equipment = Set((args["equipment"] as? [String] ?? []).map { $0.lowercased() })
             return CoreRead.json(ExerciseSwap.suggestions(for: current, library: library, equipment: equipment,
-                                                          limit: 8).map { [$0.id, $0.title] })
+                                                          limit: 8).map { [$0.id, ExerciseTitles.title($0)] })
         case "plans.weekShape":
             // The guided way's week strip: which weekdays train and what each session is called, in the wearer's
             // language, before any plan exists (`PlanBuilder.weekShape`).

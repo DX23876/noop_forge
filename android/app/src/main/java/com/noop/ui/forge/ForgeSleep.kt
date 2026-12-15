@@ -826,7 +826,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
     // The week right under the head, then the night in lanes with its pulse (iOS `ForgeSleepView`).
     if (night != null && wakeDay != null) {
         ForgeSleepWeekStrip(wakeDay.toString(), days, need)
-        if (hasStageMinutes(night) && night.stages.isNotEmpty()) ForgeStageLanes(night, zone, viewModel)
+        if (hasStageMinutes(night) && night.stages.isNotEmpty()) ForgeStageLanes(night, zone, viewModel, days)
     }
     changes.undo?.let { held ->
         SleepUndoStrip(held, onUndo = {

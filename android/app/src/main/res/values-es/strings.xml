@@ -9050,4 +9050,15 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="strap_sync_reconnect">Reconectar pulsera</string>
     <string name="strap_sync_open_devices">Abrir Dispositivos</string>
     <string name="forge_sl_edit_failed_restart">Una copia de seguridad restaurada surte efecto cuando NOOP se reinicia. Cierra y vuelve a abrir NOOP y luego cambia los horarios de nuevo. No se cambió nada.</string>
+    <string name="forge_sl_graph_title">Gráfico de fases</string>
+    <string name="forge_sl_chart_choice">Elegir el gráfico de fases</string>
+    <string name="forge_sl_graph_hint">Toca una fase para compararla con lo habitual de tus últimos 30 días.</string>
+    <string name="forge_sl_graph_typical">%1$s · lo habitual, de %2$s a %3$s, %4$s.</string>
+    <string name="forge_sl_graph_no_history">%1$s: %2$s. Aún no hay suficientes noches para un rango habitual.</string>
+    <string name="forge_sl_graph_above">por encima de lo habitual</string>
+    <string name="forge_sl_graph_below">por debajo de lo habitual</string>
+    <string name="forge_sl_graph_about">en torno a lo habitual</string>
+    <string name="forge_sl_graph_tap_hint">Resalta esta fase en el gráfico del sueño</string>
+    <string name="forge_sl_graph_hr_desc">Frecuencia cardíaca durante el sueño a lo largo de la noche</string>
+    <string name="forge_sl_graph_no_hr">No hay detalle de frecuencia cardíaca para esta noche</string>
 </resources>

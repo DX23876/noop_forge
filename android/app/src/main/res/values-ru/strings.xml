@@ -9120,4 +9120,15 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="strap_sync_reconnect">Переподключить браслет</string>
     <string name="strap_sync_open_devices">Открыть «Устройства»</string>
     <string name="forge_sl_edit_failed_restart">Восстановленная резервная копия вступает в силу после перезапуска NOOP. Закройте и снова откройте NOOP, затем измените время ещё раз. Ничего не изменено.</string>
+    <string name="forge_sl_graph_title">График фаз</string>
+    <string name="forge_sl_chart_choice">Выбрать график фаз</string>
+    <string name="forge_sl_graph_hint">Нажмите на фазу, чтобы сравнить её с обычными значениями за 30 дней.</string>
+    <string name="forge_sl_graph_typical">%1$s · обычно от %2$s до %3$s, %4$s.</string>
+    <string name="forge_sl_graph_no_history">%1$s: %2$s. Пока мало ночей для обычного диапазона.</string>
+    <string name="forge_sl_graph_above">выше обычного</string>
+    <string name="forge_sl_graph_below">ниже обычного</string>
+    <string name="forge_sl_graph_about">примерно как обычно</string>
+    <string name="forge_sl_graph_tap_hint">Выделяет эту фазу на графике сна</string>
+    <string name="forge_sl_graph_hr_desc">Пульс во сне в течение ночи</string>
+    <string name="forge_sl_graph_no_hr">Нет данных о пульсе за эту ночь</string>
 </resources>

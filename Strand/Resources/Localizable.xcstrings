@@ -137052,7 +137052,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "über deinem üblichen"
+            "value" : "mehr als sonst"
           }
         },
         "en" : {
@@ -137100,13 +137100,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "高于你平常的"
+            "value" : "高于平常"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "高於你平常的"
+            "value" : "高於平常"
           }
         }
       }
@@ -168467,19 +168467,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ниже вашего обычного"
+            "value" : "ниже обычного"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "低于你平常的"
+            "value" : "低于平常"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "低於你平常的"
+            "value" : "低於平常"
           }
         }
       }
@@ -272684,19 +272684,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Destaca esta etapa en la tabla de sueño."
+            "value" : "Resalta esta fase en el gráfico del sueño"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met en évidence cette étape sur le tableau du sommeil"
+            "value" : "Met en évidence cette phase sur le graphique du sommeil"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evidenzia questa fase sulla tabella del sonno"
+            "value" : "Evidenzia questa fase nel grafico del sonno"
           }
         },
         "pl" : {
@@ -272714,7 +272714,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выделяет эту стадию на карте сна"
+            "value" : "Выделяет эту фазу на графике сна"
           }
         },
         "zh-Hans" : {
@@ -376938,19 +376938,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Herzfrequenz-Detail für diese Nacht"
+            "value" : "Keine Herzfrequenzdetails für diese Nacht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay detalles para esta noche"
+            "value" : "No hay detalle de frecuencia cardíaca para esta noche"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de détail de rythme cardiaque pour cette nuit"
+            "value" : "Pas de détail de fréquence cardiaque pour cette nuit"
           }
         },
         "it" : {
@@ -376962,7 +376962,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak szczegółów tętna tej nocy"
+            "value" : "Brak szczegółów tętna dla tej nocy"
           }
         },
         "pt-PT" : {
@@ -376974,19 +376974,25 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет данных о частоте сердечных сокращений для этой ночи"
+            "value" : "Нет данных о пульсе за эту ночь"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此夜尚无心率详情"
+            "value" : "此夜暂无心率详情"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此晚尚無心率細節記錄"
+            "value" : "此夜暫無心率詳情"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No heart-rate detail for this night"
           }
         }
       }
@@ -485219,19 +485225,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlafende Herzfrequenz durch die Nacht"
+            "value" : "Herzfrequenz im Schlaf über die Nacht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frecuencia cardíaca dormida por la noche"
+            "value" : "Frecuencia cardíaca durante el sueño a lo largo de la noche"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le rythme cardiaque dormant toute la nuit"
+            "value" : "Fréquence cardiaque pendant le sommeil, sur toute la nuit"
           }
         },
         "it" : {
@@ -485243,31 +485249,37 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tętno podczas snu w nocy"
+            "value" : "Tętno podczas snu w ciągu nocy"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frequência cardíaca durante o sono durante a noite"
+            "value" : "Frequência cardíaca durante o sono ao longo da noite"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мониторинг частоты сердечных сокращений во время сна."
+            "value" : "Пульс во сне в течение ночи"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜间心率监测"
+            "value" : "整夜睡眠心率"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "夜間心率監測。"
+            "value" : "整夜睡眠心率"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleeping heart rate through the night"
           }
         }
       }
@@ -515303,55 +515315,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf eine Bühne, um mit deinem 30-Tage-Typ zu vergleichen."
+            "value" : "Tippe auf eine Phase, um sie mit deinen üblichen Werten der letzten 30 Tage zu vergleichen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque un escenario para comparar con su típico de 30 días."
+            "value" : "Toca una fase para compararla con lo habitual de tus últimos 30 días."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appuyez sur une scène pour comparer avec votre typique de 30 jours."
+            "value" : "Touchez une phase pour la comparer à vos valeurs habituelles des 30 derniers jours."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca una fase per confrontarla con il tuo valore tipico a 30 giorni."
+            "value" : "Tocca una fase per confrontarla con i tuoi valori abituali degli ultimi 30 giorni."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kliknij etap, aby porównać go z typowym 30-dniowym."
+            "value" : "Dotknij fazy, aby porównać ją z typowymi wartościami z ostatnich 30 dni."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque num estágio para comparar com o teu típico de 30 dias."
+            "value" : "Toque numa fase para a comparar com o habitual dos últimos 30 dias."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нажмите на этап, чтобы сравнить с типичным режимом за 30 дней."
+            "value" : "Нажмите на фазу, чтобы сравнить её с обычными значениями за 30 дней."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点击一个阶段，对比你的30天典型表现。"
+            "value" : "轻点一个阶段，与你近 30 天的常见范围比较。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇階段進行與 30 天典型值的比較。"
+            "value" : "點一下階段，與你近 30 天的常見範圍比較。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a stage to compare with your 30-day typical."
           }
         }
       }
@@ -828973,6 +828991,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還原的備份在 NOOP 重新啟動後才會生效。請結束並重新開啟 NOOP，然後再次更改時間。沒有更改任何內容。"
+          }
+        }
+      }
+    },
+    "Stages graph" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stages graph"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phasengrafik"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráfico de fases"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphique des phases"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafico delle fasi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykres faz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráfico das fases"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "График фаз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠阶段图"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠階段圖"
+          }
+        }
+      }
+    },
+    "Choose the stages chart" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the stages chart"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phasendiagramm wählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir el gráfico de fases"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir le graphique des phases"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli il grafico delle fasi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz wykres faz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher o gráfico das fases"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать график фаз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择阶段图表"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇階段圖表"
           }
         }
       }

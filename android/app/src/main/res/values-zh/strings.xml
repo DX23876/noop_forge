@@ -8856,4 +8856,15 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="strap_sync_reconnect">重新连接手环</string>
     <string name="strap_sync_open_devices">打开“设备”</string>
     <string name="forge_sl_edit_failed_restart">恢复的备份在 NOOP 重新启动后才会生效。请退出并重新打开 NOOP，然后再次更改时间。没有更改任何内容。</string>
+    <string name="forge_sl_graph_title">睡眠阶段图</string>
+    <string name="forge_sl_chart_choice">选择阶段图表</string>
+    <string name="forge_sl_graph_hint">轻点一个阶段，与你近 30 天的常见范围比较。</string>
+    <string name="forge_sl_graph_typical">%1$s · 通常为 %2$s 至 %3$s，%4$s。</string>
+    <string name="forge_sl_graph_no_history">%1$s：%2$s。记录的夜晚还不够，无法给出常见范围。</string>
+    <string name="forge_sl_graph_above">高于平常</string>
+    <string name="forge_sl_graph_below">低于平常</string>
+    <string name="forge_sl_graph_about">与平常相当</string>
+    <string name="forge_sl_graph_tap_hint">在睡眠图表上突出显示此阶段</string>
+    <string name="forge_sl_graph_hr_desc">整夜睡眠心率</string>
+    <string name="forge_sl_graph_no_hr">此夜暂无心率详情</string>
 </resources>

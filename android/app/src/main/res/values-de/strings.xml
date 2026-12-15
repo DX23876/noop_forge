@@ -8972,4 +8972,15 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="strap_sync_reconnect">Strap neu verbinden</string>
     <string name="strap_sync_open_devices">Geräte öffnen</string>
     <string name="forge_sl_edit_failed_restart">Eine wiederhergestellte Sicherung wirkt erst nach einem Neustart von NOOP. Beende NOOP und öffne es neu, dann ändere die Zeiten noch einmal. Es wurde nichts geändert.</string>
+    <string name="forge_sl_graph_title">Phasengrafik</string>
+    <string name="forge_sl_chart_choice">Phasendiagramm wählen</string>
+    <string name="forge_sl_graph_hint">Tippe auf eine Phase, um sie mit deinen üblichen Werten der letzten 30 Tage zu vergleichen.</string>
+    <string name="forge_sl_graph_typical">%1$s · üblich %2$s bis %3$s, %4$s.</string>
+    <string name="forge_sl_graph_no_history">%1$s: %2$s. Noch zu wenige Nächte für einen üblichen Bereich.</string>
+    <string name="forge_sl_graph_above">mehr als sonst</string>
+    <string name="forge_sl_graph_below">weniger als sonst</string>
+    <string name="forge_sl_graph_about">ungefähr wie üblich</string>
+    <string name="forge_sl_graph_tap_hint">Hebt diese Phase im Schlafdiagramm hervor</string>
+    <string name="forge_sl_graph_hr_desc">Herzfrequenz im Schlaf über die Nacht</string>
+    <string name="forge_sl_graph_no_hr">Keine Herzfrequenzdetails für diese Nacht</string>
 </resources>

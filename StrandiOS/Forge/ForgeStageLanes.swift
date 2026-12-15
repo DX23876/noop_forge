@@ -2,6 +2,7 @@
 import SwiftUI
 import Charts
 import StrandAnalytics
+import StrandCore
 import StrandDesign
 import WhoopStore
 
@@ -15,35 +16,80 @@ import WhoopStore
 /// The colour runs over the night's own range on the shared pulse colours (`StrandPalette.pulseColor`): its
 /// lowest minutes blue, its highest red. A sleeping pulse sits far below the training zones the day chart is
 /// coloured by, so on that scale a whole night would read one shade of blue and show nothing.
+///
+/// A symbol in the header swaps the lanes for the Mac's stages graph (`ForgeStageGraph`), which the wearer can
+/// tap stage by stage; the choice is kept on the device (`ForgeNightChart`).
 struct ForgeStageLanes: View {
     let night: Night
     @EnvironmentObject private var repo: Repository
     @State private var nightHR: [HRBucket] = []
+    /// Which chart this card draws, chosen in its header and kept on this device (Android keeps the same
+    /// choice under the same key in its preferences).
+    @AppStorage(ForgeNightChart.storageKey) private var chartRaw = ForgeNightChart.lanes.rawValue
 
     fileprivate static var clock: DateFormatter { AppClock.hourMinuteFormatter() }
 
-    var body: some View {
-        // Smoothed in the core (`StageRunSmoothing`, 90 s), the one implementation Android's lanes draw from too.
-        let smoothed = StageRunSmoothing.smooth(night.intervals.sorted { $0.start < $1.start }.map {
+    /// The night's runs smoothed for display in the core (`StageRunSmoothing`, 90 s), the one implementation
+    /// Android's lanes and stages graph draw from too.
+    static func smoothed(_ night: Night) -> [SleepInterval] {
+        StageRunSmoothing.smooth(night.intervals.sorted { $0.start < $1.start }.map {
             StageRunSmoothing.Run(stage: $0.stage.rawValue, start: $0.start, end: $0.end)
         }, minDuration: 90).compactMap { run in
             SleepStage(rawValue: run.stage).map { SleepInterval(stage: $0, start: run.start, end: run.end) }
         }
+    }
+
+    var body: some View {
+        let chart = ForgeNightChart(rawValue: chartRaw) ?? .lanes
+        VStack(alignment: .leading, spacing: 10) {
+            header(chart)
+            switch chart {
+            case .lanes: lanes
+            case .graph: ForgeStageGraph(night: night)
+            }
+        }
+    }
+
+    /// The section title with the chart choice beside it: a quiet symbol that opens the two charts, the one
+    /// on screen ticked. The title names the chart that is showing.
+    private func header(_ chart: ForgeNightChart) -> some View {
+        let title: LocalizedStringKey = chart == .lanes ? "Stages in lanes" : "Stages graph"
+        return HStack(alignment: .firstTextBaseline, spacing: 4) {
+            ForgeSectionTitle(title: title)
+            Menu {
+                Picker(selection: $chartRaw) {
+                    Text("Stages in lanes").tag(ForgeNightChart.lanes.rawValue)
+                    Text("Stages graph").tag(ForgeNightChart.graph.rawValue)
+                } label: {
+                    Text("Choose the stages chart")
+                }
+                .pickerStyle(.inline)
+            } label: {
+                Text(Image(systemName: "chart.xyaxis.line"))
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(ForgeColor.secondary)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text("Choose the stages chart"))
+        }
+    }
+
+    /// The default chart: the pulse on its timeline, then the four lanes ruled at its marks, in one card with
+    /// no panels inside it.
+    private var lanes: some View {
+        let smoothed = Self.smoothed(night)
         let origin = smoothed.first?.start ?? 0
         let span = max(1, (smoothed.map(\.end).max() ?? 1) - origin)
         let s = night.stages
-        VStack(alignment: .leading, spacing: 10) {
-            ForgeSectionTitle(title: "Stages in lanes")
-            // One card, no panels inside it: the pulse on its timeline, then the four lanes ruled at its marks.
-            VStack(alignment: .leading, spacing: 16) {
-                pulse(smoothed: smoothed, origin: origin, span: span)
-                ForEach([SleepStage.awake, .rem, .light, .deep], id: \.self) { stage in
-                    lane(stage, minutes: minutes(stage, s), percent: s.sharePercent(stage),
-                         intervals: smoothed, origin: origin, span: span)
-                }
+        return VStack(alignment: .leading, spacing: 16) {
+            pulse(smoothed: smoothed, origin: origin, span: span)
+            ForEach([SleepStage.awake, .rem, .light, .deep], id: \.self) { stage in
+                lane(stage, minutes: minutes(stage, s), percent: s.sharePercent(stage),
+                     intervals: smoothed, origin: origin, span: span)
             }
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
         }
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
         .task(id: night.session.startTs) {
             nightHR = await repo.hrBuckets(from: night.session.startTs, to: night.session.endTs, bucketSeconds: 180)
         }
@@ -186,7 +232,7 @@ struct ForgeStageLanes: View {
     }
 
     /// The empty lane: a faint hatch, so time outside the stage reads as part of the night rather than a gap.
-    private struct LaneTrack: View {
+    fileprivate struct LaneTrack: View {
         var body: some View {
             Canvas { context, size in
                 context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(ForgeColor.text.opacity(0.04)))
@@ -199,6 +245,188 @@ struct ForgeStageLanes: View {
                 }
                 context.stroke(path, with: .color(ForgeColor.text.opacity(0.07)), lineWidth: 1)
             }
+        }
+    }
+}
+
+/// The two charts the Sleep page can draw for a night, chosen in the card's header (tester request 2026-12-15:
+/// the Mac's stage graph, where a stage can be tapped, was missing on the phone). Both stay; the lanes are the
+/// default.
+enum ForgeNightChart: String, CaseIterable {
+    /// The pulse from blue to red over four plain lanes (`ForgeStageLanes`).
+    case lanes
+    /// The Mac's stages graph (`StageDetailView`'s timeline), as `ForgeStageGraph` draws it.
+    case graph
+
+    /// Kept per device. Android stores the same values under the same key (`ForgeSleepStageGraph.kt`).
+    static let storageKey = "forge.sleep.nightChart"
+}
+
+/// The Mac's stages graph on the iPhone Sleep page: the sleeping heart rate over the night (the Mac's own
+/// `SleepHRChart`, touch and hold to read a minute), then one row per stage (awake, REM, light, deep) with its
+/// share, length and stretches on the night's timeline, the clock at onset, midpoint and wake, and a line that
+/// answers a tapped stage with tonight against the wearer's usual range.
+///
+/// Tapping a row highlights that stage: the heart-rate line takes its colour inside it, its columns are washed,
+/// the other rows grey out; tapping it again clears it. The data is the Mac's: the night's intervals smoothed
+/// for display, the shares from `Stages.sharePercent` and the usual range from the core
+/// (`StageTypicalRange`, the resolver the Mac card reads). Android draws the same graph from the same core
+/// calls (`ForgeSleepStageGraph.kt`). Calm chrome: sentence-case stage names, no tracked capitals.
+struct ForgeStageGraph: View {
+    let night: Night
+    @EnvironmentObject private var repo: Repository
+    /// The tapped stage, local to this card; cleared when the night changes.
+    @State private var selected: SleepStage?
+    /// One-minute sleeping-pulse buckets for this night, as the Mac's graph reads them.
+    @State private var nightHR: [HRBucket] = []
+
+    private static let order: [SleepStage] = [.awake, .rem, .light, .deep]
+
+    var body: some View {
+        let smoothed = ForgeStageLanes.smoothed(night)
+        let origin = smoothed.first?.start ?? 0
+        let span = max(1, (smoothed.map(\.end).max() ?? 1) - origin)
+        let s = night.stages
+        VStack(alignment: .leading, spacing: 10) {
+            SleepHRChart(nightHR: nightHR, intervals: smoothed, origin: origin, span: span, night: night,
+                         selectedStage: selected, timeFormatter: ForgeStageLanes.clock)
+                .frame(height: 124)
+                .padding(.horizontal, 10)
+                .padding(.bottom, 2)
+            ForEach(Self.order, id: \.self) { stage in
+                row(stage, minutes: Self.minutes(stage, s), percent: s.sharePercent(stage),
+                    intervals: smoothed, origin: origin, span: span)
+            }
+            axis(span: span)
+            insight(s)
+                .frame(minHeight: NoopMetrics.compactHintMinHeight, alignment: .topLeading)
+                .padding(.horizontal, 2)
+        }
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
+        .task(id: night.session.startTs) {
+            nightHR = await repo.hrBuckets(from: night.session.startTs, to: night.session.endTs, bucketSeconds: 60)
+        }
+        .onChange(of: night.session.startTs) { _, _ in selected = nil }
+    }
+
+    private static func minutes(_ stage: SleepStage, _ s: Stages) -> Double {
+        switch stage {
+        case .awake: return s.awake
+        case .rem: return s.rem
+        case .light: return s.light
+        case .deep: return s.deep
+        }
+    }
+
+    /// The core's name for a stage (`StageTypicalRange.Stage`).
+    private static func coreStage(_ stage: SleepStage) -> StageTypicalRange.Stage {
+        switch stage {
+        case .awake: return .wake
+        case .rem: return .rem
+        case .light: return .light
+        case .deep: return .deep
+        }
+    }
+
+    private static func words(_ minutes: Double) -> String {
+        ForgeNightNeed.durationWords(Int(minutes.rounded()))
+    }
+
+    /// One stage: its name, share and length over a hatched night-long track with its stretches. The selected
+    /// row is outlined; with another stage selected this row's stretches and share grey out.
+    private func row(_ stage: SleepStage, minutes: Double, percent: Int, intervals: [SleepInterval],
+                     origin: TimeInterval, span: TimeInterval) -> some View {
+        let color = StrandPalette.sleepStageColor(stage)
+        let isSelected = selected == stage
+        let dimmed = selected != nil && !isSelected
+        let duration = Self.words(minutes)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(stage.label).font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(ForgeColor.text)
+                Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale)))
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(dimmed ? ForgeColor.tertiary : color)
+                Spacer(minLength: 8)
+                Text(duration).font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(ForgeColor.text)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .topLeading) {
+                    ForgeStageLanes.LaneTrack()
+                    ForEach(intervals.filter { $0.stage == stage }) { iv in
+                        RoundedRectangle(cornerRadius: 2, style: .continuous)
+                            .fill(dimmed ? ForgeColor.tertiary.opacity(0.55) : color)
+                            .frame(width: max(2, CGFloat((iv.end - iv.start) / span) * geo.size.width),
+                                   height: geo.size.height)
+                            .offset(x: CGFloat((iv.start - origin) / span) * geo.size.width)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            }
+            .frame(height: 20)
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(ForgeColor.text.opacity(0.045)))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .stroke(isSelected ? StrandPalette.hairlineStrong : Color.clear, lineWidth: 1.5))
+        .contentShape(Rectangle())
+        .onTapGesture {
+            withAnimation(StrandMotion.fade) { selected = isSelected ? nil : stage }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(stage.label): \(duration), \(percent) percent of the night"))
+        .accessibilityHint(Text("Highlights this stage on the sleep chart"))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// Onset, midpoint and wake under the rows, aligned with their tracks.
+    private func axis(span: TimeInterval) -> some View {
+        let clock = ForgeStageLanes.clock
+        return HStack {
+            Text(verbatim: clock.string(from: night.onsetDate))
+            Spacer()
+            Text(verbatim: clock.string(from: night.onsetDate.addingTimeInterval(span / 2)))
+            Spacer()
+            Text(verbatim: clock.string(from: night.onsetDate.addingTimeInterval(span)))
+        }
+        .font(.system(.caption2, weight: .medium)).monospacedDigit()
+        .foregroundStyle(ForgeColor.secondary)
+        .padding(.horizontal, 10)
+        .accessibilityHidden(true)
+    }
+
+    /// With a stage tapped, tonight against the wearer's usual range for it ("REM 2 h 45 min · typically 1 h 50
+    /// min to 2 h 20 min, above your usual."); otherwise the hint that the rows can be tapped. The Mac card's
+    /// own sentences, with the range and the verdict from the core.
+    @ViewBuilder
+    private func insight(_ s: Stages) -> some View {
+        if let sel = selected {
+            let minutes = Self.minutes(sel, s)
+            if let r = StageTypicalRange.range(Self.coreStage(sel), days: repo.days) {
+                let phrase: String = {
+                    switch StageTypicalRange.verdict(minutes: minutes, range: r) {
+                    case .above: return String(localized: "above your usual")
+                    case .below: return String(localized: "below your usual")
+                    case .about: return String(localized: "about your usual")
+                    }
+                }()
+                (Text(sel.label).fontWeight(.semibold).foregroundColor(StrandPalette.sleepStageColor(sel))
+                    + Text(" \(Self.words(minutes)) · typically \(Self.words(r.lo)) to \(Self.words(r.hi)), \(phrase)."))
+                    .font(ForgeFont.caption)
+                    .foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("\(sel.label): \(Self.words(minutes)). Not enough history yet for a typical range.")
+                    .font(ForgeFont.caption)
+                    .foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            Text("Tap a stage to compare with your 30-day typical.")
+                .font(ForgeFont.caption)
+                .foregroundStyle(ForgeColor.tertiary)
         }
     }
 }

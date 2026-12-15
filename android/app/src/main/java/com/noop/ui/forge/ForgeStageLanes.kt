@@ -13,8 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -139,14 +141,23 @@ internal fun stageLaneTicks(start: Long, end: Long): List<Long> =
 /**
  * The night in lanes: the sleeping pulse from blue to red with its lowest point, then one lane per stage (awake, REM,
  * light, deep) with its share and length, ruled at the pulse chart's time marks.
+ *
+ * A symbol in the header swaps the lanes for the Mac's stages graph ([ForgeSleepStageGraph]), which the wearer can
+ * tap stage by stage; the choice is kept on the device ([ForgeNightChart]), as on iOS. [days] are the screen's own
+ * day rows, which the graph's usual range per stage is worked out from in the core.
  */
 @Composable
-internal fun ForgeStageLanes(night: CoreRead.Night, zone: ZoneId, viewModel: com.noop.ui.AppViewModel) {
+internal fun ForgeStageLanes(night: CoreRead.Night, zone: ZoneId, viewModel: com.noop.ui.AppViewModel,
+                             days: List<DailyMetric> = emptyList()) {
     val colors = Forge.colors
     val clock = rememberClockFormatter()
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    // Three-minute pulse buckets for this night, mean bpm per bucket as iOS `hrBuckets(bucketSeconds: 180)`.
-    val buckets by produceState<List<HrBucket>>(emptyList(), night.startTs, night.endTs, revision) {
+    val chartPrefs = rememberNightChartPrefs()
+    var chart by remember(chartPrefs) { mutableStateOf(ForgeNightChart.read(chartPrefs)) }
+    // Three-minute pulse buckets for this night, mean bpm per bucket as iOS `hrBuckets(bucketSeconds: 180)`; the
+    // graph reads its own one-minute buckets, so none are read here while it shows.
+    val buckets by produceState<List<HrBucket>>(emptyList(), night.startTs, night.endTs, revision, chart) {
+        if (chart != ForgeNightChart.LANES) { value = emptyList(); return@produceState }
         value = withContext(Dispatchers.IO) {
             runCatching { viewModel.repo.hrBucketsUnion(viewModel.activeStrapId, night.startTs, night.endTs, 180L) }
                 .getOrDefault(emptyList())
@@ -166,8 +177,12 @@ internal fun ForgeStageLanes(night: CoreRead.Night, zone: ZoneId, viewModel: com
     val origin = night.startTs
     val span = max(1L, (stretches.maxOfOrNull { it.end } ?: (origin + 1)) - origin)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SleepSectionTitle(stringResource(R.string.forge_sl_lanes_title))
-        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
+        StageChartHeader(chart) { chosen ->
+            chart = chosen
+            ForgeNightChart.write(chartPrefs, chosen)
+        }
+        if (chart == ForgeNightChart.GRAPH) ForgeSleepStageGraph(night, zone, viewModel, days)
+        else ForgeCard(Modifier.fillMaxWidth(), contentPadding = 16.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 PulseBlock(buckets.filter { it.avgBpm > 0 }, origin, origin + span, zone, clock)
                 SleepSummary.laneOrder.forEach { stage ->

@@ -9119,4 +9119,15 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="strap_sync_reconnect">Połącz opaskę ponownie</string>
     <string name="strap_sync_open_devices">Otwórz Urządzenia</string>
     <string name="forge_sl_edit_failed_restart">Przywrócona kopia zapasowa zadziała po ponownym uruchomieniu NOOP. Zamknij i otwórz ponownie NOOP, a potem zmień godziny jeszcze raz. Nic nie zostało zmienione.</string>
+    <string name="forge_sl_graph_title">Wykres faz</string>
+    <string name="forge_sl_chart_choice">Wybierz wykres faz</string>
+    <string name="forge_sl_graph_hint">Dotknij fazy, aby porównać ją z typowymi wartościami z ostatnich 30 dni.</string>
+    <string name="forge_sl_graph_typical">%1$s · zwykle od %2$s do %3$s, %4$s.</string>
+    <string name="forge_sl_graph_no_history">%1$s: %2$s. Za mało nocy, by wyznaczyć typowy zakres.</string>
+    <string name="forge_sl_graph_above">powyżej Twojej normy</string>
+    <string name="forge_sl_graph_below">poniżej Twojej normy</string>
+    <string name="forge_sl_graph_about">w okolicach Twojej normy</string>
+    <string name="forge_sl_graph_tap_hint">Wyróżnia tę fazę na wykresie snu</string>
+    <string name="forge_sl_graph_hr_desc">Tętno podczas snu w ciągu nocy</string>
+    <string name="forge_sl_graph_no_hr">Brak szczegółów tętna dla tej nocy</string>
 </resources>
