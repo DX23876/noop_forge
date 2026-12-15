@@ -1,5 +1,7 @@
 import GRDB
+#if canImport(SQLite3)
 import SQLite3
+#endif
 import WhoopProtocol
 import XCTest
 @testable import WhoopStore
