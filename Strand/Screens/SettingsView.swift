@@ -962,6 +962,10 @@ private struct SettingsPageContent: View, Equatable {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        // The one loader for both photo pickers (the new design's head and the shipped row): it sits on the
+        // card that every profile page draws, never on a skin-gated child. On the photo row alone it was
+        // never attached in the new design, so a picked photo was never read and the NOOP mark stayed.
+        .onChangeCompat(of: avatarPickerItem, perform: loadProfilePhoto)
     }
 
     /// A profile field with one grey line under it saying what NOOP uses the value for, so a wearer knows
@@ -1040,11 +1044,10 @@ private struct SettingsPageContent: View, Equatable {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        // Load the picked photo's bytes, then hand them to the store (which downscales + persists).
-        // Clearing the selection afterwards lets the user re-pick the same photo if they want.
-        .onChangeCompat(of: avatarPickerItem, perform: loadProfilePhoto)
     }
 
+    /// Load the picked photo's bytes, then hand them to the store (which downscales + persists). Clearing
+    /// the selection afterwards lets the user re-pick the same photo if they want. Watched from `profileCard`.
     private func loadProfilePhoto(_ item: PhotosPickerItem?) {
         guard let item else { return }
         Task { @MainActor in
