@@ -126,6 +126,8 @@ enum SleepEditFailure: Error, Equatable {
     case ownerUnresolved
     /// The store transaction failed or matched a different number of rows than planned; nothing was written.
     case writeFailed
+    /// A backup restore replaced the database file and the app has not been relaunched; nothing was written.
+    case storeReplaced
 }
 
 /// Read model over the on-device WhoopStore. Opens its own handle (WAL + busy-timeout makes the
@@ -1995,7 +1997,11 @@ final class Repository: ObservableObject {
         // does. What stays here is the one thing that is this platform's own: WHERE the "the wearer
         // deleted this" markers live, which on Apple is UserDefaults and on Android the store's own table.
         let priorTombstones = dismissedSleepSpans
-        let result = await SleepNightEdit.editTimes(
+        // `editTimesExplained` also says what the store observed when it refused, for the log line below.
+        // Without it every refusal after planning read "refused: writeFailed", and a swapped database file,
+        // a row a concurrent pass had just replaced and an SQLite error were one and the same line (tester
+        // report 2026-12-15).
+        let (result, refusalDetail) = await SleepNightEdit.editTimesExplained(
             store: store, ownerIds: sleepOwnerIds, group: group,
             newStartTs: newStartTs, newEndTs: newEndTs, allowRelocation: allowRelocation,
             now: Int(Date().timeIntervalSince1970),
@@ -2017,12 +2023,16 @@ final class Repository: ObservableObject {
         case .failure(let why):
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),
-                           outcome: "refused: \(why.rawValue)")
+                           outcome: "refused: \(why.rawValue)" + (refusalDetail.map { " (\($0))" } ?? ""))
             // `noBlocks` cannot reach a caller that passes the displayed night's own blocks, and reads to
             // the wearer as the same thing as a row that could not be found.
-            return .failure(why == .invalidWindow ? .invalidWindow
-                            : why == .noOverlap ? .noOverlap
-                            : why == .writeFailed ? .writeFailed : .ownerUnresolved)
+            switch why {
+            case .invalidWindow: return .failure(.invalidWindow)
+            case .noOverlap: return .failure(.noOverlap)
+            case .writeFailed: return .failure(.writeFailed)
+            case .storeReplaced: return .failure(.storeReplaced)
+            case .noBlocks, .ownerUnresolved: return .failure(.ownerUnresolved)
+            }
         case .success(let done):
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),

@@ -9048,4 +9048,5 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="strap_sync_urgent">Le bracelet garde ses données un moment, mais pas indéfiniment : reconnectez-le bientôt.</string>
     <string name="strap_sync_reconnect">Reconnecter le bracelet</string>
     <string name="strap_sync_open_devices">Ouvrir Appareils</string>
+    <string name="forge_sl_edit_failed_restart">Une sauvegarde restaurée prend effet au redémarrage de NOOP. Quittez puis rouvrez NOOP, puis modifiez à nouveau les heures. Rien n\'a été modifié.</string>
 </resources>

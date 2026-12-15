@@ -155,6 +155,7 @@ internal fun sleepChangeMessage(outcome: com.noop.core.CoreSleepEdit.Outcome): I
     com.noop.core.CoreSleepEdit.Outcome.INVALID_WINDOW -> R.string.forge_sl_edit_failed_window
     com.noop.core.CoreSleepEdit.Outcome.NO_OVERLAP -> R.string.forge_sl_edit_failed_overlap
     com.noop.core.CoreSleepEdit.Outcome.WRITE_FAILED -> R.string.forge_sl_edit_failed_write
+    com.noop.core.CoreSleepEdit.Outcome.STORE_REPLACED -> R.string.forge_sl_edit_failed_restart
     // noBlocks, ownerUnresolved, notFound and a missing core all mean the same thing to the wearer: the night's
     // stored record was not there to change. Saying which of them it was belongs in the strap log, not on screen.
     else -> R.string.forge_sl_edit_failed_missing

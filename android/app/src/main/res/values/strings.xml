@@ -9031,4 +9031,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="strap_sync_urgent">The strap keeps its data for a while, but not forever: reconnect soon.</string>
     <string name="strap_sync_reconnect">Reconnect strap</string>
     <string name="strap_sync_open_devices">Open Devices</string>
+    <string name="forge_sl_edit_failed_restart">A restored backup takes effect after NOOP restarts. Quit and reopen NOOP, then change the times again. Nothing was changed.</string>
 </resources>

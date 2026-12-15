@@ -9017,4 +9017,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="strap_sync_urgent">La fascia conserva i dati per un po\', ma non per sempre: riconnettila presto.</string>
     <string name="strap_sync_reconnect">Riconnetti la fascia</string>
     <string name="strap_sync_open_devices">Apri Dispositivi</string>
+    <string name="forge_sl_edit_failed_restart">Un backup ripristinato ha effetto dopo il riavvio di NOOP. Esci e riapri NOOP, poi cambia di nuovo gli orari. Non è stato cambiato nulla.</string>
 </resources>

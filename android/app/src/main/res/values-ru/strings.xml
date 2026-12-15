@@ -9119,4 +9119,5 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="strap_sync_urgent">Браслет хранит данные какое-то время, но не вечно: подключите его снова в ближайшее время.</string>
     <string name="strap_sync_reconnect">Переподключить браслет</string>
     <string name="strap_sync_open_devices">Открыть «Устройства»</string>
+    <string name="forge_sl_edit_failed_restart">Восстановленная резервная копия вступает в силу после перезапуска NOOP. Закройте и снова откройте NOOP, затем измените время ещё раз. Ничего не изменено.</string>
 </resources>

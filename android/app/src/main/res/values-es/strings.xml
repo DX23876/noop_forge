@@ -9049,4 +9049,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="strap_sync_urgent">La pulsera guarda sus datos un tiempo, pero no para siempre: reconéctala pronto.</string>
     <string name="strap_sync_reconnect">Reconectar pulsera</string>
     <string name="strap_sync_open_devices">Abrir Dispositivos</string>
+    <string name="forge_sl_edit_failed_restart">Una copia de seguridad restaurada surte efecto cuando NOOP se reinicia. Cierra y vuelve a abrir NOOP y luego cambia los horarios de nuevo. No se cambió nada.</string>
 </resources>

@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import StrandAnalytics
 import WhoopStore
 
@@ -79,6 +80,9 @@ public enum SleepNightEdit {
         case ownerUnresolved
         /// The transaction failed, or matched a different number of rows than planned; nothing was written.
         case writeFailed
+        /// The database file was replaced under the open store, as a backup restore does until the app is
+        /// relaunched. Nothing was written: a write would have gone to the old file and been lost.
+        case storeReplaced
     }
 
     /// The key a stored sleep row is identified by: its immutable detected onset, and the namespace it
@@ -101,9 +105,16 @@ public enum SleepNightEdit {
     public static func rows(store: WhoopStore, ownerIds: [String],
                             keys: [BlockKey]) async -> [CachedSleepSession] {
         var found: [CachedSleepSession] = []
+        // A row already found for one key is not found again for another: two keys sharing an onset name
+        // two rows, so the second is looked for in the other lanes.
+        var claimed: [Int: Set<String>] = [:]
         for key in keys {
+            // The same key twice is the same row, not a second one to look for elsewhere.
+            if let lane = key.deviceId, claimed[key.startTs]?.contains(lane) == true { continue }
             if let owned = await ownedRow(store: store, ownerIds: ownerIds,
-                                          detectedStartTs: key.startTs, preferring: key.deviceId) {
+                                          detectedStartTs: key.startTs, preferring: key.deviceId,
+                                          excluding: claimed[key.startTs] ?? []) {
+                claimed[key.startTs, default: []].insert(owned.owner)
                 found.append(owned.session)
             }
         }
@@ -114,8 +125,12 @@ public enum SleepNightEdit {
     ///
     /// `preferring` is tried first, so a key that already knows its namespace cannot be answered by a
     /// coincidental row with the same onset in the other one.
+    ///
+    /// `excluding` names namespaces whose row at this onset another fragment of the same edit already
+    /// claimed, so two fragments sharing an onset can never be resolved to one stored row.
     static func ownedRow(store: WhoopStore, ownerIds: [String], detectedStartTs: Int,
-                         preferring: String? = nil) async -> (session: CachedSleepSession, owner: String)? {
+                         preferring: String? = nil,
+                         excluding: Set<String> = []) async -> (session: CachedSleepSession, owner: String)? {
         func row(_ deviceId: String) async -> CachedSleepSession? {
             let rows = (try? await store.sleepSessions(deviceId: deviceId, from: detectedStartTs,
                                                        to: detectedStartTs, limit: 4)) ?? []
@@ -128,7 +143,7 @@ public enum SleepNightEdit {
         } else if let preferring {
             order.insert(preferring, at: 0)
         }
-        for owner in order {
+        for owner in order where !excluding.contains(owner) {
             if let session = await row(owner) { return (session, owner) }
         }
         return nil
@@ -178,52 +193,99 @@ public enum SleepNightEdit {
         willRetire: (_ rows: [Retired]) async -> Void = { _ in },
         rollback: () async -> Void = {}
     ) async -> Result<EditSuccess, Failure> {
+        await editTimesExplained(store: store, ownerIds: ownerIds, group: group, newStartTs: newStartTs,
+                                 newEndTs: newEndTs, allowRelocation: allowRelocation, now: now,
+                                 restage: restage, willRetire: willRetire, rollback: rollback).result
+    }
+
+    /// [editTimes], with one line saying what the store observed when the answer is a refusal after planning
+    /// (`ownerUnresolved`, `writeFailed`, `storeReplaced`); nil otherwise. The line names lanes and steps,
+    /// never a device id or a time, so a caller can put it into its log as it is. Without it every one of
+    /// those refusals logged the same word, and a database swapped by a restore, a row a concurrent pass had
+    /// just replaced and an SQLite error could not be told apart (tester report 2026-12-15).
+    public static func editTimesExplained(
+        store: WhoopStore, ownerIds: [String], group: [CachedSleepSession],
+        newStartTs: Int, newEndTs: Int, allowRelocation: Bool = false,
+        now: Int = Int(Date().timeIntervalSince1970),
+        restage: (_ start: Int, _ end: Int) async -> String? = { _, _ in nil },
+        willRetire: (_ rows: [Retired]) async -> Void = { _ in },
+        rollback: () async -> Void = {}
+    ) async -> (result: Result<EditSuccess, Failure>, detail: String?) {
+        var detail: String?
+        let result = await attempt(store: store, ownerIds: ownerIds, group: group, newStartTs: newStartTs,
+                                   newEndTs: newEndTs, allowRelocation: allowRelocation, now: now,
+                                   restage: restage, willRetire: willRetire, rollback: rollback,
+                                   detail: &detail)
+        return (result, detail)
+    }
+
+    private static func attempt(
+        store: WhoopStore, ownerIds: [String], group: [CachedSleepSession],
+        newStartTs: Int, newEndTs: Int, allowRelocation: Bool, now: Int,
+        restage: (_ start: Int, _ end: Int) async -> String?,
+        willRetire: (_ rows: [Retired]) async -> Void,
+        rollback: () async -> Void,
+        detail: inout String?
+    ) async -> Result<EditSuccess, Failure> {
         guard !group.isEmpty else { return .failure(.noBlocks) }
         guard let window = SleepEditGuard.clampedEditWindow(start: newStartTs, end: newEndTs, now: now) else {
             return .failure(.invalidWindow)
         }
+        // The same stored row named twice is one row. Without this a repeated block would be planned as
+        // two fragments, and the second write to it would find nothing left to change. A block that does
+        // not know its lane is kept: two of those sharing an onset can be two rows, which the owner
+        // resolution below then gives one lane each.
+        var seenRows = Set<SleepGroupEdit.RowKey>()
+        let group = group.filter { $0.deviceId == nil || seenRows.insert(SleepGroupEdit.RowKey($0)).inserted }
         var plan = SleepGroupEdit.plan(group, newStartTs: window.start, newEndTs: window.end)
         if plan.clipped.isEmpty, allowRelocation {
             plan = SleepGroupEdit.relocationPlan(group, newStartTs: window.start, newEndTs: window.end)
         }
         guard !plan.clipped.isEmpty else { return .failure(.noOverlap) }
 
-        // Which namespace each row came from, read off the GROUP the caller named.
-        //
-        // Not off the planner's fragments: `SleepGroupEdit.plan` builds its clipped rows as fresh values
-        // and constructs them without a deviceId, so a fragment's own field is always nil. Reading it
-        // there compiles, looks right, and silently falls back to the owner order — which is the guess
-        // this whole type exists to remove, and it would write the other lane's row whenever two share a
-        // detected onset.
-        let lane = Dictionary(group.compactMap { row in row.deviceId.map { (row.startTs, $0) } },
-                              uniquingKeysWith: { first, _ in first })
         // Resolve every immutable key to the namespace that owns it before mutating anything.
-        var owners: [Int: String] = [:]
+        //
+        // The planner carries each fragment's namespace, so a fragment is looked up in the lane it was
+        // drawn from first. Two lanes can hold a row with the same detected onset, and keying anything here
+        // by the onset alone sent both fragments to ONE stored row: two edits of the same row while the
+        // other lane kept its old window, or two deletions of it, the second of which found nothing and
+        // failed the whole correction. `claimed` keeps every resolved row to one fragment.
+        var claimed: [Int: Set<String>] = [:]
+        func resolve(_ fragment: CachedSleepSession) async -> (session: CachedSleepSession, owner: String)? {
+            guard let owned = await ownedRow(store: store, ownerIds: ownerIds, detectedStartTs: fragment.startTs,
+                                             preferring: fragment.deviceId,
+                                             excluding: claimed[fragment.startTs] ?? []) else { return nil }
+            claimed[fragment.startTs, default: []].insert(owned.owner)
+            return owned
+        }
+        var owners: [String] = []
+        owners.reserveCapacity(plan.clipped.count)
         for fragment in plan.clipped {
-            guard let owned = await ownedRow(store: store, ownerIds: ownerIds,
-                                             detectedStartTs: fragment.startTs,
-                                             preferring: lane[fragment.startTs]) else {
+            guard let owned = await resolve(fragment) else {
+                detail = unresolvedDetail(step: "edit", fragment)
                 return .failure(.ownerUnresolved)
             }
-            owners[fragment.startTs] = owned.owner
+            owners.append(owned.owner)
         }
         var retired: [Retired] = []
         for fragment in plan.dropped {
-            guard let snapshot = await snapshot(store: store, ownerIds: ownerIds,
+            guard let owned = await resolve(fragment),
+                  let snapshot = await snapshot(store: store, ownerIds: ownerIds,
                                                 detectedStartTs: fragment.startTs,
-                                                preferring: lane[fragment.startTs]) else {
+                                                preferring: owned.owner) else {
+                detail = unresolvedDetail(step: "drop", fragment)
                 return .failure(.ownerUnresolved)
             }
             retired.append(snapshot)
         }
 
-        let priorBounds = Dictionary(group.map { ($0.startTs, (start: $0.effectiveStartTs, end: $0.endTs)) },
+        let priorBounds = Dictionary(group.map { (SleepGroupEdit.RowKey($0),
+                                                  (start: $0.effectiveStartTs, end: $0.endTs)) },
                                      uniquingKeysWith: { first, _ in first })
         var edits: [SleepSessionEditMutation] = []
         edits.reserveCapacity(plan.clipped.count)
-        for fragment in plan.clipped {
-            guard let owner = owners[fragment.startTs] else { return .failure(.ownerUnresolved) }
-            let prior = priorBounds[fragment.startTs]
+        for (fragment, owner) in zip(plan.clipped, owners) {
+            let prior = priorBounds[SleepGroupEdit.RowKey(fragment)]
             let grew = prior.map { fragment.effectiveStartTs < $0.start || fragment.endTs > $0.end } ?? true
             let stages = grew
                 ? (await restage(fragment.effectiveStartTs, fragment.endTs) ?? fragment.stagesJSON)
@@ -241,10 +303,29 @@ public enum SleepNightEdit {
             let changed = try await store.applySleepGroupEdit(edits: edits, drops: drops)
             guard changed.edited == edits.count, changed.deleted == drops.count else {
                 await rollback()
+                detail = "store changed \(changed.edited) of \(edits.count) edits and \(changed.deleted) of \(drops.count) drops"
+                return .failure(.writeFailed)
+            }
+        } catch let error as SleepGroupEditError {
+            await rollback()
+            detail = error.description
+            switch error {
+            case .storeFileReplaced:
+                return .failure(.storeReplaced)
+            case .rowMissing(_, let deviceId, let detectedStartTs):
+                // A row resolved a moment ago and missing inside the transaction was taken out in between,
+                // usually by an analysis pass that re-detected the night with a moved onset. The night the
+                // wearer was looking at is no longer stored, which is what `ownerUnresolved` says.
+                let stillStored = ((try? await store.sleepSessions(deviceId: deviceId, from: detectedStartTs,
+                                                                    to: detectedStartTs, limit: 4)) ?? [])
+                    .contains { $0.startTs == detectedStartTs }
+                return .failure(stillStored ? .writeFailed : .ownerUnresolved)
+            case .duplicateTarget:
                 return .failure(.writeFailed)
             }
         } catch {
             await rollback()
+            detail = describe(error)
             return .failure(.writeFailed)
         }
         let affectedWakeDays = Set(group.map { StoreReader.sleepEndDayKey($0.endTs) }
@@ -253,6 +334,27 @@ public enum SleepNightEdit {
             .contains { $0.hasSuffix("-noop") }
         return .success(EditSuccess(retired: retired, affectedWakeDays: affectedWakeDays,
                                     requiresLocalRescore: requiresLocalRescore, edited: edits.count))
+    }
+
+    /// The log line for a fragment no writable lane holds a row for.
+    static func unresolvedDetail(step: String, _ fragment: CachedSleepSession) -> String {
+        "\(step) fragment has no row in any writable lane (drawn from the \(laneName(fragment.deviceId)) lane)"
+    }
+
+    /// "computed", "imported" or "unknown": what a log line may say about a namespace.
+    static func laneName(_ deviceId: String?) -> String {
+        guard let deviceId else { return "unknown" }
+        return deviceId.hasSuffix("-noop") ? "computed" : "imported"
+    }
+
+    /// One log-safe line for an error the store passed up: SQLite's codes and its own message, which
+    /// names tables and constraints but never a bound value; anything else by its type alone.
+    static func describe(_ error: Error) -> String {
+        if let error = error as? DatabaseError {
+            return "SQLite \(error.resultCode.rawValue)/\(error.extendedResultCode.rawValue): "
+                + (error.message ?? "no message")
+        }
+        return "\(type(of: error))"
     }
 
     // MARK: - Retiring and restoring

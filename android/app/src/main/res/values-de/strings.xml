@@ -8971,4 +8971,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="strap_sync_urgent">Der Strap hebt seine Daten eine Weile auf, aber nicht für immer: verbinde ihn bald neu.</string>
     <string name="strap_sync_reconnect">Strap neu verbinden</string>
     <string name="strap_sync_open_devices">Geräte öffnen</string>
+    <string name="forge_sl_edit_failed_restart">Eine wiederhergestellte Sicherung wirkt erst nach einem Neustart von NOOP. Beende NOOP und öffne es neu, dann ändere die Zeiten noch einmal. Es wurde nichts geändert.</string>
 </resources>

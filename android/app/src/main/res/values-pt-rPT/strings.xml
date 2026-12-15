@@ -9041,4 +9041,5 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="strap_sync_urgent">A pulseira guarda os dados durante algum tempo, mas não para sempre: volta a ligá-la em breve.</string>
     <string name="strap_sync_reconnect">Voltar a ligar a pulseira</string>
     <string name="strap_sync_open_devices">Abrir Dispositivos</string>
+    <string name="forge_sl_edit_failed_restart">Uma cópia de segurança restaurada só tem efeito depois de o NOOP reiniciar. Saia e reabra o NOOP e depois altere os horários novamente. Não foi alterado nada.</string>
 </resources>

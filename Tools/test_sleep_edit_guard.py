@@ -30,6 +30,7 @@ SLEEP_EDITING = ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgeSleepEd
 VIEW_MODEL = ROOT / "android/app/src/main/java/com/noop/ui/AppViewModel.kt"
 CORE_EDIT = ROOT / "Packages/StrandCore/Sources/StrandCore/SleepNightEdit.swift"
 CORE_BRIDGE = ROOT / "Packages/NoopCoreJNI/Sources/NoopCore/CoreSleepEdit.swift"
+PLANNER = ROOT / "Packages/StrandAnalytics/Sources/StrandAnalytics/SleepGroupEdit.swift"
 
 # The lane-picking reads. Correct where a SCREEN lists nights; never where an edit resolves the rows it
 # is about to write, which is what made a computed night unchangeable.
@@ -43,14 +44,23 @@ class SleepEditGuardTest(unittest.TestCase):
         self.view_model = VIEW_MODEL.read_text(encoding="utf-8")
         self.core = CORE_EDIT.read_text(encoding="utf-8")
         self.bridge = CORE_BRIDGE.read_text(encoding="utf-8")
+        self.planner = PLANNER.read_text(encoding="utf-8")
 
     def test_the_lane_the_block_names_reaches_the_write(self):
-        # The planner builds its clipped rows WITHOUT a device, so a fragment's own field is always nil:
-        # reading it there compiles, looks right, and silently falls back to the owner order. The map
-        # comes from the group the caller named instead. Covered by tests, and pinned here because the
-        # failure is invisible - it writes the other lane's row and reports success.
-        self.assertIn("preferring: lane[fragment.startTs]", self.core)
-        self.assertNotIn("preferring: fragment.deviceId", self.core)
+        # The planner carries each fragment's device into the rows it builds, and the core resolves a
+        # fragment in that lane first. A planner that drops the device leaves the field nil, and the
+        # resolution silently falls back to the owner order: it writes the other lane's row and reports
+        # success. Before 2026-12-15 the core read the lane off a map keyed by the onset alone, which
+        # sent two rows sharing an onset in two lanes to ONE row (a double delete failed the edit).
+        # Covered by tests, and pinned here because both failures are invisible in review.
+        self.assertIn("deviceId: fragment.deviceId", self.planner)
+        self.assertIn("deviceId: carrier.deviceId", self.planner)
+        self.assertNotIn("Set(kept.map(\\.startTs))", self.planner,
+                         "a kept row must not shelter its onset twin in another lane from being dropped")
+        self.assertIn("preferring: fragment.deviceId", self.core)
+        self.assertNotIn("lane[fragment.startTs]", self.core)
+        self.assertIn("excluding: claimed[fragment.startTs]", self.core,
+                      "two fragments sharing an onset must never resolve to one stored row")
         self.assertIn("preferring: key.deviceId", self.bridge)
 
     def test_the_edit_path_never_picks_a_lane_itself(self):

@@ -9118,4 +9118,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="strap_sync_urgent">Opaska przechowuje dane przez jakiś czas, ale nie na zawsze: wkrótce połącz ją ponownie.</string>
     <string name="strap_sync_reconnect">Połącz opaskę ponownie</string>
     <string name="strap_sync_open_devices">Otwórz Urządzenia</string>
+    <string name="forge_sl_edit_failed_restart">Przywrócona kopia zapasowa zadziała po ponownym uruchomieniu NOOP. Zamknij i otwórz ponownie NOOP, a potem zmień godziny jeszcze raz. Nic nie zostało zmienione.</string>
 </resources>

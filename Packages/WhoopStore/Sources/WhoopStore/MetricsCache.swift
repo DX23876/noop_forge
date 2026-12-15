@@ -1,8 +1,36 @@
 import Foundation
 import GRDB
 
-private enum SleepGroupMutationError: Error {
-    case rowMissing
+/// Why `applySleepGroupEdit` refused a night's correction. The transaction was rolled back in every case,
+/// so nothing was written.
+///
+/// Each case states only what the store observed, and its `description` names no device id and no time,
+/// so it can go into a log line as it is: a refusal that only said "failed" left nobody able to tell a
+/// vanished row from a database that was swapped underneath the open handle (tester report 2026-12-15).
+public enum SleepGroupEditError: Error, Equatable, Sendable, CustomStringConvertible {
+    public enum Step: String, Sendable { case edit, drop }
+
+    /// The database file at this store's path is no longer the one the handle opened: a backup restore
+    /// replaced it and the app has not been relaunched. A write would land in the old, unlinked file and
+    /// be lost at the next launch, while reads can already come from the new file.
+    case storeFileReplaced
+    /// Two mutations named the same row. Applying both would delete a row twice or write one row with
+    /// two different windows, so the caller's plan is refused as a whole.
+    case duplicateTarget(step: Step, computedLane: Bool)
+    /// The row a mutation names is not in the database the write sees.
+    case rowMissing(step: Step, deviceId: String, detectedStartTs: Int)
+
+    public var description: String {
+        switch self {
+        case .storeFileReplaced:
+            return "database file replaced under the open store (restore without relaunch)"
+        case .duplicateTarget(let step, let computed):
+            return "two \(step.rawValue)s name one \(computed ? "computed" : "imported") row"
+        case .rowMissing(let step, let deviceId, _):
+            let lane = deviceId.hasSuffix("-noop") ? "computed" : "imported"
+            return "\(step.rawValue) target missing in the \(lane) lane at write time"
+        }
+    }
 }
 
 // MARK: - Offline cache of SERVER-computed metrics (Task 3.1 → M0.4)
@@ -425,9 +453,30 @@ extension WhoopStore {
     /// Apply every surviving edit and outside-window removal of one bridged night in a single database
     /// transaction. The repository resolves namespaces and records deletion tombstones; this store seam
     /// guarantees observers can never see a half-edited group between fragment writes.
+    ///
+    /// Throws `SleepGroupEditError` for every refusal it decides itself, and GRDB's own error for anything
+    /// SQLite refused; either way the transaction is rolled back.
     public func applySleepGroupEdit(edits: [SleepSessionEditMutation],
                                     drops: [SleepSessionDeleteMutation]) async throws -> (edited: Int, deleted: Int) {
         try syncWrite { db in
+            // A restore swaps the file under the open pool. The writer keeps the old, unlinked file while a
+            // reader opened since reads the restored one, so the rows the caller resolved can be missing here,
+            // or present and written where the next launch never looks. Refuse instead of guessing.
+            if Self.databaseFileHasMoved(db) { throw SleepGroupEditError.storeFileReplaced }
+            struct Target: Hashable { let deviceId: String; let startTs: Int }
+            var targets = Set<Target>()
+            for edit in edits {
+                guard targets.insert(Target(deviceId: edit.deviceId, startTs: edit.detectedStartTs)).inserted else {
+                    throw SleepGroupEditError.duplicateTarget(step: .edit,
+                                                              computedLane: edit.deviceId.hasSuffix("-noop"))
+                }
+            }
+            for drop in drops {
+                guard targets.insert(Target(deviceId: drop.deviceId, startTs: drop.detectedStartTs)).inserted else {
+                    throw SleepGroupEditError.duplicateTarget(step: .drop,
+                                                              computedLane: drop.deviceId.hasSuffix("-noop"))
+                }
+            }
             var edited = 0
             var deleted = 0
             var changedInputTimestamps: [String: Set<Int>] = [:]
@@ -436,7 +485,8 @@ extension WhoopStore {
                     SELECT startTs, endTs, startTsAdjusted FROM sleepSession
                     WHERE deviceId = ? AND startTs = ?
                     """, arguments: [edit.deviceId, edit.detectedStartTs]) else {
-                    throw SleepGroupMutationError.rowMissing
+                    throw SleepGroupEditError.rowMissing(step: .edit, deviceId: edit.deviceId,
+                                                         detectedStartTs: edit.detectedStartTs)
                 }
                 let oldStart: Int = prior["startTsAdjusted"] ?? prior["startTs"]
                 let oldEnd: Int = prior["endTs"]
@@ -446,7 +496,10 @@ extension WhoopStore {
                     WHERE deviceId = ? AND startTs = ?
                     """, arguments: [edit.newStartTs, edit.newEndTs, edit.stagesJSON,
                                       edit.deviceId, edit.detectedStartTs])
-                guard db.changesCount == 1 else { throw SleepGroupMutationError.rowMissing }
+                guard db.changesCount == 1 else {
+                    throw SleepGroupEditError.rowMissing(step: .edit, deviceId: edit.deviceId,
+                                                         detectedStartTs: edit.detectedStartTs)
+                }
                 edited += db.changesCount
                 changedInputTimestamps[edit.deviceId, default: []].formUnion([
                     oldStart, oldEnd, edit.newStartTs, edit.newEndTs,
@@ -457,13 +510,17 @@ extension WhoopStore {
                     SELECT startTs, endTs, startTsAdjusted FROM sleepSession
                     WHERE deviceId = ? AND startTs = ?
                     """, arguments: [drop.deviceId, drop.detectedStartTs]) else {
-                    throw SleepGroupMutationError.rowMissing
+                    throw SleepGroupEditError.rowMissing(step: .drop, deviceId: drop.deviceId,
+                                                         detectedStartTs: drop.detectedStartTs)
                 }
                 let oldStart: Int = prior["startTsAdjusted"] ?? prior["startTs"]
                 let oldEnd: Int = prior["endTs"]
                 try db.execute(sql: "DELETE FROM sleepSession WHERE deviceId = ? AND startTs = ?",
                                arguments: [drop.deviceId, drop.detectedStartTs])
-                guard db.changesCount == 1 else { throw SleepGroupMutationError.rowMissing }
+                guard db.changesCount == 1 else {
+                    throw SleepGroupEditError.rowMissing(step: .drop, deviceId: drop.deviceId,
+                                                         detectedStartTs: drop.detectedStartTs)
+                }
                 deleted += db.changesCount
                 changedInputTimestamps[drop.deviceId, default: []].formUnion([oldStart, oldEnd])
             }
@@ -472,6 +529,16 @@ extension WhoopStore {
             }
             return (edited, deleted)
         }
+    }
+
+    /// True when the file at this connection's path is no longer the file the connection opened: it was
+    /// unlinked or replaced, as a backup restore does to the live store before the app is relaunched.
+    /// Asked through SQLite's own `SQLITE_FCNTL_HAS_MOVED`; a VFS that cannot answer (an in-memory
+    /// database) reads as not moved.
+    static func databaseFileHasMoved(_ db: Database) -> Bool {
+        var moved: Int32 = 0
+        let status = sqlite3_file_control(db.sqliteConnection, "main", SQLITE_FCNTL_HAS_MOVED, &moved)
+        return status == SQLITE_OK && moved != 0
     }
 
     /// Hand ONE stored row back to detection: clear its `userEdited` flag and keep everything else, so the

@@ -45,11 +45,21 @@ class CoreSleepEditTest {
     @Test fun everyRefusalKeepsItsOwnName() {
         for (outcome in listOf(CoreSleepEdit.Outcome.NO_BLOCKS, CoreSleepEdit.Outcome.INVALID_WINDOW,
                                CoreSleepEdit.Outcome.NO_OVERLAP, CoreSleepEdit.Outcome.OWNER_UNRESOLVED,
-                               CoreSleepEdit.Outcome.WRITE_FAILED, CoreSleepEdit.Outcome.NOT_FOUND)) {
+                               CoreSleepEdit.Outcome.WRITE_FAILED, CoreSleepEdit.Outcome.STORE_REPLACED,
+                               CoreSleepEdit.Outcome.NOT_FOUND)) {
             val answer = CoreSleepEdit.parse("""{"ok":false,"outcome":"${outcome.raw}"}""")
             assertEquals(outcome, answer.outcome)
             assertFalse("a refusal must never read as done", answer.ok)
         }
+    }
+
+    /** The core's account of a refusal reaches the strap log line; an answer without one carries none. */
+    @Test fun aRefusalCarriesWhatTheStoreObserved() {
+        val answer = CoreSleepEdit.parse(
+            """{"ok":false,"outcome":"storeReplaced","detail":"database file replaced under the open store"}""")
+        assertEquals(CoreSleepEdit.Outcome.STORE_REPLACED, answer.outcome)
+        assertEquals("database file replaced under the open store", answer.detail)
+        assertNull(CoreSleepEdit.parse("""{"ok":false,"outcome":"writeFailed"}""").detail)
     }
 
     /**

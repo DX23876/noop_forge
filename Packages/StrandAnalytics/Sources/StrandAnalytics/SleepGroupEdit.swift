@@ -43,8 +43,12 @@ public enum SleepGroupEdit {
             min($0.endTs, newEndTs) > max($0.effectiveStartTs, newStartTs)
         }
         guard !kept.isEmpty else { return Plan(clipped: [], dropped: []) }
-        let keptKeys = Set(kept.map(\.startTs))
-        let dropped = ordered.filter { !keptKeys.contains($0.startTs) }
+        // A row is identified by its namespace AND its detected onset. Two lanes can hold a row with the
+        // same onset (an imported night and NOOP's own, or two straps' computed lanes), and keying by the
+        // onset alone made a fragment outside the window vanish from the plan whenever its twin in the
+        // other lane was kept: neither clipped nor dropped, it stayed in the night and drew the old edge.
+        let keptKeys = Set(kept.map(RowKey.init))
+        let dropped = ordered.filter { !keptKeys.contains(RowKey($0)) }
 
         let clipped = kept.enumerated().map { index, fragment -> CachedSleepSession in
             let start = index == 0 ? newStartTs : max(fragment.effectiveStartTs, newStartTs)
@@ -65,10 +69,23 @@ public enum SleepGroupEdit {
                 stagesJSON: stages,
                 userEdited: true,
                 startTsAdjusted: start,
-                stagingSparse: fragment.stagingSparse
+                stagingSparse: fragment.stagingSparse,
+                // Carried, so the writer can tell which namespace each planned row belongs to without
+                // matching it back to the group by onset (which two lanes can share).
+                deviceId: fragment.deviceId
             )
         }
         return Plan(clipped: clipped, dropped: dropped)
+    }
+
+    /// The identity of a stored row: its namespace (when the read knew it) and its immutable detected onset.
+    public struct RowKey: Hashable, Sendable {
+        public let deviceId: String?
+        public let startTs: Int
+        public init(_ session: CachedSleepSession) {
+            deviceId = session.deviceId
+            startTs = session.startTs
+        }
     }
 
     /// MOVE the night to `[newStartTs, newEndTs)` when the corrected window overlaps none of it.
@@ -114,8 +131,9 @@ public enum SleepGroupEdit {
             stagesJSON: stages,
             userEdited: true,
             startTsAdjusted: newStartTs,
-            stagingSparse: carrier.stagingSparse
+            stagingSparse: carrier.stagingSparse,
+            deviceId: carrier.deviceId
         )
-        return Plan(clipped: [moved], dropped: ordered.filter { $0.startTs != carrier.startTs })
+        return Plan(clipped: [moved], dropped: ordered.filter { RowKey($0) != RowKey(carrier) })
     }
 }

@@ -828912,6 +828912,70 @@
           }
         }
       }
+    },
+    "A restored backup takes effect after NOOP restarts. Quit and reopen NOOP, then change the times again. Nothing was changed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A restored backup takes effect after NOOP restarts. Quit and reopen NOOP, then change the times again. Nothing was changed."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine wiederhergestellte Sicherung wirkt erst nach einem Neustart von NOOP. Beende NOOP und öffne es neu, dann ändere die Zeiten noch einmal. Es wurde nichts geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia de seguridad restaurada surte efecto cuando NOOP se reinicia. Cierra y vuelve a abrir NOOP y luego cambia los horarios de nuevo. No se cambió nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une sauvegarde restaurée prend effet au redémarrage de NOOP. Quittez puis rouvrez NOOP, puis modifiez à nouveau les heures. Rien n'a été modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un backup ripristinato ha effetto dopo il riavvio di NOOP. Esci e riapri NOOP, poi cambia di nuovo gli orari. Non è stato cambiato nulla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywrócona kopia zapasowa zadziała po ponownym uruchomieniu NOOP. Zamknij i otwórz ponownie NOOP, a potem zmień godziny jeszcze raz. Nic nie zostało zmienione."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma cópia de segurança restaurada só tem efeito depois de o NOOP reiniciar. Saia e reabra o NOOP e depois altere os horários novamente. Não foi alterado nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановленная резервная копия вступает в силу после перезапуска NOOP. Закройте и снова откройте NOOP, затем измените время ещё раз. Ничего не изменено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复的备份在 NOOP 重新启动后才会生效。请退出并重新打开 NOOP，然后再次更改时间。没有更改任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還原的備份在 NOOP 重新啟動後才會生效。請結束並重新開啟 NOOP，然後再次更改時間。沒有更改任何內容。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

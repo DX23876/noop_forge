@@ -92,6 +92,45 @@ final class SleepGroupEditTests: XCTestCase {
         XCTAssertTrue(inverted.dropped.isEmpty)
     }
 
+    // MARK: - Rows sharing a detected onset across lanes (tester report 2026-12-15)
+
+    private func row(_ start: Int, _ end: Int, lane: String, adjustedStart: Int? = nil) -> CachedSleepSession {
+        CachedSleepSession(startTs: start, endTs: end, efficiency: nil, restingHr: nil,
+                           avgHrv: nil, stagesJSON: nil, userEdited: adjustedStart != nil,
+                           startTsAdjusted: adjustedStart, deviceId: lane)
+    }
+
+    /// Two lanes can hold a row with the same detected onset. One overlapping the new window must not
+    /// shelter its twin outside it: keyed by the onset alone, the twin was neither clipped nor dropped and
+    /// stayed in the night, drawing the old edge.
+    func testARowOutsideTheWindowIsDroppedEvenWhenItsOnsetTwinIsKept() {
+        let inside = row(t0, t0 + 8 * hour, lane: "my-whoop-noop")
+        // A corrected fragment whose bedtime was moved earlier than its detected onset, so it lies inside
+        // the window while the other lane's row with the same onset lies after it.
+        let twinInside = row(t0 + 9 * hour, t0 + 9 * hour, lane: "my-whoop-noop",
+                             adjustedStart: t0 + 8 * hour + 1_800)
+        let outside = row(t0 + 9 * hour, t0 + 10 * hour, lane: "my-whoop")
+        let plan = SleepGroupEdit.plan([inside, twinInside, outside],
+                                       newStartTs: t0, newEndTs: t0 + 8 * hour + 2_700)
+        XCTAssertEqual(plan.clipped.map(\.deviceId), ["my-whoop-noop", "my-whoop-noop"])
+        XCTAssertEqual(plan.dropped.map(\.deviceId), ["my-whoop"],
+                       "the row outside the window goes, whatever its twin in the other lane does")
+    }
+
+    /// Each clipped fragment keeps the namespace it was read from, so the writer never has to match it
+    /// back to the group by an onset that two lanes can share.
+    func testClippedFragmentsKeepTheirLane() {
+        let plan = SleepGroupEdit.plan([row(t0, t0 + 8 * hour, lane: "whoop-a-noop")],
+                                       newStartTs: t0 + hour, newEndTs: t0 + 7 * hour)
+        XCTAssertEqual(plan.clipped.first?.deviceId, "whoop-a-noop")
+        let moved = SleepGroupEdit.relocationPlan([row(t0, t0 + 8 * hour, lane: "whoop-a-noop"),
+                                                   row(t0, t0 + hour, lane: "my-whoop")],
+                                                  newStartTs: t0 + 30 * hour, newEndTs: t0 + 36 * hour)
+        XCTAssertEqual(moved.clipped.first?.deviceId, "whoop-a-noop")
+        XCTAssertEqual(moved.dropped.map(\.deviceId), ["my-whoop"],
+                       "the carrier's onset twin in the other lane is retired, not kept as the carrier")
+    }
+
     func testGroupWindowSpansAllFragments() {
         let window = SleepGroupEdit.groupWindow(splitNight)
         XCTAssertEqual(window?.start, t0)

@@ -8855,4 +8855,5 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="strap_sync_urgent">手环会保存数据一段时间，但不是永远：请尽快重新连接。</string>
     <string name="strap_sync_reconnect">重新连接手环</string>
     <string name="strap_sync_open_devices">打开“设备”</string>
+    <string name="forge_sl_edit_failed_restart">恢复的备份在 NOOP 重新启动后才会生效。请退出并重新打开 NOOP，然后再次更改时间。没有更改任何内容。</string>
 </resources>

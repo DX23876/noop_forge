@@ -2514,6 +2514,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             append("$what: $blocks block(s)")
             if (window.isNotEmpty()) append(", $window")
             append(if (answer.ok) " — saved" else " — refused: ${answer.outcome.raw}")
+            // What the store observed, so a refusal names its cause (a database swapped by a restore, a row a
+            // concurrent pass replaced, an SQLite error) instead of one word for all of them.
+            answer.detail?.let { append(" ($it)") }
             if (answer.retired.isNotEmpty()) append(" (${answer.retired.size} retired)")
         }
         ble.externalLog(detail)
