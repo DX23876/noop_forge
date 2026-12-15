@@ -398,6 +398,9 @@ public enum SleepNightEdit {
     /// own deletion markers; this only restores what the store lost.
     public static func restore(store: WhoopStore, rows: [Retired]) async {
         guard !rows.isEmpty else { return }
+        // After a restore without relaunch the rows would go into the old, unlinked file and be lost.
+        let replaced = await store.databaseFileWasReplaced()
+        guard !replaced else { return }
         for (owner, owned) in Dictionary(grouping: rows, by: \.ownerDeviceId) {
             // A corrected night leaves no deletion marker, so a pass between the deletion and the undo has put the
             // detected night in its place. The upsert would keep that row as "not edited" and lose the correction, so

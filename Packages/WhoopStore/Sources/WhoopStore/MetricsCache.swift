@@ -540,6 +540,9 @@ extension WhoopStore {
         (try? dbWriter.writeWithoutTransaction { db in Self.databaseFileHasMoved(db) }) ?? false
     }
 
+    /// SQLITE_IOERR_VNODE, spelled out: not every SQLite header GRDB builds against declares it.
+    static let ioerrVnode: Int32 = 10 | (27 << 8)
+
     /// True when the file at this connection's path is no longer the file the connection opened: it was
     /// unlinked or replaced, as a backup restore does to the live store before the app is relaunched.
     /// Asked through SQLite's own `SQLITE_FCNTL_HAS_MOVED`; a VFS that cannot answer (an in-memory
@@ -547,10 +550,11 @@ extension WhoopStore {
     static func databaseFileHasMoved(_ db: Database) -> Bool {
         var moved: Int32 = 0
         let status = sqlite3_file_control(db.sqliteConnection, "main", SQLITE_FCNTL_HAS_MOVED, &moved)
-        // The unix VFS answers an unlinked or swapped file with an I/O error from its own fstat check
-        // (checked on macOS: status 6922 once the path was removed or replaced) rather than with moved = 1.
-        // An in-memory database answers SQLITE_NOTFOUND and reads as not moved.
-        if status & 0xFF == SQLITE_IOERR { return true }
+        // Apple's unix VFS answers an unlinked or swapped file with SQLITE_IOERR_VNODE (10 | 27 << 8 = 6922,
+        // checked on macOS once the path was removed or replaced) rather than with moved = 1. Only that code
+        // means "replaced": another I/O error is not evidence of a restore. An in-memory database answers
+        // SQLITE_NOTFOUND and reads as not moved.
+        if status == Self.ioerrVnode { return true }
         return status == SQLITE_OK && moved != 0
     }
 
@@ -587,6 +591,8 @@ extension WhoopStore {
     @discardableResult
     public func deleteSleepSession(deviceId: String, startTs: Int) async throws -> Int {
         try syncWrite { db in
+            // A restore without relaunch swapped the file: this write would land in the old one and be lost.
+            if Self.databaseFileHasMoved(db) { throw SleepGroupEditError.storeFileReplaced }
             let prior: Row? = try Row.fetchOne(db, sql: """
                 SELECT startTs, endTs, startTsAdjusted, userEdited FROM sleepSession
                 WHERE deviceId = ? AND startTs = ?
@@ -621,6 +627,8 @@ extension WhoopStore {
     public func insertManualSleepSession(deviceId: String, startTs: Int, endTs: Int,
                                          efficiency: Double?, stagesJSON: String?) async throws -> Int {
         try syncWrite { db in
+            // A restore without relaunch swapped the file: this write would land in the old one and be lost.
+            if Self.databaseFileHasMoved(db) { throw SleepGroupEditError.storeFileReplaced }
             try db.execute(sql: """
                 INSERT INTO sleepSession
                     (deviceId, startTs, endTs, efficiency, restingHr, avgHrv, stagesJSON,
