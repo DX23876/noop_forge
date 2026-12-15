@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-15 (Today advice and Settings polish, branch `feature/forge-polish`)
+Last updated: 2026-12-16 (tester fixes and cleanup pushed to `origin/main` as `072499bfc`)
 
 ## Release
 
@@ -13,8 +13,27 @@ Last updated: 2026-12-15 (Today advice and Settings polish, branch `feature/forg
 
 ## Working branch
 
-`feature/gedaechtnis-coach` holds the local 13.1 work. The original Training Studio branch
-(`feature/training-studio`) is on `origin/main`; `feature/strapless-devices` stays local and unmerged.
+`feature/forge-polish` is the working branch and equals `origin/main` (`072499bfc`, 2026-12-16). The Hermes
+worktree `Noop-hermes` beside the main checkout (branch `bot/noop`) is fast-forwarded to the same commit. Cleanup on
+2026-12-15: Codex's uncommitted work was committed, `merge-2026-12-12` (phone alarm, sleep history picker,
+nightly VACUUM, migration progress, interrupted backups) merged and its worktree removed, the ryanbr worktree
+and the finished Codex and design worktrees removed, eight branches deleted. Kept unmerged on purpose:
+`feature/strapless-devices` (+ `fix/offload-wrist-log`), `local/fw-flash-lab`, the coach branches
+(`claude/continue-previous-session-07be89`, `claude/ai-coach-baustellen-b783e2`,
+`claude/semantic-memory-audit-ec0d27`, `feature/coach-performance-and-cost`) and
+`feature/training-load-instruments`, for the owner to look at.
+
+Tester fixes on main (Discord, 2026-12-15): sleep times that would not save (two causes reproduced in tests:
+a backup restored without a relaunch, and two lanes with one onset; the log now names the cause, every sleep
+write refuses a replaced store file), the iPhone profile photo, activity detection settings in the backup,
+exercise names in nine languages (core `ExerciseTitles`, 1349 names per language checked for real gym names;
+instructions stay English), and the night chart on the Sleep page switchable between lanes and the Mac's
+stages graph on iOS and Android. Code-reviewed before the push. Checked: package tests, Tools tests, i18n gate,
+Android compile and unit tests, macOS StrandTests and iOS build under Xcode 27.2 (not the pinned Xcode); a
+Debug build is on the owner's iPhone without the last review fixes. Not checked on a device: any of the
+above. Open: soccer is detected on no platform (nothing to port from the Mac); whether activity detection
+should default to on (decided off on 2026-10-31); Android shows no notification for an activity detected in a
+background sync; which of the two sleep causes the tester hit (needs their next log).
 
 2026-12-14 evening (calm chrome, branch `feature/forge-polish`, local only): the shared components follow
 `docs/fork/design/calm-chrome-2026-12-14.md` on iOS and Android. Tile glow off (only the score rings glow), card and
