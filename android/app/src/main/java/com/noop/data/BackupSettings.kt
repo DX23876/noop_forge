@@ -33,7 +33,11 @@ object BackupSettingsCodec {
     const val ENTRY_NAME = "settings.json"
 
     /** The JSON kind a whitelisted key must decode to. Anything else is dropped, never guessed at. */
-    enum class Kind { INT, DOUBLE, STRING }
+    enum class Kind {
+        INT, DOUBLE, STRING,
+        /** A switch, written as JSON `true`/`false`; only a real JSON boolean decodes, never a number. */
+        BOOL,
+    }
 
     /**
      * THE whitelist — the only keys `settings.json` may carry, keyed by their CANONICAL
@@ -116,6 +120,12 @@ object BackupSettingsCodec {
         "training.equipmentProfiles" to Kind.STRING,
         "studio.agelessAnswers" to Kind.STRING,
         "trainingLoad.ownWeeklyGoal" to Kind.STRING,
+        // Activity detection: whether it runs, whether walks are asked about and how often to ask. Per install
+        // and off by default, so a restore onto a new phone left it off and that phone never detected what the
+        // other device did. The notification switch stays per device (it needs that device's permission).
+        "activity.detect" to Kind.BOOL,
+        "activity.walks" to Kind.BOOL,
+        "activity.level" to Kind.STRING,
     )
 
     /**
@@ -156,6 +166,7 @@ object BackupSettingsCodec {
         Kind.STRING -> value as? String
         Kind.INT -> (value as? Number)?.toInt()
         Kind.DOUBLE -> (value as? Number)?.toDouble()
+        Kind.BOOL -> value as? Boolean
     }
 }
 
@@ -190,6 +201,8 @@ object BackupSettingsBridge {
                                             "training.bodyCare", "fitness.fieldTests", "training.jointPainReports",
                                             "fitness.selfTests", "training.equipmentProfiles",
                                             "trainingLoad.ownWeeklyGoal", "studio.agelessAnswers")
+    /** The activity-detection levels the core knows (`ActivityCandidates.Level`); anything else is not restored. */
+    internal val ACTIVITY_LEVELS = setOf("more", "balanced", "onlyClear")
     /** Whitelisted numbers `noop_prefs` keeps as floats under their canonical names (the Food page's goal). */
     internal val FLOAT_KEYS = listOf("food.goal.kcal", "food.goal.proteinPercent", "food.goal.carbsPercent",
                                      "food.goal.fatPercent")
@@ -238,6 +251,15 @@ object BackupSettingsBridge {
         // Android keeps them in.
         for (key in PLAIN_STRING_KEYS) noop.getString(key, null)?.takeIf { it.isNotEmpty() }?.let { values[key] = it }
         for (key in FLOAT_KEYS) if (noop.contains(key)) values[key] = noop.getFloat(key, 0f).toDouble()
+        // Activity detection, under the keys the Settings page and `CoreActivity` read. Only what was set here.
+        if (noop.contains(NoopPrefs.KEY_AUTO_DETECT_WORKOUTS)) {
+            values["activity.detect"] = noop.getBoolean(NoopPrefs.KEY_AUTO_DETECT_WORKOUTS, false)
+        }
+        if (noop.contains(com.noop.core.CoreActivity.KEY_WALKS)) {
+            values["activity.walks"] = noop.getBoolean(com.noop.core.CoreActivity.KEY_WALKS, true)
+        }
+        noop.getString(com.noop.core.CoreActivity.KEY_LEVEL, null)?.takeIf { it in ACTIVITY_LEVELS }
+            ?.let { values["activity.level"] = it }
         values["sleep.stagerMethod"] = com.noop.ble.PuffinExperiment.from(context).sleepStagerMethod
         values["sleep.stagingRecipe"] = com.noop.ble.PuffinExperiment.from(context).sleepStagingRecipe
         return BackupSettingsCodec.encode(values)
@@ -280,6 +302,10 @@ object BackupSettingsBridge {
         (values[HostedCardPrefs.KEY_SELECTION] as? String)?.let { editor.putString(HostedCardPrefs.KEY_SELECTION, it) }
         for (key in PLAIN_STRING_KEYS) (values[key] as? String)?.let { editor.putString(key, it) }
         for (key in FLOAT_KEYS) (values[key] as? Double)?.let { editor.putFloat(key, it.toFloat()) }
+        (values["activity.detect"] as? Boolean)?.let { editor.putBoolean(NoopPrefs.KEY_AUTO_DETECT_WORKOUTS, it) }
+        (values["activity.walks"] as? Boolean)?.let { editor.putBoolean(com.noop.core.CoreActivity.KEY_WALKS, it) }
+        (values["activity.level"] as? String)?.takeIf { it in ACTIVITY_LEVELS }
+            ?.let { editor.putString(com.noop.core.CoreActivity.KEY_LEVEL, it) }
         // #1361: restore custom behaviours — write the names to the legacy custom key, clear stale hidden,
         // and drop the v2 blob so the next catalog load re-migrates them (restart-gated, #57). Mirrors iOS.
         (values["journal.customBehaviors"] as? String)?.let { joined ->

@@ -180,6 +180,45 @@ final class BackupSettingsTests: XCTestCase {
         XCTAssertEqual(destination.string(forKey: "units.skinTempDisplay"), "score")
     }
 
+    /// Tester report 2026-12-15: soccer was detected on the Mac and nothing on the iPhone after a restore. Detection
+    /// is shared code on every platform but runs only while its switch is on, and the switch is per install and off
+    /// by default, so the restored phone kept it off. The switch, the walk switch and the level now cross a backup.
+    func testActivityDetectionSettingsSurviveARestore() throws {
+        let source = try freshDefaults()
+        source.set(true, forKey: "noopAutoDetectWorkouts")
+        source.set(false, forKey: "noop.activityDetection.walks")
+        source.set("onlyClear", forKey: "noop.activityDetection.level")
+        source.set(false, forKey: "noop.activityDetection.notifications")
+        let encoded = try XCTUnwrap(BackupSettings.encode(BackupSettings.snapshot(from: source)))
+        let json = try XCTUnwrap(String(data: encoded, encoding: .utf8))
+        XCTAssertTrue(json.contains(#""activity.detect":true"#), "the switch crosses as a JSON boolean: \(json)")
+        XCTAssertFalse(json.contains("notifications"), "the notification switch needs each device's own permission")
+
+        let destination = try freshDefaults()
+        BackupSettings.apply(BackupSettings.decode(encoded), to: destination)
+        XCTAssertTrue(destination.bool(forKey: "noopAutoDetectWorkouts"))
+        XCTAssertEqual(destination.object(forKey: "noop.activityDetection.walks") as? Bool, false)
+        XCTAssertEqual(destination.string(forKey: "noop.activityDetection.level"), "onlyClear")
+        XCTAssertNil(destination.object(forKey: "noop.activityDetection.notifications"))
+    }
+
+    /// A switch the wearer never touched is not written, so a restore leaves the target's own choice alone, and only a
+    /// real JSON boolean is read as a switch.
+    func testActivityDetectionSwitchIsOmittedWhenUnsetAndRefusesNumbers() throws {
+        let unset = try freshDefaults()
+        unset.set(62.5, forKey: "profile.weightKg")
+        XCTAssertNil(BackupSettings.snapshot(from: unset)["activity.detect"])
+
+        let crafted = Data(#"{"activity.detect": 1, "activity.walks": "true", "activity.level": "balanced"}"#.utf8)
+        let back = BackupSettings.decode(crafted)
+        XCTAssertNil(back["activity.detect"], "a number is never a switch")
+        XCTAssertNil(back["activity.walks"], "a string is never a switch")
+        XCTAssertEqual(back["activity.level"] as? String, "balanced")
+
+        let off = BackupSettings.decode(Data(#"{"activity.detect": false}"#.utf8))
+        XCTAssertEqual(off["activity.detect"] as? Bool, false, "an explicit off restores as off")
+    }
+
     func testApplyWritesPlatformKeysAndLeavesUntouchedKeysAlone() throws {
         let defaults = try freshDefaults()
         defaults.set(175.0, forKey: "profile.heightCm") // pre-existing target value, not in payload

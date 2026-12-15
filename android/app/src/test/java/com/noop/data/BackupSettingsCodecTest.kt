@@ -119,6 +119,36 @@ class BackupSettingsCodecTest {
         assertNull(BackupSettingsCodec.decode("""{"food.goal.kcal": "lots"}""")["food.goal.kcal"])
     }
 
+    /**
+     * Tester report 2026-12-15: an activity the Mac detected was never detected on the phone the backup was restored
+     * onto. Detection is the shared core on every platform but runs only while its switch is on, and the switch was
+     * per install, off by default and not in the backup. It now crosses as a JSON boolean, with the walk switch and
+     * the level; the notification switch stays per device.
+     */
+    @Test fun activityDetectionSettingsCrossABackup() {
+        val json = requireNotNull(BackupSettingsCodec.encode(mapOf(
+            "activity.detect" to true,
+            "activity.walks" to false,
+            "activity.level" to "onlyClear",
+            "noop.activityDetection.notifications" to false,
+        )))
+        assertTrue(json, json.contains("\"activity.detect\":true"))
+        assertFalse(json.contains("notifications"))
+        val back = BackupSettingsCodec.decode(json)
+        assertEquals(true, back["activity.detect"])
+        assertEquals(false, back["activity.walks"])
+        assertEquals("onlyClear", back["activity.level"])
+
+        // What the Apple exporter writes decodes the same; a number or a string never passes as a switch.
+        val apple = BackupSettingsCodec.decode("""{"activity.detect":true,"activity.level":"balanced"}""")
+        assertEquals(true, apple["activity.detect"])
+        assertEquals("balanced", apple["activity.level"])
+        val crafted = BackupSettingsCodec.decode("""{"activity.detect": 1, "activity.walks": "true"}""")
+        assertNull(crafted["activity.detect"])
+        assertNull(crafted["activity.walks"])
+        assertTrue(BackupSettingsBridge.ACTIVITY_LEVELS.containsAll(listOf("more", "balanced", "onlyClear")))
+    }
+
     @Test fun wrongTypedValuesAreDroppedNotCoerced() {
         val back = BackupSettingsCodec.decode(
             """{"profile.age": true, "profile.sex": 5, "profile.weightKg": "heavy", "profile.hrMax": 185}""",
