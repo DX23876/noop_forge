@@ -36,6 +36,20 @@ object CoreBackupChecks {
         }.getOrNull()
     }
 
+    /**
+     * The suffix a backup carries while it is written, and which of [names] (every file in the backup folder) are
+     * unfinished backups a stopped run left behind (core `backup.partials`). Null when the core is not loaded.
+     */
+    fun partials(names: List<String>): Pair<String, List<String>>? {
+        if (!SwiftCore.available) return null
+        val json = SwiftCore.call("backup.partials", JSONObject().put("names", JSONArray(names)).toString()) ?: return null
+        return runCatching {
+            val o = JSONObject(json)
+            val leftovers = o.getJSONArray("leftovers").let { a -> List(a.length()) { a.getString(it) } }
+            o.getString("suffix") to leftovers
+        }.getOrNull()
+    }
+
     /** True while backups keep failing (the Settings row's line). */
     fun failing(): Boolean {
         if (!SwiftCore.available) return false

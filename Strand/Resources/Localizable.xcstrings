@@ -641,6 +641,64 @@
         }
       }
     },
+    "%@ night by night" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Nacht für Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ noche a noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nuit après nuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ notte per notte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ noc po nocy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ noite a noite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ по ночам"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 每晚变化"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 每晚變化"
+          }
+        }
+      }
+    },
     "%@ repetitions a week" : {
       "localizations" : {
         "en" : {
@@ -893,6 +951,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@，我%2$@訓練。"
+          }
+        }
+      }
+    },
+    "%@, from your phone alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, from your phone alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, vom Wecker deines Handys"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, por la alarma de tu teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, d'après le réveil de votre téléphone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pelo alarme do teu telemóvel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, według budzika w telefonie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, dalla sveglia del tuo telefono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, по будильнику телефона"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，来自手机闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，來自手機鬧鐘"
           }
         }
       }
@@ -2513,6 +2635,70 @@
         }
       }
     },
+    "1. In the Shortcuts app, open Automation and add an automation that runs every evening, for example at 21:00. Let it run without asking." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. In the Shortcuts app, open Automation and add an automation that runs every evening, for example at 21:00. Let it run without asking."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Öffne in der App Kurzbefehle den Bereich Automation und lege eine Automation an, die jeden Abend läuft, zum Beispiel um 21:00. Lass sie ohne Nachfrage laufen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. En la app Atajos, abre Automatización y añade una automatización que se ejecute cada noche, por ejemplo a las 21:00. Deja que se ejecute sin preguntar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Dans l'app Raccourcis, ouvrez Automatisation et ajoutez une automatisation qui s'exécute chaque soir, par exemple à 21:00. Laissez-la s'exécuter sans demander."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Na app Atalhos, abre Automatização e adiciona uma automatização que corre todas as noites, por exemplo às 21:00. Deixa-a correr sem perguntar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. W aplikacji Skróty otwórz Automatyzację i dodaj automatyzację uruchamianą co wieczór, na przykład o 21:00. Pozwól jej działać bez pytania."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Nell'app Comandi Rapidi apri Automazione e aggiungi un'automazione che si avvia ogni sera, per esempio alle 21:00. Falla avviare senza chiedere."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. В приложении «Команды» откройте «Автоматизацию» и добавьте автоматизацию, которая запускается каждый вечер, например в 21:00. Разрешите ей запускаться без вопроса."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 在“快捷指令”App 中打开“自动化”，添加一个每晚运行的自动化，例如 21:00。让它无需询问直接运行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 在「捷徑」App 中打開「自動化」，新增一個每晚執行的自動化，例如 21:00。讓它不經詢問直接執行。"
+          }
+        }
+      }
+    },
     "10 km" : {
       "localizations" : {
         "en" : {
@@ -2573,6 +2759,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "10 公里"
+          }
+        }
+      }
+    },
+    "2. Add the Clock action \"Get All Alarms\" and pick the alarm you wake up to." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Add the Clock action \"Get All Alarms\" and pick the alarm you wake up to."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Füge die Uhr-Aktion hinzu, die alle Wecker abruft, und wähle den Wecker, mit dem du aufwachst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Añade la acción de Reloj que obtiene todas las alarmas y elige la alarma con la que te despiertas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Ajoutez l'action Horloge qui récupère tous les réveils et choisissez celui qui vous réveille."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Adiciona a ação do Relógio que obtém todos os alarmes e escolhe o alarme com que acordas."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Dodaj czynność Zegara, która pobiera wszystkie budziki, i wybierz budzik, z którym się budzisz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Aggiungi l'azione di Orologio che ottiene tutte le sveglie e scegli la sveglia con cui ti svegli."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Добавьте действие «Часов», которое получает все будильники, и выберите будильник, с которым вы просыпаетесь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 添加获取所有闹钟的“时钟”操作，并选出叫醒你的那个闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 加入取得所有鬧鐘的「時鐘」動作，並選出叫醒你的那個鬧鐘。"
+          }
+        }
+      }
+    },
+    "3. Add NOOP's \"Set Strap Alarm\" action with that alarm's time. On nights without an alarm, use \"Clear Strap Alarm\" instead." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Add NOOP's \"Set Strap Alarm\" action with that alarm's time. On nights without an alarm, use \"Clear Strap Alarm\" instead."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Füge die NOOP-Aktion „Strap-Wecker stellen“ mit der Uhrzeit dieses Weckers hinzu. In Nächten ohne Wecker nimm stattdessen „Strap-Wecker löschen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Añade la acción de NOOP «Poner alarma de la pulsera» con la hora de esa alarma. Las noches sin alarma, usa «Quitar alarma de la pulsera»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Ajoutez l'action NOOP « Régler l'alarme du bracelet » avec l'heure de ce réveil. Les nuits sans réveil, utilisez plutôt « Effacer l'alarme du bracelet »."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Adiciona a ação do NOOP «Definir alarme da pulseira» com a hora desse alarme. Nas noites sem alarme, usa antes «Limpar alarme da pulseira»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Dodaj czynność NOOP „Ustaw budzik opaski” z godziną tego budzika. W noce bez budzika użyj zamiast tego „Usuń budzik opaski”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Aggiungi l'azione NOOP «Imposta sveglia della fascia» con l'orario di quella sveglia. Nelle notti senza sveglia usa invece «Cancella sveglia della fascia»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Добавьте действие NOOP «Установить будильник ремешка» со временем этого будильника. В ночи без будильника используйте «Сбросить будильник ремешка»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 添加 NOOP 的“设置手环闹钟”操作，填入该闹钟的时间。没有闹钟的夜晚改用“清除手环闹钟”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 加入 NOOP 的「設定手環鬧鐘」動作，填入該鬧鐘的時間。沒有鬧鐘的夜晚改用「清除手環鬧鐘」。"
           }
         }
       }
@@ -4049,6 +4363,198 @@
         }
       }
     },
+    "Alarm time" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarm time"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de la alarma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure du réveil"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora do alarme"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godzina budzika"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orario della sveglia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время будильника"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "闹钟时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬧鐘時間"
+          }
+        }
+      }
+    },
+    "Bring your phone close to the strap and keep NOOP open for a moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring your phone close to the strap and keep NOOP open for a moment."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte dein Telefon nah an den Strap und lass NOOP kurz geöffnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca el teléfono a la pulsera y deja NOOP abierta un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approchez le téléphone du bracelet et gardez NOOP ouverte un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvicina il telefono alla fascia e tieni NOOP aperta per un momento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbliż telefon do opaski i zostaw NOOP otwarte na chwilę."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aproxima o telemóvel da pulseira e mantém o NOOP aberto por um momento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поднесите телефон к браслету и ненадолго оставьте NOOP открытым."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请把手机靠近手环，并让 NOOP 保持打开片刻。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請把手機靠近手環，並讓 NOOP 保持開啟片刻。"
+          }
+        }
+      }
+    },
+    "Clear Strap Alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Strap Alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap-Wecker löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar alarma de la pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer l'alarme du bracelet"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar alarme da pulseira"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń budzik opaski"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancella sveglia della fascia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить будильник ремешка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除手环闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除手環鬧鐘"
+          }
+        }
+      }
+    },
     "Commander persona, short replies, only important nudges" : {
       "localizations" : {
         "de" : {
@@ -4433,6 +4939,314 @@
         }
       }
     },
+    "How to set it up" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to set it up"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So richtest du es ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo configurarlo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment le configurer"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como configurar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak to ustawić"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come configurarlo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как настроить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何設定"
+          }
+        }
+      }
+    },
+    "If it is interrupted, nothing is lost. NOOP continues the next time it opens." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird es unterbrochen, geht nichts verloren. NOOP macht beim nächsten Öffnen weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se interrumpe, no se pierde nada. NOOP continúa la próxima vez que se abra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si c’est interrompu, rien n’est perdu. NOOP reprend à la prochaine ouverture."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se viene interrotto, non si perde nulla. NOOP riprende alla prossima apertura."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli zostanie przerwane, nic nie przepadnie. NOOP dokończy przy następnym otwarciu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se for interrompido, nada se perde. O NOOP continua na próxima vez que abrir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если процесс прервётся, ничего не потеряется. NOOP продолжит при следующем запуске."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果中断，也不会丢失任何内容。NOOP 会在下次打开时继续。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果中斷，也不會遺失任何內容。NOOP 會在下次開啟時繼續。"
+          }
+        }
+      }
+    },
+    "It refuses to pair, so sleep, steps and recovery stay on the strap. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect it in Devices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It refuses to pair, so sleep, steps and recovery stay on the strap. Close the WHOOP app, remove the strap from your phone's Bluetooth settings, tap it until it flashes blue, then connect it in Devices."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er lässt sich nicht koppeln, deshalb bleiben Schlaf, Schritte und Erholung auf dem Strap. Schließe die WHOOP-App, entferne den Strap in den Bluetooth-Einstellungen deines Telefons, tippe auf ihn, bis er blau blinkt, und verbinde ihn dann unter Geräte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se deja emparejar, así que el sueño, los pasos y la recuperación se quedan en la pulsera. Cierra la app de WHOOP, quita la pulsera de los ajustes de Bluetooth del teléfono, tócala hasta que parpadee en azul y conéctala en Dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il refuse l'appairage, donc le sommeil, les pas et la récupération restent sur le bracelet. Fermez l'app WHOOP, supprimez le bracelet des réglages Bluetooth du téléphone, tapotez-le jusqu'à ce qu'il clignote en bleu, puis connectez-le dans Appareils."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rifiuta l'abbinamento, quindi sonno, passi e recupero restano sulla fascia. Chiudi l'app WHOOP, rimuovi la fascia dalle impostazioni Bluetooth del telefono, toccala finché lampeggia in blu, poi collegala in Dispositivi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska odmawia parowania, więc sen, kroki i regeneracja zostają na niej. Zamknij aplikację WHOOP, usuń opaskę w ustawieniach Bluetooth telefonu, stukaj w nią, aż zamiga na niebiesko, a potem połącz ją w Urządzeniach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recusa o emparelhamento, por isso o sono, os passos e a recuperação ficam na pulseira. Fecha a app WHOOP, remove a pulseira das definições de Bluetooth do telemóvel, toca nela até piscar a azul e depois liga-a em Dispositivos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет отказывается сопрягаться, поэтому сон, шаги и восстановление остаются на нём. Закройте приложение WHOOP, удалите браслет в настройках Bluetooth телефона, постучите по нему, пока он не замигает синим, затем подключите его в разделе «Устройства»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环拒绝配对，因此睡眠、步数和恢复数据仍留在手环上。请关闭 WHOOP 应用，在手机的蓝牙设置中移除手环，轻点手环直到它闪蓝灯，然后在“设备”中连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環拒絕配對，因此睡眠、步數和恢復資料仍留在手環上。請關閉 WHOOP App，在手機的藍牙設定中移除手環，輕點手環直到它閃藍燈，然後在「裝置」中連接。"
+          }
+        }
+      }
+    },
+    "Keep NOOP open, ideally on the charger. The screen stays on until it is done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass NOOP geöffnet, am besten am Ladekabel. Der Bildschirm bleibt an, bis es fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén NOOP abierta, mejor con el cargador. La pantalla seguirá encendida hasta que termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garde NOOP ouverte, idéalement en charge. L’écran reste allumé jusqu’à la fin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni NOOP aperta, meglio se in carica. Lo schermo resta acceso finché non ha finito."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zamykaj NOOP, najlepiej podłącz ładowarkę. Ekran pozostanie włączony do końca."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantém o NOOP aberto, de preferência a carregar. O ecrã fica ligado até terminar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не закрывайте NOOP, лучше поставьте на зарядку. Экран не погаснет, пока всё не закончится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请保持 NOOP 打开，最好连接充电器。完成前屏幕会保持常亮。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請保持 NOOP 開啟，最好連接充電器。完成前螢幕會保持常亮。"
+          }
+        }
+      }
+    },
+    "Last contact %@. Bring your phone close to the strap and keep NOOP open for a moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last contact %@. Bring your phone close to the strap and keep NOOP open for a moment."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Kontakt %@. Halte dein Telefon nah an den Strap und lass NOOP kurz geöffnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último contacto: %@. Acerca el teléfono a la pulsera y deja NOOP abierta un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier contact : %@. Approchez le téléphone du bracelet et gardez NOOP ouverte un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimo contatto: %@. Avvicina il telefono alla fascia e tieni NOOP aperta per un momento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatni kontakt: %@. Zbliż telefon do opaski i zostaw NOOP otwarte na chwilę."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último contacto: %@. Aproxima o telemóvel da pulseira e mantém o NOOP aberto por um momento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний контакт: %@. Поднесите телефон к браслету и ненадолго оставьте NOOP открытым."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最后一次连接：%@。请把手机靠近手环，并让 NOOP 保持打开片刻。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後一次連接：%@。請把手機靠近手環，並讓 NOOP 保持開啟片刻。"
+          }
+        }
+      }
+    },
     "Longer replies with more reasoning and context." : {
       "localizations" : {
         "de" : {
@@ -4493,6 +5307,192 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更長的回覆，包含更多推理和背景。"
+          }
+        }
+      }
+    },
+    "NOOP couldn't read that alarm time." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP couldn't read that alarm time."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP konnte die Weckzeit nicht lesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no ha podido leer la hora de esa alarma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n'a pas pu lire l'heure de ce réveil."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não conseguiu ler a hora desse alarme."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie mógł odczytać godziny tego budzika."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è riuscito a leggere l'orario di quella sveglia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не удалось прочитать время этого будильника."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 无法读取该闹钟时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 無法讀取該鬧鐘時間。"
+          }
+        }
+      }
+    },
+    "NOOP has no phone alarm right now, so the strap stays quiet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP has no phone alarm right now, so the strap stays quiet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP kennt gerade keinen Wecker deines Handys, also bleibt der Strap still."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no conoce ahora ninguna alarma del teléfono, así que la pulsera no vibrará."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ne connaît aucun réveil du téléphone pour l'instant, le bracelet reste donc silencieux."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não conhece agora nenhum alarme do telemóvel, por isso a pulseira fica parada."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie zna teraz żadnego budzika z telefonu, więc opaska nie zawibruje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento NOOP non conosce nessuna sveglia del telefono, quindi la fascia resta ferma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас NOOP не знает ни одного будильника телефона, поэтому ремешок не завибрирует."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 目前不知道手机上有闹钟，因此手环不会振动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 目前不知道手機上有鬧鐘，因此手環不會振動。"
+          }
+        }
+      }
+    },
+    "NOOP is moving your history into a more compact format. This happens once and takes a few minutes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP bringt deinen Verlauf in ein kompakteres Format. Das passiert einmalig und dauert einige Minuten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP está pasando tu historial a un formato más compacto. Ocurre una sola vez y tarda unos minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP convertit ton historique dans un format plus compact. Cela n’arrive qu’une fois et prend quelques minutes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP sta portando la tua cronologia in un formato più compatto. Succede una volta sola e richiede qualche minuto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP przenosi Twoją historię do bardziej zwartego formatu. Dzieje się to raz i trwa kilka minut."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP está a passar o teu histórico para um formato mais compacto. Acontece uma única vez e demora alguns minutos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP переводит вашу историю в более компактный формат. Это происходит один раз и занимает несколько минут."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 正在把你的历史记录转换为更紧凑的格式。这只会进行一次，需要几分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 正在把你的歷史記錄轉換為更緊湊的格式。這只會進行一次，需要幾分鐘。"
           }
         }
       }
@@ -4625,6 +5625,70 @@
         }
       }
     },
+    "Open Devices" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Devices"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Dispositivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Appareils"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Dispositivi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Urządzenia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Dispositivos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть «Устройства»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“设备”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟「裝置」"
+          }
+        }
+      }
+    },
     "OpenAI did not return a client id for this app." : {
       "localizations" : {
         "de" : {
@@ -4679,6 +5743,262 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenAI 沒有為此 App 傳回用戶端 ID。"
+          }
+        }
+      }
+    },
+    "Reconnect strap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnect strap"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap neu verbinden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconectar pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnecter le bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riconnetti la fascia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz opaskę ponownie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar a ligar a pulseira"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переподключить браслет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新连接手环"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新連接手環"
+          }
+        }
+      }
+    },
+    "Reconnecting tries the handshake again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnecting tries the handshake again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu verbinden versucht den Handschlag noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al reconectar se vuelve a intentar el protocolo de conexión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconnexion relance la négociation de connexion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riconnettendo si ritenta la negoziazione della connessione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponowne połączenie jeszcze raz próbuje nawiązać połączenie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar a ligar tenta de novo a negociação da ligação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторное подключение снова попробует установить связь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新连接会再次尝试握手。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新連接會再次嘗試握手。"
+          }
+        }
+      }
+    },
+    "Set Strap Alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Strap Alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap-Wecker stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner alarma de la pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler l'alarme du bracelet"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir alarme da pulseira"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw budzik opaski"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta sveglia della fascia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установить будильник ремешка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置手环闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定手環鬧鐘"
+          }
+        }
+      }
+    },
+    "Set the time your strap buzzes, from your phone's alarm. Turns on \"Use the phone's alarm\" in NOOP's Alarms." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the time your strap buzzes, from your phone's alarm. Turns on \"Use the phone's alarm\" in NOOP's Alarms."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt die Uhrzeit, zu der dein Strap vibriert, nach dem Wecker deines Handys. Schaltet „Wecker des Handys nutzen“ unter Wecker in NOOP ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pone la hora a la que vibra tu pulsera según la alarma de tu teléfono. Activa «Usar la alarma del teléfono» en Alarmas de NOOP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle l'heure à laquelle votre bracelet vibre, d'après le réveil de votre téléphone. Active « Utiliser le réveil du téléphone » dans les Alarmes de NOOP."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define a hora a que a pulseira vibra, a partir do alarme do telemóvel. Ativa «Usar o alarme do telemóvel» nos Alarmes do NOOP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawia godzinę wibracji opaski według budzika w telefonie. Włącza opcję „Używaj budzika z telefonu” w Alarmach NOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta l'orario in cui vibra la fascia, dalla sveglia del telefono. Attiva «Usa la sveglia del telefono» nelle Sveglie di NOOP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задаёт время вибрации ремешка по будильнику телефона. Включает настройку «Использовать будильник телефона» в разделе «Будильники» NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按手机闹钟设置手环振动的时间。会打开 NOOP“闹钟”中的“使用手机闹钟”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依手機鬧鐘設定手環振動的時間。會開啟 NOOP「鬧鐘」中的「使用手機鬧鐘」。"
           }
         }
       }
@@ -4747,6 +6067,262 @@
         }
       }
     },
+    "Sleep, steps and recovery need its history, and none has arrived since %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep, steps and recovery need its history, and none has arrived since %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf, Schritte und Erholung brauchen seinen Verlauf, und seit %@ ist keiner angekommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sueño, los pasos y la recuperación necesitan su historial, y no ha llegado nada desde %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sommeil, les pas et la récupération ont besoin de son historique, et rien n'est arrivé depuis %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonno, passi e recupero hanno bisogno della sua cronologia, e non è arrivato nulla da %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen, kroki i regeneracja potrzebują jej historii, a od %@ nic nie dotarło."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sono, os passos e a recuperação precisam do seu histórico, e nada chegou desde %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для сна, шагов и восстановления нужна его история, а с %@ ничего не пришло."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠、步数和恢复需要它的历史数据，但自 %@ 以来没有收到任何数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠、步數和恢復需要它的歷史資料，但自 %@ 以來沒有收到任何資料。"
+          }
+        }
+      }
+    },
+    "Sleep, steps and recovery need its history, and none has arrived yet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep, steps and recovery need its history, and none has arrived yet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf, Schritte und Erholung brauchen seinen Verlauf, und bisher ist keiner angekommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sueño, los pasos y la recuperación necesitan su historial, y aún no ha llegado nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sommeil, les pas et la récupération ont besoin de son historique, et rien n'est encore arrivé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonno, passi e recupero hanno bisogno della sua cronologia, e finora non è arrivato nulla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen, kroki i regeneracja potrzebują jej historii, a nic jeszcze nie dotarło."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sono, os passos e a recuperação precisam do seu histórico, e ainda nada chegou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для сна, шагов и восстановления нужна его история, а пока ничего не пришло."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠、步数和恢复需要它的历史数据，但目前还没有收到任何数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠、步數和恢復需要它的歷史資料，但目前還沒有收到任何資料。"
+          }
+        }
+      }
+    },
+    "Strap alarm cleared." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap alarm cleared."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap-Wecker gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma de la pulsera quitada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du bracelet effacée."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme da pulseira limpo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik opaski usunięty."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia della fascia cancellata."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник ремешка сброшен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环闹钟已清除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環鬧鐘已清除。"
+          }
+        }
+      }
+    },
+    "Strap alarm set." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap alarm set."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap-Wecker gestellt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma de la pulsera puesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du bracelet réglée."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme da pulseira definido."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budzik opaski ustawiony."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia della fascia impostata."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будильник ремешка установлен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环闹钟已设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環鬧鐘已設定。"
+          }
+        }
+      }
+    },
     "Strength plan wishes" : {
       "localizations" : {
         "de" : {
@@ -4807,6 +6383,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "力量計劃的願望"
+          }
+        }
+      }
+    },
+    "Tell NOOP there is no phone alarm, so the strap stays quiet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell NOOP there is no phone alarm, so the strap stays quiet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt NOOP, dass auf dem Handy kein Wecker gestellt ist, damit der Strap still bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica a NOOP que no hay ninguna alarma en el teléfono, así la pulsera no vibra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique à NOOP qu'aucun réveil n'est réglé sur le téléphone, le bracelet reste donc silencieux."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diz ao NOOP que não há nenhum alarme no telemóvel, por isso a pulseira fica parada."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informuje NOOP, że w telefonie nie ma budzika, więc opaska nie wibruje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dice a NOOP che sul telefono non c'è nessuna sveglia, così la fascia resta ferma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщает NOOP, что на телефоне нет будильника, поэтому ремешок молчит."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告诉 NOOP 手机上没有闹钟，手环因此不会振动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告訴 NOOP 手機上沒有鬧鐘，手環因此不會振動。"
           }
         }
       }
@@ -5107,6 +6747,134 @@
         }
       }
     },
+    "The strap buzzes when your phone's next alarm goes off, so you only set one alarm. If no alarm is set on your phone, the strap stays quiet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The strap buzzes when your phone's next alarm goes off, so you only set one alarm. If no alarm is set on your phone, the strap stays quiet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap vibriert, wenn der nächste Wecker deines Handys klingelt. So stellst du nur einen Wecker. Ist auf dem Handy kein Wecker gestellt, bleibt der Strap still."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera vibra cuando suena la próxima alarma de tu teléfono, así solo pones una alarma. Si no hay ninguna alarma en el teléfono, la pulsera no vibra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet vibre quand le prochain réveil de votre téléphone sonne : vous ne réglez qu'un seul réveil. Sans réveil sur le téléphone, le bracelet reste silencieux."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira vibra quando toca o próximo alarme do teu telemóvel, por isso só defines um alarme. Se não houver nenhum alarme no telemóvel, a pulseira fica parada."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska wibruje, gdy dzwoni następny budzik w telefonie, więc ustawiasz tylko jeden budzik. Jeśli w telefonie nie ma budzika, opaska nie wibruje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia vibra quando suona la prossima sveglia del tuo telefono, così imposti una sola sveglia. Se sul telefono non c'è nessuna sveglia, la fascia resta ferma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ремешок вибрирует, когда звонит следующий будильник телефона, так что будильник ставится один раз. Если на телефоне нет будильника, ремешок молчит."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机的下一个闹钟响起时，手环会振动，因此只需设置一个闹钟。如果手机上没有闹钟，手环不会振动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機的下一個鬧鐘響起時，手環會振動，因此只需設定一個鬧鐘。如果手機上沒有鬧鐘，手環不會振動。"
+          }
+        }
+      }
+    },
+    "The strap keeps its data for a while, but not forever: reconnect soon." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The strap keeps its data for a while, but not forever: reconnect soon."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap hebt seine Daten eine Weile auf, aber nicht für immer: verbinde ihn bald neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera guarda sus datos un tiempo, pero no para siempre: reconéctala pronto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet garde ses données un moment, mais pas indéfiniment : reconnectez-le bientôt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia conserva i dati per un po', ma non per sempre: riconnettila presto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska przechowuje dane przez jakiś czas, ale nie na zawsze: wkrótce połącz ją ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira guarda os dados durante algum tempo, mas não para sempre: volta a ligá-la em breve."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет хранит данные какое-то время, но не вечно: подключите его снова в ближайшее время."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环会保存数据一段时间，但不是永远：请尽快重新连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環會保存資料一段時間，但不是永遠：請盡快重新連接。"
+          }
+        }
+      }
+    },
     "The token answer carried no access token." : {
       "localizations" : {
         "de" : {
@@ -5281,6 +7049,70 @@
         }
       }
     },
+    "The wind-down reminder uses this time. Your strap alarm follows your phone's alarm instead." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The wind-down reminder uses this time. Your strap alarm follows your phone's alarm instead."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erinnerung zum Runterfahren nutzt diese Uhrzeit. Dein Strap-Wecker folgt stattdessen dem Wecker deines Handys."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El aviso para desconectar usa esta hora. La alarma de tu pulsera sigue la alarma de tu teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rappel du soir utilise cette heure. L'alarme du bracelet suit plutôt le réveil de votre téléphone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O lembrete para abrandar usa esta hora. O alarme da pulseira segue antes o alarme do teu telemóvel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienie o wyciszeniu używa tej godziny. Budzik opaski podąża za budzikiem w telefonie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il promemoria serale usa questo orario. La sveglia della fascia segue invece la sveglia del telefono."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вечернее напоминание использует это время. Будильник ремешка вместо этого следует за будильником телефона."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡前提醒使用这个时间。手环闹钟则跟随手机闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡前提醒使用這個時間。手環鬧鐘則跟隨手機鬧鐘。"
+          }
+        }
+      }
+    },
     "This is your last reading, not today's. Wear the strap tonight for a current one." : {
       "localizations" : {
         "de" : {
@@ -5341,6 +7173,128 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是你最近一次的測量，不是今天的。今晚戴上手環，就會有最新的資料。"
+          }
+        }
+      }
+    },
+    "Updating your data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten werden umgestellt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizando tus datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour de tes données"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiornamento dei tuoi dati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizacja Twoich danych"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A atualizar os teus dados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновление ваших данных"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在更新你的数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在更新你的資料"
+          }
+        }
+      }
+    },
+    "Use the phone's alarm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the phone's alarm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wecker des Handys nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la alarma del teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le réveil du téléphone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar o alarme do telemóvel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj budzika z telefonu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa la sveglia del telefono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать будильник телефона"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用手机闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用手機鬧鐘"
           }
         }
       }
@@ -5521,6 +7475,314 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 ChatGPT 方案中沒有此 App 可用的模型。請改用 API 金鑰。"
+          }
+        }
+      }
+    },
+    "Your iPhone does not let apps read its alarms, so a Shortcuts automation hands the time to NOOP each evening." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iPhone does not let apps read its alarms, so a Shortcuts automation hands the time to NOOP each evening."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein iPhone lässt Apps seine Wecker nicht lesen. Deshalb gibt eine Kurzbefehle-Automation NOOP jeden Abend die Uhrzeit weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone no deja que las apps lean sus alarmas, así que una automatización de Atajos le pasa la hora a NOOP cada noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre iPhone ne laisse pas les apps lire ses réveils : une automatisation Raccourcis transmet l'heure à NOOP chaque soir."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu iPhone não deixa as apps lerem os alarmes, por isso uma automatização dos Atalhos passa a hora ao NOOP todas as noites."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone nie pozwala aplikacjom czytać swoich budzików, więc automatyzacja w Skrótach co wieczór przekazuje godzinę do NOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo iPhone non permette alle app di leggere le sue sveglie, quindi un'automazione di Comandi Rapidi passa l'orario a NOOP ogni sera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone не позволяет приложениям читать свои будильники, поэтому автоматизация в «Командах» каждый вечер передаёт время в NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 不允许 App 读取它的闹钟，所以由一个快捷指令自动化每晚把时间交给 NOOP。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 不允許 App 讀取它的鬧鐘，所以由一個捷徑自動化每晚把時間交給 NOOP。"
+          }
+        }
+      }
+    },
+    "Your strap is out of reach" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strap is out of reach"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap ist außer Reichweite"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera está fuera de alcance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bracelet est hors de portée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia è fuori portata"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska jest poza zasięgiem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira está fora de alcance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет вне зоны досягаемости"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环不在连接范围内"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環不在連接範圍內"
+          }
+        }
+      }
+    },
+    "Your strap only sends live heart rate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strap only sends live heart rate"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap sendet nur Live-Puls"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera solo envía el pulso en directo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bracelet n'envoie que le pouls en direct"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia invia solo il battito in diretta"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja opaska wysyła tylko tętno na żywo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua pulseira só envia o pulso em direto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет передаёт только пульс в реальном времени"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环只发送实时心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環只傳送即時心率"
+          }
+        }
+      }
+    },
+    "Your usual · higher is better" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein üblicher Wert · höher ist besser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu valor habitual · más alto es mejor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta valeur habituelle · plus haut, c’est mieux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo solito · più alto è meglio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja norma · wyżej znaczy lepiej"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu habitual · mais alto é melhor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша норма · выше значит лучше"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的常态 · 越高越好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的常態 · 越高越好"
+          }
+        }
+      }
+    },
+    "Your usual · lower is better" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein üblicher Wert · niedriger ist besser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu valor habitual · más bajo es mejor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta valeur habituelle · plus bas, c’est mieux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo solito · più basso è meglio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja norma · niżej znaczy lepiej"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu habitual · mais baixo é melhor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша норма · ниже значит лучше"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的常态 · 越低越好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的常態 · 越低越好"
           }
         }
       }
@@ -11117,6 +13379,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全身，每週三天"
+          }
+        }
+      }
+    },
+    "breaths/min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atemzüge/min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resp./min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resp./min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resp./min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oddechy/min"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resp./min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вд./мин"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次/分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次/分鐘"
           }
         }
       }
@@ -16999,6 +19319,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定期間：不進階、不設配速目標、不做測試，也不建議少吃。"
+          }
+        }
+      }
+    },
+    "need %@ h" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedarf %@ h"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "necesidad %@ h"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "besoin %@ h"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fabbisogno %@ h"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "potrzeba %@ h"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "necessidade %@ h"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "потребность %@ ч"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需求 %@ 小时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需求 %@ 小時"
           }
         }
       }
@@ -52451,6 +54829,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目標消耗 %@"
+          }
+        }
+      }
+    },
+    "usually %@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "usually %1$@ %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "üblich %1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "normalmente %1$@ %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "habituellement %1$@ %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "di solito %1$@ %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zwykle %1$@ %2$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "normalmente %1$@ %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "обычно %1$@ %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常 %1$@ %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常 %1$@ %2$@"
           }
         }
       }

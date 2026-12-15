@@ -566,6 +566,42 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
   length only from logged starts, rides on AI-40 (computed on read, no rebuild step). Open: without a logged
   period the engine's phase word still comes from single-night edges. Harness outside the repo.
 
+## Checkpoint 2026-12-10 afternoon (torn backups)
+
+- On `fix/backup-interrupted` (from `origin/main` `ea355aefd`), committed locally, not pushed: a folder backup is
+  written as `<name>.noopbak.partial`, read back, then renamed; leftovers are removed on the next run (core, iOS,
+  Android). iOS runs the daily catch-up only in the foreground. Package tests and `compileFullDebugKotlin` pass;
+  the app targets are not compiled yet and `Tools/local-tests.sh` has not run.
+- Cause found for the owner's missing nights (12-07 to 12-10): another NOOP-family app on the same iPhone took
+  the strap's banked records first. No code change for that.
+
+`feature/system-alarm` (2026-12-10, local commits, not pushed): see "Strap alarm follows the phone alarm" below.
+
+## Strap alarm follows the phone alarm (`feature/system-alarm`, 2026-12-10, local)
+
+- Setting "Use the phone's alarm" on the strap alarm, both platforms, default off. Decisions in the core
+  (`StrandAnalytics/PhoneAlarmFollow`, tested; Android through `alarm.follow.plan` / `alarm.follow.remember`):
+  the phone alarm replaces the own schedule (kept for when the setting is off); no phone alarm means the strap
+  stays quiet, no fallback to the schedule; the strap buzzes at the phone alarm's time (no lead, no window);
+  alarms more than a week out are not armed.
+- Android: `SystemAlarmFollower` reads `AlarmManager.getNextAlarmClock` (broadcast receiver, screen open, switch
+  on); NOOP's own phone wake (`SmartAlarmScheduler.setAlarmClock`) is recognised by its show intent and never
+  followed; the core keeps the wearer's later alarm when NOOP's own is next. Re-arms the strap only while the
+  app's view model lives; otherwise at the next bond (same as every strap-alarm change before).
+- iOS: apps cannot read Clock alarms, so App Intents "Set Strap Alarm" (time) and "Clear Strap Alarm" take the
+  time from a personal Shortcuts automation; "Set Strap Alarm" also turns the setting on (setting up the
+  automation is the choice to follow); the Alarms screen has the switch and plain setup steps. Following
+  the phone alarm cancels the backup notification (the phone rings itself). Mac: no setting.
+- One resolver: `NextStrapAlarm.resolve` (arming, Alarms screen, Today line) and `AppViewModel.strapAlarmPlan`
+  (arming, strap card). The source "from your phone alarm" is stated once (iOS: the hero's date line).
+- Owner left the open choices to the agent (2026-12-10): no phone alarm keeps the strap quiet, same moment as
+  the phone, Shortcuts turn the setting on, AlarmKit not built for now (the phone alarm already rings).
+- Not built, possible later: AlarmKit (iOS 26+) backup ring at the strap alarm time. Needs an
+  `NSAlarmKitUsageDescription` in `project.yml`, an authorization request, `AlarmManager.shared.schedule` with a
+  fixed schedule replaced on every `applySmartAlarm`, and cancel on disarm; all behind `if #available(iOS 26, *)`.
+- Unverified: everything on a real strap; the Android broadcast and the own-alarm filter on a device; the
+  Shortcuts recipe (the "Get All Alarms" step) on a real iPhone.
+
 ## Checkpoint 2026-12-10 morning (the "left as is" differences closed)
 
 - On `merge/prs-2026-12-09`, one commit on top of `9dd3c687f`; pushed after `Tools/local-tests.sh` passes.
@@ -612,6 +648,19 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
   untracked `artifacts/`). Still on GitHub: 17 finished remote branches only the owner can delete.
 - Disk: 6.8 GB free, under the 15 GB build floor. Free space before the next build.
 - Sections below that say "not pushed" or "local" describe work that is on `main` now; their open points stand.
+
+## Nightly store compaction (agent branch `worktree-agent-a3f9e5dfa5db8f986`, local, not pushed)
+
+- Core: `StoreCompaction` (WhoopStore) runs a VACUUM when the free pages are at least 15 % of the file and
+  200 MiB, with twice the live data plus 256 MiB free on the volume, `temp_store = FILE` for the run (MEMORY
+  would hold the whole compacted store in RAM), refusing an unindexed rowid table with gaps (VACUUM renumbers
+  those), and truncating the WAL afterwards. `StoreContentDigest` gives per-table counts and hashes.
+- Triggers: iOS `StoreCompactionBackgroundScheduler` (BGProcessingTask, external power, `.storecompact`),
+  Android `StoreCompactionWorker` (charging, idle, storage not low; ops `storage.compact`,
+  `storage.compactStop`). Both uncompiled: no Xcode or Gradle build ran on this branch.
+- Real data (2026-11-28 store copy): 5.35 GB, 5.58 GB after the migrations (566 s), 2.58 GB after the
+  compaction (135 s); every table's rows and hash identical (rowids too), integrity and quick check ok; backup
+  round trip in `BackupRoundTripBenchTests`.
 
 ## Packages for 13.1
 

@@ -33,6 +33,13 @@ public enum CoreCall {
             return CoreRead.json(Wire(platesPerSideKg: loading.platesPerSideKg,
                                       achievableTotalKg: loading.achievableTotalKg, remainderKg: loading.remainderKg))
         }
+        if op == "plan.asksPregnancy" {
+            // Whether the plan board asks about pregnancy (`CycleAudience.asksPregnancy`); `sex` absent when never set.
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            let asks = CycleAudience.asksPregnancy(sex: args["sex"] as? String,
+                                                   bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "")
+            return asks ? "true" : "false"
+        }
         if op == "tile.delta" {
             // A Today measure tile's change against the wearer's usual and its colour (`MeasureTileReading`).
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
@@ -169,6 +176,8 @@ public enum CoreCall {
         // day scored, even while the database is closed.
         if op.hasPrefix("workout.journal."), let answer = CoreWorkoutJournal.run(op, args) { return answer }
         if op == "stress.daily" { return CoreStress.daily(args) }
+        // The strap alarm that follows the phone alarm (`PhoneAlarmFollow`) needs no store either.
+        if op.hasPrefix("alarm."), let answer = CoreAlarm.run(op, args) { return answer }
         // The Roadmap page needs no store and no session: it reads two files from the repository.
         if op.hasPrefix("project."), let answer = await CoreProject.run(op, args) { return answer }
         if op.hasPrefix("donation."), let answer = await CoreDonation.run(op, args) { return answer }
@@ -183,6 +192,7 @@ public enum CoreCall {
             return CoreRead.json(["percent": percent ?? 0])
         }
         if op.hasPrefix("storage."), let answer = await CoreStorage.run(op, args) { return answer }
+        if op.hasPrefix("strap."), let answer = await CoreStrap.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
         if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }

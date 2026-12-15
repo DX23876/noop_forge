@@ -971,6 +971,12 @@ final class Repository: ObservableObject {
     /// Expose the shared store handle (used by the importer to persist mapped rows).
     func storeHandle() async -> WhoopStore? { await ensureStore() }
 
+    /// The Today warning when the strap's history stops arriving (`StrapSyncHealth`, shared with Android).
+    func strapSyncWarning(facts: StrapLinkFacts, now: Date = Date()) async -> StrapSyncWarning? {
+        guard facts.hasStrap, let store = await storeHandle() else { return nil }
+        return await StrapSyncHealth.read(store: store, deviceId: deviceId, facts: facts, now: now)
+    }
+
     // MARK: - Native training
 
     /// Seeds only NOOP-owned exercise metadata. Routines remain an explicit user choice so opening

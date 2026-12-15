@@ -937,7 +937,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                     }
                     "history" -> {
                         // The weeks: the history, the body clock, the week's sleep goal and the nights deleted by mistake.
-                        SleepHistory(days, need)
+                        SleepHistory(viewModel, days, need)
                         if (night != null && bodyClock != null &&
                             bodyClock.confidence != com.noop.analytics.CircadianEngine.PhaseConfidence.UNREADABLE) {
                             val forgeColors = Forge.colors

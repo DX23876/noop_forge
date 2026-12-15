@@ -3333,7 +3333,31 @@ class WhoopBleClient(
      */
     private val rawHistoryArchive = RawHistoryArchive(context)
 
+    /** When the current link came up, for the Today warning: a new link gets time to offload (iOS `LiveState.connectedAt`). */
+    @Volatile private var connectedSinceSec: Long? = null
+
+    /** What the link knows for the Today warning (`strap.syncHealth`); the core reads the rest from the store. */
+    fun strapLinkFactsJson(): String {
+        val address = lastDeviceAddress
+        val facts = org.json.JSONObject()
+            .put("hasStrap", address != null)
+            .put("connected", _state.value.connected)
+            .put("handshakeOff", runCatching { com.noop.ui.NoopPrefs.helloSuppressed(context, address) }.getOrDefault(false))
+            .put("pairingRefused", autoReconnectPausedForBondLoop)
+        connectedSinceSec?.let { facts.put("connectedSinceSec", it) }
+        return facts.toString()
+    }
+
     init {
+        ioScope.launch {
+            var wasConnected = false
+            _state.collect { s ->
+                if (s.connected != wasConnected) {
+                    wasConnected = s.connected
+                    connectedSinceSec = if (s.connected) System.currentTimeMillis() / 1000 else null
+                }
+            }
+        }
         seedLastSyncFromActiveStrap()
         // The shared core's daily pass writes into the same strap log as this client (Apple: `AppModel` wires
         // `AppAnalysisHost.diagnosticSink` to `live.append(log:)`).
@@ -11515,11 +11539,20 @@ class WhoopBleClient(
                 // restart the loop the suppression exists to end.
                 val userAsked = helloRetryRequested
                 helloRetryRequested = false
-                if (shouldSendClientHello(suppressed, userInitiated = userAsked, overrideSuppression = helloOverride)) {
+                // The switch-off expires (`strap.helloRetryDue`): one handshake on this connect, charged before
+                // it is written, exactly as an explicit Connect sends it. Twin of the iOS retry (2026-12-09).
+                val retryDue = suppressed && !userAsked && runCatching {
+                    com.noop.ui.NoopPrefs.helloRetryDue(context, g.device.address)
+                }.getOrDefault(false)
+                if (retryDue) {
+                    val retry = com.noop.ui.NoopPrefs.chargeHelloRetry(context, g.device.address)
+                    log("WHOOP 5/MG: trying the switched-off CLIENT_HELLO again (retry $retry).")
+                }
+                if (shouldSendClientHello(suppressed, userInitiated = userAsked || retryDue, overrideSuppression = helloOverride)) {
                     // Charge the budget only when the override is what put this hello on the wire: a
                     // strap that is neither suppressed nor deferring would have sent it anyway, and
                     // counting those would retire the experiment without ever having run it.
-                    if (helloOverride && !userAsked && (suppressed || explicitBondRequestedThisLink)) {
+                    if (helloOverride && !userAsked && !retryDue && (suppressed || explicitBondRequestedThisLink)) {
                         helloOverrideAttempts++
                     }
                     if (suppressed && helloOverride && !userAsked) {

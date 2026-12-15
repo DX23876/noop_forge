@@ -2865,16 +2865,25 @@ final class AppModel: ObservableObject {
             Self.cancelSmartAlarmBackupNotification()
             return
         }
-        guard let next = Self.nextSmartAlarmDate(minutes: behavior.smartAlarmMinutes,
-                                                 weekdays: behavior.smartAlarmWeekdays,
-                                                 overrides: overrides) else {
-            // No enabled weekday in the next week (only possible from a corrupted set) , disarm rather
-            // than arm a misleading time the user never asked for.
+        // One resolver for the arm and every screen that states it (`NextStrapAlarm`). `willArm` stays true here:
+        // `armStrapAlarm` makes the 5/MG decision itself and logs it.
+        let resolved = NextStrapAlarm.resolve(enabled: true, willArm: true, minutes: behavior.smartAlarmMinutes,
+                                              weekdays: behavior.smartAlarmWeekdays, overrides: overrides,
+                                              followsPhone: behavior.smartAlarmFollowsPhone,
+                                              phoneAlarmEpoch: behavior.phoneAlarmEpoch, from: Date())
+        guard let next = resolved.fire else {
+            // No enabled weekday in the next week (only possible from a corrupted set), or "use the phone's
+            // alarm" is on and the phone has none: disarm rather than arm a time the user never asked for.
             ble.disableStrapAlarm()
             Self.cancelSmartAlarmBackupNotification()
             return
         }
         ble.armStrapAlarm(at: next)
+        // Following the phone alarm, the phone itself rings at that time; a backup notification would ring twice.
+        if resolved.source == .phone {
+            Self.cancelSmartAlarmBackupNotification()
+            return
+        }
         // Replace (remove + re-add by stable identifier) on every re-arm so the backup never stacks.
         // The log sink hops to the main actor because the auth check completes off-main and LiveState is
         // @MainActor - the same Task hop the importTraceSink uses.

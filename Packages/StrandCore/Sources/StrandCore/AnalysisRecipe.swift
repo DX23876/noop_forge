@@ -408,6 +408,11 @@ public enum AnalysisRecipe {
     // empty day a no only on a day the wearer answered something in the journal; a day without any answer stays
     // unknown. Entries a source records keep reading every empty day as no. The rebuild's journal effects and hidden
     // patterns steps read the observations again, so no step is added.
+    // AI-40 also carries (2026-12-09, fork, merged after 13.1.0 shipped AI-40): an edited or hand-added night over
+    // heart rate with no motion is staged from heart rate and R-R (`EditedSleepHeal.restage`, the V2 family with no
+    // gravity, as the day scan stages such a night) instead of keeping reclipped stages that call the added time
+    // awake. The rebuild stages edited nights again; a store that already ran AI-40 (13.1.0 and the testing builds)
+    // gets it from the heal signature (`|restage=2`), which stages every edited night in the heal window once more.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

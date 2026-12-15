@@ -193,14 +193,64 @@ public enum BackupArchive {
         }
         // The whole file is read back against the snapshot's fingerprint, not only its directory: a changed
         // byte inside the compressed database otherwise passed as a good backup.
-        try writeWithOneRetry(
-            write: {
-                if FileManager.default.fileExists(atPath: dest.path) { try FileManager.default.removeItem(at: dest) }
-                try writeZip(dbURL: snapshot, to: dest, settingsJSON: settingsJSON, manifestJSON: manifestJSON,
-                             extraJSON: extraJSON, scratchRoot: scratchRoot)
-            },
-            verify: { verifyContents(at: dest) },
-            discard: { try? FileManager.default.removeItem(at: dest) })
+        //
+        // The archive is written under a partial name and takes its real name only once it has been read back.
+        // Writing a large store takes minutes, and an app that is stopped in that time (iOS suspending or ending
+        // it in the background, a phone that runs flat) used to leave a torn file under the final name, which a
+        // cloud client then uploaded as one more backup. Two such files reached a wearer's backup folder in
+        // November 2026 and were found damaged only by the weekly check. A partial file is never listed as a
+        // backup and is removed by `removeLeftoverPartials` on the next run.
+        let fm = FileManager.default
+        let partial = partialURL(for: dest)
+        do {
+            try writeWithOneRetry(
+                write: {
+                    if fm.fileExists(atPath: partial.path) { try fm.removeItem(at: partial) }
+                    try writeZip(dbURL: snapshot, to: partial, settingsJSON: settingsJSON, manifestJSON: manifestJSON,
+                                 extraJSON: extraJSON, scratchRoot: scratchRoot)
+                },
+                verify: { verifyContents(at: partial) },
+                discard: { try? fm.removeItem(at: partial) })
+        } catch WriteError.unverified {
+            // Not readable back is no evidence against the file: it keeps its real name, as before.
+            try? promote(partial, to: dest)
+            throw WriteError.unverified
+        }
+        try promote(partial, to: dest)
+    }
+
+    /// The suffix a backup carries while it is being written. Never listed as a backup (`.noopbak` is not its
+    /// ending), so a file a stopped app left behind cannot be offered for a restore.
+    public static let partialSuffix = ".partial"
+
+    /// Where the archive for `dest` is written before it is checked.
+    public static func partialURL(for dest: URL) -> URL {
+        dest.deletingLastPathComponent().appendingPathComponent(dest.lastPathComponent + partialSuffix)
+    }
+
+    /// True for a file a backup run left unfinished: a `.noopbak` still under its partial name.
+    public static func isLeftoverPartial(_ name: String) -> Bool {
+        name.lowercased().hasSuffix(".noopbak" + partialSuffix)
+    }
+
+    /// Removes every unfinished backup in `folder` (`isLeftoverPartial`) and returns how many went. Call it when
+    /// no backup is being written into that folder: a run in progress writes the same kind of file.
+    @discardableResult
+    public static func removeLeftoverPartials(in folder: URL) -> Int {
+        let fm = FileManager.default
+        let names = (try? fm.contentsOfDirectory(atPath: folder.path)) ?? []
+        var removed = 0
+        for name in names where isLeftoverPartial(name) {
+            if (try? fm.removeItem(at: folder.appendingPathComponent(name))) != nil { removed += 1 }
+        }
+        return removed
+    }
+
+    /// Gives the checked archive its real name, replacing an older file of that name.
+    private static func promote(_ partial: URL, to dest: URL) throws {
+        let fm = FileManager.default
+        if fm.fileExists(atPath: dest.path) { try fm.removeItem(at: dest) }
+        try fm.moveItem(at: partial, to: dest)
     }
 
     /// `extraJSON` carries FURTHER optional entries, by entry name, for state that belongs to one

@@ -177,6 +177,8 @@ struct ForgeTodayView: View {
                             .id("forge-today-top")
                         VStack(alignment: .leading, spacing: 14) {
                             HealthAlertBanner()
+                            // Says it where the wearer looks when the strap sends only live heart rate (2026-12-09).
+                            StrapSyncWarningCard()
                             // The wearer's status stands under the title (`ForgeStatusChip`), not again here.
                             ActiveWorkoutIndicatorSection()
                             // What NOOP is doing in the first week, so a new wearer knows why Charge is still empty.
@@ -232,14 +234,14 @@ struct ForgeTodayView: View {
                             todayCard
                             ActivitySuggestionPrompt(compact: true)
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, NoopMetrics.todayMargin)
                     }
                     VStack(alignment: .leading, spacing: 16) {
                         if !tilesBelowTimeline || !showsTimeline || editingWidgets {
                             ForgeTodayWidgetArea(editing: $editingWidgets)
                         }
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, NoopMetrics.todayMargin)
                     .padding(.top, NoopMetrics.heroGap - NoopMetrics.heroGapUnderCard)
                     .padding(.bottom, 16)
                     dayList
@@ -515,7 +517,7 @@ struct ForgeTodayView: View {
                 ForgeTodayWidgetArea(editing: $editingWidgets)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, NoopMetrics.todayMargin)
         .padding(.bottom, 130)
         .frame(maxWidth: .infinity, alignment: .leading)
     }

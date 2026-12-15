@@ -411,9 +411,11 @@ struct RootTabView: View {
             quickAction = nil
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { session.pendingStart = request }
         }
-        .task {
-            // Backup & Sync: on-launch catch-up (see RootView). Detached + utility priority so a
-            // 100MB+ whole-DB ZIP never blocks startup; gated on the auto toggle (default OFF). (Must-fix #4.)
+        .task(id: shellScenePhase) {
+            // Backup & Sync: the daily catch-up, on every return to the foreground and never in the background,
+            // where iOS stops a whole-store ZIP halfway (`FolderBackup.catchUpIfDue`). Detached + utility priority
+            // so it never blocks the screen; gated on the auto toggle (default OFF). (Must-fix #4.)
+            guard shellScenePhase == .active else { return }
             let backupRepo = repo
             Task.detached(priority: .utility) {
                 await FolderBackup.catchUpIfDue(checkpoint: { await backupRepo.checkpointForBackup() })

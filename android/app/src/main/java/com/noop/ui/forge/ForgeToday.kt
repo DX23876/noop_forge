@@ -449,7 +449,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 )
             }
             .verticalScroll(scrollState).padding(padding)
-            .padding(horizontal = ForgeMetrics.screenPadding),
+            .padding(horizontal = ForgeMetrics.todayMargin),
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
     ) {
         val style = remember(layoutRevision) { DashboardStylePrefs.style(context) }
@@ -472,6 +472,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // today, so a past day does not repeat it.
             val healthAlert by viewModel.healthAlert.collectAsState()
             if (shown == today) healthAlert?.let { com.noop.ui.IllnessBanner(it) }
+            // When the strap sends only live heart rate, said where the wearer looks (iOS `StrapSyncWarningCard`).
+            if (shown == today) StrapSyncWarningCard(viewModel) { devicesOpen = true }
             // What NOOP is doing in the first week (`FirstWeekLine` in the core), so a new wearer knows why Charge is
             // still empty. Read again after each analysis pass.
             if (shown == today) {
