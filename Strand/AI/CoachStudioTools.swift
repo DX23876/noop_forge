@@ -193,9 +193,8 @@ extension CoachTool {
     }
 }
 
-/// The plan's shape for the tool schemas: the coach's format read by `StudioCoachBridge`. Only the keywords every
-/// provider accepts (`CoachTool.geminiSchema` keeps them all). Nested parts carry their fields as a description rather
-/// than as nested schemas, which keeps the definitions sent with every request small.
+/// The plan's shape for the tool schemas: the coach's format read by `StudioCoachBridge`.
+/// Some nested parts describe optional fields in prose to keep the tool definitions small.
 enum StudioToolSchema {
     static func list(_ item: [String: Any], _ description: String? = nil) -> [String: Any] {
         var out: [String: Any] = ["type": "array", "items": item]
@@ -215,8 +214,10 @@ enum StudioToolSchema {
 
     static let weekday = choice(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"])
 
-    static let exercise: [String: Any] = ["type": "object", "required": ["exercise_id"], "description":
-        "exercise_id (verbatim from find_exercises); set_count with reps (\"8\" or \"6-8\"), rir (0 to 6), percent_1rm "
+    static let exercise: [String: Any] = ["type": "object", "required": ["exercise_id"], "properties": [
+        "exercise_id": ["type": "string", "description": "Verbatim id from find_exercises."],
+    ], "description":
+        "set_count with reps (\"8\" or \"6-8\"), rir (0 to 6), percent_1rm "
         + "or weight_kg, tempo (\"3-1-1-0\"), duration_s for holds; or sets: [{kind: \(words(StudioSet.Kind.allCases)), "
         + "reps, rir, percent_1rm, weight_kg, backoff_share}]; warmup_sets, rest_s, superset (exercises sharing a number), "
         + "note."]
