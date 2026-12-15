@@ -66,7 +66,7 @@ struct ForgeStageLanes: View {
                 .pickerStyle(.inline)
             } label: {
                 Text(Image(systemName: "chart.xyaxis.line"))
-                    .font(.system(.subheadline, weight: .semibold))
+                    .font(ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.secondary)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
@@ -90,8 +90,9 @@ struct ForgeStageLanes: View {
             }
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
-        .task(id: night.session.startTs) {
-            nightHR = await repo.hrBuckets(from: night.session.startTs, to: night.session.endTs, bucketSeconds: 180)
+        // Keyed on the window the night now has, so a corrected bed or wake time reloads the line.
+        .task(id: [night.session.effectiveStartTs, night.session.endTs]) {
+            nightHR = await repo.hrBuckets(from: night.session.effectiveStartTs, to: night.session.endTs, bucketSeconds: 180)
         }
     }
 
@@ -109,7 +110,7 @@ struct ForgeStageLanes: View {
         let low = nightHR.filter { $0.bpm > 0 }.min { $0.bpm < $1.bpm || ($0.bpm == $1.bpm && $0.ts > $1.ts) }
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Heart rate").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text("Heart rate").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
                 if let low {
                     Text("Lowest \(Int(low.bpm.rounded())) bpm at \(Self.clock.string(from: Date(timeIntervalSince1970: TimeInterval(low.ts))))")
@@ -127,12 +128,12 @@ struct ForgeStageLanes: View {
         let color = StrandPalette.sleepStageColor(stage)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(stage.label).font(.system(.subheadline, weight: .semibold))
+                Text(stage.label).font(ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.text)
-                Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale))).font(.system(.subheadline, weight: .semibold)).foregroundStyle(color)
+                Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale))).font(ForgeFont.rowLabel).foregroundStyle(color)
                 Spacer(minLength: 8)
                 Text(ForgeNightNeed.durationWords(Int(minutes.rounded())))
-                    .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    .font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             }
             GeometryReader { geo in
                 ZStack(alignment: .topLeading) {
@@ -207,7 +208,7 @@ struct ForgeStageLanes: View {
                     AxisValueLabel(anchor: Self.anchor(value.index, of: 4)) {
                         if let date = value.as(Date.self) {
                             Text(verbatim: ForgeStageLanes.clock.string(from: date))
-                                .font(.system(.caption2, weight: .medium)).monospacedDigit()
+                                .font(ForgeFont.axis).monospacedDigit()
                                 .foregroundStyle(ForgeColor.secondary)
                         }
                     }
@@ -303,8 +304,9 @@ struct ForgeStageGraph: View {
                 .padding(.horizontal, 2)
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
-        .task(id: night.session.startTs) {
-            nightHR = await repo.hrBuckets(from: night.session.startTs, to: night.session.endTs, bucketSeconds: 60)
+        // Keyed on the window the night now has, so a corrected bed or wake time reloads the line.
+        .task(id: [night.session.effectiveStartTs, night.session.endTs]) {
+            nightHR = await repo.hrBuckets(from: night.session.effectiveStartTs, to: night.session.endTs, bucketSeconds: 60)
         }
         .onChange(of: night.session.startTs) { _, _ in selected = nil }
     }
@@ -342,13 +344,13 @@ struct ForgeStageGraph: View {
         let duration = Self.words(minutes)
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(stage.label).font(.system(.subheadline, weight: .semibold))
+                Text(stage.label).font(ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.text)
                 Text(verbatim: (Double(percent) / 100).formatted(.percent.locale(AppLanguage.activeLocale)))
-                    .font(.system(.subheadline, weight: .semibold))
+                    .font(ForgeFont.rowLabel)
                     .foregroundStyle(dimmed ? ForgeColor.tertiary : color)
                 Spacer(minLength: 8)
-                Text(duration).font(.system(.subheadline, weight: .semibold))
+                Text(duration).font(ForgeFont.rowLabel)
                     .foregroundStyle(ForgeColor.text)
             }
             GeometryReader { geo in
@@ -391,7 +393,7 @@ struct ForgeStageGraph: View {
             Spacer()
             Text(verbatim: clock.string(from: night.onsetDate.addingTimeInterval(span)))
         }
-        .font(.system(.caption2, weight: .medium)).monospacedDigit()
+        .font(ForgeFont.axis).monospacedDigit()
         .foregroundStyle(ForgeColor.secondary)
         .padding(.horizontal, 10)
         .accessibilityHidden(true)
@@ -404,7 +406,8 @@ struct ForgeStageGraph: View {
     private func insight(_ s: Stages) -> some View {
         if let sel = selected {
             let minutes = Self.minutes(sel, s)
-            if let r = StageTypicalRange.range(Self.coreStage(sel), days: repo.days) {
+            if let r = StageTypicalRange.range(Self.coreStage(sel), days: repo.days,
+                                               before: StoreReader.sleepEndDayKey(night.session.endTs)) {
                 let phrase: String = {
                     switch StageTypicalRange.verdict(minutes: minutes, range: r) {
                     case .above: return String(localized: "above your usual")

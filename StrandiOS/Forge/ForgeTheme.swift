@@ -173,6 +173,10 @@ enum ForgeFont {
         rounded(size, size >= 40 ? .light : size >= 24 ? .regular : .medium).monospacedDigit()
     }
     static let body = Font.system(.subheadline)
+    /// A row's name and figures in a card (a stage, its share and length): body size at semibold.
+    static let rowLabel = Font.system(.subheadline, weight: .semibold)
+    /// The clock marks under a timeline.
+    static let axis = Font.system(.caption2, weight: .medium)
     static let caption = Font.system(.footnote)
     static let overDate = Font.system(.footnote, weight: .semibold)
 }

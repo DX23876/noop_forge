@@ -24,8 +24,13 @@ public enum StageTypicalRange {
         public let remMin: Double?
         /// The stored efficiency, as a fraction or a percentage (import paths deliver both).
         public let efficiency: Double?
+        /// The day the night is filed under ("yyyy-MM-dd", the wake day), when the caller knows it; only a
+        /// range asked `before` a day needs it.
+        public let day: String?
 
-        public init(asleepMin: Double?, lightMin: Double?, deepMin: Double?, remMin: Double?, efficiency: Double?) {
+        public init(asleepMin: Double?, lightMin: Double?, deepMin: Double?, remMin: Double?, efficiency: Double?,
+                    day: String? = nil) {
+            self.day = day
             self.asleepMin = asleepMin
             self.lightMin = lightMin
             self.deepMin = deepMin
@@ -49,16 +54,20 @@ public enum StageTypicalRange {
 
     public static func rows(_ days: [DailyMetric]) -> [NightRow] {
         days.map { NightRow(asleepMin: $0.totalSleepMin, lightMin: $0.lightMin, deepMin: $0.deepMin,
-                            remMin: $0.remMin, efficiency: $0.efficiency) }
+                            remMin: $0.remMin, efficiency: $0.efficiency, day: $0.day) }
     }
 
     /// The stage's usual range over the last thirty stored nights (pass nil for time asleep), or nil below five
     /// nights with a value: a range drawn from a few nights would be a number pretending to be a baseline.
     ///
+    /// With `before` (the wake day of the night on screen) only the nights filed before that day count, so a
+    /// night from two months ago is measured against the month that led up to it, and no night against itself.
+    /// A row without a day cannot be placed and is left out then.
     /// Awake is not a stored daily column, so it is derived from time asleep and efficiency (time in bed less
     /// time asleep); an efficiency at or below 30 % is read as a broken value and skipped.
-    public static func range(_ stage: Stage?, nights: [NightRow]) -> Range? {
-        let values: [Double] = nights.suffix(NightSummaryFacts.typicalNights).compactMap { night in
+    public static func range(_ stage: Stage?, nights: [NightRow], before: String? = nil) -> Range? {
+        let earlier = before.map { cutoff in nights.filter { ($0.day ?? cutoff) < cutoff } } ?? nights
+        let values: [Double] = earlier.suffix(NightSummaryFacts.typicalNights).compactMap { night in
             switch stage {
             case nil:     return night.asleepMin
             case .light?: return night.lightMin
@@ -83,8 +92,8 @@ public enum StageTypicalRange {
     }
 
     /// The same, from the stored day rows the Apple screens already hold.
-    public static func range(_ stage: Stage?, days: [DailyMetric]) -> Range? {
-        range(stage, nights: rows(days))
+    public static func range(_ stage: Stage?, days: [DailyMetric], before: String? = nil) -> Range? {
+        range(stage, nights: rows(days), before: before)
     }
 
     public static func verdict(minutes: Double, range: Range) -> Verdict {

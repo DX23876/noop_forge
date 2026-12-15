@@ -915,21 +915,24 @@ public enum CoreCall {
                                       typicalAsleepMin: facts.typicalAsleepMin,
                                       typicalRestorativeMin: facts.typicalRestorativeMin))
         case "sleep.stageTypical":
-            // The stages graph's answer to a tapped stage: the wearer's usual range for each stage over the last
-            // thirty stored nights and where this night's minutes fall against it (`StageTypicalRange`, the
+            // The stages graph's answer to a tapped stage: the wearer's usual range for each stage over the
+            // thirty stored nights before it and where this night's minutes fall against it (`StageTypicalRange`, the
             // resolver the Mac and iPhone graphs read). The day rows come from the screen, as for
             // `sleep.nightFacts`; the night's own minutes too, so the verdict is about the night on screen.
             func number(_ row: [String: Any], _ key: String) -> Double? { (row[key] as? NSNumber)?.doubleValue }
             let nights = (args["nights"] as? [[String: Any]] ?? []).map {
                 StageTypicalRange.NightRow(asleepMin: number($0, "asleepMin"), lightMin: number($0, "lightMin"),
                                            deepMin: number($0, "deepMin"), remMin: number($0, "remMin"),
-                                           efficiency: number($0, "efficiency"))
+                                           efficiency: number($0, "efficiency"), day: $0["day"] as? String)
             }
+            // The night on screen, by its end: the range is the nights filed before its wake day, as on the Apple
+            // screens (the core names the day, so both platforms file the night alike).
+            let before = (args["nightEndTs"] as? NSNumber).map { StoreReader.sleepEndDayKey($0.intValue) }
             let minutes = args["minutes"] as? [String: Any] ?? [:]
             struct Entry: Encodable { let lo: Double, hi: Double, mean: Double, verdict: String }
             var out: [String: Entry] = [:]
             for stage in StageTypicalRange.Stage.allCases {
-                guard let range = StageTypicalRange.range(stage, nights: nights) else { continue }
+                guard let range = StageTypicalRange.range(stage, nights: nights, before: before) else { continue }
                 let tonight = (minutes[stage.rawValue] as? NSNumber)?.doubleValue ?? 0
                 out[stage.rawValue] = Entry(lo: range.lo, hi: range.hi, mean: range.mean,
                                             verdict: StageTypicalRange.verdict(minutes: tonight, range: range).rawValue)

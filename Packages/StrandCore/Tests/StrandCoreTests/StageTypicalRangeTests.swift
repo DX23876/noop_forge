@@ -80,4 +80,23 @@ final class StageTypicalRangeTests: XCTestCase {
         XCTAssertEqual(StageTypicalRange.range(.light, days: days)!.mean, 250, accuracy: 0.0001)
         XCTAssertEqual(StageTypicalRange.range(.wake, days: days)!.mean, 50, accuracy: 0.0001)
     }
+
+    /// A past night is measured against the nights filed before it, never against itself or later weeks.
+    func testRangeBeforeADayReadsOnlyTheNightsBeforeIt() {
+        let early = (1...6).map { StageTypicalRange.NightRow(asleepMin: 420, lightMin: nil, deepMin: nil,
+                                                              remMin: 60, efficiency: nil,
+                                                              day: String(format: "2026-10-%02d", $0)) }
+        let late = (1...6).map { StageTypicalRange.NightRow(asleepMin: 420, lightMin: nil, deepMin: nil,
+                                                             remMin: 120, efficiency: nil,
+                                                             day: String(format: "2026-12-%02d", $0)) }
+        let all = early + late
+        XCTAssertEqual(StageTypicalRange.range(.rem, nights: all, before: "2026-11-01")?.hi, 60)
+        XCTAssertEqual(StageTypicalRange.range(.rem, nights: all)?.hi, 120, "without a day the newest nights count")
+        XCTAssertNil(StageTypicalRange.range(.rem, nights: all, before: "2026-10-05"),
+                     "four nights before the day are too few for a range")
+        let undated = StageTypicalRange.NightRow(asleepMin: 420, lightMin: nil, deepMin: nil, remMin: 300,
+                                                 efficiency: nil)
+        XCTAssertEqual(StageTypicalRange.range(.rem, nights: early + [undated], before: "2026-11-01")?.hi, 60,
+                       "a row without a day is left out when a day is asked for")
+    }
 }

@@ -148,13 +148,13 @@ internal data class StageTypical(val lo: Double, val hi: Double, val mean: Doubl
     companion object {
         /**
          * Blocking; call off the main thread. Keyed by the core's stage names ("wake", "light", "deep", "rem"); a
-         * stage without five stored nights is absent. Null without a core.
+         * stage without five stored nights before the night ending at [endTs] is absent. Null without a core.
          */
-        fun of(summary: SleepSummary, days: List<DailyMetric>): Map<String, StageTypical>? {
+        fun of(summary: SleepSummary, days: List<DailyMetric>, endTs: Long): Map<String, StageTypical>? {
             if (!SwiftCore.available) return null
             val nights = JSONArray()
             for (day in days) {
-                val row = JSONObject()
+                val row = JSONObject().put("day", day.day)
                 day.totalSleepMin?.let { row.put("asleepMin", it) }
                 day.lightMin?.let { row.put("lightMin", it) }
                 day.deepMin?.let { row.put("deepMin", it) }
@@ -164,7 +164,8 @@ internal data class StageTypical(val lo: Double, val hi: Double, val mean: Doubl
             }
             val minutes = JSONObject()
             SleepSummary.stages.forEach { minutes.put(it, (summary.minutesByStage[it] ?: 0).toDouble()) }
-            val args = JSONObject().put("nights", nights).put("minutes", minutes)
+            // The night's end, so the core measures it against the nights filed before its wake day.
+            val args = JSONObject().put("nights", nights).put("minutes", minutes).put("nightEndTs", endTs)
             val answer = SwiftCore.call("sleep.stageTypical", args.toString()) ?: return null
             return runCatching {
                 val o = JSONObject(answer)
@@ -231,7 +232,7 @@ internal fun ForgeSleepStageGraph(night: CoreRead.Night, zone: ZoneId, viewModel
         }
     }
     val typical by produceState<Map<String, StageTypical>?>(null, night.startTs, night.endTs, days.size, revision) {
-        value = withContext(Dispatchers.IO) { StageTypical.of(summary, days) }
+        value = withContext(Dispatchers.IO) { StageTypical.of(summary, days, night.endTs) }
     }
     // The tapped stage, local to this card; a different night starts with none.
     var selected by remember(night.startTs, night.endTs) { mutableStateOf<String?>(null) }
