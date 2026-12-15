@@ -213,7 +213,7 @@ public enum CorePlans {
                                                    workouts: history.workouts, templates: history.templates,
                                                    dietPlanJSON: dietPlanJSON, today: today,
                                                    tzOffsetSeconds: TimeZone.current.secondsFromGMT()) else { return nil }
-        let byId = Dictionary(library.map { ($0.id, $0.title) }, uniquingKeysWith: { a, _ in a })
+        let byId = Dictionary(library.map { ($0.id, ExerciseTitles.title($0)) }, uniquingKeysWith: { a, _ in a })
         return LighterWeek(planId: program.id.uuidString, lifts: offer.lifts,
                            names: offer.lifts.map { byId[$0] ?? $0 }, throughDay: offer.throughDay)
     }
@@ -258,7 +258,7 @@ public enum CorePlans {
         let found = TestWeekCheck.suggestions(program: inputs.program, routines: inputs.routines,
                                               workouts: inputs.workouts, today: today, weightStepKg: weightStepKg)
         guard !found.isEmpty else { return nil }
-        let names = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0.title) },
+        let names = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, ExerciseTitles.title($0)) },
                                uniquingKeysWith: { a, _ in a })
         return TestWeek(planId: inputs.program.id.uuidString, suggestions: found.map {
             TestWeekSuggestion(entryId: $0.entryId.uuidString, exerciseId: $0.exerciseId,
@@ -894,7 +894,7 @@ public enum CorePlans {
                 PreviewRoutine(title: routine.title, shownTitle: PlanBoardText.session(routine.title),
                                minutes: SessionEstimate.minutes(routine),
                                lines: routine.exercises.map { entry in
-                                   let name = byId[entry.exerciseId]?.title ?? entry.exerciseId
+                                   let name = byId[entry.exerciseId].map { ExerciseTitles.title($0) } ?? entry.exerciseId
                                    let work = entry.sets.filter { $0.phase == .work }
                                    guard let first = work.first else { return name }
                                    if let low = first.repsMin {
@@ -917,7 +917,7 @@ public enum CorePlans {
                                    }
                                    let slot = draft?.slots[entry.id]
                                    return PreviewEntry(exerciseId: entry.exerciseId,
-                                                       name: byId[entry.exerciseId]?.title ?? entry.exerciseId,
+                                                       name: byId[entry.exerciseId].map { ExerciseTitles.title($0) } ?? entry.exerciseId,
                                                        sets: sets, reason: reasonKey(draft?.reasons[entry.id]),
                                                        pattern: slot?.pattern.rawValue, occurrence: slot?.occurrence,
                                                        primary: byId[entry.exerciseId]?.primaryMuscleId.map { [$0] } ?? [],
@@ -1020,7 +1020,7 @@ extension CorePlans {
             exercises: routine.exercises.map { entry in
                 RoutineExerciseDetail(
                     id: entry.id.uuidString, exerciseId: entry.exerciseId,
-                    title: exercises[entry.exerciseId]?.title ?? entry.exerciseId,
+                    title: exercises[entry.exerciseId].map { ExerciseTitles.title($0) } ?? entry.exerciseId,
                     mode: (exercises[entry.exerciseId]?.mode ?? .weightReps).rawValue,
                     restSeconds: entry.restSeconds, warmupRestSeconds: entry.warmupRestSeconds,
                     supersetId: entry.supersetId?.uuidString, note: entry.note,

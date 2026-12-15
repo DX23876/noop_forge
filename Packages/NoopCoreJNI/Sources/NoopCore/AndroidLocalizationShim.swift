@@ -1,5 +1,6 @@
 import Foundation
 import StrandCore
+import StrandTraining
 
 /// The wearer's language for text the shared code writes itself (a goal's reason, a Momentum line), read from the
 /// Apple String Catalog the Android build ships per language (`core-l10n/<language>.l10n`, generated from
@@ -56,6 +57,8 @@ public enum CoreLocalization {
         let code = language?.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map { String($0).lowercased() }
         FoodCatalog.nameLanguage = code ?? "en"
         JournalLanguage.tag = language?.isEmpty == false ? language! : "en"
+        // The exercise names (`ExerciseTitles`) read the same tag: Android has no localized bundle to ask.
+        ExerciseTitles.languageTag = language?.isEmpty == false ? language! : "en"
         // `AppLanguage.activeLocale` is memoised and reads this tag on Android: a language chosen after a first read
         // must reach the date and weekday words too.
         AppClock.invalidate()

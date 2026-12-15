@@ -39,7 +39,7 @@ final class TrainingProgressModel: ObservableObject {
 
     func name(_ track: ProgressTrack) -> String {
         switch track.subject {
-        case .lift(let id): return names[id] ?? String(localized: "Exercise")
+        case .lift(let id): return names[id].map { ExerciseNameText.title(id: id, fallback: $0) } ?? String(localized: "Exercise")
         case .sport(let label, _): return WorkoutSource.localizedDisplaySport(label)
         }
     }

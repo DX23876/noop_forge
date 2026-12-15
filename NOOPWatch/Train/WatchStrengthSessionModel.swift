@@ -169,7 +169,7 @@ final class WatchStrengthSessionModel {
     func title(ofExercise index: Int) -> String {
         guard let draft, draft.exercises.indices.contains(index) else { return "" }
         let id = draft.exercises[index].exerciseId
-        return definitions[id]?.title ?? id
+        return definitions[id].map { ExerciseTitles.title($0) } ?? id
     }
 
     func definition(ofExercise index: Int) -> TrainingExercise? {

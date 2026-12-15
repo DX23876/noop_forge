@@ -37,7 +37,7 @@ enum CoreStudioEditor {
                   let setup = CoreStudio.decode(StudioSetup.self, args["setup"]) else { return CoreStudio.error("swap") }
             let options = StudioSwap.options(for: exercise.exerciseId, session: session, setup: setup,
                                              catalogue: studio.exercises, held: StudioStrengthEdit.held())
-            return CoreStudio.object(["options": options.map { ["id": $0.id, "title": $0.title] }])
+            return CoreStudio.object(["options": options.map { ["id": $0.id, "title": ExerciseNameText.title($0)] }])
         case "studio.editor.prefs":
             guard var prefs = CoreStudio.decode(StudioStrengthPrefs.self, args["prefs"]),
                   let recommended = CoreStudio.decode(StudioStrengthPrefs.self, args["recommended"]) else {

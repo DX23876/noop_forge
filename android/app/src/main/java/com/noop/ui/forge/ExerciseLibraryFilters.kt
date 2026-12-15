@@ -16,7 +16,7 @@ internal data class ExerciseLibraryFilters(val query: String = "", val region: S
                 (muscle == null || muscle in e.matchingMuscles) &&
                 (equipment == null || (equipment == "available" && e.id in availableIds) || equipment in e.equipment) &&
                 (mode == null || mode == e.mode) && (!favoritesOnly || e.id in favorites) &&
-                (needle.isEmpty() || (listOf(e.title) + e.aliases + e.matchingMuscles + e.equipment +
+                (needle.isEmpty() || (listOf(e.title, e.englishTitle) + e.aliases + e.matchingMuscles + e.equipment +
                     e.matchingMuscles.mapNotNull(muscles::get) + e.equipment.mapNotNull(equipmentNames::get))
                     .any { searchable(it).contains(needle) })
         }

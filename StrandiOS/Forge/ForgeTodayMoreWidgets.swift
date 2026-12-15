@@ -228,7 +228,7 @@ struct ForgeNextSessionWidget: View {
         }
         .task(id: repo.derivedReload) {
             let plan = await repo.nativeTrainingPlan()
-            names = Dictionary((await repo.nativeTrainingExercises()).map { ($0.id, $0.title) }, uniquingKeysWith: { a, _ in a })
+            names = Dictionary((await repo.nativeTrainingExercises()).map { ($0.id, ExerciseNameText.title($0)) }, uniquingKeysWith: { a, _ in a })
             let cal = Calendar.current
             let today = cal.startOfDay(for: Date())
             week = (0..<7).compactMap { offset in

@@ -48,7 +48,8 @@ struct StrengthSessionHighlights: Sendable {
         for exercise in workout.exercises {
             let definition = exercises[exercise.exerciseId]
             let mode = definition?.mode ?? .weightReps
-            let title = definition?.title ?? exercise.exerciseId
+            // Shown, never stored: the name in the app's language (`ExerciseTitles`).
+            let title = definition.map { ExerciseTitles.title($0) } ?? exercise.exerciseId
             let performed = exercise.sets
                 .filter { $0.phase == .work && $0.isCompleted }
                 .map(TrainingPerformanceHistory.PerformedSet.init)

@@ -87,7 +87,8 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         self.draft = draft
         self.repo = repo
         self.controller = controller
-        self.exerciseTitles = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0.title) })
+        // Names as the wearer reads them (Lock Screen, watch, notices); nothing here is stored.
+        self.exerciseTitles = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, ExerciseNameText.title($0)) })
         self.exerciseModes = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0.mode) })
         self.strapBuzz = strapBuzz
         self.strapLog = strapLog

@@ -211,8 +211,9 @@ struct WatchExerciseProgressView: View {
 
 enum WatchProgressFormat {
     static func title(_ exerciseId: String, pack: WatchTrainingPack?) -> String {
-        pack?.exercises.first { $0.id == exerciseId }?.title
+        let english = pack?.exercises.first { $0.id == exerciseId }?.title
             ?? BundledExerciseCatalog.exercises.first { $0.id == exerciseId }?.title ?? exerciseId
+        return ExerciseTitles.title(id: exerciseId, english: english)
     }
 
     static func weight(_ record: WatchStrengthProgress.Record, pounds: Bool) -> String {

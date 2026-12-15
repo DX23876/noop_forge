@@ -7,7 +7,9 @@ import org.json.JSONObject
 object CoreTrainingLibrary {
     data class Row(val id: String, val title: String, val mode: String, val source: String,
                    val primaryMuscle: String?, val aliases: List<String>, val region: String,
-                   val primary: List<String>, val secondary: List<String>, val equipment: List<String>, val matchingMuscles: List<String>)
+                   val primary: List<String>, val secondary: List<String>, val equipment: List<String>, val matchingMuscles: List<String>,
+                   /** The stored English name; `title` is the shown one, in the app's language (core `ExerciseTitles`). */
+                   val englishTitle: String = title)
     data class Catalog(val exercises: List<Row>, val muscles: List<String>, val equipment: List<String>,
                        val regions: List<String>, val modes: List<String>, val provider: String,
                        val licence: String, val attribution: String?, val availableExerciseIds: List<String> = emptyList(),
@@ -55,7 +57,8 @@ object CoreTrainingLibrary {
     }
     private fun row(o: JSONObject) = Row(o.getString("id"), o.getString("title"), o.getString("mode"),
         o.getString("source"), o.string("primaryMuscle"), o.strings("aliases"), o.getString("region"),
-        o.strings("primary"), o.strings("secondary"), o.strings("equipment"), o.strings("matchingMuscles"))
+        o.strings("primary"), o.strings("secondary"), o.strings("equipment"), o.strings("matchingMuscles"),
+        o.optString("englishTitle", o.getString("title")))
     private fun call(op: String, args: JSONObject = JSONObject()): String? =
         if (SwiftCore.available) SwiftCore.call(op, args.toString()) else null
     private fun <T> parse(json: String, read: (JSONObject) -> T): T? = runCatching {

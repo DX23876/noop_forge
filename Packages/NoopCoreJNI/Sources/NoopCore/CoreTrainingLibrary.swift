@@ -7,12 +7,15 @@ import WhoopStore
 /// localizes labels and chooses an exercise; no records or anatomy are recalculated in Kotlin.
 public enum CoreTrainingLibrary {
     public struct Row: Encodable {
-        public var id: String, title: String, mode: String, source: String
+        /// `title` is the name to show, in the app's language (`ExerciseTitles`); `englishTitle` the stored one, which
+        /// the host's search also matches.
+        public var id: String, title: String, englishTitle: String, mode: String, source: String
         public var primaryMuscle: String?
         public var aliases: [String], region: String, primary: [String], secondary: [String], equipment: [String], matchingMuscles: [String]
         init(_ exercise: TrainingExercise) {
             let info = TrainingLibraryPreparation.Info(exercise)
-            id = exercise.id; title = exercise.title; mode = exercise.mode.rawValue; source = exercise.source.rawValue
+            id = exercise.id; title = ExerciseTitles.title(exercise); englishTitle = exercise.title
+            mode = exercise.mode.rawValue; source = exercise.source.rawValue
             primaryMuscle = info.primary.first; aliases = exercise.aliases
             region = info.region.rawValue; primary = info.primary; secondary = info.secondary; equipment = info.equipment; matchingMuscles = info.matchingMuscles
         }
@@ -70,7 +73,8 @@ public enum CoreTrainingLibrary {
 
     public static func catalog(store: WhoopStore, availableEquipment: Set<String> = []) async throws -> Catalog {
         await CoreTraining.prepare(store: store)
-        let exercises = try await store.trainingExercises()
+        // In the order of the shown names, so a translated library still reads A to Z (`ExerciseTitles`).
+        let exercises = ExerciseTitles.sortedByShownTitle(try await store.trainingExercises())
         let rows = exercises.map(Row.init)
         let rights = BundledExerciseCatalog.rights
         return Catalog(exercises: rows, muscles: TrainingMuscleCatalog.all.map(\.id),

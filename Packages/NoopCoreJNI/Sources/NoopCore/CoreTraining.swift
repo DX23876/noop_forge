@@ -75,7 +75,8 @@ public enum CoreTraining {
 
         init(_ m: MuscleAnalyticsSnapshot) {
             func evidence(_ rows: [MuscleMetricEvidence]) -> [Evidence] {
-                rows.prefix(10).map { Evidence(exercise: $0.exerciseTitle, session: $0.sessionTitle) }
+                rows.prefix(10).map { Evidence(exercise: ExerciseTitles.title(id: $0.exerciseId, english: $0.exerciseTitle),
+                                               session: $0.sessionTitle) }
             }
             balance = m.balance.readings.map {
                 Balance(muscleId: $0.muscleId, effectiveSets: $0.effectiveSets, share: $0.distributionShare,
@@ -91,7 +92,8 @@ public enum CoreTraining {
             strength = m.strength.readings.map {
                 Strength(muscleId: $0.muscleId, slopePerWeek: $0.normalizedSlopePerWeek, direction: $0.direction.rawValue,
                          exercises: $0.exerciseEvidence.map {
-                             StrengthExercise(title: $0.exerciseTitle, points: $0.pointCount,
+                             StrengthExercise(title: ExerciseTitles.title(id: $0.exerciseId, english: $0.exerciseTitle),
+                                              points: $0.pointCount,
                                               slopePerWeek: $0.normalizedSlopePerWeek, unclear: $0.directionIsUnclear)
                          })
             }
@@ -195,9 +197,9 @@ public enum CoreTraining {
                 volumeKg: session.exercises.reduce(0) { total, exercise in
                     total + exercise.source.workingSets.reduce(0) { $0 + ($1.weightKg ?? 0) * Double($1.reps ?? 0) }
                 },
-                exercises: session.exercises.map { $0.source.title }, exerciseCount: session.workout.exercises.count,
+                exercises: session.exercises.map { shownTitle($0.source) }, exerciseCount: session.workout.exercises.count,
                 lines: session.exercises.map { exercise in
-                    Line(title: exercise.source.title, sets: exercise.source.workingSets.map {
+                    Line(title: shownTitle(exercise.source), sets: exercise.source.workingSets.map {
                         Line.Entry(weightKg: $0.weightKg, reps: $0.reps, durationS: $0.durationS, distanceM: $0.distanceM)
                     })
                 })
@@ -212,7 +214,8 @@ public enum CoreTraining {
         let tonnes = StrengthWeeklyVolume.tonnes(sessions.map { .init(startTs: $0.startTs, volumeKg: $0.volumeKg) },
                                                  now: Date(timeIntervalSince1970: TimeInterval(now)),
                                                  firstWeekday: weekStartsOn == .sunday ? 1 : 2)
-        return Snapshot(exercises: exercises, plan: plan, workouts: workouts, draft: draft, strength: sessions,
+        // Names in the app's language for the screens (`ExerciseTitles`); Kotlin reads them and sends none back.
+        return Snapshot(exercises: exercises.map(shown), plan: plan, workouts: workouts, draft: draft, strength: sessions,
                         weeklyTonnes: tonnes, fourWeekChange: StrengthWeeklyVolume.fourWeekChange(tonnes),
                         muscleLoad: load.byMuscle, workingSets: load.workingSets, mappedSets: load.mappedSets,
                         week: week(plan: plan, workouts: workouts,
@@ -226,6 +229,19 @@ public enum CoreTraining {
                             (routine.id.uuidString,
                              RoutineEditing.weekdays(of: routine.id, in: plan.schedule).map(\.rawValue).sorted())
                         }, uniquingKeysWith: { first, _ in first }))
+    }
+
+    /// An exercise as the screens show it: its name in the app's language. Only for what is encoded for Kotlin, which
+    /// never writes a definition back; the store keeps the English title.
+    static func shown(_ exercise: TrainingExercise) -> TrainingExercise {
+        var copy = exercise
+        copy.title = ExerciseTitles.title(exercise)
+        return copy
+    }
+
+    /// A logged exercise's name in the app's language, by the catalogue id it was logged under.
+    static func shownTitle(_ exercise: HevyExercise) -> String {
+        ExerciseTitles.title(id: exercise.templateId ?? "", english: exercise.title)
     }
 
     // MARK: Writes (Apple: Repository's native training functions)
@@ -284,7 +300,7 @@ public enum CoreTraining {
 
     public static func starters(store: WhoopStore) async -> [Starter] {
         await prepare(store: store)
-        let titles = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0.title) },
+        let titles = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, ExerciseTitles.title($0)) },
                                 uniquingKeysWith: { first, _ in first })
         return TrainingStarterCatalog.starterRoutines().enumerated().map { index, routine in
             Starter(index: index, title: routine.title, exercises: routine.exercises.compactMap { titles[$0.exerciseId] })

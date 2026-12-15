@@ -189,8 +189,7 @@ struct ExerciseMusclePickerView: View {
         var primary: [TrainingExercise] = [], secondary: [TrainingExercise] = []
         for exercise in exercises {
             guard needle.isEmpty
-                    || exercise.title.localizedCaseInsensitiveContains(needle)
-                    || ExerciseNameText.title(exercise).localizedCaseInsensitiveContains(needle)
+                    || ExerciseNameText.matches(exercise, query: needle)
                     || exercise.equipmentIds.contains(where: {
                         TrainingDisplayNames.equipment($0).localizedCaseInsensitiveContains(needle) })
             else { continue }

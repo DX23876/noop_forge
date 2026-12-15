@@ -1390,7 +1390,7 @@ struct PlanBoardView: View {
                     TrainingExercisePicture(exercise: exercise, outlined: false)
                 }
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    Text(exercise?.title ?? entry.exerciseId)
+                    Text(exercise.map { ExerciseNameText.title($0) } ?? entry.exerciseId)
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(2).multilineTextAlignment(.leading)
@@ -1575,7 +1575,7 @@ struct PlanBoardSwapSheet: View {
     private func row(_ exercise: TrainingExercise, chosen: Bool) -> some View {
         HStack(spacing: NoopMetrics.space3) {
             TrainingExercisePicture(exercise: exercise)
-            Text(exercise.title).font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textPrimary)
+            Text(ExerciseNameText.title(exercise)).font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textPrimary)
             Spacer()
             if chosen { Image(systemName: "pin.fill").foregroundStyle(TrainingMuscleMapAppearance.accent) }
         }

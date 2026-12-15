@@ -2,6 +2,7 @@ import Foundation
 import StrandAnalytics
 import WhoopStore
 import StrandCore
+import StrandTraining
 
 /// Shared history preparation; Apple and Android read the same lane units, coverage and adaptations.
 enum TrainingHistoryPreparation {
@@ -109,7 +110,8 @@ enum TrainingHistoryPreparation {
                 if let id = exercise.templateId, titles[id] == nil { titles[id] = exercise.title }
             }
         }
-        return ids.map { LiftChoice(id: $0, title: source.templates[$0]?.title ?? titles[$0] ?? $0,
+        // The name shown on both platforms, in the app's language (`ExerciseTitles`); the id stays the key.
+        return ids.map { LiftChoice(id: $0, title: ExerciseTitles.title(id: $0, english: source.templates[$0]?.title ?? titles[$0] ?? $0),
                                     sessions: sessions[$0] ?? 0) }
     }
 

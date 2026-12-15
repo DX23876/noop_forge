@@ -1,6 +1,7 @@
 import Foundation
 import StrandAnalytics
 import StrandCore
+import StrandTraining
 import WhoopStore
 
 /// Strength and Cardio read models for Android. Both use the pure preparation the Apple models run;
@@ -70,7 +71,9 @@ public enum CoreTrainingReports {
             activeWeeks = value.activeWeekCount; observedWeeks = value.observedWeekCount
             longestStreak = value.longestActiveWeekStreak
             records = value.personalRecords.map {
-                Record(exerciseId: $0.exerciseId, exerciseTitle: $0.exerciseTitle, workoutId: $0.workoutId,
+                Record(exerciseId: $0.exerciseId,
+                       exerciseTitle: ExerciseTitles.title(id: $0.exerciseId, english: $0.exerciseTitle),
+                       workoutId: $0.workoutId,
                        timestamp: $0.timestamp, estimatedOneRepMaxKg: $0.estimatedOneRepMaxKg)
             }
         }
@@ -114,7 +117,9 @@ public enum CoreTrainingReports {
         public struct LoggedExercise: Encodable {
             public var title: String, sets: [LoggedSet]
             init(_ value: HevyExercise) {
-                title = value.title; sets = value.sets.map(LoggedSet.init)
+                // Shown only: the name in the app's language by the catalogue id it was logged under.
+                title = ExerciseTitles.title(id: value.templateId ?? "", english: value.title)
+                sets = value.sets.map(LoggedSet.init)
             }
         }
         public struct LoggedSession: Encodable {
@@ -275,7 +280,9 @@ public enum CoreTrainingReports {
                                                                     catalogue: history.templates, offset: offset) }
         let exercise = Exercise(selectedId: selected,
             choices: prepared.choices.map { .init(id: $0.templateId,
-                title: history.templates[$0.templateId]?.title ?? $0.templateId, sessions: $0.sessions) },
+                title: ExerciseTitles.title(id: $0.templateId,
+                                            english: history.templates[$0.templateId]?.title ?? $0.templateId),
+                sessions: $0.sessions) },
             points: progress?.points.map { Point(day: $0.day, startTs: $0.startTs,
                                                  value: progress?.isVolume == true ? $0.volumeLoadKg : $0.bestE1RMKg) } ?? [],
             trend: progress?.line.map(Trend.init), isVolume: progress?.isVolume ?? false,

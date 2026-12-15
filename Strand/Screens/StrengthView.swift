@@ -246,7 +246,7 @@ struct StrengthView: View {
                         ForEach(value.personalRecords.prefix(4)) { record in
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(record.exerciseTitle).font(StrandFont.subhead.weight(.semibold))
+                                    Text(ExerciseNameText.title(id: record.exerciseId, fallback: record.exerciseTitle)).font(StrandFont.subhead.weight(.semibold))
                                     Text(Date(timeIntervalSince1970: TimeInterval(record.timestamp)), style: .date)
                                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                                 }
@@ -945,7 +945,7 @@ struct StrengthView: View {
     private var exercisePicker: some View {
         Menu {
             ForEach(model.exerciseChoices.prefix(30)) { entry in
-                let exerciseLabel = exerciseTitle(entry.templateId) + "  ·  \(entry.sessions)×"
+                let exerciseLabel = shownExerciseTitle(entry.templateId) + "  ·  \(entry.sessions)×"
                 Button {
                     Task { await model.select(entry.templateId) }
                 } label: {
@@ -954,7 +954,7 @@ struct StrengthView: View {
             }
         } label: {
             HStack(spacing: 5) {
-                Text(model.selectedTemplateId.map(exerciseTitle) ?? String(localized: "Pick an exercise"))
+                Text(model.selectedTemplateId.map(shownExerciseTitle) ?? String(localized: "Pick an exercise"))
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
@@ -1673,6 +1673,11 @@ struct StrengthView: View {
         templates[id]?.title
             ?? workouts.lazy.flatMap(\.exercises).first { $0.templateId == id }?.title
             ?? id
+    }
+
+    /// `exerciseTitle` in the app's language, for the screen; the coach's summary keeps the English one.
+    private func shownExerciseTitle(_ id: String) -> String {
+        ExerciseNameText.title(id: id, fallback: exerciseTitle(id))
     }
 
     private func matchedRow(_ summary: StrengthSessionSummary) -> WorkoutRow? {

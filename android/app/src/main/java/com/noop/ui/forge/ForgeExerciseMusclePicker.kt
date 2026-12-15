@@ -78,7 +78,7 @@ internal fun ForgeExerciseMusclePicker(catalog: CoreTrainingLibrary.Catalog, onC
     fun matches(id: String): Boolean {
         if (needle.isEmpty()) return true
         val row = rows[id] ?: return false
-        return row.title.contains(needle, ignoreCase = true) ||
+        return row.title.contains(needle, ignoreCase = true) || row.englishTitle.contains(needle, ignoreCase = true) ||
             row.equipment.any { (equipmentLabels[it] ?: it).contains(needle, ignoreCase = true) }
     }
     val primary = group?.primary.orEmpty().filter(::matches).mapNotNull(rows::get)

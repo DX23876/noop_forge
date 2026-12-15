@@ -586,7 +586,7 @@ struct WatchExerciseMediaView: View {
                     WatchExerciseInstructionsView(definition: definition)
                 } label: {
                     HStack(spacing: 4) {
-                        Text(definition.title)
+                        Text(ExerciseTitles.title(definition))
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
                         Image(systemName: "info.circle")
@@ -598,7 +598,7 @@ struct WatchExerciseMediaView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint(Text("Shows how the exercise is done"))
             } else {
-                Text(definition?.title ?? exerciseId)
+                Text(definition.map { ExerciseTitles.title($0) } ?? exerciseId)
                     .font(ForgeWatchPalette.Font.label)
                     .foregroundStyle(ForgeWatchPalette.primaryText)
                     .lineLimit(2)
@@ -696,7 +696,7 @@ struct WatchExercisePickerView: View {
                 model.addExercise(exercise)
                 dismiss()
             } label: {
-                Text(exercise.title)
+                Text(ExerciseTitles.title(exercise))
                     .font(ForgeWatchPalette.Font.label)
                     .foregroundStyle(ForgeWatchPalette.primaryText)
             }
@@ -706,7 +706,8 @@ struct WatchExercisePickerView: View {
             // The wearer's own exercises; before the first training pack, the bundled catalogue.
             let own = link.trainingPack?.exercises ?? []
             let source = own.isEmpty ? BundledExerciseCatalog.exercises : own
-            choices = source.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+            choices = ExerciseTitles.sortedByShownTitle(
+                source.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending })
         }
     }
 }
@@ -871,7 +872,7 @@ struct WatchExerciseInstructionsView: View {
             }
             .scenePadding(.horizontal)
         }
-        .navigationTitle(definition.title)
+        .navigationTitle(ExerciseTitles.title(definition))
         .watchCanvas()
     }
 }

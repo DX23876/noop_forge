@@ -488,7 +488,7 @@ struct StrengthSessionDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(block.title)
+                    Text(ExerciseNameText.title(id: block.templateId ?? "", fallback: block.title))
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)

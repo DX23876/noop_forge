@@ -641,7 +641,7 @@ struct TrainingHubView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(routine.title).font(.headline)
-                            Text(routine.exercises.compactMap { model.exerciseById[$0.exerciseId]?.title }.joined(separator: " · "))
+                            Text(routine.exercises.compactMap { model.exerciseById[$0.exerciseId].map { ExerciseNameText.title($0) } }.joined(separator: " · "))
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         }.padding(.vertical, 4)
                     }
@@ -839,7 +839,7 @@ private struct TrainingRoutineImportPreviewView: View {
                         if !preview.result.newExercises.isEmpty {
                             Label("New exercises to add: \(preview.result.newExercises.count)",
                                   systemImage: "plus.circle")
-                            Text(preview.result.newExercises.map(\.title).formatted(.list(type: .and)))
+                            Text(preview.result.newExercises.map { ExerciseNameText.title($0) }.formatted(.list(type: .and)))
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         }
                         if preview.result.skippedExercises > 0 {
@@ -872,8 +872,8 @@ private struct TrainingRoutineImportPreviewView: View {
 
     private func routineSummary(_ routine: TrainingRoutine) -> String {
         let names = routine.exercises.prefix(3).compactMap { slot in
-            exercises[slot.exerciseId]?.title
-                ?? preview.result.newExercises.first { $0.id == slot.exerciseId }?.title
+            (exercises[slot.exerciseId] ?? preview.result.newExercises.first { $0.id == slot.exerciseId })
+                .map { ExerciseNameText.title($0) }
         }
         let more = routine.exercises.count > 3 ? ", …" : ""
         return String(localized: "\(routine.exercises.count) exercises") + " · " + names.joined(separator: ", ") + more
@@ -1080,7 +1080,7 @@ struct StrengthWorkoutSummaryView: View {
     }
 
     private func routineTargetsText(_ update: RoutineTargetUpdate) -> String {
-        let names = update.exerciseIds.map { exerciseById[$0]?.title ?? $0 }
+        let names = update.exerciseIds.map { exerciseById[$0].map { ExerciseNameText.title($0) } ?? $0 }
             .formatted(.list(type: .and))
         return String(localized: "Today's weights or repetitions differ from your routine for \(names). Save them as the targets for your next session?")
     }
@@ -1174,7 +1174,7 @@ struct StrengthWorkoutSummaryView: View {
                 NoopCard {
                     VStack(alignment: .leading, spacing: 7) {
                         HStack {
-                            Text(definition?.title ?? exercise.exerciseId)
+                            Text(definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId)
                                 .font(StrandFont.subhead.weight(.semibold))
                             Spacer()
                             if exercise.supersetId != nil {
@@ -1622,7 +1622,7 @@ struct NativeWorkoutLoggerView: View {
                                 titleVisibility: .visible) {
                 if let swap = painSwap {
                     ForEach(swap.suggestions, id: \.id) { other in
-                        Button(other.title) { model.replaceExercise(swap.entryId, with: other); painSwap = nil }
+                        Button(ExerciseNameText.title(other)) { model.replaceExercise(swap.entryId, with: other); painSwap = nil }
                     }
                     Button(JointPainText.library) {
                         replacementExerciseId = swap.entryId; painSwap = nil; showingExercises = true
@@ -1926,7 +1926,7 @@ struct NativeWorkoutLoggerView: View {
     private func forgeExerciseRow(_ index: Int, prefix: LocalizedStringKey? = nil, action: @escaping () -> Void) -> some View {
         let exercise = model.draft.exercises[index]
         let definition = exercises.first { $0.id == exercise.exerciseId }
-        let title = definition?.title ?? exercise.exerciseId
+        let title = definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId
         let done = !exercise.sets.isEmpty && exercise.sets.allSatisfy(\.isCompleted)
         let started = exercise.sets.contains(where: \.isCompleted)
         return Button(action: action) {
@@ -2143,7 +2143,7 @@ struct NativeWorkoutLoggerView: View {
                     // The name opens the exercise's page: how to do it, records and recent sessions.
                     Button { detailExercise = definition } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(definition?.title ?? exercise.exerciseId).font(forgeSkin ? StrandFont.title2 : StrandFont.headline)
+                            Text(definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId).font(forgeSkin ? StrandFont.title2 : StrandFont.headline)
                                 .foregroundStyle(definition == nil || forgeSkin ? StrandPalette.textPrimary : StrandPalette.accent)
                                 .multilineTextAlignment(.leading)
                             Text(definition?.primaryMuscleId.map(TrainingDisplayNames.muscle) ?? "")
@@ -2198,7 +2198,7 @@ struct NativeWorkoutLoggerView: View {
                         Button("Exercise history") {
                             historyRequest = TrainingHistoryRequest(
                                 id: exercise.exerciseId,
-                                title: definition?.title ?? exercise.exerciseId,
+                                title: definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId,
                                 mode: definition?.mode ?? .weightReps,
                                 unilateral: definition?.isUnilateral == true)
                         }
@@ -2241,7 +2241,7 @@ struct NativeWorkoutLoggerView: View {
                     Text(note).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary).lineLimit(2)
                 }
                 if forgeSkin { forgeGuidance(exercise, definition: definition) }
-                exerciseChips(exercise, title: definition?.title ?? exercise.exerciseId)
+                exerciseChips(exercise, title: definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId)
                 setTable(exerciseIndex, exercise,
                          mode: TrainingSetColumns.effectiveMode(definition?.mode ?? .weightReps,
                                                                 semantics: exercise.equipmentSnapshot?.loadSemantics),
@@ -2277,7 +2277,7 @@ struct NativeWorkoutLoggerView: View {
         return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 HStack {
-                    Text(definition?.title ?? exercise.exerciseId).font(StrandFont.headline)
+                    Text(definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId).font(StrandFont.headline)
                     Spacer()
                     Text("\(exercise.sets.filter(\.isCompleted).count)/\(exercise.sets.count)")
                         .font(StrandFont.caption.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
@@ -2647,7 +2647,7 @@ struct NativeWorkoutLoggerView: View {
                     .frame(width: 48, height: 48)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Exercise demonstration for \(exercise.title)"))
+            .accessibilityLabel(String(localized: "Exercise demonstration for \(ExerciseNameText.title(exercise))"))
         }
     }
 
@@ -2662,7 +2662,7 @@ struct NativeWorkoutLoggerView: View {
                     // The animations are drawn on white; a full-width plate keeps them from reading as a square.
                     .background(forgeSkin ? Color.white : Color.clear,
                                 in: RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
-                    .accessibilityLabel(String(localized: "Exercise demonstration for \(exercise.title)"))
+                    .accessibilityLabel(String(localized: "Exercise demonstration for \(ExerciseNameText.title(exercise))"))
                 Text(ExerciseMediaStore.Provider.displayCredit)
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
@@ -4098,7 +4098,7 @@ private struct RoutineEditorView: View {
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text((exercises.first { $0.id == routine.exercises[index].exerciseId }?.title
+                                Text((exercises.first { $0.id == routine.exercises[index].exerciseId }.map { ExerciseNameText.title($0) }
                                       ?? routine.exercises[index].exerciseId) as String)
                                 if routine.exercises[index].supersetId != nil {
                                     Label("Superset", systemImage: "link")
@@ -4277,7 +4277,7 @@ private struct TrainingRoutinePreviewView: View {
                             .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textTertiary)
                             .frame(width: 24)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(exercises[entry.exerciseId]?.title ?? entry.exerciseId)
+                            Text(exercises[entry.exerciseId].map { ExerciseNameText.title($0) } ?? entry.exerciseId)
                                 .font(StrandFont.headline)
                             Text("\(entry.sets.filter { $0.phase == .work }.count) working sets · \(entry.restSeconds) sec rest")
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -4374,7 +4374,7 @@ private struct RoutineExerciseEditor: View {
             }
         }
         .forgeListBackground()
-        .navigationTitle(exercise?.title ?? String(localized: "Exercise"))
+        .navigationTitle(exercise.map { ExerciseNameText.title($0) } ?? String(localized: "Exercise"))
     }
 }
 

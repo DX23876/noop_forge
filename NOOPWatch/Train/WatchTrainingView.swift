@@ -292,7 +292,7 @@ struct WatchRoutineDetailView: View {
     }
 
     private func title(_ id: String) -> String {
-        link.trainingPack?.exercises.first { $0.id == id }?.title ?? id
+        link.trainingPack?.exercises.first { $0.id == id }.map { ExerciseTitles.title($0) } ?? id
     }
 
     /// "3 × 8–12 · 60 kg": working sets, the repetition range, the target load when the plan names one.
