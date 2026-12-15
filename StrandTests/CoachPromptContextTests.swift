@@ -73,7 +73,7 @@ final class CoachPromptContextTests: XCTestCase {
         context.chargeToday = 45
         context.chargeBaseline = 47
         XCTAssertFalse(CoachPrompts.suggestions(for: context)
-            .contains { $0.lowercased().contains("charge low") },
+            .contains { $0.lowercased().contains("recovery low") },
             "45 is this person's normal — asking every day teaches them to ignore the row")
     }
 
@@ -84,7 +84,7 @@ final class CoachPromptContextTests: XCTestCase {
         context.chargeToday = 62
         context.chargeBaseline = 80
         XCTAssertTrue(CoachPrompts.suggestions(for: context)
-            .contains { $0.lowercased().contains("charge low") },
+            .contains { $0.lowercased().contains("recovery low") },
             "62 against an average of 80 is a real drop, even though 62 sounds healthy")
     }
 
@@ -94,7 +94,7 @@ final class CoachPromptContextTests: XCTestCase {
         var context = CoachPrompts.Context()
         context.chargeToday = 20
         XCTAssertFalse(CoachPrompts.suggestions(for: context)
-            .contains { $0.lowercased().contains("charge low") })
+            .contains { $0.lowercased().contains("recovery low") })
     }
 
     // MARK: - Only offer what can be answered
