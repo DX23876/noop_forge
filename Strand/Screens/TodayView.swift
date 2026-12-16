@@ -4073,7 +4073,7 @@ struct TodayView: View {
         case .restingHr:   return .metricSourced(key: "rhr", source: "my-whoop")
         case .bloodOxygen: return .metricSourced(key: "spo2", source: "my-whoop")
         case .respiratory: return .metricSourced(key: "resp_rate", source: "apple-health")
-        case .steps:       return .metricSourced(key: "steps", source: "apple-health")
+        case .steps:       return .metricSourced(key: "steps", source: MetricCatalog.combinedStepsSource)
         case .weight:      return .weight
         case .calories:    return .energy
         case .skinTemp:    return .metricSourced(key: "skin_temp", source: "my-whoop")

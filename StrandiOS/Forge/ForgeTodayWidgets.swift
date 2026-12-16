@@ -1444,7 +1444,9 @@ struct ForgeMeasureWidget: View {
     /// Weight opens its own page (trend, forecast, dates, reports); every other measure opens its explorer.
     private func route(_ m: MetricDescriptor?) -> TabRoute {
         key == "weight" ? .weight
-            : .metricSourced(key: m?.key ?? key, source: m?.source ?? source ?? Repository.whoopSource)
+            : .metricSourced(key: m?.key ?? key,
+                             source: MetricCatalog.detailSource(key: m?.key ?? key,
+                                                                source: m?.source ?? source ?? Repository.whoopSource))
     }
 
     private func caption(_ m: MetricDescriptor?) -> String? {

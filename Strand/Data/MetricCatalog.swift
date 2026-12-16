@@ -249,6 +249,14 @@ enum MetricCatalog {
     /// Explicit fused view for the rolling-average tile, not a replacement for source-specific entries.
     static let combinedStepsSource = "noop-combined-steps"
 
+    /// The source a tile's tap opens. A steps tile shows the one step resolver's figure (strap count,
+    /// phone count or motion estimate, as the wearer chose), so its detail opens that same fused series:
+    /// opening one stored source showed "Import your history first" under a tile with a number on it
+    /// (DX23876/noop#131). Every other measure keeps the source it was asked for.
+    static func detailSource(key: String, source: String) -> String {
+        key == "steps" ? combinedStepsSource : source
+    }
+
     static func metric(key: String, source: String) -> MetricDescriptor? {
         if key == "steps", source == combinedStepsSource {
             return d("steps", String(localized: "Steps"), "Effort", "", source, "figure.walk", 0, true)

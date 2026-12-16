@@ -123,7 +123,8 @@ struct ForgeFocusView: View {
     @ViewBuilder private func cell(_ c: Cell) -> some View {
         switch c {
         case .metric(let t):
-            NavigationLink(value: TabRoute.metricSourced(key: t.metric.key, source: t.metric.source)) {
+            NavigationLink(value: TabRoute.metricSourced(key: t.metric.key,
+                                                         source: MetricCatalog.detailSource(key: t.metric.key, source: t.metric.source))) {
                 ForgeMetricTile(label: t.metric.title, value: Self.format(t.lead, t.metric),
                                 unit: Self.unit(t.metric), trend: Array(t.values.suffix(30)), tint: area.tint)
             }
