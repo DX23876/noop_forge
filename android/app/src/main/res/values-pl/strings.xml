@@ -9133,20 +9133,15 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_sl_graph_no_hr">Brak szczegółów tętna dla tej nocy</string>
     <string name="fsp1_vo2_back_to_auto">Przywróć automatycznie</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Spokojniej, z budzikiem z telefonu</string>
-    <string name="food_block_section">Jedzenie w gotowym formacie</string>
-    <string name="food_block_paste">Wklej jedzenie w gotowym formacie</string>
     <string name="food_block_copy_template">Skopiuj szablon dla swojej aplikacji AI</string>
     <string name="food_block_copied">Szablon skopiowany</string>
-    <string name="food_block_section_hint">Daj szablon ChatGPT, Claude lub innej aplikacji AI, gdy planujesz posiłek. Wklej blok, który odeśle, sprawdź go, a Forge zapisze każdy składnik.</string>
     <string name="food_block_clipboard_empty">Schowek nie zawiera tekstu.</string>
     <string name="food_block_share_label">Zapisz jedzenie z tekstu</string>
-    <string name="food_block_title">Jedzenie z tekstu</string>
     <string name="food_block_none">Nie znaleziono bloku jedzenia</string>
     <string name="food_block_none_hint">Poproś aplikację AI o blok jedzenia NOOP, skopiuj go i wklej tutaj.</string>
     <string name="food_block_number">Blok %1$d</string>
     <string name="food_block_choice_hint">Tekst zawiera więcej niż jeden blok. Wybrany jest ostatni, bo czat pisze poprawkę na końcu.</string>
     <string name="food_block_pot">Garnek</string>
-    <string name="food_block_servings">Porcje w garnku</string>
     <string name="food_block_eaten">Zjedzone</string>
     <string name="food_block_meal">Posiłek</string>
     <string name="food_block_ingredients">Składniki</string>
@@ -9160,7 +9155,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_block_nutrients">Zjedzone teraz · cały garnek</string>
     <string name="food_block_skip">Zapisuj pewne bloki bez podglądu</string>
     <string name="food_block_skip_hint">Od razu zapisywany jest tylko tekst z jednym blokiem, którego wszystkie wiersze są zielone.</string>
-    <string name="food_block_log">Zapisz</string>
     <string name="food_block_amount">Ilość w gramach</string>
     <string name="food_block_amount_hint">Sztuki i łyżki nigdy nie są zgadywane. Wpisz, ile ważył ten wiersz.</string>
     <string name="food_block_use">Użyj</string>
@@ -9184,4 +9178,15 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_pot_make">Ugotowane jako garnek</string>
     <string name="food_pot_make_hint">Produkty znikają z tego dnia i stają się garnkiem. Zapisuj porcję za każdym razem, gdy ją zjesz.</string>
     <string name="food_dish_keep">Zapisz jako danie</string>
+    <string name="food_block_from_chat">Z czatu AI</string>
+    <string name="food_block_paste_title">Blok z twojego czatu AI</string>
+    <string name="food_block_paste_hint">Skopiowany w ChatGPT, Claude lub Gemini</string>
+    <string name="food_block_paste_button">Wklej</string>
+    <string name="food_block_from_chat_hint">Daj szablon swojej aplikacji AI, gdy planujesz posiłek. Odeśle blok ze wszystkimi składnikami, sprawdzasz go tutaj, a każdy składnik zapisuje się osobno</string>
+    <string name="food_block_preview_title">Podgląd</string>
+    <string name="food_block_log_it">Zapisz</string>
+    <string name="food_block_portions_of">%1$s z %2$s porcji</string>
+    <string name="food_block_all_nutrients">Wszystkie składniki odżywcze</string>
+    <string name="food_pot_one">1 porcja</string>
+    <string name="food_block_amount_needed">Stuknij wiersze w sztukach lub łyżkach i wpisz ich gramy. Potem możesz zapisać garnek</string>
 </resources>

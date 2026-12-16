@@ -162,7 +162,7 @@ struct SelfHostedPushSettingsView: View {
             }
             token = ""
             SelfHostedPushBackgroundScheduler.schedule()
-            message = String(localized: "Saved.")
+            message = String(localized: "Saved")
         }
     }
 

@@ -9063,20 +9063,15 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_sl_graph_no_hr">Pas de détail de fréquence cardiaque pour cette nuit</string>
     <string name="fsp1_vo2_back_to_auto">Revenir en automatique</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Plus calme, avec le réveil de votre téléphone</string>
-    <string name="food_block_section">Repas préformaté</string>
-    <string name="food_block_paste">Coller un repas préformaté</string>
     <string name="food_block_copy_template">Copier le modèle pour ton app d’IA</string>
     <string name="food_block_copied">Modèle copié</string>
-    <string name="food_block_section_hint">Donne le modèle à ChatGPT, Claude ou une autre app d’IA pendant que tu prépares un repas. Colle le bloc qu’elle te renvoie, vérifie-le, et Forge enregistre chaque ingrédient.</string>
     <string name="food_block_clipboard_empty">Le presse-papiers ne contient pas de texte.</string>
     <string name="food_block_share_label">Enregistrer un repas depuis un texte</string>
-    <string name="food_block_title">Repas depuis un texte</string>
     <string name="food_block_none">Aucun bloc de repas trouvé</string>
     <string name="food_block_none_hint">Demande à ton app d’IA le bloc de repas NOOP, copie-le et colle-le ici.</string>
     <string name="food_block_number">Bloc %1$d</string>
     <string name="food_block_choice_hint">Le texte contient plus d’un bloc. Le dernier est choisi, car un chat écrit sa correction en dernier.</string>
     <string name="food_block_pot">Marmite</string>
-    <string name="food_block_servings">Portions dans la marmite</string>
     <string name="food_block_eaten">Mangé</string>
     <string name="food_block_meal">Repas</string>
     <string name="food_block_ingredients">Ingrédients</string>
@@ -9090,7 +9085,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="food_block_nutrients">Mangé maintenant · marmite entière</string>
     <string name="food_block_skip">Enregistrer les blocs sûrs sans aperçu</string>
     <string name="food_block_skip_hint">Seul un texte avec un bloc dont toutes les lignes sont vertes est enregistré tout de suite.</string>
-    <string name="food_block_log">Enregistrer</string>
     <string name="food_block_amount">Quantité en grammes</string>
     <string name="food_block_amount_hint">Les pièces et cuillerées ne sont jamais devinées. Saisis ce que pesait la ligne.</string>
     <string name="food_block_use">Utiliser</string>
@@ -9114,4 +9108,15 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="food_pot_make">Cuisiné en marmite</string>
     <string name="food_pot_make_hint">Les aliments quittent cette journée et deviennent une marmite. Enregistre une portion chaque fois que tu en manges une.</string>
     <string name="food_dish_keep">Enregistrer comme plat</string>
+    <string name="food_block_from_chat">Depuis un chat IA</string>
+    <string name="food_block_paste_title">Bloc de ton chat IA</string>
+    <string name="food_block_paste_hint">Copié dans ChatGPT, Claude ou Gemini</string>
+    <string name="food_block_paste_button">Coller</string>
+    <string name="food_block_from_chat_hint">Donne le modèle à ton app IA pendant que tu prépares un repas. Elle renvoie un bloc avec chaque ingrédient, tu le vérifies ici et chaque ingrédient est enregistré séparément</string>
+    <string name="food_block_preview_title">Aperçu</string>
+    <string name="food_block_log_it">Enregistrer</string>
+    <string name="food_block_portions_of">%1$s sur %2$s portions</string>
+    <string name="food_block_all_nutrients">Tous les nutriments</string>
+    <string name="food_pot_one">Une portion</string>
+    <string name="food_block_amount_needed">Touche les lignes en pièces ou en cuillères et saisis leurs grammes. Ensuite tu pourras enregistrer la marmite</string>
 </resources>

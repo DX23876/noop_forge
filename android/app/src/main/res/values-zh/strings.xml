@@ -8870,20 +8870,15 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_sl_graph_no_hr">此夜暂无心率详情</string>
     <string name="fsp1_vo2_back_to_auto">恢复自动</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">更安静，跟随手机闹钟</string>
-    <string name="food_block_section">预格式化的食物</string>
-    <string name="food_block_paste">粘贴预格式化的食物</string>
     <string name="food_block_copy_template">复制给 AI 应用的模板</string>
     <string name="food_block_copied">模板已复制</string>
-    <string name="food_block_section_hint">规划餐食时，把模板交给 ChatGPT、Claude 或其他 AI 应用。粘贴它返回的块，检查后 Forge 会记录每种食材。</string>
     <string name="food_block_clipboard_empty">剪贴板中没有文本。</string>
     <string name="food_block_share_label">从文本记录食物</string>
-    <string name="food_block_title">来自文本的食物</string>
     <string name="food_block_none">未找到食物块</string>
     <string name="food_block_none_hint">向你的 AI 应用索取 NOOP 食物块，复制后粘贴到这里。</string>
     <string name="food_block_number">块 %1$d</string>
     <string name="food_block_choice_hint">文本中有多个块。已选择最后一个，因为对话会把更正写在最后。</string>
     <string name="food_block_pot">一锅</string>
-    <string name="food_block_servings">锅中份数</string>
     <string name="food_block_eaten">进食时间</string>
     <string name="food_block_meal">餐次</string>
     <string name="food_block_ingredients">食材</string>
@@ -8897,7 +8892,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="food_block_nutrients">本次食用 · 整锅</string>
     <string name="food_block_skip">无需预览即记录确定的块</string>
     <string name="food_block_skip_hint">只有仅含一个块且每行都为绿色的文本才会立即记录。</string>
-    <string name="food_block_log">记录</string>
     <string name="food_block_amount">克数</string>
     <string name="food_block_amount_hint">个数和勺数从不估算。请输入这一行的重量。</string>
     <string name="food_block_use">使用</string>
@@ -8921,4 +8915,15 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="food_pot_make">作为一锅烹饪</string>
     <string name="food_pot_make_hint">这些食物将从当天移出，成为一锅。每次吃一份时再记录。</string>
     <string name="food_dish_keep">保存为菜品</string>
+    <string name="food_block_from_chat">来自 AI 聊天</string>
+    <string name="food_block_paste_title">来自你的 AI 聊天的区块</string>
+    <string name="food_block_paste_hint">在 ChatGPT、Claude 或 Gemini 中复制</string>
+    <string name="food_block_paste_button">粘贴</string>
+    <string name="food_block_from_chat_hint">在计划一餐时把模板交给你的 AI 应用。它会写回一个包含所有食材的区块，你在这里检查，每种食材都会单独记录</string>
+    <string name="food_block_preview_title">预览</string>
+    <string name="food_block_log_it">记录</string>
+    <string name="food_block_portions_of">%2$s 份中的 %1$s 份</string>
+    <string name="food_block_all_nutrients">全部营养素</string>
+    <string name="food_pot_one">1 份</string>
+    <string name="food_block_amount_needed">点按以个数或勺计的行并输入克数。然后即可记录这一锅</string>
 </resources>

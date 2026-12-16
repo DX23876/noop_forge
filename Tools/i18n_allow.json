@@ -271,7 +271,6 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "0m", "lang": ["pt-PT"], "kind": "unit", "reason": "unit or abbreviation valid in pt-PT"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "0xAA 41 00 1c crc32=f3a1  mono 13", "lang": "*", "kind": "code", "reason": "a monospaced specimen of a raw strap frame in the type sampler"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "1 minute", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "1 portion", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "1 portion (%@ g)", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "1 portion (%@)", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "1 routine", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},

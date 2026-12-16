@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,11 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Warning
@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -132,15 +133,21 @@ internal fun FoodChatCard(onPaste: (String) -> Unit) {
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.food_block_section), style = Forge.type.overline, color = Forge.colors.textSecondary)
-        TextButton(onClick = {
-            val text = clipboard.getText()?.text.orEmpty()
-            if (text.isBlank()) Toast.makeText(context, R.string.food_block_clipboard_empty, Toast.LENGTH_SHORT).show()
-            else onPaste(text)
-        }) {
-            Icon(Icons.Rounded.ContentPaste, null, tint = Forge.colors.food)
-            Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(R.string.food_block_paste), color = Forge.colors.food, style = Forge.type.headline)
+        Text(stringResource(R.string.food_block_from_chat), style = Forge.type.overline, color = Forge.colors.textSecondary)
+        // The block row reads like a favourite: what it is on the left, one quiet pill on the right.
+        Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.food_block_paste_title), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
+                     color = Forge.colors.text)
+                Text(stringResource(R.string.food_block_paste_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            }
+            val paste = stringResource(R.string.food_block_paste_button)
+            AddPill(paste, paste) {
+                val text = clipboard.getText()?.text.orEmpty()
+                if (text.isBlank()) Toast.makeText(context, R.string.food_block_clipboard_empty, Toast.LENGTH_SHORT).show()
+                else onPaste(text)
+            }
         }
         TextButton(onClick = {
             scope.launch {
@@ -155,7 +162,7 @@ internal fun FoodChatCard(onPaste: (String) -> Unit) {
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(stringResource(R.string.food_block_copy_template), color = Forge.colors.text, style = Forge.type.body)
         }
-        Text(stringResource(R.string.food_block_section_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        Text(stringResource(R.string.food_block_from_chat_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }
 }
 
@@ -169,15 +176,14 @@ internal fun FoodPotsCard(pots: List<CoreFoodBlock.Pot>, onLog: (CoreFoodBlock.P
         Text(stringResource(R.string.food_pots), style = Forge.type.overline, color = Forge.colors.textSecondary)
         pots.forEach { pot ->
             var menu by remember { mutableStateOf(false) }
-            Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(pot.name, style = Forge.type.body, color = Forge.colors.text, maxLines = 2)
-                    Text(stringResource(R.string.food_pot_left, portionsText(pot.left), portionsText(pot.servings)),
-                         style = Forge.type.footnote, color = Forge.colors.textSecondary)
-                }
-                Box {
-                    IconButton(onClick = { menu = true }) {
-                        Icon(Icons.Rounded.AddCircle, stringResource(R.string.food_pot_log_one) + ", " + pot.name, tint = Forge.colors.food)
+            // The row opens the pot's menu; the pill logs one portion in one tap, like a favourite's quick add.
+            Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                Box(Modifier.weight(1f)) {
+                    Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { menu = true }.padding(vertical = ForgeMetrics.space1)) {
+                        Text(pot.name, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 2)
+                        Text(stringResource(R.string.food_pot_left, portionsText(pot.left), portionsText(pot.servings)),
+                             style = Forge.type.footnote, color = Forge.colors.textSecondary)
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.food_pot_log_one)) }, onClick = { menu = false; onLog(pot, 1.0) })
@@ -187,6 +193,7 @@ internal fun FoodPotsCard(pots: List<CoreFoodBlock.Pot>, onLog: (CoreFoodBlock.P
                         DropdownMenuItem(text = { Text(stringResource(R.string.food_pot_delete)) }, onClick = { menu = false; onDelete(pot) })
                     }
                 }
+                AddPill(stringResource(R.string.food_pot_one), stringResource(R.string.food_pot_log_one) + ", " + pot.name) { onLog(pot, 1.0) }
             }
         }
     }
@@ -287,10 +294,10 @@ internal fun ForgeFoodBlockPage(text: String, onBack: () -> Unit) {
     }
 
     SettingsColumn {
-        PageTitle(stringResource(R.string.food_block_title), onBack) {
+        PageTitle(stringResource(R.string.food_block_preview_title), onBack) {
             TextButton(onClick = { block?.let { save(it, minOf(servings, it.servings)) } },
                        enabled = block?.loggable == true && !saving) {
-                Text(stringResource(R.string.food_block_log), style = Forge.type.headline,
+                Text(stringResource(R.string.food_block_log_it), style = Forge.type.headline,
                      color = if (block?.loggable == true) Forge.colors.food else Forge.colors.textTertiary)
             }
         }
@@ -314,9 +321,21 @@ internal fun ForgeFoodBlockPage(text: String, onBack: () -> Unit) {
                 Text(stringResource(R.string.food_block_choice_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             }
         }
+        // The one moment of the page: what is eaten now, in the ring colours of the Food page, before any detail.
         ForgeCard(Modifier.fillMaxWidth()) {
             Text(block.name.ifEmpty { stringResource(R.string.food_block_pot) }, style = Forge.type.headline, color = Forge.colors.text)
-            BlockFact(stringResource(R.string.food_block_servings), portionsText(block.servings))
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(kcalText((block.portionTotals["energy_kcal"] ?: 0.0) * servings), style = Forge.type.title1, color = Forge.colors.text)
+                Text(stringResource(R.string.forge_unit_kcal), style = Forge.type.body, color = Forge.colors.textSecondary,
+                     modifier = Modifier.padding(bottom = 4.dp))
+            }
+            Text(stringResource(R.string.food_block_portions_of, portionsText(servings), portionsText(block.servings)),
+                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            Row(Modifier.padding(top = ForgeMetrics.space2), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+                BlockMacro(stringResource(R.string.food_protein), (block.portionTotals["protein_g"] ?: 0.0) * servings, Forge.colors.protein)
+                BlockMacro(stringResource(R.string.food_carbs), (block.portionTotals["carbs_g"] ?: 0.0) * servings, Forge.colors.carbs)
+                BlockMacro(stringResource(R.string.food_fat), (block.portionTotals["fat_g"] ?: 0.0) * servings, Forge.colors.fat)
+            }
             block.eatenAt?.let { at ->
                 BlockFact(stringResource(R.string.food_block_eaten), Instant.ofEpochSecond(at).atZone(ZoneId.systemDefault())
                     .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(Locale.getDefault())))
@@ -344,6 +363,8 @@ internal fun ForgeFoodBlockPage(text: String, onBack: () -> Unit) {
             }
             when {
                 block.unresolved > 0 -> Text(stringResource(R.string.food_block_red_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                // Pieces and spoons are never guessed, so these lines hold the button until they have grams.
+                block.lines.any { it.grams == null } -> Text(stringResource(R.string.food_block_amount_needed), style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 block.toCheck > 0 -> Text(stringResource(R.string.food_block_check_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             }
         }
@@ -356,12 +377,19 @@ internal fun ForgeFoodBlockPage(text: String, onBack: () -> Unit) {
             }
             Text(stringResource(R.string.food_block_rest_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
+        // Every nutrient, folded away: the summary above answers the usual question, this answers the exact one.
         ForgeCard(Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.food_block_nutrients), style = Forge.type.overline, color = Forge.colors.textSecondary)
-            block.potTotals.filterValues { it > 0 }.keys.forEach { key ->
+            var all by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { all = !all }.padding(vertical = ForgeMetrics.space1),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.food_block_all_nutrients), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                Icon(if (all) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = Forge.colors.textSecondary)
+            }
+            if (all) block.potTotals.filterValues { it > 0 }.keys.forEach { key ->
                 val portion = (block.portionTotals[key] ?: 0.0) * servings
                 BlockFact(nutrientName(key), "${nutrientAmount(portion, key)} · ${nutrientAmount(block.potTotals[key] ?: 0.0, key)}")
             }
+            Text(stringResource(R.string.food_block_nutrients), style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
         ForgeCard(Modifier.fillMaxWidth()) {
             ForgeToggleRow(stringResource(R.string.food_block_skip), stringResource(R.string.food_block_skip_hint), skip) { on ->
@@ -369,6 +397,15 @@ internal fun ForgeFoodBlockPage(text: String, onBack: () -> Unit) {
                 NoopPrefs.of(context).edit().putBoolean(BackupSettingsBridge.FOOD_BLOCK_SKIP_PREVIEW, on).apply()
             }
         }
+    }
+}
+
+@Composable
+private fun BlockMacro(name: String, grams: Double, tint: androidx.compose.ui.graphics.Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.size(8.dp).background(tint, CircleShape))
+        Text(name, style = Forge.type.footnote, color = Forge.colors.text)
+        Text(stringResource(R.string.food_grams_value, gramsText(grams)), style = Forge.type.footnote, color = Forge.colors.text)
     }
 }
 

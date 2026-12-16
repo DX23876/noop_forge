@@ -9046,20 +9046,15 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_sl_graph_no_hr">No heart-rate detail for this night</string>
     <string name="fsp1_vo2_back_to_auto">Back to Auto</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Calmer, with your phone\'s alarm</string>
-    <string name="food_block_section">Pre-formatted food</string>
-    <string name="food_block_paste">Paste pre-formatted food</string>
     <string name="food_block_copy_template">Copy the template for your AI app</string>
     <string name="food_block_copied">Template copied</string>
-    <string name="food_block_section_hint">Give the template to ChatGPT, Claude or another AI app while you plan a meal. Paste the block it writes back, check it, and Forge logs every ingredient.</string>
     <string name="food_block_clipboard_empty">The clipboard holds no text.</string>
     <string name="food_block_share_label">Log food from text</string>
-    <string name="food_block_title">Food from text</string>
     <string name="food_block_none">No food block found</string>
     <string name="food_block_none_hint">Ask your AI app for the NOOP food block, copy it and paste it here.</string>
     <string name="food_block_number">Block %1$d</string>
     <string name="food_block_choice_hint">The text holds more than one block. The last one is chosen, since a chat writes its correction last.</string>
     <string name="food_block_pot">Pot</string>
-    <string name="food_block_servings">Portions in the pot</string>
     <string name="food_block_eaten">Eaten</string>
     <string name="food_block_meal">Meal</string>
     <string name="food_block_ingredients">Ingredients</string>
@@ -9073,7 +9068,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_block_nutrients">Eaten now · whole pot</string>
     <string name="food_block_skip">Log sure blocks without a preview</string>
     <string name="food_block_skip_hint">Only a text with one block whose every line is green is logged right away.</string>
-    <string name="food_block_log">Log</string>
     <string name="food_block_amount">Amount in grams</string>
     <string name="food_block_amount_hint">Pieces and spoons are never guessed. Enter what the line weighed.</string>
     <string name="food_block_use">Use</string>
@@ -9097,4 +9091,15 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_pot_make">Cooked as a pot</string>
     <string name="food_pot_make_hint">The foods leave this day and become a pot. Log a portion of it whenever you eat one.</string>
     <string name="food_dish_keep">Save as dish</string>
+    <string name="food_block_from_chat">From an AI chat</string>
+    <string name="food_block_paste_title">Block from your AI chat</string>
+    <string name="food_block_paste_hint">Copied in ChatGPT, Claude or Gemini</string>
+    <string name="food_block_paste_button">Paste</string>
+    <string name="food_block_from_chat_hint">Give the template to your AI app while you plan a meal. It writes a block back with every ingredient, you check it here, and each ingredient is logged on its own</string>
+    <string name="food_block_preview_title">Preview</string>
+    <string name="food_block_log_it">Log it</string>
+    <string name="food_block_portions_of">%1$s of %2$s portions</string>
+    <string name="food_block_all_nutrients">All nutrients</string>
+    <string name="food_pot_one">1 portion</string>
+    <string name="food_block_amount_needed">Tap the lines in pieces or spoons and enter their grams. Then you can log the pot</string>
 </resources>

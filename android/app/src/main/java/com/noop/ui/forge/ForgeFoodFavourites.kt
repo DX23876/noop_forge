@@ -84,7 +84,7 @@ internal fun FoodThumb(motif: String?, size: Dp = 44.dp) {
 
 /** A small pill button: an amount or energy and a plus, one tap to add. */
 @Composable
-private fun AddPill(text: String, description: String, onClick: () -> Unit) {
+internal fun AddPill(text: String, description: String, onClick: () -> Unit) {
     Row(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.background(Forge.colors.inset, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),

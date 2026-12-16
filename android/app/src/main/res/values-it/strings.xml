@@ -9032,20 +9032,15 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_sl_graph_no_hr">Nessun dettaglio della frequenza cardiaca per questa notte</string>
     <string name="fsp1_vo2_back_to_auto">Torna ad automatico</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Più calmo, con la sveglia del telefono</string>
-    <string name="food_block_section">Cibo preformattato</string>
-    <string name="food_block_paste">Incolla cibo preformattato</string>
     <string name="food_block_copy_template">Copia il modello per la tua app di IA</string>
     <string name="food_block_copied">Modello copiato</string>
-    <string name="food_block_section_hint">Dai il modello a ChatGPT, Claude o un’altra app di IA mentre pianifichi un pasto. Incolla il blocco che ti restituisce, controllalo e Forge registra ogni ingrediente.</string>
     <string name="food_block_clipboard_empty">Gli appunti non contengono testo.</string>
     <string name="food_block_share_label">Registra cibo da testo</string>
-    <string name="food_block_title">Cibo da testo</string>
     <string name="food_block_none">Nessun blocco di cibo trovato</string>
     <string name="food_block_none_hint">Chiedi alla tua app di IA il blocco di cibo NOOP, copialo e incollalo qui.</string>
     <string name="food_block_number">Blocco %1$d</string>
     <string name="food_block_choice_hint">Il testo contiene più di un blocco. Viene scelto l’ultimo, perché una chat scrive la correzione per ultima.</string>
     <string name="food_block_pot">Pentola</string>
-    <string name="food_block_servings">Porzioni nella pentola</string>
     <string name="food_block_eaten">Mangiato</string>
     <string name="food_block_meal">Pasto</string>
     <string name="food_block_ingredients">Ingredienti</string>
@@ -9059,7 +9054,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="food_block_nutrients">Mangiato ora · pentola intera</string>
     <string name="food_block_skip">Registra i blocchi sicuri senza anteprima</string>
     <string name="food_block_skip_hint">Viene registrato subito solo un testo con un blocco le cui righe sono tutte verdi.</string>
-    <string name="food_block_log">Registra</string>
     <string name="food_block_amount">Quantità in grammi</string>
     <string name="food_block_amount_hint">Pezzi e cucchiai non vengono mai stimati. Inserisci quanto pesava la riga.</string>
     <string name="food_block_use">Usa</string>
@@ -9083,4 +9077,15 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="food_pot_make">Cucinato come pentola</string>
     <string name="food_pot_make_hint">Gli alimenti escono da questo giorno e diventano una pentola. Registra una porzione ogni volta che ne mangi una.</string>
     <string name="food_dish_keep">Salva come piatto</string>
+    <string name="food_block_from_chat">Da una chat IA</string>
+    <string name="food_block_paste_title">Blocco dalla tua chat IA</string>
+    <string name="food_block_paste_hint">Copiato in ChatGPT, Claude o Gemini</string>
+    <string name="food_block_paste_button">Incolla</string>
+    <string name="food_block_from_chat_hint">Dai il modello alla tua app IA mentre pianifichi un pasto. Ti restituisce un blocco con ogni ingrediente, lo controlli qui e ogni ingrediente viene registrato a parte</string>
+    <string name="food_block_preview_title">Anteprima</string>
+    <string name="food_block_log_it">Registra</string>
+    <string name="food_block_portions_of">%1$s di %2$s porzioni</string>
+    <string name="food_block_all_nutrients">Tutti i nutrienti</string>
+    <string name="food_pot_one">1 porzione</string>
+    <string name="food_block_amount_needed">Tocca le righe in pezzi o cucchiai e inserisci i loro grammi. Poi potrai registrare la pentola</string>
 </resources>

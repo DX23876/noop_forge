@@ -9134,20 +9134,15 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_sl_graph_no_hr">Нет данных о пульсе за эту ночь</string>
     <string name="fsp1_vo2_back_to_auto">Вернуть автоматически</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Спокойнее, с будильником телефона</string>
-    <string name="food_block_section">Еда в готовом формате</string>
-    <string name="food_block_paste">Вставить еду в готовом формате</string>
     <string name="food_block_copy_template">Скопировать шаблон для ИИ-приложения</string>
     <string name="food_block_copied">Шаблон скопирован</string>
-    <string name="food_block_section_hint">Дай шаблон ChatGPT, Claude или другому ИИ-приложению, пока планируешь еду. Вставь блок, который оно вернёт, проверь его, и Forge запишет каждый ингредиент.</string>
     <string name="food_block_clipboard_empty">В буфере обмена нет текста.</string>
     <string name="food_block_share_label">Записать еду из текста</string>
-    <string name="food_block_title">Еда из текста</string>
     <string name="food_block_none">Блок еды не найден</string>
     <string name="food_block_none_hint">Попроси ИИ-приложение написать блок еды NOOP, скопируй его и вставь сюда.</string>
     <string name="food_block_number">Блок %1$d</string>
     <string name="food_block_choice_hint">В тексте больше одного блока. Выбран последний, потому что чат пишет исправление в конце.</string>
     <string name="food_block_pot">Кастрюля</string>
-    <string name="food_block_servings">Порций в кастрюле</string>
     <string name="food_block_eaten">Съедено</string>
     <string name="food_block_meal">Приём пищи</string>
     <string name="food_block_ingredients">Ингредиенты</string>
@@ -9161,7 +9156,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_block_nutrients">Съедено сейчас · вся кастрюля</string>
     <string name="food_block_skip">Записывать надёжные блоки без просмотра</string>
     <string name="food_block_skip_hint">Сразу записывается только текст с одним блоком, все строки которого зелёные.</string>
-    <string name="food_block_log">Записать</string>
     <string name="food_block_amount">Количество в граммах</string>
     <string name="food_block_amount_hint">Штуки и ложки никогда не угадываются. Введи, сколько весила строка.</string>
     <string name="food_block_use">Применить</string>
@@ -9185,4 +9179,15 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_pot_make">Приготовлено кастрюлей</string>
     <string name="food_pot_make_hint">Продукты уходят из этого дня и становятся кастрюлей. Записывай порцию каждый раз, когда её ешь.</string>
     <string name="food_dish_keep">Сохранить как блюдо</string>
+    <string name="food_block_from_chat">Из чата с ИИ</string>
+    <string name="food_block_paste_title">Блок из твоего чата с ИИ</string>
+    <string name="food_block_paste_hint">Скопирован в ChatGPT, Claude или Gemini</string>
+    <string name="food_block_paste_button">Вставить</string>
+    <string name="food_block_from_chat_hint">Дай шаблон своему ИИ-приложению, пока планируешь еду. Оно вернёт блок со всеми ингредиентами, ты проверишь его здесь, и каждый ингредиент запишется отдельно</string>
+    <string name="food_block_preview_title">Предпросмотр</string>
+    <string name="food_block_log_it">Записать</string>
+    <string name="food_block_portions_of">%1$s из %2$s порций</string>
+    <string name="food_block_all_nutrients">Все нутриенты</string>
+    <string name="food_pot_one">1 порция</string>
+    <string name="food_block_amount_needed">Нажми на строки в штуках или ложках и введи их граммы. Потом можно записать кастрюлю</string>
 </resources>

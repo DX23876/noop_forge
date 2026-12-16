@@ -56,12 +56,12 @@ struct FoodBlockPreviewSheet: View {
                                            description: Text("Ask your AI app for the NOOP food block, copy it and paste it here."))
                 }
             }
-            .navigationTitle("Food from text")
+            .navigationTitle("Preview")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: close) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Log", action: logBlock).disabled(!(block?.loggable ?? false) || saving)
+                    Button("Log it", action: logBlock).disabled(!(block?.loggable ?? false) || saving)
                 }
             }
             .alert("Amount in grams", isPresented: amountShown) {
@@ -92,9 +92,26 @@ struct FoodBlockPreviewSheet: View {
         }
     }
 
+    /// The one moment of the sheet: what is eaten now, in the ring colours of the Food page, before any detail.
     private func headerSection(_ block: FoodBlockPreview.Block) -> some View {
-        Section {
-            LabeledContent("Portions in the pot", value: FoodPortionText.servings(block.block.servings))
+        let portion = block.portionTotals.scaled(toGrams: 100 * servings)
+        return Section {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(verbatim: FoodText.kcal(portion[.energyKcal] ?? 0))
+                        .font(ForgeFont.figure(34)).monospacedDigit().foregroundStyle(ForgeColor.text)
+                    Text("kcal").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                }
+                Text("\(FoodPortionText.servings(servings)) of \(FoodPortionText.servings(block.block.servings)) portions")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                HStack(spacing: 16) {
+                    macro(String(localized: "Protein"), portion[.proteinG], ForgeColor.protein)
+                    macro(String(localized: "Carbs"), portion[.carbsG], ForgeColor.carbs)
+                    macro(String(localized: "Fat"), portion[.fatG], ForgeColor.fat)
+                }
+            }
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
             if let at = block.eatenAt {
                 LabeledContent("Eaten", value: Date(timeIntervalSince1970: TimeInterval(at)).formatted(date: .abbreviated, time: .shortened))
             }
@@ -103,6 +120,14 @@ struct FoodBlockPreviewSheet: View {
             }
         } header: {
             Text(block.block.name.isEmpty ? String(localized: "Pot") : block.block.name)
+        }
+    }
+
+    private func macro(_ name: String, _ grams: Double?, _ tint: Color) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(tint).frame(width: 8, height: 8)
+            Text(verbatim: name + " " + FoodText.amount(grams ?? 0, .proteinG))
+                .font(ForgeFont.caption).monospacedDigit().foregroundStyle(ForgeColor.text)
         }
     }
 
@@ -126,6 +151,9 @@ struct FoodBlockPreviewSheet: View {
         } footer: {
             if block.unresolved > 0 {
                 Text("Red lines are not logged until you choose a food or leave them out.")
+            } else if block.lines.contains(where: { $0.grams == nil }) {
+                // Pieces and spoons are never guessed, so these lines hold the button until they have grams.
+                Text("Tap the lines in pieces or spoons and enter their grams. Then you can log the pot")
             } else if block.toCheck > 0 {
                 Text("Check the orange lines: the food or the amount may differ from what the chat meant.")
             }
@@ -142,17 +170,20 @@ struct FoodBlockPreviewSheet: View {
         }
     }
 
+    /// Every nutrient, folded away: the summary above answers the usual question, this answers the exact one.
     private func nutrientsSection(_ block: FoodBlockPreview.Block) -> some View {
         Section {
-            let portion = block.portionTotals.scaled(toGrams: 100 * servings)
-            let pot = block.potTotals
-            ForEach(FoodNutrient.allCases.filter { (pot[$0] ?? 0) > 0 }, id: \.self) { nutrient in
-                LabeledContent(FoodText.nutrient(nutrient)) {
-                    Text("\(FoodText.amount(portion[nutrient] ?? 0, nutrient)) · \(FoodText.amount(pot[nutrient] ?? 0, nutrient))")
-                        .monospacedDigit()
+            DisclosureGroup("All nutrients") {
+                let portion = block.portionTotals.scaled(toGrams: 100 * servings)
+                let pot = block.potTotals
+                ForEach(FoodNutrient.allCases.filter { (pot[$0] ?? 0) > 0 }, id: \.self) { nutrient in
+                    LabeledContent(FoodText.nutrient(nutrient)) {
+                        Text("\(FoodText.amount(portion[nutrient] ?? 0, nutrient)) · \(FoodText.amount(pot[nutrient] ?? 0, nutrient))")
+                            .monospacedDigit()
+                    }
                 }
             }
-        } header: {
+        } footer: {
             Text("Eaten now · whole pot")
         }
     }
@@ -230,7 +261,8 @@ private struct FoodBlockLineRow: View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .foregroundStyle(color)
-                .font(.title3)
+                .font(.body)
+                .frame(width: 24)
                 .accessibilityLabel(statusText)
             VStack(alignment: .leading, spacing: 2) {
                 Text(line.line.original).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)

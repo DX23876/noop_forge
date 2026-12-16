@@ -88,8 +88,10 @@ struct FoodPortionRow: View {
     var body: some View {
         DisclosureGroup(isExpanded: $expanded) {
             ForEach(dish.entries) { entry in
+                // Set in by one step, so the ingredients read as parts of the dish and not as meals of their own.
                 FoodEntryRow(entry: entry, onEdit: onEdit, onCopy: { _ in onCopy(dish.entries) },
                              onDelete: { _ in onDelete(dish.entries) })
+                    .padding(.leading, 16)
             }
         } label: {
             HStack(spacing: 12) {

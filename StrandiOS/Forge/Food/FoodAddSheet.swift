@@ -152,18 +152,29 @@ struct FoodAddSheet: View {
     /// of the block it writes back, which opens the preview.
     @ViewBuilder private var chatSection: some View {
         Section {
-            PasteButton(payloadType: String.self) { strings in
-                guard let text = strings.first, !text.isEmpty else { return }
-                Task { @MainActor in pastedBlock = PastedText(text: text) }
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Block from your AI chat").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                    Text("Copied in ChatGPT, Claude or Gemini").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
+                Spacer(minLength: 8)
+                // The system's paste control: it reads the clipboard without asking "Allow Paste?" each time. iOS
+                // draws it and ignores a smaller control size, so it stays the one filled button of the section.
+                PasteButton(payloadType: String.self) { strings in
+                    guard let text = strings.first, !text.isEmpty else { return }
+                    Task { @MainActor in pastedBlock = PastedText(text: text) }
+                }
+                .labelStyle(.titleOnly)
+                .buttonBorderShape(.capsule)
+                .tint(ForgeColor.food)
             }
-            .labelStyle(.titleAndIcon)
-            .tint(ForgeColor.food)
             Button("Copy the template for your AI app", systemImage: "doc.on.doc", action: copyTemplate)
+                .font(ForgeFont.body)
                 .foregroundStyle(ForgeColor.text)
         } header: {
-            Text("Pre-formatted food")
+            Text("From an AI chat")
         } footer: {
-            Text("Give the template to ChatGPT, Claude or another AI app while you plan a meal. Paste the block it writes back, check it, and Forge logs every ingredient.")
+            Text("Give the template to your AI app while you plan a meal. It writes a block back with every ingredient, you check it here, and each ingredient is logged on its own")
         }
     }
 
@@ -313,14 +324,9 @@ struct FoodPotRow: View {
 
     private var left: Double { FoodPot.left(in: pot) }
 
+    /// The row opens the pot's menu; the capsule logs one portion in one tap, like a favourite's quick add.
     var body: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(pot.name).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
-                Text("\(FoodPortionText.servings(left)) of \(FoodPortionText.servings(pot.servings)) portions left")
-                    .font(.footnote).foregroundStyle(ForgeColor.secondary)
-            }
-            Spacer(minLength: 8)
             Menu {
                 Button("Log one portion", systemImage: "plus") { log(1) }
                 Button("Log half a portion", systemImage: "circle.lefthalf.filled") { log(0.5) }
@@ -328,8 +334,29 @@ struct FoodPotRow: View {
                 Button("Change pot", systemImage: "pencil", action: edit)
                 Button("Delete pot", systemImage: "trash", role: .destructive, action: remove)
             } label: {
-                Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(ForgeColor.food)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(pot.name).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text).lineLimit(2)
+                    Text("\(FoodPortionText.servings(left)) of \(FoodPortionText.servings(pot.servings)) portions left")
+                        .font(ForgeFont.caption).monospacedDigit().foregroundStyle(ForgeColor.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
             }
+            .buttonStyle(.plain)
+            Button { log(1) } label: {
+                HStack(spacing: 4) {
+                    Text("1 portion")
+                    Image(systemName: "plus").fontWeight(.bold)
+                }
+                .font(ForgeFont.caption.weight(.semibold))
+                .foregroundStyle(ForgeColor.food)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 32)
+                .background(ForgeColor.fill, in: .capsule)
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
             .accessibilityLabel(Text("Log a portion of \(pot.name)"))
         }
     }
