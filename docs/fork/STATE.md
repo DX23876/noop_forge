@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-16 (13.1.1 released)
+Last updated: 2026-12-16 late (night shift: tester fixes and code health, local only)
 
 ## Release
 
@@ -145,6 +145,27 @@ The focused macOS Gemini tests and iOS simulator build passed under Xcode 27.2.
 Android resource compilation and the i18n gate passed.
 Live provider requests and the reported APK install on the affected phone remain unverified.
 Analysis migration required: no.
+
+## Checkpoint 2026-12-16 late (night shift, branch `feature/forge-polish`, local only, not pushed)
+
+Ten commits on top of `origin/main` (`88fda00b8`..`7cef91b2b`), none pushed:
+- `1f552e0be` coach: a reply cut at the output limit says so on every provider path, the limit is 8192 and
+  Gemini 2.5 gets a thinking budget below it (Discord report: Spanish reply cut mid-sentence on Android).
+- `ba3ba3ce0` steps: a steps tile opens the fused step history it shows (Refs #131).
+- `900aea32f` Android: Today's live heart tile opens Live, Live's "Manage devices" opens Devices (#125, #126).
+- Code health 2026-12-14: `4f1b6ec65` CoreCall's store-backed switch in six group files (265 ops before and
+  after); `bfe368e06` no `!!` left in com.noop.core (`CoreJson.kt` readers); `b651f87d8` and `03ddddce3` dead
+  code on Android and Apple; `2172754ad` i18n baseline pruned; `3793b45ad` TrainingHubView split into four
+  files; `7cef91b2b` FiveMGSettingsCard out of SettingsView.
+- #133 needed nothing: fixed in 13.1.1 by `959dcea1f`.
+
+Checked: `Tools/local-tests.sh` passed on `7cef91b2b` (stamped tree `14d5986c0`: StrandAnalytics, StrandCore,
+NoopCoreJNI, the Tools benches, macOS StrandTests, iOS tests, both Android builds and unit tests) under Xcode
+27.2, not the pinned Xcode; 762 Tools tests, i18n gate, doc-comment lint. Not checked on a device: any of it.
+Open for the owner: #129 (iOS also draws Charge in the weekly report as a line, bars would be a design
+choice), #132 (Calm me buzzes once per target beat and the strap seems to take one command a second; needs a
+strap), the Android acknowledgements page lacks the exercise-provider credit (`ForgeExerciseProviderAcknowledgements`
+is built but unreached).
 
 ## Checkpoint 2026-12-14 later (Today polish round, branch `feature/forge-polish`, local only)
 
