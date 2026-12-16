@@ -209,8 +209,11 @@ final class FoodBlockChatTests: XCTestCase {
         let none = try await store.foodRecipes()
         XCTAssertTrue(none.isEmpty)
 
+        // The correction states no values per 100 g, so every table food in it asks to be checked (spec, Matching):
+        // yellow, still loggable, never quietly green.
         let second = preview.blocks[1]
-        XCTAssertTrue(second.allSure, describe(second))
+        XCTAssertTrue(second.lines.allSatisfy { $0.status == .check && $0.reasons == [.nameMatched] }, describe(second))
+        XCTAssertTrue(second.loggable, describe(second))
         let loggedResult = await FoodBlockImport.log(second, store: store, now: now)
         let logged = try XCTUnwrap(loggedResult)
         let eaten = Date(timeIntervalSince1970: TimeInterval(logged.entries[0].loggedAt))

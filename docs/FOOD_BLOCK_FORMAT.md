@@ -78,6 +78,15 @@ then the installed packs (`FoodLibrary.search`). A line is
   amount is a piece,
 - **red (unresolved)** when nothing is found or the amount is missing.
 
+A name alone, however exact, never makes a table food green; only check values that agree do.
+
+Among the table's foods, the plainest row whose name holds every search word comes first. Chat words the table
+writes otherwise are rewritten first ("Vollkornreis" as "Reis unpoliert", "Spaghetti" as "Teigwaren eifrei",
+"Butter" as "Süßrahmbutter"). The state the line names picks the row: "gekocht" the boiled one, "Dose",
+"Konserve" or "abgetropft" the tinned one, "TK" the frozen one, "roh" and "trocken" the raw one. A dish ("Suppe",
+"Auflauf", "Salat"), a cake, biscuit or sweet the line only names a part of ("Butter" in "Butterzwieback",
+"Vollkorn" in "Vollkornkeks"), and a word only after "mit" rank last, unless the line names that dish itself.
+
 A red line is never logged. It is resolved by a barcode, an own product, a search, or, as the last choice, "Use the
 chat's values", which keeps an own product marked as estimated. NOOP never quietly takes the next best food.
 
