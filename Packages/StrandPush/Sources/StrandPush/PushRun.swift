@@ -187,9 +187,11 @@ public actor PushRun {
         result.nextDeviceIndex = (start + count) % devices.count
         result.hasMoreDevices = devices.count > count
         let streams = capabilities.orderedStreams
+        // The food log is its own scope: food goes only with `foodDeviceId`, and that scope carries nothing else.
         items = selected.flatMap { device in
-            streams.filter { $0.delivery == .append }.map { WorkItem(deviceId: device, stream: $0) }
-                + streams.filter { $0.delivery == .replaceWindow }.map { WorkItem(deviceId: device, stream: $0) }
+            let own = streams.filter { ($0 == PushStreams.food) == (device == PushStreams.foodDeviceId) }
+            return own.filter { $0.delivery == .append }.map { WorkItem(deviceId: device, stream: $0) }
+                + own.filter { $0.delivery == .replaceWindow }.map { WorkItem(deviceId: device, stream: $0) }
         }
         return nil
     }
