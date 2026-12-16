@@ -639,6 +639,19 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
 ### `feature/strapless-devices`
 
 - 2026-12-16: `origin/main` (`12709699c`) merged in, so the branch carries every commit of main. The watch's registry move is now `v122-apple-watch-device-id`, behind main's v115 to v121. The watch alarm follows "Use the phone's alarm" like the strap alarm (`WatchSessionBridge`).
+- After the merge: WhoopStore (1118) and StrandCore green, NoopCoreJNI builds, i18n gate and doc-comment lint
+  pass. Two core tests only failed in the small hours and now pass at any hour (`f6bf7aa08` from main, `d2eaed2f9`
+  from this branch). Not run since the merge: StrandAnalytics, `Tools/local-tests.sh`.
+- Open before the push: 13.1.0 shipped AI-40 on 2026-12-14, and this branch's analysis changes (Effort's
+  cadence rule, the watch's day ownership, a watch workout's recorded energy) still ride on AI-40. A store that
+  already ran AI-40 does not rebuild for them. Only watch wearers are affected; a bump to AI-41 would rebuild every
+  strap wearer's history too. Owner to decide.
+- Next (plan of 2026-12-16, owner's yes): a Debug build on the owner's iPhone with the Lab switch "Score the
+  watch alongside", a database pull and `Tools/device_agreement.py` to measure the watch against the strap on real
+  paired days; then other trackers through Health and Health Connect, Apple's calories on watch-only days, the
+  watch's live heart rate in the remaining readers, Effort between readings from movement (a heart-rate model with
+  uncertainty, calibrated on the paired days) and a rough hourly stress, each marked as estimated and never fed
+  into Charge or the illness warning.
 `feature/strapless-devices` (worktree `.claude/worktrees/strapless`, target fork, not pushed): NOOP
 without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) under 2026-12-09.
 
