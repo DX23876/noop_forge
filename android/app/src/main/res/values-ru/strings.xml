@@ -6372,10 +6372,6 @@
     <string name="food_training_day">Тренировочный день: больше углеводов</string>
     <string name="food_rest_day">День отдыха</string>
     <string name="food_active_bonus">+%1$s ккал за активный день</string>
-    <string name="food_complete_done">Всё записано</string>
-    <string name="food_complete_ask">Ты сегодня всё записал?</string>
-    <string name="food_complete_mark">Отметить как полный</string>
-    <string name="food_complete_note">Для реального расхода считаются только полностью записанные дни.</string>
     <string name="food_other_log">дневника питания</string>
     <string name="diet_burn_title">Твой расход</string>
     <string name="diet_burn_food">По еде и весу</string>
@@ -6384,7 +6380,7 @@
     <string name="diet_burn_back">Вернуться к браслету</string>
     <string name="diet_burn_base">Строить план на этом</string>
     <string name="diet_burn_missing">Для реального расхода Forge нужно %1$d дней, когда ты записал всё, и %2$d взвешиваний за четыре недели. Пока %3$d и %4$d.</string>
-    <string name="diet_burn_mark_hint">Отметь день под его приёмами пищи, когда запишешь всё.</string>
+    <string name="diet_burn_mark_hint">День учитывается, когда он закончился и ты записал не меньше 80 % того, что обычно ешь.</string>
     <string name="diet_burn_until">До тех пор план опирается на данные браслета.</string>
     <string name="diet_burn_body">Твой организм тратит около %1$s ккал в день.</string>
     <string name="diet_burn_agree">Браслет и весы сходятся.</string>

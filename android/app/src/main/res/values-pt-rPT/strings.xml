@@ -6358,10 +6358,6 @@
     <string name="food_training_day">Dia de treino: mais hidratos</string>
     <string name="food_rest_day">Dia de descanso</string>
     <string name="food_active_bonus">+%1$s kcal pelo teu dia ativo</string>
-    <string name="food_complete_done">Tudo registado</string>
-    <string name="food_complete_ask">Registaste tudo hoje?</string>
-    <string name="food_complete_mark">Marcar como completo</string>
-    <string name="food_complete_note">Só os dias registados por completo contam para o teu gasto real.</string>
     <string name="food_other_log">o diário alimentar</string>
     <string name="diet_burn_title">O teu gasto</string>
     <string name="diet_burn_food">Da comida e do peso</string>
@@ -6370,7 +6366,7 @@
     <string name="diet_burn_back">Voltar à pulseira</string>
     <string name="diet_burn_base">Basear o plano nisto</string>
     <string name="diet_burn_missing">Para o teu gasto real, o Forge precisa de %1$d dias em que registaste tudo e de %2$d pesagens em quatro semanas. Até agora %3$d e %4$d.</string>
-    <string name="diet_burn_mark_hint">Por baixo das refeições de um dia, marca-o quando tiveres registado tudo.</string>
+    <string name="diet_burn_mark_hint">Um dia conta quando termina e registaste pelo menos 80 % do que costumas comer.</string>
     <string name="diet_burn_until">Até lá, o teu plano usa o que a pulseira mede.</string>
     <string name="diet_burn_body">O teu corpo gasta cerca de %1$s kcal por dia.</string>
     <string name="diet_burn_agree">A tua pulseira e a tua balança batem certo.</string>

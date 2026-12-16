@@ -6433,10 +6433,6 @@
     <string name="food_training_day">Training day: more carbohydrate</string>
     <string name="food_rest_day">Rest day</string>
     <string name="food_active_bonus">+%1$s kcal for your active day</string>
-    <string name="food_complete_done">Everything logged</string>
-    <string name="food_complete_ask">Did you log everything today?</string>
-    <string name="food_complete_mark">Mark as completely logged</string>
-    <string name="food_complete_note">Only completely logged days count toward your real burn.</string>
     <string name="food_other_log">the food log</string>
     <string name="diet_burn_title">Your burn</string>
     <string name="diet_burn_food">From your food and weight</string>
@@ -6445,7 +6441,7 @@
     <string name="diet_burn_back">Back to the strap</string>
     <string name="diet_burn_base">Base the plan on it</string>
     <string name="diet_burn_missing">For your real burn Forge needs %1$d days on which you logged everything, and %2$d weigh-ins in four weeks. So far %3$d and %4$d.</string>
-    <string name="diet_burn_mark_hint">Under a day\'s meals, mark it once you have logged everything.</string>
+    <string name="diet_burn_mark_hint">A day counts once it is over and you logged at least 80 % of what you usually eat.</string>
     <string name="diet_burn_until">Until then your plan uses what your strap measures.</string>
     <string name="diet_burn_body">Your body burns about %1$s kcal a day.</string>
     <string name="diet_burn_agree">Your strap and your scale agree.</string>

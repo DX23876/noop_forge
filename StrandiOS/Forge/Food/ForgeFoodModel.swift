@@ -153,8 +153,6 @@ final class ForgeFoodModel {
     @ObservationIgnored private var strapBurnKcal: Double?
     /// The real burn from completely logged days and the weight trend, or what it still needs (owner, 2026-11-10).
     private(set) var expenditure: DietExpenditure.Outcome?
-    /// The shown day is marked as completely logged.
-    private(set) var dayComplete = false
     /// The way to the goal weight, or holding, from the weight trend.
     private(set) var progress: DietProgress.Progress?
 
@@ -368,7 +366,7 @@ final class ForgeFoodModel {
         let today = Repository.localDayKey(.now)
         let from = Repository.localDayKey(Calendar.current.date(byAdding: .day, value: -(DietExpenditure.windowDays - 1),
                                                                 to: .now) ?? .now)
-        let complete = (try? await store.foodCompleteDays(from: from, to: today)) ?? []
+        let complete = await FoodDayComplete.days(store: store, from: from, to: today, today: today)
         // What the energy plan counts per day: a typed day value or an import wins over the food log there, so it
         // does here too (one intake per day, wherever it is read).
         let intake = (await NutritionReads.nutritionByDay(store: store, from: from, to: today))
@@ -518,22 +516,6 @@ final class ForgeFoodModel {
         }
     }
 
-    /// Marks the shown day as completely logged, or takes it back; only marked days count toward the real burn.
-    ///
-    /// The mark follows the STORE, not the tap. It used to be set either way, so a write the store
-    /// refused left the day looking marked while the burn kept counting it as incomplete, and the
-    /// disagreement only showed on the next read.
-    func setDayComplete(_ complete: Bool, repo: Repository) async {
-        guard let store = await repo.storeHandle() else { return }
-        if (try? await store.setFoodDayComplete(day, complete)) != nil {
-            dayComplete = complete
-        } else {
-            dayComplete = ((try? await store.foodCompleteDays(from: day, to: day)) ?? []).contains(day)
-        }
-        await loadTracker(repo: repo, store: store)
-        resolvePlan()
-    }
-
     /// Switches what the plan's usual burn comes from. The weekly adjustments so far start again at zero, since
     /// they corrected a gap the new figure already contains.
     func setBurnSource(_ source: DietPlan.BurnSource, repo: Repository) async {
@@ -564,7 +546,6 @@ final class ForgeFoodModel {
     private func reload(store: WhoopStore) async {
         summary = await FoodLog.day(store: store, day)
         publishWidget()
-        dayComplete = ((try? await store.foodCompleteDays(from: day, to: day)) ?? []).contains(day)
         await resolveGroups(store: store)
         await findHabit(store: store)
         await loadFavourites(store: store)

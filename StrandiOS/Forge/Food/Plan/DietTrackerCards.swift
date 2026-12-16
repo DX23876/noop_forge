@@ -239,7 +239,7 @@ struct DietBurnCard: View {
                 Text("For your real burn Forge needs \(DietExpenditure.minCompleteDays) days on which you logged everything, and \(DietExpenditure.minWeighIns) weigh-ins in four weeks. So far \(days) and \(weighIns).")
                     .font(.subheadline).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Under a day's meals, mark it once you have logged everything.")
+                Text("A day counts once it is over and you logged at least 80 % of what you usually eat.")
                     .font(.footnote).foregroundStyle(ForgeColor.secondary)
                 // The plan was set to stand on the scale, but the figure is gone for now: say so, and let it go back.
                 if model.plan?.burnSource == .scale {
@@ -259,7 +259,7 @@ struct DietBurnCard: View {
         .sheet(isPresented: $showInfo) {
             ScrollView {
                 ForgeExplainer(title: "How your real burn is found",
-                               text: "Forge takes what you ate on the days you marked as completely logged and what your weight trend did over the same four weeks. Energy you did not burn shows up as weight, energy you burned beyond your food as weight lost. Days with forgotten snacks would make the burn look too low, so only marked days count. Your strap measures heart rate and movement and estimates from them, which can run high or low; the two side by side show which way.") {
+                               text: "Forge takes what you ate on the completely logged days and what your weight trend did over the same four weeks. Energy you did not burn shows up as weight, energy you burned beyond your food as weight lost. Days with forgotten snacks would make the burn look too low, so a day counts only once it is over and you logged at least 80 % of what you usually eat. Your strap measures heart rate and movement and estimates from them, which can run high or low; the two side by side show which way.") {
                     Image(DietArt.explain("pace")).resizable().scaledToFill().frame(height: 170).clipped()
                         .clipShape(.rect(cornerRadius: ForgeRadius.card)).accessibilityHidden(true)
                 }

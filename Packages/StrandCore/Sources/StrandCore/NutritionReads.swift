@@ -57,7 +57,7 @@ public enum NutritionReads {
     /// What digesting each day the wearer marked as completely logged cost (`Digestion.kcal`), from that day's
     /// energy and macronutrients. A day not marked is left out: half a log would price half the food.
     public static func digestionByDay(store: WhoopStore, from: String, to: String) async -> [String: Double] {
-        let complete = (try? await store.foodCompleteDays(from: from, to: to)) ?? []
+        let complete = await FoodDayComplete.days(store: store, from: from, to: to)
         guard !complete.isEmpty else { return [:] }
         let days = await nutritionByDay(store: store, from: from, to: to)
         var out: [String: Double] = [:]
@@ -168,7 +168,7 @@ public enum NutritionReads {
         let from = WeightSeries.date(forDay: today)
             .flatMap { Calendar.current.date(byAdding: .day, value: -ScaleBurn.windowDays, to: $0) }
             .map(StoreReader.localDayKey) ?? today
-        let complete = (try? await reader.store.foodCompleteDays(from: from, to: today)) ?? []
+        let complete = await FoodDayComplete.days(store: reader.store, from: from, to: today, today: today)
         let intake = await nutritionByDay(store: reader.store, from: from, to: today, healthSourceNames: healthSourceNames)
             .compactMapValues(\.calories).filter { complete.contains($0.key) }
         guard !intake.isEmpty else { return nil }

@@ -6378,10 +6378,6 @@
     <string name="food_training_day">Dzień treningowy: więcej węglowodanów</string>
     <string name="food_rest_day">Dzień odpoczynku</string>
     <string name="food_active_bonus">+%1$s kcal za aktywny dzień</string>
-    <string name="food_complete_done">Wszystko zapisane</string>
-    <string name="food_complete_ask">Czy zapisałeś dziś wszystko?</string>
-    <string name="food_complete_mark">Oznacz jako pełny</string>
-    <string name="food_complete_note">Do prawdziwego spalania liczą się tylko w pełni zapisane dni.</string>
     <string name="food_other_log">dziennika posiłków</string>
     <string name="diet_burn_title">Twoje spalanie</string>
     <string name="diet_burn_food">Z jedzenia i wagi</string>
@@ -6390,7 +6386,7 @@
     <string name="diet_burn_back">Wróć do opaski</string>
     <string name="diet_burn_base">Oprzyj na tym plan</string>
     <string name="diet_burn_missing">Do prawdziwego spalania Forge potrzebuje %1$d dni, w które zapisałeś wszystko, i %2$d ważeń w cztery tygodnie. Na razie %3$d i %4$d.</string>
-    <string name="diet_burn_mark_hint">Pod posiłkami dnia oznacz go, gdy zapiszesz wszystko.</string>
+    <string name="diet_burn_mark_hint">Dzień liczy się, gdy się skończy i zapiszesz co najmniej 80 % tego, co zwykle jesz.</string>
     <string name="diet_burn_until">Do tego czasu plan korzysta z pomiarów opaski.</string>
     <string name="diet_burn_body">Twoje ciało spala około %1$s kcal dziennie.</string>
     <string name="diet_burn_agree">Opaska i waga się zgadzają.</string>

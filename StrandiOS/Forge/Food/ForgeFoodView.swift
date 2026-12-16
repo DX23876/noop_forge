@@ -223,9 +223,6 @@ struct ForgeFoodView: View {
             }
             let empty = FoodAddSlot.empties(meals: summary.meals, day: model.day)
             if !empty.isEmpty { FoodEmptyMealsCard(slots: empty) { addSlot = $0 } }
-            if !summary.entries.isEmpty {
-                FoodCompleteDayRow(complete: model.dayComplete, asks: asksComplete, toggle: toggleComplete)
-            }
         }
         if model.catalogFailed {
             Text("The food list could not be prepared. Your own foods and quick entries still work.")
@@ -344,11 +341,6 @@ struct ForgeFoodView: View {
     }
 
     private func openAdd() { showAdd = true }
-    /// From the evening on, an unmarked today with meals asks whether everything is logged.
-    private var asksComplete: Bool {
-        model.isToday && !model.dayComplete && Calendar.current.component(.hour, from: .now) >= FoodDaySentence.fromHour
-    }
-    private func toggleComplete() { Task { await model.setDayComplete(!model.dayComplete, repo: repo) } }
     /// The add sheet a route asked for, once: after the setup when that came first.
     private func openAddOnArrival() {
         guard opensAdd, !openedAdd else { return }

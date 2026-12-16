@@ -6365,10 +6365,6 @@
     <string name="food_training_day">Jour d\'entraînement : plus de glucides</string>
     <string name="food_rest_day">Jour de repos</string>
     <string name="food_active_bonus">+%1$s kcal pour ta journée active</string>
-    <string name="food_complete_done">Tout est enregistré</string>
-    <string name="food_complete_ask">As-tu tout enregistré aujourd\'hui ?</string>
-    <string name="food_complete_mark">Marquer comme complet</string>
-    <string name="food_complete_note">Seuls les jours entièrement enregistrés comptent pour ta vraie dépense.</string>
     <string name="food_other_log">le journal alimentaire</string>
     <string name="diet_burn_title">Ta dépense</string>
     <string name="diet_burn_food">D\'après ton alimentation et ton poids</string>
@@ -6377,7 +6373,7 @@
     <string name="diet_burn_back">Revenir au bracelet</string>
     <string name="diet_burn_base">Baser le plan dessus</string>
     <string name="diet_burn_missing">Pour ta vraie dépense, Forge a besoin de %1$d jours où tu as tout enregistré et de %2$d pesées en quatre semaines. Pour l\'instant %3$d et %4$d.</string>
-    <string name="diet_burn_mark_hint">Sous les repas d\'un jour, marque-le dès que tu as tout enregistré.</string>
+    <string name="diet_burn_mark_hint">Un jour compte une fois terminé, si tu as enregistré au moins 80 % de ce que tu manges d\'habitude.</string>
     <string name="diet_burn_until">D\'ici là, ton plan utilise ce que mesure ton bracelet.</string>
     <string name="diet_burn_body">Ton corps dépense environ %1$s kcal par jour.</string>
     <string name="diet_burn_agree">Ton bracelet et ta balance sont d\'accord.</string>

@@ -6345,10 +6345,6 @@
     <string name="food_training_day">Trainingstag: mehr Kohlenhydrate</string>
     <string name="food_rest_day">Ruhetag</string>
     <string name="food_active_bonus">+%1$s kcal für deinen aktiven Tag</string>
-    <string name="food_complete_done">Alles geloggt</string>
-    <string name="food_complete_ask">Hast du heute alles geloggt?</string>
-    <string name="food_complete_mark">Als vollständig markieren</string>
-    <string name="food_complete_note">Nur vollständig geloggte Tage zählen für deinen echten Verbrauch.</string>
     <string name="food_other_log">dem Essensprotokoll</string>
     <string name="diet_burn_title">Dein Verbrauch</string>
     <string name="diet_burn_food">Aus Essen und Gewicht</string>
@@ -6357,7 +6353,7 @@
     <string name="diet_burn_back">Zurück zum Strap</string>
     <string name="diet_burn_base">Plan darauf stützen</string>
     <string name="diet_burn_missing">Für deinen echten Verbrauch braucht Forge %1$d Tage, an denen du alles geloggt hast, und %2$d Wiegungen in vier Wochen. Bisher %3$d und %4$d.</string>
-    <string name="diet_burn_mark_hint">Markiere einen Tag unter seinen Mahlzeiten, sobald du alles geloggt hast.</string>
+    <string name="diet_burn_mark_hint">Ein Tag zählt, sobald er vorbei ist und du mindestens 80 % von dem geloggt hast, was du sonst isst.</string>
     <string name="diet_burn_until">Bis dahin nutzt dein Plan, was dein Strap misst.</string>
     <string name="diet_burn_body">Dein Körper verbraucht etwa %1$s kcal am Tag.</string>
     <string name="diet_burn_agree">Dein Strap und deine Waage stimmen überein.</string>

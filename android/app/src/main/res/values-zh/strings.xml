@@ -6282,10 +6282,6 @@
     <string name="food_training_day">训练日：多吃碳水</string>
     <string name="food_rest_day">休息日</string>
     <string name="food_active_bonus">活跃日 +%1$s 大卡</string>
-    <string name="food_complete_done">已全部记录</string>
-    <string name="food_complete_ask">今天的饮食都记录了吗？</string>
-    <string name="food_complete_mark">标记为完整记录</string>
-    <string name="food_complete_note">只有完整记录的日子才会计入真实消耗。</string>
     <string name="food_other_log">饮食记录</string>
     <string name="diet_burn_title">你的消耗</string>
     <string name="diet_burn_food">根据饮食和体重</string>
@@ -6294,7 +6290,7 @@
     <string name="diet_burn_back">改回手环数据</string>
     <string name="diet_burn_base">以此作为计划依据</string>
     <string name="diet_burn_missing">要算出你的真实消耗，Forge 需要 %1$d 天完整记录的饮食和四周内 %2$d 次称重。目前分别是 %3$d 和 %4$d。</string>
-    <string name="diet_burn_mark_hint">记录完一天的全部饮食后，在当天餐食下方标记。</string>
+    <string name="diet_burn_mark_hint">一天结束且记录量达到你平时摄入的 80% 以上时，这一天才会计入。</string>
     <string name="diet_burn_until">在此之前，你的计划使用手环测得的数值。</string>
     <string name="diet_burn_body">你的身体每天约消耗 %1$s 大卡。</string>
     <string name="diet_burn_agree">手环和体重秤的结果一致。</string>

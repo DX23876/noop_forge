@@ -154,7 +154,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     // The coach's proposed plan change waiting on the plan page (iOS `DietChangeCard`).
     var planChange by remember { mutableStateOf<CoreDietPlan.Change?>(null) }
     var proteinFoods by remember { mutableStateOf(false) }
-    var dayComplete by remember { mutableStateOf(false) }
     // The day's goal, resolved by the CORE in the one order the app resolves it in (`FoodTargets.dayGoal`):
     // the plan's own day, then the plan without that day's context, then the fixed goal, then the energy
     // plan. The Today tile asks the same way, so the page and the tile cannot name different goals, and
@@ -288,7 +287,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                                                       goals?.carbsG, goals?.fatG)
             }
         }
-        dayComplete = withContext(Dispatchers.IO) { CoreDietPlan.isDayComplete(day.toString()) }
         nutrients = withContext(Dispatchers.IO) {
             val profile = com.noop.ui.ProfileStore.from(context)
             CoreFood.nutrients(day.toString(), profile.sex, profile.age, profile.weightKg, profile.heightCm, goal)
@@ -634,17 +632,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         })
                     }
                     if (s.empty.isNotEmpty()) FoodEmptyMealsCard(s.empty) { addTo(it) }
-                    if (s.meals.isNotEmpty()) {
-                        // With a plan, the day can be marked as completely logged, as iOS's `FoodCompleteDayRow`.
-                        val asks = day == LocalDate.now() && !dayComplete && java.time.LocalTime.now().hour >= 18
-                        FoodCompleteDayRow(dayComplete, asks) {
-                            val next = !dayComplete
-                            scope.launch {
-                                withContext(Dispatchers.IO) { CoreDietPlan.setDayComplete(day.toString(), next) }
-                                reload()
-                            }
-                        }
-                    }
                 }
                 if (asTab) {
                     // The food data at the end of the page, as iOS: a tab has no bar to carry it.

@@ -183,7 +183,7 @@ enum CoreDietPlan {
             let training = await trainingDays(reader: reader, dismissed: args["dismissedWorkouts"] as? [String] ?? [],
                                               now: Int(Date().timeIntervalSince1970), history: ctx.history,
                                               weekStart: CoreTrainingWeek.weekStart(args))
-            let isComplete = ((try? await store.foodCompleteDays(from: day, to: day)) ?? []).contains(day)
+            let isComplete = await FoodDayComplete.isComplete(store: store, day: day, today: today)
             var wire = DayWire(result: r.result, dayKcal: r.calories.kcal, dayMacros: r.macros, phase: r.phase.rawValue,
                                activeBonusKcal: r.activeBonusKcal, isTrainingDay: r.isTrainingDay, planBurnKcal: r.planBurnKcal,
                                dayComplete: isComplete, expenditure: "missing", completeDays: complete.count,
@@ -331,13 +331,14 @@ enum CoreDietPlan {
             struct Wire: Encodable { var plannedThisWeek: [String]; var usualWeekdays: [Int] }
             return CoreRead.json(Wire(plannedThisWeek: planned, usualWeekdays: DietTrainingDays.usualWeekdays(logged: training.logged)))
         case "food.planDayComplete":
-            // Whether a day is marked as completely logged; the Food page shows the mark with or without a plan.
+            // Whether a day counts as completely logged (`FoodDayComplete`: over, and 80 % of the usual intake, or
+            // marked by hand before the switch was retired).
             let day = args["day"] as? String ?? today
-            let marked = ((try? await store.foodCompleteDays(from: day, to: day)) ?? []).contains(day)
-            return #"{"complete":\#(marked)}"#
+            let complete = await FoodDayComplete.isComplete(store: store, day: day, today: today)
+            return #"{"complete":\#(complete)}"#
         case "food.planSetDayComplete":
-            // Only completely logged days count toward the real burn, so a mark the store did not keep
-            // changes a number days later. `ok` says what the store did.
+            // Retired from the screens (N6, 2026-12-16); kept so an older shell does not fail. A mark it sets still
+            // counts. `ok` says what the store did.
             let marked = (try? await store.setFoodDayComplete(args["day"] as? String ?? today,
                                                               args["complete"] as? Bool ?? true)) != nil
             return #"{"ok":\#(marked)}"#
