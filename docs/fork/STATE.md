@@ -39,6 +39,17 @@ and unit tests, iOS and macOS build, any device, any real receiver. Plan 1 hooks
 `PushFoodInbox.shared.install(_:)` / `SelfHostedPushRunner.takeFoodBlocksForPreview()` on iOS and
 `FoodBlockPreviewHandOff.receiver` on Android, and fills `portionId`.
 
+Pot from ingredients plus agent bridge, joined (branch `feature/topf-und-bruecke`, worktree
+`.claude/worktrees/agent-a6d093aaa9800ca0b`, unpushed, 2026-12-16): plan 1 (`feature/topf-aus-zutaten`), plan 2
+(`feature/agenten-bruecke`) and the matcher fix (`fix/topf-match`, worktree `.claude/worktrees/topf-match`) merged,
+the inbox wired to the block preview. A table food is green only when the chat's check values agree (spec,
+Matching); a synonym table and state-aware ranking pick the plain ingredient (67-row table test). The chat block
+screens were redone in calm chrome on iOS and Android, all strings in nine languages. Checked: StrandCore 1324 tests,
+NOOPiOS simulator build under the local Xcode with demo data (block preview, pot portion, journal portion, score
+counting a portion's ingredients), Android `compileFullDebugKotlin` without the Swift core, i18n gate. Not checked:
+`Tools/local-tests.sh`, the Android APK with the core and its unit tests, macOS build, any device, any real receiver,
+real ChatGPT/Gemini chats against the template.
+
 Tester fixes on main (Discord, 2026-12-15): sleep times that would not save (two causes reproduced in tests:
 a backup restored without a relaunch, and two lanes with one onset; the log now names the cause, every sleep
 write refuses a replaced store file), the iPhone profile photo, activity detection settings in the backup,
