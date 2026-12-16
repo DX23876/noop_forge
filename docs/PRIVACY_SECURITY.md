@@ -320,7 +320,9 @@ UserDefaults on iPhone and in the core's settings file on Android.
 The agent inbox (own switch, off by default, only while push is set up) asks `<endpoint>/inbox` for food
 blocks, hands each to the food block preview, where nothing is logged until the wearer confirms, and then
 acknowledges it. Every other kind of item is discarded and logged by id and reason, never by content. This
-reads data back from the endpoint, which the push otherwise never does; it is pending the owner's decision.
+reads data back from the endpoint, which the push otherwise never does; the owner accepted it on 2026-12-16 as
+that one narrow exception. The push also sends the day's nutrition score (`foodScore`), worked out on the
+phone from the food log.
 
 ### 1.2 The macOS sandbox (and what it means for the controlled network paths)
 

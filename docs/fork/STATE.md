@@ -24,16 +24,20 @@ and the finished Codex and design worktrees removed, eight branches deleted. Kep
 `feature/training-load-instruments`, for the owner to look at.
 
 Agent bridge (plan 2, branch `feature/agenten-bruecke`, worktree only, unpushed, 2026-12-16): the self-hosted
-push moved into the new package `Packages/StrandPush` (protocol 1.1 with the `food` stream, registry, cursors,
-day hashes, cycle, endpoint rule incl. Tailnet HTTP, agent inbox for food blocks handed only to
-`FoodBlockInbox`'s preview queue). Android drives it through `push.*` JNI ops (`CorePushBridge.kt`); the Kotlin
-protocol, DAO and progress store are gone. The iPhone has the page under Data & Backup (Experimental, off) and runs
-on open, after an offload and from a best-effort refresh. Checked: StrandPush 103 tests, NoopCoreJNI
-`CorePushTests` 7, Tools tests, i18n gate except the new iOS literals (need an Xcode build to enter the catalog).
-Not checked: Android compile and unit tests, iOS and macOS build, any device, any real receiver. Open for the
-owner: the inbox as an exception to #1314's one-way rule, HTTP inside the Tailnet (incl. `*.ts.net`, which iOS's
-ATS also blocks without an exception), whether the nutrition score is pushed. Plan 1 wires
-`FoodBlockInbox.install(_:)` / `takeQueued()` to its preview and fills `portionId`.
+push moved into the new package `Packages/StrandPush` (protocol 1.1 with the `food` and `foodScore` streams,
+registry, cursors, day hashes, cycle, endpoint rule, agent inbox for food blocks handed only to the preview
+through `PushFoodInbox`). Android drives it through `push.*` JNI ops (`CorePushBridge.kt`); the Kotlin
+protocol, DAO and progress store are gone. The iPhone has the page under Data & Backup (Experimental, off) and
+runs on open, after an offload and from a best-effort refresh. Owner decisions 2026-12-16 built in: the inbox
+is the one accepted exception to #1314 (decisions.md, FORK_GUIDE), plain HTTP only to numeric local and
+Tailscale addresses (names, `*.ts.net` included, need HTTPS), the day's nutrition score pushed as `foodScore`
+(`FoodDayScores` in StrandCore, the Food page's `FoodQuality.day`). Review round: food window bound 14,000 /
+16 MiB with 1,000 per day (`LOCAL_DAY_TOO_LARGE`), the inbox runs whatever the push outcome, queued blocks
+reach a receiver when it installs. Checked: StrandPush 111 tests, NoopCoreJNI `CorePushTests` 9, Tools tests
+except the i18n gate (new iOS literals need an Xcode build to enter the catalog). Not checked: Android compile
+and unit tests, iOS and macOS build, any device, any real receiver. Plan 1 hooks its preview to
+`PushFoodInbox.shared.install(_:)` / `SelfHostedPushRunner.takeFoodBlocksForPreview()` on iOS and
+`FoodBlockPreviewHandOff.receiver` on Android, and fills `portionId`.
 
 Tester fixes on main (Discord, 2026-12-15): sleep times that would not save (two causes reproduced in tests:
 a backup restored without a relaunch, and two lanes with one onset; the log now names the cause, every sleep

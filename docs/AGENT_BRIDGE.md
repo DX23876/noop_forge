@@ -2,17 +2,19 @@
 
 This document is for someone who runs their own receiver for NOOP's self-hosted push and wants a personal
 agent (a script, a chat assistant, anything they operate themselves) to read what they ate and to suggest
-meals back. It adds two things to [the push protocol](PUSH_PROTOCOL.md), both in protocol **1.1**:
+meals back. It adds three things to [the push protocol](PUSH_PROTOCOL.md), all in protocol **1.1**:
 
 1. the `food` stream: every food diary entry with all nutrients, pushed like the other streams;
-2. the **inbox**: NOOP may fetch food blocks an agent left at the same endpoint and show each one in the food
+2. the `foodScore` stream: the day's nutrition score as the Food page shows it;
+3. the **inbox**: NOOP may fetch food blocks an agent left at the same endpoint and show each one in the food
    block preview, where the wearer decides whether to log it.
 
 NOOP ships no receiver, no server and no agent. Nothing here is a NOOP account or a hosted service. Both
 parts are Experimental and off by default; the inbox has its own switch and only works while push is set up.
 
-Status: the inbox is an exception to "never reads data back" in [SCOPE.md](SCOPE.md) and is
-**pending the owner's decision** (see "Open questions" at the end).
+The inbox is the one accepted exception to "never reads data back" in [SCOPE.md](SCOPE.md) and issue #1314
+(owner, 2026-12-16, `docs/fork/decisions.md`): food blocks only, only into the preview and never straight into
+the diary, only from the wearer's own endpoint, behind its own switch, off by default.
 
 ## What NOOP never does
 
@@ -31,18 +33,20 @@ The same endpoint and bearer token as the push (`PUSH_PROTOCOL.md`, "Transport a
 HTTPS may go anywhere. Plain HTTP is allowed only to an address that stays off the public internet:
 
 - numeric loopback, RFC 1918 private IPv4, link-local, IPv6 ULA (protocol 1.0);
-- since protocol 1.1 also a Tailscale tailnet: an address in `100.64.0.0/10` (IPv6 `fd7a:115c:a1e0::/48`
-  is already inside the ULA range) or a MagicDNS name ending in `.ts.net`, because WireGuard encrypts the
-  traffic between tailnet devices.
+- since protocol 1.1 also a Tailscale address: `100.64.0.0/10`, or IPv6 `fd7a:115c:a1e0::/48` (already inside
+  the ULA range), because WireGuard encrypts the traffic between tailnet devices.
 
-Every other cleartext host name (including `.local`) is refused before any connection. The token is kept in
+Every cleartext host NAME is refused before any connection, MagicDNS names under `.ts.net` and `.local`
+included (owner, 2026-12-16): a `.ts.net` name that Tailscale Funnel publishes is reachable from the
+internet, and a name says nothing about where it resolves. Use HTTPS for a MagicDNS name (`tailscale serve`
+issues the certificate), or the device's `100.x.y.z` address for plain HTTP. The token is kept in
 the Keychain on iPhone and in the Android Keystore on Android and is never logged.
 
 ## Versions
 
 NOOP sends `NOOP-Push-Accept-Version: 1.1,1.0`. A receiver that answers `1.0` gets exactly the protocol 1.0
 streams and never sees `food` or the inbox; nothing changes for it. A receiver that answers `1.1` may list
-`food` among its streams. Progress is scoped by the negotiated version, so switching a receiver from 1.0 to
+`food` and `foodScore` among its streams. Progress is scoped by the negotiated version, so switching a receiver from 1.0 to
 1.1 sends one fresh baseline of every stream (receivers upsert, so this is harmless).
 
 ## The `food` stream
@@ -77,8 +81,13 @@ grams, `_mg` milligrams, `_ug` micrograms. Examples: `energy_kcal`, `protein_g`,
 `caffeine_mg`. A missing key means unknown, not zero. Keys may be added in later builds; ignore unknown ones.
 
 Daily figures (sleep, recovery, strain, steps, resting heart rate and the rest) are already in the
-`dailyMetric` stream. The weekly nutrition score is derived and not pushed. There is no per-day "complete"
-flag; the food log decides that by itself and does not send it.
+`dailyMetric` stream; the day's nutrition score is the `foodScore` stream below. The week's and the month's
+scores are not pushed: they add up the days' amounts and are worked out from the `food` records. There is no
+per-day "complete" flag; the food log decides that by itself and does not send it.
+
+A food day may hold at most 1,000 entries and the 14-day window at most 14,000 (a cooked pot is logged as its
+ingredients, so a heavy logger passes the usual 1,000-record window bound of protocol 1.0). A day over its
+bound is not sent: the push reports `LOCAL_DAY_TOO_LARGE` for the food stream and the other streams go on.
 
 <!-- example: food-batch -->
 ```ndjson
@@ -94,16 +103,40 @@ The receiver acknowledges it exactly as any other batch:
 {"acceptedRows":2,"batchId":"0ddf4f99-8fa1-5976-b6eb-57a3fbe05e87","deviceId":"food-log","endCursor":null,"protocolVersion":"1.1","status":"accepted","stream":"food"}
 ```
 
-A 1.1 capability document that accepts food and the daily figures:
+## The `foodScore` stream
+
+The day's nutrition score, the figure the Food page shows for a day (owner, 2026-12-16): a replace-window
+stream over the same 14 days, scope `deviceId: "food-log"`, one record per day that has a score. A day with
+nothing logged, or with less than a third of the wearer's usual intake so far, has no score and no record, and
+a day whose score disappears (its entries were deleted) is dropped by the receiver as usual. NOOP works the
+score out on the phone from the food log each time it pushes; it is not stored.
+
+| Member | Type | Meaning |
+|---|---|---|
+| `key.day` | string `YYYY-MM-DD` | The local day. Also the window selector. |
+| `score` | number | 0 to 10. The day's own food scored on the nutrition-quality parts; fish, nuts, pulses and meat, which count over a week, are read over the seven days ending on the day. |
+| `provisional` | boolean | The day is today and still being eaten. |
+| `uncertain` | boolean | Too much of the energy came from foods NOOP cannot place in a food group (from 30 %). |
+| `placedShare` | number | Share of the energy from foods whose group is known, 0 to 1. |
+| `processedShare` | number or null | Share of the energy from highly processed foods (NOVA 4), 0 to 1; null when no food knew its class. |
+
+<!-- example: food-score-batch -->
+```ndjson
+{"batchId":"a2e216e7-e781-5448-9181-ed9fdf84322c","delivery":"replace_window","deviceId":"food-log","endCursor":null,"protocolVersion":"1.1","recordCount":1,"sourceId":"3a3486dd-5030-4e17-a00d-a781399890f9","startCursor":null,"stream":"foodScore","type":"batch","window":{"endExclusive":"2026-12-17","part":1,"parts":1,"replacementId":"44d3c8ff-285d-5d02-8d78-5ffbafd54f38","selector":"day","startInclusive":"2026-12-16"}}
+{"data":{"placedShare":0.94,"processedShare":0.12,"provisional":true,"score":6.8,"uncertain":false},"key":{"day":"2026-12-16"},"type":"record"}
+```
+
+A 1.1 capability document that accepts food, its score and the daily figures:
 
 <!-- example: capabilities -->
 ```json
-{"type":"capabilities","protocolVersion":"1.1","receiverStateId":"5fc7b9a0-8055-4e49-a308-3a290f98d81a","streams":["dailyMetric","food"]}
+{"type":"capabilities","protocolVersion":"1.1","receiverStateId":"5fc7b9a0-8055-4e49-a308-3a290f98d81a","streams":["dailyMetric","food","foodScore"]}
 ```
 
 ## The inbox
 
-When the inbox switch is on, NOOP asks after each push run (on iPhone also when the app opens):
+When the inbox switch is on, NOOP asks after each push run, whatever the run's outcome (on iPhone also when
+the app opens):
 
 ```http
 GET <endpoint path>/inbox HTTP/1.1
@@ -154,6 +187,8 @@ Authorization: Bearer <user-supplied-token>
 ```
 
 - `status: accepted`: the block is in the preview (or waiting for it). The receiver should stop offering it.
+  A block that arrives while the preview is not open waits in a queue of at most 20 blocks (256 KiB) on the
+  phone and is shown when the Food page next opens.
 - `status: discarded` with a `reason`: `unsupported_kind`, `invalid_text`, `forbidden_member`, or a reason
   the preview gave (for example `not_food_block`). The receiver should stop offering it.
 - An item that is neither (the preview's queue was full) is not acknowledged and comes back next round.
@@ -185,11 +220,12 @@ Receivers answer errors as in protocol 1.0, with a bounded body NOOP keeps only 
 - The inbox is how your agent talks to NOOP. Anyone who can write to it can put suggestions in front of the
   wearer, so protect it as you protect the token. NOOP still shows every block only as a suggestion.
 
-## Open questions (owner)
+## Decisions (owner, 2026-12-16)
 
-- The inbox reads data back from the endpoint, which `SCOPE.md` and issue #1314 exclude for the push.
-  The narrow form described here (only food blocks, only into the preview, only from the wearer's own
-  endpoint, off by default) is built and awaits the owner's decision.
-- Plain HTTP into a tailnet, including MagicDNS names under `.ts.net`, awaits the owner's decision. A
-  `.ts.net` name that Tailscale Funnel publishes is reachable from the internet; WireGuard does not protect
-  that path.
+- The inbox reads data back from the endpoint, which `SCOPE.md` and issue #1314 otherwise exclude for the
+  push. It is accepted as the one exception in the narrow form described here: only food blocks, only into the
+  preview and never straight into the diary, only from the wearer's own endpoint, its own switch, off by
+  default.
+- Plain HTTP goes to Tailscale addresses (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`) and to loopback and private
+  LAN addresses only. Host names, `.ts.net` included, need HTTPS.
+- The day's nutrition score is pushed as the `foodScore` stream.
