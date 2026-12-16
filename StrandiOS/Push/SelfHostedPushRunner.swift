@@ -137,17 +137,16 @@ final class SelfHostedPushRunner {
     }
 
     /// The `foodScore` stream's day notes (owner decision D6): the Food page's own resolver over the same log,
-    /// with the profile's sex, the diet plan's form and the fixed calorie goal the page also reads.
+    /// with the profile's sex, the diet plan's form and the core's calorie goal (`CalorieGoal`), as the page reads it.
     nonisolated static func foodScores(store: WhoopStore) -> WhoopStorePushSource.FoodScoreProvider {
         let defaults = UserDefaults.standard
         // `ProfileStore`'s key; the Food page reads the sex the same way.
         let sex = (defaults.string(forKey: "profile.sex") ?? "").lowercased()
         let male: Bool? = sex == "male" ? true : sex == "female" ? false : nil
         let options = FoodScore.Options.forDiet(DietPlan.decode(defaults.string(forKey: DietPlan.storageKey))?.form)
-        let fixedKcal = defaults.double(forKey: FoodTargets.Keys.calories)
-        let goalKcal: Double? = fixedKcal > 0 ? fixedKcal : nil
         return { from, to in
             let today = PushDay.key(Date(), timeZone: .current)
+            let goalKcal = await CalorieGoal.kcal(store: store)
             return try await FoodDayScores.notes(store: store, fromDay: from, toDay: to, today: today, male: male,
                                                  options: options, goalKcal: goalKcal).map(PushFoodDayScore.init)
         }

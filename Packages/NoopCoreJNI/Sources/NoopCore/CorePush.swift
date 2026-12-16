@@ -106,18 +106,22 @@ enum CorePush {
     }
 
     /// The `foodScore` stream's day notes (D6): `food` carries the profile the Food page uses (`sex`,
-    /// `dietForm`, optional `goalKcal`); the core works the notes out from the log as the page does.
+    /// `dietForm`, optional `goalKcal`, else the core's `CalorieGoal`); the core works the notes out from the log as
+    /// the page does.
     static func foodScores(_ food: [String: Any]?, store: WhoopStore, today: String,
                            timeZone: TimeZone) -> WhoopStorePushSource.FoodScoreProvider {
         let sex = (food?["sex"] as? String ?? "").lowercased()
         let male: Bool? = sex == "male" ? true : sex == "female" ? false : nil
         let options = FoodScore.Options.forDiet((food?["dietForm"] as? String).flatMap(DietForm.init(rawValue:)))
-        let goalKcal = (food?["goalKcal"] as? NSNumber)?.doubleValue
+        let passedKcal = (food?["goalKcal"] as? NSNumber)?.doubleValue
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         return { from, to in
-            try await FoodDayScores.notes(store: store, fromDay: from, toDay: to, today: today, male: male,
-                                          options: options, goalKcal: goalKcal, calendar: calendar).map(PushFoodDayScore.init)
+            var goalKcal = passedKcal
+            if goalKcal == nil { goalKcal = await CalorieGoal.kcal(store: store) }
+            return try await FoodDayScores.notes(store: store, fromDay: from, toDay: to, today: today, male: male,
+                                                 options: options, goalKcal: goalKcal, calendar: calendar)
+                .map(PushFoodDayScore.init)
         }
     }
 

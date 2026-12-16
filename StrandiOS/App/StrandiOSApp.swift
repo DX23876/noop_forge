@@ -5,6 +5,7 @@ import UserNotifications
 import UIKit
 import StrandAnalytics
 import StrandCore
+import StrandPush
 import StrandTraining
 import WhoopStore
 import WhoopProtocol
@@ -334,6 +335,12 @@ struct StrandiOSApp: App {
         // Self-hosted push (Experimental, off by default): reads the same store, runs after an offload, on open
         // and from its own best-effort background refresh. It does nothing while push is not set up.
         SelfHostedPushRunner.shared.storeProvider = { [weak model] in await model?.repo.storeHandle() }
+        // Food blocks from the agent inbox join the Food page's queue (`FoodBlockInbox`, the app group's defaults),
+        // which the shortcut fills too; the page opens each in the preview. Installing hands over any waiting ones.
+        PushFoodInbox.shared.install { text in
+            FoodBlockInbox.put(text)
+            return .accepted
+        }
         SelfHostedPushBackgroundScheduler.register()
         model.healthWriteBack = { [weak bridge, weak model] in
             _ = await bridge?.writeBackAfterNewData()
