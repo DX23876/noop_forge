@@ -79,11 +79,6 @@ extension StudioCoachBridge {
         return J.object(o).text
     }
 
-    /// The profile alone.
-    public static func renderProfile(_ profile: AthleteProfile, titles: [String: String]) -> String {
-        profileJSON(profile, titles: titles).text
-    }
-
     static func profileJSON(_ p: AthleteProfile, titles: [String: String]) -> J {
         var strength: [(String, J)] = []
         if !p.oneRepMax.isEmpty {
@@ -244,12 +239,6 @@ extension StudioCoachBridge {
         if let audit { o.append(("audit", auditJSON(audit, plan: plan))) }
         return J.object(o).text
     }
-
-    /// The validator's findings alone.
-    public static func renderFindings(_ findings: [StudioFinding]) -> String { findingsJSON(findings).text }
-
-    /// The audit alone.
-    public static func renderAudit(_ audit: StudioAudit, plan: StudioPlan) -> String { auditJSON(audit, plan: plan).text }
 
     /// The findings, one entry per code, severity, session and values, with the weeks it appears in.
     static func findingsJSON(_ findings: [StudioFinding]) -> J {
