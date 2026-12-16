@@ -126,6 +126,8 @@ object BackupSettingsCodec {
         "activity.detect" to Kind.BOOL,
         "activity.walks" to Kind.BOOL,
         "activity.level" to Kind.STRING,
+        // Food blocks from a cooking chat: whether a block whose every line is sure skips its preview (N7).
+        "food.blockSkipPreview" to Kind.BOOL,
     )
 
     /**
@@ -203,6 +205,8 @@ object BackupSettingsBridge {
                                             "trainingLoad.ownWeeklyGoal", "studio.agelessAnswers")
     /** The activity-detection levels the core knows (`ActivityCandidates.Level`); anything else is not restored. */
     internal val ACTIVITY_LEVELS = setOf("more", "balanced", "onlyClear")
+    /** Whether a food block whose every line is sure skips its preview; read by the food block screen. */
+    const val FOOD_BLOCK_SKIP_PREVIEW = "food.blockSkipPreview"
     /** Whitelisted numbers `noop_prefs` keeps as floats under their canonical names (the Food page's goal). */
     internal val FLOAT_KEYS = listOf("food.goal.kcal", "food.goal.proteinPercent", "food.goal.carbsPercent",
                                      "food.goal.fatPercent")
@@ -260,6 +264,9 @@ object BackupSettingsBridge {
         }
         noop.getString(com.noop.core.CoreActivity.KEY_LEVEL, null)?.takeIf { it in ACTIVITY_LEVELS }
             ?.let { values["activity.level"] = it }
+        if (noop.contains(FOOD_BLOCK_SKIP_PREVIEW)) {
+            values[FOOD_BLOCK_SKIP_PREVIEW] = noop.getBoolean(FOOD_BLOCK_SKIP_PREVIEW, false)
+        }
         values["sleep.stagerMethod"] = com.noop.ble.PuffinExperiment.from(context).sleepStagerMethod
         values["sleep.stagingRecipe"] = com.noop.ble.PuffinExperiment.from(context).sleepStagingRecipe
         return BackupSettingsCodec.encode(values)
@@ -306,6 +313,7 @@ object BackupSettingsBridge {
         (values["activity.walks"] as? Boolean)?.let { editor.putBoolean(com.noop.core.CoreActivity.KEY_WALKS, it) }
         (values["activity.level"] as? String)?.takeIf { it in ACTIVITY_LEVELS }
             ?.let { editor.putString(com.noop.core.CoreActivity.KEY_LEVEL, it) }
+        (values[FOOD_BLOCK_SKIP_PREVIEW] as? Boolean)?.let { editor.putBoolean(FOOD_BLOCK_SKIP_PREVIEW, it) }
         // #1361: restore custom behaviours — write the names to the legacy custom key, clear stale hidden,
         // and drop the v2 blob so the next catalog load re-migrates them (restart-gated, #57). Mirrors iOS.
         (values["journal.customBehaviors"] as? String)?.let { joined ->

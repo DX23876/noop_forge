@@ -133,6 +133,9 @@ public enum BackupSettings {
         // "irregular"; "" for none). Strings on both platforms, under the same storage keys.
         "notif.training.mode": .string,
         "notif.quietTimes": .string,
+        // Food blocks from a cooking chat (plan "Topf aus Zutaten", N7): whether a block whose every line is sure is
+        // logged without its preview. Off by default; the same key on both platforms.
+        "food.blockSkipPreview": .bool,
         "cycle.context": .string,
         // The safety record (`TrainingSafety`, Q67, Q68) as one JSON string: open warning signs, pregnancy or the
         // postpartum period, the health check and the pulse-medication answer (never a medication's name).
@@ -202,6 +205,7 @@ public enum BackupSettings {
         "units.skinTempDisplay": "units.skinTempDisplay",
         "notif.training.mode": "notif.training.mode",
         "notif.quietTimes": "notif.quietTimes",
+        "food.blockSkipPreview": "food.blockSkipPreview",
         "cycle.context": "cycle.context",
         "training.safety": "training.safety",
         "training.walkPlan": "training.walkPlan",
