@@ -354,7 +354,10 @@ public enum FoodBlockFormat {
     static func check(_ part: String) -> FoodBlock.Check {
         var check = FoodBlock.Check()
         let body = part.firstIndex(of: ":").map { String(part[part.index(after: $0)...]) } ?? part
-        for piece in body.split(whereSeparator: { $0 == "," || $0 == ";" }) {
+        // Values are parted by a comma and a space or a semicolon; a comma between digits is a decimal comma.
+        let pieces = body.replacingOccurrences(of: #"(?<!\d),|,(?!\d)|;"#, with: "\u{1F}", options: .regularExpression)
+            .split(separator: "\u{1F}")
+        for piece in pieces {
             let words = piece.lowercased()
             guard let range = words.range(of: #"\d+(?:[.,]\d+)?"#, options: .regularExpression),
                   let value = number(String(words[range])) else { continue }
