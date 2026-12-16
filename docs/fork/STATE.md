@@ -655,6 +655,11 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
   - Checks: StrandAnalytics 3912, StrandCore 1314, WhoopStore 1120 green; NoopCoreJNI builds,
     `compileFullDebugKotlin` passes, Tools 770 green, i18n gate and doc lint pass. NOOPiOS (simulator) and
     Strand (macOS) compiled under Xcode 27.2, not under the pinned Xcode; not run on a device yet.
+  - Design pass (unslop, polish mode, `ec7fde1bb`): the About Apple Watch page lost its self-praise copy, its
+    uppercase section title and its per-status icon colours; the stress empty state and hourly note name the
+    wearable read through Apple Health instead of always "Apple Watch" (Android says "wearable"). Judged from
+    the code: the simulator was not available (access not granted), so no photos yet. NOOPiOS compiled under
+    Xcode 27.2, Android resources compile, Tools 770 green, i18n gate passes.
   - Still open: the measurement on the owner's paired days (Health history import, Lab "Score the watch
     alongside", database pull, `Tools/device_agreement.py`), an iOS and Android photo round,
     `Tools/local-tests.sh`, the setup hint for irregular-rhythm notifications, CMSensorRecorder (needs a real
