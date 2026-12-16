@@ -117,7 +117,7 @@ public struct CustomFood: Equatable, Sendable {
 /// Foods combined under one name. Logged like a food by the gram (the older way, one entry with a `recipe:` id),
 /// or as a pot (plan "Topf aus Zutaten", 2026-12-16): a share of every ingredient as its own entry
 /// (`FoodPot` in StrandCore), the pot counting down `servingsLeft`.
-public struct FoodRecipe: Equatable, Sendable {
+public struct FoodRecipe: Equatable, Sendable, Identifiable {
     public struct Item: Equatable, Sendable {
         public var foodId: String?
         public var name: String

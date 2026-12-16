@@ -250,6 +250,24 @@ struct OpenGoalsIntent: AppIntent {
     }
 }
 
+/// "Log food from text" (plan "Topf aus Zutaten", Q9): a food block from a chat app, handed to NOOP from the share
+/// sheet or a Shortcuts automation. The app opens on the Food page with the block in its preview; nothing is logged
+/// before the preview says so (a sure block only with the wearer's switch on).
+struct LogFoodTextIntent: AppIntent {
+    static let title: LocalizedStringResource = "Log Food from Text"
+    static let description = IntentDescription("Open a pre-formatted food block from your AI app in NOOP's food preview.")
+    static let openAppWhenRun = true
+
+    @Parameter(title: "Food block")
+    var text: String
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        FoodBlockInbox.put(text)
+        return .result()
+    }
+}
+
 /// Surfaces NOOP's intents to Siri, Spotlight, and the Shortcuts gallery without any user setup.
 struct NOOPShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
@@ -284,6 +302,10 @@ struct NOOPShortcuts: AppShortcutsProvider {
                     phrases: ["Open my goals in \(.applicationName)", "Show my \(.applicationName) goals"],
                     shortTitle: "Open Goals",
                     systemImageName: "target")
+        AppShortcut(intent: LogFoodTextIntent(),
+                    phrases: ["Log food from text in \(.applicationName)"],
+                    shortTitle: "Log Food from Text",
+                    systemImageName: "text.badge.plus")
         // The automatic backup a Shortcuts automation can run (Discord 2026-11-14): the file goes where the
         // next step saves it.
         AppShortcut(intent: BackupDataIntent(),

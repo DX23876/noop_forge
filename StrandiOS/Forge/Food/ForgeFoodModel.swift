@@ -114,6 +114,8 @@ final class ForgeFoodModel {
 
     /// Whole meals kept as favourites, most recently used first (2026-11-21).
     private(set) var savedMeals: [FoodSavedMeal] = []
+    /// Pots of meal prep with portions left first, then the most recently changed (plan "Topf aus Zutaten").
+    var pots: [FoodRecipe] = []
     /// Starred foods, for the favourites bar and the stars in the add sheet.
     private(set) var favouriteFoods: [FoodItem] = []
     private(set) var favouriteIds: Set<String> = []
@@ -316,7 +318,7 @@ final class ForgeFoodModel {
     }
 
     /// Bumped on every successful add, so the page can answer it with a tap of haptics.
-    private(set) var savedRevision = 0
+    var savedRevision = 0
 
     func load(repo: Repository, profile: UserProfile) async {
         guard let store = await repo.storeHandle() else { return }
@@ -543,7 +545,7 @@ final class ForgeFoodModel {
         await reload(store: store)
     }
 
-    private func reload(store: WhoopStore) async {
+    func reload(store: WhoopStore) async {
         summary = await FoodLog.day(store: store, day)
         publishWidget()
         await resolveGroups(store: store)
@@ -727,9 +729,18 @@ final class ForgeFoodModel {
         return kept
     }
 
+    /// Deletes entries. An entry of a pot portion takes its whole portion with it, which goes back to the pot (N1):
+    /// a portion is one dish, logged and removed as one.
     func delete(_ entries: [FoodLogEntry], repo: Repository) async {
         guard let store = await repo.storeHandle() else { return }
-        await FoodHealthSync.removed(await FoodLog.delete(store: store, ids: entries.map(\.id)))
+        let portions = Set(entries.compactMap(\.portionId))
+        var removed: [FoodLogEntry] = []
+        for portion in portions.sorted() {
+            removed += await FoodPot.deletePortion(store: store, portionId: portion)
+        }
+        removed += await FoodLog.delete(store: store, ids: entries.filter { $0.portionId == nil }.map(\.id))
+        await FoodHealthSync.removed(removed)
+        await loadPots(store: store)
         await reload(store: store)
     }
 
@@ -745,7 +756,9 @@ final class ForgeFoodModel {
     func makeRecipe(name: String, from entries: [FoodLogEntry], servings: Double, repo: Repository) async -> Bool {
         guard let store = await repo.storeHandle(),
               let recipe = FoodLog.recipe(name: name, from: entries, servings: servings) else { return false }
-        return (try? await store.saveFoodRecipe(recipe)) ?? false
+        let saved = (try? await store.saveFoodRecipe(recipe)) ?? false
+        await loadPots(store: store)
+        return saved
     }
 
     func setFavourite(_ item: FoodItem, on: Bool, repo: Repository) async {
@@ -759,6 +772,7 @@ final class ForgeFoodModel {
 
     private func loadFavourites(store: WhoopStore) async {
         savedMeals = (try? await store.foodMeals()) ?? []
+        await loadPots(store: store)
         favouriteFoods = await FoodLibrary.favourites(store: store)
         favouriteIds = Set(((try? await store.foodFavourites()) ?? []).map(\.foodId))
         let recent = await FoodLibrary.recents(store: store, limit: 60)

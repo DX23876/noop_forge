@@ -31,6 +31,9 @@ struct ForgeFoodView: View {
     @State private var knownToday = Repository.localDayKey(.now)
     @Environment(\.scenePhase) private var scenePhase
     @State private var showAdd = false
+    /// A food block the shortcut handed over (`FoodBlockInbox`), opened in the preview.
+    @AppStorage(FoodBlockInbox.key, store: FoodBlockInbox.defaults) private var inboxText = ""
+    @State private var inboxBlock: PastedText?
     /// The meal whose plus was tapped; its add sheet puts everything into that meal.
     @State private var addSlot: FoodAddSlot?
     /// The page always opens on the day; the shown date holds for both views.
@@ -150,6 +153,12 @@ struct ForgeFoodView: View {
         .onChange(of: model.day) { Task { await model.reload(repo: repo) } }
         .sheet(isPresented: $planning) { DietPlannerView(model: model).environmentObject(repo) }
         .sheet(isPresented: $showAdd) { FoodAddSheet(model: model).environmentObject(repo) }
+        .sheet(item: $inboxBlock) { FoodBlockPreviewSheet(model: model, text: $0.text).environmentObject(repo) }
+        .onChange(of: inboxText, initial: true) { _, text in
+            guard !text.isEmpty else { return }
+            inboxBlock = PastedText(text: text)
+            inboxText = ""
+        }
         .sheet(item: $addSlot) { FoodAddSheet(model: model, slot: $0).environmentObject(repo) }
         .sheet(isPresented: $showSettings, onDismiss: settingsClosed) { FoodDataSettingsView(openSetup: askSetup) }
         .sheet(isPresented: $showSetup, onDismiss: setupClosed) { FoodSetupSheet() }
@@ -218,7 +227,7 @@ struct ForgeFoodView: View {
             ForEach(summary.meals) { meal in
                 FoodMealCard(meal: meal, picture: mealPictures ? model.picture(for: meal) : nil, onEdit: { editing = $0 }, onCopy: { copying = FoodEntryBatch(entries: $0) },
                              onRecipe: { recipeFrom = FoodEntryBatch(entries: $0) }, onKeep: keep, onDelete: delete,
-                             onAdd: { addSlot = .joining(meal) })
+                             onAdd: { addSlot = .joining(meal) }, potNames: model.potNames)
                     .transition(.opacity.combined(with: .move(edge: .top)))
             }
             let empty = FoodAddSlot.empties(meals: summary.meals, day: model.day)
