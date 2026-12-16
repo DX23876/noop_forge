@@ -160,4 +160,47 @@ final class FoodPotTests: XCTestCase {
         XCTAssertEqual(carrots.first { $0.portionId == "p2" }?.loggedAt, p2[0].loggedAt)
         XCTAssertEqual(change.portions, 2)
     }
+
+    // MARK: A portion counts as one dish (N4)
+
+    func testAPortionIsOneDishInItsMeal() {
+        let pot = bolognese()
+        let portion = FoodPot.portion(of: pot, servings: 1, at: now, meal: .lunch, portionId: "p1", now: now)
+        let apple = FoodLog.entry(for: FoodItem(id: "bls:F110100", source: .bls, name: "Apfel, roh",
+                                                per100g: NutrientAmounts([.energyKcal: 54])),
+                                  grams: 150, at: now, origin: .search, meal: .lunch, now: now)
+        let meals = FoodLog.meals(portion + [apple])
+        XCTAssertEqual(meals.count, 1)
+        let dishes = FoodLog.dishes(meals[0].entries)
+        XCTAssertEqual(dishes.count, 2, "the pot's three ingredients are one dish, the apple another")
+        XCTAssertEqual(dishes.first { $0.portionId == "p1" }?.entries.count, 3)
+        XCTAssertEqual(dishes.first { $0.portionId == "p1" }?.recipeId, "pot")
+        XCTAssertEqual(FoodLog.dishes(portion + portion.map { var e = $0; e.portionId = "p2"; e.id += "b"; return e }).count, 2,
+                       "two portions of one pot are two dishes")
+    }
+
+    func testTheCoachReadsAPortionAsOneDish() {
+        let pot = bolognese()
+        let portion = FoodPot.portion(of: pot, servings: 1, at: now, meal: .lunch, portionId: "p1", now: now)
+        let day = portion[0].day
+        let text = FoodCoachReport.text(all: portion, from: day, to: day, includeEntries: true, today: day,
+                                        context: .init(male: true, pots: [pot]))
+        let lines = text.split(separator: "\n").filter { $0.hasPrefix("- ") }
+        XCTAssertEqual(lines.count, 1, text)
+        XCTAssertTrue(lines[0].contains("Bolognese Vollkorn"), String(lines[0]))
+        XCTAssertTrue(lines[0].contains("1 of 4.5 portions"), String(lines[0]))
+        XCTAssertTrue(lines[0].contains("Rind Hackfleisch, roh 178 g"), String(lines[0]))
+    }
+
+    /// A copied portion (repeat on other days) is a portion of its own, so deleting it never takes the original.
+    func testACopiedPortionGetsItsOwnPortionId() {
+        let pot = bolognese()
+        let portion = FoodPot.portion(of: pot, servings: 1, at: now, meal: .lunch, portionId: "p1", now: now)
+        let copies = FoodLog.copies(of: portion, toDays: ["2026-12-20", "2026-12-21"], now: now)
+        XCTAssertEqual(copies.count, 6)
+        let ids = Set(copies.compactMap(\.portionId))
+        XCTAssertEqual(ids.count, 2, "one new portion per day")
+        XCTAssertFalse(ids.contains("p1"))
+        XCTAssertTrue(copies.allSatisfy { $0.recipeId == "pot" })
+    }
 }

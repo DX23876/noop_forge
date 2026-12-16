@@ -40,6 +40,35 @@ public enum FoodLog {
         public var totals: NutrientAmounts
     }
 
+    /// One thing eaten within a meal: a single entry, or every ingredient of one portion from a pot (N4). Counts
+    /// of what was eaten (repeats, sentences, the coach's list) count dishes, so a pot of eight ingredients is one.
+    public struct Dish: Equatable, Sendable, Identifiable {
+        public var id: String { portionId ?? entries.first?.id ?? "" }
+        /// The pot portion's id; nil for a single entry.
+        public var portionId: String?
+        /// The pot it came from, for its name; nil for a single entry.
+        public var recipeId: String?
+        public var entries: [FoodLogEntry]
+        public var totals: NutrientAmounts { .sum(entries.map { NutrientAmounts(stored: $0.totals) }) }
+    }
+
+    /// `entries` as dishes, in order of their first entry: entries of one pot portion together, every other entry
+    /// on its own.
+    public static func dishes(_ entries: [FoodLogEntry]) -> [Dish] {
+        var out: [Dish] = []
+        var index: [String: Int] = [:]
+        for entry in entries.sorted(by: { ($0.loggedAt, $0.createdAt, $0.id) < ($1.loggedAt, $1.createdAt, $1.id) }) {
+            if let portion = entry.portionId {
+                if let at = index[portion] { out[at].entries.append(entry); continue }
+                index[portion] = out.count
+                out.append(Dish(portionId: portion, recipeId: entry.recipeId, entries: [entry]))
+            } else {
+                out.append(Dish(portionId: nil, recipeId: nil, entries: [entry]))
+            }
+        }
+        return out
+    }
+
     /// How far apart two entries can be and still be one meal.
     public static let mealGap: TimeInterval = 45 * 60
 
@@ -215,6 +244,8 @@ public enum FoodLog {
         var out: [FoodLogEntry] = []
         for day in days {
             guard let start = WeightSeries.date(forDay: day) else { continue }
+            // A pot portion copied is a portion of its own, so deleting the copy never takes the original (N1).
+            var portions: [String: String] = [:]
             for entry in entries {
                 let eaten = Date(timeIntervalSince1970: TimeInterval(entry.loggedAt))
                 let time = calendar.dateComponents([.hour, .minute, .second], from: eaten)
@@ -226,6 +257,11 @@ public enum FoodLog {
                 copy.day = StoreReader.localDayKey(at)
                 copy.origin = .copy
                 copy.healthId = nil
+                if let portion = entry.portionId {
+                    let next = portions[portion] ?? UUID().uuidString
+                    portions[portion] = next
+                    copy.portionId = next
+                }
                 copy.createdAt = stamp
                 copy.updatedAt = stamp
                 out.append(copy)
