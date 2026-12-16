@@ -5,10 +5,11 @@ import WhoopStore
 //
 // A fixed match, without the coach: the wearer's own foods first, then the BLS, then the installed packs, searched
 // with the line's German search name. The chat's own choice of food is never trusted; its values per 100 g only
-// check NOOP's choice. A line is sure (green) when it hits one of the wearer's own products, or when the name matches
-// and nothing the chat stated contradicts the food. It asks to be checked (yellow) when the chat's values differ
-// clearly, when the name only matched once words were dropped and no values confirm it, or when the amount is a
-// piece. It is unresolved (red) when nothing is found or the amount is missing; a red line is never logged.
+// check NOOP's choice. A line is sure (green) when it hits one of the wearer's own products, or when the chat's values
+// agree with the table food chosen. It asks to be checked (yellow) when the chat's values differ clearly, when there
+// are none to check a table food against (a name alone, however exact, never makes a table food green), or when the
+// amount is a piece. It is unresolved (red) when nothing is found or the amount is missing; a red line is never
+// logged.
 //
 // Analysis migration required: no. Nothing derived is stored.
 
@@ -29,7 +30,7 @@ public enum FoodBlockMatch {
         case ownProduct
         /// The chat's values agree with the food found.
         case checked
-        /// The name matched and the chat stated no values to check.
+        /// The name matched and the chat stated no values to check: yellow, since only values confirm a table food.
         case nameMatched
         /// The chat's values differ clearly from the food found.
         case checkDiffers
@@ -324,7 +325,8 @@ public enum FoodBlockMatch {
             (candidate.item, candidate.nameCost + penalty(candidate.item, line: line, words: words) + Double(index) * 0.001)
         }.sorted { $0.1 < $1.1 }
         var chosen = ranked[0].0
-        var sure = !loose
+        // A table food is green only when the chat's values confirm it (spec, Matching): a name alone never is.
+        var sure = false
         if let check = line.check, !check.isEmpty {
             // Among foods that fit about as well as the best one, the best named one the chat's values agree with:
             // beef mince over a mince of pork and beef. The values only pick between names; they never let a worse

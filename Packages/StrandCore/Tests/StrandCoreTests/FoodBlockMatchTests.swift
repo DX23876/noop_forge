@@ -18,6 +18,8 @@ final class FoodBlockMatchTests: XCTestCase {
     }
 
     override class func tearDown() {
+        // Other suites share this catalogue: forget it with its folder, so the next caller prepares it again.
+        prepared = nil
         try? FileManager.default.removeItem(at: directory)
         super.tearDown()
     }
@@ -130,7 +132,7 @@ final class FoodBlockMatchTests: XCTestCase {
     func testRawAndCookedFindTheirOwnRows() async throws {
         let raw = try await match("- Naturreis | Suche: Reis unpoliert trocken | 400 g | trocken")
         XCTAssertEqual(raw.item?.id, "bls:C351000", raw.item?.name ?? "")
-        XCTAssertEqual(raw.status, .sure)
+        XCTAssertEqual(raw.status, .check, "no check values: a table match is yellow")
         let cooked = try await match("- Naturreis | Suche: Reis unpoliert gekocht | 400 g | gekocht")
         XCTAssertEqual(cooked.item?.id, "bls:C351032", cooked.item?.name ?? "")
     }
@@ -149,7 +151,18 @@ final class FoodBlockMatchTests: XCTestCase {
     func testAWordTheTableSpellsOtherwiseIsStillTheName() async throws {
         let result = try await match("- Brokkoli | Suche: Brokkoli roh | 400 g | roh")
         XCTAssertEqual(result.item?.id, "bls:G312100", result.item?.name ?? "")
-        XCTAssertEqual(result.status, .sure)
+        XCTAssertEqual(result.reasons, [.nameMatched], "the respelling counts as the name, not as a loose match")
+    }
+
+    /// The spec (docs/FOOD_BLOCK_FORMAT.md, Matching): a table food is green only when the chat's values agree with
+    /// it. A name alone, however exact, asks to be checked: a wrong food marked green is the one thing the preview
+    /// must never show.
+    func testATableMatchWithoutCheckValuesIsYellow() async throws {
+        let result = try await match("- Haferflocken | Suche: Haferflocken | 80 g")
+        XCTAssertEqual(result.item?.id, "bls:C133000", result.item?.name ?? "")
+        XCTAssertEqual(result.status, .check)
+        XCTAssertEqual(result.reasons, [.nameMatched])
+        XCTAssertFalse(result.alternatives.isEmpty, "the preview offers the other foods found")
     }
 
     func testWithoutASearchNameTheOriginalIsSearched() async throws {
