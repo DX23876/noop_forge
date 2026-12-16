@@ -1664,14 +1664,6 @@ fun StepperButton(symbol: String, onClick: () -> Unit, label: String, enabled: B
 
 // MARK: - Small interaction helper (clickable without ripple, for pill segments)
 
-@Composable
-private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
-    this.clickable(
-        indication = null,
-        interactionSource = remember { MutableInteractionSource() },
-        onClick = onClick,
-    )
-
 // MARK: - Backup / restore failure
 
 /**

@@ -1480,20 +1480,6 @@ private fun IconBadge(icon: ImageVector, tint: Color, size: Int) {
     }
 }
 
-@Composable
-private fun IconSquare(icon: ImageVector, tint: Color) {
-    Box(
-        modifier = Modifier
-            .size(42.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(tint.copy(alpha = 0.13f))
-            .border(1.dp, tint.copy(alpha = 0.22f), RoundedCornerShape(11.dp)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-    }
-}
-
 /** Label-left, control-right form row — mirrors Settings' FormRow so profile editors match. */
 @Composable
 private fun ProfileFieldRow(label: String, control: @Composable () -> Unit) {

@@ -2555,11 +2555,6 @@ private fun VitalReadingsTable(rows: List<VitalReadingRow>, tint: androidx.compo
     }
 }
 
-@Composable
-private fun RecentDaySelectorBar(selectedOffset: Int, onSelect: (Int) -> Unit) {
-    ThreeDaySelectorBar(selectedOffset = selectedOffset, onSelect = onSelect)
-}
-
 private fun buildVitalDetail(
     days: List<DailyMetric>,
     key: String,

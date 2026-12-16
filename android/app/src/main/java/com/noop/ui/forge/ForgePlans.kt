@@ -67,8 +67,6 @@ import java.util.Locale
 /** How many findings the card spells out before it counts the rest. */
 private const val SHOWN_FINDINGS = 3
 
-private const val AVAILABLE_EQUIPMENT = "training.availableEquipment"
-
 /**
  * Training plans on Android, feature for feature with the Apple app's plan list, plan page, builder and
  * ready-made plans.

@@ -52,10 +52,7 @@ import kotlin.math.roundToInt
 // mean + week-over-week delta + vs-baseline, the biggest movers, a strain-vs-recovery
 // balance read, and 1–2 plain-English focal points. No AI, no network.
 //
-// Two surfaces are exposed so navigation can wire whichever it wants:
-//   • WeeklyDigestCard  — an embeddable card (drop into Today / Trends).
-//   • WeeklyDigestScreen — a full ScreenScaffold screen (for a nav destination).
-// Both share WeeklyDigestContent so they never drift. Framing is informational
+// WeeklyDigestCard is the embeddable card (drop into Today / Trends); it draws WeeklyDigestContent. Framing is informational
 // (non-clinical), consistent with the app disclaimer.
 
 /**
@@ -123,26 +120,6 @@ fun WeeklyDigestCard(vm: AppViewModel, modifier: Modifier = Modifier) {
 }
 
 // MARK: - Full screen
-
-/** The weekly digest as a full screen (for a nav destination). */
-@Composable
-fun WeeklyDigestScreen(vm: AppViewModel) {
-    val days by vm.recentDays.collectAsStateWithLifecycle()
-    val traits by vm.restTraits.collectAsStateWithLifecycle()
-    val factor = effortDisplayFactor(UnitPrefs.effortScale(LocalContext.current))
-    ScreenScaffold(title = uiString(R.string.l10n_weekly_digest_card_week_in_review_66d95a07), subtitle = "Your Monday-to-Sunday, read in one glance.") {
-        val digest = buildWeeklyDigest(days, traits, effortDisplayFactor = factor)
-        if (digest.isEmpty) {
-            DataPendingNote(
-                title = uiString(R.string.l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df),
-                body = "Wear your strap or import your WHOOP export in Data Sources. Once this week has a " +
-                    "day or two of data, your week-in-review appears here.",
-            )
-        } else {
-            NoopCard { WeeklyDigestContent(digest = digest, compact = false) }
-        }
-    }
-}
 
 // MARK: - Shared content
 

@@ -1714,22 +1714,6 @@ internal class StrapTapHost(val claim: ((() -> Unit)?) -> Unit, val confirm: () 
 internal const val WORKOUT_LAYOUT = "training.activeWorkout.layout"
 
 
-@Composable
-private fun NumberField(value: String, decimal: Boolean = false, onChange: (String) -> Unit, onDone: () -> Unit = {}) {
-    val colors = Forge.colors
-    OutlinedTextField(
-        value = value, onValueChange = onChange, singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
-        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { onDone() }),
-        shape = RoundedCornerShape(10.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = colors.inset, unfocusedContainerColor = colors.inset,
-            focusedBorderColor = colors.accent, unfocusedBorderColor = Color.Transparent,
-            focusedTextColor = colors.text, unfocusedTextColor = colors.text),
-        modifier = Modifier.fillMaxWidth().onFocusLost(onDone),
-    )
-}
-
 /** Runs [action] when the field loses focus, so a value typed and left is saved without pressing Done. */
 private fun Modifier.onFocusLost(action: () -> Unit): Modifier = composed {
     var focused by remember { mutableStateOf(false) }

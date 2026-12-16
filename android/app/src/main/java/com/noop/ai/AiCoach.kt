@@ -60,7 +60,6 @@ class AiCoach(
 
     // K13: cached summary of the dropped middle turns, regenerated when the dropped set changes.
     @Volatile private var droppedSummary: String? = null
-    @Volatile private var droppedSummaryKey: List<String> = emptyList()
 
     private val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
