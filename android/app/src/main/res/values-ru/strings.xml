@@ -9131,4 +9131,5 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_sl_graph_tap_hint">Выделяет эту фазу на графике сна</string>
     <string name="forge_sl_graph_hr_desc">Пульс во сне в течение ночи</string>
     <string name="forge_sl_graph_no_hr">Нет данных о пульсе за эту ночь</string>
+    <string name="fsp1_vo2_back_to_auto">Вернуть автоматически</string>
 </resources>

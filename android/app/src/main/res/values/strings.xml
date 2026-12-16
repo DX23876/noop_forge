@@ -9043,4 +9043,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_sl_graph_tap_hint">Highlights this stage on the sleep chart</string>
     <string name="forge_sl_graph_hr_desc">Sleeping heart rate through the night</string>
     <string name="forge_sl_graph_no_hr">No heart-rate detail for this night</string>
+    <string name="fsp1_vo2_back_to_auto">Back to Auto</string>
 </resources>

@@ -9061,4 +9061,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_sl_graph_tap_hint">Resalta esta fase en el gráfico del sueño</string>
     <string name="forge_sl_graph_hr_desc">Frecuencia cardíaca durante el sueño a lo largo de la noche</string>
     <string name="forge_sl_graph_no_hr">No hay detalle de frecuencia cardíaca para esta noche</string>
+    <string name="fsp1_vo2_back_to_auto">Volver a automático</string>
 </resources>

@@ -9053,4 +9053,5 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_sl_graph_tap_hint">Destaca esta fase no gráfico do sono</string>
     <string name="forge_sl_graph_hr_desc">Frequência cardíaca durante o sono ao longo da noite</string>
     <string name="forge_sl_graph_no_hr">Sem detalhe de frequência cardíaca para esta noite</string>
+    <string name="fsp1_vo2_back_to_auto">Voltar a automático</string>
 </resources>

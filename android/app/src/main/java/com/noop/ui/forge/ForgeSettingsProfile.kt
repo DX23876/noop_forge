@@ -359,6 +359,13 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
                 if (vo2Set) {
                     Text(stringResource(R.string.fsp1_vo2_entered, profileDate(profile.vo2maxManualDay)), style = Forge.type.footnote,
                          color = Forge.colors.accent)
+                    // As on iOS: stepping down to auto took a tap per half unit below the value.
+                    if (editing) {
+                        TextButton(onClick = { change { profile.setManualVO2max(null) } }) {
+                            Text(stringResource(R.string.fsp1_vo2_back_to_auto), style = Forge.type.footnote,
+                                 color = Forge.colors.accent)
+                        }
+                    }
                 }
             }
         }
