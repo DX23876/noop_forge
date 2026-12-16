@@ -1,0 +1,163 @@
+import XCTest
+@testable import StrandCore
+import WhoopStore
+
+/// A pot: ingredients with a number of portions, logged as the share of every ingredient, never as the dish
+/// (plan "Topf aus Zutaten", "Topf", N1, N2, Q16 "Portionen").
+final class FoodPotTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_797_000_000)
+
+    private func bolognese(servings: Double = 4.5, left: Double? = nil) -> FoodRecipe {
+        FoodRecipe(id: "pot", name: "Bolognese Vollkorn", servings: servings, items: [
+            .init(foodId: "bls:U010100", name: "Rind Hackfleisch, roh", grams: 800,
+                  per100g: ["energy_kcal": 224, "protein_g": 19.1, "fat_g": 16.4]),
+            .init(foodId: "bls:G480100", name: "Speisezwiebel roh", grams: 150, per100g: ["energy_kcal": 34]),
+            .init(foodId: "bls:E510000", name: "Vollkornteigwaren eifrei, roh", grams: 500,
+                  per100g: ["energy_kcal": 356, "protein_g": 14.3]),
+        ], createdAt: 1, updatedAt: 1, servingsLeft: left)
+    }
+
+    func testAPortionIsTheShareOfEveryIngredientUnderOnePortionId() {
+        let entries = FoodPot.portion(of: bolognese(), servings: 1, at: now, meal: .lunch, portionId: "p1", now: now)
+        XCTAssertEqual(entries.count, 3)
+        XCTAssertEqual(entries.map(\.foodId), ["bls:U010100", "bls:G480100", "bls:E510000"])
+        XCTAssertEqual(entries[0].grams!, 800 / 4.5, accuracy: 1e-9)
+        XCTAssertEqual(entries[2].grams!, 500 / 4.5, accuracy: 1e-9)
+        XCTAssertEqual(entries[0].totals["energy_kcal"]!, 224 * 800 / 4.5 / 100, accuracy: 1e-9)
+        XCTAssertTrue(entries.allSatisfy { $0.recipeId == "pot" && $0.portionId == "p1" && $0.meal == "lunch" })
+        XCTAssertTrue(entries.allSatisfy { $0.loggedAt == Int(now.timeIntervalSince1970) && $0.origin == .recipe })
+        XCTAssertTrue(entries.allSatisfy { !($0.foodId ?? "").hasPrefix("recipe:") }, "the dish itself is never logged")
+    }
+
+    func testHalfAPortionIsAHalfShare() {
+        let half = FoodPot.portion(of: bolognese(), servings: 0.5, at: now, meal: nil, now: now)
+        XCTAssertEqual(half[0].grams!, 800 / 9, accuracy: 1e-9)
+    }
+
+    func testAllPortionsTogetherAreExactlyThePot() {
+        var pot = bolognese()
+        var logged: [FoodLogEntry] = []
+        for servings in [1.0, 1, 0.5, 1, 1] {
+            logged += FoodPot.portion(of: pot, servings: servings, at: now, meal: nil, now: now)
+            pot.servingsLeft = FoodPot.left(after: servings, in: pot)
+        }
+        XCTAssertEqual(pot.servingsLeft, 0)
+        for item in pot.items {
+            let sum = logged.filter { $0.foodId == item.foodId }.reduce(0) { $0 + ($1.grams ?? 0) }
+            XCTAssertEqual(sum, item.grams, accuracy: 1e-9, item.name)
+        }
+    }
+
+    func testTheRestCountsDownAndNeverBelowNothing() {
+        let pot = bolognese()
+        XCTAssertEqual(FoodPot.left(in: pot), 4.5, "a pot never eaten from is full")
+        XCTAssertEqual(FoodPot.left(after: 4, in: pot), 0.5)
+        XCTAssertEqual(FoodPot.left(after: 1, in: bolognese(left: 0.5)), 0)
+    }
+
+    /// The portion that empties the pot takes what is left, so a last half portion is not logged as a whole one.
+    func testTheLastPortionTakesOnlyWhatIsLeft() {
+        let pot = bolognese(left: 0.5)
+        let last = FoodPot.portion(of: pot, servings: 1, at: now, meal: nil, now: now)
+        XCTAssertEqual(last[0].grams!, 800 / 9, accuracy: 1e-9)
+        XCTAssertEqual(FoodPot.servings(of: last, in: pot), 0.5, accuracy: 1e-9)
+    }
+
+    func testLoggingASavedPotAgainGivesTheSameIngredientEntries() {
+        let pot = bolognese()
+        let first = FoodPot.portion(of: pot, servings: 1, at: now, meal: nil, now: now)
+        let again = FoodPot.portion(of: pot, servings: 1, at: now.addingTimeInterval(86_400), meal: nil, now: now)
+        XCTAssertEqual(first.map(\.foodId), again.map(\.foodId))
+        XCTAssertEqual(first.map(\.grams), again.map(\.grams))
+        XCTAssertEqual(first.map(\.totals), again.map(\.totals))
+        XCTAssertNotEqual(first[0].portionId, again[0].portionId, "every logged portion is its own")
+    }
+
+    /// How many portions a logged portion was, read back from its entries; one ingredient changed by hand does not
+    /// move it.
+    func testAPortionKnowsHowManyServingsItWas() {
+        let pot = bolognese()
+        var entries = FoodPot.portion(of: pot, servings: 0.5, at: now, meal: nil, now: now)
+        XCTAssertEqual(FoodPot.servings(of: entries, in: pot), 0.5, accuracy: 1e-9)
+        entries[1].grams = 200
+        XCTAssertEqual(FoodPot.servings(of: entries, in: pot), 0.5, accuracy: 1e-9)
+    }
+
+    // MARK: Store
+
+    func testTwoPortionsOnOneDayStayApartAndDeletingOneGivesItBack() async throws {
+        let store = try await WhoopStore.inMemory()
+        var pot = bolognese(servings: 5)
+        pot.servingsLeft = 5
+        _ = try await store.saveFoodRecipe(pot)
+        let first = await FoodPot.log(store: store, recipe: pot, servings: 1, at: now, meal: .lunch, now: now)
+        let saved = try await store.foodRecipes().first!
+        let second = await FoodPot.log(store: store, recipe: saved, servings: 1, at: now.addingTimeInterval(3_600),
+                                       meal: .dinner, now: now)
+        XCTAssertNotNil(first)
+        XCTAssertNotNil(second)
+        XCTAssertNotEqual(first?.first?.portionId, second?.first?.portionId)
+        let afterTwo = try await store.foodRecipes().first?.servingsLeft
+        XCTAssertEqual(afterTwo, 3)
+
+        let removed = await FoodPot.deletePortion(store: store, portionId: second!.first!.portionId!)
+        XCTAssertEqual(removed.count, 3)
+        let afterDelete = try await store.foodRecipes().first?.servingsLeft
+        XCTAssertEqual(afterDelete, 4)
+        let left = try await store.foodLogEntries(recipeId: "pot")
+        XCTAssertEqual(Set(left.map(\.portionId)), [first!.first!.portionId])
+    }
+
+    func testCookingAgainFillsThePot() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.saveFoodRecipe(bolognese(left: 0))
+        await FoodPot.refill(store: store, recipeId: "pot")
+        let refilled = try await store.foodRecipes().first?.servingsLeft
+        XCTAssertEqual(refilled, 4.5)
+    }
+
+    /// The second way to a pot: ingredients logged as cooked, then shared into portions. They stop being what was
+    /// eaten today and become the pot.
+    func testLoggedIngredientsBecomeAPot() async throws {
+        let store = try await WhoopStore.inMemory()
+        let pasta = FoodItem(id: "bls:E401000", source: .bls, name: "Teigwaren eifrei, roh",
+                             per100g: NutrientAmounts([.energyKcal: 346]))
+        let cheese = FoodItem(id: "bls:M402500", source: .bls, name: "Gouda mind. 40 % Fett i. Tr.",
+                              per100g: NutrientAmounts([.energyKcal: 313]))
+        let cooked = [FoodLog.entry(for: pasta, grams: 500, at: now, origin: .search, now: now),
+                      FoodLog.entry(for: cheese, grams: 200, at: now, origin: .search, now: now)]
+        _ = try await store.saveFoodLogEntries(cooked)
+        let split = await FoodPot.split(store: store, name: "Nudelauflauf", entries: cooked, servings: 4, now: now)
+        XCTAssertEqual(split?.pot.servings, 4)
+        XCTAssertEqual(split?.pot.servingsLeft, 4)
+        XCTAssertEqual(split?.pot.items.map(\.grams), [500, 200])
+        XCTAssertEqual(split?.removed.count, 2, "the removed entries go back to the host for Health")
+        let today = try await store.foodLogEntries(from: cooked[0].day, to: cooked[0].day)
+        XCTAssertTrue(today.isEmpty)
+    }
+
+    // MARK: Changing a pot (N2)
+
+    func testChangingAPotRestatesEveryLoggedPortionWithItsShare() {
+        let old = bolognese(servings: 5)
+        let p1 = FoodPot.portion(of: old, servings: 1, at: now, meal: nil, portionId: "p1", now: now)
+        let p2 = FoodPot.portion(of: old, servings: 0.5, at: now, meal: nil, portionId: "p2", now: now)
+        var new = old
+        new.items[0].grams = 1000                              // more mince
+        new.items.remove(at: 1)                                 // no onion
+        new.items.append(.init(foodId: "bls:G620100", name: "Karotte/Möhre, roh", grams: 200,
+                               per100g: ["energy_kcal": 40]))   // carrots
+        let change = FoodPot.restate(p1 + p2, from: old, to: new, now: now)
+        XCTAssertEqual(Set(change.removed.map(\.foodId)), ["bls:G480100"])
+        XCTAssertEqual(change.removed.count, 2)
+        let mince = change.saved.filter { $0.foodId == "bls:U010100" }
+        XCTAssertEqual(mince.first { $0.portionId == "p1" }?.grams ?? 0, 200, accuracy: 1e-9)
+        XCTAssertEqual(mince.first { $0.portionId == "p2" }?.grams ?? 0, 100, accuracy: 1e-9)
+        XCTAssertEqual(mince.first { $0.portionId == "p1" }?.id, p1[0].id, "an entry that stays keeps its id")
+        let carrots = change.saved.filter { $0.foodId == "bls:G620100" }
+        XCTAssertEqual(carrots.count, 2)
+        XCTAssertEqual(carrots.first { $0.portionId == "p2" }?.grams ?? 0, 20, accuracy: 1e-9)
+        XCTAssertEqual(carrots.first { $0.portionId == "p2" }?.loggedAt, p2[0].loggedAt)
+        XCTAssertEqual(change.portions, 2)
+    }
+}
