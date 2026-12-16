@@ -2286,6 +2286,10 @@
     <string name="push_wifi_only_detail">Używa nielimitowanego Wi-Fi do testów połączenia i eksportu. Wyłącz, aby zezwolić na sieci komórkowe i inne połączone sieci.</string>
     <string name="push_export_now">Eksportuj teraz</string>
     <string name="push_export_now_detail">Rozpoczyna uzupełnianie teraz. Automatyczny eksport musi być włączony.</string>
+    <string name="push_inbox_title">Skrzynka agenta (propozycje posiłków)</string>
+    <string name="push_inbox_detail">Twój własny endpoint może proponować posiłki. NOOP pobiera z niego tylko bloki jedzenia i pokazuje je jako podgląd do potwierdzenia. Nic nie zostanie zapisane bez Ciebie, a reszta jest odrzucana.</string>
+    <string name="push_inbox_requires_push">Najpierw skonfiguruj i włącz eksport.</string>
+    <string name="push_error_inbox_invalid">Nie udało się odczytać odpowiedzi skrzynki odbiorcy.</string>
     <string name="push_config_required">Przed włączeniem zapisz prawidłowy endpoint i token.</string>
     <string name="push_status_title">Stan</string>
     <string name="push_status_detail">Dane logowania nigdy nie pojawiają się w stanie ani metadanych Workera.</string>

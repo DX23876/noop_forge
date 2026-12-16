@@ -2294,6 +2294,10 @@
     <string name="push_wifi_only_detail">Utilise un Wi-Fi non facturé pour les tests de connexion et les exports. Désactivez pour autoriser les réseaux mobiles et autres réseaux connectés.</string>
     <string name="push_export_now">Exporter maintenant</string>
     <string name="push_export_now_detail">Lance un rattrapage maintenant. L’export automatique doit être activé.</string>
+    <string name="push_inbox_title">Boîte de l\'agent (suggestions de repas)</string>
+    <string name="push_inbox_detail">Votre propre point de terminaison peut suggérer des repas. NOOP n\'y récupère que des blocs de repas et les affiche en aperçu à confirmer. Rien n\'est enregistré sans vous et tout le reste est ignoré.</string>
+    <string name="push_inbox_requires_push">Configurez et activez d\'abord l\'export.</string>
+    <string name="push_error_inbox_invalid">La réponse de la boîte du récepteur n\'a pas pu être lue.</string>
     <string name="push_config_required">Enregistrez un point valide et un jeton avant l’activation.</string>
     <string name="push_status_title">État</string>
     <string name="push_status_detail">Les identifiants ne figurent jamais dans l’état ni les métadonnées du Worker.</string>

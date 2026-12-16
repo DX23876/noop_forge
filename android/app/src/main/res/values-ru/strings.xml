@@ -96,6 +96,10 @@
     <string name="push_wifi_only_detail">Использовать безлимитный Wi-Fi для проверок соединения и экспорта. Выключите, чтобы разрешить мобильные и другие подключённые сети.</string>
     <string name="push_export_now">Экспортировать сейчас</string>
     <string name="push_export_now_detail">Запускает догоняющую отправку сейчас. Автоматический экспорт должен быть включён.</string>
+    <string name="push_inbox_title">Входящие агента (предложения блюд)</string>
+    <string name="push_inbox_detail">Ваш собственный адрес может предлагать блюда. NOOP забирает оттуда только блоки еды и показывает их как предпросмотр для подтверждения. Без вас ничего не записывается, всё остальное отбрасывается.</string>
+    <string name="push_inbox_requires_push">Сначала настройте и включите экспорт.</string>
+    <string name="push_error_inbox_invalid">Не удалось прочитать ответ входящих получателя.</string>
     <string name="push_config_required">Сохраните корректный адрес и токен перед включением.</string>
     <string name="push_status_title">Статус</string>
     <string name="push_status_detail">Учётные данные никогда не показываются в статусе или метаданных обработчика.</string>

@@ -60,6 +60,16 @@ final class CorePushTests: XCTestCase {
         XCTAssertEqual((auth["settled"] as? [String: Any])?["state"] as? String, "terminal")
     }
 
+    func testTheCapabilityAnswerIsReadWithoutADatabase() async {
+        let ok = await call("push.capabilities", ["status": 200, "body": capabilities("1.0", ["hrSample"])])
+        XCTAssertEqual(ok["ok"] as? Bool, true)
+        XCTAssertEqual(ok["streams"] as? [String], ["hrSample"])
+        XCTAssertEqual(ok["offered"] as? Int, 12)
+        let bad = await call("push.capabilities", ["status": 503, "body": ""])
+        XCTAssertEqual((bad["failure"] as? [String: Any])?["retryable"] as? Bool, true)
+        XCTAssertEqual((bad["failure"] as? [String: Any])?["code"] as? String, "HTTP_SERVER")
+    }
+
     func testAWholeRunSendsTheFoodLogAndSettlesComplete() async throws {
         let store = try await WhoopStore.inMemory()
         let entry = FoodLogEntry(id: "e1", loggedAt: 1_797_420_600, day: "2026-12-16", foodId: nil, name: "Rice",
@@ -71,6 +81,7 @@ final class CorePushTests: XCTestCase {
                                               "timeZone": "Europe/Berlin", "maxDevices": 1], store: store)
         let session = try XCTUnwrap(start["session"] as? String)
         XCTAssertEqual(start["protocolVersion"] as? String, "1.1")
+        XCTAssertEqual(start["offered"] as? Int, 13)
         var streams: [String] = []
         for _ in 0..<10 {
             let next = await call("push.next", ["session": session])

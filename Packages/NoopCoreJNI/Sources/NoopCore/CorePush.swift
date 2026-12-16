@@ -21,6 +21,15 @@ enum CorePush {
         case "push.capabilitiesRequest":
             guard let endpoint = endpoint(args) else { return #"{"error":"endpoint"}"# }
             return json(["url": endpoint.url, "headers": withoutAuthorization(PushRequests.capabilitiesHeaders(token: ""))])
+        case "push.capabilities":
+            // The connection test and the worker's first step: the capability answer read, no database needed.
+            switch PushSession.parseCapabilities(answer(args)) {
+            case .success(let caps):
+                return json(["ok": true, "streams": caps.wireNames, "protocolVersion": caps.version.rawValue,
+                             "receiverStateId": caps.receiverStateId, "offered": caps.version.streams.count])
+            case .failure(let failure):
+                return json(["ok": false, "failure": failureJSON(failure)])
+            }
         case "push.start": return start(args, dbStore: dbStore)
         case "push.next": return await next(args)
         case "push.deliver": return await deliver(args)
@@ -87,7 +96,8 @@ enum CorePush {
             let id = UUID().uuidString
             lock.lock(); sessions[id] = session; lock.unlock()
             return json(["session": id, "streams": session.capabilities.wireNames,
-                         "protocolVersion": session.capabilities.version.rawValue])
+                         "protocolVersion": session.capabilities.version.rawValue,
+                         "offered": session.capabilities.version.streams.count])
         }
     }
 
