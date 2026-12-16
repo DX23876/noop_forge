@@ -42,7 +42,12 @@ ENDE
     counts as eaten when it is logged. A portion taken from a saved pot later carries the time it is logged at.
   - `Mahlzeit:` (`Meal:`) optional: Frühstück, Mittagessen, Abendessen (Abend), Snack, or breakfast, lunch,
     dinner, snack.
-- **Ingredient lines** start with a bullet (`-`, `*`, `•`, `1.`) or carry a `|`. The first field is the ingredient
+- **Ingredient lines** start with a bullet (`-`, `*`, `•`, `1.`) or carry a `|`. Inside a block every other line
+  that is not a head field is read as an ingredient too, its amount taken from its end (`Haferflocken 50 g`), so
+  nothing the chat wrote is lost: a line NOOP cannot place shows red until the wearer settles it or leaves it out.
+  A Markdown table works as well: its header row names the columns (`Zutat`/`Ingredient`, `Suche`/`Search`,
+  `Menge`/`Amount`, `Zustand`/`State`, `Marke`/`Brand`, `Produkt`/`Product`, `pro 100 g`/`per 100 g`), its
+  `|---|` row is skipped, and a row whose ingredient cell is empty takes its search name instead. The first field is the ingredient
   as the chat named it, in any language; it is what the preview shows. The other fields come in any order, each
   known by its key or its shape:
   - `Suche:` (`Search:`) the German search name NOOP looks the food up with, plain and with its state, for
@@ -56,7 +61,7 @@ ENDE
 - **Pieces are never guessed.** `2 EL`, `1 Stück`, `1 Packung`, `1 tbsp` are read as pieces: the line is not sure
   (yellow) until the wearer gives grams. A line without an amount cannot be logged (red).
 - **Around the block.** Everything outside a block is ignored: the chat's words before and after, Markdown code
-  fences, bold text, quote marks. Two blocks in one text are two blocks; the preview offers both with the last one
+  fences, bold text, quote marks. A code fence that closes ends the block. Two blocks in one text are two blocks; the preview offers both with the last one
   chosen, since a chat that corrects itself writes the correction last.
 
 ## Matching
@@ -264,6 +269,79 @@ ENDE
   {"original": "Zwiebeln", "amount": 2, "unit": "piece", "pieceWord": "Stück"},
   {"original": "Öl", "amount": 1, "unit": "piece", "pieceWord": "EL"},
   {"original": "Brokkoli"}]}], "issues": []}
+```
+
+### A Markdown table, as some chats write the ingredients
+
+```noop-example
+NOOP-ESSEN v1
+Name: Hähnchen mit Reis
+Portionen: 2
+| Zutat | Suche | Menge | Zustand | pro 100 g |
+|---|---|---|---|---|
+| Hähnchenbrust | Hähnchenbrust roh | 400 g | roh | 110 kcal, 23 g Eiweiß |
+| Basmati | Reis parboiled trocken | 150 g | trocken | |
+ENDE
+```
+
+```noop-expect
+{"blocks": [{"name": "Hähnchen mit Reis", "servings": 2, "lines": [
+  {"original": "Hähnchenbrust", "search": "Hähnchenbrust roh", "amount": 400, "unit": "g", "state": "raw", "kcal": 110, "protein": 23},
+  {"original": "Basmati", "search": "Reis parboiled trocken", "amount": 150, "unit": "g", "state": "dry"}]}], "issues": []}
+```
+
+### An English table without a separator row, and a row with an empty first cell
+
+```noop-example
+NOOP-FOOD v1
+Name: Oats
+| Ingredient | Search | Amount |
+| Oats | Haferflocken | 60 g |
+| | Milch 1,5 % Fett | 200 ml |
+END
+```
+
+```noop-expect
+{"blocks": [{"name": "Oats", "servings": 1, "servingsStated": false, "lines": [
+  {"original": "Oats", "search": "Haferflocken", "amount": 60, "unit": "g"},
+  {"original": "Milch 1,5 % Fett", "search": "Milch 1,5 % Fett", "amount": 200, "unit": "ml"}]}], "issues": []}
+```
+
+### Plain lines inside a block are ingredients, never lost
+
+```noop-example
+NOOP-ESSEN v1
+Name: Bowl
+- Skyr | Suche: Skyr natur | 250 g
+Zutaten
+Haferflocken 50 g
+1. Heidelbeeren | 100 g
+Guten Appetit!
+ENDE
+```
+
+```noop-expect
+{"blocks": [{"name": "Bowl", "servings": 1, "servingsStated": false, "lines": [
+  {"original": "Skyr", "search": "Skyr natur", "amount": 250, "unit": "g"},
+  {"original": "Haferflocken", "amount": 50, "unit": "g"},
+  {"original": "Heidelbeeren", "amount": 100, "unit": "g"},
+  {"original": "Guten Appetit!"}]}], "issues": []}
+```
+
+### A closing code fence ends the block
+
+````noop-example
+```
+NOOP-ESSEN v1
+Name: Teller
+- Skyr | Suche: Skyr natur | 250 g
+```
+Lass es dir schmecken!
+````
+
+```noop-expect
+{"blocks": [{"name": "Teller", "servings": 1, "servingsStated": false, "lines": [
+  {"original": "Skyr", "search": "Skyr natur", "amount": 250, "unit": "g"}]}], "issues": []}
 ```
 
 ### Nonsense holds no block

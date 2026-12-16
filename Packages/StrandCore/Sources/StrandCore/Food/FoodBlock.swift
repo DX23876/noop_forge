@@ -161,6 +161,8 @@ public enum FoodBlockFormat {
         var issues: [Issue] = []
         var current: FoodBlock?
         var sawHeader = false
+        // The columns of a Markdown table's header row in the open block, when it has one.
+        var columns: [Column?]?
 
         func close() {
             guard let block = current else { return }
@@ -170,9 +172,15 @@ public enum FoodBlockFormat {
 
         for rawLine in text.components(separatedBy: .newlines) {
             let line = cleaned(rawLine)
-            if line.isEmpty || line.hasPrefix("```") { continue }
+            if line.isEmpty { continue }
+            if line.hasPrefix("```") {
+                // A fence that closes ends the block; the chat's words after it are not ingredients.
+                if current != nil { close() }
+                continue
+            }
             if let version = headerVersion(line) {
                 close()
+                columns = nil
                 sawHeader = true
                 if version == Self.version {
                     current = FoodBlock(version: version, name: "", servings: 1, servingsStated: false, lines: [])
@@ -199,7 +207,22 @@ public enum FoodBlockFormat {
                 current = block
                 continue
             }
-            if let ingredient = ingredient(line) {
+            if line.hasPrefix("|") || (line.hasSuffix("|") && line.contains("|")) {
+                let cells = tableCells(line)
+                if cells.allSatisfy({ $0.isEmpty || $0.allSatisfy { "-: ".contains($0) } }) { continue }
+                if let header = tableHeader(cells) { columns = header; continue }
+                if let ingredient = tableRow(cells, columns: columns) {
+                    block.lines.append(ingredient)
+                    current = block
+                }
+                continue
+            }
+            // A heading such as "Zutaten" on its own line is no ingredient.
+            if keys.contains(where: { $0.words.contains(line.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ": "))) }) {
+                continue
+            }
+            // Inside a block nothing is dropped: a line that is no field is an ingredient, read as well as it can be.
+            if let ingredient = ingredient(line) ?? plainIngredient(line) {
                 block.lines.append(ingredient)
                 current = block
             }
@@ -258,7 +281,96 @@ public enum FoodBlockFormat {
         return out.trimmingCharacters(in: .whitespaces)
     }
 
+    // MARK: Tables
+
+    /// What a table column holds.
+    enum Column { case original, search, amount, state, brand, product, check }
+
+    static let columnWords: [(words: [String], column: Column)] = [
+        (["zutat", "zutaten", "ingredient", "ingredients", "lebensmittel", "food", "item"], .original),
+        (["suche", "search", "suchname", "bls", "search name"], .search),
+        (["menge", "amount", "gramm", "grams", "gewicht", "weight", "g", "quantity"], .amount),
+        (["zustand", "state"], .state),
+        (["marke", "brand"], .brand),
+        (["produkt", "product"], .product),
+        (["pro 100 g", "per 100 g", "pro 100g", "per 100g", "kontrolle", "check", "nährwerte", "values"], .check),
+    ]
+
+    /// The cells of a table row, its outer pipes taken off.
+    static func tableCells(_ line: String) -> [String] {
+        var body = line.trimmingCharacters(in: .whitespaces)
+        if body.hasPrefix("|") { body.removeFirst() }
+        if body.hasSuffix("|") { body.removeLast() }
+        return body.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+
+    /// The columns of a header row; nil for any other row. A header names its ingredient column first.
+    static func tableHeader(_ cells: [String]) -> [Column?]? {
+        let columns = cells.map { cell -> Column? in
+            let word = cell.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ": "))
+            return columnWords.first { $0.words.contains(word) }?.column
+        }
+        guard columns.first == .original, columns.dropFirst().contains(where: { $0 != nil }) else { return nil }
+        return columns
+    }
+
+    /// One table row as an ingredient: by its header's columns when there is one, otherwise as a `|` line. A row
+    /// whose ingredient cell is empty takes its search name, so it is never lost.
+    static func tableRow(_ cells: [String], columns: [Column?]?) -> FoodBlock.Line? {
+        guard let columns else {
+            let filled = cells.filter { !$0.isEmpty }
+            guard !filled.isEmpty else { return nil }
+            return ingredient(filled.joined(separator: " | ")) ?? plainIngredient(filled.joined(separator: " "))
+        }
+        var line = FoodBlock.Line(original: "")
+        var rest: [String] = []
+        for (index, cell) in cells.enumerated() where !cell.isEmpty {
+            switch index < columns.count ? columns[index] : nil {
+            case .original?: line.original = cell
+            case .search?: line.search = keyed(cell, ["suche", "search", "suchname", "bls"]) ?? cell
+            case .amount?:
+                if let amount = amount(cell) { line.amount = amount.value; line.unit = amount.unit; line.pieceWord = amount.pieceWord }
+            case .state?: line.state = state(cell.lowercased())
+            case .brand?: line.brand = keyed(cell, ["marke", "brand"]) ?? cell
+            case .product?: line.product = keyed(cell, ["produkt", "product"]) ?? cell
+            case .check?:
+                let check = self.check(cell)
+                if !check.isEmpty { line.check = check }
+            case nil: rest.append(cell)
+            }
+        }
+        // Cells under no known column are read by their key or shape, as the fields of a `|` line.
+        if !rest.isEmpty, let extra = ingredient("x | " + rest.joined(separator: " | ")) {
+            line.search = line.search ?? extra.search
+            line.brand = line.brand ?? extra.brand
+            line.product = line.product ?? extra.product
+            line.check = line.check ?? extra.check
+            line.state = line.state ?? extra.state
+            if line.amount == nil { line.amount = extra.amount; line.unit = extra.unit; line.pieceWord = extra.pieceWord }
+        }
+        if line.original.isEmpty { line.original = line.search ?? line.product ?? "" }
+        return line.original.isEmpty ? nil : line
+    }
+
     // MARK: Ingredient lines
+
+    /// A line inside a block that is neither bulleted nor a `|` line: the ingredient with its amount taken from its
+    /// end when it has one (`Haferflocken 50 g`), otherwise the whole line, which then cannot be logged until the
+    /// wearer settles it. Nil only for a line with nothing in it.
+    static func plainIngredient(_ raw: String) -> FoodBlock.Line? {
+        let text = withoutBullet(raw)
+        guard !text.isEmpty else { return nil }
+        if let range = text.range(of: #"\s+(?:ca\.?\s*|~\s*)?\d+(?:[.,]\d+)?\s*[A-Za-zÄÖÜäöüß.]*$"#, options: .regularExpression),
+           let amount = amount(String(text[range]).trimmingCharacters(in: .whitespaces)) {
+            let name = String(text[..<range.lowerBound]).trimmingCharacters(in: .whitespaces)
+            if !name.isEmpty, name.rangeOfCharacter(from: .letters) != nil {
+                var line = FoodBlock.Line(original: name)
+                line.amount = amount.value; line.unit = amount.unit; line.pieceWord = amount.pieceWord
+                return line
+            }
+        }
+        return FoodBlock.Line(original: text)
+    }
 
     /// `- original | Suche: search name | 500 g | roh | Marke: … | Produkt: … | pro 100 g: …`. Fields after the name
     /// may come in any order; each is known by its key or its shape. Nil for a line that is not an ingredient.
