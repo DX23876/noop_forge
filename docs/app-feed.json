@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 4,
+    "reported": 5,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Android: App permanently hangs after enabling weigh-in reminder"
     }
   ],
-  "generated": "2026-12-14T21:47:40Z",
+  "generated": "2026-12-16T15:23:15Z",
   "issues": [
+    {
+      "n": 131,
+      "opened": "2026-12-16",
+      "status": "reported",
+      "title": "iOS: Steps history screen is empty and asks for a WHOOP import although the Today Steps tile shows a count"
+    },
     {
       "n": 129,
       "opened": "2026-12-14",
