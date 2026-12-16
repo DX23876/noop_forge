@@ -54,7 +54,7 @@ object CoreDietPlan {
                      o.optString("form", "balanced"), o.optString("addon").ifEmpty { null }, o.optBoolean("strength"),
                      num("goalWeightKg"), o.optString("steering", "coached"), num("proteinPerKg"), num("carbShareOfRest"),
                      num("fixedKcal"), if (o.has("dietBreakEveryWeeks")) o.optInt("dietBreakEveryWeeks") else null,
-                     (0 until (keep?.length() ?: 0)).map { keep!!.optString(it) }, o.getString("startDay"),
+                     keep.jsonOptStrings(), o.getString("startDay"),
                      o.getDouble("startWeightKg"), o.optDouble("adjustmentKcal", 0.0), o.optString("lastAdjustedDay").ifEmpty { null },
                      o.optBoolean("hideNumbers"), o.optBoolean("pregnantOrNursing"),
                      if (o.has("activeDays") && !o.isNull("activeDays")) o.optBoolean("activeDays") else null,
