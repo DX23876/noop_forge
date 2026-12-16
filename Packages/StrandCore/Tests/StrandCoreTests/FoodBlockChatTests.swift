@@ -73,7 +73,7 @@ final class FoodBlockChatTests: XCTestCase {
         XCTAssertEqual(chicken.grams!, 240, accuracy: 1e-9)
         let rice = try XCTUnwrap(logged.entries.first { $0.foodId == "bls:C351000" }, describe(block))
         XCTAssertEqual(rice.grams!, 80, accuracy: 1e-9)
-        XCTAssertEqual(logged.pot.servingsLeft, 4)
+        XCTAssertEqual(logged.pot?.servingsLeft, 4)
 
         let byName = groups(logged.entries)
         for entry in logged.entries where ["bls:K", "bls:G"].contains(where: { entry.foodId?.hasPrefix($0) == true }) {
@@ -83,7 +83,7 @@ final class FoodBlockChatTests: XCTestCase {
         XCTAssertEqual(byName[chicken.name], [], "chicken is not red meat")
 
         // A second portion the same day is its own; deleting it gives it back.
-        let pot = logged.pot
+        let pot = try XCTUnwrap(logged.pot)
         let secondResult = await FoodPot.log(store: store, recipe: pot, servings: 1,
                                              at: now.addingTimeInterval(6 * 3_600), meal: .dinner, now: now)
         let second = try XCTUnwrap(secondResult)
@@ -122,9 +122,9 @@ final class FoodBlockChatTests: XCTestCase {
             let entry = try XCTUnwrap(logged.entries.first { $0.foodId == id }, id)
             XCTAssertEqual(groups([entry])[entry.name], [.vegetables], entry.name)
         }
-        let half = FoodPot.portion(of: logged.pot, servings: 0.5, at: now, meal: nil, now: now)
+        var pot = try XCTUnwrap(logged.pot)
+        let half = FoodPot.portion(of: pot, servings: 0.5, at: now, meal: nil, now: now)
         XCTAssertEqual(half.first { $0.foodId == "bls:U010100" }!.grams!, 800 / 9, accuracy: 1e-9)
-        var pot = logged.pot
         pot.servingsLeft = 4.5
         XCTAssertEqual(FoodPot.left(after: 4, in: pot), 0.5, accuracy: 1e-9)
     }
@@ -167,6 +167,8 @@ final class FoodBlockChatTests: XCTestCase {
         XCTAssertEqual(FoodScore.wholeGrainShare(oats, facts: nil), 1)
         let banana = try XCTUnwrap(logged.entries.first { $0.foodId == "bls:F503100" }, describe(block))
         XCTAssertEqual(groups([banana])[banana.name], [.fruit])
+        let pots = try await store.foodRecipes()
+        XCTAssertTrue(pots.isEmpty, "a single plate adds no pot to the list")
     }
 
     func testChat3WithoutTheScannedPuddingTheLineIsYellowAndThePreviewOpens() async throws {

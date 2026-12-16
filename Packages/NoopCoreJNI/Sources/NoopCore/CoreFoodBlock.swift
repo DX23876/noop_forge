@@ -110,8 +110,9 @@ enum CoreFoodBlock {
             guard let block = decode(FoodBlockPreview.Block.self, args["block"]),
                   let logged = await FoodBlockImport.log(block, servings: double("servings") ?? 1, store: store)
             else { return #"{"error":"invalid"}"# }
-            struct Wire: Encodable { var pot: PotWire; var entries: [CoreFood.EntryWire] }
-            return CoreRead.json(Wire(pot: PotWire(logged.pot), entries: entries(logged.entries)))
+            // A single plate is no pot (`pot` absent); a pot comes back with its portions left.
+            struct Wire: Encodable { var pot: PotWire?; var entries: [CoreFood.EntryWire] }
+            return CoreRead.json(Wire(pot: logged.pot.map(PotWire.init), entries: entries(logged.entries)))
         case "food.pots":
             let pots = ((try? await store.foodRecipes()) ?? []).sorted { $0.updatedAt > $1.updatedAt }
             return CoreRead.json(["pots": pots.map(PotWire.init)])

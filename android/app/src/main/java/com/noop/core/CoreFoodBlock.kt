@@ -110,10 +110,11 @@ object CoreFoodBlock {
     fun chatValues(block: Block, index: Int): CoreFood.Item? =
         call("food.blockChatValues", JSONObject().put("block", block.json).put("index", index))?.let(CoreFood::item)
 
-    /** Saves the block as a pot and logs [servings] portions of it; the entries come back for Health Connect. */
-    fun log(block: Block, servings: Double): Pair<Pot, List<CoreFood.Entry>>? {
+    /** Logs the block: a single plate as its foods, a pot by saving it (or filling the same pot kept already) and
+     *  logging [servings] portions of it. The pot is null for a plate; the entries come back for Health Connect. */
+    fun log(block: Block, servings: Double): Pair<Pot?, List<CoreFood.Entry>>? {
         val json = call("food.blockLog", JSONObject().put("block", block.json).put("servings", servings)) ?: return null
-        return pot(json.getJSONObject("pot")) to CoreFood.entriesOf(json)
+        return json.optJSONObject("pot")?.let(::pot) to CoreFood.entriesOf(json)
     }
 
     /** Every pot, the most recently changed first. */
