@@ -122,7 +122,8 @@
   "v118-studio-feedback",
   "v119-hidden-pattern",
   "v120-pattern-experiment",
-  "v121-interval-templates-and-laps"
+  "v121-interval-templates-and-laps",
+  "v122-food-pot-portions"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -5639,7 +5640,7 @@
   },
   "foodLogEntry": {
    "platform": "ios_only",
-   "reason": "Fork food log (GRDB v86, decision 2026-11-08): wearer input for the food diary. Android reads this store through the shared core; Room has no twin.",
+   "reason": "Fork food log (GRDB v86, decision 2026-11-08): wearer input for the food diary. Android reads this store through the shared core; Room has no twin. GRDB v122 adds `portionId`, the logged portion of a pot an entry belongs to.",
    "columns": [
     {
      "name": "id",
@@ -5748,6 +5749,12 @@
      "affinity": "TEXT",
      "notNull": false,
      "default": null
+    },
+    {
+     "name": "portionId",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
     }
    ],
    "primaryKey": [
@@ -5769,12 +5776,26 @@
       "foodId",
       "loggedAt"
      ]
+    },
+    {
+     "name": "idx_foodLogEntry_portionId",
+     "unique": false,
+     "columns": [
+      "portionId"
+     ]
+    },
+    {
+     "name": "idx_foodLogEntry_recipeId",
+     "unique": false,
+     "columns": [
+      "recipeId"
+     ]
     }
    ]
   },
   "foodRecipe": {
    "platform": "ios_only",
-   "reason": "Fork food log (GRDB v86, decision 2026-11-08): wearer input for the food diary. Android reads this store through the shared core; Room has no twin.",
+   "reason": "Fork food log (GRDB v86, decision 2026-11-08): wearer input for the food diary. Android reads this store through the shared core; Room has no twin. GRDB v122 adds `servingsLeft`, the portions a pot has left.",
    "columns": [
     {
      "name": "id",
@@ -5804,6 +5825,12 @@
      "name": "updatedAt",
      "affinity": "INTEGER",
      "notNull": true,
+     "default": null
+    },
+    {
+     "name": "servingsLeft",
+     "affinity": "REAL",
+     "notNull": false,
      "default": null
     }
    ],

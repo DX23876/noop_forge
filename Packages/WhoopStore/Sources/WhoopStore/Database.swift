@@ -2623,6 +2623,18 @@ extension WhoopStore {
                 )
                 """)
         }
+
+        // Pots (fork, 2026-12-16, plan "Topf aus Zutaten"): a recipe keeps how many of its portions are left, so a
+        // meal-prep pot counts down as its portions are logged, and every ingredient entry of one logged portion
+        // carries that portion's id, so two portions of one pot stay apart and a portion is removed as a whole.
+        // Wearer input, two nullable columns; recipes and entries saved before read nil (a full pot, no portion).
+        // Analysis migration required: no.
+        migrator.registerMigration("v122-food-pot-portions") { db in
+            try db.execute(sql: "ALTER TABLE foodRecipe ADD COLUMN servingsLeft REAL")
+            try db.execute(sql: "ALTER TABLE foodLogEntry ADD COLUMN portionId TEXT")
+            try db.create(index: "idx_foodLogEntry_portionId", on: "foodLogEntry", columns: ["portionId"])
+            try db.create(index: "idx_foodLogEntry_recipeId", on: "foodLogEntry", columns: ["recipeId"])
+        }
         return migrator
     }
 }
