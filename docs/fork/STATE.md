@@ -3,17 +3,22 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-16 (tester fixes and cleanup pushed to `origin/main` as `072499bfc`)
+Last updated: 2026-12-16 (13.1.1 released)
 
 ## Release
 
-- Shipped: **13.1.0** (`v13.1.0-dx`, 2026-12-14, run 49176537815 on `99244c51c`), analysis recipe AI-40. Before it 13.0.0.
-- Analysis recipe on `main`: **AI-40** (`b0df330b2`), unreleased. Every 13.1 analysis change rides on AI-40;
-  no further bump before 13.1 ships.
+- Shipped: **13.1.1** (`v13.1.1-dx`, 2026-12-16, run 49729473635 on `e0d532394`, sideload source `b0b5808c0`):
+  IPA, full IPA, macOS zip and Android APK. Before it 13.1.0 (2026-12-14). Analysis recipe AI-40, shipped with 13.1.0;
+  13.1.1 carries no bump (the edited-night heal from `054bfa4bb` re-stages the affected nights itself).
+- Checked for 13.1.1: `Tools/local-tests.sh` on tree `52c9317ba` (NoopCoreJNI, macOS StrandTests, iOS tests, both
+  Android builds) under Xcode 27.2, 762 Tools tests, i18n gate; on GitHub the release run (pinned Xcode, all
+  package tests) and Android CI, Core Linux, Source Hygiene, i18n Coverage and Tools Python on `e0d532394`.
+  Not checked on a device: the 13.1.1 build itself.
+- Next analysis change needs AI-41 (AI-40 has shipped).
 
 ## Working branch
 
-`feature/forge-polish` is the working branch and equals `origin/main` (`072499bfc`, 2026-12-16). The Hermes
+`feature/forge-polish` is the working branch and equals `origin/main` (`b0b5808c0`, 2026-12-16, 13.1.1). The Hermes
 worktree `Noop-hermes` beside the main checkout (branch `bot/noop`) is fast-forwarded to the same commit. Cleanup on
 2026-12-15: Codex's uncommitted work was committed, `merge-2026-12-12` (phone alarm, sleep history picker,
 nightly VACUUM, migration progress, interrupted backups) merged and its worktree removed, the ryanbr worktree
