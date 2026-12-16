@@ -33,6 +33,8 @@ public enum FoodBlockMatch {
         case nameMatched
         /// The chat's values differ clearly from the food found.
         case checkDiffers
+        /// A figure the line names (a fat share, "3,5 %") is not the one of the wearer's own product.
+        case figuresDiffer
         /// The name matched only once words were left out, and no values confirm the food.
         case looseName
         /// The amount is a piece, a spoon or a pack, never guessed in grams.
@@ -306,8 +308,13 @@ public enum FoodBlockMatch {
     static func choose(_ line: FoodBlock.Line, ownHits: [FoodItem], candidates: [Candidate], loose: Bool,
                        words: [String]) -> Result {
         var reasons: [Reason] = []
-        if let own = ownHits.first {
-            return finish(line, item: own, alternatives: Array(ownHits.dropFirst()), base: [.ownProduct], sure: true)
+        if !ownHits.isEmpty {
+            // The first own product nothing in the line contradicts is sure; otherwise the first one, to check.
+            let judged = ownHits.map { ($0, ownDisagreement(line, $0)) }
+            let (own, differs) = judged.first(where: { $0.1 == nil }) ?? judged[0]
+            let alternatives = ownHits.filter { $0.id != own.id }
+            return finish(line, item: own, alternatives: alternatives, base: [.ownProduct] + (differs.map { [$0] } ?? []),
+                          sure: differs == nil)
         }
         guard !candidates.isEmpty else {
             return Result(line: line, item: nil, status: .unresolved,
@@ -338,6 +345,35 @@ public enum FoodBlockMatch {
         }
         let alternatives = ranked.map(\.0).filter { $0.id != chosen.id }.prefix(6)
         return finish(line, item: chosen, alternatives: Array(alternatives), base: reasons, sure: sure)
+    }
+
+    /// Why an own product found by its name is not the food the line means, or nil when nothing contradicts it. Its
+    /// name search leaves figures out, so they are compared here: a share the line names ("3,5 % Fett", "10 %") must
+    /// be one of the product's own name, and a fat share must match its fat value when its name carries no figure.
+    /// The chat's values per 100 g are held against it as against a table food.
+    static func ownDisagreement(_ line: FoodBlock.Line, _ own: FoodItem) -> Reason? {
+        if let check = line.check, !check.isEmpty, !agrees(check, with: own, grams: line.grams) { return .checkDiffers }
+        let text = [line.original, line.product, line.search].compactMap { $0 }.joined(separator: " ")
+        let wanted = percentFigures(text)
+        guard !wanted.isEmpty else { return nil }
+        let have = percentFigures(own.name + " " + (own.brand ?? ""))
+        if !have.isEmpty { return wanted.isDisjoint(with: have) ? .figuresDiffer : nil }
+        let lower = text.lowercased()
+        if lower.contains("fett") || lower.contains("fat"), let fat = own.per100g[.fatG] {
+            return wanted.contains(where: { abs($0 - fat) <= 0.5 }) ? nil : .figuresDiffer
+        }
+        return nil
+    }
+
+    /// The shares a text names, "3,5 %" and "10%" as 3.5 and 10.
+    static func percentFigures(_ text: String) -> Set<Double> {
+        guard let regex = try? NSRegularExpression(pattern: #"(\d+(?:[.,]\d+)?)\s*%"#) else { return [] }
+        var out = Set<Double>()
+        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            if let range = Range(match.range(at: 1), in: text),
+               let value = Double(text[range].replacingOccurrences(of: ",", with: ".")) { out.insert(value) }
+        }
+        return out
     }
 
     /// The colour once a food is chosen: the amount can still make a sure line one to check or to resolve.
@@ -394,7 +430,24 @@ public enum FoodBlockMatch {
 
     static func match(_ line: FoodBlock.Line, own: [FoodItem], catalog: FoodCatalog) async -> Result {
         let hits = ownHits(line, own: own)
-        if !hits.isEmpty { return choose(line, ownHits: hits, candidates: [], loose: false, words: []) }
+        if !hits.isEmpty {
+            let mine = choose(line, ownHits: hits, candidates: [], loose: false, words: [])
+            guard mine.status != .sure else { return mine }
+            // An own product the line contradicts stays chosen, to check, with the table's foods offered beside it.
+            let table = await tableMatch(line, catalog: catalog)
+            var result = mine
+            var seen = Set(mine.alternatives.map(\.id) + [mine.item?.id].compactMap { $0 })
+            for food in [table.item].compactMap({ $0 }) + table.alternatives where seen.insert(food.id).inserted {
+                result.alternatives.append(food)
+            }
+            result.alternatives = Array(result.alternatives.prefix(7))
+            return result
+        }
+        return await tableMatch(line, catalog: catalog)
+    }
+
+    /// The table's choice for a line, the wearer's own products left aside.
+    static func tableMatch(_ line: FoodBlock.Line, catalog: FoodCatalog) async -> Result {
         // The search name first; the original name only when the search name finds nothing (a chat that left it
         // out, or a word the table spells in English).
         let queries = [line.query, line.original].reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }

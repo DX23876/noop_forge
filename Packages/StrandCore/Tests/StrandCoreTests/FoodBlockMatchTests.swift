@@ -45,6 +45,56 @@ final class FoodBlockMatchTests: XCTestCase {
         XCTAssertEqual(result.reasons, [.ownProduct])
     }
 
+    /// An own product found by its name is only sure when nothing the line states contradicts it (review finding 3):
+    /// figures are left out of the name search, so "Milch 3,5 % Fett" finds an own "Milch 1,5 % Fett".
+    func testAnOwnMilkWithAnotherFatFigureIsOneToCheck() async throws {
+        let milk = CustomFood(id: "own:milk15", name: "Milch 1,5 % Fett", per100g: ["energy_kcal": 47, "fat_g": 1.5],
+                              origin: .label, createdAt: 1, updatedAt: 1)
+        let result = try await match("- Milch 3,5 % Fett | Suche: Vollmilch 3,5 % Fett | 200 ml", own: [milk])
+        XCTAssertEqual(result.status, .check)
+        XCTAssertTrue(result.reasons.contains(.figuresDiffer), "\(result.reasons)")
+    }
+
+    /// With both milks kept, the one whose figure the line names is chosen and sure.
+    func testTheOwnProductWithTheNamedFigureWins() async throws {
+        let low = CustomFood(id: "own:milk15", name: "Milch 1,5 % Fett", per100g: ["energy_kcal": 47, "fat_g": 1.5],
+                             origin: .label, createdAt: 1, updatedAt: 1)
+        let full = CustomFood(id: "own:milk35", name: "Milch 3,5 % Fett", per100g: ["energy_kcal": 64, "fat_g": 3.5],
+                              origin: .label, createdAt: 2, updatedAt: 2)
+        let result = try await match("- Milch 3,5 % Fett | 200 ml", own: [low, full])
+        XCTAssertEqual(result.item?.id, "own:milk35")
+        XCTAssertEqual(result.status, .sure)
+    }
+
+    func testAnOwnMinceWithAnotherFatShareIsOneToCheck() async throws {
+        let mince = CustomFood(id: "own:hack20", name: "Rinderhack 20 % Fett", per100g: ["energy_kcal": 254, "fat_g": 20],
+                               origin: .label, createdAt: 1, updatedAt: 1)
+        let result = try await match("- Rinderhack 10 % Fett | Suche: Rind Hackfleisch roh | 500 g | roh", own: [mince])
+        XCTAssertEqual(result.status, .check)
+        XCTAssertTrue(result.reasons.contains(.figuresDiffer), "\(result.reasons)")
+        XCTAssertFalse(result.alternatives.isEmpty, "the table's foods are offered beside it")
+    }
+
+    /// An own product without a figure in its name is held to its fat value.
+    func testAFatFigureIsHeldToTheOwnProductsFat() async throws {
+        let milk = CustomFood(id: "own:milk", name: "Frische Milch", brand: "Weide", per100g: ["energy_kcal": 47, "fat_g": 1.5],
+                              origin: .label, createdAt: 1, updatedAt: 1)
+        let result = try await match("- Frische Milch | Produkt: Frische Milch 3,5 % Fett | Marke: Weide | 200 ml", own: [milk])
+        XCTAssertEqual(result.item?.id, "own:milk")
+        XCTAssertEqual(result.status, .check)
+    }
+
+    /// The chat's values hold an own product to account as they hold a table food.
+    func testTheChatsValuesCheckAnOwnProductToo() async throws {
+        let pudding = CustomFood(id: "own:pudding", name: "High Protein Pudding Schoko", brand: "Ehrmann",
+                                 per100g: ["energy_kcal": 75, "protein_g": 10], origin: .label, createdAt: 1, updatedAt: 1)
+        let result = try await match("- High Protein Pudding Schoko | Marke: Ehrmann | 200 g | pro 100 g: 150 kcal",
+                                     own: [pudding])
+        XCTAssertEqual(result.item?.id, "own:pudding")
+        XCTAssertEqual(result.status, .check)
+        XCTAssertTrue(result.reasons.contains(.checkDiffers))
+    }
+
     /// Chat 3 without the scanned pudding: the BLS chocolate pudding has about 110 kcal, so the chat's 75 kcal
     /// makes the line one to check, never a quiet swap.
     func testAChecklessSwapIsNeverQuiet() async throws {
