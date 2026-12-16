@@ -902,6 +902,14 @@ private struct SettingsPageContent: View, Equatable {
                                 Text(vo2maxEnteredCaption)
                                     .font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.accent)
+                                // Stepping down to auto took one tap per half unit below the value (about sixty
+                                // from 40), so a lab value could not reasonably be taken back.
+                                if profileEditing {
+                                    Button("Back to Auto") { profile.setManualVO2max(nil) }
+                                        .font(StrandFont.footnote)
+                                        .buttonStyle(.borderless)
+                                        .tint(StrandPalette.accent)
+                                }
                             }
                         }
                     }

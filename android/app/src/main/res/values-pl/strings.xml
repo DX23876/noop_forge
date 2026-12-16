@@ -9193,4 +9193,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_sl_graph_tap_hint">Wyróżnia tę fazę na wykresie snu</string>
     <string name="forge_sl_graph_hr_desc">Tętno podczas snu w ciągu nocy</string>
     <string name="forge_sl_graph_no_hr">Brak szczegółów tętna dla tej nocy</string>
+    <string name="fsp1_vo2_back_to_auto">Przywróć automatycznie</string>
+    <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Spokojniej, z budzikiem z telefonu</string>
 </resources>

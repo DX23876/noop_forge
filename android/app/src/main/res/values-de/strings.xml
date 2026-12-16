@@ -9046,4 +9046,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_sl_graph_tap_hint">Hebt diese Phase im Schlafdiagramm hervor</string>
     <string name="forge_sl_graph_hr_desc">Herzfrequenz im Schlaf über die Nacht</string>
     <string name="forge_sl_graph_no_hr">Keine Herzfrequenzdetails für diese Nacht</string>
+    <string name="fsp1_vo2_back_to_auto">Zurück auf Auto</string>
+    <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Ruhiger, mit dem Wecker deines Handys</string>
 </resources>

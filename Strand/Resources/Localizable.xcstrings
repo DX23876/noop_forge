@@ -835290,6 +835290,424 @@
           }
         }
       }
+    },
+    "Back to Auto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to Auto"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück auf Auto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a automático"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir en automatique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna ad automatico"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć automatycznie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar a automático"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть автоматически"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复自动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復自動"
+          }
+        }
+      }
+    },
+    "Median over 6 months from Apple Health · newest %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Median over 6 months from Apple Health · newest %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Median über 6 Monate aus Apple Health · neueste vom %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediana de 6 meses de Apple Health · la más reciente del %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médiane sur 6 mois d’Apple Health · la plus récente le %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediana di 6 mesi da Apple Health · la più recente del %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediana z 6 miesięcy z Apple Health · najnowszy z %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediana de 6 meses do Apple Health · a mais recente a %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Медиана за 6 месяцев из Apple Health · последнее %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 健康 6 个月的中位数 · 最新 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 健康 6 個月的中位數 · 最新 %@"
+          }
+        }
+      }
+    },
+    "Calmer, with your phone's alarm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhiger, mit dem Wecker deines Handys"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más sereno, con la alarma de tu teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus calme, avec le réveil de votre téléphone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più calmo, con la sveglia del telefono"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spokojniej, z budzikiem z telefonu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais calmo, com o alarme do telemóvel"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спокойнее, с будильником телефона"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更安静，跟随手机闹钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更安靜，跟隨手機鬧鐘"
+          }
+        }
+      }
+    },
+    "**Your phone's alarm wakes the strap too.** Turn on “Use the phone's alarm” under Alarms and the strap follows it: on Android directly, on iPhone through a Shortcut." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Der Handywecker weckt auch den Strap.** Schalte unter Wecker „Wecker des Handys nutzen“ ein, dann folgt ihm der Strap: auf Android direkt, auf dem iPhone über einen Kurzbefehl."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**La alarma del teléfono también despierta la pulsera.** Activa “Usar la alarma del teléfono” en Alarmas y la pulsera la sigue: en Android directamente, en iPhone mediante un atajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Le réveil du téléphone réveille aussi le bracelet.** Activez « Utiliser le réveil du téléphone » dans Alarmes et le bracelet le suit : sur Android directement, sur iPhone via un raccourci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**La sveglia del telefono sveglia anche la fascia.** Attiva «Usa la sveglia del telefono» in Sveglie e la fascia la segue: su Android direttamente, su iPhone con un comando rapido."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Budzik telefonu budzi też pasek.** Włącz „Używaj budzika z telefonu” w Alarmach, a pasek będzie za nim podążał: na Androidzie bezpośrednio, na iPhonie przez skrót."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**O alarme do telemóvel também acorda a alça.** Ative «Usar o alarme do telemóvel» em Alarmes e a alça segue-o: no Android diretamente, no iPhone através de um atalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Будильник телефона будит и браслет.** Включите «Использовать будильник телефона» в разделе «Будильники», и браслет будет следовать ему: на Android напрямую, на iPhone через быструю команду."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**手机闹钟也能唤醒手环。** 在闹钟中打开“使用手机闹钟”，手环就会跟随它：Android 上直接跟随，iPhone 上通过快捷指令。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**手機鬧鐘也能喚醒手環。** 在鬧鐘中開啟「使用手機鬧鐘」，手環就會跟隨它：Android 上直接跟隨，iPhone 上透過捷徑。"
+          }
+        }
+      }
+    },
+    "**Calmer to look at.** Only the score rings glow. Cards and rows lose their colour washes, and Settings opens on search." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ruhiger fürs Auge.** Nur die Ringe leuchten noch. Karten und Zeilen verlieren ihre Farbflächen, und die Einstellungen öffnen mit der Suche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Más sereno a la vista.** Solo brillan los anillos de puntuación. Las tarjetas y filas pierden sus fondos de color, y Ajustes se abre con la búsqueda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Plus calme à l’œil.** Seuls les anneaux de score brillent. Les cartes et les lignes perdent leurs aplats de couleur, et les Paramètres s’ouvrent sur la recherche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Più calmo alla vista.** Brillano solo gli anelli dei punteggi. Schede e righe perdono i fondi colorati, e Impostazioni si apre sulla ricerca."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Spokojniej dla oka.** Świecą już tylko pierścienie wyników. Karty i wiersze tracą kolorowe tła, a Ustawienia otwierają się na wyszukiwaniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Mais calmo à vista.** Só os anéis de pontuação brilham. Cartões e linhas perdem os fundos de cor, e as Definições abrem na pesquisa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Спокойнее для глаз.** Светятся только кольца оценок. Карточки и строки теряют цветную заливку, а Настройки открываются с поиска."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**看起来更安静。** 只有评分圆环还会发光。卡片和行去掉了彩色底色，设置打开时直接进入搜索。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**看起來更安靜。** 只有評分圓環還會發光。卡片和列去掉了彩色底色，設定開啟時直接進入搜尋。"
+          }
+        }
+      }
+    },
+    "**Sleep your way.** The sleep history shows hours, efficiency, resting heart rate, HRV and more, and the night card can switch to the stages graph from the Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Schlaf, wie du ihn sehen willst.** Der Schlafverlauf zeigt Stunden, Effizienz, Ruhepuls, HRV und mehr, und die Nachtkarte kann zum Phasen-Diagramm vom Mac wechseln."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**El sueño a tu manera.** El historial de sueño muestra horas, eficiencia, pulso en reposo, VFC y más, y la tarjeta de la noche puede cambiar al gráfico de fases del Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Le sommeil à votre façon.** L’historique du sommeil montre les heures, l’efficacité, la fréquence cardiaque au repos, la VFC et plus encore, et la carte de la nuit peut passer au graphique des stades du Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Il sonno a modo tuo.** La cronologia del sonno mostra ore, efficienza, frequenza a riposo, HRV e altro, e la scheda della notte può passare al grafico delle fasi del Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sen po twojemu.** Historia snu pokazuje godziny, wydajność, tętno spoczynkowe, HRV i więcej, a karta nocy może przełączyć się na wykres faz z Maca."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**O sono à sua maneira.** O histórico do sono mostra horas, eficiência, frequência em repouso, VFC e mais, e o cartão da noite pode mudar para o gráfico de estágios do Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Сон по-вашему.** История сна показывает часы, эффективность, пульс в покое, ВСР и другое, а карточка ночи может переключиться на график стадий с Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**按你的方式看睡眠。** 睡眠历史显示时长、效率、静息心率、HRV 等，夜间卡片还可以切换到 Mac 上的阶段图。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**按你的方式看睡眠。** 睡眠歷史顯示時長、效率、靜止心率、HRV 等，夜間卡片還可以切換到 Mac 上的階段圖。"
+          }
+        }
+      }
+    },
+    "**Exercises in your language.** All 1,324 exercises carry the names gyms in your country use." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Übungen in deiner Sprache.** Alle 1.324 Übungen tragen die Namen, die Studios in deinem Land benutzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ejercicios en tu idioma.** Los 1324 ejercicios llevan los nombres que usan los gimnasios de tu país."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Les exercices dans votre langue.** Les 1 324 exercices portent les noms utilisés dans les salles de votre pays."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Esercizi nella tua lingua.** Tutti i 1324 esercizi portano i nomi usati nelle palestre del tuo paese."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ćwiczenia w twoim języku.** Wszystkie 1324 ćwiczenia mają nazwy używane na siłowniach w twoim kraju."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Exercícios na sua língua.** Os 1324 exercícios têm os nomes usados nos ginásios do seu país."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Упражнения на вашем языке.** Все 1324 упражнения носят названия, принятые в залах вашей страны."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**你的语言里的练习。** 全部 1324 个练习都使用你所在国家健身房常用的名称。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**你的語言裡的練習。** 全部 1324 個練習都使用你所在國家健身房常用的名稱。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

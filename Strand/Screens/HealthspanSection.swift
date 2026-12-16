@@ -172,10 +172,10 @@ struct HealthspanSection: View {
             return String(localized: "Days measured: \(count) · \(window)")
         case .sessions(let count):
             return String(localized: "Sessions: \(count) · \(window)")
-        case .vo2max(let source, _, let latestDay):
+        case .vo2max(let source, let readings, let latestDay):
             let date = shortDate(latestDay)
             // A measured value below what the long walks allow is worth saying, not correcting.
-            let line = vo2Line(source: source, date: date, latestDay: latestDay, today: today)
+            let line = vo2Line(source: source, readings: readings, date: date, latestDay: latestDay, today: today)
             if let floor = week.vo2Floor, let v = week.inputs.vo2max, floor > v + 0.5 {
                 return String(localized: "\(line) · long walks suggest at least \(value(.vo2max, floor))")
             }
@@ -185,8 +185,10 @@ struct HealthspanSection: View {
         }
     }
 
-    /// Where a week's VO₂max came from, with its day.
-    private static func vo2Line(source: HealthspanVO2.Source, date: String, latestDay: String,
+    /// Where a week's VO₂max came from, with its day. From Apple Health the value is the median of the six
+    /// months' readings (`HealthspanVO2.resolve`), so with more than one reading the line says so: a bare
+    /// "From Apple Health, 15 Dec" read as if the figure beside it were that day's reading.
+    private static func vo2Line(source: HealthspanVO2.Source, readings: Int, date: String, latestDay: String,
                                 today: String) -> String {
         switch source {
         case .manual:
@@ -194,7 +196,8 @@ struct HealthspanSection: View {
             return stale ? String(localized: "Entered \(date) · measure again?")
                 : String(localized: "Entered \(date)")
         case .appleHealth:
-            return String(localized: "From Apple Health, \(date)")
+            return readings > 1 ? String(localized: "Median over 6 months from Apple Health · newest \(date)")
+                : String(localized: "From Apple Health, \(date)")
         }
     }
 

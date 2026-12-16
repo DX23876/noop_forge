@@ -8930,4 +8930,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_sl_graph_tap_hint">在睡眠图表上突出显示此阶段</string>
     <string name="forge_sl_graph_hr_desc">整夜睡眠心率</string>
     <string name="forge_sl_graph_no_hr">此夜暂无心率详情</string>
+    <string name="fsp1_vo2_back_to_auto">恢复自动</string>
+    <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">更安静，跟随手机闹钟</string>
 </resources>
