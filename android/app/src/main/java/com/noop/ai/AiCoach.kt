@@ -722,16 +722,16 @@ class AiCoach(
             .put("model", model)
             .put("messages", messages)
         if (modernParams) {
-            // #1074: same 4096 cap as the standard path below. This modern-params leg fronts REASONING
+            // #1074: same cap as the standard path below. This modern-params leg fronts REASONING
             // models, which count hidden thinking tokens against max_completion_tokens — so 900 starved
             // them into truncated/empty replies even more readily. A cap, not a target.
-            body.put("max_completion_tokens", 4096)
+            body.put("max_completion_tokens", MAX_OUTPUT_TOKENS)
         } else {
             body.put("temperature", 0.6)
             // #1074: 900 truncated detailed coaching replies mid-sentence on cloud providers (the reporter
-            // hit it on a DeepSeek "pro" model). 4096 lets a full multi-section reply complete; it is a cap,
+            // hit it on a DeepSeek "pro" model). The cap lets a full multi-section reply complete; it is a cap,
             // not a target, so short answers are unaffected. Matches the Gemini leg's maxOutputTokens.
-            body.put("max_tokens", 4096)
+            body.put("max_tokens", MAX_OUTPUT_TOKENS)
         }
 
         val builder = Request.Builder()
@@ -825,7 +825,7 @@ class AiCoach(
 
         val body = JSONObject()
             .put("model", model)
-            .put("max_tokens", 4096)   // #1074: 900 truncated detailed replies; a cap, not a target
+            .put("max_tokens", MAX_OUTPUT_TOKENS)   // #1074: 900 truncated detailed replies; a cap, not a target
             .put("system", systemPrompt)
             .put("messages", messages)
             .toString()
@@ -882,8 +882,8 @@ class AiCoach(
             .put("contents", contents)
             // Gemini 2.5 counts THINKING tokens against maxOutputTokens; the 900 cap the other providers
             // use starves a thinking model into an empty reply (finishReason MAX_TOKENS, no text parts).
-            // 4096 leaves room for both — the system prompt keeps the visible reply short. (Same as Swift.)
-            .put("generationConfig", JSONObject().put("temperature", 0.6).put("maxOutputTokens", 4096))
+            // MAX_OUTPUT_TOKENS leaves room for both — the system prompt keeps the visible reply short. (Same as Swift.)
+            .put("generationConfig", JSONObject().put("temperature", 0.6).put("maxOutputTokens", MAX_OUTPUT_TOKENS))
             .toString()
 
         // Built from a literal string (NOT a path-appending API) so the ":" in ":generateContent" stays
@@ -934,7 +934,7 @@ class AiCoach(
             .put("model", model)
             .put("messages", messages)
             .put("temperature", 0.6)
-            .put("max_tokens", 4096)
+            .put("max_tokens", MAX_OUTPUT_TOKENS)
             .put("stream", true)
             .toString()
 
@@ -962,7 +962,7 @@ class AiCoach(
 
         val body = JSONObject()
             .put("model", model)
-            .put("max_tokens", 4096)
+            .put("max_tokens", MAX_OUTPUT_TOKENS)
             .put("system", systemPrompt)
             .put("messages", messages)
             .put("stream", true)
@@ -1000,7 +1000,7 @@ class AiCoach(
         val body = JSONObject()
             .put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt))))
             .put("contents", contents)
-            .put("generationConfig", JSONObject().put("temperature", 0.6).put("maxOutputTokens", 4096))
+            .put("generationConfig", JSONObject().put("temperature", 0.6).put("maxOutputTokens", MAX_OUTPUT_TOKENS))
             .toString()
 
         val request = Request.Builder()
@@ -1318,8 +1318,14 @@ class AiCoach(
         const val MAX_HISTORY_TURNS = 10
 
         /**
+         * Output-token ceiling for one reply, the same number as the core's `CoachOutputBudget.maxTokens`
+         * (8192 since 2026-12-16, when a long Spanish answer overran 4096). A ceiling, not a target.
+         */
+        const val MAX_OUTPUT_TOKENS = 8192
+
+        /**
          * Appended to a reply that stopped early with `finish_reason == "length"` — it reached the
-         * response-length cap (`max_tokens`, now 4096) or, on a local server (e.g. Ollama's default
+         * response-length cap (`max_tokens`, [MAX_OUTPUT_TOKENS]) or, on a local server (e.g. Ollama's default
          * 2048-token window), the model's own limit. Either way the text just stops mid-sentence with no
          * error, so make the cutoff visible. Kept provider-agnostic: the old note gave Ollama-specific
          * `num_ctx` instructions that were wrong for cloud providers like the #1074 DeepSeek report.

@@ -31,7 +31,8 @@ struct AnthropicClient: AIProviderClient {
                   .trimmingCharacters(in: .whitespacesAndNewlines) as String?, !text.isEmpty else {
             throw emptyReplyError(json)
         }
-        return text
+        return CoachOutputBudget.marked(
+            text, stoppedAtLimit: SseDeltas.anthropicStoppedAtLimit(stopReason: json["stop_reason"] as? String))
     }
 
     func send(
@@ -68,7 +69,8 @@ struct AnthropicClient: AIProviderClient {
                   .trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
             throw emptyReplyError(json)   // #1074: surface the provider's real error if the 200 body has one
         }
-        return text
+        return CoachOutputBudget.marked(
+            text, stoppedAtLimit: SseDeltas.anthropicStoppedAtLimit(stopReason: json["stop_reason"] as? String))
     }
 
     /// K1: Stream via `stream: true`. Anthropic SSE uses typed events; we extract `content_block_delta`
@@ -87,7 +89,7 @@ struct AnthropicClient: AIProviderClient {
 
         let body: [String: Any] = [
             "model": model,
-            "max_tokens": 4096,
+            "max_tokens": CoachOutputBudget.maxTokens,
             "system": systemPrompt,
             "messages": wire,
             "stream": true
@@ -100,11 +102,16 @@ struct AnthropicClient: AIProviderClient {
         req.setValue("application/json", forHTTPHeaderField: "content-type")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        var stoppedAtLimit = false
         try await performStreamingRequest(req, session: session) { payload in
             if let delta = SseDeltas.anthropicDelta(payload) {
                 onDelta(delta)
             }
+            if SseDeltas.anthropicStoppedAtLimit(stopReason: SseDeltas.anthropicStopReason(payload: payload)) {
+                stoppedAtLimit = true
+            }
         }
+        if stoppedAtLimit { onDelta(CoachOutputBudget.cutoffNote) }
     }
 
     func fetchModels(key: String, session: URLSession) async throws -> [String] {
