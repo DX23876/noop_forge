@@ -1684,8 +1684,6 @@ public final class DailyAnalysis {
         return try await work()
     }
 
-    /// Returns once no pass runs and none is queued, including a follow-up a pass queued for itself
-    /// (`enqueueFollowup`).
     /// Score the watch's own days right away, for the Lab switch's first turn: 90 days, so the comparison and
     /// the watch's own baseline have history from the start.
     public func scoreWatchAlongsideNow(days: Int = 90) async {
@@ -1709,6 +1707,8 @@ public final class DailyAnalysis {
                         + "skipped=\(summary.skippedDays.count)", domain: .sources)
     }
 
+    /// Returns once no pass runs and none is queued, including a follow-up a pass queued for itself
+    /// (`enqueueFollowup`).
     func waitForAnalysisQueueToDrain() async {
         guard analysisRunnerActive else { return }
         await withCheckedContinuation { analysisDrainWaiters.append($0) }
