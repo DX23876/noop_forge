@@ -638,6 +638,26 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
 
 ### `feature/strapless-devices`
 
+- 2026-12-16, second round (13.1.1 merged in, `519dc912a`): the plan of the morning, built and tested in the
+  packages with synthetic data; nothing pushed.
+  - Any wearable in Health or Health Connect, not only an Apple Watch (`5e28f975f`): a picker of the writers
+    found (watch, ring, band), the readings carry the writer's name. Watch-only days take the watch's own
+    calories instead of the strap model; this bumped the recipe to **AI-41** (one rebuild for every wearer,
+    the first since 13.1.0's AI-40). Further analysis changes on this branch ride on AI-41.
+  - Breathing, biofeedback and the Health page read the watch's live heart rate (`ba9d7e6da`).
+  - Lab switch "Estimate Effort between watch readings" (`dd15eb284`, default off): a heart-rate model
+    (Kalman smoother driven by the watch's five-minute steps and energy, fitted per day, expected Effort
+    over its uncertainty) fills gaps of 90 s to 30 min. Synthetic tests only; it stays a Lab switch until
+    the paired strap and watch days confirm it. Never feeds Charge or the illness warning.
+  - Hour-by-hour stress for a watch, marked "estimated" (`c9d529623`, `37adaf164`): six readings spread over
+    40 minutes score an hour, walking hours are masked from the watch's steps; strap days unchanged.
+    Android stores a Health Connect wearable's steps and energy as movement buckets for it.
+  - Checks: StrandAnalytics 3912, StrandCore 1314, WhoopStore 1120 green; NoopCoreJNI builds,
+    `compileFullDebugKotlin` passes, Tools 770 green, i18n gate and doc lint pass. iOS build: see below.
+  - Still open: the measurement on the owner's paired days (Health history import, Lab "Score the watch
+    alongside", database pull, `Tools/device_agreement.py`), an iOS and Android photo round,
+    `Tools/local-tests.sh`, the setup hint for irregular-rhythm notifications, CMSensorRecorder (needs a real
+    watch).
 - 2026-12-16: `origin/main` (`12709699c`) merged in, so the branch carries every commit of main. The watch's registry move is now `v122-apple-watch-device-id`, behind main's v115 to v121. The watch alarm follows "Use the phone's alarm" like the strap alarm (`WatchSessionBridge`).
 - After the merge: WhoopStore (1118) and StrandCore green, NoopCoreJNI builds, i18n gate and doc-comment lint
   pass. Two core tests only failed in the small hours and now pass at any hour (`f6bf7aa08` from main, `d2eaed2f9`
@@ -749,9 +769,8 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   emulator ANR on Today's first composition (pre-existing, needs a trace). The first full run of
   `Tools/local-tests.sh` passed the packages and macOS; the iOS leg stopped on "test runner hung before
   establishing connection" with no test failing.
-- Not built: the Health Connect skin-temperature read (library bump). Readers still strap-only: classic `TodayView` badge, `HealthView`, macOS menu bar, onboarding,
-  workout logger, breathing and biofeedback live HR. A watch-only day still takes the model's whole-day
-  energy, not Apple's active plus basal.
+- Not built: the Health Connect skin-temperature read (library bump). Readers still strap-only: classic `TodayView` badge, macOS menu bar, onboarding,
+  workout logger (breathing, biofeedback, `HealthView` and watch-only energy done 2026-12-16).
 - Open: an Android emulator round, live heart rate on a real watch, Oura with a real ring, the watch alarm on a real
   watch, the first comparison on the owner's data (needs a debug build on the iPhone and a database pull),
   `Tools/local-tests.sh`. Push and merge need the owner's yes.

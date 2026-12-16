@@ -3578,3 +3578,14 @@ plan file of that session. The session decided these, each with its reason:
 | A watch workout's energy is the figure the watch recorded, spread over the buckets the watch measured; strap workouts keep the model's price. Rides on AI-40 through the existing energy rebuild. | The day's total and the workout's tile showed different numbers for the same workout. |
 | Health Connect skin temperature without a baseline is not stored. | A delta alone has no level; storing it as a temperature would fake one. Revisit if real watches only write deltas. |
 | Not in this round: blood pressure, NOOP's own ECG (Apple's ECG is already read), SpO₂ on watches without it, wrist temperature before Series 8, the cycle phase without a logged period. | Hardware or a separate question. |
+
+## 2026-12-16: Strapless to strap level, second round
+
+| Decision | Why |
+|---|---|
+| Hour-by-hour stress is shown for a watch, marked "estimated", where the wearable's movement is stored: six readings spread over 40 minutes score an hour, an hour that walked for 30 % of its five-minute movement buckets is masked. Supersedes the 2026-12-10 row that hid it. | The hourly score is heart rate above the calm floor with no beat-to-beat term, so sparse readings can carry it; the watch's readings lean to a still wrist, when stress shows. Without movement a walk would read as stress, so a wearable with none stays hidden. |
+| Effort between a watch's readings is estimated by a heart-rate model driven by movement, behind a default-off Lab switch. | Synthetic tests show it recovers walks between readings that wait for a still wrist; one method on synthetic data is not validation (AGENTS: track a varying input on real data first). |
+| Any wearable that writes heart rate and nights to Health or Health Connect counts, with a picker; one wearable is read at a time. | A ring or band is as much a strapless wearer's device as a watch; mixing two would blend two sensors in one night. |
+| Watch-only days take the watch's own active energy plus basal, under AI-41. | Owner's decision of 2026-12-09; the strap model has no strap data to price those days. |
+| Not rebuilt for a watch: minute HRV, the rhythm picture, blood pressure, raw-data donation, strap battery and offload, ECG on Android. | The watch gives no beat-to-beat stream or optical trace, and Health Connect holds no ECG. |
+
