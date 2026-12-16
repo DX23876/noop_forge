@@ -36,9 +36,6 @@ struct LiftLogView: View {
     @State private var viewing: SessionDetailTarget?
 
     var weightUnitSetting = TrainingWeightUnitSetting()
-    private var unitSystem: UnitSystem {
-        weightUnitSetting.unit.system
-    }
 
     var body: some View {
         ScreenScaffold(

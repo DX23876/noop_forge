@@ -166,21 +166,6 @@ enum LiquidRender {
         ctx.stroke(Path(ellipseIn: well), with: .color(tint.opacity(0.22)), lineWidth: 1.25)
     }
 
-    /// Full-span track arc — geometry unchanged from the original vessel.
-    private static func fullArc(center: CGPoint, radius: CGFloat) -> Path {
-        var p = Path()
-        p.addArc(center: center, radius: radius, startAngle: .degrees(-90),
-                 endAngle: .degrees(270), clockwise: false)
-        return p
-    }
-
-    private static func partialArc(center: CGPoint, radius: CGFloat, level: Double) -> Path {
-        var p = Path()
-        p.addArc(center: center, radius: radius, startAngle: .degrees(-90),
-                 endAngle: .degrees(-90 + 360 * level), clockwise: false)
-        return p
-    }
-
     /// Harsh semantic gradient — tight stops so dark/light bands read clearly on the arc.
     private static func progressGradient(_ tint: Color) -> Gradient {
         Gradient(stops: [

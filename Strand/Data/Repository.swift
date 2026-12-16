@@ -2162,18 +2162,6 @@ final class Repository: ObservableObject {
         await refresh()
     }
 
-    /// Read the single owned sleep row for `detectedStartTs`, resolving the namespace exactly as
-    /// `deleteSleepSession` does (computed first, imported fallback). Returns the row plus the owning
-    /// deviceId so undo can restore it into that same namespace.
-    private func ownedSleepRowSnapshot(store: WhoopStore, detectedStartTs: Int) async -> SleepDeletionSnapshot? {
-        // The resolution itself is shared (`SleepNightEdit.snapshot`): the same owner order the reads use,
-        // plus the per-epoch motion and band-state series, which the session type does not carry and a
-        // delete would otherwise drop for good.
-        await SleepNightEdit.snapshot(store: store, ownerIds: sleepOwnerIds,
-                                      detectedStartTs: detectedStartTs)
-            .map(SleepDeletionSnapshot.init(retired:))
-    }
-
     /// Durable "user deleted this night" tombstones as "startTs:endTs" strings, persisted in UserDefaults
     /// (the macOS `CachedSleepSession` lives in the WhoopStore Journal file, which this layer must not
     /// extend with a new table , the same reason dismissed WORKOUT spans live here, not in the DB). The
