@@ -40,7 +40,8 @@ biometric streams, and none of it needs an account:
 - **Hevy** (§1.1d): reads with your own key; writes a routine or workout only after you press a send button
   on a draft.
 - **Oura history import** (§1.1b): not compiled into a default build.
-- **Self-hosted push** (§1.5, Android only, Experimental): off by default, to an HTTPS endpoint you own.
+- **Self-hosted push** (§1.1i, §1.5, Android and iPhone, Experimental): off by default, to an endpoint you
+  own; its agent inbox only with its own switch.
 - **Apple Health and Health Connect** (§1.3): on-device hand-offs, not network paths.
 
 The AI Coach is off until you turn it on with your own API key; when you ask it a question it sends a
@@ -66,7 +67,7 @@ Coach, press a send button (a report, a wish, a donation, a Hevy draft), export 
 | Votes, wishes, problem reports, raw-motion donation (§1.1g; master switch on by default) | HTTPS POST to the service address the roadmap feed names | Only what you wrote or pressed send on; nothing without a press; no address in the feed means no request |
 | Open Food Facts and food packs (opt-in, §1.1h) | HTTPS GET to `world.openfoodfacts.org`, `search.openfoodfacts.org` or the fork's `food-packs` GitHub release | Barcode or country pack request; nothing about you |
 | Hevy (opt-in, §1.1d) | HTTPS REST, `api.hevyapp.com` | Your own Hevy workouts, exercises and routines in; a routine or workout draft out only after you press send on it |
-| Self-hosted push (Android only, Experimental, §1.5) | HTTPS to an endpoint you configure | One-way export of the record kinds you enabled; Wi-Fi only by default |
+| Self-hosted push (Android and iPhone, Experimental, §1.1i, §1.5) | HTTPS (or HTTP inside your network or tailnet) to an endpoint you configure | One-way export of the record kinds the receiver accepts, the food diary included; with the inbox switch on, food blocks back from the same endpoint into the preview only |
 | Health Connect (Android, §1.3) | On-device | Android's Health Connect store ↔ NOOP, on the phone only |
 | Exercise media pack and ExerciseDB source (on request, §1.1e) | HTTPS download / GET | Public media archive or exercise definitions → device; no health payload |
 | Optional local access CLI (§1.4) | Local MCP over standard input/output | Bounded, read-only summaries from SQLite → the local client you launch |
@@ -306,6 +307,21 @@ against a SHA-256 before use (`StrandCore/Food/FoodOnline.swift`, `StrandiOS/For
 `ForgeFood.kt`). The requests carry a barcode or a pack name and nothing about the wearer; the food log
 itself stays in the local database. Food data is not available on the Mac.
 
+### 1.1i Self-hosted push and agent inbox on iPhone (Experimental, off by default)
+
+The iPhone speaks the same push as Android, from the same shared package (`Packages/StrandPush`): settings in
+Data & Backup › Self-hosted push, an endpoint you type, a bearer token kept in the Keychain
+(`ThisDeviceOnly`, never in UserDefaults or a backup). Plain HTTP is allowed only to private, link-local and
+tailnet addresses ([AGENT_BRIDGE.md](AGENT_BRIDGE.md)). It sends when the app opens, after a strap sync and
+when iOS grants a background refresh; iOS decides whether and when that happens. Bodies are not compressed.
+Push progress (hashed device scopes, cursors, day hashes, never the URL or token) is kept in the app's
+UserDefaults on iPhone and in the core's settings file on Android.
+
+The agent inbox (own switch, off by default, only while push is set up) asks `<endpoint>/inbox` for food
+blocks, hands each to the food block preview, where nothing is logged until the wearer confirms, and then
+acknowledges it. Every other kind of item is discarded and logged by id and reason, never by content. This
+reads data back from the endpoint, which the push otherwise never does; it is pending the owner's decision.
+
 ### 1.2 The macOS sandbox (and what it means for the controlled network paths)
 
 On macOS the App Sandbox is the backstop. The app ships with a minimal entitlement set
@@ -412,7 +428,7 @@ strap over Bluetooth and to the store on the phone; the core's network code is t
 | Food data (§1.1h) | Only if the wearer chose online lookups or a country pack | An Open Food Facts barcode request or a pack download; nothing about the wearer |
 | Exercise media pack (`com.noop.core.CoreExerciseMedia`) | Only when the wearer starts the download | The system `DownloadManager` fetches the pinned public archive (§1.1e) over HTTPS; nothing about the wearer |
 | ExerciseDB source (`com.noop.core.CoreExerciseProvider`) | Only when the wearer loads exercises from an endpoint they entered | One HTTPS GET with their optional key (§1.1e); no workout or health data |
-| Self-hosted push (`com.noop.push`, Experimental) | Off by default; only to an HTTPS endpoint the wearer owns and configures (#1314), on Wi-Fi only unless the wearer allows other networks | One-way export of the record kinds the wearer enabled (heart-rate and R-R samples, events, battery, SpO₂, skin temperature, respiration, gravity, daily metrics, sleep sessions, workouts, journal) with a bearer token held in encrypted storage; nothing is read back and no receiver ships in this repository |
+| Self-hosted push (`com.noop.push` around the shared `StrandPush`, Experimental) | Off by default; only to an endpoint the wearer owns and configures (#1314), on Wi-Fi only unless the wearer allows other networks | One-way export of the record kinds the receiver accepts (heart-rate and R-R samples, events, battery, SpO₂, skin temperature, respiration, gravity, daily metrics, sleep sessions, workouts, journal and, with protocol 1.1, the food diary) with a bearer token held in encrypted storage. With the separate inbox switch on, food blocks are fetched back from the same endpoint into the preview only (§1.1i); nothing else is read back and no receiver ships in this repository |
 
 Data at rest stays in the app's private storage: the shared core's store (`files/core/noop-core.sqlite`) and the
 strap log (`files/strap-log`). Since the core-only change (`docs/fork/android/CORE-ONLY-PLAN.md`) the app keeps
@@ -700,7 +716,7 @@ dedicated source id `nutrition-csv`, alongside your other metrics and entirely o
 - **No telemetry / analytics / crash reporting.** No third-party SDKs of that kind.
 - **No cloud, no sync, no remote backup of NOOP's own data.** Your NOOP data never
   leaves the machine via NOOP, except what you press send on (a report, a wish, a donation, a Hevy
-  draft) and the Android self-hosted push you configure yourself. The Oura history import (§1.1b) is the one path that
+  draft) and the self-hosted push you configure yourself (Android and iPhone). The Oura history import (§1.1b) is the one path that
   reaches a cloud service, and it is **inbound only** — it pulls your own Oura data in;
   it does not sync or back up any NOOP data out.
 - **No advertising identifiers, no tracking.**
