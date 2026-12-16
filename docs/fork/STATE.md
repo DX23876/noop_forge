@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-16 late (night shift: tester fixes and code health, local only)
+Last updated: 2026-12-17 night (night shift: tester fixes and code health, local only)
 
 ## Release
 
@@ -145,6 +145,18 @@ The focused macOS Gemini tests and iOS simulator build passed under Xcode 27.2.
 Android resource compilation and the i18n gate passed.
 Live provider requests and the reported APK install on the affected phone remain unverified.
 Analysis migration required: no.
+
+## Checkpoint 2026-12-17 night (night shift, second round, local only, not pushed)
+
+Three more commits on top of `1efc45e6f`: `3b9236875` removes the Android files no code or test reaches
+(ForgeExerciseProviderAcknowledgements, which AcknowledgementsPage had replaced, TodayDayNav and DayNavBar,
+RollingStepsAverage, LiftEntities); `aacd34974` removes Apple code no target reaches (three screens and about
+fifty helpers; palette tokens, property wrappers, ProjectInfo, MuscleMap and NoCoachMemoryIndex stay);
+`b996f8ade` gives two NoopCoreJNI tests a fixed noon clock, since both failed a run that crossed midnight.
+Checked: `Tools/local-tests.sh` passed on `b996f8ade` (stamped tree `9c6d827cb`, every package leg, app and
+Android) under Xcode 27.2, not the pinned Xcode. Left for the owner: the unreachable Android files that still
+carry unit tests (some are parity oracles), and splitting the coach's deep-data tools out of AICoach.swift
+while another session works on the coach.
 
 ## Checkpoint 2026-12-16 late (night shift, branch `feature/forge-polish`, local only, not pushed)
 
