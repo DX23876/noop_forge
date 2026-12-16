@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 5,
+    "reported": 6,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Android: App permanently hangs after enabling weigh-in reminder"
     }
   ],
-  "generated": "2026-12-16T15:23:15Z",
+  "generated": "2026-12-16T16:16:22Z",
   "issues": [
+    {
+      "n": 132,
+      "opened": "2026-12-16",
+      "status": "reported",
+      "title": "Android: Breathe \"Calm me\" feature doesn't buzz at the correct bpm"
+    },
     {
       "n": 131,
       "opened": "2026-12-16",
