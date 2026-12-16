@@ -983,6 +983,22 @@ public final class DailyAnalysis {
             guard await repo.refreshWhoopEnergyModel(days: days, profile: profile.analyticsProfile()) else {
                 throw RebuildUnfinished()
             }
+        case .journalFood:
+            // The food answers over the whole food log, which can reach back before the strap's raw data, in slices
+            // so a long log never holds years of entries and nights at once.
+            let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+            let reader = StoreReader(store: store, activeDeviceId: (try? registry.activeDeviceId()) ?? deviceId,
+                                     registeredWhoopIds: ((try? registry.all()) ?? []).compactMap {
+                                         $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
+                                     })
+            if let first = try await store.earliestFoodLogDay(), first <= today {
+                var sliceFrom = first
+                while sliceFrom <= today {
+                    let sliceTo = min(today, WeeklyDigestEngine.addDays(sliceFrom, JournalSources.rebuildSliceDays - 1))
+                    await JournalSources.refreshFood(reader: reader, from: sliceFrom, to: sliceTo, now: now)
+                    sliceFrom = WeeklyDigestEngine.addDays(sliceTo, 1)
+                }
+            }
         case .journalEffects:
             let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
             let reader = StoreReader(store: store, activeDeviceId: (try? registry.activeDeviceId()) ?? deviceId,

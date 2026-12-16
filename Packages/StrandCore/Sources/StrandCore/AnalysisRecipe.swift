@@ -413,7 +413,15 @@ public enum AnalysisRecipe {
     // gravity, as the day scan stages such a night) instead of keeping reclipped stages that call the added time
     // awake. The rebuild stages edited nights again; a store that already ran AI-40 (13.1.0 and the testing builds)
     // gets it from the heal signature (`|restage=2`), which stages every edited night in the heal window once more.
-    public static let currentVersion = 40
+    // AI-41 (2026-12-16, fork, plan "Topf aus Zutaten"): the journal answers food questions from the food log
+    // (`JournalFoodDay`: fruit and vegetables, meat, dairy, oily fish, free sugar and the macro grams on every day,
+    // fibre, processed food, the eating window and the last meal before sleep on a complete day), and a day's food
+    // log counts as complete by a rule instead of a switch (`FoodDayComplete`: the day is over and 80 % of the usual
+    // intake is logged; old marks still count). The rebuild writes the food answers over the whole food log
+    // (`.journalFood`, before the journal effects read them) and every step that read the marks (the energy history's
+    // digestion, the scale and the diet tracker read live) runs again as part of the one rebuild. AI-40 shipped in
+    // 13.1.0, so this is a bump of its own.
+    public static let currentVersion = 41
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
     /// repairs of older recipes, which fix stored inputs rather than derive anything (`LegacyRepair`).
@@ -445,6 +453,9 @@ public enum AnalysisRecipe {
         case cardioLoad
         /// The energy history over every day with raw strap data, at least the standard refresh window.
         case energyHistory
+        /// The journal's food answers over the whole food log (`JournalSources.refreshFood`, AI-41), before the
+        /// journal effects read them.
+        case journalFood
         /// What each journal behaviour does to the mornings after it, over the whole journal
         /// (`JournalEffectsPass`), after the daily step stored every day's scores it compares.
         case journalEffects

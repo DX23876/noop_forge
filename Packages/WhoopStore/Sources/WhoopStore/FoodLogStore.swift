@@ -680,6 +680,11 @@ extension WhoopStore {
         }
     }
 
+    /// The first day with a food log entry, nil for an empty log (the analysis rebuild's food step starts there).
+    public func earliestFoodLogDay() async throws -> String? {
+        try syncRead { db in try String.fetchOne(db, sql: "SELECT MIN(day) FROM foodLogEntry") }
+    }
+
     /// The completely logged days from `from` to `to`, both included.
     public func foodCompleteDays(from: String, to: String) async throws -> Set<String> {
         try syncRead { db in

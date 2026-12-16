@@ -276,4 +276,17 @@ final class FoodLogStoreTests: XCTestCase {
         let gone = try await store.foodPhotoIdsInUse(["p1"])
         XCTAssertEqual(gone, [])
     }
+
+    func testTheEarliestFoodLogDay() async throws {
+        let store = try await WhoopStore.inMemory()
+        let none = try await store.earliestFoodLogDay()
+        XCTAssertNil(none)
+        let a = FoodLogEntry(id: "a", loggedAt: 1_700_000_000, day: "2024-05-02", meal: nil, foodId: nil, name: "x",
+                             grams: nil, per100g: nil, totals: ["energy_kcal": 100], origin: .quick, createdAt: 0, updatedAt: 0)
+        var b = a
+        b.id = "b"; b.day = "2023-01-09"
+        _ = try await store.saveFoodLogEntries([a, b])
+        let first = try await store.earliestFoodLogDay()
+        XCTAssertEqual(first, "2023-01-09")
+    }
 }
