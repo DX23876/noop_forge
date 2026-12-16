@@ -108,6 +108,29 @@ final class FoodPotTests: XCTestCase {
         XCTAssertEqual(Set(left.map(\.portionId)), [first!.first!.portionId])
     }
 
+    /// Deleting by entry ids, as a meal card or an entry's own delete does on both platforms: one ingredient of a
+    /// portion takes the whole portion with it and gives it back to the pot; a plain entry goes alone (N1, N4).
+    func testDeletingOneIngredientOfAPortionDeletesTheWholePortion() async throws {
+        let store = try await WhoopStore.inMemory()
+        var pot = bolognese(servings: 5)
+        pot.servingsLeft = 5
+        _ = try await store.saveFoodRecipe(pot)
+        let logged = await FoodPot.log(store: store, recipe: pot, servings: 1, at: now, meal: .lunch, now: now)
+        let portion = try XCTUnwrap(logged)
+        let apple = FoodLogEntry(id: "apple", loggedAt: Int(now.timeIntervalSince1970), day: portion[0].day, meal: "lunch",
+                                 foodId: "bls:F110100", name: "Apfel", grams: 150, per100g: ["energy_kcal": 53],
+                                 totals: ["energy_kcal": 80], origin: .search, createdAt: 1, updatedAt: 1)
+        _ = await FoodLog.save(store: store, [apple])
+
+        let removed = await FoodPot.delete(store: store, ids: [portion[0].id, "apple"], now: now)
+
+        XCTAssertEqual(Set(removed.map(\.id)), Set(portion.map(\.id) + ["apple"]))
+        let rest = try await store.foodLogEntries(recipeId: "pot")
+        XCTAssertTrue(rest.isEmpty)
+        let left = try await store.foodRecipes().first?.servingsLeft
+        XCTAssertEqual(left, 5)
+    }
+
     func testCookingAgainFillsThePot() async throws {
         let store = try await WhoopStore.inMemory()
         _ = try await store.saveFoodRecipe(bolognese(left: 0))

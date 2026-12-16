@@ -733,13 +733,7 @@ final class ForgeFoodModel {
     /// a portion is one dish, logged and removed as one.
     func delete(_ entries: [FoodLogEntry], repo: Repository) async {
         guard let store = await repo.storeHandle() else { return }
-        let portions = Set(entries.compactMap(\.portionId))
-        var removed: [FoodLogEntry] = []
-        for portion in portions.sorted() {
-            removed += await FoodPot.deletePortion(store: store, portionId: portion)
-        }
-        removed += await FoodLog.delete(store: store, ids: entries.filter { $0.portionId == nil }.map(\.id))
-        await FoodHealthSync.removed(removed)
+        await FoodHealthSync.removed(await FoodPot.delete(store: store, ids: entries.map(\.id)))
         await loadPots(store: store)
         await reload(store: store)
     }

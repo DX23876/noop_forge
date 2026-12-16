@@ -188,7 +188,8 @@ enum CoreFood {
             guard await FoodLog.save(store: store, [next]) else { return #"{"error":"invalid"}"# }
             return CoreRead.json(["entry": EntryWire(next), "previous": EntryWire(old)])
         case "food.delete":
-            return CoreRead.json(["removed": await FoodLog.delete(store: store, ids: args["ids"] as? [String] ?? [])
+            // A pot portion goes whole and back to its pot (`FoodPot.delete`), as on iOS.
+            return CoreRead.json(["removed": await FoodPot.delete(store: store, ids: args["ids"] as? [String] ?? [])
                 .map(EntryWire.init)])
         case "food.copy":
             let originals = (try? await store.foodLogEntries(ids: args["ids"] as? [String] ?? [])) ?? []

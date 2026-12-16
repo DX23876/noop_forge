@@ -112,6 +112,21 @@ public enum FoodPot {
         return removed
     }
 
+    /// Deletes entries by id, as a meal card or an entry's own delete asks: an entry of a pot portion takes its whole
+    /// portion with it, which goes back to the pot (`deletePortion`); every other entry goes alone. A portion is one
+    /// dish, so it is never left with some of its ingredients (N1, N4). Returns everything removed, for Health.
+    @discardableResult
+    public static func delete(store: WhoopStore, ids: [String], now: Date = Date()) async -> [FoodLogEntry] {
+        let entries = (try? await store.foodLogEntries(ids: ids)) ?? []
+        var removed: [FoodLogEntry] = []
+        for portion in Set(entries.compactMap(\.portionId)).sorted() {
+            removed += await deletePortion(store: store, portionId: portion, now: now)
+        }
+        let plain = Set(ids).subtracting(entries.filter { $0.portionId != nil }.map(\.id))
+        if !plain.isEmpty { removed += await FoodLog.delete(store: store, ids: ids.filter(plain.contains)) }
+        return removed
+    }
+
     /// The pot cooked again: every portion is there once more.
     public static func refill(store: WhoopStore, recipeId: String, now: Date = Date()) async {
         guard let recipe = ((try? await store.foodRecipes()) ?? []).first(where: { $0.id == recipeId }) else { return }

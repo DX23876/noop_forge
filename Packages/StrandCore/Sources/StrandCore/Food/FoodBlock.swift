@@ -12,6 +12,9 @@ import Foundation
 // without the document and the template fails a test.
 //
 // Analysis migration required: no. A parser; nothing derived is stored.
+//
+// The template is a prompt the wearer copies into a chat app; it is never shown as a screen's text.
+// i18n: prompt
 
 /// One block as the chat wrote it, read but not yet matched to any food.
 public struct FoodBlock: Equatable, Sendable, Codable {
