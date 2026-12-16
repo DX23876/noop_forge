@@ -197,6 +197,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var buildingMeal by remember { mutableStateOf<com.noop.core.CoreFoodNotes.Meal?>(null) }
     var keepingIds by remember { mutableStateOf<List<String>?>(null) }
     var copyingMeal by remember { mutableStateOf<CoreFood.Meal?>(null) }
+    // Pot names for the portion rows, and the meal whose foods become a pot (plan "Topf aus Zutaten").
+    var potNames by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var makingPot by remember { mutableStateOf<CoreFood.Meal?>(null) }
     // Read on every pass, so a change in the food settings shows when they close.
     val mealPictures = com.noop.ui.NoopPrefs.of(context).getBoolean(MEAL_PICTURES, true)
     var invited by remember { mutableStateOf(FoodReminders.invited(context) || FoodReminders.on(context, FoodReminders.MORNING)) }
@@ -280,6 +283,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     }
     LaunchedEffect(day, revision, goal) {
         summary = withContext(Dispatchers.IO) { CoreFood.day(day.toString()) }
+        potNames = withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.pots().associate { it.id to it.name } }
         // Today's eating for the Nutrition widget, as the iPhone's food model publishes it (2026-11-28).
         summary?.let { s ->
             withContext(Dispatchers.IO) {
@@ -369,6 +373,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 reload()
             }
         }
+    }
+    makingPot?.let { meal ->
+        FoodMakePotDialog(meal.entries.filter { it.portionId == null }, onDismiss = { makingPot = null }, onDone = { makingPot = null; reload() })
     }
     copyingMeal?.let { meal ->
         FoodCopyDialog(day, onDismiss = { copyingMeal = null }, onCopy = { days ->
@@ -624,7 +631,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     s.meals.forEach { meal ->
                         MealCard(meal, showPicture = mealPictures, onEdit = { editing = it },
                                  onKeep = { keepingIds = meal.entries.filter { it.grams != null }.map { it.id } },
-                                 onCopy = { copyingMeal = meal }, onAdd = { addTo(meal.slot) }, onDelete = {
+                                 onCopy = { copyingMeal = meal }, onAdd = { addTo(meal.slot) }, potNames = potNames,
+                                 onMakePot = { makingPot = meal }, onDelete = {
                             scope.launch {
                                 withContext(Dispatchers.IO) { FoodHealthConnect.removed(context, CoreFood.delete(meal.entries.map { it.id })) }
                                 reload()
@@ -903,7 +911,7 @@ private fun FoodEmptyMealsCard(slots: List<CoreFood.Slot>, onAdd: (CoreFood.Slot
 
 @Composable
 private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFood.Entry) -> Unit, onKeep: () -> Unit = {}, onCopy: () -> Unit,
-                     onAdd: () -> Unit, onDelete: () -> Unit) {
+                     onAdd: () -> Unit, onDelete: () -> Unit, potNames: Map<String, String> = emptyMap(), onMakePot: () -> Unit = {}) {
     var menu by remember { mutableStateOf(false) }
     val time = Instant.ofEpochSecond(meal.start).atZone(ZoneId.systemDefault()).toLocalTime()
         .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault()))
@@ -927,11 +935,20 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
                         DropdownMenuItem(text = { Text(stringResource(R.string.food_keep_as_favourite)) }, onClick = { menu = false; onKeep() })
                     }
                     DropdownMenuItem(text = { Text(stringResource(R.string.food_copy_days)) }, onClick = { menu = false; onCopy() })
+                    if (meal.entries.any { it.grams != null && it.portionId == null }) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.food_pot_make)) }, onClick = { menu = false; onMakePot() })
+                    }
                     DropdownMenuItem(text = { Text(stringResource(R.string.food_delete_meal)) }, onClick = { menu = false; onDelete() })
                 }
             }
         }
-        meal.entries.forEach { entry ->
+        // A pot portion is one dish (N4): its pot's name, its ingredients folded under it.
+        foodDishes(meal.entries).forEach { dish ->
+            val entry = dish.first()
+            if (entry.portionId != null) {
+                FoodPortionRow(dish, entry.recipeId?.let { potNames[it] }, onEdit)
+                return@forEach
+            }
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onEdit(entry) }.padding(vertical = ForgeMetrics.space2),
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -1049,6 +1066,10 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
     var meal by remember { mutableStateOf(slot?.mark) }
     var coachReads by remember { mutableStateOf(false) }
     var listRevision by remember { mutableIntStateOf(0) }
+    // Food from a cooking chat and pots of meal prep (plan "Topf aus Zutaten"), as iOS's add sheet.
+    var pots by remember { mutableStateOf<List<com.noop.core.CoreFoodBlock.Pot>>(emptyList()) }
+    var blockText by remember { mutableStateOf<String?>(null) }
+    var editingPot by remember { mutableStateOf<com.noop.core.CoreFoodBlock.Pot?>(null) }
 
     LaunchedEffect(listRevision) {
         withContext(Dispatchers.IO) {
@@ -1057,6 +1078,7 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
             hourKind = com.noop.core.CoreFoodNotes.mealAround(System.currentTimeMillis() / 1000)
             motifs = com.noop.core.CoreFoodNotes.motifs(recents.map { it.first } + favourites + mine)
             coachReads = CoreFood.coachReadsPhotos()
+            pots = com.noop.core.CoreFoodBlock.pots().sortedByDescending { it.left > 0 }
         }
     }
     LaunchedEffect(query) {
@@ -1097,6 +1119,18 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
             }) { Text(stringResource(R.string.food_save)) } },
             dismissButton = { TextButton(onClick = { naming = false }) { Text(stringResource(R.string.food_cancel)) } })
     }
+    blockText?.let { text ->
+        val close: () -> Unit = { blockText = null; listRevision++ }
+        BackHandler(onBack = close)
+        ForgeFoodBlockPage(text, onBack = close)
+        return
+    }
+    editingPot?.let { pot ->
+        val close: () -> Unit = { editingPot = null; listRevision++ }
+        BackHandler(onBack = close)
+        ForgeFoodPotEditPage(pot, onBack = close)
+        return
+    }
     if (scanning) {
         BackHandler { scanning = false }
         ForgeFoodScanPage(onBack = { scanning = false }) { found -> scanning = false; portionFor = found; listRevision++ }
@@ -1130,6 +1164,21 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
             if (com.noop.ui.NoopPrefs.coachEnabled(context)) {
                 AddAction(stringResource(R.string.food_describe), Icons.Rounded.TextSnippet, Modifier.weight(1f)) { describing = true }
             }
+        }
+        if (query.isBlank()) {
+            FoodChatCard(onPaste = { blockText = it })
+            FoodPotsCard(pots, onLog = { pot, servings ->
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        FoodHealthConnect.wrote(context, com.noop.core.CoreFoodBlock.logPortion(pot.id, servings, atEpoch, meal ?: slot?.mark))
+                    }
+                    if (cart.isEmpty()) onBack() else listRevision++
+                }
+            }, onRefill = { pot ->
+                scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.refill(pot.id) }; listRevision++ }
+            }, onEdit = { editingPot = it }, onDelete = { pot ->
+                scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.deletePot(pot.id) }; listRevision++ }
+            })
         }
         ForgeCard(Modifier.fillMaxWidth()) {
             if (query.isBlank()) {

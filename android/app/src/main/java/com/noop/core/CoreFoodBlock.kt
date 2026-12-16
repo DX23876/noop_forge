@@ -14,6 +14,8 @@ object CoreFoodBlock {
         val original: String, val search: String?, val amount: Double?, val unit: String?, val pieceWord: String?,
         val brand: String?, val product: String?, val status: String, val reasons: List<String>,
         val item: CoreFood.Item?, val alternatives: List<CoreFood.Item>,
+        /** The chat stated its own values (at least energy per 100 g), so "use the chat's values" can be offered. */
+        val hasChatValues: Boolean = false,
     ) {
         val grams: Double? get() = if ((unit == "g" || unit == "ml") && (amount ?: 0.0) > 0) amount else null
     }
@@ -56,6 +58,7 @@ object CoreFoodBlock {
             (0 until reasons.length()).map { reasons.optString(it) },
             json.optJSONObject("item")?.let(CoreFood::item),
             (0 until alternatives.length()).mapNotNull { alternatives.optJSONObject(it)?.let(CoreFood::item) },
+            l.optJSONObject("check")?.number("kcal") != null,
         )
     }
 
@@ -146,6 +149,20 @@ object CoreFoodBlock {
     fun change(pot: Pot, restate: Boolean): Pair<List<CoreFood.Entry>, List<CoreFood.Entry>>? {
         val json = call("food.potChange", JSONObject().put("pot", pot.json).put("restate", restate)) ?: return null
         return CoreFood.entriesOf(json, "saved") to CoreFood.entriesOf(json, "removed")
+    }
+
+    /** [pot] as the wearer edited it: a new name and portion count, and the amount of every ingredient kept (by its
+     *  index in [Pot.items]); ingredients left out of [grams] are dropped. Only shapes the JSON for [change]. */
+    fun edited(pot: Pot, name: String, servings: Double, grams: Map<Int, Double>): Pot {
+        val source = pot.json.optJSONArray("items") ?: JSONArray()
+        val items = JSONArray()
+        for (index in 0 until source.length()) {
+            val amount = grams[index] ?: continue
+            val item = source.optJSONObject(index) ?: continue
+            items.put(JSONObject(item.toString()).put("grams", amount))
+        }
+        val json = JSONObject(pot.json.toString()).put("name", name).put("servings", servings).put("items", items)
+        return pot(json)
     }
 
     fun deletePot(potId: String): Boolean = call("food.potDelete", JSONObject().put("id", potId))?.optBoolean("ok") ?: false

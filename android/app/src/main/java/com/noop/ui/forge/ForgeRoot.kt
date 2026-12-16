@@ -127,6 +127,8 @@ fun ForgeRoot(viewModel: AppViewModel) {
         if (!ForgeDesign.preview) ForgeCoachButton(viewModel)
         // "How was yesterday?" opens as a sheet from the inbox row, as on iOS.
         ForgeYesterdayCheckHost()
+        // Food text shared from a chat app (ACTION_SEND): its preview over the app, as iOS's "Log Food from Text".
+        FoodBlockShareHost()
         // Yesterday's journal page on the first opening of the morning, as iOS's shell does.
         ForgeMorningJournalHost(paused = coachOpen, onOpenCoach = { coachOpen = true })
     }

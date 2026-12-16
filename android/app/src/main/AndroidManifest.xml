@@ -220,6 +220,13 @@
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
+            <!-- A food block shared as text from a chat app (plan "Topf aus Zutaten", Q9): it opens in the food block
+                 preview (`FoodBlockShare`), which logs nothing before the wearer or the sure-block switch allows it. -->
+            <intent-filter android:label="@string/food_block_share_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <!-- Sign in with ChatGPT: the browser returns here once the loopback listener has read the callback
