@@ -134,6 +134,11 @@ object CoreFoodBlock {
     fun deletePortion(portionId: String): List<CoreFood.Entry> =
         call("food.portionDelete", JSONObject().put("portionId", portionId))?.let { CoreFood.entriesOf(it, "removed") } ?: emptyList()
 
+    /** Every entry of the logged portions [portionIds], as stored now (one meal per portion in Health Connect). */
+    fun portionEntries(portionIds: Collection<String>): List<CoreFood.Entry> =
+        call("food.portionEntries", JSONObject().put("portionIds", org.json.JSONArray(portionIds.toList())))
+            ?.let { CoreFood.entriesOf(it) } ?: emptyList()
+
     /** The pot cooked again: every portion is there once more. */
     fun refill(potId: String): Pot? = call("food.potRefill", JSONObject().put("id", potId))?.optJSONObject("pot")?.let(::pot)
 

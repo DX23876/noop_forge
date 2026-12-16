@@ -416,9 +416,9 @@ internal fun ForgeFoodPotEditPage(pot: CoreFoodBlock.Pot, onBack: () -> Unit) {
             val change = withContext(Dispatchers.IO) { CoreFoodBlock.change(next, restate) }
             if (change != null) {
                 withContext(Dispatchers.IO) {
-                    // Every changed entry's record goes and is written again from what is stored now.
-                    FoodHealthConnect.removed(context, change.first + change.second)
-                    FoodHealthConnect.wrote(context, change.first.map { it.copy(healthId = null) })
+                    // Every changed portion's one meal goes and is written again from what is stored now.
+                    val portions = (change.first + change.second).mapNotNull { it.portionId }.toSet()
+                    FoodHealthConnect.rewrote(context, portions, removedEntries = change.second)
                 }
                 onBack()
             }

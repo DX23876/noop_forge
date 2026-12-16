@@ -124,6 +124,13 @@ enum CoreFoodBlock {
             return CoreRead.json(["entries": entries(logged)])
         case "food.portionDelete":
             return CoreRead.json(["removed": entries(await FoodPot.deletePortion(store: store, portionId: string("portionId")))])
+        case "food.portionEntries":
+            // Every entry of the logged portions named, as stored now: Health Connect writes one meal per portion.
+            var list: [FoodLogEntry] = []
+            for id in Set(args["portionIds"] as? [String] ?? []).sorted() {
+                list += (try? await store.foodLogEntries(portionId: id)) ?? []
+            }
+            return CoreRead.json(["entries": entries(list)])
         case "food.potRefill":
             await FoodPot.refill(store: store, recipeId: string("id"))
             return CoreRead.json(["pot": await pot(string("id")).map(PotWire.init)])
