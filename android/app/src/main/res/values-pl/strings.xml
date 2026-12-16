@@ -2231,7 +2231,7 @@
     <string name="power_saving_low_refresh_desc">Synchronizuje w tle co godzinę zamiast co 15 minut, niezależnie od poziomu naładowania opaski — mniej ponownych połączeń to największa oszczędność w WHOOP 4.0. Nic nie ginie: opaska zapisuje wszystko i przekazuje w większych paczkach. Ręczna synchronizacja nadal działa od razu, a tętno na żywo pozostaje bez zmian.</string>
     <string name="l10n_app_changelog_training_load_a_vo_max_without_f9205a67">Obciążenie treningowe, VO₂max bez centymetra i znacznie mniej baterii na przeliczanie</string>
     <string name="nav_self_hosted_push">Wysyłanie na własny serwer</string>
-    <string name="push_title">Wysyłanie na własny serwer</string>
+    <string name="push_title">Własny serwer</string>
     <string name="push_subtitle">Eksperymentalne · Android</string>
     <string name="push_destination_title">Twój endpoint</string>
     <string name="push_disclosure">Po włączeniu NOOP wysyła surowe dane zdrowotne z tego telefonu do kontrolowanego przez Ciebie endpointu. Dane jawnie opuszczają urządzenie.</string>
@@ -9179,7 +9179,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_pot_make_hint">Produkty znikają z tego dnia i stają się garnkiem. Zapisuj porcję za każdym razem, gdy ją zjesz.</string>
     <string name="food_dish_keep">Zapisz jako danie</string>
     <string name="food_block_from_chat">Z czatu AI</string>
-    <string name="food_block_paste_title">Blok z twojego czatu AI</string>
+    <string name="food_block_paste_title">Skopiowany blok</string>
     <string name="food_block_paste_hint">Skopiowany w ChatGPT, Claude lub Gemini</string>
     <string name="food_block_paste_button">Wklej</string>
     <string name="food_block_from_chat_hint">Daj szablon swojej aplikacji AI, gdy planujesz posiłek. Odeśle blok ze wszystkimi składnikami, sprawdzasz go tutaj, a każdy składnik zapisuje się osobno</string>
@@ -9189,4 +9189,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_block_all_nutrients">Wszystkie składniki odżywcze</string>
     <string name="food_pot_one">1 porcja</string>
     <string name="food_block_amount_needed">Stuknij wiersze w sztukach lub łyżkach i wpisz ich gramy. Potem możesz zapisać garnek</string>
+    <string name="food_block_amount_and_check">Stuknij wiersze w sztukach lub łyżkach i wpisz ich gramy. Sprawdź też pozostałe pomarańczowe wiersze: produkt może różnić się od tego, co miał na myśli czat</string>
 </resources>

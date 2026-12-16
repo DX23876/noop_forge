@@ -9078,7 +9078,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="food_pot_make_hint">Gli alimenti escono da questo giorno e diventano una pentola. Registra una porzione ogni volta che ne mangi una.</string>
     <string name="food_dish_keep">Salva come piatto</string>
     <string name="food_block_from_chat">Da una chat IA</string>
-    <string name="food_block_paste_title">Blocco dalla tua chat IA</string>
+    <string name="food_block_paste_title">Blocco copiato</string>
     <string name="food_block_paste_hint">Copiato in ChatGPT, Claude o Gemini</string>
     <string name="food_block_paste_button">Incolla</string>
     <string name="food_block_from_chat_hint">Dai il modello alla tua app IA mentre pianifichi un pasto. Ti restituisce un blocco con ogni ingrediente, lo controlli qui e ogni ingrediente viene registrato a parte</string>
@@ -9088,4 +9088,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="food_block_all_nutrients">Tutti i nutrienti</string>
     <string name="food_pot_one">1 porzione</string>
     <string name="food_block_amount_needed">Tocca le righe in pezzi o cucchiai e inserisci i loro grammi. Poi potrai registrare la pentola</string>
+    <string name="food_block_amount_and_check">Tocca le righe in pezzi o cucchiai e inserisci i loro grammi. Controlla anche le altre righe arancioni: l’alimento può essere diverso da quello inteso dalla chat</string>
 </resources>

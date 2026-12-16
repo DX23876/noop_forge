@@ -154,7 +154,7 @@ struct FoodAddSheet: View {
         Section {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Block from your AI chat").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                    Text("Copied block").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                     Text("Copied in ChatGPT, Claude or Gemini").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
                 Spacer(minLength: 8)
@@ -168,9 +168,10 @@ struct FoodAddSheet: View {
                 .buttonBorderShape(.capsule)
                 .tint(ForgeColor.food)
             }
-            Button("Copy the template for your AI app", systemImage: "doc.on.doc", action: copyTemplate)
+            // A text action without an icon, so both rows of the card start on the same line.
+            Button("Copy the template for your AI app", action: copyTemplate)
                 .font(ForgeFont.body)
-                .foregroundStyle(ForgeColor.text)
+                .foregroundStyle(ForgeColor.food)
         } header: {
             Text("From an AI chat")
         } footer: {

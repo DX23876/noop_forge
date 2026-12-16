@@ -217,7 +217,7 @@ struct RootTabView: View {
                     "rhythm": (1, { $0.append(MoreDestination.rhythm) }), "rhythmage": (1, { $0.append(MoreDestination.rhythmAge) }), "applehealth": (0, { $0.append(MoreDestination.appleHealth) }), "miband": (0, { $0.append(MoreDestination.miBand) }),
                     "limits": (0, { $0.append(MoreDestination.noopLimitations) }), "testcentre": (0, { $0.append(MoreDestination.testCentre) }), "siri": (0, { $0.append(MoreDestination.siriShortcuts) }),
                     "powersaving": (0, { $0.append(MoreDestination.powerSaving) }), "journey": (2, { $0.append(MoreDestination.goalJourney) }), "energyplan": (1, { $0.append(MoreDestination.energyPlan) }),
-                    "fused": (1, { $0.append(MoreDestination.fusedRecord) }), "shortcutsexport": (0, { $0.append(MoreDestination.shortcutsExport) }),
+                    "fused": (1, { $0.append(MoreDestination.fusedRecord) }), "shortcutsexport": (0, { $0.append(MoreDestination.shortcutsExport) }), "selfhostedpush": (0, { $0.append(MoreDestination.selfHostedPush) }),
                     "hydration": (1, { $0.append(TabRoute.hydration) }), "weight": (1, { $0.append(TabRoute.weight) }), "energy": (1, { $0.append(TabRoute.energy) }), "stress": (1, { $0.append(TabRoute.stress) }),
                     "ecg": (1, { $0.append(MoreDestination.ecg) }), "body": (1, { $0.append(MoreDestination.body) }), "ageless": (1, { $0.append(MoreDestination.ageless) }),
                     "labbook": (1, { $0.append(MoreDestination.labBook) }), "breathe": (1, { $0.append(MoreDestination.breathe) }), "explore": (1, { $0.append(MoreDestination.explore) }),
@@ -1337,7 +1337,7 @@ enum MoreDestination: Hashable {
     case live, workouts, health, labBook, stress, breathe, rhythm, ecg, strength, cardio, trainingLoad
     case body, energyPlan
     case ageless, rhythmAge
-    case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, noopLimitations
+    case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, selfHostedPush, noopLimitations
     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings
     /// How it works, the guide page (`ForgeHelpView`).
     case howItWorks
@@ -1387,6 +1387,7 @@ enum MoreDestination: Hashable {
         case .noopLimitations: NoopLimitationsView()
         case .backupSync:      BackupSyncView()
         case .shortcutsExport: ShortcutExportSettingsView()
+        case .selfHostedPush:  SelfHostedPushSettingsView()
         case .alarms:          SmartAlarmView()
         case .automations:     AutomationsView()
         case .testCentre:      TestCentreView()
@@ -1824,7 +1825,7 @@ extension RootTabView {
             "rhythm": .rhythm, "ecg": .ecg, "strength": .strength, "cardio": .cardio,
             "trainingload": .trainingLoad, "body": .body, "energyplan": .energyPlan, "ageless": .ageless,
             "rhythmage": .rhythmAge, "fusedrecord": .fusedRecord, "applehealth": .appleHealth, "miband": .miBand,
-            "datasources": .dataSources, "backupsync": .backupSync, "shortcutsexport": .shortcutsExport,
+            "datasources": .dataSources, "backupsync": .backupSync, "shortcutsexport": .shortcutsExport, "selfhostedpush": .selfHostedPush,
             "nooplimitations": .noopLimitations, "alarms": .alarms, "automations": .automations,
             "testcentre": .testCentre, "sirishortcuts": .siriShortcuts, "powersaving": .powerSaving,
             "settings": .settings, "settingssearch": .settingsSearch("")]

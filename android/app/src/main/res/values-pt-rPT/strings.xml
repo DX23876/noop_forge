@@ -9102,7 +9102,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="food_pot_make_hint">Os alimentos saem deste dia e tornam-se uma panela. Regista uma porção sempre que comeres uma.</string>
     <string name="food_dish_keep">Guardar como prato</string>
     <string name="food_block_from_chat">De um chat de IA</string>
-    <string name="food_block_paste_title">Bloco do teu chat de IA</string>
+    <string name="food_block_paste_title">Bloco copiado</string>
     <string name="food_block_paste_hint">Copiado no ChatGPT, Claude ou Gemini</string>
     <string name="food_block_paste_button">Colar</string>
     <string name="food_block_from_chat_hint">Dá o modelo à tua app de IA enquanto planeias uma refeição. Ela devolve um bloco com todos os ingredientes, verificas aqui e cada ingrediente é registado à parte</string>
@@ -9112,4 +9112,5 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="food_block_all_nutrients">Todos os nutrientes</string>
     <string name="food_pot_one">1 porção</string>
     <string name="food_block_amount_needed">Toca nas linhas em unidades ou colheres e introduz os gramas. Depois podes registar o tacho</string>
+    <string name="food_block_amount_and_check">Toca nas linhas em unidades ou colheres e introduz os gramas. Verifica também as outras linhas laranja: o alimento pode ser diferente do que o chat queria</string>
 </resources>

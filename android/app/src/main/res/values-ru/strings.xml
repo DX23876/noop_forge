@@ -9180,7 +9180,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_pot_make_hint">Продукты уходят из этого дня и становятся кастрюлей. Записывай порцию каждый раз, когда её ешь.</string>
     <string name="food_dish_keep">Сохранить как блюдо</string>
     <string name="food_block_from_chat">Из чата с ИИ</string>
-    <string name="food_block_paste_title">Блок из твоего чата с ИИ</string>
+    <string name="food_block_paste_title">Скопированный блок</string>
     <string name="food_block_paste_hint">Скопирован в ChatGPT, Claude или Gemini</string>
     <string name="food_block_paste_button">Вставить</string>
     <string name="food_block_from_chat_hint">Дай шаблон своему ИИ-приложению, пока планируешь еду. Оно вернёт блок со всеми ингредиентами, ты проверишь его здесь, и каждый ингредиент запишется отдельно</string>
@@ -9190,4 +9190,5 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_block_all_nutrients">Все нутриенты</string>
     <string name="food_pot_one">1 порция</string>
     <string name="food_block_amount_needed">Нажми на строки в штуках или ложках и введи их граммы. Потом можно записать кастрюлю</string>
+    <string name="food_block_amount_and_check">Нажми на строки в штуках или ложках и введи их граммы. Проверь и другие оранжевые строки: продукт может отличаться от того, что имел в виду чат</string>
 </resources>

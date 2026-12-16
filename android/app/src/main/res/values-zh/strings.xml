@@ -8916,7 +8916,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="food_pot_make_hint">这些食物将从当天移出，成为一锅。每次吃一份时再记录。</string>
     <string name="food_dish_keep">保存为菜品</string>
     <string name="food_block_from_chat">来自 AI 聊天</string>
-    <string name="food_block_paste_title">来自你的 AI 聊天的区块</string>
+    <string name="food_block_paste_title">已复制的块</string>
     <string name="food_block_paste_hint">在 ChatGPT、Claude 或 Gemini 中复制</string>
     <string name="food_block_paste_button">粘贴</string>
     <string name="food_block_from_chat_hint">在计划一餐时把模板交给你的 AI 应用。它会写回一个包含所有食材的区块，你在这里检查，每种食材都会单独记录</string>
@@ -8926,4 +8926,5 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="food_block_all_nutrients">全部营养素</string>
     <string name="food_pot_one">1 份</string>
     <string name="food_block_amount_needed">点按以个数或勺计的行并输入克数。然后即可记录这一锅</string>
+    <string name="food_block_amount_and_check">点按以个数或勺计的行并输入克数。也请检查其他橙色行：食物可能与聊天所指的不同</string>
 </resources>

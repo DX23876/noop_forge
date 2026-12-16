@@ -6344,5 +6344,17 @@
   "Token saved (enter to replace)": "Token guardado (introduz para substituir)",
   "Up to date": "Atualizado",
   "Use an HTTPS address of your own receiver. Plain HTTP is accepted only for an address on your own network or in your Tailnet. The token is kept in the iPhone's keychain and never leaves this device except as the request's authorization.": "Usa um endereço HTTPS do teu próprio recetor. O HTTP simples só é aceite para um endereço na tua própria rede ou no teu Tailnet. O token fica guardado no porta-chaves do iPhone e nunca sai deste dispositivo, exceto como autorização do pedido.",
-  "Waiting to retry": "À espera para tentar de novo"
+  "Waiting to retry": "À espera para tentar de novo",
+  "Copied block": "Bloco copiado",
+  "Tap the lines in pieces or spoons and enter their grams. Check the other orange lines too: the food may differ from what the chat meant": "Toca nas linhas em unidades ou colheres e introduz os gramas. Verifica também as outras linhas laranja: o alimento pode ser diferente do que o chat queria",
+  "Destination": "Destino",
+  "Push automatically": "Enviar automaticamente",
+  "Wi-Fi only": "Só Wi-Fi",
+  "Agent inbox (meal suggestions)": "Caixa do agente (sugestões de refeições)",
+  "Push now": "Enviar agora",
+  "Records sent": "Registos enviados",
+  "Last complete push": "Último envio completo",
+  "Receiver accepts": "O recetor aceita",
+  "Remove token": "Remover token",
+  "Testing…": "A testar…"
 }

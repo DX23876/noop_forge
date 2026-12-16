@@ -6322,5 +6322,17 @@
   "Token saved (enter to replace)": "Токен сохранён (введи, чтобы заменить)",
   "Up to date": "Актуально",
   "Use an HTTPS address of your own receiver. Plain HTTP is accepted only for an address on your own network or in your Tailnet. The token is kept in the iPhone's keychain and never leaves this device except as the request's authorization.": "Используй HTTPS-адрес своего приёмника. Обычный HTTP принимается только для адреса в твоей собственной сети или в твоём Tailnet. Токен хранится в связке ключей iPhone и никогда не покидает это устройство, кроме как в авторизации запроса.",
-  "Waiting to retry": "Ждёт повторной попытки"
+  "Waiting to retry": "Ждёт повторной попытки",
+  "Copied block": "Скопированный блок",
+  "Tap the lines in pieces or spoons and enter their grams. Check the other orange lines too: the food may differ from what the chat meant": "Нажми на строки в штуках или ложках и введи их граммы. Проверь и другие оранжевые строки: продукт может отличаться от того, что имел в виду чат",
+  "Destination": "Назначение",
+  "Push automatically": "Отправлять автоматически",
+  "Wi-Fi only": "Только Wi-Fi",
+  "Agent inbox (meal suggestions)": "Входящие агента (предложения блюд)",
+  "Push now": "Отправить сейчас",
+  "Records sent": "Отправлено записей",
+  "Last complete push": "Последняя полная отправка",
+  "Receiver accepts": "Приёмник принимает",
+  "Remove token": "Удалить токен",
+  "Testing…": "Проверка…"
 }

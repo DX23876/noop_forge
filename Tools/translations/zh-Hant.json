@@ -6500,5 +6500,17 @@
   "Token saved (enter to replace)": "權杖已儲存（輸入新值可取代）",
   "Up to date": "已是最新",
   "Use an HTTPS address of your own receiver. Plain HTTP is accepted only for an address on your own network or in your Tailnet. The token is kept in the iPhone's keychain and never leaves this device except as the request's authorization.": "請使用你自己接收端的 HTTPS 位址。一般 HTTP 僅接受你自己網路或 Tailnet 內的位址。權杖儲存在 iPhone 的鑰匙圈中，除作為請求的授權外，絕不會離開此裝置。",
-  "Waiting to retry": "等待重試"
+  "Waiting to retry": "等待重試",
+  "Copied block": "已複製的區塊",
+  "Tap the lines in pieces or spoons and enter their grams. Check the other orange lines too: the food may differ from what the chat meant": "點按以個數或匙計的行並輸入克數。也請檢查其他橙色行：食物可能與聊天所指的不同",
+  "Destination": "目標位址",
+  "Push automatically": "自動傳送",
+  "Wi-Fi only": "僅限 Wi-Fi",
+  "Agent inbox (meal suggestions)": "代理收件匣（餐點建議）",
+  "Push now": "立即傳送",
+  "Records sent": "已傳送記錄",
+  "Last complete push": "上次完整傳送",
+  "Receiver accepts": "接收端接受",
+  "Remove token": "移除權杖",
+  "Testing…": "正在測試…"
 }

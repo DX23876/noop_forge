@@ -9092,7 +9092,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_pot_make_hint">The foods leave this day and become a pot. Log a portion of it whenever you eat one.</string>
     <string name="food_dish_keep">Save as dish</string>
     <string name="food_block_from_chat">From an AI chat</string>
-    <string name="food_block_paste_title">Block from your AI chat</string>
+    <string name="food_block_paste_title">Copied block</string>
     <string name="food_block_paste_hint">Copied in ChatGPT, Claude or Gemini</string>
     <string name="food_block_paste_button">Paste</string>
     <string name="food_block_from_chat_hint">Give the template to your AI app while you plan a meal. It writes a block back with every ingredient, you check it here, and each ingredient is logged on its own</string>
@@ -9102,4 +9102,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_block_all_nutrients">All nutrients</string>
     <string name="food_pot_one">1 portion</string>
     <string name="food_block_amount_needed">Tap the lines in pieces or spoons and enter their grams. Then you can log the pot</string>
+    <string name="food_block_amount_and_check">Tap the lines in pieces or spoons and enter their grams. Check the other orange lines too: the food may differ from what the chat meant</string>
 </resources>

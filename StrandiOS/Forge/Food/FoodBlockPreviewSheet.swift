@@ -25,6 +25,7 @@ struct FoodBlockPreviewSheet: View {
     @State private var amountFor: AmountTarget?
     @State private var amountText = ""
     @State private var logged = 0
+    @State private var nutrientsOpen = false
 
     /// A line waiting for its amount in grams, with the food chosen for it.
     private struct AmountTarget: Identifiable {
@@ -97,6 +98,9 @@ struct FoodBlockPreviewSheet: View {
         let portion = block.portionTotals.scaled(toGrams: 100 * servings)
         return Section {
             VStack(alignment: .leading, spacing: 12) {
+                // The dish names the card, so the page title can stay short and nothing is cut.
+                Text(block.block.name.isEmpty ? String(localized: "Pot") : block.block.name)
+                    .font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(verbatim: FoodText.kcal(portion[.energyKcal] ?? 0))
                         .font(ForgeFont.figure(34)).monospacedDigit().foregroundStyle(ForgeColor.text)
@@ -118,8 +122,6 @@ struct FoodBlockPreviewSheet: View {
             if let meal = block.block.meal {
                 LabeledContent("Meal", value: FoodText.meal(meal))
             }
-        } header: {
-            Text(block.block.name.isEmpty ? String(localized: "Pot") : block.block.name)
         }
     }
 
@@ -152,8 +154,13 @@ struct FoodBlockPreviewSheet: View {
             if block.unresolved > 0 {
                 Text("Red lines are not logged until you choose a food or leave them out.")
             } else if block.lines.contains(where: { $0.grams == nil }) {
-                // Pieces and spoons are never guessed, so these lines hold the button until they have grams.
-                Text("Tap the lines in pieces or spoons and enter their grams. Then you can log the pot")
+                // Pieces and spoons are never guessed, so these lines hold the button until they have grams. Other
+                // orange lines are named too, so the footer never hides what still needs a look.
+                if block.lines.contains(where: { $0.status == .check && $0.grams != nil }) {
+                    Text("Tap the lines in pieces or spoons and enter their grams. Check the other orange lines too: the food may differ from what the chat meant")
+                } else {
+                    Text("Tap the lines in pieces or spoons and enter their grams. Then you can log the pot")
+                }
             } else if block.toCheck > 0 {
                 Text("Check the orange lines: the food or the amount may differ from what the chat meant.")
             }
@@ -173,7 +180,7 @@ struct FoodBlockPreviewSheet: View {
     /// Every nutrient, folded away: the summary above answers the usual question, this answers the exact one.
     private func nutrientsSection(_ block: FoodBlockPreview.Block) -> some View {
         Section {
-            DisclosureGroup("All nutrients") {
+            DisclosureGroup("All nutrients", isExpanded: $nutrientsOpen) {
                 let portion = block.portionTotals.scaled(toGrams: 100 * servings)
                 let pot = block.potTotals
                 ForEach(FoodNutrient.allCases.filter { (pot[$0] ?? 0) > 0 }, id: \.self) { nutrient in
@@ -184,7 +191,8 @@ struct FoodBlockPreviewSheet: View {
                 }
             }
         } footer: {
-            Text("Eaten now · whole pot")
+            // The two columns only exist when the list is open.
+            if nutrientsOpen { Text("Eaten now · whole pot") }
         }
     }
 

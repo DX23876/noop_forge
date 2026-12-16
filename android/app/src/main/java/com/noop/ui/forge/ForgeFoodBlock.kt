@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -157,10 +158,9 @@ internal fun FoodChatCard(onPaste: (String) -> Unit) {
                     Toast.makeText(context, R.string.food_block_copied, Toast.LENGTH_SHORT).show()
                 }
             }
-        }) {
-            Icon(Icons.Rounded.ContentCopy, null, tint = Forge.colors.text)
-            Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(R.string.food_block_copy_template), color = Forge.colors.text, style = Forge.type.body)
+        }, contentPadding = PaddingValues(0.dp)) {
+            // A text action without an icon, flush with the row above.
+            Text(stringResource(R.string.food_block_copy_template), color = Forge.colors.food, style = Forge.type.body)
         }
         Text(stringResource(R.string.food_block_from_chat_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }
@@ -208,10 +208,14 @@ internal fun FoodPortionRow(entries: List<CoreFood.Entry>, potName: String?, onE
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(potName ?: stringResource(R.string.food_pot_portion), style = Forge.type.body, color = Forge.colors.text, maxLines = 2)
-            Text(stringResource(R.string.food_pot_ingredients, entries.size), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            // The fold mark sits by the count, so the calories stay in the column of every other row.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.food_pot_ingredients, entries.size), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = Forge.colors.textSecondary,
+                     modifier = Modifier.size(16.dp))
+            }
         }
         Text(kcalText(entries.sumOf { it.totals["energy_kcal"] ?: 0.0 }), style = Forge.type.bodyNumber, color = Forge.colors.text)
-        Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = Forge.colors.textSecondary)
     }
     if (open) entries.forEach { entry ->
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onEdit(entry) }
@@ -364,7 +368,10 @@ internal fun ForgeFoodBlockPage(text: String, onBack: () -> Unit) {
             when {
                 block.unresolved > 0 -> Text(stringResource(R.string.food_block_red_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 // Pieces and spoons are never guessed, so these lines hold the button until they have grams.
-                block.lines.any { it.grams == null } -> Text(stringResource(R.string.food_block_amount_needed), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                block.lines.any { it.grams == null } -> Text(
+                    stringResource(if (block.lines.any { it.status == "check" && it.grams != null }) R.string.food_block_amount_and_check
+                                   else R.string.food_block_amount_needed),
+                    style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 block.toCheck > 0 -> Text(stringResource(R.string.food_block_check_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             }
         }
@@ -389,7 +396,7 @@ internal fun ForgeFoodBlockPage(text: String, onBack: () -> Unit) {
                 val portion = (block.portionTotals[key] ?: 0.0) * servings
                 BlockFact(nutrientName(key), "${nutrientAmount(portion, key)} · ${nutrientAmount(block.potTotals[key] ?: 0.0, key)}")
             }
-            Text(stringResource(R.string.food_block_nutrients), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            if (all) Text(stringResource(R.string.food_block_nutrients), style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
         ForgeCard(Modifier.fillMaxWidth()) {
             ForgeToggleRow(stringResource(R.string.food_block_skip), stringResource(R.string.food_block_skip_hint), skip) { on ->

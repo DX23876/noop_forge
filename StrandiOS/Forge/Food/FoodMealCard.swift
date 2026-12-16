@@ -86,33 +86,48 @@ struct FoodPortionRow: View {
     @State private var expanded = false
 
     var body: some View {
-        DisclosureGroup(isExpanded: $expanded) {
-            ForEach(dish.entries) { entry in
-                // Set in by one step, so the ingredients read as parts of the dish and not as meals of their own.
-                FoodEntryRow(entry: entry, onEdit: onEdit, onCopy: { _ in onCopy(dish.entries) },
-                             onDelete: { _ in onDelete(dish.entries) })
-                    .padding(.leading, 16)
-            }
-        } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name ?? String(localized: "Portion from a pot")).font(.body).foregroundStyle(ForgeColor.text).lineLimit(2)
-                    Text("\(dish.entries.count) ingredients").font(.footnote).foregroundStyle(ForgeColor.secondary)
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { expanded.toggle() }
+            } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name ?? String(localized: "Portion from a pot")).font(.body).foregroundStyle(ForgeColor.text).lineLimit(2)
+                        // The fold mark sits by the count, so the calories stay in the column of every other row.
+                        HStack(spacing: 4) {
+                            Text("\(dish.entries.count) ingredients")
+                            Image(systemName: "chevron.down")
+                                .font(.caption2.weight(.semibold))
+                                .rotationEffect(.degrees(expanded ? 180 : 0))
+                        }
+                        .font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Text(FoodText.kcal(dish.totals[.energyKcal])).font(ForgeFont.rounded(17, .medium)).monospacedDigit()
+                        .foregroundStyle(ForgeColor.text)
                 }
-                Spacer(minLength: 8)
-                Text(FoodText.kcal(dish.totals[.energyKcal])).font(ForgeFont.rounded(17, .medium)).monospacedDigit()
-                    .foregroundStyle(ForgeColor.text)
+                .padding(.vertical, 12)
+                .contentShape(.rect)
             }
-            .padding(.vertical, 12)
-            .contentShape(.rect)
-        }
-        .tint(ForgeColor.secondary)
-        .contextMenu {
-            if let onSaveDish {
-                Button("Save as dish", systemImage: "book.closed", action: onSaveDish)
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .contextMenu {
+                if let onSaveDish {
+                    Button("Save as dish", systemImage: "book.closed", action: onSaveDish)
+                }
+                Button("Copy to other days", systemImage: "doc.on.doc") { onCopy(dish.entries) }
+                Button("Delete portion", systemImage: "trash", role: .destructive) { onDelete(dish.entries) }
             }
-            Button("Copy to other days", systemImage: "doc.on.doc") { onCopy(dish.entries) }
-            Button("Delete portion", systemImage: "trash", role: .destructive) { onDelete(dish.entries) }
+            if expanded {
+                // Set in by one step, with the same rows and hairlines as the meal, so the ingredients read as parts
+                // of the dish and not as meals of their own.
+                ForEach(dish.entries) { entry in
+                    Divider().padding(.leading, 16)
+                    FoodEntryRow(entry: entry, onEdit: onEdit, onCopy: { _ in onCopy(dish.entries) },
+                                 onDelete: { _ in onDelete(dish.entries) })
+                        .padding(.leading, 16)
+                }
+            }
         }
     }
 }

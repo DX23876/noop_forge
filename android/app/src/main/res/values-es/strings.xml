@@ -9110,7 +9110,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="food_pot_make_hint">Los alimentos salen de este día y se convierten en una olla. Registra una ración cada vez que comas una.</string>
     <string name="food_dish_keep">Guardar como plato</string>
     <string name="food_block_from_chat">De un chat de IA</string>
-    <string name="food_block_paste_title">Bloque de tu chat de IA</string>
+    <string name="food_block_paste_title">Bloque copiado</string>
     <string name="food_block_paste_hint">Copiado en ChatGPT, Claude o Gemini</string>
     <string name="food_block_paste_button">Pegar</string>
     <string name="food_block_from_chat_hint">Dale la plantilla a tu app de IA mientras planificas una comida. Te devuelve un bloque con todos los ingredientes, lo revisas aquí y cada ingrediente se registra por separado</string>
@@ -9120,4 +9120,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="food_block_all_nutrients">Todos los nutrientes</string>
     <string name="food_pot_one">1 ración</string>
     <string name="food_block_amount_needed">Toca las líneas en piezas o cucharadas e introduce sus gramos. Después podrás registrar la olla</string>
+    <string name="food_block_amount_and_check">Toca las líneas en piezas o cucharadas e introduce sus gramos. Revisa también las demás líneas naranjas: el alimento puede no ser el que quería el chat</string>
 </resources>

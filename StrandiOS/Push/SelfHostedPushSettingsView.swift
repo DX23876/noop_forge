@@ -121,13 +121,13 @@ struct SelfHostedPushSettingsView: View {
     private var statusGroup: some View {
         let _ = tick
         return SettingsSubGroup(title: "Status") {
-            SettingsSubRowLabel(title: "State", value: stateText)
-            SettingsSubRowLabel(title: "Records sent", value: SelfHostedPushSettingsStore.acceptedRecords.formatted())
-            SettingsSubRowLabel(title: "Last complete push", value: SelfHostedPushSettingsStore.lastSuccessAt.map {
+            PushStatusRow(title: "State", value: stateText)
+            PushStatusRow(title: "Records sent", value: SelfHostedPushSettingsStore.acceptedRecords.formatted())
+            PushStatusRow(title: "Last complete push", value: SelfHostedPushSettingsStore.lastSuccessAt.map {
                 $0.formatted(date: .abbreviated, time: .shortened)
             } ?? String(localized: "Never"))
             if let caps = SelfHostedPushSettingsStore.capabilities {
-                SettingsSubRowLabel(title: "Receiver accepts",
+                PushStatusRow(title: "Receiver accepts",
                                     hint: caps.streams.isEmpty ? nil : Text(verbatim: caps.streams.joined(separator: " · ")),
                                     value: String(localized: "\(caps.streams.count) of \(caps.offered)"))
             }
@@ -222,6 +222,27 @@ struct SelfHostedPushSettingsView: View {
         default: text = String(localized: "The receiver did not accept what NOOP sent.")
         }
         return "\(text) (\(safeCode))"
+    }
+}
+
+/// A status line on the push page: a name and its value. It opens nothing, so it has no chevron.
+private struct PushStatusRow: View {
+    let title: LocalizedStringKey
+    var hint: Text? = nil
+    let value: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            SettingsRowLabel(title: Text(title), info: hint)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.system(.body))
+                .monospacedDigit()
+                .foregroundStyle(StrandPalette.textSecondary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, minHeight: SettingsListMetrics.rowHeight - 16)
+        .accessibilityElement(children: .combine)
     }
 }
 #endif

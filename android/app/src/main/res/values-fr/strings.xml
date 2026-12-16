@@ -9109,7 +9109,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="food_pot_make_hint">Les aliments quittent cette journée et deviennent une marmite. Enregistre une portion chaque fois que tu en manges une.</string>
     <string name="food_dish_keep">Enregistrer comme plat</string>
     <string name="food_block_from_chat">Depuis un chat IA</string>
-    <string name="food_block_paste_title">Bloc de ton chat IA</string>
+    <string name="food_block_paste_title">Bloc copié</string>
     <string name="food_block_paste_hint">Copié dans ChatGPT, Claude ou Gemini</string>
     <string name="food_block_paste_button">Coller</string>
     <string name="food_block_from_chat_hint">Donne le modèle à ton app IA pendant que tu prépares un repas. Elle renvoie un bloc avec chaque ingrédient, tu le vérifies ici et chaque ingrédient est enregistré séparément</string>
@@ -9119,4 +9119,5 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="food_block_all_nutrients">Tous les nutriments</string>
     <string name="food_pot_one">Une portion</string>
     <string name="food_block_amount_needed">Touche les lignes en pièces ou en cuillères et saisis leurs grammes. Ensuite tu pourras enregistrer la marmite</string>
+    <string name="food_block_amount_and_check">Touche les lignes en pièces ou en cuillères et saisis leurs grammes. Vérifie aussi les autres lignes orange : l’aliment peut différer de ce que voulait le chat</string>
 </resources>

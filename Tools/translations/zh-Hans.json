@@ -6446,5 +6446,17 @@
   "Token saved (enter to replace)": "令牌已保存（输入新值可替换）",
   "Up to date": "已是最新",
   "Use an HTTPS address of your own receiver. Plain HTTP is accepted only for an address on your own network or in your Tailnet. The token is kept in the iPhone's keychain and never leaves this device except as the request's authorization.": "请使用你自己接收端的 HTTPS 地址。普通 HTTP 仅接受你自己网络或 Tailnet 内的地址。令牌保存在 iPhone 的钥匙串中，除作为请求的授权外，绝不会离开此设备。",
-  "Waiting to retry": "等待重试"
+  "Waiting to retry": "等待重试",
+  "Copied block": "已复制的块",
+  "Tap the lines in pieces or spoons and enter their grams. Check the other orange lines too: the food may differ from what the chat meant": "点按以个数或勺计的行并输入克数。也请检查其他橙色行：食物可能与聊天所指的不同",
+  "Destination": "目标地址",
+  "Push automatically": "自动发送",
+  "Wi-Fi only": "仅限 Wi-Fi",
+  "Agent inbox (meal suggestions)": "代理收件箱（餐食建议）",
+  "Push now": "立即发送",
+  "Records sent": "已发送记录",
+  "Last complete push": "上次完整发送",
+  "Receiver accepts": "接收端接受",
+  "Remove token": "移除令牌",
+  "Testing…": "正在测试…"
 }

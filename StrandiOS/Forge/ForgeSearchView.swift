@@ -76,6 +76,7 @@ struct ForgeSearchView: View {
             Screen(title: String(localized: "Devices"), place: profile, symbol: "sensor.tag.radiowaves.forward", target: .more(.devices), keywords: ["strap", "pair", "battery", "bluetooth"]),
             Screen(title: String(localized: "Data sources"), place: profile, symbol: "square.stack.3d.up", target: .more(.dataSources), keywords: ["import", "apple health", "conflict"]),
             Screen(title: String(localized: "Backup"), place: profile, symbol: "externaldrive.fill", target: .more(.backupSync), keywords: ["restore", "export", "icloud"]),
+            Screen(title: String(localized: "Self-hosted push"), place: profile, symbol: "arrow.up.forward.app.fill", target: .more(.selfHostedPush), keywords: ["push", "server", "agent", "tailscale", "inbox", "export"]),
             Screen(title: String(localized: "Automations"), place: profile, symbol: "bolt.fill", target: .more(.automations), keywords: ["shortcuts", "rules"]),
         ]
     }
