@@ -527584,64 +527584,6 @@
         }
       }
     },
-    "These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels are honest about how much NOOP knows so far." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das sind unabhängige Schätzungen, berechnet auf deinem Gerät aus deinen Apple-Health-Daten, kein medizinischer Rat. Konfidenz-Labels sind ehrlich dazu, wie viel NOOP bisher weiß."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son estimaciones independientes calculadas en tu dispositivo a partir de tus datos de Apple Health, no consejo médico. Las etiquetas de confianza son honestas sobre cuánto sabe NOOP hasta ahora."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce sont des estimations indépendantes calculées sur votre appareil à partir de vos données Apple Santé, non un conseil médical. Les libellés de confiance indiquent honnêtement ce que NOOP sait jusqu'à présent."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Queste sono stime indipendenti calcolate sul tuo dispositivo a partire dai tuoi dati Apple Health, non consulenza medica. Le etichette di affidabilità sono oneste su quanto NOOP sa finora."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Są to niezależne szacunki obliczone na Twoim urządzeniu na podstawie danych Apple Health, a nie porada lekarska. Etykiety zaufania szczerze mówią, ile NOOP wie do tej pory."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas são estimativas independentes calculadas no teu dispositivo a partir dos dados da Apple Health, e não de aconselhamento médico. Os rótulos de confiança são honestos sobre o quanto o NOOP sabe até agora."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это независимые оценки, рассчитанные на вашем устройстве по данным Apple Health, не медицинская консультация. Метки достоверности честно показывают, насколько NOOP уже осведомлён."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这些是在你的设备上根据你的 Apple 健康数据计算的独立估算值，并非医疗建议。置信度标签会如实反映 NOOP 目前了解多少。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這些是在你的裝置上根據你的 Apple 健康資料計算的獨立估算值，並非醫療建議。信賴度標籤會如實反映 NOOP 目前了解多少。"
-          }
-        }
-      }
-    },
     "These are local text matches from the PDF, not medical interpretations. Check each value against your report and deselect anything you do not want to keep." : {
       "localizations" : {
         "de" : {
@@ -775332,70 +775274,6 @@
         }
       }
     },
-    "The honest catch: a watch isn't a chest strap. It's brilliant at sleep, steps, workouts and fitness, and lighter on the dense heart-rate-variability a strap measures all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. NOOP is upfront about all of it. Every watch-derived number carries a confidence, and where the watch can't be honest, NOOP shows nothing instead of a made-up figure." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The honest catch: a watch isn't a chest strap. It's brilliant at sleep, steps, workouts and fitness, and lighter on the dense heart-rate-variability a strap measures all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. NOOP is upfront about all of it. Every watch-derived number carries a confidence, and where the watch can't be honest, NOOP shows nothing instead of a made-up figure."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der ehrliche Haken: Eine Uhr ist kein Brustgurt. Sie ist großartig bei Schlaf, Schritten, Training und Fitness, aber schwächer bei der dichten Herzfrequenzvariabilität, die ein Strap die ganze Nacht misst. Darum braucht die Erholung ein paar Nächte zum Kalibrieren, einige Funktionen mit der Bewegung eines Straps gibt es nicht, und ein paar Werte hängen von deinem Uhrenmodell ab. NOOP ist dabei offen. Jede Zahl von der Uhr trägt eine Zuverlässigkeit, und wo die Uhr nicht ehrlich sein kann, zeigt NOOP nichts statt einer erfundenen Zahl."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El inconveniente, con sinceridad: un reloj no es una banda pectoral. Es excelente para el sueño, los pasos, los entrenamientos y la forma física, y más flojo en la variabilidad de la frecuencia cardíaca densa que un Strap mide toda la noche. Por eso la recuperación tarda unas noches en calibrarse, algunas funciones que necesitan el movimiento de un Strap no se ofrecen y un par de métricas dependen del modelo de tu reloj. NOOP es claro con todo esto. Cada cifra que viene del reloj lleva su confianza, y donde el reloj no puede ser honesto, NOOP no muestra nada en lugar de una cifra inventada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le revers, en toute honnêteté : une montre n'est pas une ceinture thoracique. Elle est excellente pour le sommeil, les pas, les séances et la forme, et plus limitée sur la variabilité de la fréquence cardiaque dense qu'un Strap mesure toute la nuit. La récupération met donc quelques nuits à se calibrer, quelques fonctions qui demandent le mouvement d'un Strap ne sont pas proposées, et quelques mesures dépendent du modèle de ta montre. NOOP est franc sur tout cela. Chaque chiffre issu de la montre porte sa confiance, et là où la montre ne peut pas être honnête, NOOP n'affiche rien plutôt qu'un chiffre inventé."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O senão, com franqueza: um relógio não é uma cinta peitoral. É excelente no sono, nos passos, nos treinos e na forma física, e mais fraco na variabilidade da frequência cardíaca densa que um Strap mede a noite toda. Por isso a recuperação demora algumas noites a calibrar, algumas funções que precisam do movimento de um Strap não são oferecidas e algumas métricas dependem do modelo do teu relógio. O NOOP é claro quanto a tudo isto. Cada número vindo do relógio traz a sua confiança, e onde o relógio não consegue ser honesto, o NOOP não mostra nada em vez de um número inventado."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uczciwy haczyk: zegarek to nie pas piersiowy. Świetnie radzi sobie ze snem, krokami, treningami i kondycją, a słabiej z gęstą zmiennością rytmu serca, którą Strap mierzy przez całą noc. Dlatego regeneracja kalibruje się kilka nocy, niektóre funkcje wymagające ruchu rejestrowanego przez Strap nie są dostępne, a kilka miar zależy od modelu zegarka. NOOP mówi o tym otwarcie. Każda liczba z zegarka ma swój poziom pewności, a tam, gdzie zegarek nie może być rzetelny, NOOP nie pokazuje nic zamiast zmyślonej liczby."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il rovescio della medaglia, onestamente: un orologio non è una fascia toracica. È ottimo per sonno, passi, allenamenti e forma fisica, meno per la variabilità della frequenza cardiaca fitta che uno Strap misura tutta la notte. Per questo il recupero impiega qualche notte a calibrarsi, alcune funzioni che richiedono il movimento di uno Strap non sono offerte e un paio di metriche dipendono dal modello del tuo orologio. NOOP è chiaro su tutto. Ogni numero che arriva dall'orologio porta la sua affidabilità, e dove l'orologio non può essere onesto, NOOP non mostra nulla invece di un numero inventato."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Честно о подвохе: часы не нагрудный ремень. Они отлично справляются со сном, шагами, тренировками и физической формой, но слабее в плотной вариабельности пульса, которую Strap измеряет всю ночь. Поэтому восстановлению нужно несколько ночей на калибровку, часть функций, которым нужно движение с Strap, недоступна, а пара показателей зависит от модели ваших часов. NOOP говорит об этом прямо. У каждого числа с часов есть степень уверенности, а там, где часы не могут быть честными, NOOP не показывает ничего вместо выдуманной цифры."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "说实话有个限制：手表不是胸带。它在睡眠、步数、锻炼和体能方面表现出色，但在 Strap 整晚测得的高密度心率变异性上稍弱。所以恢复分数需要几个晚上来校准，一些需要 Strap 动作数据的功能不提供，还有几项指标取决于你的手表型号。NOOP 对这一切都坦率说明。来自手表的每个数字都带有可信度，手表无法给出可靠结果的地方，NOOP 宁可什么都不显示，也不编造数字。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "說實話有個限制：手錶不是胸帶。它在睡眠、步數、運動和體能方面表現出色，但在 Strap 整晚測得的高密度心率變異性上稍弱。所以恢復分數需要幾個晚上來校準，一些需要 Strap 動作資料的功能不提供，還有幾項指標取決於你的手錶型號。NOOP 對這一切都坦率說明。來自手錶的每個數字都帶有可信度，手錶無法給出可靠結果的地方，NOOP 寧可什麼都不顯示，也不編造數字。"
-          }
-        }
-      }
-    },
     "The hour-by-hour view needs a strap. The Apple Watch measures heart rate only every few minutes, too rarely to tell the hours apart. Your daily stress score above still works." : {
       "localizations" : {
         "en" : {
@@ -836057,122 +835935,6 @@
         }
       }
     },
-    "Your Apple Watch reads your pulse every few minutes, mostly while you sit still. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Apple Watch misst deinen Puls alle paar Minuten, meist wenn du still sitzt. Jede Stunde wird aus diesen Messungen geschätzt. Stunden, in denen du gegangen bist, bleiben außen vor. Eine Stunde mit zu wenigen Messungen bleibt leer."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu Apple Watch lee tu pulso cada pocos minutos, sobre todo cuando estás quieto. Cada hora se estima a partir de esas lecturas y las horas en que caminaste quedan fuera. Una hora con muy pocas lecturas queda vacía."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton Apple Watch mesure ton pouls toutes les quelques minutes, surtout quand tu es immobile. Chaque heure est estimée à partir de ces mesures, et les heures où tu as marché sont exclues. Une heure avec trop peu de mesures reste vide."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo Apple Watch legge il polso ogni pochi minuti, soprattutto quando stai fermo. Ogni ora è stimata da quelle letture e le ore in cui hai camminato restano escluse. Un’ora con troppe poche letture resta vuota."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój Apple Watch mierzy puls co kilka minut, głównie gdy siedzisz spokojnie. Każda godzina jest szacowana z tych pomiarów, a godziny marszu są pomijane. Godzina ze zbyt małą liczbą pomiarów zostaje pusta."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O teu Apple Watch lê o pulso a cada poucos minutos, sobretudo quando estás parado. Cada hora é estimada a partir dessas leituras e as horas em que caminhaste ficam de fora. Uma hora com poucas leituras fica vazia."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Watch измеряет пульс раз в несколько минут, в основном когда вы сидите спокойно. Каждый час оценивается по этим измерениям, а часы ходьбы не учитываются. Час со слишком малым числом измерений остаётся пустым."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的 Apple Watch 每隔几分钟测一次脉搏，多在你静坐时测量。每个小时都根据这些读数估算，走路的小时不计入。读数太少的小时保持空白。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的 Apple Watch 每隔幾分鐘測一次脈搏，多在你靜坐時測量。每個小時都根據這些讀數估算，走路的小時不計入。讀數太少的小時保持空白。"
-          }
-        }
-      }
-    },
-    "No stress history yet. The daily stress score appears after a few nights of heart rate from your Apple Watch." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch kein Stressverlauf. Der tägliche Stresswert erscheint nach ein paar Nächten mit Puls von deiner Apple Watch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay historial de estrés. La puntuación diaria de estrés aparece tras unas noches de pulso de tu Apple Watch."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore d’historique de stress. Le score de stress quotidien apparaît après quelques nuits de pouls de ton Apple Watch."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ancora nessuna cronologia dello stress. Il punteggio giornaliero appare dopo alcune notti di battito dal tuo Apple Watch."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie ma jeszcze historii stresu. Dzienny wynik stresu pojawi się po kilku nocach pulsu z Apple Watch."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não há histórico de stress. A pontuação diária de stress aparece após algumas noites de pulso do teu Apple Watch."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Истории стресса пока нет. Дневная оценка стресса появится после нескольких ночей пульса с Apple Watch."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有压力记录。Apple Watch 记录几晚心率后会出现每日压力分数。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "還沒有壓力紀錄。Apple Watch 記錄幾晚心率後會出現每日壓力分數。"
-          }
-        }
-      }
-    },
     "The daily stress score works. The hour-by-hour view is estimated from a reading every few minutes, and hours you walked are left out." : {
       "localizations" : {
         "de" : {
@@ -836227,6 +835989,296 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每日壓力分數可用。逐小時檢視根據每隔幾分鐘的一次讀數估算，走路的小時不計入。"
+          }
+        }
+      }
+    },
+    "What the watch can do" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was die Uhr kann"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué puede hacer el reloj"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que la montre peut faire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa può fare l’orologio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co potrafi zegarek"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o relógio consegue fazer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что умеют часы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手表能做什么"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手錶能做什麼"
+          }
+        }
+      }
+    },
+    "A watch is not a chest strap. It does well at sleep, steps, workouts and fitness, and reads heart-rate variability less densely than a strap does all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. Every watch-derived number carries a confidence, and where the watch cannot measure something, NOOP shows nothing instead of a made-up figure." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Uhr ist kein Brustgurt. Sie ist gut bei Schlaf, Schritten, Training und Fitness und misst die Herzfrequenzvariabilität weniger dicht als ein Strap, der die ganze Nacht misst. Darum braucht die Erholung ein paar Nächte zum Kalibrieren, einige Funktionen, die die Bewegung eines Straps brauchen, gibt es nicht, und ein paar Werte hängen von deinem Uhrenmodell ab. Jede Zahl von der Uhr trägt eine Zuverlässigkeit. Wo die Uhr etwas nicht messen kann, zeigt NOOP nichts statt einer erfundenen Zahl."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un reloj no es una banda pectoral. Funciona bien para el sueño, los pasos, los entrenamientos y la forma física, y mide la variabilidad de la frecuencia cardíaca con menos densidad que un Strap durante toda la noche. Por eso la recuperación tarda unas noches en calibrarse, algunas funciones que necesitan el movimiento de un Strap no se ofrecen y un par de métricas dependen del modelo de tu reloj. Cada cifra que viene del reloj lleva su confianza, y donde el reloj no puede medir algo, NOOP no muestra nada en lugar de una cifra inventada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une montre n'est pas une ceinture thoracique. Elle fonctionne bien pour le sommeil, les pas, les séances et la forme, et mesure la variabilité de la fréquence cardiaque de façon moins dense qu'un Strap toute la nuit. La récupération met donc quelques nuits à se calibrer, quelques fonctions qui demandent le mouvement d'un Strap ne sont pas proposées, et quelques mesures dépendent du modèle de ta montre. Chaque chiffre issu de la montre porte sa confiance, et là où la montre ne peut pas mesurer quelque chose, NOOP n'affiche rien plutôt qu'un chiffre inventé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un orologio non è una fascia toracica. Funziona bene per sonno, passi, allenamenti e forma fisica, e misura la variabilità della frequenza cardiaca in modo meno fitto di uno Strap per tutta la notte. Per questo il recupero impiega qualche notte a calibrarsi, alcune funzioni che richiedono il movimento di uno Strap non sono offerte e un paio di metriche dipendono dal modello del tuo orologio. Ogni numero che arriva dall'orologio porta la sua affidabilità, e dove l'orologio non può misurare qualcosa, NOOP non mostra nulla invece di un numero inventato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegarek to nie pas piersiowy. Dobrze radzi sobie ze snem, krokami, treningami i kondycją, a zmienność rytmu serca mierzy rzadziej niż Strap przez całą noc. Dlatego regeneracja kalibruje się kilka nocy, niektóre funkcje wymagające ruchu rejestrowanego przez Strap nie są dostępne, a kilka miar zależy od modelu zegarka. Każda liczba z zegarka ma swój poziom pewności, a tam, gdzie zegarek czegoś nie zmierzy, NOOP nie pokazuje nic zamiast zmyślonej liczby."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um relógio não é uma cinta peitoral. Funciona bem no sono, nos passos, nos treinos e na forma física, e mede a variabilidade da frequência cardíaca com menos densidade do que um Strap durante a noite toda. Por isso a recuperação demora algumas noites a calibrar, algumas funções que precisam do movimento de um Strap não são oferecidas e algumas métricas dependem do modelo do teu relógio. Cada número vindo do relógio traz a sua confiança, e onde o relógio não consegue medir algo, o NOOP não mostra nada em vez de um número inventado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы не нагрудный ремень. Они хорошо справляются со сном, шагами, тренировками и физической формой, а вариабельность пульса измеряют реже, чем Strap за всю ночь. Поэтому восстановлению нужно несколько ночей на калибровку, часть функций, которым нужно движение с Strap, недоступна, а пара показателей зависит от модели ваших часов. У каждого числа с часов есть степень уверенности, а там, где часы что-то не могут измерить, NOOP не показывает ничего вместо выдуманной цифры."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手表不是胸带。它在睡眠、步数、锻炼和体能方面表现良好，但测量心率变异性的密度不如整晚佩戴的 Strap。所以恢复分数需要几个晚上来校准，一些需要 Strap 动作数据的功能不提供，还有几项指标取决于你的手表型号。来自手表的每个数字都带有可信度，手表测不到的地方，NOOP 宁可什么都不显示，也不编造数字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手錶不是胸帶。它在睡眠、步數、運動和體能方面表現良好，但測量心率變異性的密度不如整晚佩戴的 Strap。所以恢復分數需要幾個晚上來校準，一些需要 Strap 動作資料的功能不提供，還有幾項指標取決於你的手錶型號。來自手錶的每個數字都帶有可信度，手錶測不到的地方，NOOP 寧可什麼都不顯示，也不編造數字。"
+          }
+        }
+      }
+    },
+    "These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels show how much NOOP knows so far." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind unabhängige Schätzungen, berechnet auf deinem Gerät aus deinen Apple-Health-Daten, kein medizinischer Rat. Die Zuverlässigkeit zeigt, wie viel NOOP bisher weiß."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son estimaciones independientes calculadas en tu dispositivo a partir de tus datos de Apple Health, no consejo médico. Las etiquetas de confianza muestran cuánto sabe NOOP hasta ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce sont des estimations indépendantes calculées sur ton appareil à partir de tes données Apple Santé, pas un conseil médical. Les libellés de confiance montrent ce que NOOP sait jusqu'à présent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queste sono stime indipendenti calcolate sul tuo dispositivo a partire dai tuoi dati Apple Health, non consulenza medica. Le etichette di affidabilità mostrano quanto NOOP sa finora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Są to niezależne szacunki obliczone na Twoim urządzeniu na podstawie danych Apple Health, a nie porada lekarska. Etykiety pewności pokazują, ile NOOP wie do tej pory."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas são estimativas independentes calculadas no teu dispositivo a partir dos dados da Apple Health, e não aconselhamento médico. Os rótulos de confiança mostram o quanto o NOOP sabe até agora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это независимые оценки, рассчитанные на вашем устройстве по данным Apple Health, не медицинская консультация. Метки достоверности показывают, сколько NOOP уже знает."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些是在你的设备上根据你的 Apple 健康数据计算的独立估算值，并非医疗建议。置信度标签显示 NOOP 目前了解多少。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些是在你的裝置上根據你的 Apple 健康資料計算的獨立估算值，並非醫療建議。信賴度標籤顯示 NOOP 目前了解多少。"
+          }
+        }
+      }
+    },
+    "Your wearable (%@) reads your pulse every few minutes. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Wearable (%@) misst deinen Puls alle paar Minuten. Jede Stunde wird aus diesen Messungen geschätzt, Stunden, in denen du gegangen bist, bleiben außen vor. Eine Stunde mit zu wenigen Messungen bleibt leer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu wearable (%@) mide tu pulso cada pocos minutos. Cada hora se estima a partir de esas lecturas y las horas en que caminaste se dejan fuera. Una hora con muy pocas lecturas queda vacía."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton objet connecté (%@) mesure ton pouls toutes les quelques minutes. Chaque heure est estimée à partir de ces mesures, et les heures où tu as marché sont écartées. Une heure avec trop peu de mesures reste vide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo dispositivo indossabile (%@) misura il polso ogni pochi minuti. Ogni ora è stimata da quelle misurazioni e le ore in cui hai camminato sono escluse. Un'ora con troppe poche misurazioni resta vuota."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje urządzenie (%@) mierzy puls co kilka minut. Każda godzina jest szacowana z tych pomiarów, a godziny, w których chodziłeś, są pomijane. Godzina ze zbyt małą liczbą pomiarów zostaje pusta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu dispositivo (%@) mede o pulso a cada poucos minutos. Cada hora é estimada a partir dessas leituras e as horas em que caminhaste ficam de fora. Uma hora com poucas leituras fica vazia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше устройство (%@) измеряет пульс раз в несколько минут. Каждый час оценивается по этим измерениям, а часы, когда вы ходили, не учитываются. Час со слишком малым числом измерений остаётся пустым."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的穿戴设备（%@）每隔几分钟测一次脉搏。每小时根据这些测量估算，步行的小时不计入。测量太少的小时保持空白。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的穿戴裝置（%@）每隔幾分鐘測一次脈搏。每小時根據這些測量估算，步行的小時不計入。測量太少的小時保持空白。"
+          }
+        }
+      }
+    },
+    "No stress history yet. The daily stress score appears after a few nights of heart rate from your wearable (%@)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Stressverlauf. Der tägliche Stresswert erscheint nach ein paar Nächten mit Puls von deinem Wearable (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay historial de estrés. La puntuación diaria de estrés aparece tras unas noches de frecuencia cardíaca de tu wearable (%@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore d'historique de stress. Le score de stress quotidien apparaît après quelques nuits de fréquence cardiaque de ton objet connecté (%@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuno storico dello stress. Il punteggio giornaliero di stress appare dopo qualche notte di frequenza cardiaca dal tuo dispositivo indossabile (%@)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak jeszcze historii stresu. Dzienny wynik stresu pojawi się po kilku nocach tętna z Twojego urządzenia (%@)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda sem histórico de stress. A pontuação diária de stress aparece após algumas noites de frequência cardíaca do teu dispositivo (%@)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Истории стресса пока нет. Дневная оценка стресса появится после нескольких ночей пульса с вашего устройства (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有压力记录。你的穿戴设备（%@）记录几晚心率后，每日压力分数就会出现。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有壓力記錄。你的穿戴裝置（%@）記錄幾晚心率後，每日壓力分數就會出現。"
           }
         }
       }

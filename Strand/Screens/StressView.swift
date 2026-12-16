@@ -955,20 +955,20 @@ struct StressView: View {
 
     private var emptyState: some View {
         if repo.activeDeviceIsAppleWatch {
-            return AnyView(ComingSoon(what: "No stress history yet. The daily stress score appears after a few nights of heart rate from your Apple Watch.",
-                                      action: nil))
+            return AnyView(ComingSoon(what: "No stress history yet. The daily stress score appears after a few nights of heart rate from your wearable (\(HealthWearableSourceSettings.displayName())).",
+                                      symbol: "heart.text.square", action: nil))
         }
         return AnyView(ComingSoon(what: "No stress history yet. Import your WHOOP export in Data Sources to see it.",
                    action: ("Open Data Sources", { router.openDataSources() })))
     }
 
-    /// Under the hour-by-hour view while the Apple Watch is the active device: its hours are estimated from a
-    /// reading every few minutes (`DaytimeStress.minSparseHourReadings`), so the view says so.
+    /// Under the hour-by-hour view while a wearable read through Apple Health is the active device: its hours are
+    /// estimated from a reading every few minutes (`DaytimeStress.minSparseHourReadings`), so the view says so.
     private func watchHourlyNote() -> some View {
         StrandCard {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Hour by hour, estimated").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                Text("Your Apple Watch reads your pulse every few minutes, mostly while you sit still. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty.")
+                Text("Your wearable (\(HealthWearableSourceSettings.displayName())) reads your pulse every few minutes. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

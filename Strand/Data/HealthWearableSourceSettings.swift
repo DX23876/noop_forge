@@ -34,4 +34,10 @@ enum HealthWearableSourceSettings {
         guard let key = previous(defaults) else { return nil }
         return candidates(defaults).first { $0.key == key }?.name
     }
+
+    /// The wearable's name for screen copy ("Apple Watch", "Oura"): the source read last, else the Apple Watch,
+    /// so a ring read through Apple Health is never called a watch.
+    static func displayName(_ defaults: UserDefaults = .standard) -> String {
+        readName(defaults) ?? "Apple Watch"
+    }
 }

@@ -9008,9 +9008,9 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="watch_alarm_needs_strap">O alarme da pulseira precisa de uma pulseira. O NOOP não consegue definir um alarme num relógio a partir deste telemóvel. O alarme do telemóvel acima toca no fim da tua janela, como um alarme simples. Mantém um alarme de reserva para o que não podes perder.</string>
     <string name="watch_alarm_plain_explainer">Com um relógio não há um fluxo de batimentos em direto onde procurar o sono leve. O alarme do telemóvel toca no fim da tua janela, como um alarme simples. Mantém um alarme de reserva para o que não podes perder.</string>
     <string name="watch_breathe_haptic_hint">Um relógio tem o seu próprio exercício de respiração com vibração. Abre-o no teu relógio.</string>
-    <string name="watch_stress_empty">Ainda não há histórico de stress. A pontuação diária de stress aparece após algumas noites de pulso do teu relógio.</string>
+    <string name="watch_stress_empty">Ainda não há histórico de stress. A pontuação diária de stress aparece após algumas noites de pulso do teu dispositivo.</string>
     <string name="watch_stress_hourly_title">Hora a hora, estimado</string>
-    <string name="watch_stress_hourly_body">O teu relógio lê o pulso a cada poucos minutos, sobretudo quando estás parado. Cada hora é estimada a partir dessas leituras e as horas em que caminhaste ficam de fora. Uma hora com poucas leituras fica vazia.</string>
+    <string name="watch_stress_hourly_body">O teu dispositivo lê o pulso a cada poucos minutos. Cada hora é estimada a partir dessas leituras e as horas em que caminhaste ficam de fora. Uma hora com poucas leituras fica vazia.</string>
     <string name="watch_steps_auto_note">Automático usa a contagem que o Health Connect tem.</string>
     <string name="watch_hrs_phone_blurb">Funciona como um sensor Bluetooth padrão de frequência cardíaca. Partilha a frequência cardíaca em direto que o NOOP recebe, o que exige uma pulseira ou uma banda torácica: um relógio não a transmite o dia todo. Continua a partilhar até o desligares.</string>
     <string name="watch_hrs_no_hr">Ainda sem frequência cardíaca em direto. Partilhar exige uma pulseira ou uma banda torácica.</string>

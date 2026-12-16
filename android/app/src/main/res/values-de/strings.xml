@@ -8938,9 +8938,9 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="watch_alarm_needs_strap">Der Strap-Wecker braucht einen Strap. NOOP kann von diesem Telefon aus keinen Alarm auf einer Uhr stellen. Der Telefonwecker oben klingelt am Ende deines Zeitfensters als einfacher Wecker. Halte für Wichtiges einen Ersatzwecker bereit.</string>
     <string name="watch_alarm_plain_explainer">Mit einer Uhr gibt es keinen Live-Herzschlag, in dem sich leichter Schlaf finden ließe. Der Telefonwecker klingelt am Ende deines Zeitfensters als einfacher Wecker. Halte für Wichtiges einen Ersatzwecker bereit.</string>
     <string name="watch_breathe_haptic_hint">Eine Uhr hat eine eigene Atemübung mit Vibration. Öffne sie auf deiner Uhr.</string>
-    <string name="watch_stress_empty">Noch kein Stressverlauf. Der tägliche Stresswert erscheint nach ein paar Nächten mit Puls von deiner Uhr.</string>
+    <string name="watch_stress_empty">Noch kein Stressverlauf. Der tägliche Stresswert erscheint nach ein paar Nächten mit Puls von deinem Wearable.</string>
     <string name="watch_stress_hourly_title">Stunde für Stunde, geschätzt</string>
-    <string name="watch_stress_hourly_body">Deine Uhr misst deinen Puls alle paar Minuten, meist wenn du still sitzt. Jede Stunde wird aus diesen Messungen geschätzt. Stunden, in denen du gegangen bist, bleiben außen vor. Eine Stunde mit zu wenigen Messungen bleibt leer.</string>
+    <string name="watch_stress_hourly_body">Dein Wearable misst deinen Puls alle paar Minuten. Jede Stunde wird aus diesen Messungen geschätzt. Stunden, in denen du gegangen bist, bleiben außen vor. Eine Stunde mit zu wenigen Messungen bleibt leer.</string>
     <string name="watch_steps_auto_note">Automatisch nimmt die Zahl, die Health Connect hat.</string>
     <string name="watch_hrs_phone_blurb">Verhält sich wie ein Standard-Bluetooth-Herzfrequenzsensor. Teilt die Live-Herzfrequenz, die NOOP empfängt. Dafür braucht es einen Strap oder einen Brustgurt, denn eine Uhr streamt nicht den ganzen Tag eine. Teilt, bis du es ausschaltest.</string>
     <string name="watch_hrs_no_hr">Noch keine Live-Herzfrequenz. Zum Teilen braucht es einen Strap oder einen Brustgurt.</string>

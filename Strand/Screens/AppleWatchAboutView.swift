@@ -141,12 +141,12 @@ struct AppleWatchAboutView: View {
     private var forgeBody: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
             SettingsSubGroup(title: "Your Apple Watch as a device",
-                             footer: Text("The honest catch: a watch isn't a chest strap. It's brilliant at sleep, steps, workouts and fitness, and lighter on the dense heart-rate-variability a strap measures all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. NOOP is upfront about all of it. Every watch-derived number carries a confidence, and where the watch can't be honest, NOOP shows nothing instead of a made-up figure.")) {
+                             footer: Text("A watch is not a chest strap. It does well at sleep, steps, workouts and fitness, and reads heart-rate variability less densely than a strap does all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. Every watch-derived number carries a confidence, and where the watch cannot measure something, NOOP shows nothing instead of a made-up figure.")) {
                 Text("NOOP can run off only an Apple Watch, no chest strap needed. The watch is the sensor; NOOP does the thinking on your phone, computing Charge, Rest, Effort and your Fitness Age from your Health data, all on-device.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            SettingsSubGroup(title: "WHAT THE WATCH CAN DO", footer: Text("Each metric, where your Apple Watch sits on it, and why.")) {
+            SettingsSubGroup(title: "What the watch can do", footer: Text("Each metric, where your Apple Watch sits on it, and why.")) {
                 ForEach(Array(metrics.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { Divider().overlay(StrandPalette.hairline) }
                     forgeMetricRow(item)
@@ -174,7 +174,7 @@ struct AppleWatchAboutView: View {
                     .accessibilityHint("Opens the Apple Watch setup and Health permission")
                 }
             }
-            Text("These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels are honest about how much NOOP knows so far.")
+            Text("These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels show how much NOOP knows so far.")
                 .settingsCaption()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, NoopMetrics.space4)
@@ -185,7 +185,7 @@ struct AppleWatchAboutView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: NoopMetrics.space2) {
                 Image(systemName: item.icon)
-                    .foregroundStyle(item.confidence.accent)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .frame(width: 22)
                     .accessibilityHidden(true)
                 Text(item.metric)
@@ -223,7 +223,7 @@ struct AppleWatchAboutView: View {
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("The honest catch: a watch isn't a chest strap. It's brilliant at sleep, steps, workouts and fitness, and lighter on the dense heart-rate-variability a strap measures all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. NOOP is upfront about all of it. Every watch-derived number carries a confidence, and where the watch can't be honest, NOOP shows nothing instead of a made-up figure.")
+                Text("A watch is not a chest strap. It does well at sleep, steps, workouts and fitness, and reads heart-rate variability less densely than a strap does all night. So recovery takes a few nights to calibrate, a few features that need a strap's motion are not offered, and a couple of metrics depend on your watch model. Every watch-derived number carries a confidence, and where the watch cannot measure something, NOOP shows nothing instead of a made-up figure.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -364,7 +364,7 @@ struct AppleWatchAboutView: View {
     }
 
     private var footerNote: some View {
-        Text("These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels are honest about how much NOOP knows so far.")
+        Text("These are independent estimates computed on your device from your Apple Health data, not medical advice. Confidence labels show how much NOOP knows so far.")
             .font(StrandFont.footnote)
             .foregroundStyle(StrandPalette.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
