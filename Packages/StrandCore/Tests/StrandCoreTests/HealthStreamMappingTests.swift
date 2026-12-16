@@ -143,7 +143,9 @@ final class HealthStreamMappingTests: XCTestCase {
     func testWatchDaysScoreIntoTheirOwnRowsWithTheirOwnBaseline() async throws {
         let store = try await WhoopStore.inMemory()
         let cal = Calendar.current
-        let today = cal.startOfDay(for: Date())
+        // The newest test day is yesterday, so every day lies wholly in the past whatever the hour: a day that
+        // runs on past "now" has only the hours already passed, and in the small hours no Effort yet.
+        let today = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: Date()))!
         let days = 10
         var hr: [M.Reading] = [], resp: [M.Reading] = [], hrv: [M.HRVReading] = []
         var sleep: [HealthSleepResolver.Sample] = []
@@ -167,7 +169,7 @@ final class HealthStreamMappingTests: XCTestCase {
                                                 deviceId: M.watchDeviceId)
 
         let profile = UserProfile(weightKg: 75, heightCm: 180, age: 35, sex: "male")
-        let summary = await WatchParallelScoring.run(store: store, profile: profile, days: days)
+        let summary = await WatchParallelScoring.run(store: store, profile: profile, days: days + 1)
         XCTAssertFalse(summary.scoredDays.isEmpty)
 
         let rows = try await store.dailyMetrics(deviceId: WatchParallelScoring.computedId,
