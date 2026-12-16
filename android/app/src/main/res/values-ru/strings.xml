@@ -3399,7 +3399,6 @@
     <string name="forge_provider_invalid_endpoint">Укажите корректный адрес HTTPS и заголовок ключа API.</string>
     <string name="forge_provider_acknowledgements">Благодарности</string>
     <string name="forge_provider_acknowledgements_detail">Необязательные метаданные упражнений. Действуют условия поставщика; медиафайлы загружаются отдельно.</string>
-    <string name="forge_provider_documentation">Документация поставщика</string>
     <string name="forge_goals_more_title">Цели</string>
     <string name="forge_goals_title">Мои цели</string>
     <string name="forge_goals_new">Новая цель</string>

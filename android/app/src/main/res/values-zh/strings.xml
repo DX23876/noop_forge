@@ -3412,7 +3412,6 @@
     <string name="forge_provider_invalid_endpoint">请使用有效的 HTTPS 接口和 API 密钥标头。</string>
     <string name="forge_provider_acknowledgements">鸣谢</string>
     <string name="forge_provider_acknowledgements_detail">可选的动作元数据。适用提供方条款；媒体文件另行下载。</string>
-    <string name="forge_provider_documentation">提供方文档</string>
     <string name="forge_goals_more_title">目标</string>
     <string name="forge_goals_title">我的目标</string>
     <string name="forge_goals_new">新目标</string>

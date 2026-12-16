@@ -3464,7 +3464,6 @@
     <string name="forge_provider_invalid_endpoint">Użyj prawidłowego adresu HTTPS i nagłówka klucza API.</string>
     <string name="forge_provider_acknowledgements">Podziękowania</string>
     <string name="forge_provider_acknowledgements_detail">Opcjonalne metadane ćwiczeń. Obowiązują warunki dostawcy; multimedia są pobierane osobno.</string>
-    <string name="forge_provider_documentation">Dokumentacja dostawcy</string>
     <string name="forge_goals_more_title">Cele</string>
     <string name="forge_goals_title">Moje cele</string>
     <string name="forge_goals_new">Nowy cel</string>

@@ -3518,7 +3518,6 @@
     <string name="forge_provider_invalid_endpoint">Use a valid HTTPS endpoint and API key header.</string>
     <string name="forge_provider_acknowledgements">Acknowledgements</string>
     <string name="forge_provider_acknowledgements_detail">Optional exercise metadata. Provider terms apply; media downloads are separate.</string>
-    <string name="forge_provider_documentation">Provider documentation</string>
     <string name="forge_goals_more_title">Goals</string>
     <string name="forge_goals_title">My goals</string>
     <string name="forge_goals_new">New goal</string>

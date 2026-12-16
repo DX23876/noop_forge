@@ -3467,7 +3467,6 @@
     <string name="forge_provider_invalid_endpoint">Usa un punto de acceso HTTPS y un encabezado de clave API válidos.</string>
     <string name="forge_provider_acknowledgements">Agradecimientos</string>
     <string name="forge_provider_acknowledgements_detail">Metadatos de ejercicios opcionales. Se aplican las condiciones del proveedor; los archivos multimedia se descargan por separado.</string>
-    <string name="forge_provider_documentation">Documentación del proveedor</string>
     <string name="forge_goals_more_title">Objetivos</string>
     <string name="forge_goals_title">Mis objetivos</string>
     <string name="forge_goals_new">Nuevo objetivo</string>

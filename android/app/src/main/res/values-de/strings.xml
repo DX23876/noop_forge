@@ -3458,7 +3458,6 @@
     <string name="forge_provider_invalid_endpoint">Verwende einen gültigen HTTPS-Endpunkt und API-Schlüssel-Header.</string>
     <string name="forge_provider_acknowledgements">Danksagungen</string>
     <string name="forge_provider_acknowledgements_detail">Optionale Übungsdaten. Es gelten die Bedingungen des Anbieters; Medien werden separat heruntergeladen.</string>
-    <string name="forge_provider_documentation">Dokumentation des Anbieters</string>
     <string name="forge_goals_more_title">Ziele</string>
     <string name="forge_goals_title">Meine Ziele</string>
     <string name="forge_goals_new">Neues Ziel</string>

@@ -3459,7 +3459,6 @@
     <string name="forge_provider_invalid_endpoint">Use um endereço HTTPS e um cabeçalho de chave API válidos.</string>
     <string name="forge_provider_acknowledgements">Agradecimentos</string>
     <string name="forge_provider_acknowledgements_detail">Metadados de exercícios opcionais. Aplicam-se as condições do fornecedor; os conteúdos multimédia são transferidos separadamente.</string>
-    <string name="forge_provider_documentation">Documentação do fornecedor</string>
     <string name="forge_goals_more_title">Objetivos</string>
     <string name="forge_goals_title">Os meus objetivos</string>
     <string name="forge_goals_new">Novo objetivo</string>
