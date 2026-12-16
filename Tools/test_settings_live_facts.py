@@ -14,6 +14,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PAGE = REPO_ROOT / "Strand/Screens/SettingsView.swift"
+# The WHOOP 5 / MG card is drawn inside the page and runs again with it, so its reads count as the page's.
+PAGE_PARTS = [PAGE, REPO_ROOT / "Strand/Screens/FiveMGSettingsCard.swift"]
 FACTS = REPO_ROOT / "Strand/Screens/SettingsLiveFacts.swift"
 TEST_CENTRE = REPO_ROOT / "Strand/Screens/TestCentreView.swift"
 
@@ -28,7 +30,7 @@ NOT_ON_THE_LIST = {
 
 class SettingsLiveFactsTest(unittest.TestCase):
     def test_every_live_read_on_the_page_passes_the_gate(self) -> None:
-        page = PAGE.read_text(encoding="utf-8")
+        page = "\n".join(part.read_text(encoding="utf-8") for part in PAGE_PARTS)
         code = "\n".join(line.split("//")[0] for line in page.splitlines())
         reads = set(re.findall(r"\blive\.([a-z]\w*)", code))
         self.assertGreater(len(reads), 10, "found almost no live reads; the page must have moved")
