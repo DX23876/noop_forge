@@ -98,13 +98,86 @@ public enum FoodBlockMatch {
 
     // MARK: Search words
 
+    /// Words that say a food comes from a tin or jar, drained or not.
+    static let cannedWords: Set<String> = ["dose", "dosen", "konserve", "abgetropft", "canned", "tinned", "drained"]
+    /// Words that say a food was bought frozen.
+    static let frozenWords: Set<String> = ["tk", "tiefgekuhlt", "tiefgefroren", "gefroren", "frozen"]
+    /// Words that ask for the leaner kind of a food ("Mozzarella light"): the table names it by its fat share.
+    static let lightWords: Set<String> = ["light", "leicht", "lite"]
     /// Words that say how a food was weighed, not what it is: left out of the search and used to rank.
-    static let stateWords: Set<String> = ["roh", "raw", "trocken", "dry", "ungekocht", "uncooked", "gekocht", "cooked",
-                                          "frisch", "fresh", "gegart"]
+    static let stateWords: Set<String> = Set(["roh", "raw", "trocken", "dry", "ungekocht", "uncooked", "gekocht",
+                                              "cooked", "frisch", "fresh", "gegart"]).union(cannedWords)
+        .union(frozenWords).union(lightWords)
 
     /// The search words of a line: its search name without state words and without figures ("10 %").
     static func words(_ query: String) -> [String] {
         FoodSearchText.tokens(query).filter { !stateWords.contains($0) && !$0.allSatisfy(\.isNumber) }
+    }
+
+    /// The state a line asks for: its state column, else a state word of its names ("Kichererbsen gekocht"), and
+    /// whether it names a tin, a frozen food or a light one ("Kidneybohnen Dose abgetropft", "Blattspinat TK").
+    struct Wanted: Equatable {
+        var state: FoodBlock.State?
+        var canned = false
+        var frozen = false
+        var light = false
+        /// Every word of the line's names, state words included.
+        var words: Set<String> = []
+
+        init(_ line: FoodBlock.Line) {
+            let tokens = FoodSearchText.tokens([line.query, line.original, line.product ?? ""].joined(separator: " "))
+            words = Set(tokens)
+            state = line.state ?? FoodSearchText.tokens(line.query).lazy.compactMap { FoodBlockFormat.state($0) }.first
+            canned = !words.isDisjoint(with: cannedWords)
+            frozen = !words.isDisjoint(with: frozenWords)
+            light = !words.isDisjoint(with: lightWords)
+        }
+    }
+
+    /// A chat word as a German food table writes it: the chat says "Vollkornreis", the BLS "Reis unpoliert". `from`
+    /// is the whole search name (state words and figures left out, any order), `to` the query that replaces it,
+    /// `id` the BLS row it must reach for a line without a state (pinned by a test).
+    struct Synonym: Equatable {
+        var from: [String]
+        var to: [String]
+        var id: String
+    }
+
+    static let synonyms: [Synonym] = {
+        let table: [(from: [String], to: String, id: String)] = [
+            (["vollkornreis", "naturreis", "braunreis", "brauner reis", "reis vollkorn", "vollkorn reis"],
+             "reis unpoliert", "C351000"),
+            (["reis", "basmatireis", "basmati reis", "basmati", "jasminreis", "jasmin reis", "weisser reis",
+              "langkornreis"], "reis poliert", "C352000"),
+            (["parboiled reis", "parboiledreis", "reis parboiled"], "reis parboiled poliert", "C359000"),
+            (["vollkornnudeln", "vollkornspaghetti", "vollkornpasta", "vollkornpenne", "vollkornteigwaren",
+              "nudeln vollkorn", "spaghetti vollkorn", "pasta vollkorn", "teigwaren vollkorn"],
+             "vollkornteigwaren eifrei", "E510000"),
+            (["nudeln", "spaghetti", "penne", "pasta", "fusilli", "makkaroni", "farfalle", "rigatoni", "linguine",
+              "hartweizennudeln", "teigwaren"], "teigwaren eifrei", "E401000"),
+            (["eiernudeln", "eierteigwaren"], "eierteigwaren", "E432000"),
+            (["lachsfilet", "lachs"], "lachs", "T410100"),
+            (["butter"], "sussrahmbutter", "Q630000"),
+            (["sahne", "schlagsahne"], "schlagsahne", "M173800"),
+            (["zucker", "weisser zucker", "haushaltszucker"], "zucker weiss", "S111000"),
+            (["ei", "eier", "huhnereier", "huhnerei"], "huhnerei", "E111100"),
+            (["griechischer joghurt", "griechische joghurt", "griechisch joghurt", "joghurt griechisch",
+              "joghurt griechische art"], "sahnejoghurt", "M141500"),
+            (["rote linsen", "rote linse", "linsen rot", "linse rot"], "linse rot", "H730000"),
+            (["hahnchenschenkel", "hahnchenkeule", "hahnchen schenkel", "hahnchen keule"], "hahnchen oberschenkel",
+             "V4A5100"),
+            (["huttenkase", "cottage cheese"], "korniger frischkase", "M711100"),
+            (["blattspinat"], "spinat", "G211100"),
+        ]
+        return table.flatMap { row in
+            row.from.map { Synonym(from: words($0), to: words(row.to), id: row.id) }
+        }
+    }()
+
+    /// The search words as the table writes them, when the whole search name is a synonym (any order); else nil.
+    static func synonym(_ words: [String]) -> [String]? {
+        let set = Set(words)
+        return synonyms.first { Set($0.from) == set && $0.from.count == words.count }?.to
     }
 
     /// One query to try, and whether a match on it still counts as the name (or only as a loose match).
@@ -113,6 +186,9 @@ public enum FoodBlockMatch {
         var loose: Bool
         /// How many words of the name this query left out.
         var dropped = 0
+        /// A German respelling (a plural made singular, a compound split): held to the German name only, since
+        /// "beeren" made "beer" is no English word the chat wrote.
+        var respelled = false
     }
 
     /// The queries to try, in order. First the name as written, then the same name spelled the way a table might
@@ -120,28 +196,29 @@ public enum FoodBlockMatch {
     static func variants(_ words: [String]) -> [Variant] {
         guard !words.isEmpty else { return [] }
         var out: [Variant] = [Variant(words: words, loose: false)]
-        func add(_ next: [String], loose: Bool, dropped: Int = 0) {
+        func add(_ next: [String], loose: Bool, dropped: Int = 0, respelled: Bool) {
             let clean = next.filter { !$0.isEmpty }
             guard !clean.isEmpty, !out.contains(where: { $0.words == clean }) else { return }
-            out.append(Variant(words: clean, loose: loose, dropped: dropped))
+            out.append(Variant(words: clean, loose: loose, dropped: dropped, respelled: respelled))
         }
         // Spellings of the same name.
         for (index, word) in words.enumerated() {
             for singular in singulars(word) {
-                var next = words; next[index] = singular; add(next, loose: false)
+                var next = words; next[index] = singular; add(next, loose: false, respelled: true)
             }
             for split in compoundSplits(word) {
-                var next = words; next.replaceSubrange(index...index, with: split); add(next, loose: false)
+                var next = words; next.replaceSubrange(index...index, with: split); add(next, loose: false, respelled: true)
             }
         }
         let spelled = out
         // Shorter queries: the head word kept, trailing words left out one at a time, then the head alone.
         for variant in spelled where variant.words.count > 1 {
             for drop in stride(from: variant.words.count - 1, through: 1, by: -1) {
-                var next = variant.words; next.remove(at: drop); add(next, loose: true, dropped: 1)
+                var next = variant.words; next.remove(at: drop)
+                add(next, loose: true, dropped: 1, respelled: variant.respelled)
             }
-            add(Array(variant.words.prefix(2)), loose: true, dropped: variant.words.count - 2)
-            add([variant.words[0]], loose: true, dropped: variant.words.count - 1)
+            add(Array(variant.words.prefix(2)), loose: true, dropped: variant.words.count - 2, respelled: variant.respelled)
+            add([variant.words[0]], loose: true, dropped: variant.words.count - 1, respelled: variant.respelled)
         }
         return out
     }
@@ -173,10 +250,20 @@ public enum FoodBlockMatch {
         return out
     }
 
-    /// Two spellings of one word, as "brokkoli" and "broccoli": the same first two letters, at least six letters,
-    /// at most two edits apart.
+    /// The endings a German plural or an inflected adjective adds to a word.
+    static let inflections: Set<String> = ["e", "n", "s", "en", "er", "es", "em", "ern", "nen"]
+
+    /// Whether `a` is `b` with an inflection ending: "zwiebeln" of "zwiebel", "eier" of "ei". Not "mandelol" of
+    /// "mandel": the oil is another food.
+    static func inflected(_ a: String, of b: String) -> Bool {
+        a.count > b.count && a.hasPrefix(b) && inflections.contains(String(a.dropFirst(b.count)))
+    }
+
+    /// Two spellings of one word, as "brokkoli" and "broccoli": the same first and last two letters, at least six
+    /// letters, at most two edits apart. The ending holds the head of a German compound, so "vollkornreis" is never a
+    /// spelling of "vollkornkeks".
     static func sameWord(_ a: String, _ b: String) -> Bool {
-        guard a.count >= 6, b.count >= 6, a.prefix(2) == b.prefix(2) else { return false }
+        guard a.count >= 6, b.count >= 6, a.prefix(2) == b.prefix(2), a.suffix(2) == b.suffix(2) else { return false }
         return editDistance(a, b) <= 2
     }
 
@@ -199,26 +286,60 @@ public enum FoodBlockMatch {
 
     static let cookedWords = ["gekocht", "gebraten", "geschmort", "gedunstet", "gebacken", "gegrillt", "frittiert",
                               "zubereitet", "boiled", "fried", "baked", "grilled", "stewed", "braised"]
-    static let preservedWords = ["tiefgefroren", "konserve", "getrocknet", "eingelegt", "frozen", "canned", "dried"]
+
+    /// The nouns of a dish or a baked or sweet product: a table name that carries one ("Rote-Linsensuppe",
+    /// "Vollkorn-Marmorkuchen", "Milchschokoladen-Riegel") is not the ingredient, unless the line names it too.
+    static let dishNouns = ["suppe", "eintopf", "riegel", "kuchen", "torte", "salat", "auflauf", "aglio", "bratling",
+                            "pfanne", "gratin", "lasagne", "pizza", "burger", "frikadelle", "keks", "platzchen", "geback",
+                            "zwieback", "brei", "sauce", "sosse", "aufstrich"]
 
     /// How badly a table food fits the line beyond its name: a state other than the one asked for, a cooked dish
-    /// for a raw ingredient, a frozen or tinned food nobody asked for. Lower is better.
-    static func penalty(_ food: FoodItem, line: FoodBlock.Line, words: [String]) -> Double {
+    /// for a raw ingredient, a frozen or tinned food nobody asked for or a fresh one where a tin was, a dish, and a
+    /// sweet or baked good the line only names a part of. Lower is better.
+    static func penalty(_ food: FoodItem, wanted: Wanted, words: [String]) -> Double {
         let tokens = FoodSearchText.normalised(food.name).split(separator: " ").map(String.init)
         let cooked = tokens.contains { token in cookedWords.contains { token.hasPrefix($0) } }
         var out = 0.0
-        switch line.state {
-        case .cooked?: if !cooked { out += 10 }
+        switch wanted.state {
+        case .cooked?:
+            if !cooked { out += 10 }
+            // "Gekocht" is boiled: a braised, fried or baked row, or boiled and then fried, is another dish.
+            let methods = tokens.filter { token in cookedWords.contains { token.hasPrefix($0) } }
+            out += Double(methods.filter { !["gekocht", "boiled"].contains($0) }.count)
         case .raw?, .dry?, nil: if cooked { out += 10 }
         }
-        let asked = Set(words)
-        if tokens.contains(where: { token in preservedWords.contains { token.hasPrefix($0) } && !asked.contains(token) }) {
+        let tinned = tokens.contains { $0.hasPrefix("konserve") || $0 == "canned" }
+        let frozen = tokens.contains { $0.hasPrefix("tiefgefroren") || $0 == "frozen" }
+        if wanted.canned != tinned { out += wanted.canned ? 3 : 4 }
+        if wanted.frozen != frozen { out += wanted.frozen ? 3 : 4 }
+        if tokens.contains(where: { token in
+            ["getrocknet", "eingelegt", "dried"].contains { token.hasPrefix($0) } && !wanted.words.contains(token)
+        }) { out += 4 }
+        let named = dishNouns.filter { noun in words.contains { $0.contains(noun) } }
+        if tokens.contains(where: { token in dishNouns.contains { token.hasSuffix($0) && !named.contains($0) } }) {
             out += 4
         }
-        // A BLS dish (X, Y) is a ready meal, never an ingredient the chat weighed.
-        if food.id.hasPrefix("bls:"), let letter = food.id.dropFirst(4).first, "XYxy".contains(letter) { out += 6 }
+        if food.id.hasPrefix("bls:"), let letter = food.id.dropFirst(4).first {
+            // A BLS dish (X, Y) is a ready meal, never an ingredient the chat weighed, unless the line names a dish.
+            if "XYxy".contains(letter), named.isEmpty { out += 6 }
+            // A cake, a biscuit or a sweet (D, S) only when the line names the sweet itself, not a part of it.
+            if "DSds".contains(letter), !namesHead(words, of: tokens) { out += 3 }
+        }
+        // The leaner of two foods named alike, one point per 25 g of fat per 100 g.
+        if wanted.light { out += (food.per100g[.fatG] ?? 0) / 25 }
         if food.id.hasPrefix("off:") { out += 1 }
         return out
+    }
+
+    /// Whether a search word is a whole word of the name or ends one of its compounds (its head): "Honig" names
+    /// "Honig", "Butter" does not name "Butterzwieback", "Vollkorn" does not name "Vollkornkeks".
+    static func namesHead(_ words: [String], of tokens: [String]) -> Bool {
+        words.contains { word in
+            tokens.contains { token in
+                token == word || token.hasSuffix(word) || inflected(token, of: word)
+                    || (token.count >= 4 && inflected(word, of: token))
+            }
+        }
     }
 
     /// What the BLS writes before the plain kind of a food (`nameCost`).
@@ -235,9 +356,12 @@ public enum FoodBlockMatch {
     /// and two words that make a compound together ("Vollkorn" and "Teigwaren" in "Vollkornteigwaren") cost
     /// nothing; letters wedged between them ("Vollkorneierteigwaren") cost. Words of the name the search did not
     /// ask for cost a little, so the plainest row wins.
-    static func nameCost(_ words: [String], _ food: FoodItem) -> Double? {
-        let names = [food.name, food.nameEn].compactMap { $0 }
-        return names.compactMap { nameCost(words, name: $0) }.min()
+    ///
+    /// The German name decides; the English one only when the German does not hold every word (a line the chat wrote
+    /// in English). English writes a compound apart, so its first word is a modifier: "Butter rusk" is a rusk.
+    static func nameCost(_ words: [String], _ food: FoodItem, english: Bool = true) -> Double? {
+        if let german = nameCost(words, name: food.name) { return german }
+        return english ? food.nameEn.flatMap { nameCost(words, name: $0) } : nil
     }
 
     static func nameCost(_ words: [String], name: String) -> Double? {
@@ -263,8 +387,8 @@ public enum FoodBlockMatch {
             for (i, token) in tokens.enumerated() {
                 let c: Double?
                 if token == word { c = 0 }
-                else if token.hasPrefix(word), token.count - word.count <= 2 { c = 0.1 }
-                else if word.hasPrefix(token), word.count - token.count <= 2, token.count >= 4 { c = 0.1 }
+                else if inflected(token, of: word) { c = 0.1 }
+                else if token.count >= 4, inflected(word, of: token) { c = 0.1 }
                 else if sameWord(token, word) { c = 0.2 }
                 else if token.hasSuffix(word) {
                     // The BLS's plain kind of a vegetable carries "Speise-" or "Gemüse-" before its name
@@ -308,6 +432,7 @@ public enum FoodBlockMatch {
     /// their name costs. `loose` says the name matched only once words were left out.
     static func choose(_ line: FoodBlock.Line, ownHits: [FoodItem], candidates: [Candidate], loose: Bool,
                        words: [String]) -> Result {
+        let wanted = Wanted(line)
         var reasons: [Reason] = []
         if !ownHits.isEmpty {
             // The first own product nothing in the line contradicts is sure; otherwise the first one, to check.
@@ -322,7 +447,7 @@ public enum FoodBlockMatch {
                           reasons: line.grams == nil && line.unit != .piece ? [.notFound, .noAmount] : [.notFound])
         }
         let ranked = candidates.enumerated().map { index, candidate in
-            (candidate.item, candidate.nameCost + penalty(candidate.item, line: line, words: words) + Double(index) * 0.001)
+            (candidate.item, candidate.nameCost + penalty(candidate.item, wanted: wanted, words: words) + Double(index) * 0.001)
         }.sorted { $0.1 < $1.1 }
         var chosen = ranked[0].0
         // A table food is green only when the chat's values confirm it (spec, Matching): a name alone never is.
@@ -451,18 +576,21 @@ public enum FoodBlockMatch {
     /// The table's choice for a line, the wearer's own products left aside.
     static func tableMatch(_ line: FoodBlock.Line, catalog: FoodCatalog) async -> Result {
         // The search name first; the original name only when the search name finds nothing (a chat that left it
-        // out, or a word the table spells in English).
-        let queries = [line.query, line.original].reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        // out, or a word the table spells in English). Each first as the table writes it (`synonyms`), then as the
+        // chat wrote it.
+        let queries = [line.query, line.original].flatMap { query -> [[String]] in
+            let words = Self.words(query)
+            return [synonym(words), words].compactMap { $0 }
+        }.reduce(into: [[String]]()) { if !$1.isEmpty, !$0.contains($1) { $0.append($1) } }
         for loose in [false, true] {
-            for query in queries {
-                let words = Self.words(query)
+            for words in queries {
                 var pool: [String: Candidate] = [:]
                 for variant in variants(words) where variant.loose == loose {
                     // A shorter query costs for every word it left out, so the fullest name that finds a food wins.
                     let dropped = Double(variant.dropped)
                     for item in await catalog.search(variant.words.joined(separator: " "), limit: 120)
                         where item.source == .bls || item.source == .off {
-                        guard let cost = nameCost(variant.words, item) else { continue }
+                        guard let cost = nameCost(variant.words, item, english: !variant.respelled) else { continue }
                         let total = cost + dropped
                         if total < pool[item.id]?.nameCost ?? .infinity { pool[item.id] = Candidate(item: item, nameCost: total) }
                     }
@@ -491,7 +619,7 @@ public enum FoodBlockMatch {
             let respelled = names.compactMap { name -> String? in
                 FoodSearchText.tokens(name).first { sameWord($0, head) }
             }.first
-            guard let respelled, let cost = nameCost([respelled] + words.dropFirst(), item) else { continue }
+            guard let respelled, let cost = nameCost([respelled] + words.dropFirst(), item, english: false) else { continue }
             out.append(Candidate(item: item, nameCost: cost + 0.2))
         }
         return out.isEmpty ? nil : out
