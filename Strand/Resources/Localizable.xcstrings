@@ -7113,6 +7113,70 @@
         }
       }
     },
+    "The wind-down reminder uses this time. Your watch alarm follows your phone's alarm instead." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The wind-down reminder uses this time. Your watch alarm follows your phone's alarm instead."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erinnerung zum Runterfahren nutzt diese Uhrzeit. Dein Uhrenwecker folgt stattdessen dem Wecker deines Handys."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El aviso para desconectar usa esta hora. La alarma de tu reloj sigue la alarma de tu teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rappel du soir utilise cette heure. Le réveil de la montre suit plutôt le réveil de votre téléphone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O lembrete para abrandar usa esta hora. O alarme do relógio segue antes o alarme do teu telemóvel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienie o wyciszeniu używa tej godziny. Budzik na zegarku podąża za budzikiem w telefonie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il promemoria serale usa questo orario. La sveglia dell'orologio segue invece la sveglia del telefono."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вечернее напоминание использует это время. Будильник на часах вместо этого следует за будильником телефона."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡前提醒使用这个时间。手表闹钟则跟随手机闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡前提醒使用這個時間。手錶鬧鐘則跟隨手機鬧鐘。"
+          }
+        }
+      }
+    },
     "This is your last reading, not today's. Wear the strap tonight for a current one." : {
       "localizations" : {
         "de" : {
