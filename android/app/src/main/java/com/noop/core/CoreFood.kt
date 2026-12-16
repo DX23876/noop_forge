@@ -24,6 +24,8 @@ object CoreFood {
         val id: String, val loggedAt: Long, val day: String, val meal: String?, val foodId: String?, val name: String,
         val brand: String?, val grams: Double?, val portionLabel: String?, val totals: Map<String, Double>,
         val per100g: Map<String, Double>?, val origin: String, val healthId: String?,
+        /** The pot and the logged portion it belongs to (core `FoodPot`): a portion's entries are one dish. */
+        val recipeId: String? = null, val portionId: String? = null,
     )
 
     /** [motif] names the still life the meal card shows (`FoodGroupMotif`), null without one. */
@@ -94,7 +96,7 @@ object CoreFood {
         json.optString("id"), json.optLong("loggedAt"), json.optString("day"), json.text("meal"), json.text("foodId"),
         json.optString("name"), json.text("brand"), json.number("grams"), json.text("portionLabel"),
         numbers(json.optJSONObject("totals")), json.optJSONObject("per100g")?.let(::numbers), json.optString("origin"),
-        json.text("healthId"),
+        json.text("healthId"), json.text("recipeId"), json.text("portionId"),
     )
 
     private fun items(json: JSONObject?, key: String = "items"): List<Item> {
@@ -108,7 +110,7 @@ object CoreFood {
     }
 
     /** The entries a core reply carries, for the kept meals' log (`CoreFoodNotes.log`). */
-    fun entriesOf(json: JSONObject): List<Entry> = entries(json)
+    fun entriesOf(json: JSONObject, key: String = "entries"): List<Entry> = entries(json, key)
 
     /** Builds the BLS search file on first use. */
     fun prepare(): Boolean = call("food.prepare")?.optBoolean("ok") == true

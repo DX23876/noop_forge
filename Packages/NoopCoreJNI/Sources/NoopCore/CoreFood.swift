@@ -12,11 +12,14 @@ enum CoreFood {
         var id: String, loggedAt: Int, day: String, meal: String?, foodId: String?, name: String, brand: String?
         var grams: Double?, portionLabel: String?, per100g: FoodNutrientValues?, totals: FoodNutrientValues
         var origin: String, recipeId: String?, healthId: String?, photoId: String?
+        /// The pot portion the entry belongs to (`FoodPot`); its entries are one dish and one Health meal.
+        var portionId: String?
 
         init(_ e: FoodLogEntry) {
             id = e.id; loggedAt = e.loggedAt; day = e.day; meal = e.meal; foodId = e.foodId; name = e.name; brand = e.brand
             grams = e.grams; portionLabel = e.portionLabel; per100g = e.per100g; totals = e.totals
             origin = e.origin.rawValue; recipeId = e.recipeId; healthId = e.healthId; photoId = e.photoId
+            portionId = e.portionId
         }
     }
     /// `motif` names the still life the meal card shows (`FoodGroupMotif`), nil without one.
@@ -70,6 +73,7 @@ enum CoreFood {
         func entries(_ list: [FoodLogEntry]) -> String { CoreRead.json(["entries": list.map(EntryWire.init)]) }
         let catalog = FoodCatalog.shared
         if let handled = await CoreFoodNotes.run(op, args: args, store: store) { return handled }
+        if let handled = await CoreFoodBlock.run(op, args: args, store: store) { return handled }
 
         switch op {
         case "food.prepare":
