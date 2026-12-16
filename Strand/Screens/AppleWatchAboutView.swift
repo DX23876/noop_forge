@@ -92,7 +92,7 @@ struct AppleWatchAboutView: View {
                     detail: String(localized: "Led by your heart-rate variability versus your own baseline. The watch samples HRV rather than streaming it, so this needs about four nights to give a first score and about two weeks to settle. Until then NOOP shows \u{201C}needs more data\u{201D}, never a guessed number.")),
         WatchMetric(icon: "brain.head.profile", metric: String(localized: "Stress"),
                     confidence: .good,
-                    detail: String(localized: "The daily stress score works. The hour-by-hour view does not: the watch measures heart rate only every few minutes, so that view needs a strap.")),
+                    detail: String(localized: "The daily stress score works. The hour-by-hour view is estimated from a reading every few minutes, and hours you walked are left out.")),
         WatchMetric(icon: "thermometer.medium", metric: String(localized: "Skin temperature"),
                     confidence: .good,
                     detail: String(localized: "From the watch's wrist-temperature sensor during sleep, on Series 8 and later. Older models don't have the sensor, so it reads \u{201C}not available\u{201D} rather than zero.")),

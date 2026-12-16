@@ -835998,6 +835998,238 @@
           }
         }
       }
+    },
+    "Hour by hour, estimated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stunde für Stunde, geschätzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora a hora, estimado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure par heure, estimé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora per ora, stimato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godzina po godzinie, szacunkowo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora a hora, estimado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По часам, оценка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐小时（估算）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逐小時（估算）"
+          }
+        }
+      }
+    },
+    "Your Apple Watch reads your pulse every few minutes, mostly while you sit still. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Apple Watch misst deinen Puls alle paar Minuten, meist wenn du still sitzt. Jede Stunde wird aus diesen Messungen geschätzt. Stunden, in denen du gegangen bist, bleiben außen vor. Eine Stunde mit zu wenigen Messungen bleibt leer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Apple Watch lee tu pulso cada pocos minutos, sobre todo cuando estás quieto. Cada hora se estima a partir de esas lecturas y las horas en que caminaste quedan fuera. Una hora con muy pocas lecturas queda vacía."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton Apple Watch mesure ton pouls toutes les quelques minutes, surtout quand tu es immobile. Chaque heure est estimée à partir de ces mesures, et les heures où tu as marché sont exclues. Une heure avec trop peu de mesures reste vide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo Apple Watch legge il polso ogni pochi minuti, soprattutto quando stai fermo. Ogni ora è stimata da quelle letture e le ore in cui hai camminato restano escluse. Un’ora con troppe poche letture resta vuota."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój Apple Watch mierzy puls co kilka minut, głównie gdy siedzisz spokojnie. Każda godzina jest szacowana z tych pomiarów, a godziny marszu są pomijane. Godzina ze zbyt małą liczbą pomiarów zostaje pusta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu Apple Watch lê o pulso a cada poucos minutos, sobretudo quando estás parado. Cada hora é estimada a partir dessas leituras e as horas em que caminhaste ficam de fora. Uma hora com poucas leituras fica vazia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch измеряет пульс раз в несколько минут, в основном когда вы сидите спокойно. Каждый час оценивается по этим измерениям, а часы ходьбы не учитываются. Час со слишком малым числом измерений остаётся пустым."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 每隔几分钟测一次脉搏，多在你静坐时测量。每个小时都根据这些读数估算，走路的小时不计入。读数太少的小时保持空白。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Apple Watch 每隔幾分鐘測一次脈搏，多在你靜坐時測量。每個小時都根據這些讀數估算，走路的小時不計入。讀數太少的小時保持空白。"
+          }
+        }
+      }
+    },
+    "No stress history yet. The daily stress score appears after a few nights of heart rate from your Apple Watch." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Stressverlauf. Der tägliche Stresswert erscheint nach ein paar Nächten mit Puls von deiner Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay historial de estrés. La puntuación diaria de estrés aparece tras unas noches de pulso de tu Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore d’historique de stress. Le score de stress quotidien apparaît après quelques nuits de pouls de ton Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuna cronologia dello stress. Il punteggio giornaliero appare dopo alcune notti di battito dal tuo Apple Watch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze historii stresu. Dzienny wynik stresu pojawi się po kilku nocach pulsu z Apple Watch."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há histórico de stress. A pontuação diária de stress aparece após algumas noites de pulso do teu Apple Watch."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Истории стресса пока нет. Дневная оценка стресса появится после нескольких ночей пульса с Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有压力记录。Apple Watch 记录几晚心率后会出现每日压力分数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有壓力紀錄。Apple Watch 記錄幾晚心率後會出現每日壓力分數。"
+          }
+        }
+      }
+    },
+    "The daily stress score works. The hour-by-hour view is estimated from a reading every few minutes, and hours you walked are left out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der tägliche Stresswert funktioniert. Die Stundenansicht wird aus einer Messung alle paar Minuten geschätzt. Stunden, in denen du gegangen bist, bleiben außen vor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La puntuación diaria de estrés funciona. La vista por horas se estima a partir de una lectura cada pocos minutos y las horas en que caminaste quedan fuera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le score de stress quotidien fonctionne. La vue heure par heure est estimée à partir d’une mesure toutes les quelques minutes, et les heures de marche sont exclues."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il punteggio giornaliero dello stress funziona. La vista ora per ora è stimata da una lettura ogni pochi minuti e le ore in cui hai camminato restano escluse."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzienny wynik stresu działa. Widok godzinowy jest szacowany z pomiaru co kilka minut, a godziny marszu są pomijane."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pontuação diária de stress funciona. A vista hora a hora é estimada a partir de uma leitura a cada poucos minutos e as horas em que caminhaste ficam de fora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дневная оценка стресса работает. Почасовой вид оценивается по измерению раз в несколько минут, часы ходьбы не учитываются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日压力分数可用。逐小时视图根据每隔几分钟的一次读数估算，走路的小时不计入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日壓力分數可用。逐小時檢視根據每隔幾分鐘的一次讀數估算，走路的小時不計入。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

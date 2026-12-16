@@ -171,7 +171,10 @@ struct StressView: View {
         // Too few HR samples: empty the timeline AND clear the advanced readouts in lockstep. Without this
         // reset a later refresh that hits this path would leave the Advanced HRV card showing stale values
         // next to an empty timeline (the readouts are only recomputed past this guard).
-        guard hr.count >= DaytimeStress.minHourHRSamples else {
+        guard let movement = await StressLoadCancellation.read({
+            await repo.stressMovement(from: from, to: to)
+        }) else { return }
+        guard DaytimeStress.hasEnoughForAnHour(hr, watchDay: movement != nil) else {
             daytime = .empty
             stressIndex = nil
             freqHRV = nil
@@ -226,7 +229,7 @@ struct StressView: View {
         guard let timeline = await StressLoadCancellation.read({
             await runUnescalated(priority: .userInitiated) {
                 DaytimeStress.analyze(hr: hrScored, rr: rr, gravity: gravity, tzOffsetSeconds: tz, mode: mode,
-                                      includeTimeline: true)
+                                      includeTimeline: true, movement: movement)
             }
         }) else { return }
         daytime = timeline
@@ -298,13 +301,12 @@ struct StressView: View {
     /// as one list against the 30 days, the trend, then the extra readings and how it is worked out.
     @ViewBuilder private func forgeSections(_ model: StressModel) -> some View {
         forgeHero(model)
-        if repo.activeDeviceIsAppleWatch {
-            hourlyNeedsStrapNote()
-        } else if daytime == nil {
+        if daytime == nil {
             daytimeLoading()
         } else if let daytime, !daytime.scored.isEmpty {
             daytimeSection(daytime)
         }
+        if repo.activeDeviceIsAppleWatch { watchHourlyNote() }
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Markers").font(Font.title3.weight(.bold)).foregroundStyle(StrandPalette.textPrimary)
@@ -488,14 +490,15 @@ struct StressView: View {
             // #2535: THREE states, not two. `daytime` is nil only while the read is still running, and this
             // used to render nothing then, so a fold that takes seconds looked exactly like a day with no
             // data. An empty `scored` after the read is a fact about the day and still stays silent.
-            if repo.activeDeviceIsAppleWatch {
-                hourlyNeedsStrapNote()
-                    .staggeredAppear(index: 2)
-            } else if daytime == nil {
+            if daytime == nil {
                 daytimeLoading()
                     .staggeredAppear(index: 2)
             } else if let daytime, !daytime.scored.isEmpty {
                 daytimeSection(daytime)
+                    .staggeredAppear(index: 2)
+            }
+            if repo.activeDeviceIsAppleWatch {
+                watchHourlyNote()
                     .staggeredAppear(index: 2)
             }
 
@@ -952,20 +955,20 @@ struct StressView: View {
 
     private var emptyState: some View {
         if repo.activeDeviceIsAppleWatch {
-            return AnyView(ComingSoon(what: "No stress history yet. The daily stress score appears after a few nights of heart rate from your Apple Watch. The hour-by-hour view needs a strap.",
+            return AnyView(ComingSoon(what: "No stress history yet. The daily stress score appears after a few nights of heart rate from your Apple Watch.",
                                       action: nil))
         }
         return AnyView(ComingSoon(what: "No stress history yet. Import your WHOOP export in Data Sources to see it.",
                    action: ("Open Data Sources", { router.openDataSources() })))
     }
 
-    /// What stands where the hour-by-hour view would be while the Apple Watch is the active device: the watch
-    /// reads heart rate only every few minutes, too sparse for hours, so the view is left to a strap.
-    private func hourlyNeedsStrapNote() -> some View {
+    /// Under the hour-by-hour view while the Apple Watch is the active device: its hours are estimated from a
+    /// reading every few minutes (`DaytimeStress.minSparseHourReadings`), so the view says so.
+    private func watchHourlyNote() -> some View {
         StrandCard {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Hour by hour").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                Text("The hour-by-hour view needs a strap. The Apple Watch measures heart rate only every few minutes, too rarely to tell the hours apart. Your daily stress score above still works.")
+                Text("Hour by hour, estimated").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                Text("Your Apple Watch reads your pulse every few minutes, mostly while you sit still. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

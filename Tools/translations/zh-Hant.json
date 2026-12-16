@@ -6477,5 +6477,9 @@
   "NOOP reads one wearable from Apple Health so two never mix. Automatic keeps the one that measured the most nights. A change reads that wearable's history again.": "NOOP 只從 Apple 健康讀取一個穿戴裝置，兩個裝置的資料絕不混在一起。「自動」保留測量夜晚最多的那個。更換後會重新讀取該裝置的歷史。",
   "Estimate Effort between watch readings": "估算手錶兩次測量之間的負荷",
   "A watch measures your pulse every few minutes, mostly while your wrist is still, so short climbs and walks can fall between two readings. NOOP estimates those minutes from the watch's movement. Effort then counts them as estimated. Never feeds Charge or the illness check.": "手錶每隔幾分鐘測一次脈搏，而且多在手腕靜止時測量，所以短暫的爬樓和步行可能落在兩次測量之間。NOOP 根據手錶記錄的活動估算這些分鐘。負荷會把它們算作估算值。絕不影響電量或疾病檢查。",
-  "Partly estimated: the minutes between your watch's readings come from its movement.": "部分為估算：手錶兩次測量之間的分鐘來自它記錄的活動。"
+  "Partly estimated: the minutes between your watch's readings come from its movement.": "部分為估算：手錶兩次測量之間的分鐘來自它記錄的活動。",
+  "Hour by hour, estimated": "逐小時（估算）",
+  "Your Apple Watch reads your pulse every few minutes, mostly while you sit still. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty.": "你的 Apple Watch 每隔幾分鐘測一次脈搏，多在你靜坐時測量。每個小時都根據這些讀數估算，走路的小時不計入。讀數太少的小時保持空白。",
+  "No stress history yet. The daily stress score appears after a few nights of heart rate from your Apple Watch.": "還沒有壓力紀錄。Apple Watch 記錄幾晚心率後會出現每日壓力分數。",
+  "The daily stress score works. The hour-by-hour view is estimated from a reading every few minutes, and hours you walked are left out.": "每日壓力分數可用。逐小時檢視根據每隔幾分鐘的一次讀數估算，走路的小時不計入。"
 }

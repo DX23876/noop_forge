@@ -100,7 +100,7 @@ enum StressDayCurve {
             scored = await runUnescalated {
                 DaytimeStress.analyze(hr: inputs.hr, rr: inputs.rr, gravity: inputs.gravity,
                                       tzOffsetSeconds: inputs.tzOffsetSeconds, mode: inputs.mode,
-                                      includeTimeline: true)
+                                      includeTimeline: true, movement: inputs.movement)
             }
         }
         // Too little signal leaves an EMPTY result, which is a real answer about today rather than a
@@ -136,4 +136,9 @@ enum StressDayCurve {
 
 extension Repository: DaytimeStressSource {
     var stressSourceId: String { deviceId }
+
+    func stressMovement(from: Int, to: Int) async -> [SparseHeartRateFill.Activity]? {
+        guard HealthPlatformDevice.isHealthPlatform(deviceId), let store = await storeHandle() else { return nil }
+        return await WatchMovement.forStress(store: store, owner: deviceId, from: from, to: to)
+    }
 }
