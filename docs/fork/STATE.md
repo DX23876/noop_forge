@@ -653,7 +653,8 @@ iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not 
     40 minutes score an hour, walking hours are masked from the watch's steps; strap days unchanged.
     Android stores a Health Connect wearable's steps and energy as movement buckets for it.
   - Checks: StrandAnalytics 3912, StrandCore 1314, WhoopStore 1120 green; NoopCoreJNI builds,
-    `compileFullDebugKotlin` passes, Tools 770 green, i18n gate and doc lint pass. iOS build: see below.
+    `compileFullDebugKotlin` passes, Tools 770 green, i18n gate and doc lint pass. NOOPiOS (simulator) and
+    Strand (macOS) compiled under Xcode 27.2, not under the pinned Xcode; not run on a device yet.
   - Still open: the measurement on the owner's paired days (Health history import, Lab "Score the watch
     alongside", database pull, `Tools/device_agreement.py`), an iOS and Android photo round,
     `Tools/local-tests.sh`, the setup hint for irregular-rhythm notifications, CMSensorRecorder (needs a real
