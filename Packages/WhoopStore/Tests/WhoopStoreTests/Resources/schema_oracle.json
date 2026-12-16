@@ -124,7 +124,8 @@
   "v120-pattern-experiment",
   "v121-interval-templates-and-laps",
   "v122-food-pot-portions",
-  "v123-core-settings"
+  "v123-core-settings",
+  "v124-food-recipe-hidden"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -5796,7 +5797,7 @@
   },
   "foodRecipe": {
    "platform": "ios_only",
-   "reason": "Fork food log (GRDB v86, decision 2026-11-08): wearer input for the food diary. Android reads this store through the shared core; Room has no twin. GRDB v122 adds `servingsLeft`, the portions a pot has left.",
+   "reason": "Fork food log (GRDB v86, decision 2026-11-08): wearer input for the food diary. Android reads this store through the shared core; Room has no twin. GRDB v122 adds `servingsLeft`, the portions a pot has left. GRDB v124 adds `hidden`, a single plate from a food block kept as one dish outside the pot and recipe lists.",
    "columns": [
     {
      "name": "id",
@@ -5833,6 +5834,12 @@
      "affinity": "REAL",
      "notNull": false,
      "default": null
+    },
+    {
+     "name": "hidden",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": "0"
     }
    ],
    "primaryKey": [

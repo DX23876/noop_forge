@@ -8915,4 +8915,5 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="food_pot_servings">份数</string>
     <string name="food_pot_make">作为一锅烹饪</string>
     <string name="food_pot_make_hint">这些食物将从当天移出，成为一锅。每次吃一份时再记录。</string>
+    <string name="food_dish_keep">保存为菜品</string>
 </resources>

@@ -6464,5 +6464,6 @@
   "Log Food from Text": "從文字記錄食物",
   "Food block": "食物區塊",
   "Open a pre-formatted food block from your AI app in NOOP's food preview.": "在 NOOP 的食物預覽中開啟來自 AI 應用的預先格式化食物區塊。",
-  "Log food from text in ${applicationName}": "在 ${applicationName} 中從文字記錄食物"
+  "Log food from text in ${applicationName}": "在 ${applicationName} 中從文字記錄食物",
+  "Save as dish": "儲存為菜品"
 }

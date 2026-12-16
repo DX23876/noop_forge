@@ -41,11 +41,23 @@ struct FoodRecipeSheet: View {
             }
         }
         .presentationDetents([.medium])
+        .onAppear(perform: suggestName)
+    }
+
+    /// A single plate's dish brings its own name.
+    private func suggestName() {
+        guard name.isEmpty, let id = batch.entries.first?.recipeId, let dish = model.dishNames[id] else { return }
+        name = dish
     }
 
     private func cancel() { dismiss() }
     private func save() {
         Task {
+            // A single plate's dish is kept as itself (`FoodPot.keepDish`); anything else takes the usual way.
+            if await model.keepDish(batch.entries, name: name, servings: servings, repo: repo) {
+                dismiss()
+                return
+            }
             if asPot {
                 _ = await model.split(batch.entries, name: name, servings: servings, repo: repo)
             } else {

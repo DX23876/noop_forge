@@ -72,7 +72,7 @@ enum CoreFoodBlock {
     }
 
     static func run(_ op: String, args: [String: Any], store: WhoopStore) async -> String? {
-        guard op.hasPrefix("food.block") || op.hasPrefix("food.pot") || op == "food.portionDelete" else { return nil }
+        guard op.hasPrefix("food.block") || op.hasPrefix("food.pot") || op.hasPrefix("food.portion") else { return nil }
         func string(_ k: String) -> String { args[k] as? String ?? "" }
         func double(_ k: String) -> Double? { (args[k] as? NSNumber)?.doubleValue }
         func date(_ k: String) -> Date { Date(timeIntervalSince1970: double(k) ?? Date().timeIntervalSince1970) }
@@ -114,8 +114,19 @@ enum CoreFoodBlock {
             struct Wire: Encodable { var pot: PotWire?; var entries: [CoreFood.EntryWire] }
             return CoreRead.json(Wire(pot: logged.pot.map(PotWire.init), entries: entries(logged.entries)))
         case "food.pots":
+            // The listed pots, plus the name of every dish a logged portion can belong to (the hidden single plates'
+            // included) and which of those are hidden plates the diary offers to keep.
             let pots = ((try? await store.foodRecipes()) ?? []).sorted { $0.updatedAt > $1.updatedAt }
-            return CoreRead.json(["pots": pots.map(PotWire.init)])
+            struct Wire: Encodable { var pots: [PotWire]; var names: [String: String]; var hidden: [String] }
+            return CoreRead.json(Wire(pots: pots.map(PotWire.init), names: await FoodPot.dishNames(store: store),
+                                      hidden: await FoodPot.hiddenDishIds(store: store).sorted()))
+        case "food.potKeepDish":
+            // A single plate kept from the diary (`FoodPot.keepDish`): its hidden recipe joins the lists.
+            let chosen = (try? await store.foodLogEntries(ids: args["ids"] as? [String] ?? [])) ?? []
+            guard let kept = await FoodPot.keepDish(store: store, entries: chosen, name: string("name"),
+                                                    servings: double("servings") ?? 1)
+            else { return #"{"error":"invalid"}"# }
+            return CoreRead.json(["pot": PotWire(kept)])
         case "food.potLog":
             guard let recipe = await pot(string("id")),
                   let logged = await FoodPot.log(store: store, recipe: recipe, servings: double("servings") ?? 1,

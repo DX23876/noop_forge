@@ -2644,6 +2644,12 @@ extension WhoopStore {
                 t.column("value", .double).notNull()
             }
         }
+        // A single plate from a food block is kept as a recipe the lists leave out (owner decision 2026-12-16): one
+        // named dish in the diary and in Health, until the wearer keeps it. Wearer input. Analysis migration
+        // required: no.
+        migrator.registerMigration("v124-food-recipe-hidden") { db in
+            try db.execute(sql: "ALTER TABLE foodRecipe ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0")
+        }
         return migrator
     }
 }

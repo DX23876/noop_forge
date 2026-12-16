@@ -200,6 +200,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     // Pot names for the portion rows, and the meal whose foods become a pot (plan "Topf aus Zutaten").
     var potNames by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var makingPot by remember { mutableStateOf<CoreFood.Meal?>(null) }
+    // Single plates from a food block, one dish under a hidden recipe until the wearer keeps one (core `FoodPot.keepDish`).
+    var hiddenDishes by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var keepingDish by remember { mutableStateOf<List<CoreFood.Entry>?>(null) }
     // Read on every pass, so a change in the food settings shows when they close.
     val mealPictures = com.noop.ui.NoopPrefs.of(context).getBoolean(MEAL_PICTURES, true)
     var invited by remember { mutableStateOf(FoodReminders.invited(context) || FoodReminders.on(context, FoodReminders.MORNING)) }
@@ -283,7 +286,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     }
     LaunchedEffect(day, revision, goal) {
         summary = withContext(Dispatchers.IO) { CoreFood.day(day.toString()) }
-        potNames = withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.pots().associate { it.id to it.name } }
+        potNames = withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.dishNames() }
+        hiddenDishes = withContext(Dispatchers.IO) { com.noop.core.CoreFoodBlock.hiddenDishIds() }
         // Today's eating for the Nutrition widget, as the iPhone's food model publishes it (2026-11-28).
         summary?.let { s ->
             withContext(Dispatchers.IO) {
@@ -376,6 +380,10 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     }
     makingPot?.let { meal ->
         FoodMakePotDialog(meal.entries.filter { it.portionId == null }, onDismiss = { makingPot = null }, onDone = { makingPot = null; reload() })
+    }
+    keepingDish?.let { dish ->
+        FoodMakePotDialog(dish, keepDish = true, initialName = dish.first().recipeId?.let { potNames[it] } ?: "",
+                          onDismiss = { keepingDish = null }, onDone = { keepingDish = null; reload() })
     }
     copyingMeal?.let { meal ->
         FoodCopyDialog(day, onDismiss = { copyingMeal = null }, onCopy = { days ->
@@ -632,6 +640,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                         MealCard(meal, showPicture = mealPictures, onEdit = { editing = it },
                                  onKeep = { keepingIds = meal.entries.filter { it.grams != null }.map { it.id } },
                                  onCopy = { copyingMeal = meal }, onAdd = { addTo(meal.slot) }, potNames = potNames,
+                                 hiddenDishes = hiddenDishes, onKeepDish = { keepingDish = it },
                                  onMakePot = { makingPot = meal }, onDelete = {
                             scope.launch {
                                 withContext(Dispatchers.IO) { FoodHealthConnect.removed(context, CoreFood.delete(meal.entries.map { it.id })) }
@@ -911,7 +920,8 @@ private fun FoodEmptyMealsCard(slots: List<CoreFood.Slot>, onAdd: (CoreFood.Slot
 
 @Composable
 private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFood.Entry) -> Unit, onKeep: () -> Unit = {}, onCopy: () -> Unit,
-                     onAdd: () -> Unit, onDelete: () -> Unit, potNames: Map<String, String> = emptyMap(), onMakePot: () -> Unit = {}) {
+                     onAdd: () -> Unit, onDelete: () -> Unit, potNames: Map<String, String> = emptyMap(), onMakePot: () -> Unit = {},
+                     hiddenDishes: Set<String> = emptySet(), onKeepDish: (List<CoreFood.Entry>) -> Unit = {}) {
     var menu by remember { mutableStateOf(false) }
     val time = Instant.ofEpochSecond(meal.start).atZone(ZoneId.systemDefault()).toLocalTime()
         .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault()))
@@ -946,7 +956,8 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
         foodDishes(meal.entries).forEach { dish ->
             val entry = dish.first()
             if (entry.portionId != null) {
-                FoodPortionRow(dish, entry.recipeId?.let { potNames[it] }, onEdit)
+                FoodPortionRow(dish, entry.recipeId?.let { potNames[it] }, onEdit,
+                               onKeep = if (entry.recipeId in hiddenDishes) ({ onKeepDish(dish) }) else null)
                 return@forEach
             }
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onEdit(entry) }.padding(vertical = ForgeMetrics.space2),

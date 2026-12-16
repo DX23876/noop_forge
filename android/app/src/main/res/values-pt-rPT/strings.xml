@@ -9101,4 +9101,5 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="food_pot_servings">Porções</string>
     <string name="food_pot_make">Cozinhado como panela</string>
     <string name="food_pot_make_hint">Os alimentos saem deste dia e tornam-se uma panela. Regista uma porção sempre que comeres uma.</string>
+    <string name="food_dish_keep">Guardar como prato</string>
 </resources>

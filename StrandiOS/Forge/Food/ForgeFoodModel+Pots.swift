@@ -7,10 +7,12 @@ import WhoopStore
 /// core's (`FoodPot`, `FoodBlockImport`); the model only calls it, writes Apple Health (one meal per portion,
 /// `FoodHealthSync`) and reloads the page.
 extension ForgeFoodModel {
-    /// Pot names by recipe id, for the meal cards' portion rows.
-    var potNames: [String: String] { Dictionary(pots.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first }) }
+    /// Dish names by recipe id, for the meal cards' portion rows (a single plate's hidden recipe included).
+    var potNames: [String: String] { dishNames }
 
     func loadPots(store: WhoopStore) async {
+        dishNames = await FoodPot.dishNames(store: store)
+        hiddenDishIds = await FoodPot.hiddenDishIds(store: store)
         let all = (try? await store.foodRecipes()) ?? []
         pots = all.sorted { a, b in
             let leftA = FoodPot.left(in: a) > 0, leftB = FoodPot.left(in: b) > 0
@@ -53,6 +55,15 @@ extension ForgeFoodModel {
         await FoodHealthSync.removed(split.removed)
         await loadPots(store: store)
         await reload(store: store)
+        return true
+    }
+
+    /// Keeps a single plate's dish from the diary (`FoodPot.keepDish`); false when the entries are not one.
+    func keepDish(_ entries: [FoodLogEntry], name: String, servings: Double, repo: Repository) async -> Bool {
+        guard let store = await repo.storeHandle(),
+              await FoodPot.keepDish(store: store, entries: entries, name: name, servings: servings) != nil
+        else { return false }
+        await loadPots(store: store)
         return true
     }
 

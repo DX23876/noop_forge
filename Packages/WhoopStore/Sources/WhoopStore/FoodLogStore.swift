@@ -139,11 +139,15 @@ public struct FoodRecipe: Equatable, Sendable, Identifiable {
     /// How many portions of the pot are still there (v122); nil for a recipe saved before pots existed, which
     /// counts as full.
     public var servingsLeft: Double?
+    /// A single plate from a food block (v124): it names its dish in the diary and in Health but stays out of the
+    /// pot and recipe lists (`foodRecipes()`) until the wearer keeps it.
+    public var hidden: Bool
 
     public init(id: String, name: String, servings: Double, items: [Item], createdAt: Int, updatedAt: Int,
-                servingsLeft: Double? = nil) {
+                servingsLeft: Double? = nil, hidden: Bool = false) {
         self.id = id; self.name = name; self.servings = servings; self.items = items
         self.createdAt = createdAt; self.updatedAt = updatedAt; self.servingsLeft = servingsLeft
+        self.hidden = hidden
     }
 }
 
@@ -518,10 +522,10 @@ extension WhoopStore {
         else { return false }
         try syncWrite { db in
             try db.execute(sql: """
-                INSERT OR REPLACE INTO foodRecipe (id, name, servings, createdAt, updatedAt, servingsLeft)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT OR REPLACE INTO foodRecipe (id, name, servings, createdAt, updatedAt, servingsLeft, hidden)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """, arguments: [recipe.id, recipe.name, recipe.servings, recipe.createdAt, recipe.updatedAt,
-                                 recipe.servingsLeft.map { min($0, recipe.servings) }])
+                                 recipe.servingsLeft.map { min($0, recipe.servings) }, recipe.hidden ? 1 : 0])
             try db.execute(sql: "DELETE FROM foodRecipeItem WHERE recipeId = ?", arguments: [recipe.id])
             for (position, item) in recipe.items.enumerated() {
                 try db.execute(sql: """
@@ -542,7 +546,9 @@ extension WhoopStore {
         }
     }
 
-    public func foodRecipes() async throws -> [FoodRecipe] {
+    /// The saved recipes and pots, by name. A hidden one (a single plate's dish, v124) only with `includingHidden`,
+    /// for what names a logged dish or finds it by id.
+    public func foodRecipes(includingHidden: Bool = false) async throws -> [FoodRecipe] {
         try syncRead { db in
             let items = try Row.fetchAll(db, sql: "SELECT * FROM foodRecipeItem ORDER BY recipeId, position")
             var byRecipe: [String: [FoodRecipe.Item]] = [:]
@@ -551,11 +557,12 @@ extension WhoopStore {
                 byRecipe[row["recipeId"], default: []].append(
                     .init(foodId: row["foodId"], name: row["name"], grams: row["grams"], per100g: per100g))
             }
-            return try Row.fetchAll(db, sql: "SELECT * FROM foodRecipe ORDER BY name COLLATE NOCASE, id").map { row in
+            let filter = includingHidden ? "" : " WHERE hidden = 0"
+            return try Row.fetchAll(db, sql: "SELECT * FROM foodRecipe\(filter) ORDER BY name COLLATE NOCASE, id").map { row in
                 let id: String = row["id"]
                 return FoodRecipe(id: id, name: row["name"], servings: row["servings"], items: byRecipe[id] ?? [],
                                   createdAt: row["createdAt"], updatedAt: row["updatedAt"],
-                                  servingsLeft: row["servingsLeft"])
+                                  servingsLeft: row["servingsLeft"], hidden: (row["hidden"] as Int?) == 1)
             }
         }
     }

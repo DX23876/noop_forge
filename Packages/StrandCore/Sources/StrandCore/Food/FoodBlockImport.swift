@@ -105,24 +105,25 @@ public enum FoodBlockImport {
         return FoodBlockPreview(blocks: blocks, chosen: max(0, blocks.count - 1), issues: parse.issues)
     }
 
-    /// What logging a block stored: the pot it was saved as (nil for a single plate, which is no pot), and the
-    /// entries of what was eaten now.
+    /// What logging a block stored: the pot it was saved as (nil for a single plate, whose recipe stays hidden), and
+    /// the entries of what was eaten now.
     public struct Logged: Sendable {
         public let pot: FoodRecipe?
         public let entries: [FoodLogEntry]
     }
 
     /// Logs a settled block: keeps foods that are not stored yet (an online result, the chat's values) as the
-    /// wearer's own, then logs it at the block's time (now when it names none) under its meal. A block of one portion
-    /// or less is a plate eaten whole: its foods are logged as they are, and no pot joins the wearer's list. A block
-    /// of more portions is a pot; one equal to a pot already kept (same name, portions and ingredients) is that pot
-    /// cooked again, filled up instead of saved twice. `servings` portions of it are logged. Nil, and nothing written,
-    /// while any line is red.
+    /// wearer's own, then logs it at the block's time (now when it names none) under its meal, always as one named
+    /// dish. A block of one portion or less is a plate eaten whole: it is logged under a hidden recipe of its own
+    /// (owner decision 2026-12-16), one dish in the diary and one meal in Health, but no pot or recipe in the lists
+    /// until the wearer keeps it (`FoodPot.keepDish`); the same plate pasted again reuses that recipe. A block of more
+    /// portions is a pot; one equal to a pot already kept (same name, portions and ingredients) is that pot cooked
+    /// again, filled up instead of saved twice. `servings` portions of it are logged. Nil, and nothing written, while
+    /// any line is red.
     public static func log(_ block: FoodBlockPreview.Block, servings: Double = 1, store: WhoopStore,
                            now: Date = Date()) async -> Logged? {
         guard block.loggable, servings > 0, servings.isFinite else { return nil }
         var items: [FoodRecipe.Item] = []
-        var foods: [(FoodItem, Double)] = []
         for line in block.lines {
             guard var food = line.item, let grams = line.grams else { return nil }
             if food.source == .online || food.id == "own:new" {
@@ -131,21 +132,28 @@ public enum FoodBlockImport {
                 food = kept
             }
             items.append(FoodRecipe.Item(foodId: food.id, name: food.name, grams: grams, per100g: food.per100g.stored))
-            foods.append((food, grams))
         }
         let at = block.eatenAt.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? now
-        if block.block.servings <= 1 {
-            let share = min(servings, 1)
-            let entries = foods.map { food, grams in
-                FoodLog.entry(for: food, grams: grams * share, at: at, origin: .search, meal: block.block.meal, now: now)
-            }
-            guard await FoodLog.save(store: store, entries) else { return nil }
-            return Logged(pot: nil, entries: entries)
-        }
         let typed = block.block.name.trimmingCharacters(in: .whitespacesAndNewlines)
         let name = typed.isEmpty ? block.block.lines.first?.original ?? "?" : typed
+        if block.block.servings <= 1 {
+            let plate: FoodRecipe
+            if let kept = await samePot(store: store, name: name, servings: 1, items: items, hidden: true) {
+                plate = kept
+            } else {
+                let stamp = Int(now.timeIntervalSince1970)
+                let made = FoodRecipe(id: UUID().uuidString, name: name, servings: 1,
+                                      items: items.filter { $0.grams.isFinite && $0.grams > 0 },
+                                      createdAt: stamp, updatedAt: stamp, hidden: true)
+                guard (try? await store.saveFoodRecipe(made)) == true else { return nil }
+                plate = made
+            }
+            guard let entries = await FoodPot.log(store: store, recipe: plate, servings: min(servings, 1), at: at,
+                                                  meal: block.block.meal, now: now) else { return nil }
+            return Logged(pot: nil, entries: entries)
+        }
         let pot: FoodRecipe
-        if let kept = await samePot(store: store, name: name, servings: block.block.servings, items: items) {
+        if let kept = await samePot(store: store, name: name, servings: block.block.servings, items: items, hidden: false) {
             await FoodPot.refill(store: store, recipeId: kept.id, now: now)
             pot = ((try? await store.foodRecipes()) ?? []).first { $0.id == kept.id } ?? kept
         } else {
@@ -159,12 +167,14 @@ public enum FoodBlockImport {
         return Logged(pot: stored, entries: entries)
     }
 
-    /// A kept pot equal to a block: the same name (case and spaces aside), the same portions and the same
-    /// ingredients with the same amounts, to the gram.
-    static func samePot(store: WhoopStore, name: String, servings: Double, items: [FoodRecipe.Item]) async -> FoodRecipe? {
+    /// A kept recipe equal to a block: the same name (case and spaces aside), the same portions and the same
+    /// ingredients with the same amounts, to the gram; a hidden plate's recipe for a plate, a listed pot otherwise.
+    static func samePot(store: WhoopStore, name: String, servings: Double, items: [FoodRecipe.Item],
+                        hidden: Bool) async -> FoodRecipe? {
         func key(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
-        return ((try? await store.foodRecipes()) ?? []).first { pot in
-            key(pot.name) == key(name) && abs(pot.servings - servings) < 1e-9 && pot.items.count == items.count
+        return ((try? await store.foodRecipes(includingHidden: hidden)) ?? []).first { pot in
+            pot.hidden == hidden && key(pot.name) == key(name) && abs(pot.servings - servings) < 1e-9
+                && pot.items.count == items.count
                 && zip(pot.items, items).allSatisfy { $0.foodId == $1.foodId && abs($0.grams - $1.grams) < 0.5 }
         }
     }

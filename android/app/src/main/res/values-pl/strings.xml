@@ -9178,4 +9178,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_pot_servings">Porcje</string>
     <string name="food_pot_make">Ugotowane jako garnek</string>
     <string name="food_pot_make_hint">Produkty znikają z tego dnia i stają się garnkiem. Zapisuj porcję za każdym razem, gdy ją zjesz.</string>
+    <string name="food_dish_keep">Zapisz jako danie</string>
 </resources>

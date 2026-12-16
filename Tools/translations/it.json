@@ -6403,5 +6403,6 @@
   "Log Food from Text": "Registra cibo da testo",
   "Food block": "Blocco di cibo",
   "Open a pre-formatted food block from your AI app in NOOP's food preview.": "Apre un blocco di cibo preformattato dalla tua app di IA nell’anteprima del cibo di NOOP.",
-  "Log food from text in ${applicationName}": "Registra cibo da testo in ${applicationName}"
+  "Log food from text in ${applicationName}": "Registra cibo da testo in ${applicationName}",
+  "Save as dish": "Salva come piatto"
 }

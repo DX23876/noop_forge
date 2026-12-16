@@ -227,7 +227,8 @@ struct ForgeFoodView: View {
             ForEach(summary.meals) { meal in
                 FoodMealCard(meal: meal, picture: mealPictures ? model.picture(for: meal) : nil, onEdit: { editing = $0 }, onCopy: { copying = FoodEntryBatch(entries: $0) },
                              onRecipe: { recipeFrom = FoodEntryBatch(entries: $0) }, onKeep: keep, onDelete: delete,
-                             onAdd: { addSlot = .joining(meal) }, potNames: model.potNames)
+                             onAdd: { addSlot = .joining(meal) }, potNames: model.potNames,
+                             keepableDishes: model.hiddenDishIds, onKeepDish: { recipeFrom = FoodEntryBatch(entries: $0) })
                     .transition(.opacity.combined(with: .move(edge: .top)))
             }
             let empty = FoodAddSlot.empties(meals: summary.meals, day: model.day)

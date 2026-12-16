@@ -17,6 +17,9 @@ struct FoodMealCard: View {
     let onAdd: () -> Void
     /// Pot names by recipe id, so a pot portion shows as one dish under its pot's name (N4).
     var potNames: [String: String] = [:]
+    /// The hidden single plates' recipe ids and what keeps one ("Save as dish").
+    var keepableDishes: Set<String> = []
+    var onKeepDish: (([FoodLogEntry]) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -54,7 +57,9 @@ struct FoodMealCard: View {
                 Divider()
                 if dish.portionId != nil {
                     FoodPortionRow(dish: dish, name: dish.recipeId.flatMap { potNames[$0] }, onEdit: onEdit,
-                                   onCopy: onCopy, onDelete: onDelete)
+                                   onCopy: onCopy, onDelete: onDelete,
+                                   onSaveDish: dish.recipeId.map(keepableDishes.contains) == true
+                                       ? onKeepDish.map { keep in { keep(dish.entries) } } : nil)
                 } else if let entry = dish.entries.first {
                     FoodEntryRow(entry: entry, onEdit: onEdit, onCopy: { onCopy([$0]) }, onDelete: { onDelete([$0]) })
                 }
@@ -76,6 +81,8 @@ struct FoodPortionRow: View {
     let onEdit: (FoodLogEntry) -> Void
     let onCopy: ([FoodLogEntry]) -> Void
     let onDelete: ([FoodLogEntry]) -> Void
+    /// Keeps a single plate's dish; nil for a pot portion.
+    var onSaveDish: (() -> Void)? = nil
     @State private var expanded = false
 
     var body: some View {
@@ -99,6 +106,9 @@ struct FoodPortionRow: View {
         }
         .tint(ForgeColor.secondary)
         .contextMenu {
+            if let onSaveDish {
+                Button("Save as dish", systemImage: "book.closed", action: onSaveDish)
+            }
             Button("Copy to other days", systemImage: "doc.on.doc") { onCopy(dish.entries) }
             Button("Delete portion", systemImage: "trash", role: .destructive) { onDelete(dish.entries) }
         }

@@ -36,7 +36,10 @@ ENDE
 - **Head fields**, one per line, `Key: value`, in any order before or between the ingredients:
   - `Name:` (`Dish:`) the dish.
   - `Portionen:` (`Servings:`) how many portions the ingredients make, decimals allowed (`4,5`, `4.5`). A block
-    without it is one meal eaten whole (1 serving).
+    without it is one meal eaten whole (1 serving): a single plate. NOOP logs it as one dish under the block's
+    name, in the diary and as one meal in Apple Health or Health Connect, but saves no pot or recipe the lists
+    show; the wearer can keep it as a dish of its own from the diary ("Save as dish"). The same plate pasted again
+    is the same dish. A block of more servings is a pot: saved, and the portions eaten logged from it.
   - `Gegessen:` (`Eaten:`) optional: `12:30`, `12.30 Uhr`, `19 Uhr`, `gestern 19:00`, `vorgestern 8:15`,
     `yesterday 7:00 pm`, `2026-12-15 19:00` or `15.12.2026 19:00`. Without it, or when it does not read, the block
     counts as eaten when it is logged. A portion taken from a saved pot later carries the time it is logged at.

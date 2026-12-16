@@ -9077,4 +9077,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="food_pot_servings">Porzioni</string>
     <string name="food_pot_make">Cucinato come pentola</string>
     <string name="food_pot_make_hint">Gli alimenti escono da questo giorno e diventano una pentola. Registra una porzione ogni volta che ne mangi una.</string>
+    <string name="food_dish_keep">Salva come piatto</string>
 </resources>

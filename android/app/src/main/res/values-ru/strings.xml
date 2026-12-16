@@ -9179,4 +9179,5 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_pot_servings">Порции</string>
     <string name="food_pot_make">Приготовлено кастрюлей</string>
     <string name="food_pot_make_hint">Продукты уходят из этого дня и становятся кастрюлей. Записывай порцию каждый раз, когда её ешь.</string>
+    <string name="food_dish_keep">Сохранить как блюдо</string>
 </resources>

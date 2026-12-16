@@ -9091,4 +9091,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_pot_servings">Portions</string>
     <string name="food_pot_make">Cooked as a pot</string>
     <string name="food_pot_make_hint">The foods leave this day and become a pot. Log a portion of it whenever you eat one.</string>
+    <string name="food_dish_keep">Save as dish</string>
 </resources>

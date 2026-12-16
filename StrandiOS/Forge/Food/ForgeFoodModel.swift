@@ -118,6 +118,10 @@ final class ForgeFoodModel {
     private(set) var savedMeals: [FoodSavedMeal] = []
     /// Pots of meal prep with portions left first, then the most recently changed (plan "Topf aus Zutaten").
     var pots: [FoodRecipe] = []
+    /// The name of every dish a logged portion can belong to, the hidden single plates' included (`FoodPot.dishNames`).
+    var dishNames: [String: String] = [:]
+    /// The hidden single plates' recipe ids: the diary offers to keep those dishes.
+    var hiddenDishIds: Set<String> = []
     /// Starred foods, for the favourites bar and the stars in the add sheet.
     private(set) var favouriteFoods: [FoodItem] = []
     private(set) var favouriteIds: Set<String> = []

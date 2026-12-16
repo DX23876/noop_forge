@@ -9109,4 +9109,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="food_pot_servings">Raciones</string>
     <string name="food_pot_make">Cocinado como olla</string>
     <string name="food_pot_make_hint">Los alimentos salen de este día y se convierten en una olla. Registra una ración cada vez que comas una.</string>
+    <string name="food_dish_keep">Guardar como plato</string>
 </resources>

@@ -194,7 +194,8 @@ internal fun FoodPotsCard(pots: List<CoreFoodBlock.Pot>, onLog: (CoreFoodBlock.P
 
 /** A portion from a pot in a meal card: one dish named after its pot, its ingredients folded under it. */
 @Composable
-internal fun FoodPortionRow(entries: List<CoreFood.Entry>, potName: String?, onEdit: (CoreFood.Entry) -> Unit) {
+internal fun FoodPortionRow(entries: List<CoreFood.Entry>, potName: String?, onEdit: (CoreFood.Entry) -> Unit,
+                            onKeep: (() -> Unit)? = null) {
     var open by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically) {
@@ -211,6 +212,12 @@ internal fun FoodPortionRow(entries: List<CoreFood.Entry>, potName: String?, onE
             verticalAlignment = Alignment.CenterVertically) {
             Text(entry.name.substringBefore(", "), style = Forge.type.footnote, color = Forge.colors.text, modifier = Modifier.weight(1f), maxLines = 1)
             Text(stringResource(R.string.food_grams_value, gramsText(entry.grams)), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
+    }
+    // A single plate's dish can be kept as a dish or pot of its own.
+    if (open && onKeep != null) {
+        TextButton(onClick = onKeep, modifier = Modifier.padding(start = ForgeMetrics.space3)) {
+            Text(stringResource(R.string.food_dish_keep), color = Forge.colors.accent)
         }
     }
 }
@@ -487,15 +494,17 @@ internal fun ForgeFoodPotEditPage(pot: CoreFoodBlock.Pot, onBack: () -> Unit) {
 
 /** Ingredients logged as they went into the pot become the pot (the second way, as iOS's "Cooked as a pot"). */
 @Composable
-internal fun FoodMakePotDialog(entries: List<CoreFood.Entry>, onDismiss: () -> Unit, onDone: () -> Unit) {
+internal fun FoodMakePotDialog(entries: List<CoreFood.Entry>, onDismiss: () -> Unit, onDone: () -> Unit,
+                               keepDish: Boolean = false, initialName: String = "") {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var name by remember { mutableStateOf("") }
-    var servings by remember { mutableStateOf("4") }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.food_pot_make)) },
+    var name by remember { mutableStateOf(initialName) }
+    var servings by remember { mutableStateOf(if (keepDish) "1" else "4") }
+    AlertDialog(onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (keepDish) R.string.food_dish_keep else R.string.food_pot_make)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                Text(stringResource(R.string.food_pot_make_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                if (!keepDish) Text(stringResource(R.string.food_pot_make_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.food_name)) })
                 OutlinedTextField(servings, { servings = it }, singleLine = true, label = { Text(stringResource(R.string.food_pot_servings)) },
                                   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
@@ -504,8 +513,13 @@ internal fun FoodMakePotDialog(entries: List<CoreFood.Entry>, onDismiss: () -> U
         confirmButton = { TextButton(onClick = {
             val count = servings.replace(',', '.').toDoubleOrNull()
             if (name.isNotBlank() && count != null && count > 0) scope.launch {
-                val split = withContext(Dispatchers.IO) { CoreFoodBlock.split(name.trim(), entries.filter { it.grams != null }.map { it.id }, count) }
-                if (split != null) withContext(Dispatchers.IO) { FoodHealthConnect.removed(context, split.second) }
+                if (keepDish) {
+                    // The plate's own hidden recipe joins the lists; its logged entries stay as they are.
+                    withContext(Dispatchers.IO) { CoreFoodBlock.keepDish(entries.map { it.id }, name.trim(), count) }
+                } else {
+                    val split = withContext(Dispatchers.IO) { CoreFoodBlock.split(name.trim(), entries.filter { it.grams != null }.map { it.id }, count) }
+                    if (split != null) withContext(Dispatchers.IO) { FoodHealthConnect.removed(context, split.second) }
+                }
                 onDone()
             }
         }) { Text(stringResource(R.string.food_save)) } },

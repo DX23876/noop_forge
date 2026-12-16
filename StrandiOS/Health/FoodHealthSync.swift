@@ -49,10 +49,8 @@ enum FoodHealthSync {
     static func wrote(_ entries: [FoodLogEntry], store db: WhoopStore) async {
         guard enabled, HKHealthStore.isHealthDataAvailable() else { return }
         let portions = Dictionary(grouping: entries.filter { $0.portionId != nil }, by: { $0.portionId! })
-        var potNames: [String: String] = [:]
-        if !portions.isEmpty {
-            for recipe in (try? await db.foodRecipes()) ?? [] { potNames[recipe.id] = recipe.name }
-        }
+        // A single plate's hidden recipe names its meal too.
+        let potNames = portions.isEmpty ? [:] : await FoodPot.dishNames(store: db)
         for entry in entries where entry.portionId == nil {
             guard let correlation = correlation(for: [entry], name: entry.name, key: entry.id) else { continue }
             do {

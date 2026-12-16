@@ -9108,4 +9108,5 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="food_pot_servings">Nombre de portions</string>
     <string name="food_pot_make">Cuisiné en marmite</string>
     <string name="food_pot_make_hint">Les aliments quittent cette journée et deviennent une marmite. Enregistre une portion chaque fois que tu en manges une.</string>
+    <string name="food_dish_keep">Enregistrer comme plat</string>
 </resources>

@@ -429,7 +429,7 @@ public enum FoodLibrary {
         if let kept = await keptVersion(store: store, of: id) { return kept }
         if id.hasPrefix("recipe:") {
             let recipeId = String(id.dropFirst("recipe:".count))
-            return ((try? await store.foodRecipes()) ?? []).first { $0.id == recipeId }.flatMap(FoodLog.item(for:))
+            return ((try? await store.foodRecipes(includingHidden: true)) ?? []).first { $0.id == recipeId }.flatMap(FoodLog.item(for:))
         }
         return await catalog.item(id: id)
     }

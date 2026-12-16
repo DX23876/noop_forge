@@ -123,6 +123,23 @@ object CoreFoodBlock {
         return (0 until array.length()).mapNotNull { array.optJSONObject(it)?.let(::pot) }
     }
 
+    /** The name of every dish a logged portion can belong to, the hidden single plates' included. */
+    fun dishNames(): Map<String, String> {
+        val names = call("food.pots")?.optJSONObject("names") ?: return emptyMap()
+        return names.keys().asSequence().associateWith { names.optString(it) }
+    }
+
+    /** The recipe ids of hidden single plates, the dishes the diary offers to keep. */
+    fun hiddenDishIds(): Set<String> {
+        val array = call("food.pots")?.optJSONArray("hidden") ?: return emptySet()
+        return (0 until array.length()).map { array.optString(it) }.toSet()
+    }
+
+    /** Keeps a single plate's dish (core `FoodPot.keepDish`): named [name], as [servings] plates like it. */
+    fun keepDish(entryIds: List<String>, name: String, servings: Double): Pot? =
+        call("food.potKeepDish", JSONObject().put("ids", org.json.JSONArray(entryIds)).put("name", name)
+            .put("servings", servings))?.optJSONObject("pot")?.let(::pot)
+
     /** Logs [servings] portions of a pot at [atEpoch]; the pot counts them off. */
     fun logPortion(potId: String, servings: Double, atEpoch: Long, meal: String?): List<CoreFood.Entry> {
         val args = JSONObject().put("id", potId).put("servings", servings).put("at", atEpoch)

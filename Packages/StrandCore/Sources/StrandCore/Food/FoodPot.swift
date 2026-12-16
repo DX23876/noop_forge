@@ -12,6 +12,9 @@ import WhoopStore
 // with a count left and no third kind of thing is added. Saved meals stay what they are, a meal logged whole. Old
 // recipe entries (one entry with a `recipe:` id) stay as they were logged.
 //
+// A single plate from a food block is logged the same way, as one named dish, under a hidden recipe (v124, owner
+// 2026-12-16): no list shows it and no counter counts it, until the wearer keeps it from the diary (`keepDish`).
+//
 // Analysis migration required: no. Wearer input; the score reads the entries as it reads any.
 
 public enum FoodPot {
@@ -96,8 +99,11 @@ public enum FoodPot {
         let entries = portion(of: recipe, servings: servings, at: at, meal: meal, foods: foods, portionId: portionId,
                               now: now)
         guard !entries.isEmpty, await FoodLog.save(store: store, entries) else { return nil }
-        try? await store.setFoodRecipeServingsLeft(id: recipe.id, left(after: servings, in: recipe),
-                                                   at: Int(now.timeIntervalSince1970))
+        // A single plate's hidden recipe counts nothing.
+        if !recipe.hidden {
+            try? await store.setFoodRecipeServingsLeft(id: recipe.id, left(after: servings, in: recipe),
+                                                       at: Int(now.timeIntervalSince1970))
+        }
         return entries
     }
 
@@ -108,6 +114,7 @@ public enum FoodPot {
         let entries = (try? await store.foodLogEntries(portionId: portionId)) ?? []
         guard !entries.isEmpty else { return [] }
         let removed = await FoodLog.delete(store: store, ids: entries.map(\.id))
+        // The lists leave a single plate's hidden recipe out, so nothing is given back to it.
         if let first = entries.first, takenFromPot(first), let recipeId = first.recipeId,
            let recipe = ((try? await store.foodRecipes()) ?? []).first(where: { $0.id == recipeId }) {
             let back = servings(of: entries, in: recipe)
@@ -238,6 +245,46 @@ public enum FoodPot {
 
     /// How many portions have been logged from a pot, for the change question.
     public static func loggedPortions(store: WhoopStore, recipeId: String) async -> Int {
-        Set(((try? await store.foodLogEntries(recipeId: recipeId)) ?? []).filter(takenFromPot).compactMap(\.portionId)).count
+        let all = (try? await store.foodRecipes(includingHidden: true)) ?? []
+        if all.first(where: { $0.id == recipeId })?.hidden == true { return 0 }
+        return Set(((try? await store.foodLogEntries(recipeId: recipeId)) ?? []).filter(takenFromPot).compactMap(\.portionId)).count
+    }
+
+    // MARK: Single plates (owner decision 2026-12-16)
+
+    /// The name of every recipe a logged dish can belong to, the hidden plates' included: what the diary and Health
+    /// call a dish.
+    public static func dishNames(store: WhoopStore) async -> [String: String] {
+        Dictionary(((try? await store.foodRecipes(includingHidden: true)) ?? []).map { ($0.id, $0.name) },
+                   uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The ids of the hidden plates' recipes, the dishes the diary offers to keep.
+    public static func hiddenDishIds(store: WhoopStore) async -> Set<String> {
+        Set(((try? await store.foodRecipes(includingHidden: true)) ?? []).filter(\.hidden).map(\.id))
+    }
+
+    /// A single plate kept from the diary ("Save as dish"): its hidden recipe joins the lists under `name`, as
+    /// `servings` plates like the one logged (its ingredients scaled to them), the plate eaten being one of them,
+    /// so the rest is left in the pot. The entries already logged stay one portion of it. Nil, and nothing written,
+    /// when `entries` are not a hidden plate's.
+    public static func keepDish(store: WhoopStore, entries: [FoodLogEntry], name: String, servings: Double,
+                                now: Date = Date()) async -> FoodRecipe? {
+        // One logged dish only: a meal that holds the plate and other foods is not the plate.
+        guard servings.isFinite, servings > 0, Set(entries.map(\.portionId)).count == 1,
+              let recipeId = entries.compactMap(\.recipeId).first,
+              var recipe = ((try? await store.foodRecipes(includingHidden: true)) ?? []).first(where: { $0.id == recipeId }),
+              recipe.hidden, recipe.servings > 0
+        else { return nil }
+        let scale = servings / recipe.servings
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { recipe.name = trimmed }
+        recipe.items = recipe.items.map { var item = $0; item.grams *= scale; return item }
+        recipe.servings = servings
+        recipe.servingsLeft = max(0, servings - 1)
+        recipe.hidden = false
+        recipe.updatedAt = Int(now.timeIntervalSince1970)
+        guard (try? await store.saveFoodRecipe(recipe)) == true else { return nil }
+        return recipe
     }
 }

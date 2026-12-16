@@ -6310,5 +6310,6 @@
   "Log Food from Text": "Enregistrer un repas depuis un texte",
   "Food block": "Bloc de repas",
   "Open a pre-formatted food block from your AI app in NOOP's food preview.": "Ouvre un bloc de repas préformaté de ton app d’IA dans l’aperçu des repas de NOOP.",
-  "Log food from text in ${applicationName}": "Enregistrer un repas depuis un texte dans ${applicationName}"
+  "Log food from text in ${applicationName}": "Enregistrer un repas depuis un texte dans ${applicationName}",
+  "Save as dish": "Enregistrer comme plat"
 }

@@ -9031,4 +9031,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="food_pot_servings">Portionen</string>
     <string name="food_pot_make">Als Topf gekocht</string>
     <string name="food_pot_make_hint">Die Lebensmittel verlassen diesen Tag und werden ein Topf. Logge eine Portion davon, wann immer du eine isst.</string>
+    <string name="food_dish_keep">Als Gericht speichern</string>
 </resources>

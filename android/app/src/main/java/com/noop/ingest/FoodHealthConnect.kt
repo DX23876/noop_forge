@@ -94,8 +94,7 @@ object FoodHealthConnect {
         if (entries.isEmpty() || !writeEnabled(context) || !granted(context).containsAll(WRITE)) return
         val singles = entries.filter { it.portionId == null }
         val portions = entries.filter { it.portionId != null }.groupBy { it.portionId!! }
-        val potNames = if (portions.isEmpty()) emptyMap()
-            else com.noop.core.CoreFoodBlock.pots().associate { it.id to it.name }
+        val potNames = if (portions.isEmpty()) emptyMap() else com.noop.core.CoreFoodBlock.dishNames()
         runCatching {
             if (singles.isNotEmpty()) {
                 val ids = client.insertRecords(singles.map { record(it) }).recordIdsList
