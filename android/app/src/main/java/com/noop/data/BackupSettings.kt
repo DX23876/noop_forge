@@ -98,6 +98,8 @@ object BackupSettingsCodec {
         "energy.scaleCorrection" to Kind.STRING,
         // The diet plan and the Food page's own calorie goal and split, on both platforms from 2026-11-28.
         "food.plan" to Kind.STRING,
+        // The fixed calorie goal lives in the core's database since v123 (`CalorieGoal`); this key is its echo, kept
+        // so a backup still restores into an older app, and handed to the core once when the database holds no goal.
         "food.goal.kcal" to Kind.DOUBLE,
         "food.goal.proteinPercent" to Kind.DOUBLE,
         "food.goal.carbsPercent" to Kind.DOUBLE,

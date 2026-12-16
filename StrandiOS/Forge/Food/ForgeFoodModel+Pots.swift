@@ -85,7 +85,8 @@ extension ForgeFoodModel {
         return await FoodBlockImport.preview(text: text, store: store)
     }
 
-    /// Saves a settled block as a pot and logs `servings` portions of it at its own time (now when it names none).
+    /// Logs a settled block at its own time (now when it names none): a single plate as its foods, a pot by saving it
+    /// (or filling the same pot kept already) and logging `servings` portions of it.
     @discardableResult
     func log(_ block: FoodBlockPreview.Block, servings: Double, repo: Repository) async -> Bool {
         guard let store = await repo.storeHandle(),

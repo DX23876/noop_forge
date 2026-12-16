@@ -113,6 +113,15 @@ enum CoreFood {
                       addedAt: Int(Date().timeIntervalSince1970)),
                 on: args["on"] as? Bool ?? true)) != nil
             return #"{"ok":\#(starred)}"#
+        case "food.calorieGoal":
+            // The fixed calorie goal kept in the core (`CalorieGoal`, D2). `legacy` is the value Android kept in
+            // its preferences before, handed over the first time; `kcal` is absent while the plan's goal applies.
+            let kcal = await CalorieGoal.read(store: store, adopting: double("legacy"))
+            return CoreRead.json(["kcal": kcal])
+        case "food.setCalorieGoal":
+            // Zero clears the fixed goal. `ok` is what the store read back.
+            let ok = await CalorieGoal.set(store: store, kcal: double("kcal") ?? 0)
+            return #"{"ok":\#(ok)}"#
         case "food.item":
             guard let found = await FoodLibrary.item(store: store, id: string("id")) else { return "null" }
             return CoreRead.json(found)

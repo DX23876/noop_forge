@@ -98,7 +98,8 @@ public enum JournalFoodDay {
     }
 
     /// The day answers as journal events from the food log, one per behaviour and journal day. `completeDays` are
-    /// calendar days (`FoodDayComplete`); `onsets` the night onsets keyed by evening day.
+    /// journal days (`FoodDayComplete` asked with the journal's day, split at sleep onset); `onsets` the night onsets
+    /// keyed by evening day.
     public static func events(_ entries: [FoodLogEntry], facts: [String: FoodScore.FoodFacts], completeDays: Set<String>,
                               onsets: [String: Int], now: Int) -> [JournalEvent] {
         let source = JournalEvent.Source.foodLog

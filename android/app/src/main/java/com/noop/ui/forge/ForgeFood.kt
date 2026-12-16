@@ -1741,18 +1741,27 @@ private fun downloadPack(context: android.content.Context, pack: OfferedPack): S
     }
 }
 
-/** The calorie goal (the energy plan's, or a fixed number) and its split, as iOS `FoodGoalsSection`, same keys. */
+/** The calorie goal (the energy plan's, or a fixed number) and its split, as iOS `FoodGoalsSection`, same keys.
+ *  The fixed goal lives in the core (`CalorieGoal`, D2); the preference keeps only its backup echo. */
 @Composable
 private fun FoodGoalsCard() {
     val context = LocalContext.current
     val prefs = remember { com.noop.ui.NoopPrefs.of(context) }
-    var fixed by remember { mutableStateOf(prefs.getFloat("food.goal.kcal", 0f).toDouble()) }
+    val scope = rememberCoroutineScope()
+    var fixed by remember { mutableStateOf(0.0) }
     var protein by remember { mutableStateOf(prefs.getFloat("food.goal.proteinPercent", 25f).toDouble()) }
     var carbs by remember { mutableStateOf(prefs.getFloat("food.goal.carbsPercent", 45f).toDouble()) }
     var fat by remember { mutableStateOf(prefs.getFloat("food.goal.fatPercent", 30f).toDouble()) }
+    LaunchedEffect(Unit) {
+        val legacy = prefs.getFloat("food.goal.kcal", 0f).toDouble().takeIf { it > 0 }
+        fixed = withContext(Dispatchers.IO) { CoreFood.calorieGoal(legacy) } ?: 0.0
+    }
     fun save() {
-        prefs.edit().putFloat("food.goal.kcal", fixed.toFloat()).putFloat("food.goal.proteinPercent", protein.toFloat())
+        val kcal = fixed
+        // The preference is only the backup's echo (settings.json still carries the goal for older apps).
+        prefs.edit().putFloat("food.goal.kcal", kcal.toFloat()).putFloat("food.goal.proteinPercent", protein.toFloat())
             .putFloat("food.goal.carbsPercent", carbs.toFloat()).putFloat("food.goal.fatPercent", fat.toFloat()).apply()
+        scope.launch(Dispatchers.IO) { CoreFood.setCalorieGoal(kcal) }
     }
     val total = (protein + carbs + fat).roundToInt()
     ForgeTitledCard(stringResource(R.string.food_goals), stringResource(if (fixed > 0) R.string.food_goal_fixed_note else R.string.food_goal_plan_note) +

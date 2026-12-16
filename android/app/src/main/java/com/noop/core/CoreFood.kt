@@ -133,6 +133,17 @@ object CoreFood {
         call("food.setFavourite", JSONObject().put("foodId", item.id).put("name", item.name).put("on", on))
     }
 
+    /** The fixed calorie goal kept in the core (D2), null while the plan's goal applies. [legacy] is the value
+     *  these preferences kept before, handed over the first time only. Blocking; call off the main thread. */
+    fun calorieGoal(legacy: Double?): Double? {
+        val json = call("food.calorieGoal", JSONObject().apply { legacy?.let { put("legacy", it) } }) ?: return null
+        return if (json.isNull("kcal")) null else json.optDouble("kcal").takeIf { !it.isNaN() }
+    }
+
+    /** Sets the fixed calorie goal in the core; 0 clears it. True once the core read it back. Blocking. */
+    fun setCalorieGoal(kcal: Double): Boolean =
+        call("food.setCalorieGoal", JSONObject().put("kcal", kcal))?.optBoolean("ok", false) ?: false
+
     fun barcode(code: String): Item? = call("food.barcode", JSONObject().put("code", code))?.let(::item)
 
     fun day(day: String): Day? {

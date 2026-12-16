@@ -2635,6 +2635,15 @@ extension WhoopStore {
             try db.create(index: "idx_foodLogEntry_portionId", on: "foodLogEntry", columns: ["portionId"])
             try db.create(index: "idx_foodLogEntry_recipeId", on: "foodLogEntry", columns: ["recipeId"])
         }
+        // Wearer settings both platforms read and write through the core, keyed by their canonical names: one place,
+        // carried by the database in every backup. First the fixed calorie goal ("food.goal.kcal", owner decision
+        // 2026-12-16, D2), which day completeness falls back on. Analysis migration required: no.
+        migrator.registerMigration("v123-core-settings") { db in
+            try db.create(table: "coreSetting") { t in
+                t.column("key", .text).primaryKey()
+                t.column("value", .double).notNull()
+            }
+        }
         return migrator
     }
 }

@@ -224,8 +224,11 @@ enum CoreDietPlan {
                                               allDaysMeanKcal: double("allDaysMeanKcal"),
                                               formulaTdeeKcal: double("formulaTdeeKcal"),
                                               dailyDeltaKcal: double("dailyDeltaKcal"))
+            // The fixed goal lives in the core (`CalorieGoal`, D2); `fixedKcal` is the value Android kept before,
+            // handed over the first time only.
+            let fixedKcal = await CalorieGoal.read(store: store, adopting: double("fixedKcal"))
             guard let goal = FoodTargets.dayGoal(planDay: planDay, planResolved: planResolved,
-                                                 fixedKcal: double("fixedKcal"), energyPlan: energy,
+                                                 fixedKcal: fixedKcal, energyPlan: energy,
                                                  proteinPercent: double("proteinPercent"),
                                                  carbsPercent: double("carbsPercent"),
                                                  fatPercent: double("fatPercent")) else { return "null" }

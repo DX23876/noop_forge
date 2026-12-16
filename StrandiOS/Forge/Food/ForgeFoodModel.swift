@@ -19,6 +19,8 @@ final class ForgeFoodModel {
     /// (`FoodTargets.dayGoal` does the laying). Kept because the plan pages show where a goal came from.
     private(set) var plannedCalories: FoodTargets.Calories?
     private(set) var baseCalories: FoodTargets.Calories?
+    /// The wearer's fixed calorie goal, read from the core (`CalorieGoal`, D2); nil follows the plan.
+    private(set) var fixedKcal: Double?
     /// The shown day's calorie goal: the diet plan's for that day when there is one (a fasting day has its own),
     /// otherwise the base goal. One resolver for the plate, the figures and the week strip.
     var calories: FoodTargets.Calories? { calories(for: day) }
@@ -35,7 +37,7 @@ final class ForgeFoodModel {
         return FoodTargets.dayGoal(
             planDay: planDay(day).map { .init(calories: $0.calories, macros: $0.macros) },
             planResolved: resolvedWithoutDayContext(day),
-            fixedKcal: d.double(forKey: FoodTargets.Keys.calories), energyPlan: plannedCalories,
+            fixedKcal: fixedKcal, energyPlan: plannedCalories,
             proteinPercent: share(FoodTargets.Keys.proteinPercent, split.protein),
             carbsPercent: share(FoodTargets.Keys.carbsPercent, split.carbs),
             fatPercent: share(FoodTargets.Keys.fatPercent, split.fat))
@@ -333,7 +335,9 @@ final class ForgeFoodModel {
                                            formulaTdeeKcal: energy.formulaTdee(profile: profile),
                                            dailyDeltaKcal: energy.targetDailyKcal)
         plannedCalories = planned
-        baseCalories = FoodTargets.calories(fixedKcal: UserDefaults.standard.double(forKey: FoodTargets.Keys.calories), plan: planned)
+        // The fixed goal lives in the core; the value this phone kept before is handed over the first time (D2).
+        fixedKcal = await CalorieGoal.read(store: store, adopting: UserDefaults.standard.double(forKey: FoodTargets.Keys.calories))
+        baseCalories = FoodTargets.calories(fixedKcal: fixedKcal, plan: planned)
         person = DietPerson(weightKg: profile.weightKg, heightCm: profile.heightCm > 0 ? profile.heightCm : nil,
                             age: profile.age > 0 ? Int(profile.age) : nil,
                             male: profile.sex.lowercased() == "male" ? true : profile.sex.lowercased() == "female" ? false : nil)

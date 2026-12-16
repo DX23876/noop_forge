@@ -197,8 +197,9 @@ struct ForgeNutritionReading {
         }
         let d = UserDefaults.standard, split = FoodTargets.defaultSplit
         func share(_ key: String, _ fallback: Double) -> Double { d.object(forKey: key) as? Double ?? fallback }
+        let fixedKcal = await CalorieGoal.read(store: store, adopting: d.double(forKey: FoodTargets.Keys.calories))
         let goal = FoodTargets.dayGoal(planDay: planDay, planResolved: planResolved,
-                                       fixedKcal: d.double(forKey: FoodTargets.Keys.calories),
+                                       fixedKcal: fixedKcal,
                                        energyPlan: planned,
                                        proteinPercent: share(FoodTargets.Keys.proteinPercent, split.protein),
                                        carbsPercent: share(FoodTargets.Keys.carbsPercent, split.carbs),

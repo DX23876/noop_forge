@@ -238,6 +238,8 @@ object CoreDietPlan {
             .put("burnedByDay", JSONObject(burnedByDay as Map<*, *>))
             .put("dismissedWorkouts", JSONArray(dismissedWorkouts))
         plan?.let { args.put("plan", it.json()) }
+        // `fixedKcal` is only the value these preferences kept before the core held the goal (D2); the core takes it
+        // over once and answers from its own store after that.
         listOf("measuredMeanKcal" to energy?.measuredMeanKcal, "allDaysMeanKcal" to energy?.allDaysMeanKcal,
                "formulaTdeeKcal" to energy?.formulaTdeeKcal, "dailyDeltaKcal" to energy?.dailyDeltaKcal,
                "fixedKcal" to prefs.getFloat("food.goal.kcal", 0f).toDouble().takeIf { it > 0 },

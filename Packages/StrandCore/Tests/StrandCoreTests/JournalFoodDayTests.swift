@@ -142,4 +142,26 @@ final class JournalFoodDayTests: XCTestCase {
         XCTAssertTrue(events.contains { $0.behaviourId == "fruit_veg" && $0.answer && $0.source == JournalEvent.Source.foodLog })
         XCTAssertTrue(events.contains { ["breakfast", "lunch", "dinner", "snacks"].contains($0.behaviourId) }, "\(events.map(\.behaviourId))")
     }
+
+    /// A 00:30 snack is the evening's in the journal, and the evening's completeness counts it: the group B answers
+    /// appear on that day and none on the calendar day after (review finding 7).
+    func testALateSnackCountsForTheEveningsCompleteness() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "strap", registeredWhoopIds: [])
+        func plate(_ day: String, kcal: Double, minutes: Int = 12 * 60) -> FoodLogEntry {
+            let at = Int(StoreReader.localDay(fromKey: day)!.timeIntervalSince1970) + minutes * 60
+            var e = entry("bls:G620100", "Karotte/Möhre, roh", grams: kcal * 100 / 40, per100: ["energy_kcal": 40], at: at)
+            e.day = day
+            return e
+        }
+        let history = (1...5).map { plate("2026-11-2\($0)", kcal: 2_000) }
+        _ = try await store.saveFoodLogEntries(history + [plate("2026-11-28", kcal: 1_400),
+                                                          plate("2026-11-29", kcal: 300, minutes: 30)])
+        await JournalSources.refreshFood(reader: reader, from: "2026-11-27", to: "2026-11-29", now: WeightSeries.date(forDay: "2026-12-05")!,
+                                         onsets: [:])
+        let evening = try await store.journalEvents(from: "2026-11-28", to: "2026-11-28")
+        XCTAssertTrue(evening.contains { $0.behaviourId == "fibre" }, "\(evening.map(\.behaviourId))")
+        let after = try await store.journalEvents(from: "2026-11-29", to: "2026-11-29")
+        XCTAssertTrue(after.isEmpty, "the snack is the evening's")
+    }
 }

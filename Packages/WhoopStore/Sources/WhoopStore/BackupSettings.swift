@@ -121,6 +121,8 @@ public enum BackupSettings {
         // a fixed calorie goal (0 follows the energy plan) and its split. Lost in a restore, the Food page fell
         // back to the energy plan's figures and the plan the wearer built was gone (found 2026-11-28).
         "food.plan": .string,
+        // The fixed calorie goal lives in the core's database since v123 (`CalorieGoal`); this key is its echo, kept
+        // so a backup still restores into an older app, and handed to the core once when the database holds no goal.
         "food.goal.kcal": .double,
         "food.goal.proteinPercent": .double,
         "food.goal.carbsPercent": .double,

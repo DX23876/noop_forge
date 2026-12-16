@@ -242,7 +242,9 @@ public enum JournalSources {
             if let item = await FoodLibrary.item(store: reader.store, id: id) { facts[id] = item.scoreFacts }
         }
         let today = StoreReader.localDayKey(now)
-        let complete = await FoodDayComplete.days(store: reader.store, from: readFrom, to: readTo, today: today)
+        // Completeness on the journal's own days, so a snack after midnight counts for its evening (finding 7).
+        let complete = await FoodDayComplete.days(store: reader.store, from: readFrom, to: readTo, today: today,
+                                                  day: { day($0.loggedAt, onsets: onsets) })
         let events = (foodEvents(food, onsets: onsets, now: stamp)
                       + JournalFoodDay.events(food, facts: facts, completeDays: complete, onsets: onsets, now: stamp))
             .filter { $0.day >= from && $0.day <= to }
