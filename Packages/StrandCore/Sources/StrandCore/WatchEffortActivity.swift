@@ -11,11 +11,13 @@ public enum WatchMovement {
     public static func read(store: WhoopStore, owner: String, from: Int, to: Int) async
         -> [SparseHeartRateFill.Activity]? {
         guard HealthPlatformDevice.isHealthPlatform(owner) else { return nil }
-        guard owner == HealthPlatformDevice.appleWatch else { return [] }
-        let rows = (try? await store.healthEnergyBuckets(deviceId: MetricResolver.appleHealthSource,
+        // The Apple Watch's rows come from the Apple Health sync (under the Apple Health source, the watch's own
+        // kind); a Health Connect wearable's from its ingest, under its own device id (`movementBuckets`).
+        let apple = owner == HealthPlatformDevice.appleWatch
+        let rows = (try? await store.healthEnergyBuckets(deviceId: apple ? MetricResolver.appleHealthSource : owner,
                                                          from: from - HealthEnergyBucketRow.durationSeconds,
                                                          to: to)) ?? []
-        return rows.filter { $0.sourceKind == .appleWatch && $0.bucketStart < to }.map {
+        return rows.filter { (!apple || $0.sourceKind == .appleWatch) && $0.bucketStart < to }.map {
             SparseHeartRateFill.Activity(start: $0.bucketStart, seconds: HealthEnergyBucketRow.durationSeconds,
                                          activeKcal: $0.activeKcal, steps: $0.steps)
         }
@@ -23,13 +25,15 @@ public enum WatchMovement {
 }
 
 extension WatchMovement {
-    /// The movement the hour-by-hour stress reads for a watch day: only where the watch's movement is stored
-    /// (the Apple Watch). Without it walking hours could not be told from tense ones, so a Health Connect watch
-    /// stays without hourly stress (nil, the strap rule, which its sparse readings never meet).
+    /// The movement the hour-by-hour stress reads for a watch day. Without stored movement walking hours could
+    /// not be told from tense ones, so a wearable that stored none today stays without hourly stress (nil, the
+    /// strap rule, which its sparse readings never meet).
     public static func forStress(store: WhoopStore, owner: String, from: Int, to: Int) async
         -> [SparseHeartRateFill.Activity]? {
-        guard owner == HealthPlatformDevice.appleWatch else { return nil }
-        return await read(store: store, owner: owner, from: from, to: to)
+        guard let movement = await read(store: store, owner: owner, from: from, to: to), !movement.isEmpty else {
+            return nil
+        }
+        return movement
     }
 }
 

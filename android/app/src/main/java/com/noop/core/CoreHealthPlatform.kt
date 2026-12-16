@@ -15,6 +15,7 @@ class CoreHealthPlatform {
     private val resp = JSONArray()
     private val sleep = JSONArray()
     private val skinTemp = JSONArray()
+    private val movement = JSONArray()
     private val sources = JSONArray()
     private val sourceIndex = HashMap<String, Int>()
 
@@ -52,6 +53,17 @@ class CoreHealthPlatform {
         skinTemp.put(record)
     }
 
+    /**
+     * One steps or active-energy record over its span. The core spreads it over five-minute movement buckets
+     * (`HealthPlatformIngest.movementBuckets`), which tell a walked hour from a tense one in the hourly stress.
+     */
+    fun movement(start: Long, end: Long, steps: Long?, kcal: Double?, src: Int) {
+        val record = JSONObject().put("start", start).put("end", end).put("src", src)
+        if (steps != null) record.put("steps", steps)
+        if (kcal != null && kcal.isFinite()) record.put("kcal", kcal)
+        movement.put(record)
+    }
+
     fun sleepStage(start: Long, end: Long, stage: String, source: String, src: Int) {
         sleep.put(JSONObject().put("start", start).put("end", end).put("stage", stage).put("source", source)
             .put("src", src))
@@ -69,7 +81,7 @@ class CoreHealthPlatform {
     fun store(context: android.content.Context, windowStart: Long, windowEnd: Long): Stored? {
         if (!SwiftCore.available || isEmpty) return null
         val input = JSONObject().put("hr", hr).put("hrv", hrv).put("resp", resp).put("sleep", sleep)
-            .put("skinTempDeltas", skinTemp).put("sources", sources)
+            .put("skinTempDeltas", skinTemp).put("sources", sources).put("movement", movement)
             .put("preferredSource", WearableSourcePrefs.preferred(context))
             .put("windowStart", windowStart).put("windowEnd", windowEnd)
         WearableSourcePrefs.previous(context)?.let { input.put("previousSource", it) }

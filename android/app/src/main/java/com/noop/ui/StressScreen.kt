@@ -117,8 +117,8 @@ import com.noop.core.StudioText
 fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}, forge: Boolean = false,
                  onAskCoach: ((title: String, summary: String) -> Unit)? = null) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
-    // A Health Connect watch is the active device: it reads heart rate only every few minutes, so the hour-by-hour
-    // view and the advanced card are left to a strap, as on iOS. The daily score stays.
+    // A Health Connect watch is the active device: it reads heart rate only every few minutes, so its hour-by-hour
+    // view is an estimate (said under it) and the advanced card is left to a strap, as on iOS.
     val watch = vm.watchActive()
 
     // #698: the liquid day-of-sky backdrop is gated on the same "Day-cycle background" setting as Today,
@@ -377,7 +377,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
     // existing `StressLoading` is wired to `storedLoaded`, which flips almost immediately; the expensive read
     // is this one, and it had no affordance at all.
     when {
-        watch -> item { HourlyNeedsStrapNote(modifier = Modifier.staggeredAppear(2)) }
         daytime == null -> item { StressDaytimeLoading(modifier = Modifier.staggeredAppear(2)) }
         daytime.scored.isNotEmpty() -> item {
             StressDaytimeSection(
@@ -390,6 +389,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
         // Read finished and the day has no usable intraday HR. Staying silent is deliberate and unchanged:
         // an empty result is a fact about the day, not something still in flight.
         else -> Unit
+    }
+    // A watch's hours are estimated from a reading every few minutes; the note says so under them.
+    if (watch) {
+        item { WatchHourlyNote(modifier = Modifier.staggeredAppear(2)) }
     }
 
     // 4 · Trend over the chosen window.
@@ -1872,9 +1875,9 @@ private fun StressEmpty(watch: Boolean = false) {
     )
 }
 
-/** What stands where the hour-by-hour view would be while a watch is the active device (iOS `hourlyNeedsStrapNote`). */
+/** Under the hour-by-hour view while a watch is the active device: its hours are estimated (iOS `watchHourlyNote`). */
 @Composable
-private fun HourlyNeedsStrapNote(modifier: Modifier = Modifier) {
+private fun WatchHourlyNote(modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(stringResource(R.string.forge_st_timeline), overline = stringResource(R.string.forge_st_intraday))
         NoopCard(tint = Palette.stressColor) {

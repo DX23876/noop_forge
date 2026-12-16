@@ -8984,9 +8984,9 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="watch_alarm_needs_strap">La sveglia della fascia richiede una fascia. NOOP non può impostare una sveglia su un orologio da questo telefono. La sveglia del telefono qui sopra suona alla fine della tua finestra, come una sveglia semplice. Tieni una sveglia di riserva per ciò che non puoi perdere.</string>
     <string name="watch_alarm_plain_explainer">Con un orologio non c’è un flusso di battiti in diretta in cui cercare il sonno leggero. La sveglia del telefono suona alla fine della tua finestra, come una sveglia semplice. Tieni una sveglia di riserva per ciò che non puoi perdere.</string>
     <string name="watch_breathe_haptic_hint">Un orologio ha un suo esercizio di respirazione con vibrazione. Aprilo sul tuo orologio.</string>
-    <string name="watch_stress_empty">Ancora nessuno storico dello stress. Il punteggio di stress giornaliero compare dopo alcune notti di frequenza cardiaca dal tuo orologio. La vista ora per ora richiede una fascia.</string>
-    <string name="watch_stress_hourly_title">Ora per ora</string>
-    <string name="watch_stress_hourly_body">La vista ora per ora richiede una fascia. Un orologio misura la frequenza cardiaca solo ogni pochi minuti, troppo di rado per distinguere le ore. Il tuo punteggio di stress giornaliero qui sopra funziona comunque.</string>
+    <string name="watch_stress_empty">Ancora nessuna cronologia dello stress. Il punteggio giornaliero appare dopo alcune notti di battito dal tuo orologio.</string>
+    <string name="watch_stress_hourly_title">Ora per ora, stimato</string>
+    <string name="watch_stress_hourly_body">Il tuo orologio legge il polso ogni pochi minuti, soprattutto quando stai fermo. Ogni ora è stimata da quelle letture e le ore in cui hai camminato restano escluse. Un’ora con troppe poche letture resta vuota.</string>
     <string name="watch_steps_auto_note">Automatico usa il conteggio che ha Health Connect.</string>
     <string name="watch_hrs_phone_blurb">Funziona come un sensore Bluetooth standard di frequenza cardiaca. Condivide la frequenza cardiaca in diretta che NOOP riceve, e per questo serve una fascia o una fascia toracica: un orologio non la trasmette tutto il giorno. Continua a condividere finché non lo disattivi.</string>
     <string name="watch_hrs_no_hr">Ancora nessuna frequenza cardiaca in diretta. Per condividere serve una fascia o una fascia toracica.</string>

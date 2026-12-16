@@ -8998,9 +8998,9 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="watch_alarm_needs_strap">The strap wake-alarm needs a strap. NOOP cannot set an alarm on a watch from this phone. The phone alarm above rings at the end of your window, as a plain alarm. Keep a backup alarm for anything you cannot miss.</string>
     <string name="watch_alarm_plain_explainer">With a watch there is no live heartbeat stream to find light sleep in. The phone alarm rings at the end of your window, as a plain alarm. Keep a backup alarm for anything you cannot miss.</string>
     <string name="watch_breathe_haptic_hint">A watch has its own breathing exercise for haptic guidance. Open it on your watch.</string>
-    <string name="watch_stress_empty">No stress history yet. The daily stress score appears after a few nights of heart rate from your watch. The hour-by-hour view needs a strap.</string>
-    <string name="watch_stress_hourly_title">Hour by hour</string>
-    <string name="watch_stress_hourly_body">The hour-by-hour view needs a strap. A watch measures heart rate only every few minutes, too rarely to tell the hours apart. Your daily stress score above still works.</string>
+    <string name="watch_stress_empty">No stress history yet. The daily stress score appears after a few nights of heart rate from your watch.</string>
+    <string name="watch_stress_hourly_title">Hour by hour, estimated</string>
+    <string name="watch_stress_hourly_body">Your watch reads your pulse every few minutes, mostly while you sit still. Each hour is estimated from those readings, and hours you walked are left out. An hour with too few readings stays empty.</string>
     <string name="watch_steps_auto_note">Automatic takes the count Health Connect holds.</string>
     <string name="watch_hrs_phone_blurb">Acts as a standard Bluetooth heart-rate sensor. Shares the live heart rate NOOP is receiving, which needs a strap or a chest strap: a watch does not stream one all day. Keeps sharing until you turn it off.</string>
     <string name="watch_hrs_no_hr">No live heart rate yet. Sharing needs a strap or a chest strap.</string>

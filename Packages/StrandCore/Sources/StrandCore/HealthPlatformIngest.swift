@@ -31,6 +31,19 @@ public enum HealthPlatformIngest {
         public var preferredSource: String? = nil
         /// The source the last ingest read (`Result.source`), which the automatic choice keeps while it delivers.
         public var previousSource: String? = nil
+        /// The wearable's movement: steps and active-energy records over their spans. Stored as five-minute
+        /// movement buckets (`movementBuckets`) for the motion gate of the hourly stress and Effort's fill, as the
+        /// Apple Health sync stores the Apple Watch's. Absent (an older host) leaves stored movement alone.
+        public var movement: [MovementRecord]? = nil
+    }
+
+    /// One steps or active-energy record of a wearable: its span, the steps or kilocalories over it, its writer.
+    public struct MovementRecord: Decodable, Sendable {
+        public var start: Double
+        public var end: Double
+        public var steps: Double? = nil
+        public var kcal: Double? = nil
+        public var src: Int? = nil
     }
 
     /// One writer in Health Connect: the app's package as the key, its label and what Health Connect says it is.
@@ -104,6 +117,7 @@ public enum HealthPlatformIngest {
                                                        previous: input.previousSource) else {
             var empty = input
             empty.hr = []; empty.resp = []; empty.hrv = []; empty.sleep = []; empty.skinTemp = []; empty.skinTempDeltas = []
+            empty.movement = input.movement == nil ? nil : []
             return (empty, nil, candidates)
         }
         var out = input
@@ -113,7 +127,37 @@ public enum HealthPlatformIngest {
         out.sleep = input.sleep?.filter { key($0.src) == chosen.key }
         out.skinTemp = input.skinTemp?.filter { $0.count >= 4 && key($0[3]) == chosen.key }
         out.skinTempDeltas = input.skinTempDeltas?.filter { key($0.src) == chosen.key }
+        out.movement = input.movement?.filter { key($0.src) == chosen.key }
         return (out, chosen, candidates)
+    }
+
+    /// Steps and active-energy records spread over the five-minute buckets they cover, in proportion to the
+    /// overlap, within `[from, to)`. A bucket holds the steps or energy only when some record measured them.
+    public static func movementBuckets(_ records: [MovementRecord], deviceId: String, sourceId: String,
+                                       from: Int, to: Int) -> [HealthEnergyBucketRow] {
+        let width = HealthEnergyBucketRow.durationSeconds
+        var steps: [Int: Double] = [:], kcal: [Int: Double] = [:], cover: [Int: Int] = [:]
+        for r in records {
+            let start = Int(r.start), end = Int(r.end)
+            guard end > start, end > from, start < to else { continue }
+            let span = Double(end - start)
+            var bucket = (max(start, from) / width) * width
+            while bucket < min(end, to) {
+                let overlap = min(end, bucket + width) - max(start, bucket)
+                if overlap > 0 {
+                    let share = Double(overlap) / span
+                    if let s = r.steps, s.isFinite, s >= 0 { steps[bucket, default: 0] += s * share }
+                    if let k = r.kcal, k.isFinite, k >= 0 { kcal[bucket, default: 0] += k * share }
+                    cover[bucket] = min(width, (cover[bucket] ?? 0) + overlap)
+                }
+                bucket += width
+            }
+        }
+        return Set(steps.keys).union(kcal.keys).sorted().map { b in
+            HealthEnergyBucketRow(deviceId: deviceId, sourceId: sourceId, sourceKind: .thirdParty, bucketStart: b,
+                                  activeKcal: kcal[b], steps: steps[b].map { Int($0.rounded()) },
+                                  coverageSeconds: cover[b] ?? 0, sampleCount: 1)
+        }
     }
 
     public static func ingest(_ given: Input, deviceId: String, store: WhoopStore) async throws -> Result {
@@ -150,6 +194,12 @@ public enum HealthPlatformIngest {
         let streams = HealthStreamMapping.streams(heartRate: hr, respiratoryRate: resp, wristTemperatureC: temp)
         if !streams.hr.isEmpty || !streams.resp.isEmpty || !streams.skinTemp.isEmpty {
             _ = try await store.insert(streams, deviceId: deviceId)
+        }
+        if let movement = input.movement {
+            try await store.deleteHealthEnergyBuckets(deviceId: deviceId, from: input.windowStart, to: input.windowEnd)
+            let rows = movementBuckets(movement, deviceId: deviceId, sourceId: chosen?.key ?? deviceId,
+                                       from: input.windowStart, to: input.windowEnd)
+            if !rows.isEmpty { _ = try await store.upsertHealthEnergyBuckets(rows) }
         }
         let sessions = HealthStreamMapping.sessions(nights: nights, heartRate: hr, hrv: hrv)
         try await store.replaceHealthPlatformSleepSessions(sessions, deviceId: deviceId,

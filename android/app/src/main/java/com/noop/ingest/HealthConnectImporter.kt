@@ -724,6 +724,8 @@ object HealthConnectImporter {
                 val b = bucket(dayOf(r.startTime, r.startZoneOffset))
                 val src = r.metadata.dataOrigin.packageName
                 b.stepsBySource[src] = (b.stepsBySource[src] ?: 0L) + r.count
+                watchReadings.movement(r.startTime.epochSecond, r.endTime.epochSecond, r.count, null,
+                                       wearable(r.metadata))
                 spreadOverHours(r.startTime, r.endTime, r.count, zone) { hour, steps ->
                     if (hour >= hourlyStepsFrom) {
                         val byHour = stepsByHourBySource.getOrPut(hour) { HashMap() }
@@ -749,6 +751,8 @@ object HealthConnectImporter {
                 val b = bucket(dayOf(r.startTime, r.startZoneOffset))
                 val src = r.metadata.dataOrigin.packageName
                 b.activeKcalBySource[src] = (b.activeKcalBySource[src] ?: 0.0) + r.energy.inKilocalories
+                watchReadings.movement(r.startTime.epochSecond, r.endTime.epochSecond, null,
+                                       r.energy.inKilocalories, wearable(r.metadata))
                 activeKcalRecords.add(
                 KcalRecord(r.startTime.epochSecond, r.endTime.epochSecond, r.energy.inKilocalories, src))
             }

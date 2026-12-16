@@ -9015,9 +9015,9 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="watch_alarm_needs_strap">L’alarme du bracelet nécessite un bracelet. NOOP ne peut pas régler d’alarme sur une montre depuis ce téléphone. L’alarme du téléphone ci-dessus sonne à la fin de votre fenêtre, comme une alarme ordinaire. Gardez une alarme de secours pour ce que vous ne pouvez pas manquer.</string>
     <string name="watch_alarm_plain_explainer">Avec une montre, il n’y a pas de flux de battements en direct où repérer le sommeil léger. L’alarme du téléphone sonne à la fin de votre fenêtre, comme une alarme ordinaire. Gardez une alarme de secours pour ce que vous ne pouvez pas manquer.</string>
     <string name="watch_breathe_haptic_hint">Une montre a son propre exercice de respiration avec vibrations. Ouvrez-le sur votre montre.</string>
-    <string name="watch_stress_empty">Pas encore d’historique de stress. Le score de stress quotidien apparaît après quelques nuits de fréquence cardiaque de votre montre. La vue heure par heure nécessite un bracelet.</string>
-    <string name="watch_stress_hourly_title">Heure par heure</string>
-    <string name="watch_stress_hourly_body">La vue heure par heure nécessite un bracelet. Une montre ne mesure la fréquence cardiaque que toutes les quelques minutes, trop rarement pour distinguer les heures. Votre score de stress quotidien ci-dessus fonctionne toujours.</string>
+    <string name="watch_stress_empty">Pas encore d’historique de stress. Le score de stress quotidien apparaît après quelques nuits de pouls de ta montre.</string>
+    <string name="watch_stress_hourly_title">Heure par heure, estimé</string>
+    <string name="watch_stress_hourly_body">Ta montre mesure ton pouls toutes les quelques minutes, surtout quand tu es immobile. Chaque heure est estimée à partir de ces mesures, et les heures où tu as marché sont exclues. Une heure avec trop peu de mesures reste vide.</string>
     <string name="watch_steps_auto_note">Automatique prend le compte que détient Health Connect.</string>
     <string name="watch_hrs_phone_blurb">Se comporte comme un capteur Bluetooth de fréquence cardiaque standard. Partage la fréquence cardiaque en direct que reçoit NOOP, ce qui demande un bracelet ou une ceinture thoracique : une montre n’en diffuse pas toute la journée. Le partage continue jusqu’à ce que vous le coupiez.</string>
     <string name="watch_hrs_no_hr">Pas encore de fréquence cardiaque en direct. Le partage nécessite un bracelet ou une ceinture thoracique.</string>

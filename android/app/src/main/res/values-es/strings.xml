@@ -9016,9 +9016,9 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="watch_alarm_needs_strap">La alarma de la pulsera necesita una pulsera. NOOP no puede poner una alarma en un reloj desde este teléfono. La alarma del teléfono de arriba suena al final de tu ventana, como una alarma normal. Ten una alarma de respaldo para lo que no puedes perderte.</string>
     <string name="watch_alarm_plain_explainer">Con un reloj no hay un flujo de latidos en vivo donde buscar el sueño ligero. La alarma del teléfono suena al final de tu ventana, como una alarma normal. Ten una alarma de respaldo para lo que no puedes perderte.</string>
     <string name="watch_breathe_haptic_hint">Un reloj tiene su propio ejercicio de respiración con vibración. Ábrelo en tu reloj.</string>
-    <string name="watch_stress_empty">Aún no hay historial de estrés. La puntuación diaria de estrés aparece tras unas noches de frecuencia cardíaca de tu reloj. La vista hora a hora necesita una pulsera.</string>
-    <string name="watch_stress_hourly_title">Hora a hora</string>
-    <string name="watch_stress_hourly_body">La vista hora a hora necesita una pulsera. Un reloj mide la frecuencia cardíaca solo cada pocos minutos, muy pocas veces para distinguir las horas. Tu puntuación diaria de estrés de arriba sigue funcionando.</string>
+    <string name="watch_stress_empty">Aún no hay historial de estrés. La puntuación diaria de estrés aparece tras unas noches de pulso de tu reloj.</string>
+    <string name="watch_stress_hourly_title">Hora a hora, estimado</string>
+    <string name="watch_stress_hourly_body">Tu reloj lee tu pulso cada pocos minutos, sobre todo cuando estás quieto. Cada hora se estima a partir de esas lecturas y las horas en que caminaste quedan fuera. Una hora con muy pocas lecturas queda vacía.</string>
     <string name="watch_steps_auto_note">Automático toma el recuento que tiene Health Connect.</string>
     <string name="watch_hrs_phone_blurb">Actúa como un sensor Bluetooth estándar de frecuencia cardíaca. Comparte la frecuencia cardíaca en vivo que recibe NOOP, y para eso hace falta una pulsera o una banda pectoral: un reloj no la transmite todo el día. Sigue compartiendo hasta que lo desactives.</string>
     <string name="watch_hrs_no_hr">Aún no hay frecuencia cardíaca en vivo. Para compartir hace falta una pulsera o una banda pectoral.</string>

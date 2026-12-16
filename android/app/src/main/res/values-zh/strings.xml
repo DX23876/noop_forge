@@ -8822,9 +8822,9 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="watch_alarm_needs_strap">手环闹钟需要手环。NOOP 无法从这部手机在手表上设置闹钟。上方的手机闹钟会在你的时间窗口结束时作为普通闹钟响起。重要的事请另设一个备用闹钟。</string>
     <string name="watch_alarm_plain_explainer">手表没有实时心跳数据流，无法从中发现浅睡。手机闹钟会在你的时间窗口结束时作为普通闹钟响起。重要的事请另设一个备用闹钟。</string>
     <string name="watch_breathe_haptic_hint">手表有自己带振动的呼吸练习。请在手表上打开它。</string>
-    <string name="watch_stress_empty">暂无压力记录。每日压力分数会在手表记录几晚心率后出现。逐小时视图需要手环。</string>
-    <string name="watch_stress_hourly_title">逐小时</string>
-    <string name="watch_stress_hourly_body">逐小时视图需要手环。手表只每隔几分钟测一次心率，太稀疏，无法区分各个小时。上方的每日压力分数仍然可用。</string>
+    <string name="watch_stress_empty">还没有压力记录。手表记录几晚心率后会出现每日压力分数。</string>
+    <string name="watch_stress_hourly_title">逐小时（估算）</string>
+    <string name="watch_stress_hourly_body">你的手表每隔几分钟测一次脉搏，多在你静坐时测量。每个小时都根据这些读数估算，走路的小时不计入。读数太少的小时保持空白。</string>
     <string name="watch_steps_auto_note">自动：使用 Health Connect 中的计数。</string>
     <string name="watch_hrs_phone_blurb">作为标准蓝牙心率传感器使用。共享 NOOP 正在接收的实时心率，这需要手环或胸带：手表不会整天传输实时心率。共享会持续到你关闭为止。</string>
     <string name="watch_hrs_no_hr">尚无实时心率。共享需要手环或胸带。</string>

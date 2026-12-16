@@ -9085,9 +9085,9 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="watch_alarm_needs_strap">Budzik opaski wymaga opaski. NOOP nie może ustawić budzika na zegarku z tego telefonu. Budzik telefonu powyżej dzwoni pod koniec Twojego okna jako zwykły budzik. Miej budzik zapasowy na to, czego nie możesz przegapić.</string>
     <string name="watch_alarm_plain_explainer">Zegarek nie przesyła tętna na żywo, w którym dałoby się znaleźć lekki sen. Budzik telefonu dzwoni pod koniec Twojego okna jako zwykły budzik. Miej budzik zapasowy na to, czego nie możesz przegapić.</string>
     <string name="watch_breathe_haptic_hint">Zegarek ma własne ćwiczenie oddechowe z wibracjami. Otwórz je na zegarku.</string>
-    <string name="watch_stress_empty">Nie ma jeszcze historii stresu. Dzienny wynik stresu pojawi się po kilku nocach z tętnem z Twojego zegarka. Widok godzina po godzinie wymaga opaski.</string>
-    <string name="watch_stress_hourly_title">Godzina po godzinie</string>
-    <string name="watch_stress_hourly_body">Widok godzina po godzinie wymaga opaski. Zegarek mierzy tętno tylko co kilka minut, zbyt rzadko, by odróżnić godziny. Dzienny wynik stresu powyżej nadal działa.</string>
+    <string name="watch_stress_empty">Nie ma jeszcze historii stresu. Dzienny wynik stresu pojawi się po kilku nocach pulsu z zegarka.</string>
+    <string name="watch_stress_hourly_title">Godzina po godzinie, szacunkowo</string>
+    <string name="watch_stress_hourly_body">Twój zegarek mierzy puls co kilka minut, głównie gdy siedzisz spokojnie. Każda godzina jest szacowana z tych pomiarów, a godziny marszu są pomijane. Godzina ze zbyt małą liczbą pomiarów zostaje pusta.</string>
     <string name="watch_steps_auto_note">Automatycznie bierze liczbę, którą ma Health Connect.</string>
     <string name="watch_hrs_phone_blurb">Działa jak standardowy czujnik tętna Bluetooth. Udostępnia tętno na żywo odbierane przez NOOP, do czego potrzebna jest opaska lub pas piersiowy: zegarek nie przesyła go przez cały dzień. Udostępnia, dopóki tego nie wyłączysz.</string>
     <string name="watch_hrs_no_hr">Nie ma jeszcze tętna na żywo. Udostępnianie wymaga opaski lub pasa piersiowego.</string>
