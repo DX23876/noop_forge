@@ -177,6 +177,7 @@ private struct HealthFirstRunContent: View {
     /// value, else R-R-derived (the strap streams R-R even when its HR field reads 0).
     private var displayHR: Int? {
         if let hr = model.bpm, hr > 0 { return hr }
+        if let hr = model.liveBPM, hr > 0 { return hr }
         if let hr = live.heartRate, hr > 0 { return hr }
         if let last = live.rr.last, last > 0 { return Int((60_000.0 / Double(last)).rounded()) }
         return nil
@@ -340,6 +341,7 @@ private struct HeartRateSection: View {
     /// should show THIS". Falls back to the reported value, then R-R-derived, only until the median has a sample.
     private var displayHR: Int? {
         if let hr = model.bpm, hr > 0 { return hr }
+        if let hr = model.liveBPM, hr > 0 { return hr }
         if let hr = live.heartRate, hr > 0 { return hr }
         if let last = live.rr.last, last > 0 { return Int((60_000.0 / Double(last)).rounded()) }
         return nil

@@ -353,6 +353,10 @@ final class AppModel: ObservableObject {
     /// Smoothed, display-ready live heart rate , median over a short window, spike-filtered.
     /// Every screen should show THIS, not the raw per-beat value (which swings with HRV).
     @Published var bpm: Int?
+    /// The heart rate measured this moment by whatever the wearer has on (the strap's smoothed figure, else the
+    /// watch's running session), from the one live resolver (`LiveHeartRateHub.live`). A screen that works on the
+    /// pulse now (breathing, biofeedback) reads this rather than `bpm`, which only a Bluetooth device fills.
+    @Published private(set) var liveBPM: Int?
     private var hrWindow: [(t: Date, v: Double)] = []
     private var hrCancellables = Set<AnyCancellable>()
     /// Drives the READ spine off the registry's active device (#814 HIGH-1). A Devices-screen
@@ -475,6 +479,11 @@ final class AppModel: ObservableObject {
             .sink { [weak self] connected, smoothed, raw in
                 self?.liveHeartRate.updateStrap(connected: connected, bpm: smoothed ?? raw)
             }
+            .store(in: &hrCancellables)
+        liveHeartRate.$reading
+            .map { $0.flatMap { $0.source.isLive ? $0.bpm : nil } }
+            .removeDuplicates()
+            .sink { [weak self] in self?.liveBPM = $0 }
             .store(in: &hrCancellables)
         // A watch sample reaches a running cardio workout the same way a strap sample does.
         liveHeartRate.onWatchSample = { [weak self] in self?.captureWorkoutSample() }

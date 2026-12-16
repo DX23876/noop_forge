@@ -12,6 +12,9 @@ enum LiveHeartRateDemand: Hashable {
     case cardioWorkout
     /// A Live Session (the guardian) is running.
     case liveSession
+    /// A breathing or biofeedback session is open: it paces on the heart rate, so a watch wearer's watch is asked
+    /// for its live session as for the Live page.
+    case breathing
 
     /// A workout's heart rate is recorded on the phone (the keep-alive says so; the watch still discards its
     /// session at the end, since the phone's record is the one that counts).
