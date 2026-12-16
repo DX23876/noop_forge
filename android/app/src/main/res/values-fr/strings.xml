@@ -2298,6 +2298,7 @@
     <string name="push_inbox_detail">Votre propre point de terminaison peut suggérer des repas. NOOP n\'y récupère que des blocs de repas et les affiche en aperçu à confirmer. Rien n\'est enregistré sans vous et tout le reste est ignoré.</string>
     <string name="push_inbox_requires_push">Configurez et activez d\'abord l\'export.</string>
     <string name="push_error_inbox_invalid">La réponse de la boîte du récepteur n\'a pas pu être lue.</string>
+    <string name="push_error_local_day_too_large">Une journée contient plus d’entrées qu’un envoi ne peut en transporter.</string>
     <string name="push_config_required">Enregistrez un point valide et un jeton avant l’activation.</string>
     <string name="push_status_title">État</string>
     <string name="push_status_detail">Les identifiants ne figurent jamais dans l’état ni les métadonnées du Worker.</string>

@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import StrandPush
 import WhoopStore
 import XCTest
@@ -81,7 +82,7 @@ final class CorePushTests: XCTestCase {
                                               "timeZone": "Europe/Berlin", "maxDevices": 1], store: store)
         let session = try XCTUnwrap(start["session"] as? String)
         XCTAssertEqual(start["protocolVersion"] as? String, "1.1")
-        XCTAssertEqual(start["offered"] as? Int, 13)
+        XCTAssertEqual(start["offered"] as? Int, 14)
         var streams: [String] = []
         for _ in 0..<10 {
             let next = await call("push.next", ["session": session])
@@ -100,12 +101,56 @@ final class CorePushTests: XCTestCase {
         XCTAssertEqual(gone["error"] as? String, "session")
     }
 
+    /// D6 (owner, 2026-12-16): the `foodScore` stream carries the Food page's day note, worked out by the core
+    /// from the same log, with the profile the worker passes.
+    func testTheFoodScoreIsTheFoodPagesDayNote() async throws {
+        let store = try await WhoopStore.inMemory()
+        let entries = [
+            FoodLogEntry(id: "e1", loggedAt: 1_797_420_600, day: "2026-12-16", foodId: "bls:G000000", name: "Carrots",
+                         grams: 200, per100g: nil, totals: ["energy_kcal": 70, "fiber_g": 6], origin: .search,
+                         createdAt: 1_797_420_600, updatedAt: 1_797_420_600),
+            FoodLogEntry(id: "e2", loggedAt: 1_797_424_200, day: "2026-12-16", foodId: nil, name: "Cola",
+                         grams: 330, per100g: nil, totals: ["energy_kcal": 140, "sugar_g": 35], origin: .quick,
+                         createdAt: 1_797_424_200, updatedAt: 1_797_424_200),
+        ]
+        _ = try await store.saveFoodLogEntries(entries)
+        let expected = try FoodQuality.day("2026-12-16", entries: entries, male: false, usualKcal: nil,
+                                           today: "2026-12-16").get()
+        let start = await call("push.start", ["url": url, "sourceId": source, "status": 200,
+                                              "body": capabilities("1.1", ["foodScore"]), "today": "2026-12-16",
+                                              "timeZone": "Europe/Berlin", "maxDevices": 1,
+                                              "food": ["sex": "female", "dietForm": "balanced"]], store: store)
+        let session = try XCTUnwrap(start["session"] as? String)
+        let next = await call("push.next", ["session": session])
+        let batch = try XCTUnwrap(next["batch"] as? [String: Any])
+        XCTAssertEqual(batch["stream"] as? String, "foodScore")
+        let body = Data(base64Encoded: batch["body"] as! String)!
+        let lines = body.split(separator: 0x0A).map { try! JSONSerialization.jsonObject(with: $0) as! [String: Any] }
+        let records = lines.filter { ($0["key"] as? [String: Any])?["day"] != nil }
+        XCTAssertEqual(records.count, 1)
+        let data = try XCTUnwrap(records[0]["data"] as? [String: Any])
+        XCTAssertEqual(data["score"] as? Double ?? -1, expected.score, accuracy: 1e-9)
+        XCTAssertEqual(data["provisional"] as? Bool, true)
+        XCTAssertEqual(data["uncertain"] as? Bool, expected.uncertain)
+        _ = await call("push.cancel", ["session": session])
+    }
+
+    /// Review 2026-12-16: blocks acknowledged by the inbox are taken by the app for the preview, once.
+    func testTheQueuedFoodBlocksAreTakenOnce() async {
+        _ = PushFoodInbox.shared.takeQueued()
+        XCTAssertEqual(PushFoodInbox.shared.deliver("NOOP-FOOD 1\nRice, 150 g"), .accepted)
+        let first = await call("push.inboxTake", [:])
+        XCTAssertEqual(first["texts"] as? [String], ["NOOP-FOOD 1\nRice, 150 g"])
+        let second = await call("push.inboxTake", [:])
+        XCTAssertEqual(second["texts"] as? [String], [])
+    }
+
     func testTheInboxRoundHandsOverAndReturnsTheAcknowledgement() async {
         let request = await call("push.inboxRequest", ["url": url])
         XCTAssertEqual(request["url"] as? String, "https://receiver.example/push/inbox")
         XCTAssertEqual(request["ackUrl"] as? String, "https://receiver.example/push/inbox/ack")
         let body = #"{"type":"inbox","protocolVersion":"1.1","items":[{"id":"core-test-\#(UUID().uuidString)","kind":"foodBlock","text":"x"},{"id":"other","kind":"note","text":"y"}]}"#
-        _ = FoodBlockInbox.shared.takeQueued()
+        _ = PushFoodInbox.shared.takeQueued()
         let report = await call("push.inboxProcess", ["url": url, "status": 200, "body": Data(body.utf8).base64EncodedString()])
         XCTAssertEqual(report["outcome"] as? String, "received")
         XCTAssertEqual(report["handedOver"] as? Int, 1)

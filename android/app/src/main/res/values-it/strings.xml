@@ -101,6 +101,7 @@
     <string name="push_inbox_detail">Il tuo endpoint può suggerire pasti. NOOP preleva solo blocchi di cibo e li mostra come anteprima da confermare. Nulla viene registrato senza di te e tutto il resto viene scartato.</string>
     <string name="push_inbox_requires_push">Prima configura e attiva l\'esportazione.</string>
     <string name="push_error_inbox_invalid">Impossibile leggere la risposta della casella del ricevitore.</string>
+    <string name="push_error_local_day_too_large">Un giorno contiene più voci di quante un invio possa trasportarne.</string>
     <string name="push_config_required">Salva un endpoint e un token validi prima di attivare.</string>
     <string name="push_status_title">Stato</string>
     <string name="push_status_detail">Le credenziali non vengono mai mostrate nello stato o nei metadati del processo.</string>

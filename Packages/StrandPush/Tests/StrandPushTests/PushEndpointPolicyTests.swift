@@ -46,17 +46,18 @@ final class PushEndpointPolicyTests: XCTestCase {
         }
     }
 
-    /// 2026-12-16: WireGuard encrypts tailnet traffic, so cleartext HTTP to a tailnet address or MagicDNS
-    /// name is allowed. The rest of the CGNAT neighbourhood and the public internet stay refused.
+    /// 2026-12-16 (owner, D5): WireGuard encrypts tailnet traffic, so cleartext HTTP to a Tailscale ADDRESS is
+    /// allowed. A host NAME, MagicDNS under `.ts.net` included, needs HTTPS: Funnel can publish such a name to the
+    /// internet, and a name says nothing about where it resolves. The rest of CGNAT and the internet stay refused.
     func testHttpIntoTheTailnetIsAllowedAndHttpToTheInternetIsNot() {
         for raw in ["http://100.64.0.1/push", "http://100.101.102.103:8080/push", "http://100.127.255.254/",
-                    "http://[fd7a:115c:a1e0::1]/push", "http://agent.tail1234.ts.net/push", "http://Agent.Tail1234.TS.NET:8080/"] {
+                    "http://[fd7a:115c:a1e0::1]/push"] {
             XCTAssertTrue(valid(raw), raw)
         }
-        for raw in ["http://100.63.255.255/", "http://100.128.0.1/", "http://1.1.1.1/", "http://example.com/"] {
+        for raw in ["http://100.63.255.255/", "http://100.128.0.1/", "http://1.1.1.1/", "http://example.com/",
+                    "http://agent.tail1234.ts.net/push", "http://Agent.Tail1234.TS.NET:8080/"] {
             XCTAssertEqual(PushEndpointPolicy.validate(raw).problem, .httpRequiresLocalAddress, raw)
         }
-        XCTAssertEqual(PushEndpointPolicy.validate("http://agent.tail1234.ts.net/push").endpoint?.isCleartext, true)
         XCTAssertEqual(PushEndpointPolicy.validate("https://agent.tail1234.ts.net/push").endpoint?.isCleartext, false)
     }
 

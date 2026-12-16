@@ -121,6 +121,42 @@ final class WhoopStorePushSourceTests: XCTestCase {
         XCTAssertEqual(rows.map { $0.data["portionId"] }, [.null, "pot-7#1"])
     }
 
+    func testFifteenHundredEntriesOverFourteenDaysAreReadWithoutRefusal() async throws {
+        let store = try await store()
+        let days = PushDay.range(window.fromDay, window.toDay)
+        _ = try await store.saveFoodLogEntries((0..<1_500).map { entry("e\($0)", day: days[$0 % days.count]) })
+        let limit = PushStreams.food.snapshotLimits.records + 1
+        let rows = try await WhoopStorePushSource(store: store).mutableRows(PushStreams.food, deviceId: "food-log",
+                                                                           window: window, limit: limit)
+        XCTAssertEqual(rows.count, 1_500)
+    }
+
+    /// D6 (owner, 2026-12-16): the day's nutrition score, as the Food page shows it, computed by the host.
+    func testTheFoodScoreComesFromTheHostsProviderForTheWindow() async throws {
+        let store = try await store()
+        _ = try await store.saveFoodLogEntries([entry("e1")])
+        let asked = Box<[String]>([])
+        let source = WhoopStorePushSource(store: store) { from, to in
+            asked.value = [from, to]
+            return [PushFoodDayScore(day: "2026-08-18", score: 7.4, provisional: false, uncertain: true,
+                                     placedShare: 0.6, processedShare: 0.25)]
+        }
+        let rows = try await source.mutableRows(PushStreams.foodScore, deviceId: "food-log", window: window, limit: 20)
+        XCTAssertEqual(asked.value, ["2026-08-05", "2026-08-18"])
+        XCTAssertEqual(rows.map(\.key), [["day": "2026-08-18"]])
+        XCTAssertEqual(rows[0].data.names, PushStreams.foodScore.dataColumns)
+        XCTAssertEqual(rows[0].data["score"], 7.4)
+        XCTAssertEqual(rows[0].data["uncertain"], true)
+        XCTAssertEqual(rows[0].data["processedShare"], 0.25)
+        XCTAssertNoThrow(try PushProtocol.mutableBatches(version: .v1_1, stream: PushStreams.foodScore, sourceId: sourceA,
+                                                         deviceId: "food-log", window: window, records: rows))
+        let none = try await WhoopStorePushSource(store: store)
+            .mutableRows(PushStreams.foodScore, deviceId: "food-log", window: window, limit: 20)
+        XCTAssertTrue(none.isEmpty, "without a provider there is no score to send")
+        let devices = try await source.knownDeviceIds(streams: [PushStreams.foodScore])
+        XCTAssertEqual(devices, ["food-log"])
+    }
+
     func testFoodOnlyBelongsToTheFoodLogScope() async throws {
         let store = try await store()
         _ = try await store.saveFoodLogEntries([entry("e1")])

@@ -107,6 +107,7 @@
     <string name="push_inbox_detail">Lets your own endpoint suggest meals. NOOP fetches only food blocks from it and shows them as a preview you confirm. Nothing is logged without you and everything else is discarded.</string>
     <string name="push_inbox_requires_push">Set up and turn on the export first.</string>
     <string name="push_error_inbox_invalid">The receiver\'s inbox answer could not be read.</string>
+    <string name="push_error_local_day_too_large">One day holds more entries than a push can carry.</string>
     <string name="push_config_required">Save a valid endpoint and token before enabling.</string>
     <string name="push_status_title">Status</string>
     <string name="push_status_detail">Credentials are never shown in status or worker metadata.</string>

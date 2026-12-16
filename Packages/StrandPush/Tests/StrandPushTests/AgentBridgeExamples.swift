@@ -29,4 +29,11 @@ enum AgentBridgeExample {
         try PushProtocol.mutableBatches(version: .v1_1, stream: PushStreams.food, sourceId: sourceId,
                                         deviceId: PushStreams.foodDeviceId, window: window, records: records)[0]
     }
+
+    static func scoreBatch() throws -> PushBatch {
+        let score = try PushFoodDayScore(day: "2026-12-16", score: 6.8, provisional: true, uncertain: false,
+                                         placedShare: 0.94, processedShare: 0.12).record()
+        return try PushProtocol.mutableBatches(version: .v1_1, stream: PushStreams.foodScore, sourceId: sourceId,
+                                               deviceId: PushStreams.foodDeviceId, window: window, records: [score])[0]
+    }
 }

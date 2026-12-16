@@ -2296,6 +2296,7 @@
     <string name="push_inbox_detail">Dein eigener Endpunkt darf Mahlzeiten vorschlagen. NOOP holt dort nur Essensblöcke ab und zeigt sie als Vorschau, die du bestätigst. Ohne dich wird nichts eingetragen und alles andere verworfen.</string>
     <string name="push_inbox_requires_push">Richte zuerst den Export ein und schalte ihn ein.</string>
     <string name="push_error_inbox_invalid">Die Antwort des Eingangs beim Empfänger konnte nicht gelesen werden.</string>
+    <string name="push_error_local_day_too_large">Ein Tag enthält mehr Einträge, als ein Push übertragen kann.</string>
     <string name="push_config_required">Speichere vor dem Aktivieren einen gültigen Endpunkt und ein Token.</string>
     <string name="push_status_title">Status</string>
     <string name="push_status_detail">Zugangsdaten erscheinen nie im Status oder in Worker-Metadaten.</string>

@@ -189,7 +189,7 @@ public actor PushRun {
         let streams = capabilities.orderedStreams
         // The food log is its own scope: food goes only with `foodDeviceId`, and that scope carries nothing else.
         items = selected.flatMap { device in
-            let own = streams.filter { ($0 == PushStreams.food) == (device == PushStreams.foodDeviceId) }
+            let own = streams.filter { $0.isFoodLog == (device == PushStreams.foodDeviceId) }
             return own.filter { $0.delivery == .append }.map { WorkItem(deviceId: device, stream: $0) }
                 + own.filter { $0.delivery == .replaceWindow }.map { WorkItem(deviceId: device, stream: $0) }
         }
@@ -243,16 +243,17 @@ public actor PushRun {
         guard let fullWindow = PushWindow.ending(today: today, timeZone: timeZone) else {
             record(item, .rejected(PushFailure(.localData))); return nil
         }
+        let limits = item.stream.snapshotLimits
         let rows: [PushMutableRecord]
         do {
             rows = try await source.mutableRows(item.stream, deviceId: item.deviceId, window: fullWindow,
-                                                limit: PushProtocol.maxMutableSnapshotRecords + 1)
+                                                limit: limits.records + 1)
         } catch is PushProtocolError {
             record(item, .rejected(PushFailure(.localData))); return nil
         } catch {
             record(item, .rejected(PushFailure(.localDatabase))); return nil
         }
-        guard rows.count <= PushProtocol.maxMutableSnapshotRecords else {
+        guard rows.count <= limits.records else {
             record(item, .rejected(PushFailure(.localData))); return nil
         }
         let days = PushDay.range(fullWindow.fromDay, fullWindow.toDay)
@@ -263,11 +264,14 @@ public actor PushRun {
                 record(item, .rejected(PushFailure(.localData))); return nil
             }
             encoded += size
-            guard encoded <= PushProtocol.maxMutableSnapshotEncodedBytes, let day = recordDay(item.stream, row),
+            guard encoded <= limits.bytes, let day = recordDay(item.stream, row),
                   byDay[day] != nil else {
                 record(item, .rejected(PushFailure(.localData))); return nil
             }
             byDay[day]?.append(row)
+        }
+        if let perDay = limits.recordsPerDay, days.contains(where: { (byDay[$0]?.count ?? 0) > perDay }) {
+            record(item, .rejected(PushFailure(.localDayTooLarge))); return nil
         }
         var hashes: [String: String] = [:]
         for day in days {

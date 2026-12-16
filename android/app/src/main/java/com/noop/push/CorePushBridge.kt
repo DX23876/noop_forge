@@ -114,9 +114,16 @@ internal object CorePushBridge {
         ))
     }
 
-    fun start(url: String, sourceId: String, answer: Answer, today: String, timeZone: String, maxDevices: Int): Start {
-        val o = call("push.start", JSONObject().put("url", url).put("sourceId", sourceId).putAnswer(answer)
-            .put("today", today).put("timeZone", timeZone).put("maxDevices", maxDevices))
+    /**
+     * [food] is the profile the Food page scores a day with (`sex`, `dietForm`, optional `goalKcal`), for the
+     * `foodScore` stream; the core works the day notes out itself.
+     */
+    fun start(url: String, sourceId: String, answer: Answer, today: String, timeZone: String, maxDevices: Int,
+              food: JSONObject? = null): Start {
+        val args = JSONObject().put("url", url).put("sourceId", sourceId).putAnswer(answer)
+            .put("today", today).put("timeZone", timeZone).put("maxDevices", maxDevices)
+        food?.let { args.put("food", it) }
+        val o = call("push.start", args)
             ?: return Start.Settled(Outcome.Retry(PushFailure(PushFailureCode.LOCAL_DATABASE)))
         o.optJSONObject("settled")?.let { return Start.Settled(outcome(it)) }
         return Start.Session(o.getString("session"), strings(o.optJSONArray("streams")), o.optString("protocolVersion"),
@@ -162,6 +169,9 @@ internal object CorePushBridge {
     fun inboxRequest(url: String): InboxRequest? = call("push.inboxRequest", JSONObject().put("url", url))?.let {
         InboxRequest(it.getString("url"), it.headers("headers"), it.getString("ackUrl"), it.headers("ackHeaders"))
     }
+
+    /** The food blocks the inbox accepted for the preview, oldest first; each is handed out once. */
+    fun takeFoodBlocks(): List<String> = strings(call("push.inboxTake", JSONObject())?.optJSONArray("texts"))
 
     fun inboxProcess(url: String, answer: Answer): InboxReport? =
         call("push.inboxProcess", JSONObject().put("url", url).putAnswer(answer))?.let { o ->

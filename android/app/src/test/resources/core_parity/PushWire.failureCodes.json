@@ -131,6 +131,12 @@
         "code" : "LOCAL_DATABASE"
       },
       "output" : "LOCAL_DATABASE"
+    },
+    {
+      "input" : {
+        "code" : "LOCAL_DAY_TOO_LARGE"
+      },
+      "output" : "LOCAL_DAY_TOO_LARGE"
     }
   ],
   "function" : "PushWire.failureCodes"

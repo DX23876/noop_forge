@@ -2193,6 +2193,7 @@
     <string name="push_inbox_detail">允许你自己的端点建议餐食。NOOP 只从中获取食物块，并以预览形式显示，需你确认。未经你确认不会记录任何内容，其他内容一律丢弃。</string>
     <string name="push_inbox_requires_push">请先设置并开启导出。</string>
     <string name="push_error_inbox_invalid">无法读取接收端收件箱的响应。</string>
+    <string name="push_error_local_day_too_large">某一天的条目多于一次推送能携带的数量。</string>
     <string name="push_config_required">启用前请保存有效端点和令牌。</string>
     <string name="push_status_title">状态</string>
     <string name="push_status_detail">凭据绝不会出现在状态或 Worker 元数据中。</string>

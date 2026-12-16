@@ -7,8 +7,9 @@ import Foundation
 /// - Plain HTTP only to an address that cannot be reached across the public internet: a numeric loopback,
 ///   RFC 1918 private, link-local or IPv6 ULA address (protocol 1.0), and since 2026-12-16 a Tailscale address
 ///   (the CGNAT range 100.64.0.0/10, which Tailscale assigns, and IPv6 `fd7a:115c:a1e0::/48`, already inside
-///   the ULA range) or a MagicDNS name under `.ts.net`, because WireGuard encrypts tailnet traffic end to end.
-///   Every other cleartext host name (including `.local`) is refused, so DNS cannot move a cleartext request.
+///   the ULA range), because WireGuard encrypts tailnet traffic end to end. Every cleartext host NAME is
+///   refused, `.ts.net` and `.local` included (owner, D5 2026-12-16), so DNS cannot move a cleartext request;
+///   a MagicDNS name takes HTTPS (`tailscale serve` issues the certificate).
 public enum PushEndpointPolicy {
     public struct ValidEndpoint: Equatable, Sendable {
         /// The normalized URL every request goes to.
@@ -122,11 +123,12 @@ public enum PushEndpointPolicy {
     }
 
     /// Whether plain HTTP may go to this (lowercased) host: a numeric address that stays off the public
-    /// internet, or a tailnet name.
+    /// internet or inside the tailnet. A host name never qualifies, `.ts.net` included (owner, D5 2026-12-16):
+    /// Funnel can publish such a name, and a name says nothing about where it resolves.
     static func allowsCleartext(host: String) -> Bool {
         if let v4 = parseIPv4(host) { return isLocal(v4: v4) || isTailnet(v4: v4) }
         if let v6 = parseIPv6(host) { return isLocal(v6: v6) }
-        return isTailnetName(host)
+        return false
     }
 
     static func isLocal(v4 b: [UInt8]) -> Bool {
@@ -142,14 +144,6 @@ public enum PushEndpointPolicy {
         let linkLocal = b[0] == 0xFE && (b[1] & 0xC0) == 0x80
         let ula = (b[0] & 0xFE) == 0xFC   // fc00::/7, which holds Tailscale's fd7a:115c:a1e0::/48
         return loopback || linkLocal || ula
-    }
-
-    /// A MagicDNS name: at least one label before `.ts.net`.
-    static func isTailnetName(_ host: String) -> Bool {
-        let name = host.hasSuffix(".") ? String(host.dropLast()) : host
-        guard name.hasSuffix(".ts.net") else { return false }
-        let labels = name.dropLast(".ts.net".count).split(separator: ".", omittingEmptySubsequences: false)
-        return !labels.isEmpty && labels.allSatisfy { !$0.isEmpty && $0.count <= 63 }
     }
 
     /// Strict dotted quad: four decimal parts, no leading zeros beyond a lone zero.

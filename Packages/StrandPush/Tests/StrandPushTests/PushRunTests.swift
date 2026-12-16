@@ -232,6 +232,49 @@ final class PushRunTests: XCTestCase {
         XCTAssertTrue(transport.batches.isEmpty)
     }
 
+    /// Review 2026-12-16: pot portions split into ingredients reach a thousand food entries in two weeks; a
+    /// heavy logger's food must still be pushed, in bounded batches.
+    func testAHeavyFoodLogOfFourteenDaysIsPushedWhole() async throws {
+        let source = FakePushSource()
+        let days = PushDay.range("2026-08-05", "2026-08-18")
+        let rows = (0..<1_500).map { i in foodRecord(days[i % days.count], "e\(i)") }
+        source.setMutable(PushStreams.food, PushStreams.foodDeviceId, rows)
+        let transport = AckingTransport()
+        let result = try await pushOne(PushStreams.food, PushStreams.foodDeviceId, source: source, transport: transport,
+                                       progress: memoryProgress(), version: .v1_1)
+        guard case .accepted(_, let records, _, _) = result else { return XCTFail("\(result)") }
+        XCTAssertEqual(records, 1_500)
+        XCTAssertEqual(transport.batches.reduce(0) { $0 + $1.recordCount }, 1_500)
+    }
+
+    func testASingleDayBeyondTheFoodDayLimitFailsWithItsOwnReason() async throws {
+        let source = FakePushSource()
+        let rows = (0...PushStreams.food.snapshotLimits.recordsPerDay!).map { foodRecord("2026-08-18", "e\($0)") }
+        source.setMutable(PushStreams.food, PushStreams.foodDeviceId, rows)
+        let transport = AckingTransport()
+        let result = try await pushOne(PushStreams.food, PushStreams.foodDeviceId, source: source, transport: transport,
+                                       progress: memoryProgress(), version: .v1_1)
+        XCTAssertEqual(result.failure?.code, .localDayTooLarge)
+        XCTAssertFalse(result.failure!.retryable)
+        XCTAssertTrue(transport.batches.isEmpty)
+    }
+
+    func testTheFoodScoreGoesOnlyWithTheFoodLogScope() async throws {
+        let source = FakePushSource()
+        source.setMutable(PushStreams.foodScore, PushStreams.foodDeviceId, [
+            PushMutableRecord(key: ["day": "2026-08-18"], data: ["score": 7.4, "provisional": true, "uncertain": false,
+                                                                 "placedShare": 0.92, "processedShare": .null]),
+        ])
+        source.setMutable(PushStreams.journal, "strap", [journalRecord("2026-08-18", "q")])
+        let transport = AckingTransport()
+        let run = PushRun(source: source, progress: memoryProgress(), sourceId: sourceA,
+                          capabilities: PushCapabilities(version: .v1_1, streams: [PushStreams.foodScore, PushStreams.journal]),
+                          today: "2026-08-18", timeZone: utc)
+        _ = try await PushRunner.drive(run, transport: transport)
+        XCTAssertEqual(Set(transport.batches.map { "\($0.stream.wireName)@\($0.deviceId)" }),
+                       ["foodScore@food-log", "journal@strap"])
+    }
+
     func testSourceProtocolRejectionIsPermanentAndDatabaseErrorRetryable() async throws {
         let source = FakePushSource()
         source.setAppend(PushStreams.hrSample, "a", [hrRow(1)])

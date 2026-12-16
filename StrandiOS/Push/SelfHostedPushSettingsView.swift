@@ -218,6 +218,7 @@ struct SelfHostedPushSettingsView: View {
         case .httpTimeout, .httpRateLimit, .httpServer:
             text = String(localized: "The receiver is busy or failed. NOOP tries again later.")
         case .localData, .localDatabase: text = String(localized: "NOOP could not read its own data for the push.")
+        case .localDayTooLarge: text = String(localized: "One day holds more entries than a push can carry.")
         default: text = String(localized: "The receiver did not accept what NOOP sent.")
         }
         return "\(text) (\(safeCode))"

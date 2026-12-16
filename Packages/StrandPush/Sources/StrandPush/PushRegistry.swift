@@ -12,6 +12,22 @@ public enum PushSelector: String, Sendable {
     case startTs
 }
 
+/// How much of a replace-window stream one run may hold in memory: the whole window, and one day of it.
+public struct PushSnapshotLimits: Hashable, Sendable {
+    /// Records in the whole window.
+    public let records: Int
+    /// Encoded bytes of the whole window (the batches themselves are split again at 4 MiB).
+    public let bytes: Int
+    /// Records in one day, when the stream has its own bound; a day over it fails with `LOCAL_DAY_TOO_LARGE`.
+    public let recordsPerDay: Int?
+
+    public static let standard = PushSnapshotLimits(records: PushProtocol.maxMutableSnapshotRecords,
+                                                    bytes: PushProtocol.maxMutableSnapshotEncodedBytes, recordsPerDay: nil)
+    /// The food log (review 2026-12-16): a cooked pot is logged as its ingredients, so a heavy logger reaches a
+    /// thousand entries in two weeks. A thousand a day is far beyond any real day and still a bounded snapshot.
+    public static let foodLog = PushSnapshotLimits(records: 14_000, bytes: 16 * 1024 * 1024, recordsPerDay: 1_000)
+}
+
 /// One stream of the closed registry. Database tables are never discovered reflectively: a column is sent only
 /// when it is named here, and a stream only when the negotiated version carries it.
 public struct PushStream: Hashable, Sendable, CustomStringConvertible {
@@ -27,6 +43,10 @@ public struct PushStream: Hashable, Sendable, CustomStringConvertible {
     public let selector: PushSelector?
     /// The protocol minor version that introduced the stream (`1.0`, `1.1`).
     public let since: PushVersion
+    /// Replace-window streams only: how much one snapshot may hold.
+    public var snapshotLimits: PushSnapshotLimits = .standard
+    /// Whether the stream belongs to the food log's own scope (`PushStreams.foodDeviceId`) rather than a strap's.
+    public var isFoodLog: Bool { self == PushStreams.food || self == PushStreams.foodScore }
 
     public var description: String { wireName }
     public var columns: [String] { keyColumns + dataColumns }
@@ -103,14 +123,23 @@ public enum PushStreams {
         wireName: "food", delivery: .replaceWindow, keyColumns: ["day", "id"],
         dataColumns: ["loggedAt", "meal", "name", "brand", "foodId", "grams", "portionLabel", "origin",
                       "recipeId", "portionId", "nutrients", "per100g", "estimatedNutrients", "updatedAt"],
-        booleanColumns: [], selector: .day, since: .v1_1)
+        booleanColumns: [], selector: .day, since: .v1_1, snapshotLimits: .foodLog)
+    /// The day's nutrition score as the Food page shows it (owner decision D6, 2026-12-16): `score` 0 to 10
+    /// (`FoodQuality`'s day note), `provisional` for a day still being eaten, `uncertain` when too much of the
+    /// energy came from foods the log cannot place, `placedShare` and `processedShare` 0 to 1. A day the score
+    /// cannot be given for (nothing or too little logged) has no record. Computed by the host from the food log
+    /// (`WhoopStorePushSource.FoodScoreProvider`); nothing is stored.
+    public static let foodScore = PushStream(
+        wireName: "foodScore", delivery: .replaceWindow, keyColumns: ["day"],
+        dataColumns: ["score", "provisional", "uncertain", "placedShare", "processedShare"],
+        booleanColumns: ["provisional", "uncertain"], selector: .day, since: .v1_1)
 
     /// The batch scope of the `food` stream (the food log's `metricSeries` source id, `WhoopStore.foodLogSourceId`).
     public static let foodDeviceId = "food-log"
 
     public static let append: [PushStream] = [hrSample, rrInterval, event, battery, spo2Sample, skinTempSample,
                                               respSample, gravitySample]
-    public static let replaceWindow: [PushStream] = [dailyMetric, sleepSession, workout, journal, food]
+    public static let replaceWindow: [PushStream] = [dailyMetric, sleepSession, workout, journal, food, foodScore]
     public static let all: [PushStream] = append + replaceWindow
 
     public static func named(_ name: String) -> PushStream? { all.first { $0.wireName == name } }

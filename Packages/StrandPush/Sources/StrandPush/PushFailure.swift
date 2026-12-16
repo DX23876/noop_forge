@@ -26,6 +26,8 @@ public enum PushFailureCode: String, Sendable, CaseIterable {
     case inboxInvalid = "INBOX_INVALID"
     case localData = "LOCAL_DATA"
     case localDatabase = "LOCAL_DATABASE"
+    /// One day of a stream holds more records than a push may carry (`PushSnapshotLimits.recordsPerDay`).
+    case localDayTooLarge = "LOCAL_DAY_TOO_LARGE"
 }
 
 /// Carries only a category, an HTTP status and a validated receiver code: never an exception message or a

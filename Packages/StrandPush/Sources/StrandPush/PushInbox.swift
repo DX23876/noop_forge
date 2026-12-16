@@ -2,9 +2,10 @@ import Crypto
 import Foundation
 
 /// Where a food block from the agent inbox goes: the food block preview (agent bridge plan 1), never the diary.
-/// The core does not read the block: the installed receiver decides whether it is one. Until plan 1 installs a
-/// receiver, accepted texts wait in a bounded queue the preview takes them from.
-public final class FoodBlockInbox: @unchecked Sendable {
+/// The core does not read the block: the installed receiver decides whether it is one. While no receiver is
+/// installed, accepted texts wait in a bounded queue; installing one hands it what waited, and the apps can take
+/// the queue themselves (`takeQueued()`, the `push.inboxTake` op on Android).
+public final class PushFoodInbox: @unchecked Sendable {
     public enum Delivery: Equatable, Sendable {
         /// Handed to the preview (or queued for it): acknowledge as accepted.
         case accepted
@@ -17,7 +18,7 @@ public final class FoodBlockInbox: @unchecked Sendable {
     public typealias Receiver = @Sendable (String) -> Delivery
 
     /// The inbox the apps use, kept in UserDefaults (Android persists them through `CoreDefaults`).
-    public static let shared = FoodBlockInbox(store: UserDefaultsPushStore(prefix: "foodBlockInbox."))
+    public static let shared = PushFoodInbox(store: UserDefaultsPushStore(prefix: "pushFoodInbox."))
 
     static let queueKey = "queue"
     public static let maxQueued = 20
@@ -29,9 +30,20 @@ public final class FoodBlockInbox: @unchecked Sendable {
 
     public init(store: PushKeyValueStore) { self.store = store }
 
-    /// Plan 1 installs the preview here when the two plans are merged.
+    /// The preview installs itself here. Blocks acknowledged while none listened are handed to it now, oldest
+    /// first; a block it answers `deferred` stays queued for the next install or `takeQueued()`.
     public func install(_ receiver: Receiver?) {
-        lock.lock(); self.receiver = receiver; lock.unlock()
+        lock.lock()
+        self.receiver = receiver
+        let waiting = receiver == nil ? [] : queued()
+        lock.unlock()
+        guard let receiver, !waiting.isEmpty else { return }
+        var kept: [String] = []
+        for text in waiting where receiver(text) == .deferred { kept.append(text) }
+        lock.lock(); defer { lock.unlock() }
+        // Anything queued meanwhile (a concurrent round with no receiver yet) stays behind what is kept.
+        let arrived = Array(queued().dropFirst(waiting.count))
+        save(kept + arrived)
     }
 
     public func deliver(_ text: String) -> Delivery {
@@ -44,7 +56,7 @@ public final class FoodBlockInbox: @unchecked Sendable {
         guard queue.count < Self.maxQueued,
               queue.reduce(text.utf8.count, { $0 + $1.utf8.count }) <= Self.maxQueuedBytes else { return .deferred }
         queue.append(text)
-        store.set(try? PushJSON.canonical(.array(queue.map(PushValue.string))), forKey: Self.queueKey)
+        save(queue)
         return .accepted
     }
 
@@ -58,6 +70,10 @@ public final class FoodBlockInbox: @unchecked Sendable {
 
     public var queuedCount: Int { lock.lock(); defer { lock.unlock() }; return queued().count }
 
+    private func save(_ queue: [String]) {
+        store.set(queue.isEmpty ? nil : try? PushJSON.canonical(.array(queue.map(PushValue.string))), forKey: Self.queueKey)
+    }
+
     private func queued() -> [String] {
         guard let json = store.string(forKey: Self.queueKey),
               case .array(let items)? = try? PushJSON.parse(Data(json.utf8)) else { return [] }
@@ -66,7 +82,7 @@ public final class FoodBlockInbox: @unchecked Sendable {
 }
 
 /// The agent inbox (`docs/AGENT_BRIDGE.md`): NOOP asks the wearer's own push endpoint for food blocks an agent
-/// left there, hands each to `FoodBlockInbox` and then acknowledges it. It reads nothing else and runs nothing:
+/// left there, hands each to `PushFoodInbox` and then acknowledges it. It reads nothing else and runs nothing:
 /// an item of any other kind is discarded, acknowledged as such and logged without its content.
 public enum PushInbox {
     public static let maxResponseBytes = 256 * 1024
@@ -131,7 +147,7 @@ public enum PushInbox {
     /// Reads one inbox answer, hands every new food block over and returns what to acknowledge. Handing over
     /// happens before the acknowledgement is built, so an item is acknowledged only once the preview has it.
     public static func process(_ answer: PushDeliveryOutcome, endpoint: PushEndpointPolicy.ValidEndpoint,
-                               inbox: FoodBlockInbox, store: PushKeyValueStore) -> Report {
+                               inbox: PushFoodInbox, store: PushKeyValueStore) -> Report {
         let body: Data
         switch answer {
         case .failed(let failure): return Report(outcome: .failed(failure))
@@ -235,7 +251,7 @@ public enum PushInbox {
 
     /// Fetch, hand over, acknowledge. `enabled` is the inbox switch and holds only while push itself is set up.
     public static func run(enabled: Bool, endpoint: PushEndpointPolicy.ValidEndpoint, token: String, http: PushHTTP,
-                           inbox: FoodBlockInbox, store: PushKeyValueStore) async -> Report {
+                           inbox: PushFoodInbox, store: PushKeyValueStore) async -> Report {
         guard enabled else { return Report(outcome: .disabled) }
         let answer = await http.get(inboxURL(endpoint), headers: headers(token: token))
         var report = process(answer, endpoint: endpoint, inbox: inbox, store: store)

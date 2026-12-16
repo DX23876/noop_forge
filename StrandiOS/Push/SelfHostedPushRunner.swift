@@ -1,6 +1,7 @@
 #if os(iOS)
 import BackgroundTasks
 import Foundation
+import StrandCore
 import StrandPush
 import WhoopStore
 
@@ -107,31 +108,56 @@ final class SelfHostedPushRunner {
         do {
             report = try await PushClient.push(
                 endpoint: endpoint, token: token, sourceId: SelfHostedPushSettingsStore.sourceId(),
-                store: UserDefaultsPushStore(), source: WhoopStorePushSource(store: store), http: http,
+                store: UserDefaultsPushStore(),
+                source: WhoopStorePushSource(store: store, foodScores: Self.foodScores(store: store)), http: http,
                 today: PushDay.key(Date(), timeZone: .current), timeZone: .current,
                 destinationStillCurrent: { SelfHostedPushSettingsStore.endpoint?.url == url })
         } catch {
-            // Cancelled, or the destination changed mid-run: the next run starts clean.
+            // Cancelled, or the destination changed mid-run: the next run starts clean, and the inbox waits for
+            // it too, since it belongs to the destination this run was meant for.
             return false
         }
         if let streams = report.capabilities, let version = report.protocolVersion.flatMap(PushVersion.init(rawValue:)) {
             SelfHostedPushSettingsStore.recordCapabilities(streams, offered: version.streams.count, endpoint: endpoint)
         }
         SelfHostedPushSettingsStore.record(report)
-        if case .retry = report.outcome {
-            return false
-        }
+        // The inbox has its own errors and its own switch, so a push that must retry does not hold it back.
         await runInbox(endpoint: endpoint, token: token, http: http)
+        if case .retry = report.outcome { return false }
         if case .continuing = report.outcome { SelfHostedPushBackgroundScheduler.schedule(soon: true) }
         if case .terminal = report.outcome { return false }
         return true
     }
 
+    /// The food blocks the inbox accepted for the preview, oldest first, each handed out once. The Food page's
+    /// preview takes them here (or installs itself with `PushFoodInbox.shared.install`, which hands it what
+    /// waited); nothing reaches the diary until the wearer confirms a block there.
+    static func takeFoodBlocksForPreview() -> [String] {
+        PushFoodInbox.shared.takeQueued()
+    }
+
+    /// The `foodScore` stream's day notes (owner decision D6): the Food page's own resolver over the same log,
+    /// with the profile's sex, the diet plan's form and the fixed calorie goal the page also reads.
+    nonisolated static func foodScores(store: WhoopStore) -> WhoopStorePushSource.FoodScoreProvider {
+        let defaults = UserDefaults.standard
+        // `ProfileStore`'s key; the Food page reads the sex the same way.
+        let sex = (defaults.string(forKey: "profile.sex") ?? "").lowercased()
+        let male: Bool? = sex == "male" ? true : sex == "female" ? false : nil
+        let options = FoodScore.Options.forDiet(DietPlan.decode(defaults.string(forKey: DietPlan.storageKey))?.form)
+        let fixedKcal = defaults.double(forKey: FoodTargets.Keys.calories)
+        let goalKcal: Double? = fixedKcal > 0 ? fixedKcal : nil
+        return { from, to in
+            let today = PushDay.key(Date(), timeZone: .current)
+            return try await FoodDayScores.notes(store: store, fromDay: from, toDay: to, today: today, male: male,
+                                                 options: options, goalKcal: goalKcal).map(PushFoodDayScore.init)
+        }
+    }
+
     /// The agent inbox: only with its switch on, only from this endpoint. Food blocks go to the preview queue
-    /// (`FoodBlockInbox`); nothing reaches the diary until the wearer confirms it there.
+    /// (`PushFoodInbox`); nothing reaches the diary until the wearer confirms it there.
     private func runInbox(endpoint: PushEndpointPolicy.ValidEndpoint, token: String, http: PushHTTP) async {
         let report = await PushInbox.run(enabled: SelfHostedPushSettingsStore.inboxEnabled, endpoint: endpoint,
-                                         token: token, http: http, inbox: FoodBlockInbox.shared,
+                                         token: token, http: http, inbox: PushFoodInbox.shared,
                                          store: UserDefaultsPushStore())
         for line in report.log { NSLog("SelfHostedPush %@", line) }
     }
@@ -184,6 +210,13 @@ enum SelfHostedPushBackgroundScheduler {
             task.setTaskCompleted(success: success)
             task.expirationHandler = nil
         }
+    }
+}
+extension PushFoodDayScore {
+    /// The Food page's day note as a `foodScore` record (Android's core maps it the same way, `CorePush`).
+    init(_ note: FoodQuality.Note) {
+        self.init(day: note.day, score: note.score, provisional: note.provisional, uncertain: note.uncertain,
+                  placedShare: note.placedShare, processedShare: note.processedShare)
     }
 }
 #endif

@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import StrandPush
 import WhoopStore
 
@@ -42,7 +43,7 @@ enum CorePush {
             return json(["url": PushInbox.inboxURL(endpoint), "headers": withoutAuthorization(PushInbox.headers(token: "")),
                          "ackUrl": PushInbox.ackURL(endpoint), "ackHeaders": withoutAuthorization(PushInbox.ackHeaders(token: ""))])
         case "push.inboxProcess": return inboxProcess(args)
-        case "push.inboxTake": return json(["texts": FoodBlockInbox.shared.takeQueued()])
+        case "push.inboxTake": return json(["texts": PushFoodInbox.shared.takeQueued()])
         default: return nil
         }
     }
@@ -86,7 +87,10 @@ enum CorePush {
         if case .success(let parsed) = PushSession.parseCapabilities(answer) { capabilities = parsed }
         // The database is needed only when the receiver advertised a stream.
         if let capabilities, !capabilities.isEmpty, dbStore == nil { return #"{"error":"store"}"# }
-        let source: PushSnapshotSource = dbStore.map { WhoopStorePushSource(store: $0) } ?? EmptySource()
+        let source: PushSnapshotSource = dbStore.map {
+            WhoopStorePushSource(store: $0, foodScores: foodScores(args["food"] as? [String: Any], store: $0,
+                                                                   today: today, timeZone: timeZone))
+        } ?? EmptySource()
         switch PushSession.start(capabilitiesAnswer: answer, endpoint: endpoint, sourceId: sourceId, store: store,
                                  source: source, today: today, timeZone: timeZone, maxDevices: maxDevices) {
         case .settled(let outcome):
@@ -98,6 +102,22 @@ enum CorePush {
             return json(["session": id, "streams": session.capabilities.wireNames,
                          "protocolVersion": session.capabilities.version.rawValue,
                          "offered": session.capabilities.version.streams.count])
+        }
+    }
+
+    /// The `foodScore` stream's day notes (D6): `food` carries the profile the Food page uses (`sex`,
+    /// `dietForm`, optional `goalKcal`); the core works the notes out from the log as the page does.
+    static func foodScores(_ food: [String: Any]?, store: WhoopStore, today: String,
+                           timeZone: TimeZone) -> WhoopStorePushSource.FoodScoreProvider {
+        let sex = (food?["sex"] as? String ?? "").lowercased()
+        let male: Bool? = sex == "male" ? true : sex == "female" ? false : nil
+        let options = FoodScore.Options.forDiet((food?["dietForm"] as? String).flatMap(DietForm.init(rawValue:)))
+        let goalKcal = (food?["goalKcal"] as? NSNumber)?.doubleValue
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return { from, to in
+            try await FoodDayScores.notes(store: store, fromDay: from, toDay: to, today: today, male: male,
+                                          options: options, goalKcal: goalKcal, calendar: calendar).map(PushFoodDayScore.init)
         }
     }
 
@@ -150,7 +170,7 @@ enum CorePush {
 
     private static func inboxProcess(_ args: [String: Any]) -> String {
         guard let endpoint = endpoint(args) else { return #"{"error":"endpoint"}"# }
-        let report = PushInbox.process(answer(args), endpoint: endpoint, inbox: FoodBlockInbox.shared, store: store)
+        let report = PushInbox.process(answer(args), endpoint: endpoint, inbox: PushFoodInbox.shared, store: store)
         let outcome: String
         var failure: Any = NSNull()
         switch report.outcome {
@@ -192,5 +212,13 @@ enum CorePush {
         func appendPage(_ stream: PushStream, deviceId: String, sweep: PushSweep, afterPosition: Int64,
                         limit: Int) async throws -> PushAppendPage { PushAppendPage(records: [], sweep: sweep) }
         func mutableRows(_ stream: PushStream, deviceId: String, window: PushWindow, limit: Int) async throws -> [PushMutableRecord] { [] }
+    }
+}
+
+extension PushFoodDayScore {
+    /// The Food page's day note as a `foodScore` record (the iPhone maps it the same way, `SelfHostedPushRunner`).
+    init(_ note: FoodQuality.Note) {
+        self.init(day: note.day, score: note.score, provisional: note.provisional, uncertain: note.uncertain,
+                  placedShare: note.placedShare, processedShare: note.processedShare)
     }
 }

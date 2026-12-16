@@ -20,9 +20,10 @@ final class PushProtocolTests: XCTestCase {
                        ["hrSample", "rrInterval", "event", "battery", "spo2Sample", "skinTempSample", "respSample", "gravitySample"])
     }
 
-    func testVersionOneZeroIsExactlyTheTwelveStreamsAndOneOneOnlyAddsFood() {
+    func testVersionOneZeroIsExactlyTheTwelveStreamsAndOneOneOnlyAddsFoodAndItsScore() {
         XCTAssertEqual(PushVersion.v1_0.streams.count, 12)
-        XCTAssertEqual(PushVersion.v1_1.streams.map(\.wireName), PushVersion.v1_0.streams.map(\.wireName) + ["food"])
+        XCTAssertEqual(PushVersion.v1_1.streams.map(\.wireName),
+                       PushVersion.v1_0.streams.map(\.wireName) + ["food", "foodScore"])
         XCTAssertEqual(PushVersion.acceptHeader, "1.1,1.0")
     }
 

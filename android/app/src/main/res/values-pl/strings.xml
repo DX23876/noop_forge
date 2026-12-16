@@ -2290,6 +2290,7 @@
     <string name="push_inbox_detail">Twój własny endpoint może proponować posiłki. NOOP pobiera z niego tylko bloki jedzenia i pokazuje je jako podgląd do potwierdzenia. Nic nie zostanie zapisane bez Ciebie, a reszta jest odrzucana.</string>
     <string name="push_inbox_requires_push">Najpierw skonfiguruj i włącz eksport.</string>
     <string name="push_error_inbox_invalid">Nie udało się odczytać odpowiedzi skrzynki odbiorcy.</string>
+    <string name="push_error_local_day_too_large">Jeden dzień zawiera więcej wpisów, niż może przenieść wysyłka.</string>
     <string name="push_config_required">Przed włączeniem zapisz prawidłowy endpoint i token.</string>
     <string name="push_status_title">Stan</string>
     <string name="push_status_detail">Dane logowania nigdy nie pojawiają się w stanie ani metadanych Workera.</string>

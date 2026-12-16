@@ -189,6 +189,7 @@ class SelfHostedPushWorker(
         val start = CorePushBridge.start(
             url = endpoint.url, sourceId = sourceId, answer = capabilities,
             today = LocalDate.now(zone).toString(), timeZone = zone.id, maxDevices = MAX_DEVICES_PER_RUN,
+            food = foodScoreProfile(),
         )
         val outcome = when (start) {
             is CorePushBridge.Start.Settled -> start.outcome
@@ -205,7 +206,9 @@ class SelfHostedPushWorker(
                 }
             }
         }
-        if (outcome !is CorePushBridge.Outcome.Retry) runInbox(settings, endpoint, http)
+        // The inbox has its own errors and its own switch, so a push that must retry does not hold it back.
+        runInbox(settings, endpoint, http)
+        FoodBlockPreviewHandOff.drain()
         return when (outcome) {
             CorePushBridge.Outcome.Complete -> ExecutionOutcome(Execution.COMPLETE)
             CorePushBridge.Outcome.Continuing -> ExecutionOutcome(Execution.CONTINUE)
@@ -267,6 +270,13 @@ class SelfHostedPushWorker(
             android.util.Log.i(TAG, "inbox round skipped")
         }
     }
+
+    /** The profile the Food page scores a day with, for the `foodScore` stream (D6); the core does the rest. */
+    private fun foodScoreProfile(): org.json.JSONObject? = runCatching {
+        val food = org.json.JSONObject().put("sex", com.noop.ui.ProfileStore.from(applicationContext).sex)
+        com.noop.core.CoreDietPlan.load(applicationContext)?.form?.let { food.put("dietForm", it) }
+        food
+    }.getOrNull()
 
     /** The progress protocol 1.0 kept in Android's encrypted preferences moves to the core once per install. */
     private fun adoptLegacyProgressOnce(settings: SelfHostedPushSettings) {

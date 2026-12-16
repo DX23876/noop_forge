@@ -6,10 +6,19 @@ import WhoopStore
 /// SQL identifiers come only from the fixed registry; everything else is a bind argument. Every read finishes
 /// before the call returns, and a SQL-side size estimate runs before any unbounded text is materialised.
 public struct WhoopStorePushSource: PushSnapshotSource {
+    /// The day scores of `fromDay...toDay` (`foodScore`), worked out by the host from the food log with the
+    /// wearer's profile and diet form (StrandCore's `FoodQuality`, which this package does not depend on).
+    public typealias FoodScoreProvider = @Sendable (_ fromDay: String, _ toDay: String) async throws -> [PushFoodDayScore]
+
     private let store: WhoopStore
+    private let foodScores: FoodScoreProvider?
     private var reader: any DatabaseReader { store.registryWriter }
 
-    public init(store: WhoopStore) { self.store = store }
+    /// Without `foodScores` the `foodScore` stream sends empty days.
+    public init(store: WhoopStore, foodScores: FoodScoreProvider? = nil) {
+        self.store = store
+        self.foodScores = foodScores
+    }
 
     /// 4 KiB per row covers the boxed values and JSON syntax; text counts at 6 times its UTF-8 length, the
     /// most JSON escaping can grow it; a blob is never sent.
@@ -30,8 +39,8 @@ public struct WhoopStorePushSource: PushSnapshotSource {
 
     public func knownDeviceIds(streams: Set<PushStream>) async throws -> [String] {
         let append = PushStreams.append.filter(streams.contains).map(\.wireName)
-        let mutable = PushStreams.replaceWindow.filter { streams.contains($0) && $0 != PushStreams.food }.map(\.wireName)
-        let wantsFood = streams.contains(PushStreams.food)
+        let mutable = PushStreams.replaceWindow.filter { streams.contains($0) && !$0.isFoodLog }.map(\.wireName)
+        let wantsFood = streams.contains(where: \.isFoodLog)
         return try await reader.read { db in
             // The bucket log names every device with append rows without scanning the raw tables.
             var sql = "SELECT id AS deviceId FROM device WHERE id <> ''"
@@ -123,10 +132,11 @@ public struct WhoopStorePushSource: PushSnapshotSource {
     // MARK: - Replace window
 
     public func mutableRows(_ stream: PushStream, deviceId: String, window: PushWindow, limit: Int) async throws -> [PushMutableRecord] {
-        precondition((1...PushProtocol.maxMutableSnapshotRecords + 1).contains(limit))
+        precondition((1...stream.snapshotLimits.records + 1).contains(limit))
         guard stream.delivery == .replaceWindow else { throw PushProtocolError("\(stream) is not a replace_window stream") }
-        if stream == PushStreams.food {
+        if stream.isFoodLog {
             guard deviceId == PushStreams.foodDeviceId else { return [] }
+            if stream == PushStreams.foodScore { return try await scoreRows(window: window, limit: limit) }
             return try await foodRows(window: window, limit: limit)
         }
         let columns = stream.columns.map { "\"\($0)\"" }.joined(separator: ", ")
@@ -147,6 +157,14 @@ public struct WhoopStorePushSource: PushSnapshotSource {
                 return PushMutableRecord(key: values.key, data: values.data)
             }
         }
+    }
+
+    private func scoreRows(window: PushWindow, limit: Int) async throws -> [PushMutableRecord] {
+        guard let foodScores else { return [] }
+        let scores = try await foodScores(window.fromDay, window.toDay)
+            .filter { $0.day >= window.fromDay && $0.day <= window.toDay }
+        guard scores.count < limit else { throw PushProtocolError("food score snapshot exceeds the window limit") }
+        return try scores.sorted { $0.day < $1.day }.map { try $0.record() }
     }
 
     /// The food log of the window through `WhoopStore`'s own reader, one record per entry. `portionId` comes
@@ -213,6 +231,37 @@ public enum PushFoodRecord {
             "per100g": try entry.per100g.map(nutrients) ?? .null,
             "estimatedNutrients": .array(Set(entry.estimatedKeys).sorted().map(PushValue.string)),
             "updatedAt": .int(Int64(entry.updatedAt)),
+        ])
+    }
+}
+
+/// One day's nutrition score for the `foodScore` stream, as the host's `FoodScoreProvider` worked it out.
+public struct PushFoodDayScore: Equatable, Sendable {
+    public var day: String
+    /// 0 to 10, the Food page's day note.
+    public var score: Double
+    /// A day still being eaten (today).
+    public var provisional: Bool
+    /// Too much of the energy came from foods the log cannot place.
+    public var uncertain: Bool
+    /// Share of the energy from foods whose group is known, 0 to 1.
+    public var placedShare: Double
+    /// Share of the energy from highly processed foods, when any food knew its class.
+    public var processedShare: Double?
+
+    public init(day: String, score: Double, provisional: Bool, uncertain: Bool, placedShare: Double,
+                processedShare: Double?) {
+        self.day = day; self.score = score; self.provisional = provisional; self.uncertain = uncertain
+        self.placedShare = placedShare; self.processedShare = processedShare
+    }
+
+    func record() throws -> PushMutableRecord {
+        guard PushDay.isValid(day), score.isFinite, placedShare.isFinite, processedShare?.isFinite ?? true else {
+            throw PushProtocolError("food score is not a finite day value")
+        }
+        return PushMutableRecord(key: ["day": .string(day)], data: [
+            "score": .double(score), "provisional": .bool(provisional), "uncertain": .bool(uncertain),
+            "placedShare": .double(placedShare), "processedShare": processedShare.map(PushValue.double) ?? .null,
         ])
     }
 }

@@ -26,12 +26,17 @@ final class AgentBridgeDocTests: XCTestCase {
     }
 
     func testEveryExampleIsPresent() throws {
-        XCTAssertEqual(Set(try Self.examples().keys), ["food-batch", "food-ack", "capabilities", "inbox", "inbox-ack", "error"])
+        XCTAssertEqual(Set(try Self.examples().keys), ["food-batch", "food-ack", "food-score-batch", "capabilities", "inbox", "inbox-ack", "error"])
     }
 
     func testTheFoodBatchIsExactlyWhatNoopSends() throws {
         let example = try XCTUnwrap(Self.examples()["food-batch"])
         XCTAssertEqual(example + "\n", text(try AgentBridgeExample.batch().body))
+    }
+
+    func testTheFoodScoreBatchIsExactlyWhatNoopSends() throws {
+        let example = try XCTUnwrap(Self.examples()["food-score-batch"])
+        XCTAssertEqual(example + "\n", text(try AgentBridgeExample.scoreBatch().body))
     }
 
     func testTheFoodAcknowledgementIsAccepted() throws {
@@ -42,12 +47,12 @@ final class AgentBridgeDocTests: XCTestCase {
     func testTheCapabilityDocumentParses() throws {
         let caps = try PushCapabilities.parse(Data(XCTUnwrap(Self.examples()["capabilities"]).utf8))
         XCTAssertEqual(caps.version, .v1_1)
-        XCTAssertEqual(caps.wireNames, ["dailyMetric", "food"])
+        XCTAssertEqual(caps.wireNames, ["dailyMetric", "food", "foodScore"])
     }
 
     func testTheInboxExampleYieldsTheDocumentedAcknowledgement() throws {
         let examples = try Self.examples()
-        let inbox = FoodBlockInbox(store: MemoryPushStore())
+        let inbox = PushFoodInbox(store: MemoryPushStore())
         let endpoint = PushEndpointPolicy.validate("https://receiver.example/push").endpoint!
         let report = PushInbox.process(.response(status: 200, body: Data(try XCTUnwrap(examples["inbox"]).utf8)),
                                        endpoint: endpoint, inbox: inbox, store: MemoryPushStore())
@@ -65,7 +70,8 @@ final class AgentBridgeDocTests: XCTestCase {
     /// The tailnet rule the document states.
     func testTheDocumentedCleartextRuleHolds() {
         XCTAssertNotNil(PushEndpointPolicy.validate("http://100.100.1.2/push").endpoint)
-        XCTAssertNotNil(PushEndpointPolicy.validate("http://agent.tailnet-1234.ts.net/push").endpoint)
+        XCTAssertNil(PushEndpointPolicy.validate("http://agent.tailnet-1234.ts.net/push").endpoint)
+        XCTAssertNotNil(PushEndpointPolicy.validate("https://agent.tailnet-1234.ts.net/push").endpoint)
         XCTAssertNil(PushEndpointPolicy.validate("http://receiver.local/push").endpoint)
         XCTAssertNil(PushEndpointPolicy.validate("http://203.0.113.9/push").endpoint)
     }

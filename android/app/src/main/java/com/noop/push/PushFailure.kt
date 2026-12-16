@@ -38,6 +38,7 @@ enum class PushFailureCode {
     LOCAL_DATA,
     LOCAL_DATABASE,
     INBOX_INVALID,
+    LOCAL_DAY_TOO_LARGE,
 }
 
 data class PushFailure(
@@ -137,6 +138,7 @@ internal fun pushFailureMessage(context: Context, failure: PushFailure): String 
         PushFailureCode.LOCAL_DATA -> context.getString(R.string.push_error_local_data)
         PushFailureCode.LOCAL_DATABASE -> context.getString(R.string.push_error_local_database)
         PushFailureCode.INBOX_INVALID -> context.getString(R.string.push_error_inbox_invalid)
+        PushFailureCode.LOCAL_DAY_TOO_LARGE -> context.getString(R.string.push_error_local_day_too_large)
     }
     return failure.receiverCode?.let { "$base ($it)" } ?: base
 }

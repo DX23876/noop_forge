@@ -41,14 +41,14 @@ func foodBlock(_ id: String, _ text: String = "NOOP-FOOD 1\nmeal: lunch\nRice, 1
 final class PushInboxTests: XCTestCase {
     private let endpoint = PushEndpointPolicy.validate("https://receiver.example/push?k=1").endpoint!
 
-    private func round(_ server: FakeInboxEndpoint, inbox: FoodBlockInbox, store: PushKeyValueStore = MemoryPushStore(),
+    private func round(_ server: FakeInboxEndpoint, inbox: PushFoodInbox, store: PushKeyValueStore = MemoryPushStore(),
                        enabled: Bool = true) async -> PushInbox.Report {
         await PushInbox.run(enabled: enabled, endpoint: endpoint, token: "t0ken", http: server, inbox: inbox, store: store)
     }
 
     func testTheSwitchOffMeansNoRequestAtAll() async {
         let server = FakeInboxEndpoint(items: [foodBlock("a")])
-        let inbox = FoodBlockInbox(store: MemoryPushStore())
+        let inbox = PushFoodInbox(store: MemoryPushStore())
         let report = await round(server, inbox: inbox, enabled: false)
         XCTAssertEqual(report.outcome, .disabled)
         XCTAssertTrue(server.gets.isEmpty)
@@ -57,7 +57,7 @@ final class PushInboxTests: XCTestCase {
 
     func testTheInboxLivesBesideTheEndpointAndKeepsItsQuery() async {
         let server = FakeInboxEndpoint(items: [foodBlock("a")])
-        _ = await round(server, inbox: FoodBlockInbox(store: MemoryPushStore()))
+        _ = await round(server, inbox: PushFoodInbox(store: MemoryPushStore()))
         XCTAssertEqual(server.gets.first?.0, "https://receiver.example/push/inbox?k=1")
         XCTAssertEqual(server.gets.first?.1["Authorization"], "Bearer t0ken")
         XCTAssertEqual(server.acks.first?.0, "https://receiver.example/push/inbox/ack?k=1")
@@ -69,7 +69,7 @@ final class PushInboxTests: XCTestCase {
                                             .response(status: 200, body: FakeInboxEndpoint.document([]))] {
             let server = FakeInboxEndpoint(items: [])
             server.answer = answer
-            let report = await round(server, inbox: FoodBlockInbox(store: MemoryPushStore()))
+            let report = await round(server, inbox: PushFoodInbox(store: MemoryPushStore()))
             XCTAssertEqual(report.outcome, .received)
             XCTAssertTrue(server.acks.isEmpty)
         }
@@ -78,13 +78,13 @@ final class PushInboxTests: XCTestCase {
     func testAnEndpointWithoutAnInboxIsNoError() async {
         let server = FakeInboxEndpoint(items: [])
         server.answer = .response(status: 404, body: Data())
-        let report = await round(server, inbox: FoodBlockInbox(store: MemoryPushStore()))
+        let report = await round(server, inbox: PushFoodInbox(store: MemoryPushStore()))
         XCTAssertEqual(report.outcome, .unavailable)
     }
 
     func testOneFoodBlockIsHandedToThePreviewQueueAndAcknowledged() async {
         let server = FakeInboxEndpoint(items: [foodBlock("a")])
-        let inbox = FoodBlockInbox(store: MemoryPushStore())
+        let inbox = PushFoodInbox(store: MemoryPushStore())
         let report = await round(server, inbox: inbox)
         XCTAssertEqual(report.handedOver, 1)
         XCTAssertEqual(inbox.takeQueued(), ["NOOP-FOOD 1\nmeal: lunch\nRice, 150 g"])
@@ -96,13 +96,34 @@ final class PushInboxTests: XCTestCase {
 
     func testManyBlocksGoToTheInstalledReceiverInOrder() async {
         let server = FakeInboxEndpoint(items: (1...3).map { foodBlock("b\($0)", "block \($0)") })
-        let inbox = FoodBlockInbox(store: MemoryPushStore())
+        let inbox = PushFoodInbox(store: MemoryPushStore())
         let received = Box<[String]>([])
         inbox.install { text in received.value.append(text); return .accepted }
         let report = await round(server, inbox: inbox)
         XCTAssertEqual(received.value, ["block 1", "block 2", "block 3"])
         XCTAssertEqual(report.handedOver, 3)
         XCTAssertEqual(inbox.queuedCount, 0)
+    }
+
+    /// Review 2026-12-16: blocks acknowledged while no preview listened must reach it once one is installed.
+    func testInstallingAReceiverHandsItTheQueuedBlocksOnce() {
+        let inbox = PushFoodInbox(store: MemoryPushStore())
+        XCTAssertEqual(inbox.deliver("a"), .accepted)
+        XCTAssertEqual(inbox.deliver("b"), .accepted)
+        let received = Box<[String]>([])
+        inbox.install { text in received.value.append(text); return .accepted }
+        XCTAssertEqual(received.value, ["a", "b"])
+        XCTAssertEqual(inbox.queuedCount, 0)
+        inbox.install { text in received.value.append(text); return .accepted }
+        XCTAssertEqual(received.value, ["a", "b"], "a block is handed over once")
+    }
+
+    func testABlockTheReceiverCannotTakeYetStaysQueued() {
+        let inbox = PushFoodInbox(store: MemoryPushStore())
+        _ = inbox.deliver("a")
+        _ = inbox.deliver("b")
+        inbox.install { $0 == "a" ? .accepted : .deferred }
+        XCTAssertEqual(inbox.takeQueued(), ["b"])
     }
 
     func testEverythingButFoodBlocksIsDiscardedAcknowledgedAndLoggedWithoutContent() async {
@@ -113,7 +134,7 @@ final class PushInboxTests: XCTestCase {
             ["id": "x4", "kind": "foodBlock"],
             ["id": "no spaces allowed", "kind": "foodBlock", "text": "x"],
         ])
-        let inbox = FoodBlockInbox(store: MemoryPushStore())
+        let inbox = PushFoodInbox(store: MemoryPushStore())
         let report = await round(server, inbox: inbox)
         XCTAssertEqual(inbox.queuedCount, 0)
         XCTAssertEqual(report.discarded, 4)
@@ -126,7 +147,7 @@ final class PushInboxTests: XCTestCase {
 
     func testAReceiverRefusalIsAcknowledgedAsDiscarded() async {
         let server = FakeInboxEndpoint(items: [foodBlock("a", "not a block")])
-        let inbox = FoodBlockInbox(store: MemoryPushStore())
+        let inbox = PushFoodInbox(store: MemoryPushStore())
         inbox.install { _ in .rejected(reason: "not_food_block") }
         _ = await round(server, inbox: inbox)
         XCTAssertEqual(server.lastAckItems, [["id": "a", "reason": "not_food_block", "status": "discarded"]])
@@ -134,7 +155,7 @@ final class PushInboxTests: XCTestCase {
 
     func testTheAcknowledgementIsSentOnlyAfterTheHandover() async {
         let server = FakeInboxEndpoint(items: [foodBlock("a")])
-        let inbox = FoodBlockInbox(store: MemoryPushStore())
+        let inbox = PushFoodInbox(store: MemoryPushStore())
         let acksAtHandover = Box<Int?>(nil)
         inbox.install { _ in acksAtHandover.value = server.acks.count; return .accepted }
         _ = await round(server, inbox: inbox)
@@ -145,7 +166,7 @@ final class PushInboxTests: XCTestCase {
     func testARepeatedItemIsAcknowledgedAgainButNeverHandedOverTwice() async {
         let server = FakeInboxEndpoint(items: [foodBlock("a")])
         server.ackStatus = 500
-        let inbox = FoodBlockInbox(store: MemoryPushStore())
+        let inbox = PushFoodInbox(store: MemoryPushStore())
         let store = MemoryPushStore()
         let received = Box(0)
         inbox.install { _ in received.value += 1; return .accepted }
@@ -159,8 +180,8 @@ final class PushInboxTests: XCTestCase {
 
     func testAFullQueueDefersWithoutAcknowledging() async {
         let store = MemoryPushStore()
-        let inbox = FoodBlockInbox(store: store)
-        for i in 0..<FoodBlockInbox.maxQueued { XCTAssertEqual(inbox.deliver("q\(i)"), .accepted) }
+        let inbox = PushFoodInbox(store: store)
+        for i in 0..<PushFoodInbox.maxQueued { XCTAssertEqual(inbox.deliver("q\(i)"), .accepted) }
         let server = FakeInboxEndpoint(items: [foodBlock("late")])
         let report = await round(server, inbox: inbox)
         XCTAssertEqual(report.deferred, 1)
@@ -176,7 +197,7 @@ final class PushInboxTests: XCTestCase {
                      #"not json"#] {
             let server = FakeInboxEndpoint(items: [])
             server.answer = .response(status: 200, body: Data(body.utf8))
-            let inbox = FoodBlockInbox(store: MemoryPushStore())
+            let inbox = PushFoodInbox(store: MemoryPushStore())
             let report = await round(server, inbox: inbox)
             XCTAssertEqual(report.outcome, .failed(PushFailure(.inboxInvalid)), body)
             XCTAssertTrue(server.acks.isEmpty)
@@ -185,7 +206,7 @@ final class PushInboxTests: XCTestCase {
 
     func testOnlyFiftyItemsAreTakenPerRound() async {
         let server = FakeInboxEndpoint(items: (1...60).map { foodBlock("i\($0)", "t\($0)") })
-        let inbox = FoodBlockInbox(store: MemoryPushStore())
+        let inbox = PushFoodInbox(store: MemoryPushStore())
         inbox.install { _ in .accepted }
         let report = await round(server, inbox: inbox)
         XCTAssertEqual(report.handedOver, 50)
