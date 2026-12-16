@@ -24,7 +24,7 @@ import kotlin.coroutines.resumeWithException
  * (`CorePushBridge`) says what to send where and reads every answer; this class only adds the bearer token,
  * which never reaches the core, compresses batch bodies, and turns a socket failure into a safe category.
  */
-class PushHttpTransport(
+internal class PushHttpTransport(
     private val bearerToken: String,
     private val client: OkHttpClient = defaultClient(),
 ) {
