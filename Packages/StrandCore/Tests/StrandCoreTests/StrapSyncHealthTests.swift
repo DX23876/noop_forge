@@ -1,0 +1,123 @@
+import XCTest
+import WhoopProtocol
+import WhoopStore
+@testable import StrandCore
+
+/// When the strap's history stops arriving (`StrapSyncHealth`) and when a switched-off handshake is tried again
+/// (`HelloRetrySchedule`).
+///
+/// 2026-12-09: a WHOOP MG's handshake was switched off after three unanswered tries on 2026-12-07 and never tried
+/// again. For two days only live heart rate arrived, no motion, steps or sleep data, and no screen the wearer looks
+/// at said so. The night was found from heart rate alone, short and mostly awake.
+final class StrapSyncHealthTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private func ago(hours: Double) -> Date { now.addingTimeInterval(-hours * 3_600) }
+
+    private func facts(connected: Bool = true, connectedFor hours: Double? = 5, handshakeOff: Bool = false,
+                       pairingRefused: Bool = false) -> StrapLinkFacts {
+        StrapLinkFacts(hasStrap: true, connected: connected,
+                       connectedSince: hours.map { ago(hours: $0) },
+                       handshakeOff: handshakeOff, pairingRefused: pairingRefused)
+    }
+
+    // MARK: - The handshake is tried again
+
+    func testALatchFromBeforeTheScheduleIsDueAtOnce() {
+        XCTAssertTrue(HelloRetrySchedule.isDue(latchedAt: nil, retries: 0, now: now))
+    }
+
+    func testTheFirstRetryWaitsAnHour() {
+        XCTAssertFalse(HelloRetrySchedule.isDue(latchedAt: ago(hours: 0.9), retries: 0, now: now))
+        XCTAssertTrue(HelloRetrySchedule.isDue(latchedAt: ago(hours: 1), retries: 0, now: now))
+    }
+
+    func testEachFailedRetryWaitsLongerUpToSixHours() {
+        XCTAssertFalse(HelloRetrySchedule.isDue(latchedAt: ago(hours: 2.9), retries: 1, now: now))
+        XCTAssertTrue(HelloRetrySchedule.isDue(latchedAt: ago(hours: 3), retries: 1, now: now))
+        XCTAssertFalse(HelloRetrySchedule.isDue(latchedAt: ago(hours: 5.9), retries: 2, now: now))
+        XCTAssertTrue(HelloRetrySchedule.isDue(latchedAt: ago(hours: 6), retries: 2, now: now))
+        XCTAssertFalse(HelloRetrySchedule.isDue(latchedAt: ago(hours: 5.9), retries: 40, now: now))
+        XCTAssertTrue(HelloRetrySchedule.isDue(latchedAt: ago(hours: 6), retries: 40, now: now))
+    }
+
+    // MARK: - The warning
+
+    func testHistoryArrivingShowsNothing() {
+        XCTAssertNil(StrapSyncHealth.warning(facts(), lastHistoryAt: ago(hours: 1), lastSeenAt: ago(hours: 0),
+                                             now: now))
+    }
+
+    func testNoStrapShowsNothing() {
+        let none = StrapLinkFacts(hasStrap: false, connected: false, connectedSince: nil, handshakeOff: false,
+                                  pairingRefused: false)
+        XCTAssertNil(StrapSyncHealth.warning(none, lastHistoryAt: nil, lastSeenAt: nil, now: now))
+    }
+
+    func testASwitchedOffHandshakeWithOnlyLiveHeartRateWarnsSinceTheLastHistory() {
+        let warning = StrapSyncHealth.warning(facts(handshakeOff: true), lastHistoryAt: ago(hours: 45),
+                                              lastSeenAt: ago(hours: 0), now: now)
+        XCTAssertEqual(warning, StrapSyncWarning(kind: .noHistory, cause: .handshakeOff, since: ago(hours: 45),
+                                                 urgent: true))
+    }
+
+    func testAKnownCauseWarnsEvenBetweenLinks() {
+        let warning = StrapSyncHealth.warning(facts(connected: false, connectedFor: nil, handshakeOff: true),
+                                              lastHistoryAt: ago(hours: 5), lastSeenAt: ago(hours: 0.1), now: now)
+        XCTAssertEqual(warning?.cause, .handshakeOff)
+        XCTAssertEqual(warning?.urgent, false)
+    }
+
+    func testARefusedPairingNamesItsCause() {
+        let warning = StrapSyncHealth.warning(facts(connected: false, connectedFor: nil, pairingRefused: true),
+                                              lastHistoryAt: ago(hours: 8), lastSeenAt: ago(hours: 8), now: now)
+        XCTAssertEqual(warning?.kind, .noHistory)
+        XCTAssertEqual(warning?.cause, .pairingRefused)
+    }
+
+    func testAConnectedStrapWithNoHistoryAndNoKnownCauseStillWarns() {
+        let warning = StrapSyncHealth.warning(facts(), lastHistoryAt: ago(hours: 4), lastSeenAt: ago(hours: 0),
+                                              now: now)
+        XCTAssertEqual(warning?.kind, .noHistory)
+        XCTAssertEqual(warning?.cause, .unknown)
+    }
+
+    func testAFreshLinkGetsTimeToCatchUp() {
+        XCTAssertNil(StrapSyncHealth.warning(facts(connectedFor: 0.2), lastHistoryAt: ago(hours: 30),
+                                             lastSeenAt: ago(hours: 0), now: now))
+    }
+
+    func testAShortGapIsNoWarning() {
+        XCTAssertNil(StrapSyncHealth.warning(facts(handshakeOff: true), lastHistoryAt: ago(hours: 2),
+                                             lastSeenAt: ago(hours: 0), now: now))
+    }
+
+    func testAStrapAwayForLongerThanSixHoursIsOutOfRangeNotAPairingFault() {
+        let warning = StrapSyncHealth.warning(facts(connected: false, connectedFor: nil),
+                                              lastHistoryAt: ago(hours: 7), lastSeenAt: ago(hours: 7), now: now)
+        XCTAssertEqual(warning, StrapSyncWarning(kind: .outOfRange, cause: .unknown, since: ago(hours: 7),
+                                                 urgent: false))
+    }
+
+    func testAStrapAwayForAShortWhileShowsNothing() {
+        XCTAssertNil(StrapSyncHealth.warning(facts(connected: false, connectedFor: nil),
+                                             lastHistoryAt: ago(hours: 2), lastSeenAt: ago(hours: 2), now: now))
+    }
+
+    // MARK: - Read from the store
+
+    func testTheStoreSuppliesTheLastHistoryAndTheLastLiveHeartRate() async throws {
+        let store = try await WhoopStore.inMemory()
+        let t = Int(now.timeIntervalSince1970)
+        let historyEnd = t - 45 * 3_600
+        try await store.insert(Streams(hr: [HRSample(ts: t - 60, bpm: 60)],
+                                       gravity: [GravitySample(ts: historyEnd - 60, x: 0, y: 0, z: 1),
+                                                 GravitySample(ts: historyEnd, x: 0, y: 0, z: 1)]),
+                               deviceId: "my-whoop")
+        try await store.insert(Streams(gravity: [GravitySample(ts: t - 60, x: 0, y: 0, z: 1)]),
+                               deviceId: "another-strap")
+        let warning = await StrapSyncHealth.read(store: store, deviceId: "my-whoop", facts: facts(handshakeOff: true),
+                                                 now: now)
+        XCTAssertEqual(warning?.since, Date(timeIntervalSince1970: TimeInterval(historyEnd)))
+        XCTAssertEqual(warning?.cause, .handshakeOff)
+    }
+}

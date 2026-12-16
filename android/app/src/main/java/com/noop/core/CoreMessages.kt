@@ -15,7 +15,20 @@ object CoreMessages {
         val priority: String, val destination: String?, val read: Boolean, val updatedAt: Long,
         /** "new", "week" or "older" (`AppMessageGroup`), and whether the coach wrote it. */
         val group: String = "new", val coach: Boolean = false,
+        /** A letter (`AppMessageKind.isLetter`): it opens as a page (`CoachLetterPage`). */
+        val letter: Boolean = false,
+        /** A tip's place in the app (`HelpTarget`), where tapping it leads. */
+        val helpTarget: String? = null,
     )
+
+    /** A letter laid out by the core (`CoachLetter`), the same on both phones. */
+    data class Letter(
+        val id: String, val from: String, val date: String, val openLabel: String, val title: String,
+        val paragraphs: List<String>, val figures: List<Figure>, val signature: String,
+        /** The evening letter's journal question, its answer once given, and the button words. */
+        val question: String? = null, val answer: Boolean? = null, val yes: String = "", val no: String = "",
+    )
+    data class Figure(val label: String, val valueText: String, val share: Float, val beforeShare: Float?, val changeText: String?)
 
     /** What adding a message answers: the new list, its id and words, and the budget kind for `notify.decide`. */
     data class Posted(val inbox: String, val id: String, val isNew: Boolean, val title: String, val body: String,
@@ -56,7 +69,8 @@ object CoreMessages {
             val r = arr?.optJSONObject(i) ?: return@mapNotNull null
             Row(r.optString("id"), r.optString("kind"), r.optString("title"), r.optString("body"), r.optString("topic"),
                 r.optString("priority"), if (r.isNull("destination")) null else r.optString("destination"),
-                r.optBoolean("read"), r.optLong("updatedAt"), r.optString("group", "new"), r.optBoolean("coach"))
+                r.optBoolean("read"), r.optLong("updatedAt"), r.optString("group", "new"), r.optBoolean("coach"),
+                r.optBoolean("letter"), if (r.isNull("helpTarget") || !r.has("helpTarget")) null else r.optString("helpTarget"))
         }
         return Listed(o.optString("inbox"), rows, o.optInt("unread"))
     }
@@ -68,6 +82,60 @@ object CoreMessages {
     fun readAll(inbox: String?): String? = mark("messages.readAll", inbox) {}
     fun dismiss(inbox: String?, id: String): String? = mark("messages.dismiss", inbox) { put("id", id) }
     fun remove(inbox: String?, kind: String): String? = mark("messages.remove", inbox) { put("kind", kind) }
+    fun removeAnswered(inbox: String?, id: String, action: String): String? =
+        mark("messages.removeAnswered", inbox) { put("id", id); put("action", action) }
+
+    /** The letter [id] laid out for its page, or null when it is not a letter or not in [inbox]. */
+    fun letter(inbox: String?, id: String, coachName: String): Letter? {
+        val o = call("messages.letter", JSONObject().put("inbox", inbox ?: "").put("id", id).put("coachName", coachName)
+            .put("now", nowSec())) ?: return null
+        fun opt(k: String) = if (!o.has(k) || o.isNull(k)) null else o.optString(k)
+        val ps = o.optJSONArray("paragraphs")
+        val fs = o.optJSONArray("figures")
+        return Letter(
+            id, o.optString("from"), o.optString("date"), o.optString("openLabel"), o.optString("title"),
+            (0 until (ps?.length() ?: 0)).map { ps!!.getString(it) },
+            (0 until (fs?.length() ?: 0)).mapNotNull { i ->
+                fs?.optJSONObject(i)?.let { f ->
+                    Figure(f.optString("label"), f.optString("valueText"), f.optDouble("share").toFloat(),
+                           if (f.isNull("beforeShare") || !f.has("beforeShare")) null else f.optDouble("beforeShare").toFloat(),
+                           if (f.isNull("changeText") || !f.has("changeText")) null else f.optString("changeText"))
+                }
+            },
+            o.optString("signature"),
+            question = opt("question"), answer = if (o.has("answer") && !o.isNull("answer")) o.optBoolean("answer") else null,
+            yes = o.optString("yes"), no = o.optString("no"),
+        ).takeIf { opt("title") != null }
+    }
+
+    /** Yes or no on an evening letter's question: the new list and the journal row and day to save it to. */
+    data class Answered(val inbox: String, val journalId: String, val day: String)
+
+    fun answerQuestion(inbox: String?, id: String, yes: Boolean): Answered? {
+        val o = call("messages.answerQuestion", JSONObject().put("inbox", inbox ?: "").put("id", id).put("answer", yes)
+            .put("now", nowSec())) ?: return null
+        if (!o.has("journalId")) return null
+        return Answered(o.optString("inbox"), o.optString("journalId"), o.optString("day"))
+    }
+
+    /** The unread letter to open by itself now ("popup" mode), marked so it opens only once; null when none. */
+    fun popupLetter(inbox: String?, mode: String): Pair<String, String>? {
+        val o = call("messages.popupLetter", JSONObject().put("inbox", inbox ?: "").put("mode", mode).put("now", nowSec()))
+            ?: return null
+        val id = if (o.isNull("id") || !o.has("id")) return null else o.optString("id")
+        return o.optString("inbox") to id
+    }
+
+    /** Stores the coach's own words for a letter (`AppMessage.letter`). */
+    fun setLetterText(inbox: String?, id: String, text: String): String? =
+        mark("messages.setLetter", inbox) { put("id", id); put("text", text) }
+
+    /** How letters reach the wearer (`CoachLetterMode`): "popup", "inbox" or "off"; same key as the iPhone. */
+    const val LETTER_MODE_KEY = "messages.letters.mode"
+
+    /** How letters arrive (`popup`, `inbox`, `off`), where the picker on the messages page stores it. */
+    fun letterMode(context: android.content.Context): String =
+        com.noop.ui.NoopPrefs.of(context).getString(LETTER_MODE_KEY, "popup") ?: "popup"
 
     /** The page's topics (`AppMessageTopics.all`), each with a switch for its notifications. */
     val topics = listOf("strap", "sleep", "body", "activity", "goals", "data", "coach")

@@ -3,8 +3,18 @@ import XCTest
 @testable import NOOP_Staging
 
 final class NomicTextEmbeddingProviderTests: XCTestCase {
-    func testBundledModelLoadsRetrievesAndUnloads() async throws {
-        let provider = NomicTextEmbeddingProvider()
+    /// The model is no longer bundled (2026-12-12): the app downloads it once. The test reads the copy that
+    /// `Tools/bootstrap-nomic.sh` leaves in the checkout, and skips where the checkout has none.
+    func testDownloadedModelLoadsRetrievesAndUnloads() async throws {
+        let model = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Vendor/Nomic/Resources")
+            .appendingPathComponent(NomicTextEmbeddingProvider.bundledFilename)
+            .appendingPathExtension(NomicTextEmbeddingProvider.bundledExtension)
+        guard FileManager.default.fileExists(atPath: model.path) else {
+            throw XCTSkip("No Nomic model in Vendor/Nomic/Resources; run Tools/bootstrap-nomic.sh")
+        }
+        let provider = NomicTextEmbeddingProvider(modelURL: model)
         let initiallyLoaded = await provider.isLoaded()
         XCTAssertFalse(initiallyLoaded)
 

@@ -39,7 +39,7 @@ final class TrainingProgressModel: ObservableObject {
 
     func name(_ track: ProgressTrack) -> String {
         switch track.subject {
-        case .lift(let id): return names[id] ?? String(localized: "Exercise")
+        case .lift(let id): return names[id].map { ExerciseNameText.title(id: id, fallback: $0) } ?? String(localized: "Exercise")
         case .sport(let label, _): return WorkoutSource.localizedDisplaySport(label)
         }
     }
@@ -194,7 +194,7 @@ private struct ProgressTrackLink: View {
     var showsSymbol = true
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .headline) private var symbolWidth: CGFloat = 28
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
 

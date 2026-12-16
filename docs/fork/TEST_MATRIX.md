@@ -96,6 +96,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 |---|---|
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreAcknowledgementsTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/RealDataLabPassTests.swift` | 1 |
+| `Packages/StrandCore/Tests/StrandCoreTests/BackupRoundTripBenchTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/EnergyRealDataComparisonTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/ProjectFeedTests.swift` | 1 |
 | `Packages/StrandCore/Tests/StrandCoreTests/RawHistoryArchiveReplayTests.swift` | 2 |
@@ -106,7 +107,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | `Packages/WhoopStore/Tests/WhoopStoreTests/AndroidDaoColumnsTests.swift` | 1 |
 | `Packages/WhoopStore/Tests/WhoopStoreTests/BackupSettingsTests.swift` | 1 |
 | `Packages/WhoopStore/Tests/WhoopStoreTests/CompactPushedStreamsBenchTests.swift` | 1 |
-| `Packages/WhoopStore/Tests/WhoopStoreTests/CompactSampleLayoutBenchTests.swift` | 1 |
+| `Packages/WhoopStore/Tests/WhoopStoreTests/CompactSampleLayoutBenchTests.swift` | 2 |
 | `Packages/WhoopStore/Tests/WhoopStoreTests/HostWriteTrackerTests.swift` | 1 |
 | `StrandTests/AlarmWakeTimeLabellingTests.swift` | 1 |
 | `StrandTests/EnergyRefreshWindowTests.swift` | 3 |
@@ -115,6 +116,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | `StrandTests/PostOffloadCostBenchmarkTests.swift` | 1 |
 | `StrandTests/RealDataAnalysisSnapshotTests.swift` | 2 |
 | `StrandTests/XiaomiImporterIntegrationTests.swift` | 1 |
+| `StrandiOSTests/NomicTextEmbeddingProviderTests.swift` | 1 |
 | `Tools/MemoryBench/Tests/memorybenchTests/SplitTests.swift` | 1 |
 | `Tools/test_compare_analysis_snapshots.py` | 2 |
 | `Tools/test_home_i18n.py` | 1 |

@@ -107,39 +107,92 @@ struct JournalAnswerSwitch: View {
     }
 }
 
-/// A drawn face for the mood and tension scales: a ring, two eyes and a mouth whose curve runs from a frown
-/// (-1) to a smile (1). Drawn in one line weight, so the five steps read as one set instead of five emoji.
-struct JournalFace: Shape {
-    /// -1 frown, 0 straight, 1 smile.
-    var curve: CGFloat
-    /// A wavy mouth for the tense end of the tension scale.
-    var wavy = false
+/// A yellow smiley for the feeling scales (owner 2026-12-12: the line faces were hard to tell apart). Five clearly
+/// different faces from the worst step (0) to the best (4): sad brows and a deep frown, a frown, a straight mouth, a
+/// smile, and a wide open grin with laughing eyes. The tense end of the tension scale bites its teeth instead.
+struct JournalSmiley: View {
+    /// 0 the worst step … 4 the best.
+    let mood: Int
+    var tense = false
+    var size: CGFloat = 28
+
+    var body: some View {
+        let m = max(0, min(4, mood))
+        ZStack {
+            Circle().fill(StrandPalette.signalYellow)
+            JournalSmileyFills(mood: m).fill(StrandPalette.inkOnBright)
+            JournalSmileyLines(mood: m, tense: tense)
+                .stroke(StrandPalette.inkOnBright,
+                        style: StrokeStyle(lineWidth: size * 0.075, lineCap: .round, lineJoin: .round))
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// The filled parts: the eyes as dots (not on the best step, whose eyes laugh) and the best step's open mouth.
+private struct JournalSmileyFills: Shape {
+    let mood: Int
 
     func path(in rect: CGRect) -> Path {
         var p = Path()
         let r = min(rect.width, rect.height) / 2
         let c = CGPoint(x: rect.midX, y: rect.midY)
-        p.addEllipse(in: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-        let eyeY = c.y - r * 0.22
-        for dx in [-r * 0.34, r * 0.34] {
-            p.addEllipse(in: CGRect(x: c.x + dx - r * 0.07, y: eyeY - r * 0.07, width: r * 0.14, height: r * 0.14))
-        }
-        let mouthY = c.y + r * 0.32
-        let half = r * 0.40
-        p.move(to: CGPoint(x: c.x - half, y: mouthY))
-        if wavy {
-            p.addCurve(to: CGPoint(x: c.x + half, y: mouthY),
-                       control1: CGPoint(x: c.x - half * 0.3, y: mouthY - r * 0.22),
-                       control2: CGPoint(x: c.x + half * 0.3, y: mouthY + r * 0.22))
+        if mood < 4 {
+            for dx in [-r * 0.34, r * 0.34] {
+                p.addEllipse(in: CGRect(x: c.x + dx - r * 0.085, y: c.y - r * 0.32, width: r * 0.17, height: r * 0.24))
+            }
         } else {
-            p.addQuadCurve(to: CGPoint(x: c.x + half, y: mouthY),
-                           control: CGPoint(x: c.x, y: mouthY + curve * r * 0.34))
+            let y = c.y + r * 0.12
+            p.move(to: CGPoint(x: c.x - r * 0.48, y: y))
+            p.addLine(to: CGPoint(x: c.x + r * 0.48, y: y))
+            p.addQuadCurve(to: CGPoint(x: c.x - r * 0.48, y: y), control: CGPoint(x: c.x, y: y + r * 0.78))
+            p.closeSubpath()
         }
         return p
     }
 }
 
-/// The glyph for one step of a feeling scale: a drawn face for mood and tension, the battery for energy.
+/// The drawn lines: brows on the worst step, laughing eyes on the best, and every mouth but the open one.
+private struct JournalSmileyLines: Shape {
+    let mood: Int
+    let tense: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let r = min(rect.width, rect.height) / 2
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: c.x + x * r, y: c.y + y * r) }
+        switch mood {
+        case 0:
+            // Brows: sad ones rise to the middle, a tense face's fall to it.
+            let inner: CGFloat = tense ? -0.42 : -0.62, outer: CGFloat = tense ? -0.6 : -0.44
+            p.move(to: pt(-0.56, outer)); p.addLine(to: pt(-0.18, inner))
+            p.move(to: pt(0.56, outer)); p.addLine(to: pt(0.18, inner))
+            if tense {
+                // Teeth set: a zigzag mouth.
+                p.move(to: pt(-0.44, 0.42))
+                for (i, x) in stride(from: -0.30 as CGFloat, through: 0.44, by: 0.148).enumerated() {
+                    p.addLine(to: pt(x, i % 2 == 0 ? 0.30 : 0.42))
+                }
+            } else {
+                p.move(to: pt(-0.42, 0.52)); p.addQuadCurve(to: pt(0.42, 0.52), control: pt(0, 0.08))
+            }
+        case 1:
+            p.move(to: pt(-0.36, 0.46)); p.addQuadCurve(to: pt(0.36, 0.46), control: pt(0, 0.26))
+        case 2:
+            p.move(to: pt(-0.34, 0.38)); p.addLine(to: pt(0.34, 0.38))
+        case 3:
+            p.move(to: pt(-0.42, 0.24)); p.addQuadCurve(to: pt(0.42, 0.24), control: pt(0, 0.66))
+        default:
+            for x in [-0.34 as CGFloat, 0.34] {
+                p.move(to: pt(x - 0.15, -0.16)); p.addQuadCurve(to: pt(x + 0.15, -0.16), control: pt(x, -0.46))
+            }
+        }
+        return p
+    }
+}
+
+/// The glyph for one step of a feeling scale: a yellow smiley for the feelings, the battery for energy.
 struct JournalScaleGlyph: View {
     let scale: String
     let step: Int
@@ -152,11 +205,9 @@ struct JournalScaleGlyph: View {
                 .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(color)
         default:
-            let curves: [CGFloat] = JournalTint.lowIsGood.contains(scale) ? [0.9, 0.45, 0, -0.45, -0.9] : [-0.9, -0.45, 0, 0.45, 0.9]
+            // The good end is the high step, except on the scales whose low end is the good one.
             let i = max(0, min(4, step - 1))
-            JournalFace(curve: curves[i], wavy: scale == "tension" && i == 4)
-                .stroke(color, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
-                .frame(width: 22, height: 22)
+            JournalSmiley(mood: JournalTint.lowIsGood.contains(scale) ? 4 - i : i, tense: scale == "tension")
         }
     }
 

@@ -116,7 +116,14 @@
   "v112-compact-gravitySample",
   "v113-compact-rrInterval",
   "v114-whoop4-aux-sample",
-  "v115-apple-watch-device-id"
+  "v115-training-plan",
+  "v116-routine-set-tempo-rir",
+  "v117-athlete-profile",
+  "v118-studio-feedback",
+  "v119-hidden-pattern",
+  "v120-pattern-experiment",
+  "v121-interval-templates-and-laps",
+  "v122-apple-watch-device-id"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -3654,6 +3661,18 @@
      "affinity": "TEXT",
      "notNull": false,
      "default": null
+    },
+    {
+     "name": "tempo",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "targetRIR",
+     "affinity": "REAL",
+     "notNull": false,
+     "default": null
     }
    ],
    "primaryKey": [
@@ -6853,6 +6872,442 @@
    "primaryKey": [
     "deviceId",
     "ts"
+   ],
+   "indices": []
+  },
+  "trainingPlan": {
+   "platform": "ios_only",
+   "reason": "Fork Training Studio (GRDB v115): one row per Studio plan, the plan as JSON with its status. Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "json",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "status",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "createdAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "updatedAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": []
+  },
+  "athleteProfile": {
+   "platform": "ios_only",
+   "reason": "Fork Training Studio (GRDB v117): the personal athlete model, one row per day the daily analysis computed it, the profile as JSON. Derived; Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "json",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "computedAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "day"
+   ],
+   "indices": []
+  },
+  "studioFeedback": {
+   "platform": "ios_only",
+   "reason": "Fork Training Studio (GRDB v118): the wearer's answers about a Studio plan (feeling after a session, a week, an exercise, a session's length), one row per answer, the id naming what it is about. Input; Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "planId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "kind",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "sessionId",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "family",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "exerciseId",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "value",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "createdAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": [
+    {
+     "name": "studioFeedback_plan_day",
+     "unique": false,
+     "columns": [
+      "planId",
+      "day"
+     ]
+    }
+   ]
+  },
+  "hiddenPattern": {
+   "platform": "ios_only",
+   "reason": "Fork memory coach (GRDB v119): hidden patterns the weekly search found in the wearer's own history and the verdict of the days after each find. Derived; Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "feature",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "outcome",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "lag",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "condition",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "effect",
+     "affinity": "REAL",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "standardized",
+     "affinity": "REAL",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "pairs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "p",
+     "affinity": "REAL",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "foundDay",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "forward",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "state",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "suggestable",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "computedDay",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": []
+  },
+  "patternExperiment": {
+   "platform": "ios_only",
+   "reason": "Fork memory coach (GRDB v120): the wearer's answers to suggestions grown from hidden patterns and the two-week experiments they ran. The wearer's own decisions, not derived; Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "feature",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "outcome",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "lag",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "condition",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "intended",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "state",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "offeredDay",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "decidedDay",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "startDay",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "endDay",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "reason",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "verdict",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "difference",
+     "affinity": "REAL",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "keptDays",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "knownDays",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": []
+  },
+  "intervalTemplate": {
+   "platform": "ios_only",
+   "reason": "Fork intervals (GRDB v121): the wearer's own interval templates as JSON. The wearer's input, not derived; Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "json",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "updatedAt",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": []
+  },
+  "workoutLap": {
+   "platform": "ios_only",
+   "reason": "Fork intervals (GRDB v121): the phases a guided workout ran, one row each. A record of the session, not derived; Android writes and reads it through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "deviceId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "startTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "sport",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "idx",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "kind",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "seconds",
+     "affinity": "REAL",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "meters",
+     "affinity": "REAL",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "skipped",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "targetZone",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "deviceId",
+    "startTs",
+    "sport",
+    "idx"
    ],
    "indices": []
   }

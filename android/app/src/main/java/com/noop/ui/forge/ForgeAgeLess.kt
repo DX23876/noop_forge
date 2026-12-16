@@ -289,6 +289,9 @@ private fun LeversCard(week: CoreAgeLess.Week) {
                 }
                 Text(stringResource(R.string.forge_join_arrow, valueText(lever.component, lever.current), valueText(lever.component, lever.next)),
                      style = Forge.type.caption, color = Forge.colors.textSecondary)
+                // iOS `ForgeAgeLessPlanButton` under the lever's values: the three training levers into the followed
+                // Studio plan, or into a new one (draws nothing for the other levers).
+                com.noop.ui.forge.studio.ForgeAgeLessPlanButton(lever.component)
                 Bar(position = (-lever.years / biggest).coerceIn(0.0, 1.0), target = null, filled = true)
             }
         }

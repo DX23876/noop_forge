@@ -26,7 +26,7 @@ struct FoodNoteLine: View {
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 48)
-            .background(ForgeColor.card, in: .rect(cornerRadius: ForgeRadius.card))
+            .background(ForgeCardSurface(radius: ForgeRadius.card))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

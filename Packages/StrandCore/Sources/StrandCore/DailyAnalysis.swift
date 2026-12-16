@@ -991,9 +991,40 @@ public final class DailyAnalysis {
                                      })
             await JournalSources.run(reader: reader, days: days, now: now)
             await JournalEffectsPass.run(reader: reader, now: now, force: true)
+        case .athleteModel:
+            try await runAthleteModelPass(store: store, now: now, force: true)
+        case .hiddenPatterns:
+            let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+            let reader = StoreReader(store: store, activeDeviceId: (try? registry.activeDeviceId()) ?? deviceId,
+                                     registeredWhoopIds: ((try? registry.all()) ?? []).compactMap {
+                                         $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
+                                     })
+            await HiddenPatternsPass.run(reader: reader, now: now, force: true)
         case .publish:
             await repo.refresh(days: 120)
         }
+    }
+
+    /// The athlete model's step (`AthleteModelPass`): reads the fused sessions only when today's profile is still
+    /// owed (or `force`, the rebuild), so a second pass on the same day costs one indexed read. A forced run that
+    /// stores nothing leaves the rebuild step owed.
+    func runAthleteModelPass(store: WhoopStore, now: Date, force: Bool) async throws {
+        let today = StoreReader.localDayKey(now)
+        if !force {
+            guard await AthleteModelPass.needsRun(store: store, today: today) else { return }
+        }
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        let reader = StoreReader(store: store, activeDeviceId: (try? registry.activeDeviceId()) ?? deviceId,
+                                 registeredWhoopIds: ((try? registry.all()) ?? []).compactMap {
+                                     $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
+                                 })
+        let nowTs = Int(now.timeIntervalSince1970)
+        let sessions = await repo.trainingSessions(from: nowTs - AthleteModelPass.historyDays * 86_400,
+                                                   to: nowTs + 86_400)
+        let written = await AthleteModelPass.run(reader: reader, sessions: sessions, maxHeartRate: maxHeartRateToday,
+                                                 enteredVO2max: profile.enteredVO2max(), sex: profile.sex, now: now,
+                                                 force: force)
+        if force, written == nil { throw RebuildUnfinished() }
     }
 
     /// The rebuild's daily step: every day scored again, and done only once the queue has drained.
@@ -2001,6 +2032,12 @@ public final class DailyAnalysis {
         // only the executor the reads resume on changes. Diagnostic (#691) lines are computed inside (pure
         // inputs) and returned so they can be replayed through `host.diagnostic` here, in the SAME order.
         let computedId = deviceId + "-noop"
+        // One-time repair (2026-12-11): nights the old sleep-mark path locked as hand corrections go back to
+        // detection before the scan decides which days to reuse, so their days are scored again this pass.
+        let releasedMarkLocks = await SleepMarkBounds.repairMarkLocks(store: store, computedId: computedId, now: now)
+        if releasedMarkLocks > 0 {
+            host.diagnostic("sleep marks: released \(releasedMarkLocks) night(s) locked by a mark", domain: nil)
+        }
         // Bind `deviceId` (a MainActor instance `let`) to a local Sendable `String` so the @Sendable
         // detached closure captures the VALUE, never `self` (which would be an isolation violation).
         let ownerFallbackId = deviceId
@@ -2030,7 +2067,9 @@ public final class DailyAnalysis {
         let spo2CandidateDisplayOn = settings.spo2CandidateDisplay
         // Deliberate semantic invalidation seam. Bump only when unchanged inputs intentionally produce a
         // different score. Profile/toggle values are stored separately in a stable textual signature.
-        let scoringVersion = 1
+        // 2 (#111): the WHOOP 4.0 beat gate is off by default. A testing build scored 4.0 days with it, which
+        // left days with exercise at an Effort near zero from unchanged inputs; this re-derives the window once.
+        let scoringVersion = 2
         // Every day this pass will walk, in the same derivation the loop below uses, so the per-day
         // weight map is keyed identically to the days it is looked up by.
         let scanDayKeys = (0..<maxDays).map {
@@ -3420,6 +3459,37 @@ public final class DailyAnalysis {
                                                          unchangedDays: reusedDaySet,
                                                          tzOffsetSeconds: tzOffset)
         markPostLoopPhase("selfHeal")
+        // ── The wearer's own sleep marks bound each DETECTED night (owner 2026-11-25; no lock 2026-12-11) ──
+        // A "going to sleep" tap in a night's first half moves its start, an "I'm awake" tap in its second half
+        // its end (`SleepMarkBounds.bounded`). Applied to this pass's fresh detection, so the day cycle, the
+        // day's sleep fold and persistence all read the bounded night, and stored as a DETECTED row, so the
+        // next pass detects the night again and it grows with the data instead of staying where the sync was
+        // when the tap first applied. A night that overlaps a hand correction is left to that correction.
+        var markBoundedByStart: [Int: CachedSleepSession] = [:]
+        let detectedForMarks = scoredNights.flatMap(\.cachedSleep)
+        if let firstDetected = detectedForMarks.map(\.startTs).min() {
+            let marks = await SleepMarkBounds.marks(
+                store: store,
+                fromDay: StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(firstDetected - 86_400))),
+                toDay: StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now))))
+            if !marks.bedtimes.isEmpty || !marks.wakes.isEmpty {
+                let editedSpans = editedRows.map { (start: $0.effectiveStartTs, end: $0.endTs) }
+                for session in detectedForMarks
+                where !editedSpans.contains(where: { session.startTs < $0.end && $0.start < session.endTs }) {
+                    guard let bounded = SleepMarkBounds.bounded(session, bedtimes: marks.bedtimes,
+                                                                wakes: marks.wakes) else { continue }
+                    markBoundedByStart[session.startTs] = bounded
+                    if sleepTraceActive {
+                        host.diagnostic("sleep marks: night \(session.startTs) bounded to "
+                            + "\(bounded.effectiveStartTs)..\(bounded.endTs)", domain: .sleep)
+                    }
+                }
+            }
+        }
+        /// The detected sessions with the marks applied, for every reader below.
+        func markBounded(_ sleeps: [CachedSleepSession]) -> [CachedSleepSession] {
+            markBoundedByStart.isEmpty ? sleeps : sleeps.map { markBoundedByStart[$0.startTs] ?? $0 }
+        }
         var cycleCandidates: [(owner: String, priority: Int)] = regDevices
             .map { device in
                 let priority: Int
@@ -3451,7 +3521,7 @@ public final class DailyAnalysis {
             nights: scoredNights.map { night in
                 DayCycleIntelligenceIntegration.Night(
                     daily: night.daily,
-                    sleeps: night.cachedSleep,
+                    sleeps: markBounded(night.cachedSleep),
                     workouts: night.workouts,
                     owner: resolvedScoreOwnerByDay[night.daily.day] ?? regActiveId,
                     reused: unmovedDays.contains(night.daily.day),
@@ -3558,7 +3628,12 @@ public final class DailyAnalysis {
                 // every night. `effectiveStartTs` (the #318 user-corrected onset) is preserved on the row.
                 dayEditedRows = Self.editedRowsForDay(editedRows, day: night.daily.day,
                                                       tzOffsetSeconds: Self.utcOffset(forDayKey: night.daily.day))
-                let editsByStart = Dictionary(dayEditedRows.map { ($0.startTs, $0) }, uniquingKeysWith: { a, _ in a })
+                var editsByStart = Dictionary(dayEditedRows.map { ($0.startTs, $0) }, uniquingKeysWith: { a, _ in a })
+                // A night the marks bounded folds like a correction of its detected twin: same key, narrower
+                // window, clipped stages. A hand correction of the same night wins.
+                for session in night.cachedSleep where editsByStart[session.startTs] == nil {
+                    if let bounded = markBoundedByStart[session.startTs] { editsByStart[session.startTs] = bounded }
+                }
                 daily = sleepEditedDaily(night.daily, detected: night.cachedSleep, editsByStart: editsByStart,
                                          habitualMidsleepSec: habitualMidsleepSec)
             }
@@ -3717,7 +3792,7 @@ public final class DailyAnalysis {
                 restPoints.append(MetricPoint(day: daily.day, key: keys.everydayModerate, value: Double(m.everydayModerate)))
                 restPoints.append(MetricPoint(day: daily.day, key: keys.everydayVigorous, value: Double(m.everydayVigorous)))
             }
-            cachedSleep.append(contentsOf: night.cachedSleep)
+            cachedSleep.append(contentsOf: markBounded(night.cachedSleep))
             // Keep the analytics detector as an enrichment input for real imported/manual workouts, but do
             // not publish its generic bouts. The opt-in Today card is the single confirmation boundary for
             // creating a visible workout; this pass neither creates nor reconciles `sport="detected"` rows.
@@ -4300,29 +4375,6 @@ public final class DailyAnalysis {
             unfinishedPasses += 1
             return
         }
-        // ── The wearer's own sleep marks bound the night they fall in (owner, 2026-11-25) ────────────────────
-        // A "going to sleep" tap in a night's first half moves its start, an "I'm awake" tap in its second half
-        // its end (`SleepMarkBounds`). Applied as a correction of the night's times is, through the shared edit
-        // (`SleepNightEdit.editTimes`): only narrowing, so the stages are clipped, not invented; the row is
-        // marked edited, so later passes keep the wearer's bounds and do not detect the old ones again.
-        if !cachedSleepKept.isEmpty {
-            let firstDay = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(
-                (cachedSleepKept.map(\.startTs).min() ?? now) - 86_400)))
-            let lastDay = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
-            let marks = await SleepMarkBounds.marks(store: store, fromDay: firstDay, toDay: lastDay)
-            if !marks.bedtimes.isEmpty || !marks.wakes.isEmpty {
-                for session in cachedSleepKept where !session.userEdited {
-                    guard let bounds = SleepMarkBounds.bounds(start: session.effectiveStartTs, end: session.endTs,
-                                                              bedtimes: marks.bedtimes, wakes: marks.wakes) else { continue }
-                    let result = await SleepNightEdit.editTimes(store: store, ownerIds: [computedId], group: [session],
-                                                                newStartTs: bounds.start, newEndTs: bounds.end, now: now)
-                    if case .success = result {
-                        host.diagnostic("sleep marks: night \(session.startTs) bounded to \(bounds.start)..\(bounds.end)",
-                                        domain: nil)
-                    }
-                }
-            }
-        }
         // ── Persist per-epoch motion (H8) beside each kept session's stagesJSON ──────────────────────────
         // The sleepSession rows exist now (just upserted), so the targeted motion UPDATE lands. Persist ONLY
         // for the sessions actually kept (not edited/dismissed), keyed by the detected start `analyzeDay`
@@ -4499,7 +4551,8 @@ public final class DailyAnalysis {
             let steps = Dictionary(await repo.resolvedSteps(from: stepsFrom, to: newestDay).values
                 .map { ($0.day, $0.value) }, uniquingKeysWith: { first, _ in first })
             await Self.runHealthspanPass(store: store, strapId: deviceId, computedId: computedId,
-                                         age: profile.age, sex: profile.sex, hrMaxOverride: profile.hrMaxOverride,
+                                         age: profile.age, exactAge: profile.exactAge, sex: profile.sex,
+                                         hrMaxOverride: profile.hrMaxOverride,
                                          measuredMaxHR: measuredMaxHeartRate,
                                          oldestDay: oldestDay, newestDay: newestDay, tzOffset: tzOffset,
                                          manualVO2max: manualVO2, longSessions: longSessions, bodyFat: bodyFat,
@@ -4517,8 +4570,16 @@ public final class DailyAnalysis {
                                      })
             await JournalSources.run(reader: reader)
             await JournalEffectsPass.run(reader: reader)
+            // Memory coach (package 5): hidden patterns, once a week, after the journal step folded the answers.
+            await HiddenPatternsPass.run(reader: reader)
+            // Package 8: judge experiments that have run and offer at most one suggestion a week.
+            await PatternSuggestions.run(reader: reader)
         }
         markPostLoopPhase("journal-effects")
+
+        // Training Studio: the personal athlete model, once a day after this pass stored the scores it reads.
+        try? await runAthleteModelPass(store: store, now: Date(), force: false)
+        markPostLoopPhase("athlete-model")
 
         results = out
         note = out.isEmpty

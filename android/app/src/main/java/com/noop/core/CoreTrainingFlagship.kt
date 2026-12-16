@@ -47,12 +47,14 @@ object CoreTrainingFlagship {
                     val goEasyRowCaption: String = "", val bodyPart: String = "", val howLong: String = "",
                     val tierAmbitious: String = "", val raceDay: String = "", val raceDistanceTitle: String = "",
                     val weeklyMinutesNow: String = "", val raceIntro: String = "",
-                    val distances: List<Pair<String, String>> = emptyList())
+                    val distances: List<Pair<String, String>> = emptyList(),
+                    val planSettings: String = "", val done: String = "")
 
     data class Day(val id: String, val day: String, val status: String, val text: String)
     data class Plan(val kind: String, val tier: String, val step: Int, val stepCount: Int, val name: String,
                     val stepText: String, val texts: List<String>, val days: List<Day>, val stageLine: String = "",
-                    val race: Boolean = false, val raceLine: String? = null, val growsText: String = "")
+                    val race: Boolean = false, val raceLine: String? = null, val growsText: String = "",
+                    val weekdays: List<Int> = emptyList(), val raw: String = "")
 
     /** The order the iPhone lists the warning signs in. */
     private val signOrder = listOf("chestPain", "dizziness", "palpitations", "breathlessness", "fainting", "swollenCalf")
@@ -92,7 +94,7 @@ object CoreTrainingFlagship {
                                  s("raceDistanceTitle"), s("weeklyMinutesNow"), s("raceIntro"),
                                  listOf("fiveK", "tenK", "half", "marathon").mapNotNull { k ->
                                      o.optJSONObject("distances")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it }
-                                 }))
+                                 }, planSettings = s("planSettings"), done = s("done")))
     }
 
     /** "How was yesterday?": the soreness answer, stored by the core (`yesterday.answer`). */
@@ -155,10 +157,13 @@ object CoreTrainingFlagship {
      * The stored record with the planner's health answers laid over it, without storing anything: each answer goes
      * through `safety.update` on a copy, so the board is built with what saving would store.
      */
-    fun safetyWith(context: Context, knownCondition: Boolean?, pulseMedication: Boolean?, lifeState: String?): String {
+    fun safetyWith(context: Context, knownCondition: Boolean?, pulseMedication: Boolean?, lifeState: String?,
+                   signs: List<String> = emptyList()): String {
         var s = safety(context)
         if (!SwiftCore.available) return s
         fun step(args: JSONObject) { SwiftCore.call("safety.update", args.put("settings", s).toString())?.let { s = it } }
+        // Warning signs the coach heard, once the wearer confirmed them on the health card.
+        if (signs.isNotEmpty()) step(JSONObject().put("action", "report").put("signs", org.json.JSONArray(signs)))
         knownCondition?.let { step(JSONObject().put("action", "knownCondition").put("value", it)) }
         pulseMedication?.let { step(JSONObject().put("action", "pulseMedication").put("value", it)) }
         if (lifeState != null && lifeState != safetyAnswers(context).lifeState) {
@@ -209,18 +214,22 @@ object CoreTrainingFlagship {
             }.orEmpty()
             Plan(o.optString("kind"), o.optString("tier"), o.optInt("step"), o.optInt("stepCount"), o.optString("name"),
                  o.optString("stepText"), texts, days, o.optString("stageLine"), o.optBoolean("race"),
-                 o.optString("raceLine").takeIf { o.has("raceLine") && !o.isNull("raceLine") }, o.optString("growsText"))
+                 o.optString("raceLine").takeIf { o.has("raceLine") && !o.isNull("raceLine") }, o.optString("growsText"),
+                 o.optJSONArray("weekdays")?.let { a -> (0 until a.length()).map { a.optInt(it) } }.orEmpty(),
+                 o.optString("plan"))
         }.getOrNull()
     }
 
     /** A new plan from the wearer's choices, made in the core and stored under the iPhone's key. */
     fun start(context: Context, kind: String, tier: String, weekdays: List<Int>, startStep: Int,
-              raceDay: String? = null, raceDistance: String? = null, startMinutes: Int? = null): Boolean {
+              raceDay: String? = null, raceDistance: String? = null, startMinutes: Int? = null,
+              existing: String? = null): Boolean {
         if (!SwiftCore.available) return false
         val args = JSONObject().put("kind", kind).put("tier", tier).put("weekdays", JSONArray(weekdays))
             .put("startStep", startStep).apply {
                 raceDay?.let { put("raceDay", it) }; raceDistance?.let { put("raceDistance", it) }
                 startMinutes?.let { put("startMinutes", it) }
+                existing?.let { put("existing", it) }
             }
         val made = SwiftCore.call("ladder.make", args.toString()) ?: return false
         if (made.trim() == "null") return false

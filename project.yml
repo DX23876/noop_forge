@@ -297,10 +297,9 @@ targets:
           - "Resources/Info.plist"
           - "Resources/NOOP.entitlements"
       - path: StrandiOSShared
-      # Installed by Tools/bootstrap-nomic.sh before xcodegen. The final app contains the pinned model;
-      # there is no runtime download and no model load during ordinary app launch.
-      - path: Vendor/Nomic/Resources
-        buildPhase: resources
+      # The pinned Nomic model is no longer bundled (owner, 2026-12-12): the app downloads it once, in the setup or
+      # from the coach's settings (`CoachMemoryModelDownload`), and keeps it across updates. Tools/bootstrap-nomic.sh
+      # still provides the llama runtime the target links.
     # Same tracked wrapper as the macOS target (Strand/Oura/ is shared, not per-platform).
     configFiles:
       Debug: Strand/Oura/OuraConfig.xcconfig
@@ -365,6 +364,8 @@ targets:
           # Best-effort local semantic-memory indexing. No network access; iOS decides whether and when
           # the processing lease is granted.
           - $(PRODUCT_BUNDLE_IDENTIFIER).semanticmemory
+          # iOS 26: "Build memory now" may continue behind the app with a progress display.
+          - $(PRODUCT_BUNDLE_IDENTIFIER).semanticmemory.build.*
           # Best-effort fallback that writes already-banked WHOOP data to HealthKit when iOS grants
           # background time. Fresh offloads also write immediately from their completion hook.
           - $(PRODUCT_BUNDLE_IDENTIFIER).healthwriteback
@@ -382,12 +383,16 @@ targets:
           # the re-score task, which is submitted only when a re-score is OWED, and a missing strap owes
           # none, so that task would never run in the one case the warning exists for.
           - $(PRODUCT_BUNDLE_IDENTIFIER).stalebattery
+          # The nightly store compaction (StoreCompaction): a processing task with external power, so the
+          # VACUUM that gives the store's free pages back runs while the phone charges.
+          - $(PRODUCT_BUNDLE_IDENTIFIER).storecompact
         NSBluetoothAlwaysUsageDescription: "NOOP connects directly to your WHOOP strap over Bluetooth to read heart rate, R-R intervals, battery, and sensor data locally on your iPhone. Nothing leaves your device."
         NSLocationWhenInUseUsageDescription: "NOOP records your route during an outdoor workout to show distance, pace, and a map, and keeps recording while the screen is off. The route stays on your device. Nothing leaves it."
         NSHealthShareUsageDescription: "NOOP reads your own Apple Health data on-device to compute recovery, strain, and sleep. Nothing leaves your device."
         NSHealthUpdateUsageDescription: "NOOP writes the metrics it computes from your strap back into Apple Health, on-device and only when you allow it."
         NSCameraUsageDescription: "NOOP takes progress photos for your own body log. They stay in the app on this device — never written to your photo library, never included in a backup, and their camera metadata, including location, is removed when they are saved."
         NSMotionUsageDescription: "NOOP reads your iPhone's step count and barometer during a workout to show steps and the height you climbed. It stays on your device. Nothing leaves it."
+        NSCalendarsFullAccessUsageDescription: "NOOP reads only when you are busy, so the Training Studio places sessions in your free time. Titles and details of your appointments are never read, and nothing leaves your device."
         # K4: Coach voice input. Speech is transcribed ON-DEVICE ONLY (requiresOnDeviceRecognition);
         # the mic button is disabled where the locale doesn't support that, never falls back to
         # server transcription. Only the resulting TEXT reaches the provider, via the same channel

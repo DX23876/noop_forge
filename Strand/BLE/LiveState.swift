@@ -10,7 +10,12 @@ import OuraProtocol
 /// `@MainActor` so SwiftUI views observe it safely; mutators are called on the main queue.
 @MainActor
 public final class LiveState: ObservableObject {
-    @Published public var connected: Bool = false
+    @Published public var connected: Bool = false {
+        // When the current link came up, for `StrapSyncHealth`: a new link gets time to offload before a missing
+        // history counts. Set here rather than at each of the write sites, so none can forget it.
+        didSet { if connected != oldValue { connectedAt = connected ? Date() : nil } }
+    }
+    public private(set) var connectedAt: Date?
     // NOTE: do NOT auto-clear `pairingHint` when `bonded` flips true. On a 5/MG, `bonded` is also set by
     // the live-HR shortcut (BLEManager — HR over the unbonded standard profile), so clearing the hint
     // there hides the still-accurate "free the strap" guidance from users who are streaming HR but never

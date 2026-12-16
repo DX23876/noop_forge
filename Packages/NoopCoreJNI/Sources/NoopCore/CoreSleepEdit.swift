@@ -92,6 +92,9 @@ enum CoreSleepEdit {
         var undoToken: String?
         var wakeDays: [String] = []
         var rescore: Bool = false
+        /// What the store observed when it refused (`SleepNightEdit.editTimesExplained`), for the strap log.
+        /// Names lanes and steps only, never a device id or a time.
+        var detail: String?
     }
 
     private static func wire(_ rows: [SleepNightEdit.Retired]) -> [RetiredWire] {
@@ -110,7 +113,7 @@ enum CoreSleepEdit {
         let group = await SleepNightEdit.rows(store: store, ownerIds: owners, keys: block)
         let staging = staging(args)
         let deviceId = args["deviceId"] as? String ?? reader.activeDeviceId
-        let result = await SleepNightEdit.editTimes(
+        let (result, detail) = await SleepNightEdit.editTimesExplained(
             store: store, ownerIds: owners, group: group,
             newStartTs: (args["start"] as? NSNumber)?.intValue ?? 0,
             newEndTs: (args["end"] as? NSNumber)?.intValue ?? 0,
@@ -122,7 +125,7 @@ enum CoreSleepEdit {
             })
         switch result {
         case .failure(let why):
-            return CoreRead.json(Answer(ok: false, outcome: why.rawValue))
+            return CoreRead.json(Answer(ok: false, outcome: why.rawValue, detail: detail))
         case .success(let done):
             // A block the night named but the store no longer holds was dropped on the way in, so the
             // correction reached fewer rows than the wearer was looking at. It happened, but not whole,

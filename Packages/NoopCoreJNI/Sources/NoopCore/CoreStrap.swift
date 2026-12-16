@@ -1,0 +1,46 @@
+import Foundation
+import StrandCore
+
+/// Whether the strap's data arrives, for Android: the expiring handshake switch-off (`HelloRetrySchedule`) and the
+/// warning Today shows (`StrapSyncHealth`). The BLE layer supplies what only it knows; the store supplies when the
+/// strap last delivered history and anything at all. Times cross the bridge as unix seconds.
+enum CoreStrap {
+    struct Warning: Encodable, Equatable {
+        let kind: String
+        let cause: String
+        let sinceSec: Int?
+        let urgent: Bool
+    }
+
+    static func wire(_ warning: StrapSyncWarning?) -> String {
+        guard let warning else { return "null" }
+        return CoreRead.json(Warning(kind: warning.kind.rawValue, cause: warning.cause.rawValue,
+                                     sinceSec: warning.since.map { Int($0.timeIntervalSince1970) },
+                                     urgent: warning.urgent))
+    }
+
+    static func date(_ value: Any?) -> Date? {
+        (value as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
+    }
+
+    static func run(_ op: String, _ args: [String: Any]) async -> String? {
+        let now = date(args["nowSec"]) ?? Date()
+        switch op {
+        case "strap.helloRetryDue":
+            let due = HelloRetrySchedule.isDue(latchedAt: date(args["latchedAtSec"]),
+                                               retries: (args["retries"] as? NSNumber)?.intValue ?? 0, now: now)
+            return due ? "true" : "false"
+        case "strap.syncHealth":
+            let facts = StrapLinkFacts(hasStrap: args["hasStrap"] as? Bool ?? false,
+                                       connected: args["connected"] as? Bool ?? false,
+                                       connectedSince: date(args["connectedSinceSec"]),
+                                       handshakeOff: args["handshakeOff"] as? Bool ?? false,
+                                       pairingRefused: args["pairingRefused"] as? Bool ?? false)
+            guard let (store, _) = ShadowSession.storeAndPath else { return "null" }
+            return wire(await StrapSyncHealth.read(store: store, deviceId: ShadowSession.activeDeviceId,
+                                                   facts: facts, now: now))
+        default:
+            return nil
+        }
+    }
+}

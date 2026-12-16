@@ -55,18 +55,22 @@ internal fun DevicesSourcesSettings(watch: Boolean, onOpen: (ForgeSettingsSub) -
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
         HubRow(Icons.Rounded.DeviceHub, indigo, stringResource(R.string.nav_devices),
                stringResource(R.string.fsp2_dev_row_detail)) { onOpen(ForgeSettingsSub.Devices) }
-        HubDivider()
+    }
+    // What brings history in sits under its own header, as on iOS.
+    SettingsGroupHeader(com.noop.core.StudioText.t("Bring in history"))
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
         HubRow(Icons.Rounded.CallSplit, indigo, stringResource(R.string.fsp2_ds_title),
                stringResource(R.string.fsp2_ds_detail)) { onOpen(ForgeSettingsSub.DataSources) }
         HubDivider()
         HubRow(Icons.Rounded.Favorite, ForgeTokens.Color.systemRed.resolve(), stringResource(R.string.nav_apple_health),
                stringResource(R.string.fsp2_apple_health_detail)) { onOpen(ForgeSettingsSub.AppleHealth) }
-    }
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+        HubDivider()
         HubRow(Icons.Rounded.Layers, ForgeTokens.Color.systemPurple.resolve(), stringResource(R.string.fsp2_values_title),
                stringResource(R.string.fsp2_values_detail)) { onOpen(ForgeSettingsSub.FusedRecord) }
     }
     StepsFromCard(watch)
+    // Step correction and the estimate under the source, as iOS's data sources page (`SettingsView(embedded: [.steps])`).
+    StepsCard(onOpen)
 }
 
 /**
@@ -83,20 +87,18 @@ private fun StepsFromCard(watch: Boolean) {
             .ifEmpty { "automatic" }
     }
     // No strap, no strap count: that choice is left out while a watch is the active device, as on iOS.
-    val choices = listOfNotNull("automatic" to stringResource(R.string.forge_steps_auto),
-                                if (watch) null else "strap" to stringResource(R.string.forge_steps_strap),
-                                "phone" to stringResource(R.string.today_source_health_connect))
     SettingsCard(title = stringResource(R.string.forge_steps_from),
                  blurb = stringResource(if (watch) R.string.watch_steps_auto_note else R.string.forge_steps_auto_note)) {
-        choices.forEachIndexed { i, (key, label) ->
-            if (i > 0) RowDivider()
-            Row(Modifier.fillMaxWidth().selectable(selected = chosen == key, role = Role.RadioButton) {
-                    if (chosen == key) return@selectable
-                    chosen = key
-                    scope.launch { withContext(Dispatchers.IO) { CorePrefs.setStepsSource(context, key) } }
-                }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
-                if (chosen == key) Icon(Icons.Rounded.Check, contentDescription = null, tint = Forge.colors.accent)
+        // In one row, as iOS's segmented "Steps from".
+        val sources = listOfNotNull("automatic" to stringResource(R.string.forge_steps_auto),
+                                    if (watch) null else "strap" to stringResource(R.string.forge_steps_strap),
+                                    "phone" to stringResource(R.string.today_source_health_connect))
+        ForgeSegmented(sources.map { it.second }, sources.indexOfFirst { it.first == chosen }.coerceAtLeast(0),
+                       Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1)) { i ->
+            val key = sources[i].first
+            if (chosen != key) {
+                chosen = key
+                scope.launch { withContext(Dispatchers.IO) { CorePrefs.setStepsSource(context, key) } }
             }
         }
     }

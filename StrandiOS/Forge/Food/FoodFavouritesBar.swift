@@ -52,7 +52,7 @@ struct FoodFavouritesBar: View {
             .padding(.trailing, 12)
             .padding(.vertical, 8)
             .frame(maxWidth: 240, alignment: .leading)
-            .background(ForgeColor.card, in: .rect(cornerRadius: ForgeRadius.card))
+            .background(ForgeCardSurface(radius: ForgeRadius.card))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

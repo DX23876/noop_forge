@@ -93,6 +93,7 @@ struct StrandiOSApp: App {
         // below, so the first frame is already the one the wearer will keep.
         ForgeDesignPrefs.flipOnce()
         ForgeDesignPrefs.retireTheOldDesign()
+        ForgeDesignPrefs.mergeTodaySurfaceOnce()
 
         // The shared chrome follows the "New design" switch from the first frame, so every screen pushed
         // from the redesigned tabs wears its colours. RootTabView keeps it in step when the switch changes.
@@ -121,6 +122,7 @@ struct StrandiOSApp: App {
         // never fires; the macOS timer, foreground catch-up, and "Run now" already work without it.
         ScheduledDebugExport.register()
         SemanticMemoryBackgroundTask.register()
+        CoachSemanticMemory.installAppleDeviceConditions()
         // Foreground presentation: without a delegate, iOS suppresses a notification's banner while the app
         // is open, so a user testing the wind-down reminder with NOOP foregrounded sees nothing. Register
         // before the first scene so any early-fired notification is presented.
@@ -202,6 +204,16 @@ struct StrandiOSApp: App {
             await HevyAutoImportRunner.runIfDue(repo: model.repo)
         })
         HevyAutoImportBackgroundScheduler.schedule()
+        // The nightly store compaction: a VACUUM while the phone charges, when the core finds it worth it
+        // (`StoreCompaction`). Registered before launch finishes and permitted in project.yml, like the others.
+        StoreCompactionBackgroundScheduler.register(store: { [weak model] in
+            await model?.repo.storeHandle()
+        }, syncRunning: { [weak model] in
+            model?.live.backfilling ?? false
+        }, log: { [weak model] line in
+            model?.live.append(log: AppModel.stamped(line))
+        })
+        StoreCompactionBackgroundScheduler.schedule()
         // Phone unlocks and locks, read by the sleep detector as wake.
         PhoneUseRecorder.shared.start(repo: model.repo)
         let bridge = HealthKitBridge(
@@ -483,6 +495,7 @@ struct StrandiOSApp: App {
                 .onReceive(NotificationCenter.default.publisher(
                     for: UIApplication.didReceiveMemoryWarningNotification
                 )) { _ in
+                    // Short of memory: every run stops, a wearer-started build included, and the model goes.
                     Task { await model.coach.unloadSemanticMemory() }
                 }
                 .onReceive(NotificationCenter.default.publisher(
@@ -527,6 +540,8 @@ struct StrandiOSApp: App {
                 // AppModel publishes smoothed HR frequently. Keep the alert observer in a zero-sized leaf
                 // so those publishes never invalidate the WindowGroup's full navigation hierarchy.
                 .overlay { ShortcutHealthImportAlertHost(model: model) }
+                // The first launch after an update that copies the raw streams: progress, and the screen kept on.
+                .overlay { StoreMigrationOverlay() }
                 // Bring the watch link up once at launch (WCSession ignores a redundant activate), then
                 // push the first snapshot so a watch that's already on-wrist gets current scores without
                 // waiting for the next foreground. activate() is idempotent + a no-op where WC isn't
@@ -621,10 +636,11 @@ struct StrandiOSApp: App {
                 // The food reminders are single notifications planned with their words; plan them again from
                 // the log as it now stands, so they keep coming without the Nutrition tab being opened.
                 Task { await FoodReminders.replan(repo: model.repo, profile: Repository.analyticsProfile(model.profile)) }
-                if CoachSemanticMemory.shared.foregroundCatchUpIsDue() {
-                    CoachSemanticMemory.shared.markForegroundCatchUp()
-                    Task { await model.coach.performSemanticMemoryMaintenance(limit: 64) }
-                }
+                // The Studio's session notes likewise: the plan's rows may have moved while the app was away.
+                Task { await StudioReminderScheduler.replan(repo: model.repo) }
+                // The coach memory works its backlog at the daily-use pace while the app is open (IndexingPace), and
+                // with "always ready" loads its model now; the nightly task on the charger does the bulk.
+                Task { await model.coach.semanticMemoryAppBecameActive() }
                 // #1538: settle a re-score an earlier background attempt could not finish, rather than
                 // waiting on the 15-minute idle tick now that there is a foreground with no suspension
                 // deadline. A no-op unless one is genuinely outstanding.
@@ -665,7 +681,8 @@ struct StrandiOSApp: App {
                 model.persistActiveWorkoutNow()
                 model.session.strength?.appMovedToBackground()
                 SemanticMemoryBackgroundTask.schedule()
-                Task { await model.coach.unloadSemanticMemory() }
+                // A build the wearer started goes on behind the app (iOS 26); everything else stops and unloads.
+                Task { await model.coach.semanticMemoryAppWentToBackground() }
                 // Leaving the screen is the last moment NOOP is sure to be running: a swipe away ends it from
                 // here. Three hours on, with no sync since, the reminder shows.
                 model.rearmSyncReminder()
@@ -828,11 +845,11 @@ private struct iOSRootView: View {
         .onChange(of: acceptedTerms) { _, _ in showWhatsNewIfDue() }
     }
 
-    /// DEBUG: launched with --demo-seed, skip the first-run gates (onboarding / terms / What's New) so the
+    /// DEBUG: launched with --demo-seed or --demo-data (the shared demo account Android seeds), skip the first-run gates (onboarding / terms / What's New) so the
     /// FULL shell with the tab bar renders populated for verification + screenshots. No-op in Release.
     private var demoBypass: Bool {
         #if DEBUG
-        return CommandLine.arguments.contains("--demo-seed")
+        return CommandLine.arguments.contains("--demo-seed") || CommandLine.arguments.contains("--demo-data")
         #else
         return false
         #endif

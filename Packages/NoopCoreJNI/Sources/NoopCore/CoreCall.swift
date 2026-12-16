@@ -11,6 +11,12 @@ import WhoopStore
 public enum CoreCall {
 
     public static func run(_ op: String, _ argsJSON: String) async -> String {
+        // The catalogue's words are read while a Compose screen draws, one call per text: pure, so they skip the
+        // defaults snapshot below, which would otherwise copy and compare every stored setting on the UI thread.
+        if op == "l10n.format" {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreCatalogText.run(args)
+        }
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
         return await perform(op, argsJSON)
@@ -26,6 +32,13 @@ public enum CoreCall {
             struct Wire: Encodable { let platesPerSideKg: [Double]; let achievableTotalKg: Double; let remainderKg: Double }
             return CoreRead.json(Wire(platesPerSideKg: loading.platesPerSideKg,
                                       achievableTotalKg: loading.achievableTotalKg, remainderKg: loading.remainderKg))
+        }
+        if op == "plan.asksPregnancy" {
+            // Whether the plan board asks about pregnancy (`CycleAudience.asksPregnancy`); `sex` absent when never set.
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            let asks = CycleAudience.asksPregnancy(sex: args["sex"] as? String,
+                                                   bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "")
+            return asks ? "true" : "false"
         }
         if op == "tile.delta" {
             // A Today measure tile's change against the wearer's usual and its colour (`MeasureTileReading`).
@@ -163,6 +176,8 @@ public enum CoreCall {
         // day scored, even while the database is closed.
         if op.hasPrefix("workout.journal."), let answer = CoreWorkoutJournal.run(op, args) { return answer }
         if op == "stress.daily" { return CoreStress.daily(args) }
+        // The strap alarm that follows the phone alarm (`PhoneAlarmFollow`) needs no store either.
+        if op.hasPrefix("alarm."), let answer = CoreAlarm.run(op, args) { return answer }
         // The Roadmap page needs no store and no session: it reads two files from the repository.
         if op.hasPrefix("project."), let answer = await CoreProject.run(op, args) { return answer }
         if op.hasPrefix("donation."), let answer = await CoreDonation.run(op, args) { return answer }
@@ -177,9 +192,10 @@ public enum CoreCall {
             return CoreRead.json(["percent": percent ?? 0])
         }
         if op.hasPrefix("storage."), let answer = await CoreStorage.run(op, args) { return answer }
+        if op.hasPrefix("strap."), let answer = await CoreStrap.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
-        if op.hasPrefix("training.layout."), let answer = CoreTrainingLayout.run(op, args) { return answer }
+        if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }
         // The Backup page's checked list and its words (`BackupChecks`); no store needed.
         if op.hasPrefix("backup.") {
             if let answer = CoreBackupChecks.run(op, args) { return answer }
@@ -187,6 +203,7 @@ public enum CoreCall {
         }
         func string(_ k: String) -> String { args[k] as? String ?? "" }
         func int(_ k: String, _ fallback: Int) -> Int { (args[k] as? NSNumber)?.intValue ?? fallback }
+        func double(_ k: String, _ fallback: Double) -> Double { (args[k] as? NSNumber)?.doubleValue ?? fallback }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }
         switch op {
         case "healthPlatform.chooseInSetup":
@@ -433,6 +450,8 @@ public enum CoreCall {
         if op.hasPrefix("messages."), let answer = CoreMessages.run(op, args) { return answer }
         // The Sleep page's note while last night is not in yet, pure as well.
         if op == "sleep.freshness" { return CoreSleepFreshness.run(args) }
+        // The catalogue's words for Kotlin (`CoreCatalogText`): pure, so the Training Studio's texts read before a store.
+        if op == "l10n.format" { return CoreCatalogText.run(args) }
         if op == "workout.sportName" { return CoreRead.json(["name": CoreSportName.name(args["sport"] as? String ?? "")]) }
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
@@ -454,8 +473,18 @@ public enum CoreCall {
             await JournalSources.run(reader: reader)
             return CoreRead.json(["seeded": wrote])
         }
+        // The Training Studio (`CoreStudio`): the shared `StudioController` and every Studio page.
+        if op.hasPrefix("studio.") { return await CoreStudio.run(op, args, reader: reader) }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }
         if op.hasPrefix("journal.") { return await CoreJournal.run(op, args: args, json: argsJSON, reader: reader) }
+        // The owner's hidden pattern list (memory coach package 5), read from what the weekly pass stored.
+        if op.hasPrefix("coach.suggestions"),
+           let handled = await CoreHiddenPatterns.suggestions(op, args: args, store: store, reader: reader) {
+            return handled
+        }
+        if op.hasPrefix("coach.patterns"), let handled = await CoreHiddenPatterns.run(op, args: args, store: store) {
+            return handled
+        }
         // The coach and the goal screens built on its stores run over the persisted goals (`CoreGoalHost`).
         if op.hasPrefix("coach.") || op.hasPrefix("goals.onboarding") || op.hasPrefix("goals.editor") {
             return await CoreGoalHost.with(store) {
@@ -476,6 +505,10 @@ public enum CoreCall {
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
         if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck" || op == "messages.streakCheck" || op == "messages.weekRecap",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
+        if op == "sleep.debtHistory" || op == "sleep.bedtimeRegularity" {
+            return await CoreSleepReadouts.run(op, args: args, reader: reader) ?? "null"
+        }
+        if op == "sleep.similarNights" { return await CoreSimilarDays.run(op, args: args, store: store, reader: reader) ?? "null" }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }
         switch op {
@@ -547,7 +580,8 @@ public enum CoreCall {
                 habitWantsYes: args["habitWantsYes"] as? Bool ?? true))
         case "goals.changePeriod":
             return CoreRead.json(await CoreGoals.changePeriodGoal(store: store, id: string("id"), action: string("action"),
-                target: (args["target"] as? NSNumber)?.doubleValue, reason: args["reason"] as? String))
+                target: (args["target"] as? NSNumber)?.doubleValue, reason: args["reason"] as? String,
+                periodStart: args["periodStart"] as? String))
         case "goals.saveDaily":
             return CoreRead.json(await CoreGoals.saveDaily(store: store, slot: string("slot"),
                 value: (args["value"] as? NSNumber)?.doubleValue ?? 0, runs: string("runs"),
@@ -697,6 +731,18 @@ public enum CoreCall {
             let placed = DriverUsualRange.place(value, low: q.low, high: q.high)
             return CoreRead.json(["low": q.low, "high": q.high, "position": placed.position,
                                   "bandLow": placed.band.lowerBound, "bandHigh": placed.band.upperBound])
+        case "compare.read":
+            // The Compare screen's breaks, shared days, shifted pairs and their words (`CompareReading`).
+            return CoreRead.json(CoreCompare.run(args))
+        case "basis.lines":
+            // How much stored data stands behind each measure the host names (`DataBasis`, `DataBasisWording`).
+            return CoreRead.json(CoreDataBasis.run(args))
+        case "battery.status":
+            // The one strap battery status (`StrapBatteryStatus`) the battery page, the strap pill and the hub row show.
+            return CoreRead.json(CoreStrapBattery.run(args))
+        case "trends.wearCalendar":
+            // The Trends calendar's worn view (`WearCalendar`), at least a year back or the span asked for.
+            return CoreRead.json(await CoreWearCalendar.read(reader: reader, span: int("span", 365), now: Date()))
         case "trends.changeSummary":
             // Trends' "What changed" (`CoreTrendsChange`): the measures, their verdicts and order, the lead and
             // the headline the iPhone shows, from the store, for a span in days.
@@ -899,6 +945,30 @@ public enum CoreCall {
                                       restorativeMin: facts.restorativeMin, efficiencyPct: facts.efficiencyPct,
                                       typicalAsleepMin: facts.typicalAsleepMin,
                                       typicalRestorativeMin: facts.typicalRestorativeMin))
+        case "sleep.stageTypical":
+            // The stages graph's answer to a tapped stage: the wearer's usual range for each stage over the
+            // thirty stored nights before it and where this night's minutes fall against it (`StageTypicalRange`, the
+            // resolver the Mac and iPhone graphs read). The day rows come from the screen, as for
+            // `sleep.nightFacts`; the night's own minutes too, so the verdict is about the night on screen.
+            func number(_ row: [String: Any], _ key: String) -> Double? { (row[key] as? NSNumber)?.doubleValue }
+            let nights = (args["nights"] as? [[String: Any]] ?? []).map {
+                StageTypicalRange.NightRow(asleepMin: number($0, "asleepMin"), lightMin: number($0, "lightMin"),
+                                           deepMin: number($0, "deepMin"), remMin: number($0, "remMin"),
+                                           efficiency: number($0, "efficiency"), day: $0["day"] as? String)
+            }
+            // The night on screen, by its end: the range is the nights filed before its wake day, as on the Apple
+            // screens (the core names the day, so both platforms file the night alike).
+            let before = (args["nightEndTs"] as? NSNumber).map { StoreReader.sleepEndDayKey($0.intValue) }
+            let minutes = args["minutes"] as? [String: Any] ?? [:]
+            struct Entry: Encodable { let lo: Double, hi: Double, mean: Double, verdict: String }
+            var out: [String: Entry] = [:]
+            for stage in StageTypicalRange.Stage.allCases {
+                guard let range = StageTypicalRange.range(stage, nights: nights, before: before) else { continue }
+                let tonight = (minutes[stage.rawValue] as? NSNumber)?.doubleValue ?? 0
+                out[stage.rawValue] = Entry(lo: range.lo, hi: range.hi, mean: range.mean,
+                                            verdict: StageTypicalRange.verdict(minutes: tonight, range: range).rawValue)
+            }
+            return CoreRead.json(out)
         case "energy.today":
             guard let s = await CoreEnergyDetail.today(reader: reader, settings: CoreGoalEnergy.settings(args)) else { return "null" }
             return CoreRead.json(s)
@@ -989,10 +1059,14 @@ public enum CoreCall {
             UserDefaults.standard.set(source.rawValue, forKey: StepsSource.defaultsKey)
             try? await DailyAnalysis.deleteHealthspanWeeks(store: store, deviceId: reader.activeDeviceId)
             return ok(true)
-        case "ageless.snapshot":
-            return CoreRead.json(await CoreAgeLess.snapshot(reader: reader, age: int("age", 0), sex: string("sex")))
-        case "ageless.latest":
-            return CoreRead.json(await CoreAgeLess.latest(reader: reader, age: int("age", 0), sex: string("sex")))
+        case "ageless.snapshot", "ageless.latest":
+            // The age to the fraction of a year from the date of birth when the host sends one (`ExactAge`, as the
+            // iPhone computes it), else the age it sent.
+            let age = ExactAge.years(dateOfBirthMillis: (args["dobMillis"] as? NSNumber)?.doubleValue,
+                                     fallback: double("age", 0))
+            return CoreRead.json(op == "ageless.snapshot"
+                ? await CoreAgeLess.snapshot(reader: reader, age: age, sex: string("sex"))
+                : await CoreAgeLess.latest(reader: reader, age: age, sex: string("sex")))
         case "momentum.feed":
             let settings = CoreGoalEnergy.settings(args)
             do {
@@ -1005,7 +1079,10 @@ public enum CoreCall {
                     strapHoursRemaining: (args["strapHoursRemaining"] as? NSNumber)?.doubleValue,
                     cyclePhase: args["cyclePhase"] as? String,
                     cycleDayLow: (args["cycleDayLow"] as? NSNumber)?.intValue,
-                    cycleDayHigh: (args["cycleDayHigh"] as? NSNumber)?.intValue))
+                    cycleDayHigh: (args["cycleDayHigh"] as? NSNumber)?.intValue,
+                    dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
+                    patternsShown: args["patternsShown"] as? Bool,
+                    distanceSystem: args["distanceSystem"] as? String))
             } catch {
                 return #"{"error":"goalState"}"#
             }
@@ -1052,12 +1129,6 @@ public enum CoreCall {
             HelpTour.start(); return ok(true)
         case "tour.skip":
             HelpTour.skip(); return ok(true)
-        case "tips.next":
-            // One tip a day about a place on screen (`HelpTips`), or null.
-            return CoreRead.json(["tip": CoreHelp.tip(visible: args["visible"] as? [String] ?? [], dayKey: LogicalDay.key(Date()))])
-        case "tips.dismiss":
-            HelpTopic(rawValue: string("topic")).map { HelpTips.dismiss($0) }
-            return ok(true)
         case "tips.enabled":
             if let on = args["set"] as? Bool { HelpTips.setEnabled(on) }
             return CoreRead.json(["enabled": HelpTips.isEnabled()])
@@ -1068,6 +1139,10 @@ public enum CoreCall {
         case "help.split":
             // A coach reply without its "Show me" marker, and the topic that marker names.
             return CoreRead.json(CoreHelp.split(string("text")))
+        case "momentum.answer":
+            // A tapped answer under the morning talk or an honoured workout (`LivelyMomentsText.answer`).
+            await CoreMomentum.answer(store: store, kind: string("kind"), key: string("key"), value: int("value", 0))
+            return ok(true)
         case "momentum.snooze":
             return CoreRead.json(["snoozed": await CoreMomentum.snooze(kind: string("kind"), snoozedRaw: string("snoozed"))])
         case "momentum.tileHidden":
@@ -1118,11 +1193,13 @@ public enum CoreCall {
         case "plans.intentChoices":
             return CoreRead.json(CorePlans.intentChoices())
         case "plans.eatingGoal":
-            // The planner's eating card: Android stores the returned plan under `DietPlan.storageKey`.
+            // The planner's eating card: Android stores the returned plan under `DietPlan.storageKey`. `strength`
+            // (default true) is false for a plan without strength sessions.
             guard let goal = PlanIntake.EatingGoal(rawValue: string("goal")),
                   let plan = PlanEatingGoal.apply(goal, to: DietPlan.decode(args["plan"] as? String), today: string("day"),
                                                   weightKg: (args["weightKg"] as? NSNumber)?.doubleValue,
-                                                  now: Int(Date().timeIntervalSince1970)),
+                                                  now: Int(Date().timeIntervalSince1970),
+                                                  strength: (args["strength"] as? Bool) ?? true),
                   let raw = plan.encoded()
             else { return "null" }
             return CoreRead.json(["plan": raw])
@@ -1132,7 +1209,7 @@ public enum CoreCall {
             guard let current = library.first(where: { $0.id == string("exerciseId") }) else { return "[]" }
             let equipment = Set((args["equipment"] as? [String] ?? []).map { $0.lowercased() })
             return CoreRead.json(ExerciseSwap.suggestions(for: current, library: library, equipment: equipment,
-                                                          limit: 8).map { [$0.id, $0.title] })
+                                                          limit: 8).map { [$0.id, ExerciseTitles.title($0)] })
         case "plans.weekShape":
             // The guided way's week strip: which weekdays train and what each session is called, in the wearer's
             // language, before any plan exists (`PlanBuilder.weekShape`).
@@ -1376,6 +1453,16 @@ public enum CoreCall {
             }
             return CoreRead.json(CoreWorkoutSplits.splits(points: points, heartRate: hr,
                                                           imperial: args["imperial"] as? Bool ?? false))
+        case "workout.personalBest":
+            func route(_ raw: Any?) -> [(ms: Double, lat: Double, lon: Double)] {
+                (raw as? [[NSNumber]] ?? []).compactMap { p in
+                    p.count >= 3 ? (ms: p[0].doubleValue, lat: p[1].doubleValue, lon: p[2].doubleValue) : nil
+                }
+            }
+            return CoreRead.json(CoreWorkoutSplits.personalBest(
+                sport: string("sport"), startTs: (args["startTs"] as? NSNumber)?.intValue ?? 0,
+                points: route(args["points"]), previous: (args["previous"] as? [Any] ?? []).map(route),
+                imperial: args["imperial"] as? Bool ?? false))
         case "workout.repeatBlock":
             return CoreWorkoutGuide.repeatBlock(phases: args["phases"] as? String,
                                                 block: (args["block"] as? NSNumber)?.intValue ?? 2,
@@ -1388,7 +1475,12 @@ public enum CoreCall {
                 speedMps: (args["speedMps"] as? NSNumber)?.doubleValue, skip: args["skip"] as? Bool ?? false,
                 imperial: args["imperial"] as? Bool ?? false,
                 pacerMeters: (args["pacerMeters"] as? NSNumber)?.doubleValue,
-                pacerSeconds: (args["pacerSeconds"] as? NSNumber)?.doubleValue))
+                pacerSeconds: (args["pacerSeconds"] as? NSNumber)?.doubleValue,
+                heartRate: (args["heartRate"] as? NSNumber)?.intValue, extend: args["extend"] as? Bool ?? false))
+        case "intervals.list", "intervals.save", "intervals.delete", "intervals.phases", "intervals.laps",
+             "intervals.saveLaps", "intervals.blank", "intervals.words", "intervals.describe",
+             "intervals.offered", "intervals.moveLaps", "intervals.deleteLaps":
+            return await CoreIntervals.run(op, args, store: store) ?? #"{"error":"unknown"}"#
         case "fitness.whatWorks":
             return CoreRead.json(await CoreFitness.whatWorks(reader: reader, today: StoreReader.localDayKey(Date()),
                                                              now: Int(Date().timeIntervalSince1970)))
@@ -1423,6 +1515,9 @@ public enum CoreCall {
             return CoreRead.json(library)
         case "training.exerciseDetail":
             return CoreRead.json(await CoreTrainingLibrary.detail(reader: reader, id: string("id"),
+                dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.doneBefore":
+            return CoreRead.json(await CoreTrainingLibrary.doneBefore(reader: reader,
                 dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
         case "training.createExercise":
             let id = await CoreTrainingLibrary.create(store: store, title: string("title"), mode: string("mode"),

@@ -31,11 +31,20 @@ class Whoop4TailProbe {
     var spo2Windows = 0; private set
     private var firstSpo2Ts: Long? = null
     private var lastSpo2Ts: Long? = null
+    /** Gaps longer than [COVERAGE_GAP_SECONDS] between consecutive records; mirrors Swift. */
+    var gaps = 0; private set
+    var gapSeconds = 0L; private set
+    var longestGap = 0L; private set
+    /** How often each raw `@84` byte value occurred (bits 4-5 band state, the rest uninterpreted). */
+    private val flagCounts: MutableMap<Int, Int> = mutableMapOf()
+    val flagBytes: Map<Int, Int> get() = flagCounts
 
-    fun add(ts: Long, confidence: Int?, rr: List<Int>, spo2Candidate: Int?, counter: Long?) {
+    fun add(ts: Long, confidence: Int?, rr: List<Int>, spo2Candidate: Int?, counter: Long?, flagByte: Int? = null) {
         records++
         if (firstTs == null) firstTs = ts
+        lastTs?.let { noteGap(it, ts) }
         lastTs = ts
+        if (flagByte != null) flagCounts[flagByte] = (flagCounts[flagByte] ?: 0) + 1
         val top = confidence != null && confidence >= TOP_CONFIDENCE
         if (confidence != null) {
             when {
@@ -79,6 +88,11 @@ class Whoop4TailProbe {
         ssdTop += other.ssdTop; pairsTop += other.pairsTop
         lastRR = other.lastRR; lastRRTop = other.lastRRTop
         if (firstTs == null) firstTs = other.firstTs
+        val mine = lastTs
+        val theirs = other.firstTs
+        if (mine != null && theirs != null) noteGap(mine, theirs)
+        gaps += other.gaps; gapSeconds += other.gapSeconds; longestGap = maxOf(longestGap, other.longestGap)
+        for ((b, n) in other.flagBytes) flagCounts[b] = (flagCounts[b] ?: 0) + n
         lastTs = other.lastTs ?: lastTs
         other.counterFirst?.let { b ->
             counterLast?.let { if (b < it) counterDrops++ }
@@ -88,9 +102,9 @@ class Whoop4TailProbe {
         counterLast = other.counterLast ?: counterLast
         if (other.spo2Values > 0) {
             var windows = other.spo2Windows
-            val mine = lastSpo2Ts
-            val theirs = other.firstSpo2Ts
-            if (mine != null && theirs != null && theirs - mine <= WINDOW_GAP_SECONDS) windows--
+            val mineSpo2 = lastSpo2Ts
+            val theirsSpo2 = other.firstSpo2Ts
+            if (mineSpo2 != null && theirsSpo2 != null && theirsSpo2 - mineSpo2 <= WINDOW_GAP_SECONDS) windows--
             spo2Windows += windows
             spo2Values += other.spo2Values; spo2Sum += other.spo2Sum
             spo2Min = listOfNotNull(spo2Min, other.spo2Min).minOrNull()
@@ -99,6 +113,28 @@ class Whoop4TailProbe {
             lastSpo2Ts = other.lastSpo2Ts
         }
     }
+
+    /** A step back in time (a record sent out of order) is not a gap. */
+    private fun noteGap(prev: Long, ts: Long) {
+        val d = ts - prev
+        if (d <= COVERAGE_GAP_SECONDS) return
+        gaps++; gapSeconds += d; longestGap = maxOf(longestGap, d)
+    }
+
+    /** Share of the first-to-last span that holds a record, in percent; null for one record or a backwards span. */
+    val coveragePercent: Double?
+        get() {
+            val a = firstTs ?: return null
+            val b = lastTs ?: return null
+            if (b <= a) return null
+            return minOf(100.0, records * 100.0 / (b - a + 1))
+        }
+
+    /** The most common `@84` values, most frequent first, ties by the lower byte. */
+    val topFlagBytes: List<Pair<Int, Int>>
+        get() = flagBytes.entries.map { it.key to it.value }
+            .sortedWith(compareByDescending<Pair<Int, Int>> { it.second }.thenBy { it.first })
+            .take(FLAG_VALUES_SHOWN)
 
     val rmssdAll: Double? get() = if (pairsAll > 0) sqrt(ssdAll / pairsAll) else null
     val rmssdTop: Double? get() = if (pairsTop > 0) sqrt(ssdTop / pairsTop) else null
@@ -129,6 +165,27 @@ class Whoop4TailProbe {
         } else {
             parts.add("spo2 candidate none")
         }
+        val cov = coveragePercent
+        val fa = firstTs
+        val fb = lastTs
+        if (cov != null && fa != null && fb != null) {
+            parts.add(
+                "coverage=${String.format(Locale.ROOT, "%.1f", cov)}% over " +
+                    "${String.format(Locale.ROOT, "%.1f", (fb - fa) / 3600.0)} h " +
+                    "(gaps>${COVERAGE_GAP_SECONDS}s=$gaps total=${gapSeconds / 60} min longest=$longestGap s)",
+            )
+        } else {
+            parts.add("coverage -")
+        }
+        val flagTotal = flagBytes.values.sum()
+        if (flagTotal > 0) {
+            val top = topFlagBytes.joinToString(" ") { (b, n) ->
+                String.format(Locale.ROOT, "0x%02x=%.1f%%", b, n * 100.0 / flagTotal)
+            }
+            parts.add("flag@84 ${flagBytes.size} values: $top")
+        } else {
+            parts.add("flag@84 -")
+        }
         return parts.joinToString(" · ")
     }
 
@@ -136,5 +193,7 @@ class Whoop4TailProbe {
         const val TOP_CONFIDENCE = 255
         const val LOW_CONFIDENCE = 150
         const val WINDOW_GAP_SECONDS = 120L
+        const val COVERAGE_GAP_SECONDS = 5L
+        const val FLAG_VALUES_SHOWN = 3
     }
 }

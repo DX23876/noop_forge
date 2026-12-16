@@ -92,6 +92,11 @@ object WindDownScheduler {
 
     /** Raise the low-key nudge notification. Called from [WindDownReceiver]. */
     fun fireNotification(context: Context) {
+        // With the coach on, its evening letter comes at this time instead (2026-12-12): no second reminder.
+        if (com.noop.ui.NoopPrefs.coachEnabled(context) && com.noop.core.CoreCoach.letterSwitches().second) {
+            Thread { com.noop.notif.DailyLetterNotifier.check(context.applicationContext) }.start()
+            return
+        }
         ensureChannel(context)
         runCatching {
             val open = PendingIntent.getActivity(

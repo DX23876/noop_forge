@@ -29,9 +29,26 @@ final class MomentumStore: ObservableObject {
     /// Called by Today whenever it rebuilds the feed. Skips the publish when nothing changed, so an
     /// observing dashboard is not re-rendered on every Today body pass.
     func publish(_ messages: [MomentumMessage], recentDays: [DailyMetric]) {
+        let messages = messages.map(withAnswer)
         guard self.messages != messages else { return }
         self.messages = messages
         self.recentDays = recentDays
         self.updatedAt = Date()
+    }
+
+    /// Answers tapped since the feed was read, by kind and answer key. A feed resolved from rows read before the tap
+    /// (the coach's wording laid over the last read) still shows the answer.
+    private var answers: [String: Int] = [:]
+
+    /// Marks a lively moment answered on every surface at once; the store write runs beside it.
+    func answer(_ message: MomentumMessage, value: Int) {
+        guard let key = message.answerKey else { return }
+        answers["\(message.kind.rawValue)|\(key)"] = value
+        messages = messages.map(withAnswer)
+    }
+
+    private func withAnswer(_ m: MomentumMessage) -> MomentumMessage {
+        guard let key = m.answerKey, let value = answers["\(m.kind.rawValue)|\(key)"], m.answered != value else { return m }
+        return LivelyMomentsText.answering(m, value: value)
     }
 }

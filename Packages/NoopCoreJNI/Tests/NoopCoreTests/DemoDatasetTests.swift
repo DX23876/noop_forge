@@ -1,5 +1,7 @@
 import XCTest
 @testable import NoopCore
+import StrandAnalytics
+@testable import StrandCore
 import StrandTraining
 import WhoopStore
 
@@ -119,7 +121,7 @@ final class DemoDatasetTests: XCTestCase {
     func testTheCycleLogHasStartsAroundToday() {
         let plan = DemoDataset.build(today: day)
         let starts = plan.cycle.filter { $0.key == CycleTrackingStore.periodStartKey }.map(\.day).sorted()
-        XCTAssertGreaterThanOrEqual(starts.count, 4, "a 28-day cycle over 120 days")
+        XCTAssertGreaterThanOrEqual(starts.count, 4, "a 28-day cycle over the window")
         let today = DemoDataset.dayKey(day)
         XCTAssertNotNil(starts.last { $0 < today }, "a start behind today, so there is a cycle day to be on")
         let flow = plan.cycle.filter { $0.key == CycleLog.flowKey }
@@ -130,10 +132,10 @@ final class DemoDatasetTests: XCTestCase {
         XCTAssertTrue(plan.cycle.contains { $0.key.hasPrefix(CycleLog.moodPrefix) })
     }
 
-    /// Every exercise the demo plan names must exist in the shipped catalogue. Without this the plan would
+    /// Every exercise the demo plan names must exist in a shipped catalogue (ExerciseDB or NOOP's own starters). Without this the plan would
     /// still write and its days would simply be blank, which reads as a broken screen rather than a demo.
     func testTheDemoPlansExercisesAreInTheShippedCatalogue() throws {
-        let catalogue = Set(BundledExerciseCatalog.archive.exercises.map(\.id))
+        let catalogue = Set((BundledExerciseCatalog.archive.exercises + TrainingStarterCatalog.exercises).map(\.id))
         XCTAssertFalse(catalogue.isEmpty, "the catalogue is shipped with the package")
         let p = DemoDataset.program(today: day)
         let named = p.routines.flatMap { $0.exercises.map(\.exerciseId) }
@@ -171,5 +173,169 @@ final class DemoDatasetTests: XCTestCase {
                                                  key: CycleTrackingStore.periodStartKey,
                                                  from: "0000-01-01", to: "9999-12-31")
         XCTAssertFalse(cycle.isEmpty)
+    }
+
+    /// AgeLess settles at 182 days; the demo must stand on a full window, not "still settling".
+    func testTheHistoryCoversAgeLesssWindow() {
+        XCTAssertGreaterThan(DemoDataset.days, HealthspanWindow.ageWindowDays)
+    }
+
+    /// The lift logs: the plan's own routines and exercises, loads that climb over the window, and every
+    /// working set with reps and an effort rating, the inputs of 1RM, strength trend and volume tolerance.
+    func testTheLiftsFollowThePlanAndProgress() throws {
+        let plan = DemoDataset.build(today: day)
+        let catalogue = Set((BundledExerciseCatalog.archive.exercises + TrainingStarterCatalog.exercises).map(\.id))
+        let routines = Set(DemoDataset.program(today: day).routines.map(\.id))
+        XCTAssertGreaterThan(plan.lifts.count, 80, "about four sessions a week for half a year")
+        XCTAssertEqual(Set(plan.lifts.map(\.id)).count, plan.lifts.count)
+        let setIds = plan.lifts.flatMap { $0.exercises.flatMap { $0.sets.map(\.id) } }
+        XCTAssertEqual(Set(setIds).count, setIds.count, "every set has an id of its own")
+        for lift in plan.lifts {
+            XCTAssertTrue(Set(lift.routineIds).isSubset(of: routines))
+            for exercise in lift.exercises {
+                XCTAssertTrue(catalogue.contains(exercise.exerciseId), exercise.exerciseId)
+                for set in exercise.sets where set.phase == .work {
+                    XCTAssertNotNil(set.reps)
+                    XCTAssertNotNil(set.effort)
+                    XCTAssertTrue(set.isCompleted)
+                }
+            }
+        }
+        func bench(_ lift: NativeWorkout) -> Double? {
+            lift.exercises.first { $0.exerciseId == "noop:barbell-bench-press" }?.sets.filter { $0.phase == .work }
+                .compactMap(\.weightKg).max()
+        }
+        let first = try XCTUnwrap(plan.lifts.lazy.compactMap(bench).first)
+        let last = try XCTUnwrap(plan.lifts.reversed().lazy.compactMap(bench).first)
+        XCTAssertGreaterThan(last, first, "the bench press load climbs over the window")
+        XCTAssertEqual(last, 75, accuracy: 2.5, "and ends at the routine's target")
+        // Every lift log lies on a strength row, as a session logged with the strap on would.
+        let rows = (plan.whoopWorkouts + plan.appleWorkouts).filter { $0.sport == "Strength Training" }
+        for lift in plan.lifts {
+            XCTAssertTrue(rows.contains { $0.startTs == lift.startedAt && $0.endTs == lift.endedAt })
+        }
+    }
+
+    /// The runs of the last eight weeks are recorded with splits and heart rate, and their payload decodes
+    /// as the app's recording does.
+    func testTheRecentRunsAreRecorded() throws {
+        let plan = DemoDataset.build(today: day)
+        XCTAssertGreaterThanOrEqual(plan.recordedRuns.count, 10)
+        for run in plan.recordedRuns {
+            XCTAssertTrue(run.timeline.isValid)
+            XCTAssertGreaterThanOrEqual(run.timeline.splits.count, 4)
+            XCTAssertFalse(run.timeline.readings.isEmpty)
+            XCTAssertEqual(run.row.distanceM ?? 0, run.timeline.distanceM, accuracy: 0.1)
+        }
+        let earliest = day.addingTimeInterval(-56 * 86_400).timeIntervalSince1970
+        XCTAssertTrue(plan.recordedRuns.allSatisfy { Double($0.row.startTs) >= earliest - 86_400 })
+    }
+
+    /// The point of the lifts and runs: seeded into a store, the athlete model learns a whole person from them.
+    func testTheAthleteModelLearnsTheDemoPerson() async throws {
+        // No catalogue in the store, as on a fresh phone before Training is opened: the seed brings the
+        // definitions its lifts name.
+        let store = try await WhoopStore.inMemory()
+        let wrote = try await DemoDataset.seedIfEmpty(store: store, today: day)
+        XCTAssertTrue(wrote)
+        let now = day.addingTimeInterval(20 * 3_600)
+        let reader = StoreReader(store: store, activeDeviceId: DemoDataset.deviceId,
+                                 registeredWhoopIds: [DemoDataset.deviceId])
+        let nowTs = Int(now.timeIntervalSince1970)
+        let sessions = await TrainingSessionResolver.read(reader: reader,
+                                                          from: nowTs - AthleteModelPass.historyDays * 86_400,
+                                                          to: nowTs + 86_400, dismissedDetectedSpans: [])
+        let person = DemoDataset.person(today: day)
+        let learned = await AthleteModelPass.run(
+            reader: reader, sessions: sessions,
+            maxHeartRate: MaxHeartRate.resolve(overrideBpm: 0, age: Double(person.ageYears), measured: nil),
+            enteredVO2max: nil, sex: person.sex, now: now)
+        let profile = try XCTUnwrap(learned)
+        XCTAssertGreaterThanOrEqual(profile.oneRepMax.count, 5, "the main lifts each have a 1RM")
+        XCTAssertTrue(profile.oneRepMax.keys.allSatisfy { !$0.contains("exdb") }, "every lift known by name")
+        XCTAssertTrue(profile.oneRepMax.values.contains { $0.basis == .personal })
+        XCTAssertNotNil(profile.strengthGainPerWeek)
+        XCTAssertFalse(profile.volumeTolerance.isEmpty)
+        let cs = try XCTUnwrap(profile.criticalSpeed, "the time trials give a critical speed")
+        XCTAssertEqual(cs.value, DemoDataset.criticalSpeed, accuracy: 0.1)
+        XCTAssertGreaterThan(profile.recentRunMinutesPerWeek ?? 0, 0)
+        XCTAssertNotNil(profile.aerobicDecoupling)
+        // A Studio strength goal names NOOP's own lifts; the forecast finds the demo's 1RM for each of them.
+        let catalog = TrainingStarterCatalog.exercises
+        for lift in ["noop:back-squat", "noop:barbell-bench-press", "noop:overhead-press", "noop:romanian-deadlift",
+                     "noop:barbell-row"] {
+            XCTAssertNotNil(profile.oneRepMax(ofExercise: lift, catalog: catalog), lift)
+        }
+    }
+
+    /// The trials sit inside the model's duration buckets, so the fit holds on whichever weekday the demo is
+    /// seeded: on 2026-12-11 a trial a second faster than its twin fell into the next bucket, and a warm-up at
+    /// easy pace made a fourth point, and the fit was refused.
+    func testTheCriticalSpeedHoldsWhicheverDayTheDemoIsSeeded() async throws {
+        for offset in 0..<7 {
+            let seeded = day.addingTimeInterval(Double(offset) * 86_400)
+            let store = try await WhoopStore.inMemory()
+            _ = try await DemoDataset.seedIfEmpty(store: store, today: seeded)
+            let now = seeded.addingTimeInterval(14 * 3_600)
+            let reader = StoreReader(store: store, activeDeviceId: DemoDataset.deviceId,
+                                     registeredWhoopIds: [DemoDataset.deviceId])
+            let nowTs = Int(now.timeIntervalSince1970)
+            let sessions = await TrainingSessionResolver.read(reader: reader,
+                                                              from: nowTs - AthleteModelPass.historyDays * 86_400,
+                                                              to: nowTs + 86_400, dismissedDetectedSpans: [])
+            let inputs = await AthleteModelPass.readInputs(
+                reader: reader, sessions: sessions,
+                maxHeartRate: MaxHeartRate.resolve(overrideBpm: 0, age: 34, measured: nil),
+                enteredVO2max: nil, sex: "male", now: now)
+            let result = AthleteModel.evaluate(inputs: inputs, today: StoreReader.localDayKey(now)).criticalSpeed
+            XCTAssertNil(result.refusal, "seeded \(offset) days later")
+            XCTAssertEqual(result.efforts.map(\.meters), [1_000, 2_000, 3_000], "seeded \(offset) days later")
+        }
+    }
+
+    /// AgeLess reads NOOP's own scored days under the computed owner. Seeded, the demo's newest week stands on
+    /// the full window with every core measure, so the page shows an age instead of "still settling".
+    func testAgeLessStandsOnAFullWindow() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await DemoDataset.seedIfEmpty(store: store, today: day)
+        let plan = DemoDataset.build(today: day)
+        let today = DemoDataset.dayKey(day)
+        let from = HealthspanWindow.dayKey(today, plus: -(HealthspanWindow.ageWindowDays + 13))
+        let steps = Dictionary(plan.apple.compactMap { a in a.steps.map { (a.day, Double($0)) } },
+                               uniquingKeysWith: { first, _ in first })
+        let days = try await DailyAnalysis.healthspanDays(store: store, strapId: DemoDataset.deviceId,
+                                                          computedId: DemoDataset.computedDeviceId, from: from,
+                                                          to: today, tzOffset: TimeZone.current.secondsFromGMT(),
+                                                          steps: steps)
+        let person = DemoDataset.person(today: day)
+        let week = try XCTUnwrap(HealthspanWindow.weekly(days: days, endingOn: today, age: Double(person.ageYears),
+                                                         sex: .male, vo2max: nil, leanMassPct: nil))
+        XCTAssertFalse(week.isProvisional, "the window is full")
+        XCTAssertEqual(week.coveredDays, HealthspanWindow.ageWindowDays)
+        XCTAssertNotNil(week.pace)
+    }
+
+    /// Nothing is logged in the future: seeded in the afternoon, the evening's session is not yet done.
+    func testNothingStartsAfterTheSeedingMoment() {
+        let now = day.addingTimeInterval(15 * 3_600)
+        let plan = DemoDataset.build(today: now)
+        let rows = plan.whoopWorkouts + plan.appleWorkouts + plan.recordedRuns.map(\.row)
+        let nowTs = Int(now.timeIntervalSince1970)
+        XCTAssertTrue(rows.allSatisfy { $0.endTs <= nowTs })
+        XCTAssertTrue(plan.lifts.allSatisfy { $0.endedAt <= nowTs })
+    }
+
+    /// The daily rhythm reads as a finished readout on the newest day, with a full hour profile and a history
+    /// that moves, so the page and its chart show on both phones without a strap.
+    func testTheDailyRhythmHasAReadout() {
+        let plan = DemoDataset.build(today: day)
+        var series: [String: [String: Double]] = [:]
+        for p in plan.computedSeries where DailyAnalysis.rhythmKeys.contains(p.key) { series[p.key, default: [:]][p.day] = p.value }
+        guard case .reading(let r) = RhythmAgeSnapshot.latest(series) else { return XCTFail("no rhythm readout") }
+        XCTAssertEqual(r.day, plan.daily.map(\.day).max())
+        XCTAssertEqual(r.hourly.compactMap { $0 }.count, 24)
+        let history = RhythmAgeSnapshot.history(series)
+        XCTAssertEqual(history.count, DemoDataset.rhythmDays)
+        XCTAssertLessThan(history.last!.advance, history.first!.advance)
     }
 }

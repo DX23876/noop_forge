@@ -34,7 +34,7 @@ struct LiftProgramEditorSheet: View {
     @State private var editingItem: ItemEditTarget?
     @State private var confirmingDelete = false
 
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var unitSystem: UnitSystem { weightUnitSetting.unit.system }
 
     @FocusState private var focused: Field?

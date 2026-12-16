@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.HowToReg
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.NorthEast
@@ -150,25 +152,10 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
             goals = read.first
             instruments = read.second
         }
-        guidance?.let { ForgeAdviceCard(it) }
-        // "Training load at a glance" (Paket 1), as iOS: the week as a calendar, both lanes against their usual.
-        ForgeLoadCalendar(reload)
-        goals?.let { ForgeGoalNotesCard(it) }
-        guidance?.let { ForgeEnoughCard(it) }
-        if (lab) ForgeInstrumentsCard(instruments)
-        ForgeGuidanceSettings { reload++ }
-        ForgeModeSettings(guidance?.detailMode ?: "detailed") { reload++ }
-        ForgeSafetySettings { reload++ }
         if (ForgeDesign.preview) {
-            // The new design as iOS's `forgeBody`: where the week stands, what is left of it, how it got here and
-            // what it builds toward.
-            ForgeStandingCard(o, onStrength, onCardio)
-            // Simple (§9.3) keeps the week, the verdict and "enough?"; Detailed adds the room, the method and the
-            // long view, as on iOS.
-            if (guidance?.detailMode == "simple") return@SettingsColumn
-            RoomCard(o)
-            MaturityLine(o)
-            // iOS's `duplicateReviewCard`: two records that may be one session, answered here.
+            ForgeWeekSummary(o, onStrength, onCardio)
+            ForgeLoadCalendar(reload)
+            Text(advice(o).text, style = Forge.type.subhead, color = Forge.colors.text)
             SameSessionCard(o.ambiguous) { merge ->
                 scope.launch {
                     withContext(Dispatchers.IO) { com.noop.core.CoreTrainingLoad.decidePair(o.ambiguous.map { it.id }, merge) }
@@ -177,15 +164,49 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
                 }
             }
             SustainedCard(o)
-            ForgeHistoryCard(o)
-            ShapeCard(o)
-            ForgeDevelopment(o) { detail = it }
-            StrengthDevelopment(o)
-            CardioDevelopment(o)
-            TrainingHistoryButton { history = true }
+            ForgeCard(Modifier.fillMaxWidth()) {
+                LoadDisclosure(stringResource(R.string.forge_load_usual_range)) {
+                    ForgeStandingCard(o, onStrength, onCardio)
+                    goals?.let { ForgeGoalNotesCard(it) }
+                    RoomCard(o)
+                    MaturityLine(o)
+                }
+            }
+            if (guidance?.detailMode != "simple") {
+                ForgeCard(Modifier.fillMaxWidth()) {
+                    LoadDisclosure(stringResource(R.string.forge_load_history)) {
+                        ForgeHistoryCard(o)
+                        ShapeCard(o)
+                        TrainingHistoryButton { history = true }
+                    }
+                }
+                ForgeCard(Modifier.fillMaxWidth()) {
+                    LoadDisclosure(stringResource(R.string.forge_tl_development)) {
+                        ForgeDevelopment(o) { detail = it }
+                        StrengthDevelopment(o)
+                        CardioDevelopment(o)
+                    }
+                }
+                if (lab) ForgeInstrumentsCard(instruments)
+            }
+            ForgeCard(Modifier.fillMaxWidth()) {
+                LoadDisclosure(stringResource(R.string.forge_load_training_options)) {
+                    guidance?.let { ForgeAdviceCard(it) }
+                    guidance?.let { ForgeEnoughCard(it) }
+                    ForgeGuidanceSettings({ reload++ }) { ForgeModeSettings(guidance?.detailMode ?: "detailed") { reload++ } }
+                    ForgeSafetySettings { reload++ }
+                }
+            }
             LoadExplainers(o) { detail = it }
             return@SettingsColumn
         }
+        guidance?.let { ForgeAdviceCard(it) }
+        ForgeLoadCalendar(reload)
+        goals?.let { ForgeGoalNotesCard(it) }
+        guidance?.let { ForgeEnoughCard(it) }
+        if (lab) ForgeInstrumentsCard(instruments)
+        ForgeGuidanceSettings({ reload++ }) { ForgeModeSettings(guidance?.detailMode ?: "detailed") { reload++ } }
+        ForgeSafetySettings { reload++ }
         HeroLanes(o)
         StatementCard(o)
         RoomCard(o)
@@ -207,6 +228,59 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
     }
 }
 
+/** Secondary content remains accessible without competing with the week calendar. */
+@Composable
+internal fun LoadDisclosure(title: String, content: @Composable ColumnScope.() -> Unit) {
+    var expanded by androidx.compose.runtime.saveable.rememberSaveable(title) { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { expanded = !expanded }
+                .heightIn(min = ForgeMetrics.minHitTarget), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = Forge.type.headline, color = Forge.colors.text, modifier = Modifier.weight(1f))
+            Icon(if (expanded) Icons.Rounded.KeyboardArrowDown else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                 contentDescription = null, tint = Forge.colors.textSecondary)
+        }
+        if (expanded) content()
+    }
+}
+
+@Composable
+private fun ForgeWeekSummary(o: CoreTrainingLoad.Output, onStrength: (() -> Unit)?, onCardio: (() -> Unit)?) {
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Text(stringResource(R.string.hydration_last_7_days), style = Forge.type.caption, color = Forge.colors.textSecondary)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            ForgeSummaryTile(TrainingLane.Strength, o.strength, false, onStrength, Modifier.weight(1f).fillMaxHeight())
+            ForgeSummaryTile(TrainingLane.Cardio, o.cardio,
+                             o.cardio.isLowerBound && o.cardio.sevenDayTotal == 0.0 && cardioCaveat(o) != null,
+                             onCardio, Modifier.weight(1f).fillMaxHeight())
+        }
+    }
+}
+
+@Composable
+private fun ForgeSummaryTile(lane: TrainingLane, value: CoreTrainingLoad.Lane, missing: Boolean,
+                             onOpen: (() -> Unit)?, modifier: Modifier) {
+    val colors = Forge.colors
+    val strength = lane == TrainingLane.Strength
+    val tint = (if (strength) ForgeTokens.StrandPalette.forgeTrainingAccent else ForgeTokens.StrandPalette.metricCyan).resolve()
+    ForgeCard(modifier.then(if (onOpen == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onOpen))) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                Box(Modifier.size(ForgeMetrics.space2).background(tint, CircleShape))
+                Text(lane.title, style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
+                if (onOpen != null) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null,
+                    tint = colors.textTertiary, modifier = Modifier.size(ForgeMetrics.space4))
+            }
+            val amount = if (missing) "—" else (if (!strength && value.isLowerBound) "≥ " else "") +
+                String.format(java.util.Locale.getDefault(), if (strength) "%.1f" else "%.0f", value.sevenDayTotal)
+            Text(amount, style = Forge.type.title1, color = colors.text)
+            Text(stringResource(if (strength) R.string.forge_tl_weighted_sets_unit else R.string.forge_load_cardio_unit),
+                 style = Forge.type.caption, color = colors.textSecondary)
+            Text(if (missing) stringResource(R.string.forge_load_unmeasured) else bandLabel(value.band),
+                 style = Forge.type.caption, color = colors.textSecondary)
+        }
+    }
+}
+
 @Composable
 private fun LoadExplainers(o: CoreTrainingLoad.Output, open: (LoadDetail) -> Unit) {
     run {
@@ -223,24 +297,20 @@ private fun LoadExplainers(o: CoreTrainingLoad.Output, open: (LoadDetail) -> Uni
     }
 }
 
-/** Both lanes on their own usual range with the verdict sentence under them, as iOS's `forgeStandingCard`. */
+/** Detailed comparison for strength and cardio, as in the iOS usual-range section. */
 @Composable
 private fun ForgeStandingCard(o: CoreTrainingLoad.Output, onStrength: (() -> Unit)?, onCardio: (() -> Unit)?) {
-    val a = advice(o)
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             ForgeLaneRow(TrainingLane.Strength, o.strength, o.strengthVerdict, strengthFigure(o.strength),
                          strengthEvidence(o.strength), strengthCaveat(o), provisionalNote(o) ?: capNote(o.strength), onStrength)
             Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-            ForgeLaneRow(TrainingLane.Cardio, o.cardio, o.cardioVerdict, cardioFigure(o.cardio), cardioEvidence(o.cardio),
+            ForgeLaneRow(TrainingLane.Cardio, o.cardio, o.cardioVerdict,
+                         if (o.cardio.isLowerBound && o.cardio.sevenDayTotal == 0.0 && !o.cardioMeasured && o.cardio.possibleCount > 0) null
+                         else cardioFigure(o.cardio), cardioEvidence(o.cardio),
                          cardioCaveat(o), capNote(o.cardio), onCardio)
-            Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-            Row(verticalAlignment = Alignment.Top) {
-                StatusBadge(a.icon, a.color, 32.dp)
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(a.text, style = Forge.type.subhead, color = colors.text, modifier = Modifier.weight(1f))
-            }
+
         }
     }
 }
@@ -253,18 +323,16 @@ private fun ForgeLaneRow(lane: TrainingLane, l: CoreTrainingLoad.Lane, verdict: 
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(lane.title, style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
-            Text(verdictLabel(verdict), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = lane.color, maxLines = 1)
-            l.percent?.let {
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(signedPercent(it), style = Forge.type.captionNumber, color = colors.textSecondary)
-            }
+            Text(verdictLabel(verdict), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                 color = colors.textSecondary, maxLines = 1)
         }
+        figure?.let { Text(it, style = Forge.type.headline, color = colors.text) }
         val low = l.usualLow; val high = l.usualHigh
         if (low != null && high != null) {
             val top = maxOf(high * 1.35, l.sevenDayTotal, 1.0)
-            TypicalRangeBar((l.sevenDayTotal / top).toFloat(), (low / top).toFloat(), (high / top).toFloat(), lane.color)
+            TypicalRangeBar((l.sevenDayTotal / top).toFloat(), (low / top).toFloat(), (high / top).toFloat(),
+                (if (lane == TrainingLane.Strength) ForgeTokens.StrandPalette.forgeTrainingAccent else ForgeTokens.StrandPalette.metricCyan).resolve())
         }
-        figure?.let { Text(it, style = Forge.type.captionNumber, color = colors.text) }
         evidence?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
         caveat?.let {
             Row(verticalAlignment = Alignment.Top) {
@@ -283,26 +351,24 @@ private fun ForgeLaneRow(lane: TrainingLane, l: CoreTrainingLoad.Lane, verdict: 
     }
 }
 
-/** iOS's `TypicalRangeBar`: an inset track, the usual range hatched, the value as a solid fill from the start. */
+/** A neutral usual range with the current amount marked in the lane colour. */
 @Composable
 private fun TypicalRangeBar(value: Float, low: Float, high: Float, color: Color) {
     val inset = Forge.colors.inset
-    val hatch = Forge.colors.textTertiary.copy(alpha = 0.55f)
-    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape)) {
+    val range = Forge.colors.textSecondary.copy(alpha = 0.25f)
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(14.dp)) {
         val w = size.width; val h = size.height
-        drawRect(inset)
+        val track = 6.dp.toPx()
+        drawRoundRect(inset, Offset(0f, (h - track) / 2), androidx.compose.ui.geometry.Size(w, track),
+                      cornerRadius = androidx.compose.ui.geometry.CornerRadius(track / 2))
         val lo = low.coerceIn(0f, 1f) * w; val hi = high.coerceIn(0f, 1f) * w
         if (hi > lo) {
-            val step = 5.dp.toPx()
-            var x = lo - h
-            while (x < hi) {
-                val x0 = maxOf(x, lo); val x1 = minOf(x + h, hi)
-                if (x1 > x0) drawLine(hatch, Offset(x0, h - (x0 - x)), Offset(x1, h - (x1 - x)), strokeWidth = 1.dp.toPx())
-                x += step
-            }
+            val band = 10.dp.toPx()
+            drawRoundRect(range, Offset(lo, (h - band) / 2), androidx.compose.ui.geometry.Size(hi - lo, band),
+                          cornerRadius = androidx.compose.ui.geometry.CornerRadius(band / 2))
         }
-        drawRoundRect(color, size = androidx.compose.ui.geometry.Size(maxOf(h, value.coerceIn(0f, 1f) * w), h),
-                      cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2, h / 2))
+        val radius = 7.dp.toPx()
+        drawCircle(color, radius, Offset((value.coerceIn(0f, 1f) * w).coerceIn(radius, w - radius), h / 2))
     }
 }
 
@@ -351,9 +417,7 @@ private fun DevelopmentRow(icon: ImageVector, tint: Color, title: String, subtit
     Box(Modifier.padding(start = 68.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).background(tint, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-        }
+        ForgeCategoryMark(icon, tint, 40.dp)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
@@ -563,7 +627,7 @@ private fun TintedCard(tint: Color, content: @Composable ColumnScope.() -> Unit)
 private fun StatementCard(o: CoreTrainingLoad.Output) {
     val a = advice(o)
     TintedCard(a.color) {
-        Text(stringResource(R.string.forge_tl_what_it_means).uppercase(), style = Forge.type.overline,
+        Text(stringResource(R.string.forge_tl_what_it_means), style = Forge.type.overline,
              color = Forge.colors.textSecondary)
         Row(verticalAlignment = Alignment.Top) {
             StatusBadge(a.icon, a.color, 40.dp)
@@ -594,7 +658,7 @@ private fun VerdictTile(title: String, verdict: CoreTrainingLoad.Verdict?, lane:
 private fun RoomCard(o: CoreTrainingLoad.Output) {
     if (o.strengthRoom == null && o.cardioRoom == null && o.strengthSettles == null && o.cardioSettles == null) return
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.forge_tl_personal_range).uppercase(), style = Forge.type.overline,
+        Text(stringResource(R.string.forge_tl_personal_range), style = Forge.type.overline,
              color = Forge.colors.textSecondary)
         Text(stringResource(R.string.forge_tl_room_today), style = Forge.type.headline, color = Forge.colors.text)
         Spacer(Modifier.height(ForgeMetrics.space2))

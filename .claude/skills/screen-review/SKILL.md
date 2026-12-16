@@ -9,7 +9,7 @@ A run folder holds, for every page id of `docs/fork/pages.json`, platform and la
 (`texts.json`) and one screenshot per scrolled viewport (`light-01.png`, ...). Layout: `Tools/screens/layout.py`.
 This skill has cheap subagents look at the screenshots for **visual** problems only.
 
-- **Privacy:** every screenshot comes from the demo seed (iOS `--demo-seed`, the Android demo flavour):
+- **Privacy:** every screenshot comes from the demo seed (iOS `--demo-data`, the shared demo account the Android demo flavour seeds too):
   synthetic data, no personal data. Do not review screenshots from anywhere else with this skill.
 - **Not the model's job:** English words on a translated screen. `Tools/i18n_screen_scan.py` finds them from the
   texts, for every language, exactly; a model looking at pictures would only add noise and miss some. Run the

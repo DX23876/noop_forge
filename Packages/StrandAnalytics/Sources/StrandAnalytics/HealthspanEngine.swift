@@ -239,8 +239,8 @@ public enum HealthspanEngine {
 
     /// Lower edges of zone 1 and zone 4 as fractions of heart-rate reserve (zones 1–5 start at
     /// 40/60/70/80/90 %). Time below zone 1 does not count.
-    static let zone1LowerPctHRR = 40.0
-    static let zone4LowerPctHRR = 80.0
+    public static let zone1LowerPctHRR = 40.0
+    public static let zone4LowerPctHRR = 80.0
 
     /// Minutes at 40–80 % and at ≥ 80 % of heart-rate reserve in one activity's HR samples. Each reading is
     /// credited with the time to the next, capped exactly as strain caps it, so both describe the same time.

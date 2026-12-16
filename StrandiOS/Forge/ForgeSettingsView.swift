@@ -1,8 +1,8 @@
 #if os(iOS)
 import SwiftUI
+import StrandCore
 import StrandDesign
 import StrandAnalytics
-import StrandCore
 
 /// Pushes inside the redesign's Settings sheet that are not a `MoreDestination`.
 enum ForgeSettingsRoute: Hashable {
@@ -30,26 +30,22 @@ struct ForgeSettingsView<DeviceRow: View>: View {
     @EnvironmentObject private var watch: WatchSessionBridge
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.forgeTab) private var tab
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachEnabled = false
     @AppStorage(AppLanguage.storageKey) private var languageRaw = AppLanguage.system.rawValue
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                // What this page is, in one line, so the index reads as a map rather than a list of names.
-                Text("Set up your device, your plan, how NOOP looks and what happens to your data.")
-                    .font(.system(.subheadline))
-                    .foregroundStyle(ForgeColor.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 6)
+            VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+                searchBar
                 SettingsList {
                     NavigationLink(value: MoreDestination.settingsPage(.profile)) {
                         HStack(spacing: SettingsListMetrics.gap) {
                             ProfileAvatarView(imageData: profile.avatarImageData, size: SettingsListMetrics.tile,
                                               fallbackTint: ForgeColor.accent)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Your profile").font(.system(.body)).foregroundStyle(ForgeColor.text)
+                                Text(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                     ? String(localized: "Your profile") : profile.name)
+                                    .font(.system(.body, weight: .medium)).foregroundStyle(ForgeColor.text)
                                 Text(SettingsPage.profile.subtitle)
                                     .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
                                     .lineLimit(2)
@@ -59,13 +55,10 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                                 .font(.system(.footnote, weight: .semibold))
                                 .foregroundStyle(ForgeColor.tertiary)
                         }
-                        .padding(.vertical, 4)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                }
-                StrapOnly {
-                    SettingsList {
+                    StrapOnly {
                         NavigationLink(value: ForgeSettingsRoute.strap) {
                             ForgeStrapRow()
                         }
@@ -86,9 +79,10 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     }
                     .buttonStyle(.plain)
                     // The watch row is the NOOP app on the watch, named so, because the watch can be the data
-                    // source (through Apple Health) while that app is not installed. It is always listed; when this installation cannot use the watch app it
-                    // is greyed out with the one reason `AppleWatchAvailability` gives (signature, bundle,
-                    // pairing), so a sideloaded install says why instead of hiding the option.
+                    // source (through Apple Health) while that app is not installed. It is always listed; when this
+                    // installation cannot use the watch app it is greyed out with the one reason
+                    // `AppleWatchAvailability` gives (signature, bundle, pairing), so a sideloaded install says why
+                    // instead of hiding the option.
                     if case .unusable(let reason) = AppleWatchAvailability.watchApp(
                         AppleWatchAvailabilityReader.facts(watch: watch)) {
                         ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .gray),
@@ -125,48 +119,34 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     pageRow(.about)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.horizontal, NoopMetrics.screenPadding)
+            .padding(.top, NoopMetrics.space2)
+            .padding(.bottom, NoopMetrics.space6)
         }
-        .background(alignment: .top) {
-            // The page takes its area's wash at the top, as the tabs do, so Settings belongs to the app.
-            ZStack(alignment: .top) {
-                ForgeColor.canvas
-                LinearGradient(colors: [ForgeColor.wash(tab), ForgeColor.wash(tab).opacity(0)],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: 320)
-            }
-            .ignoresSafeArea()
-        }
-        .safeAreaInset(edge: .bottom) { searchBar }
+        .background(ForgeColor.canvas.ignoresSafeArea())
         .settingsHeader("Settings", close: closes ? { dismiss() } : nil)
     }
 
-    /// The one search, floating over the foot of the index where a thumb reaches it.
+    /// Settings search, in the reading order before the categories.
     private var searchBar: some View {
         NavigationLink(value: ForgeRoute.search) {
-            HStack(spacing: 10) {
-                Image(systemName: "magnifyingglass")
+            HStack(spacing: NoopMetrics.space2) {
+                Image(systemName: "magnifyingglass").accessibilityHidden(true)
                 Text("Search").lineLimit(1)
                 Spacer(minLength: 0)
             }
             .font(.system(.body))
             .foregroundStyle(ForgeColor.secondary)
-            .padding(.horizontal, 20)
-            .frame(minHeight: 54)
-            .modifier(SearchGlass())
+            .padding(.horizontal, NoopMetrics.space4)
+            .frame(minHeight: NoopMetrics.controlHeight)
+            .background(ForgeColor.card, in: RoundedRectangle(cornerRadius: ForgeRadius.inner))
+            .overlay {
+                RoundedRectangle(cornerRadius: ForgeRadius.inner)
+                    .strokeBorder(ForgeColor.separator)
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 20)
-        .padding(.top, NoopMetrics.space5)
-        .padding(.bottom, 4)
-        // The rows fade out under the capsule, so no name shows through it.
-        .background(LinearGradient(stops: [.init(color: ForgeColor.canvas.opacity(0), location: 0),
-                                           .init(color: ForgeColor.canvas.opacity(0.94), location: 0.6)],
-                                   startPoint: .top, endPoint: .bottom)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false))
     }
 
     @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
@@ -203,17 +183,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
     }
 }
 
-private struct SearchGlass: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: .capsule)
-        } else {
-            content.background(Capsule().fill(.ultraThinMaterial))
-        }
-    }
-}
-
-/// A row of the index: the page's tile and name, and in grey under the name what the page holds. Also used
+/// A row of the index: the page's icon and name, and in grey under the name what the page holds. Also used
 /// by the grouped pages (`ForgeSettingsHubs`), so a link row reads the same wherever it sits.
 struct ForgeHubRowLabel: View {
     let icon: SettingsIcon
@@ -240,7 +210,7 @@ struct ForgeHubRowLabel: View {
             }
             Spacer(minLength: 8)
             if let value {
-                Text(value).font(.system(.body)).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+                Text(value).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
             }
             Image(systemName: "chevron.right")
                 .font(.system(.footnote, weight: .semibold))
@@ -264,22 +234,23 @@ private struct ForgeStrapRow: View {
 
     private func row(_ status: StrapBatteryStatus) -> some View {
         let fraction = status.strapIsActive ? status.percent.map { CGFloat($0 / 100) } : nil
-        return HStack(spacing: 14) {
+        return HStack(spacing: SettingsListMetrics.gap) {
             ZStack {
-                Circle().stroke(ForgeColor.fill, lineWidth: 5)
+                Circle().strokeBorder(ForgeColor.fill, lineWidth: NoopMetrics.space1)
                 if let fraction {
                     // Full colour for a level from the live link; a level from an earlier link is drawn
                     // quieter, so the ring never looks like a current reading it is not.
                     Circle().trim(from: 0, to: fraction)
                         .stroke(ForgeColor.charge.opacity(status.isLive ? 1 : 0.4),
-                                style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                                style: StrokeStyle(lineWidth: NoopMetrics.space1, lineCap: .round))
                         .rotationEffect(.degrees(-90))
+                        .padding(NoopMetrics.spaceHalf)
                 }
             }
-            .frame(width: 44, height: 44)
+            .frame(width: SettingsListMetrics.tile, height: SettingsListMetrics.tile)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Strap").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                Text("Strap").font(.system(.body, weight: .medium)).foregroundStyle(ForgeColor.text)
                 Text(StrapBatteryCopy.summary(status)).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
             }
             Spacer(minLength: 8)
@@ -288,7 +259,6 @@ private struct ForgeStrapRow: View {
                 .foregroundStyle(ForgeColor.tertiary)
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 10)
         .contentShape(Rectangle())
     }
 }

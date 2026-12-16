@@ -301,7 +301,7 @@ internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onApply
                 }
             }
             if (picked != "active") {
-                Text(stringResource(R.string.forge_as_valid_for).uppercase(), style = Forge.type.overline,
+                Text(stringResource(R.string.forge_as_valid_for), style = Forge.type.overline,
                      color = colors.textSecondary)
                 Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                     DURATIONS.forEach { (raw, label) ->

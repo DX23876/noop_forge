@@ -186,4 +186,134 @@ final class SleepNightEditTests: XCTestCase {
         let answer = await SleepNightEdit.deleteNight(store: store, ownerIds: ownerIds, detectedStartTs: bed)
         XCTAssertNil(answer, "nothing was deleted, so nothing may be reported as deleted")
     }
+
+    // MARK: - Rows that share a detected onset (tester report 2026-12-15)
+
+    /// A shortened night whose cut-off tail is stored in BOTH lanes under one onset. Both tail rows fall
+    /// outside the new window, so both are retired. Keyed by the onset alone, both deletions were sent to
+    /// the first lane's row; the second found nothing, and the whole correction failed with "Saving the
+    /// new sleep times failed".
+    func testATailStoredInBothLanesIsRetiredFromBoth() async throws {
+        let store = try await WhoopStore.inMemory()
+        let tail = wake + 600
+        _ = try await store.upsertSleepSessions([session(start: bed, end: wake),
+                                                 session(start: tail, end: tail + 7_200)], deviceId: computed)
+        _ = try await store.upsertSleepSessions([session(start: tail, end: tail + 3_600)], deviceId: imported)
+        let group = await SleepNightEdit.rows(
+            store: store, ownerIds: ownerIds,
+            keys: [.init(deviceId: computed, startTs: bed), .init(deviceId: computed, startTs: tail),
+                   .init(deviceId: imported, startTs: tail)])
+        XCTAssertEqual(group.count, 3, "two lanes holding one onset are two rows of the night")
+
+        let (result, detail) = await SleepNightEdit.editTimesExplained(
+            store: store, ownerIds: ownerIds, group: group,
+            newStartTs: bed, newEndTs: wake - 1_800, now: tail + 8 * 3_600)
+        guard case .success(let done) = result else {
+            return XCTFail("expected the shortened night to be saved, got \(result) (\(detail ?? "no detail"))")
+        }
+        XCTAssertEqual(Set(done.retired.map(\.ownerDeviceId)), [computed, imported],
+                       "each tail row is retired from its own lane")
+        let computedTail = try await storedRow(store, computed, tail)
+        let importedTail = try await storedRow(store, imported, tail)
+        XCTAssertNil(computedTail)
+        XCTAssertNil(importedTail)
+        let night = try await storedRow(store, computed, bed)
+        XCTAssertEqual(night?.endTs, wake - 1_800)
+    }
+
+    /// The same pair inside the window: each lane's row takes the correction. Keyed by the onset alone,
+    /// the first lane's row was written twice and the other lane's row kept its old window, so the night
+    /// went on drawing the edge the wearer had just moved.
+    func testANightStoredInBothLanesIsCorrectedInBoth() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.upsertSleepSessions([session(start: bed, end: wake)], deviceId: computed)
+        _ = try await store.upsertSleepSessions([session(start: bed, end: wake - 3_600)], deviceId: imported)
+        let group = await SleepNightEdit.rows(
+            store: store, ownerIds: ownerIds,
+            keys: [.init(deviceId: computed, startTs: bed), .init(deviceId: imported, startTs: bed)])
+
+        let result = await SleepNightEdit.editTimes(store: store, ownerIds: ownerIds, group: group,
+                                                    newStartTs: bed + 600, newEndTs: wake - 600, now: now)
+        guard case .success(let done) = result else { return XCTFail("expected a correction, got \(result)") }
+        XCTAssertEqual(done.edited, 2)
+        let computedRow = try await storedRow(store, computed, bed)
+        let importedRow = try await storedRow(store, imported, bed)
+        XCTAssertEqual(computedRow?.userEdited, true)
+        XCTAssertEqual(importedRow?.userEdited, true, "the other lane's row must not keep its old window")
+    }
+
+    /// The same block named twice is one row, not two writes to it.
+    func testABlockNamedTwiceIsWrittenOnce() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.upsertSleepSessions([session(start: bed, end: wake)], deviceId: computed)
+        let stored = try await storedRow(store, computed, bed)
+        let row = try XCTUnwrap(stored)
+
+        let result = await SleepNightEdit.editTimes(store: store, ownerIds: ownerIds, group: [row, row],
+                                                    newStartTs: bed, newEndTs: wake - 1_800, now: now)
+        guard case .success(let done) = result else { return XCTFail("expected a correction, got \(result)") }
+        XCTAssertEqual(done.edited, 1)
+    }
+
+    // MARK: - A restore that has not been followed by a relaunch
+
+    /// A backup restore deletes the live database file and copies the backup to its path while the store
+    /// stays open (the app asks for a relaunch). The open writer still holds the old, unlinked file, and a
+    /// correction written there either fails because the row is not in it, or "succeeds" into a file the
+    /// next launch never opens. It must be refused by name instead, and the restored file left as it is.
+    func testACorrectionAfterARestoreWithoutRelaunchIsRefusedByName() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("sleep-edit-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let live = dir.appendingPathComponent("store.sqlite")
+        let backup = dir.appendingPathComponent("backup.sqlite")
+
+        let store = try await WhoopStore(path: live.path)
+        _ = try await store.upsertSleepSessions([session(start: bed, end: wake)], deviceId: computed)
+        try await store.checkpointWAL()
+        try FileManager.default.copyItem(at: live, to: backup)
+        let group = await SleepNightEdit.rows(store: store, ownerIds: ownerIds,
+                                              keys: [.init(deviceId: computed, startTs: bed)])
+        XCTAssertEqual(group.count, 1)
+
+        // What `BackupArchive.restore` does to the live path under an open store.
+        for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: live.path + suffix) }
+        try FileManager.default.copyItem(at: backup, to: live)
+
+        let (result, detail) = await SleepNightEdit.editTimesExplained(
+            store: store, ownerIds: ownerIds, group: group,
+            newStartTs: bed, newEndTs: wake - 1_800, now: now)
+        guard case .failure(let why) = result else {
+            return XCTFail("a write to the replaced file must be refused, got \(result)")
+        }
+        XCTAssertEqual(why, .storeReplaced)
+        let said = try XCTUnwrap(detail, "the refusal must say what the store observed")
+        XCTAssertFalse(said.contains(computed), "the log line names lanes, never a device id")
+
+        let relaunched = try await WhoopStore(path: live.path)
+        let restored = try await storedRow(relaunched, computed, bed)
+        XCTAssertEqual(restored?.endTs, wake, "the restored night is exactly as the backup held it")
+        XCTAssertEqual(restored?.userEdited, false)
+    }
+
+    /// A refusal after planning carries its cause; a success carries none.
+    func testOnlyARefusalCarriesADetail() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.upsertSleepSessions([session(start: bed, end: wake)], deviceId: computed)
+        let group = await SleepNightEdit.rows(store: store, ownerIds: ownerIds,
+                                              keys: [.init(deviceId: computed, startTs: bed)])
+        let saved = await SleepNightEdit.editTimesExplained(store: store, ownerIds: ownerIds, group: group,
+                                                            newStartTs: bed, newEndTs: wake - 600, now: now)
+        XCTAssertNil(saved.detail)
+
+        // A block whose row has gone since the night was drawn.
+        let gone = CachedSleepSession(startTs: bed + 99, endTs: wake, efficiency: nil, restingHr: nil,
+                                      avgHrv: nil, stagesJSON: nil, deviceId: computed)
+        let refused = await SleepNightEdit.editTimesExplained(store: store, ownerIds: ownerIds, group: [gone],
+                                                              newStartTs: bed + 99, newEndTs: wake - 600,
+                                                              now: now)
+        guard case .failure(let why) = refused.result else { return XCTFail("a vanished row cannot be edited") }
+        XCTAssertEqual(why, .ownerUnresolved)
+        XCTAssertNotNil(refused.detail)
+    }
 }

@@ -45,7 +45,9 @@ final class ActiveWorkoutJournalTests: XCTestCase {
     }
 
     private func size(_ url: URL) throws -> Int {
-        try FileManager.default.attributesOfItem(atPath: url.path)[.size] as! Int
+        // Read through URL resource values: the attribute dictionary lookup crashed (EXC_BAD_ACCESS while
+        // hashing the key) under the release runner's older Swift runtime.
+        try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
     }
 
     private func appendRaw(_ text: String, to url: URL) throws {

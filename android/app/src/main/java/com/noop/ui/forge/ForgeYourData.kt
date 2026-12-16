@@ -1,0 +1,191 @@
+package com.noop.ui.forge
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowCircleDown
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.MedicalServices
+import androidx.compose.material.icons.rounded.MonitorHeart
+import androidx.compose.material.icons.rounded.PersonOff
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Thermostat
+import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.noop.R
+import com.noop.core.SwiftCore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+// Analysis migration required: no. A page that presents settings; no derived value changes.
+
+/** "Your data" from the core (`coach.yourData`, iOS `YourDataView` over `DataExits`). */
+internal object CoreYourData {
+    data class Row(val id: String, val title: String, val detail: String, val state: String?, val stateText: String?)
+    data class Group(val title: String, val note: String?, val rows: List<Row>)
+    data class Page(val title: String, val subtitle: String, val groups: List<Group>)
+
+    /** The settings only Android knows, handed to the core's one resolver. */
+    suspend fun read(context: android.content.Context): Page? {
+        runCatching { com.noop.core.CoreCoach.configureFromStores(context) }
+        com.noop.ui.forge.ProjectSharingState.read()
+        val args = JSONObject()
+            .put("coachEnabled", com.noop.ui.NoopPrefs.coachEnabled(context))
+            .put("backupFolderChosen", com.noop.ui.BackupSyncPrefs.treeUri(context) != null)
+            .put("autoBackup", com.noop.ui.BackupSyncPrefs.autoEnabled(context))
+            .put("hevyConnected", runCatching { com.noop.core.CoreHevyImport.connected(context) }.getOrDefault(false))
+            .put("hevyAutoSync", runCatching { com.noop.core.CoreHevyImport.autoPlan(context).seconds != null }.getOrDefault(false))
+            .put("projectSharing", ProjectSharingState.isOn)
+            .put("updateCheck", com.noop.update.UpdateWatch.isEnabled(context))
+        val o = SwiftCore.call("coach.yourData", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        fun JSONObject.s(k: String) = if (!has(k) || isNull(k)) null else optString(k)
+        val groups = o.optJSONArray("groups") ?: return null
+        return Page(o.optString("title"), o.optString("subtitle"), (0 until groups.length()).map { groups.getJSONObject(it) }.map { g ->
+            val rows = g.optJSONArray("rows")
+            Group(g.optString("title"), g.s("note"), (0 until (rows?.length() ?: 0)).map { rows!!.getJSONObject(it) }.map {
+                Row(it.optString("id"), it.optString("title"), it.optString("detail"), it.s("state"), it.s("stateText"))
+            })
+        })
+    }
+}
+
+/** Each fact's and route's picture, as iOS's symbols. */
+@Composable
+private fun yourDataIcon(id: String): Pair<ImageVector, Color> = when (id) {
+    "heart" -> Icons.Rounded.Favorite to ForgeTokens.Color.systemRed.resolve()
+    "beats" -> Icons.Rounded.MonitorHeart to ForgeTokens.Color.systemPink.resolve()
+    "movement" -> Icons.Rounded.DirectionsWalk to ForgeTokens.Color.systemGreen.resolve()
+    "temperature" -> Icons.Rounded.Thermostat to ForgeTokens.Color.systemOrange.resolve()
+    "oxygen" -> Icons.Rounded.WaterDrop to ForgeTokens.Color.systemBlue.resolve()
+    "ecg" -> Icons.Rounded.MonitorHeart to ForgeTokens.Color.systemRed.resolve()
+    "logged" -> Icons.Rounded.Edit to ForgeTokens.Color.systemIndigo.resolve()
+    "device" -> Icons.Rounded.PhoneAndroid to ForgeTokens.Color.systemGray.resolve()
+    "server" -> Icons.Rounded.CloudOff to ForgeTokens.Color.systemGray.resolve()
+    "delete" -> Icons.Rounded.DeleteForever to ForgeTokens.Color.systemGray.resolve()
+    "coach" -> Icons.Rounded.AutoAwesome to ForgeTokens.Color.systemPurple.resolve()
+    "backupFolder" -> Icons.Rounded.Folder to ForgeTokens.Color.systemBlue.resolve()
+    "hevy" -> Icons.Rounded.FitnessCenter to ForgeTokens.Color.systemOrange.resolve()
+    "projectSharing" -> Icons.Rounded.ThumbUp to ForgeTokens.Color.systemTeal.resolve()
+    "updateCheck" -> Icons.Rounded.ArrowCircleDown to ForgeTokens.Color.systemGreen.resolve()
+    "manualExport" -> Icons.Rounded.Upload to ForgeTokens.Color.systemGray.resolve()
+    "account" -> Icons.Rounded.PersonOff to ForgeTokens.Color.systemGray.resolve()
+    "others" -> Icons.Rounded.Groups to ForgeTokens.Color.systemGray.resolve()
+    "diagnosis" -> Icons.Rounded.MedicalServices to ForgeTokens.Color.systemGray.resolve()
+    "tracking" -> Icons.Rounded.VisibilityOff to ForgeTokens.Color.systemGray.resolve()
+    else -> Icons.Rounded.Cloud to ForgeTokens.Color.systemGray.resolve()
+}
+
+/**
+ * "Your data" (Settings › Data & backup, iOS `YourDataView`): what the strap records, where it is kept, every way
+ * anything can leave with its current state and a way to its setting, and what NOOP does not do.
+ */
+@Composable
+internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit, onOpenPage: (ForgeSettingsPage) -> Unit = {}) {
+    val context = LocalContext.current
+    val page by produceState<CoreYourData.Page?>(null) {
+        value = withContext(Dispatchers.IO) { runCatching { CoreYourData.read(context) }.getOrNull() }
+    }
+    val onPhone = stringResource(R.string.forge_your_data_on_phone)
+    val ecg = stringResource(R.string.forge_your_data_ecg)
+    SettingsColumn {
+        PageTitle(page?.title ?: stringResource(R.string.forge_your_data), onBack)
+        val p = page ?: return@SettingsColumn
+        Text(p.subtitle, style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+        p.groups.forEach { g ->
+            SettingsCard(title = g.title, blurb = g.note) {
+                g.rows.forEachIndexed { i, r ->
+                    if (i > 0) RowDivider()
+                    // The two lines that name the device are Android's own words.
+                    val row = when (r.id) {
+                        "device" -> r.copy(title = onPhone)
+                        "ecg" -> r.copy(detail = ecg)
+                        else -> r
+                    }
+                    // Each route opens its own setting, as on the iPhone; the exports by hand sit on the page this one
+                    // was opened from.
+                    val open: (() -> Unit)? = when (r.id) {
+                        "backupFolder" -> { { onOpen(ForgeSettingsSub.BackupSync) } }
+                        "hevy" -> { { onOpen(ForgeSettingsSub.DataSources) } }
+                        "projectSharing" -> { { onOpen(ForgeSettingsSub.ProjectRoadmap) } }
+                        "coach" -> { { onOpenPage(ForgeSettingsPage.Coach) } }
+                        "updateCheck" -> { { onOpenPage(ForgeSettingsPage.About) } }
+                        else -> null
+                    }
+                    YourDataRow(row, open)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun YourDataRow(r: CoreYourData.Row, onClick: (() -> Unit)?) {
+    val colors = Forge.colors
+    val (icon, tint) = yourDataIcon(r.id)
+    Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .semantics(mergeDescendants = true) {}
+            .padding(vertical = ForgeMetrics.space2),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(30.dp).background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+        }
+        Spacer(Modifier.width(ForgeMetrics.space3))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(r.title, style = Forge.type.body, color = colors.text)
+            Text(r.detail, style = Forge.type.footnote, color = colors.textSecondary)
+        }
+        r.stateText?.let {
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Text(it, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), maxLines = 1,
+                 color = when (r.state) {
+                     "automatic" -> colors.charge
+                     "whenYouAct" -> colors.textSecondary
+                     else -> colors.textTertiary
+                 })
+        }
+        if (onClick != null) {
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+        }
+    }
+}

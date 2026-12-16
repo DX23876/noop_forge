@@ -6,7 +6,9 @@ final class FitnessFieldTestsTests: XCTestCase {
     func testTheWalkTestFollowsKline() {
         // 80 kg (176.4 lb), 40 years, male, 15 minutes, 120 bpm at the end.
         let v = FitnessFieldTests.walkMile(weightKg: 80, age: 40, male: true, minutes: 15, endHeartRate: 120)!
-        let expected = 132.853 - 0.0769 * (80 / 0.45359237) - 0.3877 * 40 + 6.315 - 3.2649 * 15 - 0.1565 * 120
+        let pounds: Double = 80 / 0.45359237
+        let base: Double = 132.853 - 0.0769 * pounds - 0.3877 * 40
+        let expected: Double = base + 6.315 - 3.2649 * 15 - 0.1565 * 120
         XCTAssertEqual(v, expected, accuracy: 1e-9)
         XCTAssertEqual(v, 42.34, accuracy: 0.01)
         let woman = FitnessFieldTests.walkMile(weightKg: 80, age: 40, male: false, minutes: 15, endHeartRate: 120)!

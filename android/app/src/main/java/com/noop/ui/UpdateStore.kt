@@ -259,7 +259,17 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         val listed = com.noop.core.CoreMessages.list(messageInbox()) ?: return
         messages.clear()
         messages.addAll(listed.rows)
+        messagesRevision++
     }
+
+    /** Moves on every change of the messages, a letter's coach words included, so an open letter reads itself again. */
+    var messagesRevision by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
+    /** Removes the letter one answer to a suggestion or experiment settles, and only that one
+     *  (`PatternSuggestionsText.answeredLetterPrefix`, the same rule as the iPhone). */
+    fun removeAnsweredLetter(id: String, action: String) =
+        updateMessages(com.noop.core.CoreMessages.removeAnswered(messageInbox(), id, action))
 
     /**
      * Adds a message of [kind] to the page, or refreshes today's one; null when the core cannot answer. The answer
@@ -278,6 +288,44 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         if (messages.none { it.id == id && !it.read }) return
         updateMessages(com.noop.core.CoreMessages.read(messageInbox(), id))
     }
+
+    /** The letter [id] laid out for its page (`CoachLetter`), or null. */
+    fun letter(id: String, coachName: String): com.noop.core.CoreMessages.Letter? =
+        com.noop.core.CoreMessages.letter(messageInbox(), id, coachName)
+
+    /** The unread letter to open by itself now, marked so it opens once (iOS `UpdateStore.popupLetter`). */
+    @Synchronized
+    fun popupLetter(mode: String): String? {
+        val (inbox, id) = com.noop.core.CoreMessages.popupLetter(messageInbox(), mode) ?: return null
+        updateMessages(inbox)
+        return id
+    }
+
+    /** Puts a daily letter's new list in place (`coach.dailyLetter` posted it). */
+    fun storeInbox(inbox: String) = updateMessages(inbox)
+
+    /** The raw list the core reads, for a core call that posts into it. */
+    fun inboxJson(): String? = messageInbox()
+
+    /** Posts a written daily letter into the list as it is now and stores it. */
+    @Synchronized
+    fun postDailyLetter(draft: com.noop.core.CoreCoach.DailyLetterDraft): com.noop.core.CoreCoach.DailyLetter? {
+        val letter = com.noop.core.CoreCoach.postDailyLetter(messageInbox(), draft) ?: return null
+        updateMessages(letter.inbox)
+        return letter
+    }
+
+    /** Keeps the answer on the letter and returns the journal row and day it belongs to. */
+    @Synchronized
+    fun answerLetterQuestion(id: String, yes: Boolean): com.noop.core.CoreMessages.Answered? {
+        val a = com.noop.core.CoreMessages.answerQuestion(messageInbox(), id, yes) ?: return null
+        updateMessages(a.inbox)
+        return a
+    }
+
+    /** Stores the coach's own words for a letter. */
+    fun setLetterText(id: String, text: String) =
+        updateMessages(com.noop.core.CoreMessages.setLetterText(messageInbox(), id, text))
 
     /** Puts a message away: it leaves the page and a repeat the same day stays away. */
     fun dismissMessage(id: String) = updateMessages(com.noop.core.CoreMessages.dismiss(messageInbox(), id))

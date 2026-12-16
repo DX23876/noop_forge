@@ -164,6 +164,8 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -208,43 +210,91 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
 
     val entries: Map<String, CoreJournal.Entry> get() = page?.byId ?: emptyMap()
 
-    private class Loaded(
-        val page: CoreJournal.Page?, val stacks: List<CoreJournal.Stack>, val hints: List<CoreJournal.Hint>,
-        val progress: List<CoreJournal.Progress>, val unsorted: List<CoreJournal.Unsorted>,
-        val effects: List<CoreJournal.Effect>, val body: CoreJournal.Cards?, val feelings: CoreJournal.Cards?,
-        val week: CoreJournal.Week?, val intakes: Map<String, List<CoreJournal.Intake>>,
-        val askedAs: Map<String, List<CoreJournal.AskedAs>>, val least: List<String>, val newIn: List<String>,
+    private class LoadedHistory(
+        val hints: List<CoreJournal.Hint>, val progress: List<CoreJournal.Progress>,
+        val unsorted: List<CoreJournal.Unsorted>, val effects: List<CoreJournal.Effect>, val body: CoreJournal.Cards?,
+        val feelings: CoreJournal.Cards?, val week: CoreJournal.Week?, val askedAs: Map<String, List<CoreJournal.AskedAs>>,
+        val least: List<String>, val newIn: List<String>,
     )
 
+    /** What the history part was last read for: a day switch reuses it while nothing was written, here or by the
+     *  core's other writers (a rescore, Today's day check, the coach), as iOS keys on `refreshSeq`. */
+    private data class HistoryKey(val today: String, val revision: Int, val data: Long = com.noop.core.CoreShadow.dataRevision.value)
+    private var historyKey: HistoryKey? = null
+    private var historyJob: Job? = null
+
+    /**
+     * Opens a day: the day's own part first, so the page is there at once, then the part read over the whole history
+     * (effects, hints, wordings, the week), as on the iPhone.
+     */
     suspend fun load(day: String) {
         this.day = day
+        if (!loadDay()) return
+        val key = HistoryKey(journalToday(), revision)
+        if (key == historyKey) return
+        historyJob?.cancel()
+        loadHistory(key)
+    }
+
+    /** The day's own part: its rows, sets and intakes. Cheap: the core reads the last 90 days for it. */
+    private suspend fun loadDay(): Boolean {
+        val d = day
+        val c = context
+        val (page, stacks, intakes) = withContext(Dispatchers.IO) {
+            Triple(CoreJournal.page(c, d), CoreJournal.stacks(c), CoreJournal.intakes(c, d))
+        }
+        if (this.day != d) return false
+        this.page = page; this.stacks = stacks; this.intakes = intakes
+        val active = page?.entries?.filter { it.active }?.map { it.id }?.toSet() ?: emptySet()
+        suggestions = storedSuggestions().filter { it.behaviourId !in active }
+        return true
+    }
+
+    /** The history part, read off the main thread and published together. */
+    private suspend fun loadHistory(key: HistoryKey) {
+        val d = day
         val c = context
         val loaded = withContext(Dispatchers.IO) {
             val effects = CoreJournal.effects(c)
             val window = if (effects.any { it.shown }) "90" else "all"
-            Loaded(CoreJournal.page(c, day), CoreJournal.stacks(c), CoreJournal.hints(c, day), CoreJournal.progress(c),
-                CoreJournal.unsorted(c), effects, CoreJournal.cards(c, false, window), CoreJournal.cards(c, true, window),
-                CoreJournal.week(c), CoreJournal.intakes(c, day), CoreJournal.askedAs(c), CoreJournal.leastDifference(c, day),
-                CoreJournal.newInCatalogue(c))
+            LoadedHistory(CoreJournal.hints(c, d), CoreJournal.progress(c), CoreJournal.unsorted(c), effects,
+                CoreJournal.cards(c, false, window), CoreJournal.cards(c, true, window), CoreJournal.week(c),
+                CoreJournal.askedAs(c), CoreJournal.leastDifference(c, d), CoreJournal.newInCatalogue(c))
         }
-        if (this.day != day) return
-        page = loaded.page; stacks = loaded.stacks; hints = loaded.hints; progress = loaded.progress
-        unsorted = loaded.unsorted; effects = loaded.effects; bodyCards = loaded.body; feelingCards = loaded.feelings
-        week = loaded.week; intakes = loaded.intakes; askedAs = loaded.askedAs; leastDifference = loaded.least
-        newInCatalogue = loaded.newIn
-        val active = loaded.page?.entries?.filter { it.active }?.map { it.id }?.toSet() ?: emptySet()
-        suggestions = storedSuggestions().filter { it.behaviourId !in active }
+        hints = loaded.hints; progress = loaded.progress; unsorted = loaded.unsorted; effects = loaded.effects
+        bodyCards = loaded.body; feelingCards = loaded.feelings; week = loaded.week; askedAs = loaded.askedAs
+        leastDifference = loaded.least; newInCatalogue = loaded.newIn
+        historyKey = key
     }
 
-    /** Runs one write against the store and re-reads the page; returns once both are done. */
+    /**
+     * After a write the history part follows in the background once the taps pause: filling in a day is a run of
+     * taps, and each one used to wait for every read over the whole journal before the page answered.
+     */
+    private fun scheduleHistory() {
+        historyJob?.cancel()
+        historyJob = scope.launch {
+            delay(1_200)
+            loadHistory(HistoryKey(journalToday(), revision))
+        }
+    }
+
+    /** Opens [day] and reads the history part again, after a write made outside this state (the experiment's mark). */
+    suspend fun reload(day: String) {
+        historyKey = null
+        load(day)
+    }
+
+    /** Runs one write against the store and re-reads the day; the rest follows in the background. */
     suspend fun writeNow(body: (Context) -> Unit) {
         busy = true
         val d = day
         withContext(Dispatchers.IO) { runCatching { body(context) } }
         com.noop.notif.JournalReminder.noteLogged(context, d)
         revision++
-        load(d)
+        loadDay()
         busy = false
+        scheduleHistory()
     }
 
     /** Runs one write against the store, then re-reads the page. */
@@ -668,7 +718,7 @@ private fun Tiles(state: JournalBookState, rows: List<CoreJournal.Row>, tint: Co
                 JournalEntryRow(row, state.entries[row.id], state.intakes[row.id] ?: emptyList(), tint, page.canEdit,
                     confirm = {
                         state.answer(row.id, row.answer ?: true, row.amount, row.unit, row.minuteOfDay, row.durationMinutes,
-                            origin = if (row.basis == "yesterday") "yesterday" else "data")
+                            origin = when (row.basis) { "yesterday" -> "yesterday"; "usual" -> "new"; else -> "data" })
                     },
                     answer = { yes ->
                         state.answer(row.id, yes, amount = if (yes) row.amount else null, unit = if (yes) row.unit else null,
@@ -847,6 +897,7 @@ private fun journalRowDetail(row: CoreJournal.Row, entry: CoreJournal.Entry?, sh
     if (row.state == "suggested") {
         when (row.basis) {
             "yesterday" -> parts += context.getString(R.string.jb_like_yesterday)
+            "usual" -> parts += context.getString(R.string.jb_by_default)
             "measured" -> parts += context.getString(R.string.jb_from_your_data)
             "derived" -> parts += context.getString(R.string.jb_from_the_times)
         }

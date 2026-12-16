@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.produceState
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Psychology
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -298,6 +299,7 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                     OnboardingPage.Tiles -> TilesStep(picked, dropped) { dropped = it }
                     OnboardingPage.Import -> ImportStep(viewModel)
                     OnboardingPage.Backup -> BackupStep()
+                    OnboardingPage.Memory -> MemoryStep()
                     OnboardingPage.Notifications -> NotificationsStep(device)
                     OnboardingPage.Appearance -> AppearanceStep()
                     OnboardingPage.Done -> DoneStep()
@@ -306,7 +308,9 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
 
             OnboardingFooter(
                 canGoBack = pageIndex > 0,
-                cta = uiString(page.ctaRes),
+                // With nothing picked the priorities page is skipped, and its button says so, as on iOS.
+                cta = uiString(if (page == OnboardingPage.Priorities && picked.isEmpty()) R.string.onboarding_cta_skip
+                               else page.ctaRes),
                 onBack = {
                     var target = pageIndex - 1
                     // Skip the bonded celebration going back when nothing is bonded.
@@ -327,21 +331,22 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
 }
 
 private enum class OnboardingPage(val ctaRes: Int) {
-    Welcome(R.string.onboarding_cta_begin),
+    Welcome(R.string.onboarding_cta_get_started),
     WhatItDoes(R.string.onboarding_cta_continue),
-    Expectations(R.string.onboarding_cta_continue),
+    Expectations(R.string.onboarding_cta_understand),
     Device(R.string.onboarding_cta_continue),
     Watch(R.string.onboarding_cta_continue),
     Ring(R.string.onboarding_cta_continue),
     Bluetooth(R.string.onboarding_cta_continue),
-    Wear(R.string.onboarding_cta_continue),
+    Wear(R.string.onboarding_cta_wearing),
     Connect(R.string.onboarding_cta_continue),
     Bonded(R.string.onboarding_cta_continue),
     Profile(R.string.onboarding_cta_save_continue),
     Priorities(R.string.onboarding_cta_continue),
-    Tiles(R.string.onboarding_cta_continue),
+    Tiles(R.string.onboarding_cta_set_up_today),
     Import(R.string.onboarding_cta_continue),
     Backup(R.string.onboarding_cta_continue),
+    Memory(R.string.onboarding_cta_continue),
     Notifications(R.string.onboarding_cta_continue),
     Appearance(R.string.onboarding_cta_continue),
     Done(R.string.onboarding_cta_enter_forge);
@@ -870,6 +875,17 @@ private fun ProfileStep() {
     ) {
         NoopCard(padding = 18.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                // The name the app and the coach call the wearer by (owner 2026-12-13), as iOS's setup.
+                var name by remember { mutableStateOf(profile.name) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Overline(androidx.compose.ui.res.stringResource(R.string.ob_your_name), color = Palette.textTertiary)
+                    androidx.compose.material3.OutlinedTextField(
+                        value = name, onValueChange = { name = it; profile.name = it }, singleLine = true,
+                        colors = noopFieldColors(), modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(androidx.compose.ui.res.stringResource(R.string.forge_profile_name_hint), color = Palette.textTertiary) },
+                    )
+                }
+                ThinDivider()
                 ProfileFieldRow(label = uiString(R.string.l10n_onboarding_screen_age_ff9f1ff3)) {
                     WheelPickerField(
                         value = "${profile.age}",
@@ -1272,6 +1288,14 @@ private fun NotificationsStep(device: OnboardingDevice = OnboardingDevice.Strap)
                     title = uiString(R.string.l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44),
                     message = uiString(R.string.onboarding_notifications_status_body),
                 )
+                // What the permission is for on the wrist, as the iPhone's page says it.
+                InfoCard(
+                    icon = Icons.Filled.Notifications,
+                    role = "green",
+                    title = uiString(R.string.onboarding_notifications_buzz_title),
+                    message = uiString(R.string.onboarding_notifications_buzz_body),
+                )
+                Checkline(uiString(R.string.onboarding_notifications_pick_apps))
                 Checkline(uiString(R.string.onboarding_notifications_alerts))
             }
             Checkline(uiString(R.string.onboarding_notifications_permission))
@@ -1866,6 +1890,26 @@ private fun BackupStep() {
 }
 
 /**
+ * The coach's memory model (owner, 2026-12-12), as iOS `MemoryStep`: a download of its own, offered once here; the
+ * coach's memory settings offer it again.
+ */
+@Composable
+private fun MemoryStep() {
+    val labels by produceState(emptyMap<String, String>()) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
+    }
+    StepShell(title = labels["memoryTitle"].orEmpty(), subtitle = labels["memorySubtitle"].orEmpty()) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+               verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            InfoCard(icon = Icons.Filled.Psychology, role = "purple",
+                     title = labels["memoryCardTitle"].orEmpty(), message = labels["memoryCardMessage"].orEmpty())
+            CoachMemoryModelRow(allowsDelete = false)
+            Text(labels["memoryLater"].orEmpty(), style = NoopType.footnote, color = Palette.textTertiary, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/**
  * A coloured symbol tile for the onboarding's choices, as iOS's `OnboardingIcon`: the choice's system colour as a soft
  * gradient, a white symbol, a shadow in the same colour, so each choice reads by its colour before its words.
  */
@@ -1960,7 +2004,7 @@ private fun onboardingSymbol(symbol: String): androidx.compose.ui.graphics.vecto
 private val DAY_PICTURES = listOf(R.drawable.onboarding_day1, R.drawable.onboarding_day2, R.drawable.onboarding_day3,
                                   R.drawable.onboarding_day4, R.drawable.onboarding_day5, R.drawable.onboarding_day6)
 
-/** One landscape at six times of day (`Tools/paint_onboarding_day.py`), crossfading as the wearer goes on. */
+/** Six photos through a day of movement and recovery, crossfading with onboarding progress. */
 @Composable
 private fun OnboardingDayPicture(progress: Float, hero: Boolean) {
     val index = (progress * 5).roundToInt().coerceIn(0, 5)

@@ -103,6 +103,20 @@ enum TrainingLoadLanes {
         StrengthSession.weightedSetsByDay(workouts, tzOffsetSeconds: tzOffsetSeconds)
     }
 
+    /// The cardio lane as daily loads up to yesterday, the unit the Training Load screen and the Studio's forecast share:
+    /// priced load per day, zero for a day without cardio, nil for a day whose training could not be priced. Days before
+    /// the wearer's first cardio workout are left out, so they never read as rest. One rule for the iPhone's
+    /// `Repository.cardioLaneDailyLoads` and the Android core's Studio host.
+    static func cardioDailyLoads(byDay: [String: Double], unknownDays: Set<String>, firstCardio: String?, today: String,
+                                 days: Int = lookbackDays) -> [TrainingLoadEngine.DailyLoad] {
+        let first = firstCardio ?? byDay.keys.min() ?? today
+        return (1...days).reversed().compactMap { back -> TrainingLoadEngine.DailyLoad? in
+            let day = StudioDay.add(today, -back)
+            guard day >= first else { return nil }
+            return TrainingLoadEngine.DailyLoad(day: day, load: unknownDays.contains(day) ? nil : byDay[day] ?? 0)
+        }
+    }
+
     static func cardioSeries(sessions: [UnifiedTrainingSession], resolution: TrainingCardioLoadResolution,
                              tzOffsetSeconds: Int, history: History) -> CardioSeries {
         let series = TrainingLoadPreparation.cardioDailyLoad(sessions: sessions, loads: resolution.loads,

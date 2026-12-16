@@ -1,148 +1,223 @@
 package com.noop.ui.forge
 
+import android.icu.text.DateIntervalFormat
+import android.icu.util.DateInterval
+import android.icu.util.TimeZone
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.noop.R
 import com.noop.core.CoreTrainingWeekReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
+import java.util.Locale
 
-/**
- * Fork (DX23876), Training Load plan §9.3 Paket 1: "Training load at a glance", as iOS's `ForgeLoadCalendar`: the
- * week as a calendar, each day with a strength and a cardio bar measured against that lane's own usual day, so one
- * dashed line marks "your usual day" for both; a week with nothing logged says so in a sentence instead of empty bars
- * (design critique 2026-11-30). "Enough?" is the card under this one. The drawing and the words are the core's
- * (`training.week`, `LoadCalendarLayout`).
- */
+/** Selectable calendar, using the core's existing week, sessions and normalized lane heights. */
 @Composable
 internal fun ForgeLoadCalendar(revision: Int) {
     val context = LocalContext.current
     var offset by remember { mutableIntStateOf(0) }
+    var selectedDay by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
     val week by produceState<CoreTrainingWeekReader.Week?>(null, offset, revision) {
+        loading = true
         value = withContext(Dispatchers.IO) { CoreTrainingWeekReader.read(context, offset) }
+        val days = value?.days.orEmpty()
+        if (days.none { it.day == selectedDay }) {
+            selectedDay = days.firstOrNull { it.isToday }?.day
+                ?: days.lastOrNull { it.done.isNotEmpty() }?.day ?: days.firstOrNull()?.day
+        }
+        loading = false
     }
     val colors = Forge.colors
-    val strength = TrainingLane.Strength.color
-    val cardio = TrainingLane.Cardio.color
-    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
-    ForgeCard(modifier = Modifier.fillMaxWidth()) {
+    val strength = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val cardio = ForgeTokens.StrandPalette.metricCyan.resolve()
+    val laneHeight = ForgeMetrics.space8 + ForgeMetrics.space6
+    val dateHeight = ForgeMetrics.space8
+    ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             val w = week
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(w?.texts?.title ?: "", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = colors.text, modifier = Modifier.weight(1f))
-                IconButton(onClick = { offset-- }) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = w?.texts?.previous, tint = accent)
+                val current = w?.days?.any { it.isToday } ?: true
+                val interval = w?.let { loadedWeek ->
+                    val first = loadedWeek.days.firstOrNull()
+                    val last = loadedWeek.days.lastOrNull()
+                    if (first != null && last != null) calendarInterval(first.day, last.day) else null
                 }
-                IconButton(enabled = offset < 1, onClick = { offset++ }) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                    val title = if (current) w?.texts?.title else interval ?: w?.texts?.title
+                    Text(title ?: stringResource(R.string.forge_tl_this_week), style = Forge.type.headline, color = colors.text)
+                    if (current && interval != null) {
+                        Text(interval, style = Forge.type.footnote, color = colors.textSecondary)
+                    }
+                }
+                IconButton(onClick = { loading = true; selectedDay = null; offset-- }) {
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = w?.texts?.previous, tint = colors.textSecondary)
+                }
+                IconButton(enabled = offset < 1, onClick = { loading = true; selectedDay = null; offset++ }) {
                     Icon(Icons.Rounded.ChevronRight, contentDescription = w?.texts?.next,
-                         tint = if (offset < 1) accent else colors.textTertiary)
+                         tint = if (offset < 1) colors.textSecondary else colors.textTertiary)
                 }
             }
-            if (w == null) return@Column
-            val empty = w.empty
-            if (empty != null) {
-                Text(empty, style = Forge.type.body, color = colors.textSecondary)
+            if (loading) {
+                Box(Modifier.fillMaxWidth().height(laneHeight * 2), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = colors.textSecondary)
+                }
+            } else if (w == null) {
+                Text(stringResource(R.string.forge_load_unavailable), style = Forge.type.body, color = colors.textSecondary)
             } else {
-                Box(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.Bottom) {
-                        w.days.zip(w.drawn).forEach { (d, drawn) ->
-                            Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = drawn.spoken },
-                                   horizontalAlignment = Alignment.CenterHorizontally) {
-                                Row(Modifier.height(CHART), verticalAlignment = Alignment.Bottom,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Bar(drawn.strength, strength, colors.inset)
-                                    Bar(drawn.cardio, cardio, colors.inset)
-                                }
-                                Spacer(Modifier.height(6.dp))
-                                Text(LocalDate.parse(d.day).dayOfWeek.getDisplayName(TextStyle.SHORT, java.util.Locale.getDefault()),
-                                     style = Forge.type.footnote.copy(fontWeight = if (d.isToday) FontWeight.Bold else FontWeight.Normal),
-                                     color = if (d.isToday) colors.text else colors.textSecondary)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                    Column(Modifier.width(ForgeMetrics.space8 * 2).padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        Spacer(Modifier.height(dateHeight))
+                        Box(Modifier.height(laneHeight), contentAlignment = Alignment.CenterStart) {
+                            Text(w.texts.strength, style = Forge.type.footnote, color = colors.text)
+                        }
+                        Box(Modifier.height(laneHeight), contentAlignment = Alignment.CenterStart) {
+                            Text(w.texts.cardio, style = Forge.type.footnote, color = colors.text)
+                        }
+                    }
+                    w.days.zip(w.drawn).forEach { (day, drawn) ->
+                        val isSelected = selectedDay == day.day
+                        val date = LocalDate.parse(day.day)
+                        val shape = RoundedCornerShape(ForgeMetrics.space2)
+                        Column(Modifier.weight(1f)
+                            .background(if (isSelected) colors.text.copy(alpha = 0.08f) else Color.Transparent, shape)
+                            .clickable(role = Role.Button) { selectedDay = day.day }
+                            .semantics { selected = isSelected; contentDescription = day.day + ". " + drawn.spoken }
+                            .padding(vertical = ForgeMetrics.space1),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                            Column(Modifier.height(dateHeight), horizontalAlignment = Alignment.CenterHorizontally,
+                                   verticalArrangement = Arrangement.Center) {
+                                Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2),
+                                     style = Forge.type.caption, color = colors.textSecondary)
+                                Text(date.dayOfMonth.toString(), style = Forge.type.caption.copy(
+                                    fontWeight = if (day.isToday || isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    fontFeatureSettings = "tnum"), color = colors.text)
+                            }
+                            CalendarBar(laneHeight, drawn.strength, !day.isFuture && day.strength == null, if (w.strengthUsual) w.usualLine else null, strength)
+                            CalendarBar(laneHeight, drawn.cardio, !day.isFuture && day.cardio == null, if (w.cardioUsual) w.usualLine else null, cardio)
+                        }
+                    }
+                }
+                if (w.usualLine != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        val ink = colors.textSecondary
+                        val dash = ForgeMetrics.space1
+                        val stroke = ForgeMetrics.hairline
+                        Canvas(Modifier.width(ForgeMetrics.space5).height(ForgeMetrics.space2)) {
+                            drawLine(ink.copy(alpha = 0.5f),
+                                     Offset(0f, size.height / 2), Offset(size.width, size.height / 2), stroke.toPx(),
+                                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash.toPx(), dash.toPx())))
+                        }
+                        Text(w.texts.usual, style = Forge.type.footnote, color = colors.textSecondary)
+                    }
+                }
+                w.days.firstOrNull { it.day == selectedDay }?.let { day ->
+                    Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                    val locale = Locale.getDefault()
+                    val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
+                    val date = LocalDate.parse(day.day).format(DateTimeFormatter.ofPattern(pattern, locale))
+                    Text(date,
+                         style = Forge.type.headline, color = colors.text)
+                    if (day.done.isEmpty()) {
+                        Text(stringResource(if (day.isFuture) R.string.forge_load_no_recorded else R.string.forge_load_empty_day),
+                             style = Forge.type.subhead, color = colors.textSecondary)
+                    }
+                    day.done.forEach { session ->
+                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                            Box(Modifier.width(ForgeMetrics.space1).fillMaxHeight().background(
+                                if (session.lane == "strength") strength else cardio, RoundedCornerShape(ForgeMetrics.space1)))
+                            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                                Text(session.sport, style = Forge.type.subhead, color = colors.text)
+                                val time = Instant.ofEpochSecond(session.startTs).atZone(ZoneId.systemDefault())
+                                    .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+                                val duration = stringResource(R.string.forge_load_minutes, session.minutes)
+                                val amount = session.load?.let { String.format(locale, if (session.lane == "strength") "%.1f" else "%.0f", it) }
+                                val load = if (amount == null) stringResource(R.string.forge_load_unmeasured)
+                                    else stringResource(if (session.lane == "strength") R.string.forge_tl_weighted_sets else R.string.forge_load_cardio_amount, amount)
+                                Text(listOf(time, duration, load).joinToString(" · "),
+                                     style = Forge.type.footnote.copy(fontFeatureSettings = "tnum"), color = colors.textSecondary)
                             }
                         }
                     }
-                    w.usualLine?.let { line ->
-                        val ink = colors.textSecondary
-                        Canvas(Modifier.fillMaxWidth().height(CHART)) {
-                            val y = size.height * (1f - line.toFloat())
-                            drawLine(ink, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(),
-                                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))
-                        }
+                    if (day.isFuture || day.done.isEmpty()) day.plannedTitle?.let {
+                        Text(stringResource(R.string.forge_roadmap_status_planned) + " · " + it,
+                             style = Forge.type.subhead, color = colors.textSecondary)
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
-                    Legend(w.texts.strength) { drawRoundRect(strength, cornerRadius = CornerRadius(2.dp.toPx())) }
-                    Legend(w.texts.cardio) { drawRoundRect(cardio, cornerRadius = CornerRadius(2.dp.toPx())) }
-                    if (w.usualLine != null) {
-                        val ink = colors.textSecondary
-                        Legend(w.texts.usual, width = 14.dp) {
-                            drawLine(ink, Offset(0f, size.height / 2), Offset(size.width, size.height / 2),
-                                     strokeWidth = 1.dp.toPx(),
-                                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))
-                        }
-                    }
+                if (w.learning.isNotEmpty()) LoadDisclosure(stringResource(R.string.forge_load_comparison_history)) {
+                    w.learning.forEach { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
                 }
             }
-            w.learning.forEach { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
         }
     }
 }
 
-/** The chart's height, as iOS's `chartHeight`. */
-private val CHART = 104.dp
-
-@Composable
-private fun Bar(share: Double?, tint: Color, empty: Color) {
-    Canvas(Modifier.width(12.dp).height(CHART)) {
-        val h = size.height
-        val bar = if (share == null) 3.dp.toPx() else maxOf(3.dp.toPx(), (minOf(share, 1.0) * h).toFloat())
-        val r = 4.dp.toPx()
-        val path = androidx.compose.ui.graphics.Path().apply {
-            addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, h - bar, size.width, h,
-                topLeftCornerRadius = CornerRadius(r), topRightCornerRadius = CornerRadius(r)))
-        }
-        drawPath(path, if (share == null) empty else tint)
-    }
+private fun calendarInterval(firstDay: String, lastDay: String): String {
+    val first = LocalDate.parse(firstDay)
+    val last = LocalDate.parse(lastDay)
+    val skeleton = if (first.year == last.year) "MMMd" else "yMMMd"
+    val formatter = DateIntervalFormat.getInstance(skeleton, Locale.getDefault())
+    formatter.timeZone = TimeZone.getTimeZone("UTC")
+    return formatter.format(
+        DateInterval(first.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+                     last.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()),
+        StringBuffer(), java.text.FieldPosition(0),
+    ).toString()
 }
 
 @Composable
-private fun Legend(label: String, width: androidx.compose.ui.unit.Dp = 10.dp,
-                   mark: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.width(width).height(10.dp), onDraw = mark)
-        Spacer(Modifier.width(6.dp))
-        Text(label, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+private fun CalendarBar(height: androidx.compose.ui.unit.Dp, share: Double?, unknown: Boolean, usual: Double?, tint: Color) {
+    val colors = Forge.colors
+    val inset = ForgeMetrics.space3
+    val small = ForgeMetrics.space1
+    val hairline = ForgeMetrics.hairline
+    Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.BottomCenter) {
+        Canvas(Modifier.fillMaxSize()) {
+            val baseline = size.height - hairline.toPx() / 2
+            drawLine(colors.divider, Offset(0f, baseline), Offset(size.width, baseline), hairline.toPx())
+            usual?.let {
+                val y = size.height * (1 - it.toFloat())
+                drawLine(colors.textSecondary.copy(alpha = 0.5f), Offset(0f, y), Offset(size.width, y), hairline.toPx(),
+                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(small.toPx(), small.toPx())))
+            }
+            share?.let {
+                val h = maxOf(small.toPx(), size.height * it.coerceIn(0.0, 1.0).toFloat())
+                val width = maxOf(small.toPx(), size.width - inset.toPx())
+                drawRoundRect(tint, Offset((size.width - width) / 2, size.height - h), androidx.compose.ui.geometry.Size(width, h),
+                              androidx.compose.ui.geometry.CornerRadius(small.toPx()))
+            }
+        }
+        if (share == null && unknown) Text("—", style = Forge.type.caption, color = colors.textSecondary)
     }
 }

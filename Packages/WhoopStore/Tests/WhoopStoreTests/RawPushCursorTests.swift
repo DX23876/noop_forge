@@ -97,7 +97,7 @@ final class RawPushCursorTests: XCTestCase {
             XCTAssertEqual(firstPage.rows.count, 2)
             // Lands behind the sweep (bucket 0) and ahead of it (bucket 4).
             try db.execute(sql: "INSERT INTO rrInterval (deviceId, ts, rrMs) VALUES ('my-whoop', 200, 800)")
-            try db.execute(sql: "INSERT INTO rrInterval (deviceId, ts, rrMs) VALUES ('my-whoop', 17_000, 800)")
+            try db.execute(sql: "INSERT INTO rrInterval (deviceId, ts, rrMs) VALUES ('my-whoop', 17000, 800)")
             let rest = try Self.drain(db, from: firstPage.sweep, limit: 2)
             let delivered = firstPage.rows.map { row in Self.spec.keyColumns.map { row[$0] } } + rest.keys
             XCTAssertTrue(delivered.contains([200.databaseValue, 800.databaseValue, 0.databaseValue]))

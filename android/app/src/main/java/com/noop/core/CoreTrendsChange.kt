@@ -12,8 +12,10 @@ object CoreTrendsChange {
     enum class Verdict { Better, Worse, Steady, Neutral }
     enum class Headline { Strong, Tougher, Mixed, Steady }
 
+    /** [title], [before], [now] and [readingsLine] are the iPhone's words for the row ("Other measures"). */
     data class Row(val key: String, val source: String, val change: Double, val verdict: Verdict, val split: Int,
-                   val beforeMean: Double, val nowMean: Double)
+                   val beforeMean: Double, val nowMean: Double, val title: String = "", val before: String = "",
+                   val now: String = "", val readingsLine: String = "")
 
     data class Summary(val span: Int, val rows: List<Row>, val lead: Row?, val headline: Headline,
                        val better: Int, val worse: Int, val steady: Int)
@@ -40,7 +42,8 @@ object CoreTrendsChange {
                     else -> Verdict.Steady
                 },
                 split = r.optInt("split", 0), beforeMean = r.optDouble("beforeMean", 0.0),
-                nowMean = r.optDouble("nowMean", 0.0))
+                nowMean = r.optDouble("nowMean", 0.0), title = r.optString("title"), before = r.optString("before"),
+                now = r.optString("now"), readingsLine = r.optString("readingsLine"))
         }
         // The lead is named by its index into the same rows, so the headline and the card cannot part ways.
         val leadIndex = if (json.has("leadIndex") && !json.isNull("leadIndex")) json.optInt("leadIndex", -1) else -1

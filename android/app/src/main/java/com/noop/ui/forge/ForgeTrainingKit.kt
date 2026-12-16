@@ -468,7 +468,7 @@ fun ExplainerRows(items: List<ExplainerItem>, onOpen: (ExplainerItem) -> Unit) {
 fun OverlineHeader(title: String, overline: String) {
     Column(Modifier.padding(horizontal = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         // The new design drops the kicker and writes the heading small and semibold, as iOS's `SectionHeader`.
-        if (!ForgeDesign.preview) Text(overline.uppercase(), style = Forge.type.overline, color = Forge.sceneInk.secondary)
+        if (!ForgeDesign.preview) Text(overline, style = Forge.type.overline, color = Forge.sceneInk.secondary)
         Text(title, style = if (ForgeDesign.preview) Forge.type.headline else Forge.type.title2, color = Forge.sceneInk.text)
     }
 }

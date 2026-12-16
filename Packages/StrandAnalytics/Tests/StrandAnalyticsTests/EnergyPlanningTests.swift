@@ -13,6 +13,21 @@ final class EnergyPlanningTests: XCTestCase {
     // MARK: - The formula page
 
     /// PAL is a multiplier on a basal rate, and the steps are the conventional ones.
+    /// A total below what resting costs is a day recorded in part: it never becomes the usual burn.
+    func testADayRecordedInPartIsNotAveraged() {
+        func part(_ n: Int, _ kcal: Double) -> BurnDay {
+            BurnDay(day: String(format: "2026-09-%02d", n), totalKcal: kcal, source: .strapWornTime, coverage: nil,
+                    restingKcal: 1_800)
+        }
+        let mixed = EnergyPlanning.measuredBurn(days: [part(1, 600), part(2, 2_400), part(3, 2_600)])
+        XCTAssertEqual(mixed.measuredMeanKcal, 2_500)
+        XCTAssertEqual(mixed.allDaysMeanKcal, 2_500)
+        XCTAssertEqual(mixed.totalDays, 2)
+        let onlyParts = EnergyPlanning.measuredBurn(days: [part(1, 600), part(2, 900)])
+        XCTAssertNil(onlyParts.measuredMeanKcal)
+        XCTAssertNil(onlyParts.allDaysMeanKcal)
+    }
+
     func testFormulaTdeeAppliesTheConventionalMultiplier() throws {
         XCTAssertEqual(try XCTUnwrap(EnergyPlanning.formulaTdee(basalKcal: 1_800,
                                                                 activity: .moderate)),

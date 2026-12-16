@@ -616,9 +616,7 @@ private fun CardioBestRow(icon: androidx.compose.ui.graphics.vector.ImageVector,
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)
             .padding(vertical = ForgeMetrics.space2).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).background(colors.effort, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-        }
+        ForgeCategoryMark(icon, colors.effort, 40.dp)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
             Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
@@ -678,9 +676,7 @@ private fun CardioSessionRow(session: CoreTrainingReports.CardioSession, units: 
     Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)
             .padding(horizontal = ForgeMetrics.space4, vertical = 12.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).background(colors.effort, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
-            Icon(com.noop.ui.sportIcon(session.sport), contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-        }
+        ForgeCategoryMark(com.noop.ui.sportIcon(session.sport), colors.effort, 40.dp)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f)) {
             Text(com.noop.ui.WorkoutEditing.localizedSport(session.sport), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),

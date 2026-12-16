@@ -29,6 +29,12 @@ enum CoreWorkoutGuide {
         var pacerGoal: String?
         var pacerLine: String?
         var pacerAhead: Double?
+        /// 3, 2 or 1 in the last seconds of a timed phase, for the voice and the phone to count down.
+        var countdown: Int? = nil
+        /// True when a pulse phase is running: it ends once the pulse falls to `untilBpm`.
+        var untilBpm: Int? = nil
+        /// That pulse as the screen says it ("Until pulse 120").
+        var untilLine: String? = nil
     }
 
     static func decode<T: Decodable>(_ type: T.Type, _ json: String?) -> T? {
@@ -50,9 +56,11 @@ enum CoreWorkoutGuide {
     /// `phases` starts a new plan (a JSON array of phases, as the editor saved it); otherwise `guidance` continues one.
     static func step(guidance: String?, phases: String?, coach: String?, seconds: Double, meters: Double,
                      distanceFresh: Bool, paused: Bool, speedMps: Double?, skip: Bool, imperial: Bool,
-                     pacerMeters: Double? = nil, pacerSeconds: Double? = nil) -> Output {
+                     pacerMeters: Double? = nil, pacerSeconds: Double? = nil, heartRate: Int? = nil,
+                     extend: Bool = false) -> Output {
         var out = guide(guidance: guidance, phases: phases, coach: coach, seconds: seconds, meters: meters,
-                        distanceFresh: distanceFresh, paused: paused, speedMps: speedMps, skip: skip, imperial: imperial)
+                        distanceFresh: distanceFresh, paused: paused, speedMps: speedMps, skip: skip, imperial: imperial,
+                        heartRate: heartRate, extend: extend)
         if let m = pacerMeters, let s = pacerSeconds {
             let pacer = WorkoutPacer(meters: m, seconds: s)
             if pacer.isValid {
@@ -68,7 +76,8 @@ enum CoreWorkoutGuide {
     }
 
     static func guide(guidance: String?, phases: String?, coach: String?, seconds: Double, meters: Double,
-                      distanceFresh: Bool, paused: Bool, speedMps: Double?, skip: Bool, imperial: Bool) -> Output {
+                      distanceFresh: Bool, paused: Bool, speedMps: Double?, skip: Bool, imperial: Bool,
+                      heartRate: Int? = nil, extend: Bool = false) -> Output {
         var g: WorkoutGuidance? = decode(WorkoutGuidance.self, guidance)
         var started = false
         if let list = decode([WorkoutGuidance.Phase].self, phases) {
@@ -84,11 +93,13 @@ enum CoreWorkoutGuide {
         }
         var changed = started
         if skip { changed = plan.skip(seconds: seconds, meters: meters) || changed }
-        changed = plan.update(seconds: seconds, meters: meters, distanceFresh: distanceFresh, paused: paused) || changed
+        if extend { plan.extendCurrent() }
+        changed = plan.update(seconds: seconds, meters: meters, distanceFresh: distanceFresh, paused: paused,
+                              heartRate: heartRate) || changed
         if changed { c.reset() }
         let cue = paused ? nil : c.update(target: plan.current?.targetPace, speedMps: speedMps, seconds: seconds)
         let current = plan.current
-        return Output(guidance: encode(plan), coach: encode(c), changed: changed,
+        var out = Output(guidance: encode(plan), coach: encode(c), changed: changed,
                       announcement: changed ? (current.map { GuidedWorkoutText.announcement($0, imperial: imperial) }
                                                 ?? GuidedWorkoutText.planComplete) : nil,
                       cue: cue.map(GuidedWorkoutText.cue), phaseTitle: current.map { GuidedWorkoutText.title($0.kind) },
@@ -98,5 +109,9 @@ enum CoreWorkoutGuide {
                       targetZone: current?.targetZone,
                       paceText: current?.targetPace.map { GuidedWorkoutText.paceRange($0, imperial: imperial) },
                       complete: plan.isComplete, pacerTitle: nil, pacerGoal: nil, pacerLine: nil, pacerAhead: nil)
+        out.countdown = paused ? nil : plan.countdown(seconds: seconds, meters: meters)
+        out.untilBpm = current?.untilBpm
+        out.untilLine = current?.untilBpm.map(IntervalText.untilPulse)
+        return out
     }
 }

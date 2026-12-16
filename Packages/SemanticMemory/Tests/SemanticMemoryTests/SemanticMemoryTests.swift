@@ -154,6 +154,24 @@ final class SemanticMemoryTests: XCTestCase {
         XCTAssertEqual(pendingAfterUnchangedEnqueue.count, 0)
     }
 
+    func testCountsByKindAndSingleRowRemoval() async throws {
+        let store = try SemanticIndexStore(inMemory: true)
+        let fact = SemanticDocument(sourceKind: .memoryFact, sourceID: "f", text: "Kein Kaffee nach 14 Uhr",
+                                    updatedAt: Date(timeIntervalSince1970: 1), consentScope: .memory)
+        let answer = SemanticDocument(sourceKind: .journalQuestion, sourceID: "2025-05|a", text: "2025-05: Alcohol — No (31)",
+                                      updatedAt: Date(timeIntervalSince1970: 2), consentScope: .personalLogs)
+        try await store.enqueue([fact, answer])
+        try await store.storeEmbedding(documentID: fact.documentID, contentHash: fact.contentHash,
+                                       modelID: "test", vector: [1, 0])
+        let counts = try await store.countsByKind()
+        XCTAssertEqual(counts[.memoryFact]?.indexed, 1)
+        XCTAssertEqual(counts[.journalQuestion]?.pending, 1)
+        try await store.remove(documentIDs: [answer.documentID])
+        let after = try await store.counts()
+        XCTAssertEqual(after.indexed, 1)
+        XCTAssertEqual(after.pending, 0)
+    }
+
     func testConsentScopeRemovalPurgesDerivedVectors() async throws {
         let store = try SemanticIndexStore(inMemory: true)
         let memory = SemanticDocument(sourceKind: .memoryFact,

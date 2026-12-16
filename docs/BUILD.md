@@ -483,6 +483,12 @@ A release APK is built and signed only by `.github/workflows/android-release.yml
 repository secrets), which the Apple release workflow calls after it has created the release; it
 attaches `NOOP-android-v<VERSION>-dx.apk`; 13.0.0 was the first release with one.
 
+For sideloading, use the signed `.apk` from the Assets section of the GitHub release. The app requires
+Android 8 or later and a device that supports 64-bit ARM apps (`arm64-v8a`). If Android reports a
+package parsing error, compare the downloaded APK against the matching `.sha256` asset. A report
+with the APK filename, checksum result, phone model, Android version and exact installer message
+helps narrow down the cause.
+
 ---
 
 ## Testing

@@ -61,7 +61,7 @@ extension CoachTool {
         // in every preset, and it reads each area under that area's own purpose, naming a purpose that is off
         // without counting anything in it. Under `.longHistory` with the catalog it would be closed in the
         // Essentials and Personal presets, where most people ask the question.
-        case .biometricSummary, .readiness, .chargeDrivers, .sleepDetail, .plotMetric, .energyBalance,
+        case .biometricSummary, .readiness, .chargeDrivers, .sleepDetail, .tonightSleep, .plotMetric, .energyBalance,
              .showCard, .bodyMetrics, .dataOverview:
             return .coreBiometrics
         case .dataCatalog, .metricHistory:
@@ -72,8 +72,12 @@ extension CoachTool {
         // The two Hevy tools ride `.planning` with the other propose tools rather than inventing a
         // purpose nobody would recognise in Settings: reading the exercise catalogue and drafting a
         // routine are training planning, and a user who turned planning off wants neither.
+        // The Training Studio tools are training planning too: reading the planning context and the exercise
+        // library, solving, auditing and drafting plans that wait for the wearer.
         case .proposePlan, .proposeGoalSetup, .proposeDietChange, .proposeStrengthPlan, .planAdherence, .trainingPlan, .rangeReport,
-             .findHevyExercises, .hevyRoutines, .proposeHevyRoutine, .proposeHevyWorkout:
+             .findHevyExercises, .hevyRoutines, .proposeHevyRoutine, .proposeHevyWorkout,
+             .planContext, .findExercises, .solvePlan, .auditPlan, .proposeTrainingPlan, .reviseTrainingPlan,
+             .importTrainingPlan:
             return .planning
         case .stressIndex:
             return .stress

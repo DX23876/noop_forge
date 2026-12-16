@@ -420,13 +420,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     val previousLabel = stringResource(R.string.forge_previous_day)
     val nextLabel = stringResource(R.string.forge_next_day)
     var drag by remember { mutableStateOf(0f) }
-    // iOS's `forgeSurfaceOpacity`: Today's tiles and notes follow their own "Transparency on Today" setting.
-    val todaySurface = TodaySurfacePrefs.percent(context) / 100f
     val scrollState = rememberScrollState()
     val topScope = rememberCoroutineScope()
     // The three scores for the bar that stays when the rings have scrolled away (iOS `pinnedBar`).
     var pinnedScores by remember { mutableStateOf<List<Double?>?>(null) }
-    androidx.compose.runtime.CompositionLocalProvider(LocalTodaySurface provides if (ForgeDesign.preview) todaySurface else null) {
     Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize()
@@ -452,7 +449,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 )
             }
             .verticalScroll(scrollState).padding(padding)
-            .padding(horizontal = ForgeMetrics.screenPadding),
+            .padding(horizontal = ForgeMetrics.todayMargin),
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
     ) {
         val style = remember(layoutRevision) { DashboardStylePrefs.style(context) }
@@ -475,6 +472,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // today, so a past day does not repeat it.
             val healthAlert by viewModel.healthAlert.collectAsState()
             if (shown == today) healthAlert?.let { com.noop.ui.IllnessBanner(it) }
+            // When the strap sends only live heart rate, said where the wearer looks (iOS `StrapSyncWarningCard`).
+            if (shown == today) StrapSyncWarningCard(viewModel) { devicesOpen = true }
             // What NOOP is doing in the first week (`FirstWeekLine` in the core), so a new wearer knows why Charge is
             // still empty. Read again after each analysis pass.
             if (shown == today) {
@@ -490,7 +489,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                     }) else null)
                 }
                 // The tour keeps the top; today's tip follows the day's card (iOS, design review 2026-11-28).
-                ForgeTourAndTip(coachOn, tourRevision, onChanged = { tourRevision++ }, showTip = false)
+                ForgeTourCard(coachOn, tourRevision, onChanged = { tourRevision++ })
             }
             // A status the wearer set themselves (ill, injured, on a break) suppresses the training
             // suggestions, so the page says it holds rather than going quiet. Today only: a status is about
@@ -525,8 +524,11 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // Today's Effort as the classic dashboard has always shown it: the live score over today's raw
             // heart rate, floored at the stored row (#41). All three come from the one resolver the widgets read
             // too (`TodayScores`), so the home screen and this page cannot show different rings.
-            val scores by produceState<com.noop.ui.TodayScores.Scores?>(null, shown, coreRevision, model?.day) {
-                value = withContext(Dispatchers.IO) {
+            // Cached per day, like the day itself: with no score for today yet the rings are carried from the latest
+            // scored day and night, and that read started from "—" on every return to the tab.
+            val scores by produceCachedState<com.noop.ui.TodayScores.Scores?>("today.scores.$shown", null,
+                                                                               shown, coreRevision, model?.day) {
+                withContext(Dispatchers.IO) {
                     CoreRead.open(context)
                     com.noop.ui.TodayScores.resolve(context, shown, model?.day, isToday = shown == today)
                 }
@@ -549,7 +551,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 val words = if (com.noop.ui.isCarryStale(day)) stringResource(R.string.score_state_title_latest_sleep, stamp)
                             else stringResource(R.string.forge_last_night) + " · " + stamp
                 Text(stringResource(R.string.trends_charge) + " · " + words,
-                     style = Forge.type.caption, color = Forge.sceneInk.secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                     style = Forge.type.caption,
+                     color = if (ForgeBackground.behindCards) Forge.sceneInk.secondary else Forge.colors.textSecondary,
+                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                      modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
             }
             if (shown == today) ForgeActivityPrompt()
@@ -562,7 +566,6 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                               onPlan = { selectTab(ForgeTab.Coach) },
                               onWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) })
                 if (hintCharge) ChargeBreakdownHost(viewModel, onDismiss = { hintCharge = false })
-                ForgeTourAndTip(coachOn, tourRevision, onChanged = { tourRevision++ }, showTour = false)
             }
             if (shown == today) ForgeMorningSuggestion(fetching = viewModel.live.collectAsState().value.backfilling)
             // iOS's layout choices: the timeline can be hidden, and the tiles can follow it instead of the rings.
@@ -629,7 +632,6 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = scrollState.value > 900,
                                                onTop = { topScope.launch { scrollState.animateScrollTo(0) } })
     }
-    }
 }
 
 /**
@@ -640,7 +642,9 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
     if (!visible || scores == null) return
     val colors = Forge.colors
     val names = listOf(R.string.trends_charge, R.string.trends_effort, R.string.trends_rest)
-    val tints = listOf(colors.charge, colors.effort, colors.rest)
+    // The colour each ring above is drawn in (iOS `ringDotTint`): Charge in its band's colour, so the dot beside 27
+    // is the orange of its ring and not the fixed Charge green.
+    val tints = listOf(scores[0]?.let { colors.chargeRing(it) } ?: colors.charge, colors.effort, colors.rest)
     Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp)
             .background(colors.surface.copy(alpha = 0.98f), CircleShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
@@ -755,7 +759,7 @@ private fun Hero(day: CoreRead.Day?, width: ForgeWidth, onHold: (() -> Unit)? = 
             // The hero's provenance, a quiet caption in its top corner as on iOS: who supplied the inputs, from the
             // core's resolver (`ScoreProvenance`). Each ring already speaks its value, so screen readers skip it.
             heroSourceLabel(day?.heroSource.orEmpty())?.let { label ->
-                Text(label.uppercase(), style = Forge.type.overline, color = colors.textTertiary, maxLines = 1,
+                Text(label, style = Forge.type.overline, color = colors.textTertiary, maxLines = 1,
                      modifier = Modifier.align(Alignment.TopEnd)
                          .padding(top = ForgeMetrics.space2, end = ForgeMetrics.space4)
                          .clearAndSetSemantics {})
@@ -825,7 +829,8 @@ private fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: andr
             OrganicRing(score, tint, diameter, metric, Modifier.requiredSize(diameter), format)
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
-        Text(label.uppercase() + CHEVRON, style = Forge.type.overline, color = Forge.colors.textSecondary, maxLines = 1,
+        // Sentence case, no tracking (calm-chrome round, 2026-12-14, as iOS's ring labels).
+        Text(label + CHEVRON, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary, maxLines = 1,
              overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
@@ -878,11 +883,11 @@ internal fun HeartCard(viewModel: AppViewModel, date: LocalDate, live: Boolean) 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Favorite, contentDescription = null, tint = colors.heart, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(R.string.forge_heart_rate).uppercase(), style = Forge.type.overline,
+            Text(stringResource(R.string.forge_heart_rate), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = colors.textSecondary, modifier = Modifier.weight(1f))
-            Text(if (streaming) stringResource(R.string.forge_live).uppercase()
+            Text(if (streaming) stringResource(R.string.forge_live)
                  else stringResource(R.string.forge_hr_at, at ?: ""),
-                 style = Forge.type.overline, color = if (streaming) colors.heart else colors.textTertiary)
+                 style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = if (streaming) colors.heart else colors.textTertiary)
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
         Row(verticalAlignment = Alignment.Bottom) {
@@ -991,7 +996,7 @@ internal fun TodayEnergy(compact: TileSize? = null) {
     }
     ForgeCard(Modifier.fillMaxWidth().clickable { open = true }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_ed_title).uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary,
+            Text(stringResource(R.string.forge_ed_title), style = Forge.type.overline, color = Forge.colors.textSecondary,
                  modifier = Modifier.weight(1f))
             Text(stringResource(when (s.confidence) {
                 "solid" -> R.string.forge_et_measured

@@ -1,4 +1,6 @@
-#if os(iOS)
+// Compiled into the iOS app (XCFramework) and the Android core (android/swift-core/build-llama.sh); both name the
+// module `llama`.
+#if canImport(llama)
 import Foundation
 import SemanticMemory
 import llama
@@ -17,7 +19,7 @@ struct NomicRetrievalSelfTestResult: Sendable {
 /// On-device Nomic Embed v2 adapter. Loading is explicit: constructing the provider does not touch the
 /// 328 MB GGUF, so ordinary launches pay no memory cost. The coordinator prewarms it only when Coach is
 /// opened or a background-processing lease is delivered by iOS.
-actor NomicTextEmbeddingProvider: TextEmbeddingProvider {
+actor NomicTextEmbeddingProvider: TextEmbeddingProvider, EmbeddingRuntimeControl {
     static let bundledFilename = "nomic-embed-text-v2-moe.Q4_K_M"
     static let bundledExtension = "gguf"
     static let pinnedRevision = "ffbcf4c99e5d617dda10ec8c0e9f75754b0cbb80"
@@ -35,6 +37,11 @@ actor NomicTextEmbeddingProvider: TextEmbeddingProvider {
     /// in memory only.
     private(set) var lastLoadMilliseconds: Double?
     private var idleUnloadTask: Task<Void, Never>?
+    /// Threads for the next context and, through `llama_set_n_threads`, for the loaded one. Set by the pace rule
+    /// (`IndexingPace`): four on the charger, one in daily use.
+    private var threadBudget = Int32(max(1, min(4, ProcessInfo.processInfo.activeProcessorCount)))
+    /// "Memory always ready": the model stays loaded while the app runs instead of leaving after two quiet minutes.
+    private var keepLoaded = false
     private let modelURL: URL
     private let maximumInputTokens = NomicEmbeddingContract.maximumInputTokens
 
@@ -103,9 +110,8 @@ actor NomicTextEmbeddingProvider: TextEmbeddingProvider {
         contextParameters.embeddings = true
         contextParameters.pooling_type = LLAMA_POOLING_TYPE_MEAN
         contextParameters.attention_type = LLAMA_ATTENTION_TYPE_NON_CAUSAL
-        let threads = Int32(max(1, min(4, ProcessInfo.processInfo.activeProcessorCount)))
-        contextParameters.n_threads = threads
-        contextParameters.n_threads_batch = threads
+        contextParameters.n_threads = threadBudget
+        contextParameters.n_threads_batch = threadBudget
 
         guard let loadedContext = llama_init_from_model(loadedModel, contextParameters) else {
             llama_model_free(loadedModel)
@@ -151,6 +157,25 @@ actor NomicTextEmbeddingProvider: TextEmbeddingProvider {
 
     func isLoaded() -> Bool {
         model != nil && context != nil
+    }
+
+    func lastLoadDuration() -> Double? { lastLoadMilliseconds }
+
+    func setThreadBudget(_ threads: Int) {
+        let budget = Int32(max(1, min(threads, ProcessInfo.processInfo.activeProcessorCount)))
+        guard budget != threadBudget else { return }
+        threadBudget = budget
+        if let context { llama_set_n_threads(context, budget, budget) }
+    }
+
+    func setKeepLoaded(_ keep: Bool) {
+        keepLoaded = keep
+        if keep {
+            idleUnloadTask?.cancel()
+            idleUnloadTask = nil
+        } else if model != nil {
+            scheduleIdleUnload()
+        }
     }
 
     /// Fixed multilingual smoke/evaluation corpus for the real bundled model. It covers paraphrases,
@@ -287,6 +312,7 @@ actor NomicTextEmbeddingProvider: TextEmbeddingProvider {
 
     private func scheduleIdleUnload() {
         idleUnloadTask?.cancel()
+        guard !keepLoaded else { idleUnloadTask = nil; return }
         idleUnloadTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(120))
             guard !Task.isCancelled else { return }

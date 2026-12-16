@@ -62,8 +62,9 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
         let src = try Self.alarmViewSource()
         let helper = try Self.body(of: "private func rearmStrapAlarmIfOn() {", in: src)
         XCTAssertTrue(helper.contains("if behavior.smartAlarmEnabled { model.applySmartAlarm() }"))
-        // Only the alarm's own switch and its weekday chips call it directly: both only matter to the alarm.
-        XCTAssertEqual(src.components(separatedBy: "model.applySmartAlarm()").count - 1, 3,
+        // Only the alarm's own switch, its weekday chips and "Use the phone's alarm" call it directly: all three
+        // only matter to the alarm.
+        XCTAssertEqual(src.components(separatedBy: "model.applySmartAlarm()").count - 1, 4,
                        "schedule edits must re-arm through rearmStrapAlarmIfOn, not applySmartAlarm")
     }
 
@@ -102,7 +103,7 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
     /// stop people misreading which time wakes them cannot itself state a time that will not.
     func testTheWakesYouLineResolvesTheNextFireRatherThanTheBaseTime() throws {
         let src = try Self.alarmViewSource()
-        XCTAssertTrue(src.contains("NextStrapAlarm.date("),
+        XCTAssertTrue(src.contains("NextStrapAlarm.resolve("),
                       "the answer line must come from the shared resolver, which calls the one applySmartAlarm arms from")
         XCTAssertTrue(try Self.source("Strand/Data/NextStrapAlarm.swift").contains("AppModel.nextSmartAlarmDate("),
                       "the shared resolver is the same function applySmartAlarm arms the strap from")
@@ -134,17 +135,20 @@ final class AlarmWakeTimeLabellingTests: XCTestCase {
         // Every readout resolves through one funnel, and the funnel carries the gate. Counting gated call
         // sites was the weaker test and it passed while `nextStrapAlarmLabel` went ungated: it resolved
         // the alarm by itself, so the wind-down card still promised a buzz a 5/MG would never give.
-        XCTAssertEqual(src.components(separatedBy: "NextStrapAlarm.date(").count - 1, 1,
+        XCTAssertEqual(src.components(separatedBy: "NextStrapAlarm.resolve(").count - 1, 1,
                        "exactly one resolver call: every alarm readout must come through nextStrapAlarm")
+        XCTAssertFalse(src.contains("NextStrapAlarm.date("),
+                       "the screen must not resolve the alarm a second way beside the funnel")
         XCTAssertFalse(src.contains("AppModel.nextSmartAlarmDate("),
                        "the screen must not resolve the alarm past the shared, gated resolver")
-        guard let funnel = src.range(of: "private func nextStrapAlarm(from now: Date = Date()) -> Date? {") else {
-            return XCTFail("nextStrapAlarm funnel not found")
-        }
-        let after = src[funnel.upperBound...]
-        let close = try XCTUnwrap(after.range(of: "\n    }"), "nextStrapAlarm's closing brace not found")
-        let body = String(after[..<close.lowerBound])
-        XCTAssertTrue(body.contains("NextStrapAlarm.date(enabled: behavior.smartAlarmEnabled, willArm: strapAlarmWillArm,"),
+        // The funnel reads the fire from `resolvedStrapAlarm`, which also says where the time came from (the
+        // phone's alarm); that one carries the gate into the shared resolver.
+        let funnel = try Self.body(of: "private func nextStrapAlarm(from now: Date = Date()) -> Date? {", in: src)
+        XCTAssertTrue(funnel.contains("resolvedStrapAlarm(from: now)"),
+                      "nextStrapAlarm reads the one resolved alarm, not a second resolver")
+        let resolved = try Self.body(of: "private func resolvedStrapAlarm(from now: Date) -> NextStrapAlarm.Resolved {",
+                                     in: src)
+        XCTAssertTrue(resolved.contains("NextStrapAlarm.resolve(enabled: behavior.smartAlarmEnabled, willArm: strapAlarmWillArm,"),
                       "the funnel hands the gate to the shared resolver, so no readout can skip it")
     }
 

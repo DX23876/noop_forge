@@ -35,6 +35,7 @@ struct ForgeHealthView: View {
     @ObservedObject private var tileStore = ForgeVitalTileStore.shared
     @AppStorage(ForgeVitalTileStore.columnsKey) private var tileColumnsRaw = 2
     @State private var editingTiles = false
+    @ObservedObject private var layoutStore = ForgePageLayoutStore.health
     @State private var tilePick: ForgeVitalTilePick?
     /// Every vital the shared snapshot knows, empty ones included: a chosen tile shows "–" rather than vanishing.
     private var allReadings: [BodyVitalReading] { vitals.snapshot?.readings ?? [] }
@@ -85,35 +86,17 @@ struct ForgeHealthView: View {
                     }
                     .id("forge-health-top")
                     VStack(alignment: .leading, spacing: 14) {
-                        // One head for the vitals (owner, 2026-12-05): how many sit in the wearer's range, and the
-                        // tiles straight under it. The chip list that named each vital a second time is gone, as
-                        // is "last night": the tiles carry their own state, and the night itself lives on Sleep.
-                        vitalsHead
-
-                        if let off = scored.first(where: { $0.banding.band == .outOfRange }) {
-                            offRangeCard(off)
-                        }
-
-                        vitalTiles(readings, all: all)
-
-                        // The cycle at a glance, only while cycle tracking is on.
-                        ForgeCycleSummaryCard()
-
-                        // Where the body stands over months: AgeLess when it is on, then the last week as rings
-                        // (the way into Trends), then the read-backs.
-                        ForgeSectionTitle(title: "Long term")
-                        if healthspanEnabled { ForgeAgeLessHero(week: healthspan) }
-                        weekInRings
-                        longTermLinks
-
-                        // The three areas that have no tab of their own. Fitness, Sleep and the old "More" tile are
-                        // gone: Training and Sleep are tabs, and Explore and Compare live on the profile page.
-                        ForgeSectionTitle(title: "Areas")
-                        HStack(alignment: .top, spacing: 10) {
-                            ForEach([ForgeFocusArea.vitals, .body, .mind]) { area in
-                                NavigationLink(value: ForgeRoute.focus(area)) { ForgeAreaTile(area: area) }
-                                    .buttonStyle(LiquidPressStyle())
+                        // The sections in the wearer's order, arranged by holding one (package 9). The vitals' tiles keep
+                        // their own hold, which edits the tiles; the vitals' head arranges the page.
+                        if layoutStore.arranging {
+                            ForgeArrangeBoard(store: layoutStore)
+                        } else {
+                            let sections = layoutStore.layout.visible
+                            if !sections.contains("vitals") { ForgeLiveReadingsRow() }
+                            ForEach(sections, id: \.self) { section in
+                                healthSection(section, readings: readings, scored: scored, all: all)
                             }
+                            ForgeArrangeFoot(store: layoutStore)
                         }
                     }
                     .padding(.horizontal, 16)
@@ -136,42 +119,73 @@ struct ForgeHealthView: View {
         .task(id: vitalsKey) { await vitals.resolve(repo: repo) }
         .task(id: "\(repo.refreshSeq)|\(healthspanEnabled)") {
             guard healthspanEnabled, let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { healthspan = nil; return }
-            healthspan = await HealthspanSnapshot.latestWeek(repo: repo, age: profile.age, sex: sex)
+            healthspan = await HealthspanSnapshot.latestWeek(repo: repo, age: profile.exactAge, sex: sex)
         }
     }
 
-    /// The vitals' head: one plain sentence on how they sit against the wearer's usual range (or why there is
-    /// nothing to count), and Edit beside it, so the tiles under it need no title of their own. Worded by
-    /// `ForgeVitalsReadout.head`, which the heart page's bands read too.
+    /// One arrangeable section of the page, by the name `PageSectionLayout` stores.
+    @ViewBuilder private func healthSection(_ section: String, readings: [BodyVitalReading], scored: [BodyVitalReading],
+                                            all: [BodyVitalReading]) -> some View {
+        switch section {
+        case "vitals":
+            // One head for the vitals (owner, 2026-12-05): how many sit in the wearer's range, and the tiles straight
+            // under it. The chip list that named each vital a second time is gone, as is "last night": the tiles
+            // carry their own state, and the night itself lives on Sleep.
+            VStack(alignment: .leading, spacing: 14) {
+                vitalsHead.forgeArrangeHold(layoutStore)
+                if let off = scored.first(where: { $0.banding.band == .outOfRange }) {
+                    offRangeCard(off).forgeArrangeHold(layoutStore)
+                }
+                ForgeLiveReadingsRow()
+                vitalTiles(readings, all: all)
+            }
+        case "cycle":
+            // The cycle at a glance, only while cycle tracking is on.
+            ForgeCycleSummaryCard().forgeArrangeHold(layoutStore)
+        case "longTerm":
+            // Where the body stands over months: AgeLess when it is on, then the last week as rings (the way into
+            // Trends), then the read-backs.
+            VStack(alignment: .leading, spacing: 14) {
+                ForgeSectionTitle(title: "Long term")
+                if healthspanEnabled { ForgeAgeLessHero(week: healthspan) }
+                weekInRings
+                longTermLinks
+            }
+            .forgeArrangeHold(layoutStore)
+        case "areas":
+            // The three areas that have no tab of their own. Fitness, Sleep and the old "More" tile are gone:
+            // Training and Sleep are tabs, and Explore and Compare live on the profile page.
+            VStack(alignment: .leading, spacing: 14) {
+                ForgeSectionTitle(title: "Areas")
+                HStack(alignment: .top, spacing: 10) {
+                    ForEach([ForgeFocusArea.vitals, .body, .mind]) { area in
+                        NavigationLink(value: ForgeRoute.focus(area)) { ForgeAreaTile(area: area) }
+                            .buttonStyle(LiquidPressStyle())
+                    }
+                }
+            }
+            .forgeArrangeHold(layoutStore)
+        default:
+            EmptyView()
+        }
+    }
+
+    /// The section title and its compact summary, worded by the same resolver as the Heart page.
     private var vitalsHead: some View {
         let head = ForgeVitalsReadout.head(vitals.snapshot, recalculating: ForgeVitalsReadout.isRecalculating(engine))
-        return HStack(alignment: .bottom, spacing: NoopMetrics.space3) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Your vitals").font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.secondary)
-                Text(head.title)
-                    .font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
+        return VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            Text("Your vitals").font(.headline).foregroundStyle(ForgeColor.text)
+                .accessibilityAddTraits(.isHeader)
+            Text(head.title)
+                .font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let detail = head.detail {
+                Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if let detail = head.detail {
-                    Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            // The head takes the width before Edit does, so a short line is not hyphenated beside empty space.
-            .layoutPriority(1)
-            Spacer(minLength: NoopMetrics.space2)
-            if !editingTiles {
-                Button { withAnimation(.snappy) { editingTiles = true } } label: {
-                    Text("Edit").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-                        .lineLimit(1).fixedSize()
-                        .padding(.horizontal, 14).frame(minHeight: 34)
-                        .background(Capsule().fill(StrandPalette.surfaceRaised.opacity(0.72)))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, NoopMetrics.space1)
     }
 
     /// The last seven days' Charge, Effort and Rest as small stacked rings under the name of the page they open:
@@ -222,13 +236,13 @@ struct ForgeHealthView: View {
     /// The read-backs of the long view: the weekly report, and Daily rhythm while it is switched on in the Lab.
     /// Two sit side by side; one alone takes the row as a wide card.
     @ViewBuilder private var longTermLinks: some View {
-        let report = ForgeLongTermTile(route: AnyHashable(ForgeRoute.weeklyReport), symbol: "calendar", tint: ForgeColor.accent,
+        let report = ForgeLongTermTile(route: ForgeRoute.weeklyReport, symbol: "calendar", tint: ForgeColor.accent,
                                        title: String(localized: "Weekly report"), subtitle: String(localized: "Your week read back"),
                                        wide: !rhythmAgeEnabled)
         if rhythmAgeEnabled {
             HStack(alignment: .top, spacing: 10) {
                 report
-                ForgeLongTermTile(route: AnyHashable(MoreDestination.rhythmAge), symbol: "sun.and.horizon", tint: ForgeColor.food,
+                ForgeLongTermTile(route: MoreDestination.rhythmAge, symbol: "sun.and.horizon", tint: ForgeColor.food,
                                   title: String(localized: "Daily rhythm"),
                                   subtitle: String(localized: "Your rhythm age from movement over the day"))
             }
@@ -249,34 +263,17 @@ struct ForgeHealthView: View {
         return date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
     }
 
-    /// The first vital outside the wearer's range, as the prototype's card: what it is, last night's value
-    /// and its recent nights large, with the coach's questions when the coach is on. Works with it off.
+    /// The first vital outside the range, using the same comparison as the Heart page.
     private func offRangeCard(_ r: BodyVitalReading) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Outside your usual range", systemImage: "waveform.path.ecg")
-                .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
-            Text("\(Self.plainLabel(r)) is outside your usual range").font(.system(.title3, weight: .bold))
-                .foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
-            if let value = r.value {
-                // Which night, from the shared snapshot: an older value is dated rather than called last night.
-                let figure = "\(r.format(value)) \(r.unit)"
-                if let s = vitals.snapshot, case .earlier(let day) = s.recency(r.key),
-                   let date = ForgeVitalsReadout.dayText(day, todayKey: s.todayKey) {
-                    Text("**\(figure)** on \(date). \(r.stateText).")
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                } else {
-                    Text("**\(figure)** last night. \(r.stateText).")
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                }
-            }
-            if let line = r.sparkline, line.count > 1 {
-                Sparkline(values: line, gradient: Gradient(colors: [ForgeColor.effort.opacity(0.6), ForgeColor.effort]),
-                          lineWidth: 2, showsArea: true)
-                    .frame(height: 90)
-                    .padding(12)
-                    .background(ForgeCardSurface(radius: ForgeRadius.inner))
-                    .accessibilityHidden(true)
-            }
+        let snapshot = vitals.snapshot
+        let recency = snapshot?.recency(r.key)
+        let date = snapshot.flatMap {
+            ForgeVitalsReadout.recencyLine($0.recency(r.key), todayKey: $0.todayKey)
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            ForgeVitalBandRow(reading: r, band: snapshot?.bands[r.key],
+                              recencyLine: date ?? (recency == .lastNight ? String(localized: "Last night") : nil),
+                              isAlert: true)
             if coachFeatureEnabled {
                 FlowRows(spacing: 8) {
                     ForgeChip(title: String(localized: "What's causing it?")) {
@@ -410,6 +407,16 @@ extension ForgeHealthView {
                 }
                 .buttonStyle(.plain)
             }
+            if !editingTiles {
+                Button { withAnimation(.snappy) { editingTiles = true } } label: {
+                    Text(tiles.isEmpty ? String(localized: "Edit Vitals") : String(localized: "Hold a tile to edit the grid"))
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .frame(maxWidth: .infinity, minHeight: NoopMetrics.controlHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Edit Vitals"))
+            }
         }
         .sensoryFeedback(.impact, trigger: editingTiles)
     }
@@ -509,8 +516,7 @@ extension ForgeHealthView {
 #endif
 
 #if os(iOS)
-/// One of the three areas at the foot of the Health tab: its symbol in its colour, its name, and a soft wash of
-/// the same colour from the top, as the tiles on the profile page, so the two pages read as one family.
+/// One of the three areas at the foot of the Health tab: its symbol in its colour and its name on the neutral card.
 struct ForgeAreaTile: View {
     let area: ForgeFocusArea
     @ScaledMetric(relativeTo: .title2) private var markSize: CGFloat = 26
@@ -536,9 +542,8 @@ struct ForgeAreaTile: View {
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
         .background {
-            shape.fill(StrandPalette.surfaceRaised.opacity(0.72))
-                .overlay(shape.fill(LinearGradient(colors: [area.tint.opacity(0.18), area.tint.opacity(0.03)],
-                                                   startPoint: .top, endPoint: .bottom)))
+            // Neutral, the area's colour on its symbol only (calm-chrome round, 2026-12-14).
+            ForgeCardSurface(radius: 22)
         }
         .contentShape(shape)
         .accessibilityElement(children: .ignore)
@@ -550,8 +555,10 @@ struct ForgeAreaTile: View {
 
 /// A read-back of the long view on the Health tab (weekly report, Daily rhythm): its symbol, name and one line of
 /// what it holds. Beside a second one it stands as a tile; alone it takes the row with the symbol at its side.
-struct ForgeLongTermTile: View {
-    let route: AnyHashable
+struct ForgeLongTermTile<Route: Hashable>: View {
+    /// The route in its own type: `navigationDestination(for:)` matches the value's type, so a route wrapped in
+    /// `AnyHashable` found no destination and the tile did nothing when tapped (tester report 2026-12-13).
+    let route: Route
     let symbol: String
     let tint: Color
     let title: String
@@ -584,9 +591,8 @@ struct ForgeLongTermTile: View {
                 }
             }
             .background {
-                shape.fill(StrandPalette.surfaceRaised.opacity(0.72))
-                    .overlay(shape.fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.02)],
-                                                       startPoint: .top, endPoint: .bottom)))
+                // Neutral, the colour on the symbol only (calm-chrome round, 2026-12-14).
+                ForgeCardSurface(radius: 22)
             }
             .contentShape(shape)
         }
@@ -613,6 +619,32 @@ struct ForgeLongTermTile: View {
             Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .lineLimit(2, reservesSpace: !wide)
         }
+    }
+}
+/// "Live readings" as one slim row at the top of Health (owner 2026-12-12): it shows nothing live and streams nothing
+/// itself, so opening Health never starts the strap's realtime feed. The page behind it streams as before. The live
+/// pulse as a figure stays available as a Dashboard tile.
+struct ForgeLiveReadingsRow: View {
+    var body: some View {
+        NavigationLink(value: MoreDestination.live) {
+            HStack(spacing: 12) {
+                Image(systemName: "waveform.path.ecg")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(ForgeColor.food)
+                    .frame(width: 24, height: 30)
+                    .accessibilityHidden(true)
+                Text("Live readings").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.system(.caption, weight: .bold))
+                    .foregroundStyle(ForgeColor.secondary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // The same surface as every other card on the page (it was a flat fill that read whiter than its neighbours).
+            .background(ForgeCardSurface(radius: ForgeRadius.card))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 #endif

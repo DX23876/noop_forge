@@ -25,6 +25,8 @@ enum MomentumBuilder {
     /// Everything the builder needs, as plain values. Anything the caller cannot supply stays nil and
     /// simply produces no candidate of that kind.
     struct Inputs {
+        /// The lively moments, worded and checked against repeats by the caller; shown for today only.
+        var moments: [MomentumMessage] = []
         /// True while the morning advice decides training (`MorningAdviceReading`, Training Load phase 2): the feed
         /// then makes no training call of its own (no suggestion, no rest-day call, no action under the recovery
         /// read), so it can never say "push" under advice to take it easy (owner 2026-11-28).
@@ -132,6 +134,7 @@ enum MomentumBuilder {
         if i.isToday {
             if let advice = i.trainingAdvice { out.append(advice) }
             if let note = i.trainingNote { out.append(note) }
+            out += i.moments
         }
         return out
     }
@@ -478,6 +481,8 @@ extension MomentumBuilder {
     /// `recoveryCalibration`), and letting each assemble its own inputs is how two screens end up
     /// quietly disagreeing about what matters today.
     struct Context {
+        /// The lively moments already worded (`LivelyMomentsText`): the morning talk, an honoured workout.
+        var moments: [MomentumMessage] = []
         var displayDay: DailyMetric?
         /// The carried last-scored day, when today has no score yet.
         var lastScoredDay: DailyMetric?
@@ -548,6 +553,7 @@ extension MomentumBuilder {
     @MainActor
     static func inputs(_ c: Context, periodSnapshots: [PeriodGoalSnapshot], longTerm: [GoalTrackingSnapshot]) -> Inputs {
         var i = Inputs()
+        i.moments = c.moments
 
         // ONE row for the whole recovery read — headline, detail, delta and tone (see `MomentumCopy`).
         let subject = MomentumCopy.subjectRow(displayed: c.displayDay, lastScored: c.lastScoredDay)

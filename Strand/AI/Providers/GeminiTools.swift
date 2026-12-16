@@ -13,8 +13,7 @@ import FoundationNetworking
 /// upstream never conflicts here.
 ///
 /// Three things genuinely differ from the OpenAI shape, and each has bitten this integration:
-///   • the SCHEMA is a subset — see `CoachTool.geminiSchema`; an unsupported keyword rejects the whole
-///     request, so every tool disappears rather than one degrading;
+///   • tool declarations carry the shared JSON Schema in `parametersJsonSchema`;
 ///   • a tool result goes back as a `functionResponse` part whose `response` must be an OBJECT, so the
 ///     tool's plain-text output is wrapped rather than sent as a bare string;
 ///   • roles are `user` / `model` (never `assistant`), and the function-result turn rides as `user`.

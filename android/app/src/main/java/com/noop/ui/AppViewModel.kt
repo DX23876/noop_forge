@@ -13,6 +13,8 @@ import androidx.lifecycle.viewModelScope
 import com.noop.NoopApplication
 import com.noop.alarm.SmartAlarmScheduler
 import com.noop.alarm.SmartAlarmStore
+import com.noop.alarm.SystemAlarmFollower
+import com.noop.core.CoreAlarm
 import com.noop.alarm.WindDownScheduler
 import com.noop.alarm.WindDownStore
 import com.noop.analytics.AnalyticsEngine
@@ -78,6 +80,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
@@ -771,6 +774,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // the default time. Declared above init for the same #84 reason. Empty = no overrides (pre-#554).
     private val _smartAlarmDayOverrides = MutableStateFlow(NoopPrefs.smartAlarmDayOverrides(appContext))
     val smartAlarmDayOverrides: StateFlow<Map<Int, Int>> = _smartAlarmDayOverrides.asStateFlow()
+    // "Use the phone's alarm" (`PhoneAlarmFollow`): the strap alarm follows the phone's own next alarm instead of the
+    // schedule above. Declared above init for the same #84 reason: the bond collector reconciles on its first emission.
+    private val _smartAlarmFollowsPhone = MutableStateFlow(NoopPrefs.smartAlarmFollowsPhone(appContext))
+    val smartAlarmFollowsPhone: StateFlow<Boolean> = _smartAlarmFollowsPhone.asStateFlow()
+    /** The phone alarm the strap follows (epoch seconds), as `SystemAlarmFollower` last kept it; null when none. */
+    private val _followedPhoneAlarmEpochSec = MutableStateFlow(NoopPrefs.followedPhoneAlarmEpochSec(appContext))
+    val followedPhoneAlarmEpochSec: StateFlow<Long?> = _followedPhoneAlarmEpochSec.asStateFlow()
 
     // HR-zone haptic coaching (persisted; zone-based, mirrors macOS AppModel.coachZone). Buzzes when you
     // climb into the top zone (ease off) and — if the recovery buzz is on — when you drop back to Zone 1.
@@ -1116,6 +1126,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ble.onSmartAlarmFired = { com.noop.notif.SmartAlarmNotifier.onFired(appContext) }
         // A dropped alarm write (busy GATT stack) reconciles again, bounded per link in the client.
         ble.onAlarmWriteDropped = { reconcileStrapAlarm() }
+        // "Use the phone's alarm": a phone alarm set, moved or deleted (the system broadcast, read by
+        // SystemAlarmFollower) re-arms the strap while the app is open; otherwise the next bond does. Read once now too,
+        // since the phone alarm may have changed while NOOP was closed.
+        viewModelScope.launch {
+            SystemAlarmFollower.revision.drop(1).collect {
+                _followedPhoneAlarmEpochSec.value = NoopPrefs.followedPhoneAlarmEpochSec(appContext)
+                reconcileStrapAlarm()
+            }
+        }
+        if (_smartAlarmFollowsPhone.value) refreshFollowedPhoneAlarm()
         // Smooth HR from each LiveState emission, and re-arm the strap's firmware alarm whenever it
         // (re)bonds. A smart-alarm time changed while the strap was away never reached it — the send
         // is gated on bond — so the strap kept the OLD time and fired at it (#59). Gated on enabled so
@@ -1350,6 +1370,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             restPct = if (rings != null) rings.rest?.roundToInt()
                                       else rows.metricRow?.let { RestScorer.restFromDaily(it, restTraits.value)?.roundToInt() },
                             effortPct = if (rings != null) rings.effort?.roundToInt() else rows.metricRow?.strain?.roundToInt(),
+                            effortScore = if (rings != null) rings.effort else rows.metricRow?.strain,
                             heartRate = live.heartRate,
                             // The ACTIVE device's charge (#2075): a ring reports its own and does not
                             // funnel into live.batteryPct, so publishing that put the strap's number on
@@ -1790,7 +1811,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     data class GuideView(val title: String?, val index: Int, val count: Int, val remaining: Double?,
                          val remainingIsMeters: Boolean, val paceText: String?, val complete: Boolean,
                          val hasPlan: Boolean = true, val pacerTitle: String? = null, val pacerGoal: String? = null,
-                         val pacerLine: String? = null, val pacerAhead: Double? = null)
+                         val pacerLine: String? = null, val pacerAhead: Double? = null,
+                         /** The pulse a pulse phase waits for, nil for a timed or distance phase. */
+                         val untilBpm: Int? = null,
+                         /** That pulse as the screen says it ("Until pulse 120"), worded by the core. */
+                         val untilLine: String? = null)
 
     private val _activeWorkout = MutableStateFlow<ActiveWorkout?>(null)
     val activeWorkout: StateFlow<ActiveWorkout?> = _activeWorkout.asStateFlow()
@@ -1900,8 +1925,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { RawDonationRecorder.begin(sport.name) }
         buzz(1, HapticPrefs.WORKOUT)
         startWorkoutVoice()
-        // The guided plan, when the wearer switched it on: its first phase is announced from the core.
-        GuidedPlanPrefs.startJson(appContext, gpsEnabled)?.let { plan ->
+        // The guided plan, when the wearer picked intervals for an endurance or HIIT workout: its first phase is
+        // announced from the core. A pick serves one workout; the next start offers "No intervals" again.
+        GuidedPlanPrefs.startJson(appContext, gpsEnabled)?.takeIf { IntervalCore.offered(sport.name) }?.let { plan ->
+            GuidedPlanPrefs.setEnabled(appContext, false)
             viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
                 _activeWorkout.value?.let { runCatching { guideTick(it, skip = false, start = plan) } }
             }
@@ -1976,13 +2003,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) { runCatching { guideTick(w, skip = true) } }
     }
 
+    /** "Longer": thirty more seconds (or one hundred metres) for the running phase, as iOS's `extendWorkoutPhase`. */
+    fun extendWorkoutPhase() {
+        val w = _activeWorkout.value ?: return
+        if (w.pausedAtMs != null || w.guidance == null) return
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) { runCatching { guideTick(w, skip = false, extend = true) } }
+    }
+
+    /** The countdown number last said, so each of 3, 2, 1 is said once (iOS `workoutCountdownSpoken`). */
+    @Volatile private var guideCountdownSpoken: Int? = null
+
     /**
      * One second of the guided plan (Training Load plan §9.3 Paket 3), as iOS's `advanceWorkoutGuidance`: the core
      * (`workout.guide`) moves through the phases and decides when to say "faster" or "slower"; here the answer is
      * kept, spoken, and the strap buzzes twice at a phase change, which also hands the phase's zone to the zone coach.
      * With `start` the saved phases begin a new plan.
      */
-    private fun guideTick(w: ActiveWorkout, skip: Boolean, start: String? = null) {
+    private fun guideTick(w: ActiveWorkout, skip: Boolean, start: String? = null, extend: Boolean = false) {
         val pacer = GuidedPlanPrefs.pacer(appContext, w.gpsEnabled)
         if (!com.noop.core.SwiftCore.available || (w.guidance == null && start == null && pacer == null)) return
         val nowMs = System.currentTimeMillis()
@@ -1990,13 +2027,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val seconds = ((nowMs - w.startMs - w.pausedDurationMs - pausedNow) / 1000.0).coerceAtLeast(0.0)
         val fresh = w.gpsEnabled && w.track.size > 1 && w.paceSecPerKm != null
         val args = org.json.JSONObject().put("seconds", seconds).put("meters", w.distanceM).put("distanceFresh", fresh)
-            .put("paused", w.pausedAtMs != null).put("skip", skip)
+            .put("paused", w.pausedAtMs != null).put("skip", skip).put("extend", extend)
             .put("imperial", UnitPrefs.distanceSystem(appContext) == UnitSystem.IMPERIAL)
             .apply {
                 start?.let { put("phases", it) } ?: put("guidance", w.guidance)
                 w.guideCoach?.let { put("coach", it) }
                 pacer?.let { put("pacerMeters", it.first).put("pacerSeconds", it.second) }
                 if (fresh) w.paceSecPerKm?.takeIf { it > 0 }?.let { put("speedMps", 1000.0 / it) }
+                // The pulse for a phase that ends when it falls, only a reading from the last five seconds.
+                w.samples.lastOrNull()?.takeIf { nowMs / 1000 - it.ts <= 5 }?.bpm?.let { put("heartRate", it) }
             }
         val o = com.noop.core.SwiftCore.call("workout.guide", args.toString())
             ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return
@@ -2009,7 +2048,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                       o.optBoolean("remainingIsMeters"), str("paceText"), o.optBoolean("complete"),
                       hasPlan = guidance != null, pacerTitle = str("pacerTitle"), pacerGoal = str("pacerGoal"),
                       pacerLine = pacerLine,
-                      pacerAhead = if (o.has("pacerAhead") && !o.isNull("pacerAhead")) o.optDouble("pacerAhead") else null)
+                      pacerAhead = if (o.has("pacerAhead") && !o.isNull("pacerAhead")) o.optDouble("pacerAhead") else null,
+                      untilBpm = if (o.has("untilBpm") && !o.isNull("untilBpm")) o.optInt("untilBpm") else null,
+                      untilLine = if (o.has("untilLine") && !o.isNull("untilLine")) o.optString("untilLine") else null)
         val changed = o.optBoolean("changed")
         val zone = if (o.has("targetZone") && !o.isNull("targetZone")) o.optInt("targetZone") else null
         _activeWorkout.update { cur ->
@@ -2019,13 +2060,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (changed) {
             o.optString("announcement").takeIf { it.isNotEmpty() && !o.isNull("announcement") }?.let { workoutVoice.guidance(it) }
-            if (start == null) buzzStrapPhase()
+            if (start == null) buzzStrapPhase(complete = o.optBoolean("complete"))
         }
+        // The 3-2-1 before a timed phase ends, once per number: the voice says it and the phone taps.
+        val countdown = if (o.has("countdown") && !o.isNull("countdown")) o.optInt("countdown") else null
+        if (countdown != null && countdown != guideCountdownSpoken) {
+            workoutVoice.guidance(countdown.toString())
+            phoneTap()
+        }
+        guideCountdownSpoken = countdown
         o.optString("cue").takeIf { o.has("cue") && !o.isNull("cue") && it.isNotEmpty() }?.let { workoutVoice.guidance(it) }
     }
 
-    /** Two buzzes on the strap at a phase change, under the intervals cue, as iOS's `buzz(loops: 2)`. */
-    private fun buzzStrapPhase() { buzz(2, HapticPrefs.INTERVALS) }
+    /** The strap at a phase change, under the intervals cue, as iOS: once, three times when the plan is done. */
+    private fun buzzStrapPhase(complete: Boolean) { buzz(if (complete) 3 else 1, HapticPrefs.INTERVALS) }
+
+    /** A short tap of the phone itself for the countdown, under the same intervals cue. */
+    private fun phoneTap() {
+        if (!HapticPrefs.enabled(appContext, HapticPrefs.INTERVALS)) return
+        runCatching {
+            val vibrator = appContext.getSystemService(android.os.Vibrator::class.java) ?: return
+            vibrator.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_TICK))
+        }
+    }
 
     /** The buzzes of the last target-zone cue, cancelled when a newer cue or the ceiling takes over. */
     private var zoneHapticJob: kotlinx.coroutines.Job? = null
@@ -2299,9 +2356,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         buzz(2, HapticPrefs.WORKOUT)
         viewModelScope.launch {
             val saved = runCatching { repository.upsertWorkouts(listOf(row)) }.isSuccess
+            // The phases of a guided workout as its laps, the one record both phones read (core `workoutLap`).
+            if (saved && w.guidance != null) withContext(Dispatchers.Default) {
+                IntervalCore.saveLaps(w.guidance, row, activeDurationMs / 1000.0, distanceM)
+            }
             // The fixes with their times and heights, beside the row's polyline, for exports and Health Connect.
             if (saved && row.routePolyline != null) {
-                withContext(Dispatchers.IO) { RoutePointStore.save(appContext, row.startTs, row.sport, routePoints) }
+                withContext(Dispatchers.IO) {
+                    // The earlier routes are read before this one is written, so it never compares with itself.
+                    val previous = RoutePointStore.loadSportBefore(appContext, row.sport, row.startTs)
+                    RoutePointStore.save(appContext, row.startTs, row.sport, routePoints)
+                    // A best split beside the earlier recordings of this sport is a note on the messages page, as
+                    // the iPhone raises it when a recording is saved (`AppModel` personal best, plan B4).
+                    runCatching {
+                        com.noop.core.CoreTrainingSession.personalBest(
+                            row.sport, row.startTs, routePoints, previous,
+                            UnitPrefs.distanceSystem(appContext) == UnitSystem.IMPERIAL)?.let { best ->
+                            com.noop.notif.AppMessageNotifier.raise(appContext, best.kind, best.numbers, PERSONAL_BEST_NOTIF_ID, best.id)
+                        }
+                    }
+                }
             }
             // #528: persist the live 1 Hz workout HR into hrSample so it can export to Health Connect
             // at full resolution NOW (the HR export keeps workout-window samples un-decimated), instead
@@ -2450,6 +2524,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             append("$what: $blocks block(s)")
             if (window.isNotEmpty()) append(", $window")
             append(if (answer.ok) " — saved" else " — refused: ${answer.outcome.raw}")
+            // What the store observed, so a refusal names its cause (a database swapped by a restore, a row a
+            // concurrent pass replaced, an SQLite error) instead of one word for all of them.
+            answer.detail?.let { append(" ($it)") }
             if (answer.retired.isNotEmpty()) append(" (${answer.retired.size} retired)")
         }
         ble.externalLog(detail)
@@ -2897,6 +2974,35 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             onRemoved()
             loadWorkouts()
             launchRescoreAfterEdit(thenReloadWorkouts = true)
+        }
+    }
+
+    /**
+     * Edit an imported session NOOP can remove ([com.noop.core.CoreWorkouts.canRemove]) without leaving it twice in the
+     * list. [edited] is the form's manual row, built from [WorkoutEditing.asManualCopy]; it is saved first, and only
+     * once it is stored is [original] removed from NOOP and marked so no later import brings it back. A failed save
+     * keeps the original; a failed removal keeps both, and the original can still be deleted from its menu. The
+     * original stays in Health Connect, Apple Health or its file.
+     *
+     * The Health Connect write-back follows [saveManualWorkout], except for a session that came from Health Connect:
+     * it is already there, so writing the edit back would show it twice in Health Connect.
+     */
+    fun replaceImportedWorkout(edited: WorkoutRow, original: WorkoutRow) {
+        viewModelScope.launch {
+            val saved = runCatching { repository.saveManualWorkout(edited) }
+                .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
+                .isSuccess
+            if (saved) {
+                withContext(Dispatchers.IO) { com.noop.core.CoreWorkouts.removeImported(original.source, original.startTs) }
+            }
+            loadWorkouts()
+            launchRescoreAfterEdit(thenReloadWorkouts = true)
+            if (saved && !com.noop.core.CoreWorkouts.isHealthConnect(original.source) &&
+                _hcWriteback.value && CoreHealthWrite.WORKOUTS in CoreHealthWrite.enabled(appContext)) {
+                runCatching {
+                    HealthConnectWriter.writeExercise(appContext, edited, WorkoutSport.exerciseTypeForName(edited.sport))
+                }
+            }
         }
     }
 
@@ -3563,6 +3669,41 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         reconcileStrapAlarm()
     }
 
+    /** Turn "use the phone's alarm" on or off. On reads the phone's next alarm first; both re-arm the strap. */
+    fun setSmartAlarmFollowsPhone(on: Boolean) {
+        _smartAlarmFollowsPhone.value = on
+        NoopPrefs.setSmartAlarmFollowsPhone(appContext, on)
+        if (on) refreshFollowedPhoneAlarm() else reconcileStrapAlarm()
+    }
+
+    /** Read the phone's next alarm again (the Alarms screen on open, the setting switched on); re-arms when it changed. */
+    fun refreshFollowedPhoneAlarm() {
+        viewModelScope.launch {
+            val kept = withContext(Dispatchers.IO) { SystemAlarmFollower.refresh(appContext) }
+            _followedPhoneAlarmEpochSec.value = kept
+            reconcileStrapAlarm()
+        }
+    }
+
+    /**
+     * The strap alarm's next buzz and where its time came from: the ONE resolver the arming below and the Alarms screen
+     * read, so the screen cannot name another moment than the strap is given. The decision (which time wins, nothing
+     * when following and the phone has no alarm) is the core's `PhoneAlarmFollow.plan`.
+     */
+    fun strapAlarmPlan(nowMs: Long = System.currentTimeMillis()): CoreAlarm.Plan {
+        val enabled = _smartAlarmEnabled.value
+        val follows = _smartAlarmFollowsPhone.value
+        val schedule = if (enabled) {
+            nextSmartAlarmEpochSec(
+                _smartAlarmMinutes.value, _smartAlarmWeekdays.value, nowMs = nowMs,
+                dayOverrides = _smartAlarmDayOverrides.value,
+            )
+        } else null
+        return CoreAlarm.plan(enabled, follows, _followedPhoneAlarmEpochSec.value, schedule, nowMs / 1000)
+            // A build without the core (the JVM tests) arms the own schedule only, as before the setting existed.
+            ?: CoreAlarm.Plan(if (follows) null else schedule, follows)
+    }
+
     /** Set which weekdays the strap alarm fires on (Calendar.DAY_OF_WEEK 1=Sun…7=Sat; empty = every
      *  day). Re-arms so the change takes effect immediately. Mirrors macOS (#539). */
     fun setSmartAlarmWeekdays(days: Set<Int>) {
@@ -3957,13 +4098,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun reconcileStrapAlarm() {
         // Smart wake-alarm's requested time (honours weekdays + per-day overrides), or null when off /
         // no valid firing day.
-        val smartEpoch = if (_smartAlarmEnabled.value) {
-            nextSmartAlarmEpochSec(
-                _smartAlarmMinutes.value,
-                _smartAlarmWeekdays.value,
-                dayOverrides = _smartAlarmDayOverrides.value,
-            )
-        } else null
+        // With "use the phone's alarm" on, the phone alarm's time instead (`strapAlarmPlan`, the core's decision).
+        val smartEpoch = strapAlarmPlan().fireEpochSec
         // Buzz-WHOOP-4 companion's requested time: the phone alarm's EARLIEST wake time, next occurrence
         // ON A DAY THAT ALARM ACTUALLY FIRES. This routes through the same weekday-aware resolver the
         // smart alarm uses rather than an unconditionally daily schedule: leaving it daily
@@ -4151,6 +4287,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private companion object {
+        /** The best split note's notification (the messages notifiers use 4218 to 4222). */
+        const val PERSONAL_BEST_NOTIF_ID = 4223
         /** Grace before the first scoring pass, letting the first BLE offload land. */
         const val FIRST_OFFLOAD_GRACE_MS = 6_000L
         /**

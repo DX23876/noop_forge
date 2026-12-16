@@ -62,6 +62,8 @@ struct RootTabView: View {
     @State private var showDevices = false
     /// Yesterday's journal over Today on the first opening of the morning (`JournalMorning`).
     @State private var showMorningJournal = false
+    /// A letter from the coach that opens by itself once (`CoachLetterMode.popup`), after the morning sheet.
+    @State private var poppedLetter: AppMessage?
     @Environment(\.scenePhase) private var shellScenePhase
     /// Live Sessions (silent guardian). Owned by the SHELL now, not by Today: the entry moved off the Today
     /// dashboard into the quick-action menu, and the guardian wants the full screen, so it presents as a
@@ -197,7 +199,10 @@ struct RootTabView: View {
             case let key where key.hasPrefix("page-"):
                 // A Settings page by its name ("page-notifications"), opened over the settings hub.
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
-                if let page = SettingsPage.allCases.first(where: { "page-" + $0.rawValue.lowercased() == key }) {
+                if key == "page-strap" {
+                    // The hub's Strap row opens the redesign's page, not the shared Settings section.
+                    paths[4].append(ForgeSettingsRoute.strap)
+                } else if let page = SettingsPage.allCases.first(where: { "page-" + $0.rawValue.lowercased() == key }) {
                     paths[4].append(MoreDestination.settingsPage(page))
                 }
                 _tabPaths = State(initialValue: paths)
@@ -207,7 +212,7 @@ struct RootTabView: View {
                 let shared: [String: (Int, (inout NavigationPath) -> Void)] = [
                     "workouts": (2, { $0.append(TabRoute.workouts) }), "strength": (2, { $0.append(TabRoute.strength) }), "cardio": (2, { $0.append(TabRoute.cardio) }),
                     "trainingload": (2, { $0.append(TabRoute.trainingLoad) }), "goals": (2, { $0.append(TabRoute.goals) }), "plan": (2, { $0.append(MoreDestination.training) }),
-                    "intervals": (2, { $0.append(MoreDestination.intervals) }), "live": (2, { $0.append(MoreDestination.live) }),
+                    "live": (2, { $0.append(MoreDestination.live) }),
                     "insights": (1, { $0.append(MoreDestination.insightsHub) }), "intelligence": (1, { $0.append(MoreDestination.intelligence) }), "momentum": (0, { $0.append(MoreDestination.momentum) }),
                     "rhythm": (1, { $0.append(MoreDestination.rhythm) }), "rhythmage": (1, { $0.append(MoreDestination.rhythmAge) }), "applehealth": (0, { $0.append(MoreDestination.appleHealth) }), "miband": (0, { $0.append(MoreDestination.miBand) }),
                     "limits": (0, { $0.append(MoreDestination.noopLimitations) }), "testcentre": (0, { $0.append(MoreDestination.testCentre) }), "siri": (0, { $0.append(MoreDestination.siriShortcuts) }),
@@ -406,9 +411,11 @@ struct RootTabView: View {
             quickAction = nil
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { session.pendingStart = request }
         }
-        .task {
-            // Backup & Sync: on-launch catch-up (see RootView). Detached + utility priority so a
-            // 100MB+ whole-DB ZIP never blocks startup; gated on the auto toggle (default OFF). (Must-fix #4.)
+        .task(id: shellScenePhase) {
+            // Backup & Sync: the daily catch-up, on every return to the foreground and never in the background,
+            // where iOS stops a whole-store ZIP halfway (`FolderBackup.catchUpIfDue`). Detached + utility priority
+            // so it never blocks the screen; gated on the auto toggle (default OFF). (Must-fix #4.)
+            guard shellScenePhase == .active else { return }
             let backupRepo = repo
             Task.detached(priority: .utility) {
                 await FolderBackup.catchUpIfDue(checkpoint: { await backupRepo.checkpointForBackup() })
@@ -439,7 +446,26 @@ struct RootTabView: View {
         }
         .task(id: shellScenePhase) {
             guard shellScenePhase == .active, quickAction == nil, !showMorningJournal else { return }
-            if await JournalMorning.due(repo: model.repo) { showMorningJournal = true }
+            #if DEBUG
+            // A capture start (`--demo-tab`, `--demo-route`, `--demo-screen`) opens one page; the morning sheet would
+            // cover it. Android's capture never shows it either. `journal-morning` opens it on purpose.
+            let args = CommandLine.arguments
+            if ["--demo-tab", "--demo-route", "--demo-screen"].contains(where: args.contains) { return }
+            #endif
+            if await JournalMorning.due(repo: model.repo) { showMorningJournal = true; return }
+            if poppedLetter == nil, let letter = UpdateStore.shared.popupLetter() {
+                UpdateStore.shared.markMessageRead(letter.id)
+                poppedLetter = letter
+            }
+        }
+        .fullScreenCover(item: $poppedLetter) { letter in
+            CoachLetterView(message: letter, onTalk: !coach.canChat ? nil : {
+                let current = UpdateStore.shared.messageInbox.messages.first { $0.id == letter.id } ?? letter
+                let content = CoachLetter(message: current, coachName: CoachIdentityStore.shared.identity.name)
+                coach.openLetter(title: content.title, text: content.paragraphs.joined(separator: "\n\n"))
+                poppedLetter = nil
+                router.requestedDestination = .coach
+            }, onClose: { poppedLetter = nil })
         }
         // The redesign's "You" page (journal, goals, records, tools, then Settings), opened from the profile
         // button; its stack is the old More stack, so every deep link into Settings still lands.
@@ -1308,7 +1334,7 @@ enum MoreDestination: Hashable {
     case profile, devices, training
     case momentum
     case insightsHub, intelligence, coach, coachSettings, goalJourney, insights, explore, compare
-    case live, workouts, health, labBook, stress, breathe, intervals, rhythm, ecg, strength, cardio, trainingLoad
+    case live, workouts, health, labBook, stress, breathe, rhythm, ecg, strength, cardio, trainingLoad
     case body, energyPlan
     case ageless, rhythmAge
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, noopLimitations
@@ -1352,7 +1378,6 @@ enum MoreDestination: Hashable {
         case .labBook:         LabBookView()
         case .stress:          StressView()
         case .breathe:         BreathingView()
-        case .intervals:       IntervalTimerView()
         case .rhythm:          RhythmHost()
         case .ecg:             EcgReadingsScreen()
         case .fusedRecord:     FusedRecordHost()
@@ -1796,7 +1821,7 @@ extension RootTabView {
             "insightshub": .insightsHub, "intelligence": .intelligence, "coach": .coach, "coachsettings": .coachSettings,
             "goaljourney": .goalJourney, "insights": .insights, "explore": .explore, "compare": .compare, "live": .live,
             "workouts": .workouts, "health": .health, "labbook": .labBook, "stress": .stress, "breathe": .breathe,
-            "intervals": .intervals, "rhythm": .rhythm, "ecg": .ecg, "strength": .strength, "cardio": .cardio,
+            "rhythm": .rhythm, "ecg": .ecg, "strength": .strength, "cardio": .cardio,
             "trainingload": .trainingLoad, "body": .body, "energyplan": .energyPlan, "ageless": .ageless,
             "rhythmage": .rhythmAge, "fusedrecord": .fusedRecord, "applehealth": .appleHealth, "miband": .miBand,
             "datasources": .dataSources, "backupsync": .backupSync, "shortcutsexport": .shortcutsExport,

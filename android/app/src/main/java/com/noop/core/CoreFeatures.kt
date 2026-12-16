@@ -17,8 +17,12 @@ object CoreFeatures {
     @Suppress("UNUSED_PARAMETER")
     fun healthspan(context: Context): Boolean = true
 
-    /** The daily rhythm (CosinorAge beta), WHOOP 5.0 and MG. */
-    fun rhythmAge(context: Context): Boolean = NoopPrefs.of(context).getBoolean(RHYTHM_AGE_KEY, false)
+    /**
+     * The daily rhythm (CosinorAge beta), WHOOP 5.0 and MG. On by default only in the demo build, whose account has
+     * the readout seeded (`DemoDataset.rhythmRows`), as the iPhone's `--demo-seed`; switching it off still holds.
+     */
+    fun rhythmAge(context: Context): Boolean =
+        NoopPrefs.of(context).getBoolean(RHYTHM_AGE_KEY, com.noop.BuildConfig.ENABLE_DEMO)
 
     /** Training-based VO₂max on Training Load (`PuffinExperiment.exerciseVO2maxKey`). */
     fun exerciseVO2max(context: Context): Boolean = NoopPrefs.of(context).getBoolean(EXERCISE_VO2MAX_KEY, false)

@@ -249,8 +249,9 @@ jobs:
     # iOS 26 Liquid Glass (glassEffect) needs the iOS 26 SDK → Xcode 26 → macos-26.
     runs-on: macos-26
     # 40 was the limit until 2026-11-13: the build took 38 min 41 s on e0c6ff901 and ran out of time on the
-    # next run, so the iOS files never reached the release.
-    timeout-minutes: 60
+    # next run, so the iOS files never reached the release. 60 held until 2026-12-12: the last green builds
+    # took 43 to 52 min, and with the Training Studio the Release build ran past 60 (run 48900880033).
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - name: Install XcodeGen

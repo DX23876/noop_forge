@@ -1,5 +1,16 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -144,6 +155,7 @@ internal fun sleepChangeMessage(outcome: com.noop.core.CoreSleepEdit.Outcome): I
     com.noop.core.CoreSleepEdit.Outcome.INVALID_WINDOW -> R.string.forge_sl_edit_failed_window
     com.noop.core.CoreSleepEdit.Outcome.NO_OVERLAP -> R.string.forge_sl_edit_failed_overlap
     com.noop.core.CoreSleepEdit.Outcome.WRITE_FAILED -> R.string.forge_sl_edit_failed_write
+    com.noop.core.CoreSleepEdit.Outcome.STORE_REPLACED -> R.string.forge_sl_edit_failed_restart
     // noBlocks, ownerUnresolved, notFound and a missing core all mean the same thing to the wearer: the night's
     // stored record was not there to change. Saying which of them it was belongs in the strap log, not on screen.
     else -> R.string.forge_sl_edit_failed_missing
@@ -547,6 +559,47 @@ internal fun SleepUndoStrip(offer: SleepUndoOffer, onUndo: () -> Unit, onExpire:
 
 /** How long the undo strip stays, as iOS's banner (`SleepNightEditing.presentUndo`). */
 private const val UNDO_VISIBLE_MILLIS = 7_000L
+
+/**
+ * "Edit sleep periods" (iOS `ForgeSleepPeriodsLink`): one quiet link at the foot of the Sleep page, only while there is
+ * a deleted sleep to look after, opening the list on a page of its own (iOS `ForgeSleepPeriodsView`).
+ */
+@Composable
+internal fun SleepPeriodsLink(viewModel: AppViewModel) {
+    val colors = Forge.colors
+    var open by remember { mutableStateOf(false) }
+    // Read again when the store changes too, so a night deleted on this page shows the link at once.
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val any by produceState(false, open, revision) {
+        value = withContext(Dispatchers.IO) {
+            runCatching { viewModel.repo.dismissedSleepsUnion(viewModel.activeStrapId).isNotEmpty() }.getOrDefault(false)
+        }
+    }
+    if (any) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button) { open = true },
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text(StudioText.t("Edit sleep periods"), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
+                 color = colors.textSecondary)
+            Spacer(Modifier.width(6.dp))
+            Icon(Icons.Rounded.ChevronRight, null, tint = colors.textSecondary, modifier = Modifier.size(14.dp))
+        }
+    }
+    if (open) {
+        ForgeOverlayPage(onDismiss = { open = false }) {
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                           .padding(WindowInsets.systemBars.asPaddingValues())
+                           .padding(horizontal = ForgeMetrics.screenPadding),
+                       verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    PageTitle(StudioText.t("Sleep periods"), onBack = { open = false })
+                    Text(StudioText.t("A sleep you delete stays listed here, so a night deleted by mistake can come back."),
+                         style = Forge.type.body, color = colors.textSecondary, modifier = Modifier.padding(horizontal = 4.dp))
+                    DeletedSleepWindows(viewModel)
+                }
+            }
+        }
+    }
+}
 
 /** The deleted sleep windows with Recompute and Hide, as iOS's `DeletedSleepNightsSection`; nothing without one. */
 @Composable

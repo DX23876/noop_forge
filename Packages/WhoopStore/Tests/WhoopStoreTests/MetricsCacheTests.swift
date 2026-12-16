@@ -309,6 +309,96 @@ final class MetricsCacheTests: XCTestCase {
         XCTAssertEqual(stored, [expected], "the first mutation must roll back with the missing second row")
     }
 
+    /// After a backup restore that was not followed by a relaunch, deleting a night and adding a nap are
+    /// refused by name: either write would go to the old, unlinked file and be gone at the next launch.
+    func testSleepRowWritesAreRefusedAfterARestoreWithoutRelaunch() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("sleep-rows-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let live = dir.appendingPathComponent("store.sqlite").path
+        let store = try await WhoopStore(path: live)
+        try await store.upsertSleepSessions([
+            CachedSleepSession(startTs: 1_000, endTs: 2_000, efficiency: nil,
+                               restingHr: nil, avgHrv: nil, stagesJSON: nil)
+        ], deviceId: "devA-noop")
+        try await store.checkpointWAL()
+        let replacedBefore = await store.databaseFileWasReplaced()
+        XCTAssertFalse(replacedBefore)
+        try FileManager.default.copyItem(atPath: live, toPath: live + ".backup")
+
+        // What `BackupArchive.restore` does to the live path under an open store.
+        for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: live + suffix) }
+        try FileManager.default.copyItem(atPath: live + ".backup", toPath: live)
+        let replacedAfter = await store.databaseFileWasReplaced()
+        XCTAssertTrue(replacedAfter)
+
+        do {
+            _ = try await store.deleteSleepSession(deviceId: "devA-noop", startTs: 1_000)
+            XCTFail("a deletion into the replaced file must be refused")
+        } catch let error as SleepGroupEditError {
+            XCTAssertEqual(error, .storeFileReplaced)
+        }
+        do {
+            _ = try await store.insertManualSleepSession(deviceId: "devA-noop", startTs: 5_000, endTs: 6_000,
+                                                         efficiency: nil, stagesJSON: nil)
+            XCTFail("a nap written into the replaced file must be refused")
+        } catch let error as SleepGroupEditError {
+            XCTAssertEqual(error, .storeFileReplaced)
+        }
+
+        let relaunched = try await WhoopStore(path: live)
+        let rows = try await relaunched.sleepSessions(deviceId: "devA-noop", from: 0, to: 10_000, limit: 10)
+        XCTAssertEqual(rows.map(\.startTs), [1_000], "the restored file holds exactly what the backup held")
+    }
+
+    /// A refused group edit says which mutation found nothing, so the caller can log a cause instead of
+    /// "failed" (tester report 2026-12-15).
+    func testSleepGroupEditNamesTheRowItCouldNotFind() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.upsertSleepSessions([
+            CachedSleepSession(startTs: 1_000, endTs: 2_000, efficiency: nil,
+                               restingHr: nil, avgHrv: nil, stagesJSON: nil)
+        ], deviceId: "devA-noop")
+
+        do {
+            _ = try await store.applySleepGroupEdit(
+                edits: [SleepSessionEditMutation(deviceId: "devA-noop", detectedStartTs: 1_000,
+                                                 newStartTs: 1_000, newEndTs: 1_800, stagesJSON: nil)],
+                drops: [SleepSessionDeleteMutation(deviceId: "devA-noop", detectedStartTs: 5_000)])
+            XCTFail("a missing row must fail the transaction")
+        } catch let error as SleepGroupEditError {
+            XCTAssertEqual(error, .rowMissing(step: .drop, deviceId: "devA-noop", detectedStartTs: 5_000))
+            XCTAssertFalse(error.description.contains("devA"), "the log line names the lane, not the device")
+        }
+    }
+
+    /// Two mutations of one row are refused before anything is written. Applied in turn, the second
+    /// deletion of a row found it gone and failed a correction the wearer had every right to make; two
+    /// edits of one row left the row with whichever window came last.
+    func testSleepGroupEditRefusesTwoMutationsOfOneRow() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.upsertSleepSessions([
+            CachedSleepSession(startTs: 1_000, endTs: 2_000, efficiency: nil,
+                               restingHr: nil, avgHrv: nil, stagesJSON: nil),
+            CachedSleepSession(startTs: 3_000, endTs: 4_000, efficiency: nil,
+                               restingHr: nil, avgHrv: nil, stagesJSON: nil),
+        ], deviceId: "devA-noop")
+
+        do {
+            _ = try await store.applySleepGroupEdit(
+                edits: [SleepSessionEditMutation(deviceId: "devA-noop", detectedStartTs: 1_000,
+                                                 newStartTs: 1_000, newEndTs: 1_800, stagesJSON: nil)],
+                drops: [SleepSessionDeleteMutation(deviceId: "devA-noop", detectedStartTs: 3_000),
+                        SleepSessionDeleteMutation(deviceId: "devA-noop", detectedStartTs: 3_000)])
+            XCTFail("a plan naming one row twice must be refused")
+        } catch let error as SleepGroupEditError {
+            XCTAssertEqual(error, .duplicateTarget(step: .drop, computedLane: true))
+        }
+        let stored = try await store.sleepSessions(deviceId: "devA-noop", from: 0, to: 10_000, limit: 10)
+        XCTAssertEqual(stored.map(\.startTs), [1_000, 3_000], "nothing was deleted")
+        XCTAssertEqual(stored.first?.endTs, 2_000, "nothing was edited")
+    }
+
     func testSetSleepWakeTimeReplacesStagesWhenProvidedAndKeepsThemWhenNil() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertSleepSessions(

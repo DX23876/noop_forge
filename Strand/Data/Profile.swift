@@ -2,6 +2,7 @@ import Foundation
 import Combine
 import SwiftUI
 import StrandAnalytics
+import StrandCore
 
 /// User profile (age/sex/body metrics/HR-max) persisted in UserDefaults.
 /// Powers HR zones, calories and recovery baselines.
@@ -241,6 +242,22 @@ final class ProfileStore: ObservableObject {
         UserDefaults.standard.object(forKey: K.weight) as? Double ?? 75
     }
 
+    /// The age as `age` derives it, read the same way `persistedWeightKg` is: from the stored keys, with no writes.
+    /// For readers inside a SwiftUI `body`, where a throwaway store's writes start a render loop.
+    nonisolated static var persistedAge: Int {
+        let d = UserDefaults.standard
+        if let dob = d.object(forKey: K.dateOfBirth) as? Date { return years(from: dob, to: Date()) }
+        return d.object(forKey: K.legacyAge) as? Int ?? 30
+    }
+
+    /// `exactAge` read the same way, for healthspan readers outside the store (#115).
+    nonisolated static var persistedExactAge: Double {
+        if let dob = UserDefaults.standard.object(forKey: K.dateOfBirth) as? Date {
+            return ExactAge.years(dateOfBirth: dob, now: Date())
+        }
+        return Double(persistedAge)
+    }
+
     /// The step correction as stored, read the same way and bounded like `stepTicksPerStep`.
     nonisolated static var persistedStepTicksPerStep: Double {
         min(max(UserDefaults.standard.object(forKey: K.stepScale) as? Double ?? 1.0, 0.5), 30.0)
@@ -299,6 +316,9 @@ final class ProfileStore: ObservableObject {
     /// to remember to update. Every existing caller (HR zones, calories, Fitness/Body Age) reads this
     /// unchanged.
     var age: Int { Self.years(from: dateOfBirth, to: Date()) }
+
+    /// The age to the fraction of a year (#115), for healthspan only (`ExactAge`), so both phones compare 20.5 as 20.5.
+    var exactAge: Double { ExactAge.years(dateOfBirth: dateOfBirth, now: Date()) }
 
     /// Whole years elapsed `from`→`to` (floor — a birthday not yet reached this year doesn't count).
     nonisolated static func years(from: Date, to: Date) -> Int {

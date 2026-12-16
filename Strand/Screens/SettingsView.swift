@@ -266,7 +266,6 @@ private struct SettingsPageContent: View, Equatable {
     // Effort display scale (#268). Display-only — Effort stays stored 0–100, this only chooses whether
     // it's shown on NOOP's 0–100 axis or WHOOP's 0–21 Day Strain axis.
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
-    @AppStorage(ForgeDesignPrefs.previewKey) private var forgeDesignPreview = ForgeDesignPrefs.defaultPreview
     @AppStorage(UnitPrefs.trendChartStyleKey) private var trendChartStyleRaw = TrendChartStyle.line.rawValue
     @AppStorage(TrainingPreferences.effortKey) private var trainingEffortRaw = TrainingEffortPreference.rpe.rawValue
     @AppStorage(TrainingPreferences.sessionRatingPromptKey) private var sessionRatingPromptRaw =
@@ -275,6 +274,8 @@ private struct SettingsPageContent: View, Equatable {
     @AppStorage(TrainingPreferences.warmupRestKey) private var trainingWarmupRestSeconds = TrainingPreferences.defaultWarmupRestSeconds
     @AppStorage(TrainingPreferences.restPauseKey) private var trainingRestPauseSeconds = TrainingPreferences.defaultRestPauseSeconds
     @AppStorage(TrainingPreferences.weightIncrementKey) private var trainingWeightIncrement = TrainingPreferences.defaultWeightIncrementKg
+    /// Redraws the per-equipment step rows after a change (they read through `TrainingPreferences`).
+    @State private var trainingWeightStepsRevision = 0
     @AppStorage(TrainingPreferences.imperialWeightIncrementKey) private var trainingImperialWeightIncrement = TrainingPreferences.defaultImperialWeightIncrementKg
     @AppStorage(TrainingPreferences.weightUnitKey) private var trainingWeightUnitRaw = ""
     @AppStorage(TrainingPreferences.mediaPresentationKey) private var trainingMediaRaw = TrainingMediaPresentation.large.rawValue
@@ -320,7 +321,6 @@ private struct SettingsPageContent: View, Equatable {
     @AppStorage(CoachTilePrefs.breathingKey) private var coachTileBreathing = true
     // Card-surface opacity percent (100 = solid). Reactive — moving the slider live-updates every card.
     @AppStorage(CardAppearancePrefs.opacityKey) private var cardOpacityPercent = CardAppearancePrefs.defaultPercent
-    @AppStorage(ForgeDesignPrefs.todaySurfaceKey) private var todaySurfacePercent = ForgeDesignPrefs.todaySurfaceDefault
     // "Reduce motion in NOOP" (default OFF): pose every looping animation still and stop the decorative
     // tilt sensor, without needing system Low Power Mode or system Reduce Motion. Apple-only so far —
     // Android has no such toggle yet and its gate reads two signals, not three (#941).
@@ -716,6 +716,16 @@ private struct SettingsPageContent: View, Equatable {
                     profilePhotoRow
                     rowDivider
                 }
+                // What the app and the coach call the wearer (the Today greeting, the coach's letters), as Android.
+                profileField("The greeting on Today and your coach's letters use it.") {
+                    FormRow(icon: SettingsIcon("person.text.rectangle"), label: "Name") {
+                        TextField("Name", text: $profile.name)
+                            .multilineTextAlignment(.trailing)
+                            .autocorrectionDisabled()
+                            .disabled(!profileEditing)
+                    }
+                }
+                rowDivider
                 profileField("For calories at rest, the max heart rate estimate and AgeLess.") {
                     FormRow(icon: SettingsIcon("calendar"), label: "Date of birth") {
                         HStack(spacing: 12) {
@@ -954,6 +964,10 @@ private struct SettingsPageContent: View, Equatable {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        // The one loader for both photo pickers (the new design's head and the shipped row): it sits on the
+        // card that every profile page draws, never on a skin-gated child. On the photo row alone it was
+        // never attached in the new design, so a picked photo was never read and the NOOP mark stayed.
+        .onChangeCompat(of: avatarPickerItem, perform: loadProfilePhoto)
     }
 
     /// A profile field with one grey line under it saying what NOOP uses the value for, so a wearer knows
@@ -1032,11 +1046,10 @@ private struct SettingsPageContent: View, Equatable {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        // Load the picked photo's bytes, then hand them to the store (which downscales + persists).
-        // Clearing the selection afterwards lets the user re-pick the same photo if they want.
-        .onChangeCompat(of: avatarPickerItem, perform: loadProfilePhoto)
     }
 
+    /// Load the picked photo's bytes, then hand them to the store (which downscales + persists). Clearing
+    /// the selection afterwards lets the user re-pick the same photo if they want. Watched from `profileCard`.
     private func loadProfilePhoto(_ item: PhotosPickerItem?) {
         guard let item else { return }
         Task { @MainActor in
@@ -1539,6 +1552,39 @@ private struct SettingsPageContent: View, Equatable {
         }
     }
 
+    /// One step per kind of equipment (round-2 plan D.4); "Same as weight step" leaves the kind on the step above.
+    private var trainingWeightStepsRows: some View {
+        VStack(spacing: 0) {
+            trainingWeightStepsRow("Dumbbells", "dumbbell.fill", \.dumbbellKg)
+            trainingWeightStepsRow("Machines", "gearshape.fill", \.machineKg)
+            trainingWeightStepsRow("Kettlebells", "scalemass", \.kettlebellKg)
+            trainingWeightStepsRow("Cables", "cable.connector", \.cableKg)
+        }
+    }
+
+    private func trainingWeightStepsRow(_ label: LocalizedStringKey, _ symbol: String,
+                                        _ path: WritableKeyPath<WeightSteps, Double?>) -> some View {
+        let binding = Binding<Double>(
+            get: { TrainingPreferences.weightSteps[keyPath: path] ?? 0 },
+            set: { value in
+                var steps = TrainingPreferences.weightSteps
+                steps[keyPath: path] = value > 0 ? value : nil
+                TrainingPreferences.setWeightSteps(steps)
+                trainingWeightStepsRevision += 1
+            })
+        return FormRow(icon: SettingsIcon(symbol), label: label) {
+            Picker(label, selection: binding) {
+                Text("Same as weight step").tag(0.0)
+                ForEach(trainingWeightUnit == .pounds
+                        ? TrainingPreferences.imperialWeightIncrementChoicesKg
+                        : TrainingPreferences.weightIncrementChoices, id: \.self) { value in
+                    Text(TrainingPreferences.formattedWeight(value, unit: trainingWeightUnit)).tag(value)
+                }
+            }.labelsHidden().pickerStyle(.menu).settingsMenuTint(classic: StrandPalette.accent)
+        }
+        .id(trainingWeightStepsRevision)
+    }
+
     private var trainingNewExerciseSetsStepper: some View {
         Stepper(value: $trainingNewExerciseSets,
                 in: 1...6) {
@@ -1626,11 +1672,14 @@ private struct SettingsPageContent: View, Equatable {
                               + Text.paragraphBreak
                               + Text("Changes training entry and display only. Saved weights remain in kilograms, so switching units never rewrites a workout.")
                               + Text.paragraphBreak
-                              + Text("Used by the − and + buttons for dumbbells, machines and cables. Barbell exercises step by two of the smallest plates saved in the plate calculator. You can also type any weight directly.")) {
+                              + Text("Used by the − and + buttons for dumbbells, machines and cables. Barbell exercises step by two of the smallest plates saved in the plate calculator. You can also type any weight directly.")
+                              + Text.paragraphBreak
+                              + Text("The smallest jump each kind of equipment allows. The barbell uses two of your smallest plates.")) {
                 trainingSetEffortRow
                 trainingSessionRatingRow
                 trainingWeightUnitRow
                 trainingWeightStepRow
+                trainingWeightStepsRows
                 trainingNewExerciseSetsStepper
             }
             SettingsListGroup(title: "Rest times") {
@@ -1706,6 +1755,11 @@ private struct SettingsPageContent: View, Equatable {
                 rowDivider
                 trainingWeightStepRow
                 Text("Used by the − and + buttons for dumbbells, machines and cables. Barbell exercises step by two of the smallest plates saved in the plate calculator. You can also type any weight directly.")
+                    .settingsCaption()
+                rowDivider
+                trainingGroupLabel("Weight steps")
+                trainingWeightStepsRows
+                Text("The smallest jump each kind of equipment allows. The barbell uses two of your smallest plates.")
                     .settingsCaption()
                 rowDivider
                 trainingNewExerciseSetsStepper
@@ -2523,29 +2577,6 @@ private struct SettingsPageContent: View, Equatable {
         }
     }
 
-    /// The transparency of Today's surfaces over the day's picture (new design), shown like the slider above.
-    private var todayTransparencySlider: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            HStack {
-                Text("Transparency on Today")
-                    .font(SettingsRowFont.value)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Spacer()
-                Text("\(100 - todaySurfacePercent)%")
-                    .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.accent)
-            }
-            Slider(
-                value: Binding(
-                    get: { Double(100 - todaySurfacePercent) },
-                    set: { todaySurfacePercent = 100 - Int($0.rounded()) }
-                ),
-                in: 0...100, step: 5
-            )
-            .appleInspiredTint("settings.controls")
-        }
-    }
-
     /// The new design's background page: one group per setting, its control on the card and what it does as
     /// the footer under it. A sub-option (the motif, the transparency slider) stays on its parent's card.
     private var backgroundGroups: some View {
@@ -2559,9 +2590,6 @@ private struct SettingsPageContent: View, Equatable {
                 skyBehindCardsToggle
                 transparentCardsToggle
                 cardTransparencySlider
-                if forgeDesignPreview {
-                    todayTransparencySlider
-                }
             }
             SettingsList {
                 backgroundImageControls
@@ -2600,13 +2628,6 @@ private struct SettingsPageContent: View, Equatable {
                 Text("How see-through the cards (Heart Rate, Key Metrics, Recovery Vitals, …) are. Left = solid, right = clear.")
                     .settingsCaption()
                     .frame(maxWidth: .infinity, alignment: .leading)
-
-                if forgeDesignPreview {
-                    todayTransparencySlider
-                    Text("How much of the day's picture shows through the tiles and notes on Today. Left = solid, right = clear.")
-                        .settingsCaption()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
 
                 rowDivider
                 backgroundImageControls

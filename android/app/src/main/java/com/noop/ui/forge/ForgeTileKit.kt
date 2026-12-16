@@ -38,11 +38,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 // Fork (DX23876), owner 2026-12-07: the parts every Today widget is built from, as iOS's `ForgeTileKit`. One head, one
-// empty state, and graphics that glow the way the rings above them do. Each part carries no data rule of its own.
+// empty state. Since the calm-chrome round (owner 2026-12-14) only the score rings glow. Each part carries no data rule.
 
-/** How strongly a mark glows: the rings' light at night, a soft lift by day (iOS `ForgeGlow`). */
+/** How strongly a tile's mark glows: not at all since the calm-chrome round (iOS `ForgeGlow`). */
 internal object ForgeGlow {
-    fun alpha(dark: Boolean): Float = if (dark) 0.55f else 0.22f
+    @Suppress("UNUSED_PARAMETER")
+    fun alpha(dark: Boolean): Float = 0f
 }
 
 /** A widget's head, as iOS's `ForgeTileHeader`: its symbol in its colour, its name, an optional short figure and the
@@ -151,7 +152,8 @@ internal fun ForgeWeekStrip(days: List<ForgeWeekDay>, tint: Color) {
 @Composable
 internal fun ForgeTileEmpty(icon: ImageVector, text: String, tint: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(36.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
+        // In the measure's colour without a disc (calm-chrome round, 2026-12-14, as iOS).
+        Box(Modifier.size(width = 24.dp, height = 36.dp), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(ForgeMetrics.space3))
@@ -172,11 +174,12 @@ internal fun ForgeStateChip(text: String, tint: Color, icon: ImageVector? = null
     }
 }
 
-/** A rounded square in a colour with a white symbol, the one mark style of the page (iOS `categoryMark`). */
+/** A category's mark: its symbol in its colour, in a column as wide as the old square so rows still line up (iOS
+ *  `categoryMark`). The coloured square behind it went in the calm-chrome round (owner 2026-12-14). */
 @Composable
 internal fun ForgeCategoryMark(icon: ImageVector, tint: Color, size: Dp = 36.dp) {
-    Box(Modifier.size(size).background(tint, RoundedCornerShape(size * 0.28f)), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.5f))
+    Box(Modifier.size(width = size * 0.8f, height = size), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.55f))
     }
 }
 

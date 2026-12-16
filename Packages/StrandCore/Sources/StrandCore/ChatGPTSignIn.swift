@@ -331,6 +331,42 @@ public enum ChatGPTSignIn {
         }
     }
 
+    /// The model the coach starts with on a ChatGPT plan (owner 2026-12-13, "empfehlenswerte vorauswählen"): the
+    /// newest general GPT model the plan offers. Coding models (`codex`), the small tiers and the slow `pro` tier
+    /// are passed over; without any general model the plan's own first one. Read from the slugs rather than a fixed
+    /// name, because the plan's list changes with every OpenAI release.
+    public static func recommendedChatModel(in slugs: [String]) -> String? {
+        best(slugs) { $0.tier.isEmpty } ?? slugs.first
+    }
+
+    /// The model for background work (chat summaries, card reads, the daily letters): the newest general `mini`,
+    /// else `nano`. nil when the plan offers neither, so those roles use the chat model.
+    public static func recommendedCheapModel(in slugs: [String]) -> String? {
+        best(slugs) { $0.tier == "mini" } ?? best(slugs) { $0.tier == "nano" }
+    }
+
+    /// A `gpt-<major>[.<minor>][-<tier>]` slug, read for ranking; nil for anything else (`codex`, `o3`, ...).
+    private struct GPTSlug {
+        let slug: String, major: Int, minor: Int, tier: String
+        init?(_ slug: String) {
+            let s = slug.lowercased()
+            guard s.hasPrefix("gpt-"), !s.contains("codex"), !s.contains("oss") else { return nil }
+            let parts = s.dropFirst(4).split(separator: "-", maxSplits: 1).map(String.init)
+            guard let version = parts.first else { return nil }
+            let numbers = version.split(separator: ".").map { Int($0) }
+            guard let major = numbers.first ?? nil, numbers.count <= 2, !numbers.contains(nil) else { return nil }
+            self.slug = slug
+            self.major = major
+            self.minor = numbers.count == 2 ? numbers[1] ?? 0 : 0
+            self.tier = parts.count > 1 ? parts[1] : ""
+        }
+    }
+
+    private static func best(_ slugs: [String], where keep: (GPTSlug) -> Bool) -> String? {
+        slugs.compactMap(GPTSlug.init).filter(keep)
+            .max { ($0.major, $0.minor) < ($1.major, $1.minor) }?.slug
+    }
+
     // MARK: - Helpers
 
     /// base64url of SHA-256 over the verifier, without padding.

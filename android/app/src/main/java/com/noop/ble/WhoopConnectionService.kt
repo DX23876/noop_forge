@@ -43,9 +43,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
@@ -86,6 +88,8 @@ internal data class NotifyDayState(
     val widgetRecovery: Int?,
     val widgetRest: Int?,
     val widgetEffort: Int?,
+    /** [widgetEffort] unrounded, for the widgets' 0–21 readout (#114). */
+    val widgetEffortScore: Double?,
     val illness: String?,
     val days: List<DailyMetric>,
 )
@@ -132,6 +136,7 @@ internal class NotifyDayStateCache(
             widgetRecovery = widgetRows.recoveryRow?.recovery?.roundToInt(),
             widgetRest = widgetRows.metricRow?.let { RestScorer.restFromDaily(it, restTraits)?.roundToInt() },
             widgetEffort = widgetRows.metricRow?.strain?.roundToInt(),
+            widgetEffortScore = widgetRows.metricRow?.strain,
             illness = if (illnessEnabled && todayRow != null && days.lastOrNull()?.day == todayRow.day) {
                 illnessEvaluator(days)
             } else null,
@@ -383,7 +388,16 @@ class WhoopConnectionService : Service() {
                         restTraits = restTraits,
                     ),
                 )
-            }.catch { /* belt-and-braces: a frozen notification beats a dead process */ }
+            }
+                // The projection asks the Swift core for the illness reading (`CoreIllness.alertMessage`, which
+                // blocks until the core answers). This scope is Main.immediate, so without this the combine ran
+                // that call on the UI thread: while the core was busy (an analysis pass, a screen's reads, or a
+                // job hopping onto the core's main actor, which drains on this same thread) every touch waited
+                // behind it and Android killed the app with "Input dispatching timed out" (field ANR trace
+                // 2026-12-12: main thread in SwiftCore.nativeCall under this combine). The cache is touched by
+                // this one upstream coroutine only, so moving it to Default keeps it single-threaded.
+                .flowOn(Dispatchers.Default)
+                .catch { /* belt-and-braces: a frozen notification beats a dead process */ }
                 // conflate + collect, NOT collectLatest (#82): the widget push suspends in Glance
                 // machinery longer than the live-HR emission interval, so collectLatest cancelled
                 // every push mid-flight and the widget starved on stale data the moment HR started
@@ -398,11 +412,13 @@ class WhoopConnectionService : Service() {
                 // service restart re-armed the edge and the day gate let a fresh notification through
                 // for an alert that never transitioned. Reporting the clear ones is what lets the next
                 // genuine transition be recognised.
+                // `onEvaluated` blocks when it notifies (the messages list and the core's budget), so it runs off
+                // the main thread, as AppViewModel already does.
                 if (dayState.days.size >= 14) {
-                    IllnessAlertNotifier.onEvaluated(this@WhoopConnectionService,
-                        dayState.illness?.let {
-                            IllnessAlertNotifier.withWindow(this@WhoopConnectionService, it, dayState.days)
-                        })
+                    val alert = dayState.illness?.let {
+                        IllnessAlertNotifier.withWindow(this@WhoopConnectionService, it, dayState.days)
+                    }
+                    withContext(Dispatchers.IO) { IllnessAlertNotifier.onEvaluated(this@WhoopConnectionService, alert) }
                 }
                 // Evaluated only when (SoC, charging) actually MOVES — see [lastBatteryAlertKey]. Both policies
                 // are once-per-crossing and persisted, so re-running them on an unchanged pair can only repeat
@@ -549,6 +565,7 @@ class WhoopConnectionService : Service() {
                             // strain. Widget-only carry, so it shows the same day as Today. (#516/#911)
                             restPct = if (rings != null) rings.rest?.roundToInt() else dayState.widgetRest,
                             effortPct = if (rings != null) rings.effort?.roundToInt() else dayState.widgetEffort,
+                            effortScore = if (rings != null) rings.effort else dayState.widgetEffortScore,
                             heartRate = state.heartRate,
                             // The ACTIVE device's charge (#2075). This service is the widget's
                             // HEARTBEAT, so publishing the WHOOP's field here would have overwritten the

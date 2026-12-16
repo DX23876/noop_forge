@@ -1,6 +1,7 @@
 import SwiftUI
 import StrandDesign
 import StrandCore
+import StrandAnalytics
 
 /// Final, glanceable confirmation for a selected live workout. The route choice lives here instead of
 /// being inferred invisibly from the sport name, so the wearer knows what the phone will record before
@@ -15,7 +16,6 @@ struct WorkoutStartConfigurationPanel: View {
     @AppStorage(WorkoutVoiceCoach.enabledKey) private var voiceEnabled = false
     @State private var showsFeedbackSettings = false
     @State private var showsPlan = false
-    @AppStorage(WorkoutGuidancePreferences.enabledKey) private var planEnabled = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
@@ -71,16 +71,19 @@ struct WorkoutStartConfigurationPanel: View {
                 }
                 .toggleStyle(.switch)
                 .tint(StrandPalette.accent)
+                // Intervals for endurance sports and HIIT (owner 2026-12-12), picked here for this one workout.
+                if IntervalTemplate.offered(forSport: sport.name) {
+                    Divider()
+                    IntervalStartPicker(gpsEnabled: gpsEnabled)
+                }
                 HStack(spacing: NoopMetrics.space3) {
                     Button("Workout settings", systemImage: "slider.horizontal.3") { showsFeedbackSettings = true }
                     Spacer(minLength: 0)
-                    Button("Training plan", systemImage: "list.number") { showsPlan = true }
+                    if gpsEnabled, sport.supportsRoute {
+                        Button("Pacer", systemImage: "gauge.with.needle") { showsPlan = true }
+                    }
                 }
                 .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
-                if planEnabled, WorkoutGuidancePreferences.plan(gpsEnabled: gpsEnabled) != nil {
-                    Text("A copy of your selected plan starts with this workout.")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                }
             }
 
             Button(action: onStart) {
@@ -97,6 +100,6 @@ struct WorkoutStartConfigurationPanel: View {
             WorkoutFeedbackSettingsView(sport: sport.name, gpsEnabled: gpsEnabled,
                                         hasTargetZone: targetZone != nil)
         }
-        .sheet(isPresented: $showsPlan) { WorkoutPlanEditorView(gpsEnabled: gpsEnabled) }
+        .sheet(isPresented: $showsPlan) { WorkoutPacerView() }
     }
 }

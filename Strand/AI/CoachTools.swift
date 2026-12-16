@@ -110,8 +110,25 @@ enum CoachTool: String, CaseIterable {
     case proposeDietChange = "propose_diet_change"
     /// The wearer's wishes for a strength plan in the planner's own answers, waiting in the planner (K1 to K7).
     case proposeStrengthPlan = "propose_strength_plan"
+    /// Training Studio (`CoachStudioTools.swift`): what planning starts from (athlete profile, safety limits,
+    /// equipment, the followed plan and the drafts). Read only.
+    case planContext = "get_plan_context"
+    /// The NOOP exercise library by words, pattern, muscle or equipment: the only source of exercise ids for a plan.
+    case findExercises = "find_exercises"
+    /// The engine's three strategies for goals and a week. Stores nothing.
+    case solvePlan = "solve_plan"
+    /// The validator's findings and the audit of a plan. Changes nothing.
+    case auditPlan = "audit_plan"
+    /// A whole plan, or a solved strategy with changes, stored as a draft for the wearer to start.
+    case proposeTrainingPlan = "propose_training_plan"
+    /// Targeted changes to a stored plan; the followed plan stays and the revision becomes a draft.
+    case reviseTrainingPlan = "revise_training_plan"
+    /// Another plan translated into the Studio's format, stored as a draft with its source text.
+    case importTrainingPlan = "import_training_plan"
     /// The food log with its notes, goals, nutrient gaps and badges (owner, 2026-11-21).
     case foodLog = "get_food_log"
+    /// Tonight's sleep need and the bedtime that covers tomorrow's wake time (daily letters, 2026-12-12).
+    case tonightSleep = "get_tonight_sleep"
 
     /// Natural-language description the model reads to decide when to call the tool.
     var description: String {
@@ -266,6 +283,10 @@ enum CoachTool: String, CaseIterable {
                 + "just because they said it. Give a short rationale; they'll read it again next week. "
                 + "Only for an actual training session — never for sleep, nutrition, hydration or other "
                 + "lifestyle advice; those are simply an answer in chat, not a proposal."
+        case .tonightSleep:
+            return "Get tonight's sleep need (the one the Sleep screen states) and, when the user set a wake time "
+                + "for tomorrow, the bedtime that covers it. Use it for any question about when to go to bed "
+                + "tonight or how much sleep tonight needs."
         case .foodLog:
             return "Read what the user ate from their food log: one line per day (calories, protein, carbs, fat, "
                 + "fibre, the day's food note out of 10, and whether the day kept their calorie and protein goal), "
@@ -304,6 +325,9 @@ enum CoachTool: String, CaseIterable {
                 + "habit missing from the journal suggest the entry in the rationale). operation=update only with "
                 + "exact ids from the goal context. Set use_current_baseline=true instead of inventing a starting "
                 + "value. Never propose nutrition, medication, dosage or treatment routines."
+        case .planContext, .findExercises, .solvePlan, .auditPlan, .proposeTrainingPlan, .reviseTrainingPlan,
+             .importTrainingPlan:
+            return studioDescription
         case .findHevyExercises:
             return "Search the user's synced Hevy exercise catalogue by name, muscle group and/or equipment. "
                 + "Returns each movement's exercise_template_id, which propose_hevy_routine requires. ALWAYS "
@@ -704,6 +728,9 @@ enum CoachTool: String, CaseIterable {
                 ],
                 "required": ["sport", "sport_family", "intent"]
             ]
+        case .planContext, .findExercises, .solvePlan, .auditPlan, .proposeTrainingPlan, .reviseTrainingPlan,
+             .importTrainingPlan:
+            return studioInputSchema
         case .findHevyExercises:
             return [
                 "type": "object",
@@ -790,6 +817,8 @@ enum CoachTool: String, CaseIterable {
                                       "description": "For kind=workout: the session's start timestamp in unix seconds, copied from get_recent_workouts."]
                 ]
             ]
+        case .tonightSleep:
+            return ["type": "object", "properties": [String: Any]()]
         case .foodLog:
             return [
                 "type": "object",
@@ -1035,42 +1064,10 @@ enum CoachTool: String, CaseIterable {
     var openAIFunctionSpec: [String: Any] {
         ["type": "function", "function": ["name": rawValue, "description": description, "parameters": inputSchema]]
     }
-    /// Gemini's `functionDeclarations` entry. Same name/description/schema as the other two, but the
-    /// schema is passed through `CoachTool.geminiSchema` first: Gemini validates against its own `Schema`
-    /// type, a SUBSET of JSON Schema, and rejects the whole request when it meets a keyword it doesn't
-    /// model — `minimum`/`maximum` appear in several of our schemas. A rejected request means no tools at
-    /// all, so the reduction is what makes tool-calling work here rather than a nicety.
+    /// Gemini accepts JSON Schema directly through `parametersJsonSchema`. The legacy `parameters`
+    /// field uses Gemini's Schema type, which can reject nested objects with open property sets.
     var geminiFunctionSpec: [String: Any] {
-        ["name": rawValue, "description": description, "parameters": Self.geminiSchema(inputSchema)]
-    }
-
-    /// Recursively keep only the JSON-Schema keywords Gemini's `Schema` models. Everything else is
-    /// dropped rather than translated: a bound like `minimum` is advisory here — the tool's own dispatch
-    /// clamps its inputs anyway (`intArg`, the `limit`/`days` defaults), so losing it costs nothing,
-    /// whereas sending it costs the entire tool list.
-    static func geminiSchema(_ schema: [String: Any]) -> [String: Any] {
-        let supported: Set<String> = ["type", "description", "properties", "required", "items",
-                                      "enum", "format", "nullable"]
-        var out: [String: Any] = [:]
-        for (key, value) in schema where supported.contains(key) {
-            switch value {
-            case let nested as [String: Any]:
-                // `properties` is a map of name → schema; `items` is a schema. Both recurse, and for
-                // `properties` each VALUE is itself a schema, so the recursion has to go one level in.
-                if key == "properties" {
-                    var props: [String: Any] = [:]
-                    for (name, sub) in nested {
-                        props[name] = (sub as? [String: Any]).map { geminiSchema($0) } ?? sub
-                    }
-                    out[key] = props
-                } else {
-                    out[key] = geminiSchema(nested)
-                }
-            default:
-                out[key] = value
-            }
-        }
-        return out
+        ["name": rawValue, "description": description, "parametersJsonSchema": inputSchema]
     }
 }
 
@@ -1196,16 +1193,36 @@ extension AICoachEngine {
     ///
     /// Results are cached by question text, so a Retry or a Regenerate over the same question never pays
     /// twice.
+    ///
+    /// Between the two sits the routing by meaning (`CoachRouteClassifier`, package 3 of the 2026-12-12 plan): the
+    /// memory model's vector of the question, which the memory search computed anyway, read against anchor
+    /// questions in every app language. It answers before the cheap model is asked, offline and for free, and it
+    /// also catches what the lexicon misses in its own languages, and on Android, where the language cannot be told
+    /// and the lexicon answered everything. It only ever adds a route: when it finds none, the decision is
+    /// exactly what it was before.
     func questionRouting(for question: String, journalQuestions: [String] = []) async -> CoachQuestionRouting {
         let known = Self.knownJournalQuestions(journalQuestions)
         let lexicon = CoachQuestionRouting.lexicon(for: question, knownJournalQuestions: known)
-        guard !CoachQuestionLanguage.lexiconCovers(question) else { return lexicon }
+        if CoachQuestionLanguage.lexiconCovers(question) {
+            guard lexicon == CoachQuestionRouting.none else { return lexicon }
+            return await meaningRouting(for: question) ?? lexicon
+        }
         if let cached = routingCache[question] { return cached }
+        if let meaning = await meaningRouting(for: question) {
+            rememberRouting(meaning, for: question)
+            return meaning
+        }
         guard let reply = await cheapComplete(system: Self.routingClassifierSystemPrompt,
                                               user: question),
               let parsed = Self.parseRouting(reply) else { return lexicon }
         rememberRouting(parsed, for: question)
         return parsed
+    }
+
+    /// The routing by meaning, or nil without a loaded memory model or a route that clears the threshold.
+    private func meaningRouting(for question: String) async -> CoachQuestionRouting? {
+        guard let vector = await memory.routeVector(for: question) else { return nil }
+        return CoachRouteClassifier.routing(for: vector)
     }
 
     /// The classifier's instruction. Deliberately asks for a tiny fixed JSON object rather than prose:
@@ -1502,6 +1519,11 @@ extension AICoachEngine {
             return proposeDietChangeTool(input: input)
         case .proposeStrengthPlan:
             return proposeStrengthPlanTool(input: input)
+        case .planContext, .findExercises, .solvePlan, .auditPlan, .proposeTrainingPlan, .reviseTrainingPlan,
+             .importTrainingPlan:
+            return await studioCoachTool(tool, input: input)
+        case .tonightSleep:
+            return tonightSleepLine()
         case .foodLog:
             return await foodLogTool(from: input["from"] as? String, to: input["to"] as? String,
                                      entries: input["entries"] as? Bool ?? false)

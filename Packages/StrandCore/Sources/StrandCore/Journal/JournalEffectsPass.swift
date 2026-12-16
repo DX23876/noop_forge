@@ -26,6 +26,22 @@ public enum JournalEffectsPass {
     /// The outcome keys and the series that resolve them.
     static let resolvedOutcomes = ["recovery", "hrv", "rhr", "sleep_performance"]
 
+    /// Journal answers whose days leave every comparison: sick, travel, jet lag and vaccination.
+    public static let exclusionKeys = ["sick", "travel", "jet_lag", "vaccination"]
+
+    /// The days `exclusionKeys` answered yes, and the day after a sick day or a vaccination (resting heart rate stays up
+    /// for days after one, Quer et al. 2022). Shared with the hidden pattern search, which leaves them out the same way.
+    public static func excludedDays(_ answers: [String: [String: Bool]]) -> Set<String> {
+        var out = Set<String>()
+        for key in exclusionKeys {
+            for (day, yes) in answers[key] ?? [:] where yes {
+                out.insert(day)
+                if key == "sick" || key == "vaccination" { out.insert(WeeklyDigestEngine.addDays(day, 1)) }
+            }
+        }
+        return out
+    }
+
     /// Runs the step. Returns whether rows were written; `force` ignores the fingerprint (the rebuild).
     @discardableResult
     public static func run(reader: StoreReader, now: Date = Date(), force: Bool = false) async -> Bool {
@@ -134,13 +150,8 @@ public enum JournalEffectsPass {
 
         // Sick, travel, jet lag and vaccination days, and the day after a sick day or a vaccination (resting heart
         // rate stays up for days after one, Quer et al. 2022), leave every other comparison.
-        input.exclusionKeys = ["sick", "travel", "jet_lag", "vaccination"]
-        for key in input.exclusionKeys {
-            for (day, yes) in input.answers[key] ?? [:] where yes {
-                input.excludedDays.insert(day)
-                if key == "sick" || key == "vaccination" { input.excludedDays.insert(WeeklyDigestEngine.addDays(day, 1)) }
-            }
-        }
+        input.exclusionKeys = Set(exclusionKeys)
+        input.excludedDays = excludedDays(input.answers)
 
         if let prior = DoseResponsePriors.prior(for: .alcohol, outcome: "Charge") {
             input.priors["alcohol"] = ["recovery": prior.slopePerUnit]

@@ -59,7 +59,7 @@ struct StageDetailView: View {
     @AppStorage(SleepChartStyle.storageKey) private var sleepChartStyleRaw = SleepChartStyle.classic.rawValue
 
     var body: some View {
-        // `stageCard` carries its own `.task(id: night.session.startTs)` HR load; clearing the
+        // `stageCard` carries its own per-window `.task(id:)` HR load; clearing the
         // highlight when the night identity changes mirrors SleepView's nightOffset onChange.
         stageCard(night, intervals: intervals)
             .onChange(of: night.session.startTs) { _ in selectedStage = nil }
@@ -146,8 +146,9 @@ struct StageDetailView: View {
         }
         // WHOOP top-chart data (ryanAtriumAi #988): 1-min sleeping-HR buckets for THIS night, reloaded
         // only when the displayed night changes (same `.task(id:)` pattern the other per-night loads use).
-        .task(id: night.session.startTs) {
-            nightHR = await repo.hrBuckets(from: night.session.startTs,
+        // Keyed on the window the night now has, so a corrected bed or wake time reloads the line.
+        .task(id: [night.session.effectiveStartTs, night.session.endTs]) {
+            nightHR = await repo.hrBuckets(from: night.session.effectiveStartTs,
                                            to: night.session.endTs,
                                            bucketSeconds: 60)
         }
@@ -513,7 +514,7 @@ struct StageDetailView: View {
             // WHOOP's per-stage insight: with a stage selected, tonight vs the 30-day typical
             // range; otherwise a quiet hint that the rows are tappable. It grows only when a
             // selected-stage comparison needs a second line, avoiding a permanent empty footer.
-            stageInsight(s)
+            stageInsight(s, wakeDay: StoreReader.sleepEndDayKey(night.session.endTs))
                 .frame(minHeight: NoopMetrics.compactHintMinHeight, alignment: .topLeading)
                 .padding(.horizontal, 2)
         }
@@ -562,10 +563,10 @@ struct StageDetailView: View {
     /// The tonight-vs-typical line under the stage rows. Selected: "REM 2h 45m · typically
     /// 1h 50m to 2h 20m, above your usual." Unselected: the tap affordance hint.
     @ViewBuilder
-    private func stageInsight(_ s: Stages) -> some View {
+    private func stageInsight(_ s: Stages, wakeDay: String) -> some View {
         if let sel = selectedStage {
             let minutes = stageMinutes(sel, in: s)
-            if let t = stageTypical(sel) {
+            if let t = stageTypical(sel, before: wakeDay) {
                 let phrase = minutes > t.hi ? String(localized: "above your usual")
                     : (minutes < t.lo ? String(localized: "below your usual")
                                       : String(localized: "about your usual"))
@@ -600,30 +601,19 @@ struct StageDetailView: View {
     /// Per-stage typical minutes over the trailing 30 scored days: the 25th–75th percentile band
     /// plus the mean — WHOOP's "typical range". Pass nil for total asleep. Returns nil below 5
     /// scored nights (honest cold-start: no fabricated range from a few days).
-    private func stageTypical(_ stage: SleepStage?) -> (lo: Double, hi: Double, mean: Double)? {
-        let values: [Double] = repo.days.suffix(30).compactMap { d in
-            switch stage {
-            case nil:     return d.totalSleepMin
-            case .light?: return d.lightMin
-            case .deep?:  return d.deepMin
-            case .rem?:   return d.remMin
-            case .awake?:
-                // Awake isn't a stored daily column; derive from in-bed minus asleep via efficiency.
-                guard let asleep = d.totalSleepMin, asleep > 0, var e = d.efficiency, e > 0 else { return nil }
-                if e > 1.5 { e /= 100 }   // efficiency arrives as % on some import paths
-                guard e > 0.3, e <= 1 else { return nil }
-                return asleep * (1 - e) / e
-            }
-        }.filter { $0 > 0 }.sorted()
-        guard values.count >= 5 else { return nil }
-        func pct(_ p: Double) -> Double {
-            let idx = p * Double(values.count - 1)
-            let l = Int(idx.rounded(.down)), u = Int(idx.rounded(.up))
-            let frac = idx - Double(l)
-            return values[l] * (1 - frac) + values[u] * frac
+    private func stageTypical(_ stage: SleepStage?, before wakeDay: String? = nil) -> (lo: Double, hi: Double, mean: Double)? {
+        // One resolver for every screen that states the range, Android's stages graph included
+        // (`StageTypicalRange` in StrandCore); this view only maps its stage onto the core's name.
+        let core: StageTypicalRange.Stage?
+        switch stage {
+        case nil:     core = nil
+        case .awake?: core = .wake
+        case .light?: core = .light
+        case .deep?:  core = .deep
+        case .rem?:   core = .rem
         }
-        let mean = values.reduce(0, +) / Double(values.count)
-        return (pct(0.25), pct(0.75), mean)
+        guard let r = StageTypicalRange.range(core, days: repo.days, before: wakeDay) else { return nil }
+        return (r.lo, r.hi, r.mean)
     }
 
     /// 30-day mean restorative minutes (deep + REM per scored night).

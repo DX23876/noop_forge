@@ -124,7 +124,7 @@ private fun CompactWidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 label = uiString(R.string.fw_effort),
                 iconRes = R.drawable.ic_widget_effort,
                 pct = snap.effortPct,
-                shown = effortText(snap.effortPct),
+                shown = effortText(snap.effortScore),
                 color = snap.effortPct?.let { compactEffortColor(dark) } ?: textSecondary,
                 modifier = GlanceModifier.defaultWeight(),
             )

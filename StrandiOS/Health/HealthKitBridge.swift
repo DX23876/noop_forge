@@ -813,7 +813,7 @@ final class HealthKitBridge: ObservableObject {
             HKQuery.predicateForSamples(withStart: type == HKObjectType.workoutType() ? nil : oldestRelevant, end: nil, options: []),
             Self.notNoopAuthored,
         ])
-        return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<(Date?, Date?, [UUID], HKQueryAnchor?), Error>) in
+        return try await HealthQueryWait.run(store) { (cont: HealthQueryAnswer<(Date?, Date?, [UUID], HKQueryAnchor?)>) in
             let q = HKAnchoredObjectQuery(
                 type: type, predicate: predicate,
                 anchor: priorAnchor, limit: HKObjectQueryNoLimit
@@ -839,7 +839,7 @@ final class HealthKitBridge: ObservableObject {
                     .map(\.uuid)
                 cont.resume(returning: (oldest, latest, foreignDeletions, newAnchor))
             }
-            store.execute(q)
+            return q
         }
     }
 
@@ -1303,10 +1303,14 @@ final class HealthKitBridge: ObservableObject {
             }
             progress(1)
             if !repairingHistory {
-                scheduleWorkoutHistoryBackfill()
-                scheduleWorkoutElevationBackfill()
-                scheduleImportHistoryRepair()
-                schedulePendingWorkoutImports()
+                // These start tasks that inherit task-locals: keep the limit for them even after the
+                // full-history import, which runs this pass without one.
+                HealthQueryWait.$limit.withValue(HealthQueryWait.normalLimit) {
+                    scheduleWorkoutHistoryBackfill()
+                    scheduleWorkoutElevationBackfill()
+                    scheduleImportHistoryRepair()
+                    schedulePendingWorkoutImports()
+                }
             }
             return true
         } catch {
@@ -1395,7 +1399,10 @@ final class HealthKitBridge: ObservableObject {
         fullHistoryProgress = 0
         fullHistoryTask = Task { [weak self] in
             guard let self else { return }
-            await self.sync(days: days, importingFullHistory: true)
+            // One read here can span ten years, so it runs without the per-query limit (HealthQueryWait).
+            await HealthQueryWait.$limit.withValue(nil) {
+                await self.sync(days: days, importingFullHistory: true)
+            }
             self.fullHistoryTask = nil
         }
     }
@@ -1476,7 +1483,10 @@ final class HealthKitBridge: ObservableObject {
         syncing = false
         guard writeBackPending else { return }
         writeBackPending = false
-        Task { await writeBackAfterNewData() }
+        // With the limit, also when the pass that just ended was the full-history import (see `sync`).
+        HealthQueryWait.$limit.withValue(HealthQueryWait.normalLimit) {
+            Task { await writeBackAfterNewData() }
+        }
     }
 
     // MARK: - Write back (NOOP → Health)
@@ -2748,12 +2758,12 @@ final class HealthKitBridge: ObservableObject {
                 withStart: Date(timeIntervalSince1970: TimeInterval(window.startTs)),
                 end: Date(timeIntervalSince1970: TimeInterval(window.endTs)), options: []),
         ])
-        return await withCheckedContinuation { continuation in
+        return await HealthQueryWait.run(store, ifTimedOut: 0) { continuation in
             let query = HKSampleQuery(sampleType: type, predicate: pred,
                                       limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
                 continuation.resume(returning: samples?.count ?? 0)
             }
-            store.execute(query)
+            return query
         }
     }
 
@@ -3283,7 +3293,7 @@ final class HealthKitBridge: ObservableObject {
             HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
             Self.notNoopAuthored,
         ])
-        return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<[(ts: Int, steps: Int)], Error>) in
+        return try await HealthQueryWait.run(store) { (cont: HealthQueryAnswer<[(ts: Int, steps: Int)]>) in
             let q = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate,
                                                 options: .cumulativeSum, anchorDate: anchor,
                                                 intervalComponents: DateComponents(hour: 1))
@@ -3301,7 +3311,7 @@ final class HealthKitBridge: ObservableObject {
                 }
                 cont.resume(returning: rows)
             }
-            store.execute(q)
+            return q
         }
     }
 
@@ -3324,7 +3334,7 @@ final class HealthKitBridge: ObservableObject {
     }
 
     private func collect(_ id: HKQuantityTypeIdentifier, unit: HKUnit, start: Date, end: Date,
-                         op: HKStatisticsOptions, sink: @escaping (String, Double) -> Void) async -> HealthRead {
+                         op: HKStatisticsOptions, sink: (String, Double) -> Void) async -> HealthRead {
         guard let type = HKQuantityType.quantityType(forIdentifier: id) else { return .unavailable }
         let cal = Calendar.current
         let anchor = cal.startOfDay(for: start)
@@ -3332,7 +3342,7 @@ final class HealthKitBridge: ObservableObject {
             HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
             Self.notNoopAuthored,
         ])
-        return await withCheckedContinuation { (cont: CheckedContinuation<HealthRead, Never>) in
+        let days = await HealthQueryWait.run(store, ifTimedOut: nil) { (cont: HealthQueryAnswer<[(String, Double)]?>) in
             let q = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate,
                                                 options: op, anchorDate: anchor,
                                                 intervalComponents: DateComponents(day: 1))
@@ -3340,7 +3350,8 @@ final class HealthKitBridge: ObservableObject {
                 // A nil `results` with an error is a FAILED read, not an empty one: it says nothing
                 // about the metric, so a caller that writes must not write it. A query that RAN and
                 // found nothing resumes `.read`, because absence is then a real answer.
-                guard error == nil, let results else { cont.resume(returning: .failed); return }
+                guard error == nil, let results else { cont.resume(returning: nil); return }
+                var days: [(String, Double)] = []
                 results.enumerateStatistics(from: start, to: end) { stats, _ in
                     let q: HKQuantity?
                     switch op {
@@ -3350,12 +3361,16 @@ final class HealthKitBridge: ObservableObject {
                     case .mostRecent: q = stats.mostRecentQuantity()
                     default:                 q = stats.averageQuantity()
                     }
-                    if let q { sink(HealthKitBridge.dayString(stats.startDate), q.doubleValue(for: unit)) }
+                    if let q { days.append((HealthKitBridge.dayString(stats.startDate), q.doubleValue(for: unit))) }
                 }
-                cont.resume(returning: .read)
+                cont.resume(returning: days)
             }
-            store.execute(q)
+            return q
         }
+        // `sink` runs here on the pass, never in the handler, which HealthKit may still call after a timeout.
+        guard let days else { return .failed }
+        for (day, value) in days { sink(day, value) }
+        return .read
     }
 
     /// Read all four nutrition quantities with HealthKit's source separation intact. Returning nil
@@ -3370,7 +3385,7 @@ final class HealthKitBridge: ObservableObject {
                 HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
                 Self.notNoopAuthored,
             ])
-            return await withCheckedContinuation { continuation in
+            return await HealthQueryWait.run(store, ifTimedOut: nil) { continuation in
                 let query = HKStatisticsCollectionQuery(
                     quantityType: type, quantitySamplePredicate: predicate,
                     options: [.cumulativeSum, .separateBySource],
@@ -3395,7 +3410,7 @@ final class HealthKitBridge: ObservableObject {
                     }
                     continuation.resume(returning: samples)
                 }
-                store.execute(query)
+                return query
             }
         }
 
@@ -3430,20 +3445,21 @@ final class HealthKitBridge: ObservableObject {
     @discardableResult
     private func collectPreferredCumulative(_ id: HKQuantityTypeIdentifier, unit: HKUnit,
                                             start: Date, end: Date,
-                                            sink: @escaping (String, Double) -> Void) async -> HealthRead {
+                                            sink: (String, Double) -> Void) async -> HealthRead {
         guard let type = HKQuantityType.quantityType(forIdentifier: id) else { return .unavailable }
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
             Self.notNoopAuthored,
         ])
-        return await withCheckedContinuation { (cont: CheckedContinuation<HealthRead, Never>) in
+        let days = await HealthQueryWait.run(store, ifTimedOut: nil) { (cont: HealthQueryAnswer<[(String, Double)]?>) in
             let query = HKStatisticsCollectionQuery(
                 quantityType: type, quantitySamplePredicate: predicate,
                 options: [.cumulativeSum, .separateBySource],
                 anchorDate: Calendar.current.startOfDay(for: start),
                 intervalComponents: DateComponents(day: 1))
             query.initialResultsHandler = { _, results, error in
-                guard error == nil, let results else { cont.resume(returning: .failed); return }
+                guard error == nil, let results else { cont.resume(returning: nil); return }
+                var days: [(String, Double)] = []
                 results.enumerateStatistics(from: start, to: end) { stats, _ in
                     let values = stats.sources?.compactMap { source -> (HealthEnergySourceKind, Double)? in
                         guard let quantity = stats.sumQuantity(for: source) else { return nil }
@@ -3456,13 +3472,17 @@ final class HealthKitBridge: ObservableObject {
                     let preferred = values.filter { $0.0 == .appleWatch }.map(\.1).max()
                         ?? values.map(\.1).max()
                     if let preferred {
-                        sink(Self.dayString(stats.startDate), preferred)
+                        days.append((Self.dayString(stats.startDate), preferred))
                     }
                 }
-                cont.resume(returning: .read)
+                cont.resume(returning: days)
             }
-            store.execute(query)
+            return query
         }
+        // As in `collect`: `sink` runs on the pass, not in the handler.
+        guard let days else { return .failed }
+        for (day, value) in days { sink(day, value) }
+        return .read
     }
 
     /// Pure source classifier used by both daily arbitration and bucket import.
@@ -3509,12 +3529,12 @@ final class HealthKitBridge: ObservableObject {
                 HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
                 Self.notNoopAuthored,
             ])
-            return await withCheckedContinuation { continuation in
+            return await HealthQueryWait.run(store, ifTimedOut: nil) { continuation in
                 let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit,
                                           sortDescriptors: nil) { _, samples, error in
                     continuation.resume(returning: error == nil ? ((samples as? [HKQuantitySample]) ?? []) : nil)
                 }
-                store.execute(query)
+                return query
             }
         }
 
@@ -3560,12 +3580,12 @@ final class HealthKitBridge: ObservableObject {
         let workoutPredicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForSamples(withStart: start, end: end, options: []), Self.notNoopAuthored,
         ])
-        let workouts: [HKWorkout] = await withCheckedContinuation { continuation in
+        let workouts: [HKWorkout] = await HealthQueryWait.run(store, ifTimedOut: []) { continuation in
             let query = HKSampleQuery(sampleType: .workoutType(), predicate: workoutPredicate,
                                       limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
                 continuation.resume(returning: (samples as? [HKWorkout]) ?? [])
             }
-            store.execute(query)
+            return query
         }
         for workout in workouts where !Self.isNoopAuthored(workout) {
             let revision = workout.sourceRevision; let source = revision.source
@@ -3674,7 +3694,7 @@ final class HealthKitBridge: ObservableObject {
             HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
             Self.notNoopAuthored,
         ])
-        return await withCheckedContinuation { (cont: CheckedContinuation<[CaffeineIntake]?, Never>) in
+        return await HealthQueryWait.run(store, ifTimedOut: nil) { (cont: HealthQueryAnswer<[CaffeineIntake]?>) in
             let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
             let q = HKSampleQuery(sampleType: type, predicate: predicate,
                                   limit: HKObjectQueryNoLimit, sortDescriptors: [sort]) { _, samples, error in
@@ -3701,7 +3721,7 @@ final class HealthKitBridge: ObservableObject {
                 }
                 cont.resume(returning: out)
             }
-            store.execute(q)
+            return q
         }
     }
 
@@ -3722,12 +3742,12 @@ final class HealthKitBridge: ObservableObject {
         var out: [JournalSources.HealthSample] = []
         for (type, kind, unit) in wanted {
             guard let type else { continue }
-            let samples: [HKSample]? = await withCheckedContinuation { cont in
+            let samples: [HKSample]? = await HealthQueryWait.run(store, ifTimedOut: nil) { cont in
                 let q = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit,
                                       sortDescriptors: nil) { _, samples, error in
                     cont.resume(returning: error == nil ? (samples ?? []) : nil)
                 }
-                store.execute(q)
+                return q
             }
             guard let samples else { return nil }
             for s in samples where !Self.isNoopAuthored(s) {
@@ -3845,7 +3865,7 @@ final class HealthKitBridge: ObservableObject {
         // with each workout; they cannot be read inside the sample query's completion handler
         // (HealthKit does not allow nested queries on the same store), so we hold the workouts and
         // fetch routes in a second pass below.
-        await withCheckedContinuation { (cont: CheckedContinuation<[(HKWorkout, WorkoutRow)]?, Never>) in
+        await HealthQueryWait.run(store, ifTimedOut: nil) { (cont: HealthQueryAnswer<[(HKWorkout, WorkoutRow)]?>) in
             let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: !newestFirst)
             let q = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: predicate,
                                   limit: limit, sortDescriptors: [sort]) { _, samples, error in
@@ -3875,7 +3895,7 @@ final class HealthKitBridge: ObservableObject {
                 }
                 cont.resume(returning: pairs)
             }
-            store.execute(q)
+            return q
         }
     }
 
@@ -4030,14 +4050,14 @@ final class HealthKitBridge: ObservableObject {
                                         options: .strictStartDate),
             Self.notNoopAuthored,
         ])
-        return await withCheckedContinuation { (cont: CheckedContinuation<Int?, Never>) in
+        return await HealthQueryWait.run(store, ifTimedOut: nil) { (cont: HealthQueryAnswer<Int?>) in
             let q = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate,
                                       options: .cumulativeSum) { _, stats, error in
                 guard error == nil, let sum = stats?.sumQuantity()?.doubleValue(for: .count()),
                       sum.isFinite, sum > 0 else { cont.resume(returning: nil); return }
                 cont.resume(returning: Int(sum.rounded()))
             }
-            store.execute(q)
+            return q
         }
     }
 
@@ -4076,20 +4096,21 @@ final class HealthKitBridge: ObservableObject {
         let routeType = HKSeriesType.workoutRoute()
         let predicate = HKQuery.predicateForSamples(withStart: workout.startDate, end: workout.endDate, options: .strictStartDate)
         // First: query for HKWorkoutRoute samples associated with this workout.
-        let routes: [HKWorkoutRoute] = await withCheckedContinuation { (cont: CheckedContinuation<[HKWorkoutRoute], Never>) in
+        let routes: [HKWorkoutRoute] = await HealthQueryWait.run(store, ifTimedOut: []) { (cont: HealthQueryAnswer<[HKWorkoutRoute]>) in
             let q = HKSampleQuery(sampleType: routeType, predicate: predicate,
                                   limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
                 let routeSamples = (samples as? [HKWorkoutRoute]) ?? []
                 cont.resume(returning: routeSamples)
             }
-            store.execute(q)
+            return q
         }
         guard !routes.isEmpty else { return nil }
         // Second: collect CLLocation waypoints from each route. HKWorkoutRouteQuery calls its
         // handler repeatedly with batches of locations; `done: true` marks the end of one route.
         var points: [WorkoutRoutePoint] = []
         for route in routes {
-            await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+            // A route that does not finish gives no track rather than part of one.
+            guard (try? await HealthQueryWait.run(store, { (cont: HealthQueryAnswer<Void>) in
                 let query = HKWorkoutRouteQuery(route: route) { _, locations, done, _ in
                     for loc in locations ?? [] {
                         // A negative vertical accuracy is CoreLocation's "no valid altitude".
@@ -4103,8 +4124,8 @@ final class HealthKitBridge: ObservableObject {
                     }
                     if done { cont.resume(returning: ()) }
                 }
-                store.execute(query)
-            }
+                return query
+            })) != nil else { return nil }
         }
         return points.isEmpty ? nil : points
     }

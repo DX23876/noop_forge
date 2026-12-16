@@ -105,7 +105,7 @@ internal fun FoodCompleteDayRow(complete: Boolean, asks: Boolean, toggle: () -> 
     val haptics = LocalHapticFeedback.current
     val ask = asks && !complete
     Row(Modifier.fillMaxWidth()
-            .background(if (ask) colors.accent.copy(alpha = 0.12f) else colors.surface, RoundedCornerShape(ForgeMetrics.cardRadius))
+            .background(if (ask) colors.accent.copy(alpha = 0.12f) else forgeCardSurface(colors.surface), RoundedCornerShape(ForgeMetrics.cardRadius))
             .clickable(role = Role.Button) { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); toggle() }
             .semantics(mergeDescendants = true) { selected = complete }
             .padding(14.dp), verticalAlignment = Alignment.CenterVertically) {

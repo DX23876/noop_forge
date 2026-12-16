@@ -31,7 +31,9 @@ public enum CoreTrainingSession {
         public var title: String, kind: String, notes: String?, primary: String?, secondary: [String]
         public var workingSets: Int, topSetKg: Double?, sets: [Set]
         init(_ block: StrengthExerciseBlock, native: NativeWorkoutExercise?) {
-            title = block.title; kind = block.kind.rawValue; notes = block.notes
+            // Shown only: the name in the app's language by the catalogue id it was logged under (`ExerciseTitles`).
+            title = ExerciseTitles.title(id: block.templateId ?? "", english: block.title)
+            kind = block.kind.rawValue; notes = block.notes
             primary = block.primaryMuscle?.rawValue; secondary = block.secondaryMuscles.map(\.rawValue)
             workingSets = block.workingSetCount; topSetKg = block.topSetKg
             sets = block.sets.map { line in

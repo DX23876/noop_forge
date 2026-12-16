@@ -1824,6 +1824,7 @@ class WhoopRepository(
             // A failed insert must not erase history. If the later delete fails, retaining both rows is
             // safer and recoverable; the caller can retry the edit.
             dao.upsertWorkouts(listOf(row))
+            com.noop.ui.IntervalCore.moveLaps(replacing, row)
             dao.deleteWorkoutByKey(replacing.deviceId, replacing.startTs, replacing.sport)
             mirror("workout", listOf(workoutKey(row), workoutKey(replacing)))
             return
@@ -1867,6 +1868,7 @@ class WhoopRepository(
      */
     suspend fun deleteWorkout(row: WorkoutRow) {
         if (row.source.lowercase().endsWith("-noop")) { dismissDetected(row); return }
+        com.noop.ui.IntervalCore.deleteLaps(row)
         dao.deleteWorkoutByKey(row.deviceId, row.startTs, row.sport)
         mirror("workout", listOf(workoutKey(row)))
     }
@@ -1891,7 +1893,11 @@ class WhoopRepository(
             if (r.startTs == merged.startTs && r.sport == merged.sport) continue
             when {
                 r.source.lowercase().endsWith("-noop") -> dismissDetected(r)
-                r.source.lowercase() == "manual" -> { dao.deleteWorkoutByKey(r.deviceId, r.startTs, r.sport); mirror("workout", listOf(workoutKey(r))) }
+                r.source.lowercase() == "manual" -> {
+                    com.noop.ui.IntervalCore.deleteLaps(r)
+                    dao.deleteWorkoutByKey(r.deviceId, r.startTs, r.sport)
+                    mirror("workout", listOf(workoutKey(r)))
+                }
                 // Defensive: canMerge already excludes imported rows; never rewrite imported history.
                 else -> continue
             }
@@ -1907,7 +1913,11 @@ class WhoopRepository(
         for (r in rows) {
             when {
                 r.source.lowercase().endsWith("-noop") -> dismissDetected(r)
-                r.source.lowercase() == "manual" -> { dao.deleteWorkoutByKey(r.deviceId, r.startTs, r.sport); mirror("workout", listOf(workoutKey(r))) }
+                r.source.lowercase() == "manual" -> {
+                    com.noop.ui.IntervalCore.deleteLaps(r)
+                    dao.deleteWorkoutByKey(r.deviceId, r.startTs, r.sport)
+                    mirror("workout", listOf(workoutKey(r)))
+                }
                 else -> continue
             }
         }

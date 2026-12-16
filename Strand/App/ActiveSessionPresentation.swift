@@ -13,6 +13,13 @@ struct ActiveSessionPresentation: ViewModifier {
     @EnvironmentObject private var session: ActiveSessionController
     @EnvironmentObject private var app: AppModel
 
+    private func summary(_ workout: NativeWorkout) -> some View {
+        StrengthWorkoutSummaryView(workout: workout, exercises: session.context.exercises,
+                                   performance: session.context.performance,
+                                   routines: session.context.plan.routines,
+                                   onRoutinesSaved: session.routinesChanged)
+    }
+
     func body(content: Content) -> some View {
         content
             #if os(iOS)
@@ -32,10 +39,12 @@ struct ActiveSessionPresentation: ViewModifier {
             #endif
             .sheet(isPresented: $session.isChoosingStrengthStart) { StrengthStartSheet() }
             .sheet(item: $session.completedWorkout) { workout in
-                StrengthWorkoutSummaryView(workout: workout, exercises: session.context.exercises,
-                                           performance: session.context.performance,
-                                           routines: session.context.plan.routines,
-                                           onRoutinesSaved: session.routinesChanged)
+                #if os(iOS)
+                // A routine of the followed Studio plan ends on the Studio's completion screen (S51).
+                StudioLoggedCompletionGate(workout: workout) { summary(workout) }
+                #else
+                summary(workout)
+                #endif
             }
             .confirmationDialog(
                 Text("A workout is already running"),

@@ -66,9 +66,9 @@ struct HealthspanSnapshot {
 
     /// A stored week's values as engine inputs: the one builder every reader of an AgeLess week uses. Nil when the
     /// week holds none.
-    static func weekInputs(_ series: [HealthspanEngine.Component: [String: Double]], day: String, age: Int,
+    static func weekInputs(_ series: [HealthspanEngine.Component: [String: Double]], day: String, age: Double,
                            sex: HealthspanEngine.Sex) -> HealthspanEngine.Inputs? {
-        var x = HealthspanEngine.Inputs(age: Double(age), sex: sex)
+        var x = HealthspanEngine.Inputs(age: age, sex: sex)
         var any = false
         for c in HealthspanEngine.Component.allCases {
             let v = series[c]?[day]
@@ -114,7 +114,7 @@ struct HealthspanSnapshot {
             self.values = values
         }
 
-        func week(day: String, age: Int, sex: HealthspanEngine.Sex) -> HealthspanWeek? {
+        func week(day: String, age: Double, sex: HealthspanEngine.Sex) -> HealthspanWeek? {
             guard let x = HealthspanSnapshot.weekInputs(window, day: day, age: age, sex: sex),
                   let result = HealthspanEngine.compute(x) else { return nil }
             func value(_ key: String) -> Double? { values[key]?[day] }
@@ -136,7 +136,7 @@ struct HealthspanSnapshot {
     /// reading or pricing every stored week: the newest stored day, then that week's values in one read. Should
     /// that week not price, the full snapshot decides, so this is always `load(…)?.weeks.last`.
     @MainActor
-    static func latestWeek(repo: any HealthspanSeriesReading, age: Int, sex: HealthspanEngine.Sex) async -> HealthspanWeek? {
+    static func latestWeek(repo: any HealthspanSeriesReading, age: Double, sex: HealthspanEngine.Sex) async -> HealthspanWeek? {
         guard let newest = await repo.healthspanSeries(key: DailyAnalysis.healthspanAgeKey, days: nil)
             .map(\.day).max() else { return nil }
         let daysBack = HealthspanSnapshot.date(newest).map { Int(Date().timeIntervalSince($0) / 86_400) } ?? 0
@@ -148,13 +148,13 @@ struct HealthspanSnapshot {
     /// The newest week's window inputs only, for a surface that prices one value against it (a goal's AgeLess
     /// line): `latestWeek`'s inputs, so it names the week the AgeLess screens show as the newest.
     @MainActor
-    static func latestInputs(repo: any HealthspanSeriesReading, age: Int, sex: HealthspanEngine.Sex) async -> HealthspanEngine.Inputs? {
+    static func latestInputs(repo: any HealthspanSeriesReading, age: Double, sex: HealthspanEngine.Sex) async -> HealthspanEngine.Inputs? {
         await latestWeek(repo: repo, age: age, sex: sex)?.inputs
     }
 
     /// Every stored week, oldest first, from one grouped read of the 34 week series.
     @MainActor
-    static func load(repo: any HealthspanSeriesReading, age: Int, sex: HealthspanEngine.Sex) async -> HealthspanSnapshot? {
+    static func load(repo: any HealthspanSeriesReading, age: Double, sex: HealthspanEngine.Sex) async -> HealthspanSnapshot? {
         let stored = StoredWeeks(await repo.healthspanSeries(keys: weekKeys, days: nil))
         let weeks = stored.days.compactMap { stored.week(day: $0, age: age, sex: sex) }
         return weeks.isEmpty ? nil : HealthspanSnapshot(weeks: weeks)

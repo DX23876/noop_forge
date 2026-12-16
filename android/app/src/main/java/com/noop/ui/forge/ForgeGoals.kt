@@ -515,8 +515,9 @@ private fun PeriodGoalPage(goal: CoreGoals.Period?, onBack: () -> Unit, onChange
     var choosingPause by remember { mutableStateOf(false) }
     fun change(action: String, target: Double? = null, reason: String? = null, after: () -> Unit = onChanged) {
         val id = goal?.id ?: return
+        val periodStart = goal.periodStart
         scope.launch {
-            withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(id, action, target, reason) }
+            withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(id, action, target, reason, periodStart) }
             after()
         }
     }
@@ -530,6 +531,7 @@ private fun PeriodGoalPage(goal: CoreGoals.Period?, onBack: () -> Unit, onChange
         val colors = Forge.colors
         PeriodStageCard(goal)
         PeriodFiguresCard(goal)
+        PeriodRampCard(goal, onTake = { change("takeRamp", it) }, onStay = { change("stayRamp") })
         PeriodPlanCard(goal)
 
         PeriodHistoryCard(goal)
@@ -882,7 +884,7 @@ fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle:
                 if (spot.rows.isNotEmpty()) RowDivider()
                 Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onOpen),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.forge_goals_today).uppercase(), style = Forge.type.overline,
+                    Text(stringResource(R.string.forge_goals_today), style = Forge.type.overline,
                          color = colors.textSecondary)
                     Spacer(Modifier.width(ForgeMetrics.space2))
                     Text(stringResource(R.string.forge_goals_done_count, spot.dailyDone, spot.dailyTotal),
@@ -987,7 +989,7 @@ private fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, on
  */
 @Composable
 internal fun GoalSectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), style = Forge.type.overline, color = Forge.sceneInk.secondary,
+    Text(text, style = Forge.type.overline, color = Forge.sceneInk.secondary,
          modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
 }
 
@@ -1017,7 +1019,7 @@ fun ForgeGoalsContextCard(contextName: String) {
     val training = contextName == "training"
     if (items.isNotEmpty()) {
         ForgeCard(Modifier.fillMaxWidth()) {
-            Text(stringResource(if (training) R.string.forge_goals_ctx_training else R.string.forge_goals_ctx_sleep).uppercase(),
+            Text(stringResource(if (training) R.string.forge_goals_ctx_training else R.string.forge_goals_ctx_sleep),
                  style = Forge.type.overline, color = Forge.colors.textSecondary)
             Spacer(Modifier.height(ForgeMetrics.space2))
             items.forEach { goal -> PeriodRow(goal) { open = "detail:${goal.id}" } }

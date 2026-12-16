@@ -1,5 +1,11 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -102,7 +108,6 @@ import com.noop.ui.HealthScreen
 import com.noop.ui.InsightsHubScreen
 import com.noop.ui.InsightsScreen
 import com.noop.ui.IntelligenceScreen
-import com.noop.ui.IntervalsScreen
 import com.noop.ui.LabBookScreen
 import com.noop.ui.LiveScreen
 import com.noop.ui.RhythmRoute
@@ -168,10 +173,9 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
                listOf("beat rhythm", "beat-to-beat", "R-R", "regularity", "experimental")),
     Ecg(MoreCategory.HealthBody, R.string.forge_ecg_title, Icons.Rounded.MonitorHeart,
         listOf("ECG", "EKG", "electrocardiogram", "WHOOP MG", "atrial fibrillation", "experimental")),
-    Live(MoreCategory.Tools, R.string.nav_live, Icons.Rounded.MonitorHeart, listOf("heart rate", "BPM", "live console", "now")),
+    Live(MoreCategory.Tools, R.string.forge_hh_live_readings, Icons.Rounded.MonitorHeart, listOf("heart rate", "BPM", "live console", "now", "live")),
     Breathe(MoreCategory.Tools, R.string.nav_breathe, Icons.Rounded.Air,
             listOf("breathing", "box breathing", "calm", "biofeedback")),
-    Intervals(MoreCategory.Tools, R.string.nav_intervals, Icons.Rounded.Timer, listOf("interval timer", "rounds", "HIIT")),
     Settings(null, R.string.nav_settings, Icons.Rounded.Settings, listOf("preferences", "options", "configuration")),
     Alarms(null, R.string.nav_alarms, Icons.Rounded.Alarm, listOf("smart alarm", "wake", "wake-up window")),
     // Found by the search only. iOS reaches the coach through its button and Today card, and its settings
@@ -200,7 +204,7 @@ internal val MORE_GROUPS: Map<MoreCategory, List<MoreDest>> = mapOf(
     MoreCategory.HealthBody to listOf(MoreDest.Training, MoreDest.Body, MoreDest.Food, MoreDest.Energy, MoreDest.Health,
                                       MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Biomarkers, MoreDest.Stress,
                                       MoreDest.BeatRhythm, MoreDest.Ecg),
-    MoreCategory.Tools to listOf(MoreDest.Live, MoreDest.Breathe, MoreDest.Intervals),
+    MoreCategory.Tools to listOf(MoreDest.Live, MoreDest.Breathe),
 )
 
 /** The "Quick access" rows under the categories (`MoreCatalog.rootEntries`). */
@@ -570,7 +574,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         ForgeWorkoutsPage(viewModel, onBack)
         return
     }
-    Hosted(title, onBack) {
+    Hosted(title, onBack, picture = dest.picture()) {
         when (dest) {
             MoreDest.Insights -> InsightsHubScreen(viewModel)
             MoreDest.Scoring -> IntelligenceScreen(viewModel)
@@ -581,12 +585,18 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
             MoreDest.Health -> HealthScreen(viewModel, onOpenLabBook = { onOpen(MoreDest.Biomarkers) },
                                             onOpenFusedRecord = { onOpen(MoreDest.Fused) })
             MoreDest.Biomarkers -> LabBookScreen(viewModel)
-            MoreDest.Stress -> StressScreen(viewModel, onBreathe = { onOpen(MoreDest.Breathe) })
+            MoreDest.Stress -> {
+                // The new design, with "Ask coach" handing the coach this page's read and opening the chat.
+                val select = LocalForgeTabSelect.current
+                StressScreen(viewModel, onBreathe = { onOpen(MoreDest.Breathe) }, forge = true,
+                             onAskCoach = { title, summary ->
+                                 com.noop.ui.CoachHandoff.pendingCard = title to summary; onBack(); select(ForgeTab.Coach)
+                             })
+            }
             MoreDest.BeatRhythm -> RhythmRoute(viewModel)
             MoreDest.Live -> LiveScreen(viewModel)
             MoreDest.Hydration -> com.noop.ui.HydrationScreen(viewModel)
             MoreDest.Breathe -> BreatheScreen(viewModel)
-            MoreDest.Intervals -> IntervalsScreen(viewModel)
             MoreDest.Alarms -> SmartAlarmScreen(viewModel)
             MoreDest.Workouts -> WorkoutsScreen(viewModel)
             MoreDest.Settings, MoreDest.Goals, MoreDest.Momentum, MoreDest.AgeLess, MoreDest.RhythmAge, MoreDest.Energy, MoreDest.Food, MoreDest.Body, MoreDest.Weight, MoreDest.Coach, MoreDest.Ecg, MoreDest.Training,
@@ -635,4 +645,23 @@ internal object SearchRecents {
         prefs(context).edit().putString(KEY, list.joinToString("|")).apply()
     }
     fun clear(context: android.content.Context) { prefs(context).edit().remove(KEY).apply() }
+}
+
+/** Each hosted page's picture beside its title, the symbol, badge and colour its iOS page names (`.pagePicture`). */
+@Composable
+private fun MoreDest.picture(): PagePicture? {
+    val c = Forge.colors
+    return when (this) {
+        MoreDest.Insights -> PagePicture(Icons.Rounded.Lightbulb, Icons.Rounded.AutoAwesome, ForgeTokens.Color.systemYellow.resolve())
+        MoreDest.Scoring -> PagePicture(Icons.Rounded.Psychology, Icons.Rounded.AutoAwesome, ForgeTokens.StrandPalette.metricPurple.resolve())
+        MoreDest.Explore -> PagePicture(Icons.Rounded.GridView, Icons.Rounded.Search, ForgeTokens.Color.systemBlue.resolve())
+        MoreDest.Compare -> PagePicture(Icons.Rounded.CompareArrows, Icons.Rounded.ShowChart, ForgeTokens.Color.systemBlue.resolve())
+        MoreDest.Fused -> PagePicture(Icons.Rounded.Layers, Icons.Rounded.Verified, ForgeTokens.Color.systemIndigo.resolve())
+        MoreDest.Stress -> PagePicture(Icons.Rounded.Eco, Icons.Rounded.Air, ForgeTokens.StrandPalette.metricCyan.resolve())
+        MoreDest.Live -> PagePicture(Icons.Rounded.Favorite, Icons.Rounded.MonitorHeart, ForgeTokens.StrandPalette.metricRose.resolve())
+        MoreDest.Alarms -> PagePicture(Icons.Rounded.Alarm, Icons.Rounded.Bedtime, c.rest)
+        MoreDest.Workouts -> PagePicture(Icons.Rounded.DirectionsRun, Icons.Rounded.LocalFireDepartment, c.effort)
+        MoreDest.Goals -> PagePicture(Icons.Rounded.EmojiEvents, Icons.Rounded.Star, ForgeTokens.Color.systemYellow.resolve())
+        else -> null
+    }
 }

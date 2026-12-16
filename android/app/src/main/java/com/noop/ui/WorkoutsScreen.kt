@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import com.noop.R
+import com.noop.core.CoreWorkouts
 import com.noop.data.HrBucket
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.pluralStringResource
@@ -353,7 +354,8 @@ fun WorkoutsScreen(vm: AppViewModel) {
                     pendingNoteSport = WorkoutEditing.displaySport(sport)
                 },
                 onDismiss = { vm.dismissDetected(it) },
-                onDelete = { vm.deleteWorkout(it) },
+                // An import reaches here only after its confirmation, and only one NOOP can remove.
+                onDelete = { if (isRemovableImport(it)) vm.removeImportedWorkout(it) else vm.deleteWorkout(it) },
             )
             }
         }
@@ -372,18 +374,26 @@ fun WorkoutsScreen(vm: AppViewModel) {
     }
 
     dialog?.let { target ->
+        // "Edit…" on an import NOOP can remove hands over the ORIGINAL: the form opens on its manual copy, and the
+        // save stores the correction and then removes the import, so the session is listed once.
+        val original = target.editing?.takeIf { target.isCopy && isRemovableImport(it) }
         ManualWorkoutDialog(
-            editing = target.editing,
+            editing = original?.let { WorkoutEditing.asManualCopy(it) } ?: target.editing,
             isCopy = target.isCopy,
             onDismiss = { dialog = null },
             onSave = { row, replacing ->
-                vm.saveManualWorkout(row, replacing)
+                if (original != null) vm.replaceImportedWorkout(row, original) else vm.saveManualWorkout(row, replacing)
                 pendingNoteSport = WorkoutEditing.displaySport(row.sport)
                 dialog = null
             },
         )
     }
 }
+
+/** An imported row NOOP can remove ([CoreWorkouts.canRemove]); a manual copy's "manual" source never is one. */
+private fun isRemovableImport(row: WorkoutRow): Boolean =
+    WorkoutEditing.classify(row.source) !in setOf(WorkoutSource.MANUAL, WorkoutSource.DETECTED) &&
+        CoreWorkouts.canRemove(row.source)
 
 /** Drives the manual add/edit dialog. [editing] null = add a new workout, non-null = edit it.
  *  [isCopy] marks "Duplicate as manual": the dialog pre-fills FROM a read-only row, but the save is a
@@ -1665,6 +1675,20 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
                 HeartRateRecoveryCard(it)
             }
 
+            // The intervals of a guided workout, one line per phase, as the iPhone's training phases (core laps).
+            val lapsContext = androidx.compose.ui.platform.LocalContext.current
+            var laps by remember(row.startTs) { mutableStateOf<org.json.JSONObject?>(null) }
+            LaunchedEffect(row.startTs, row.sport) {
+                laps = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    IntervalCore.laps(row.deviceId, row.startTs, row.sport,
+                                      UnitPrefs.distanceSystem(lapsContext) == UnitSystem.IMPERIAL)
+                }
+            }
+            laps?.let { l ->
+                CardDivider()
+                WorkoutLapsCard(l)
+            }
+
             // Export the recorded GPS route as a GPX/FIT file (Strava / Garmin Connect / any GPS app).
             // Only when a route with a drawable path was recorded; the file is built on-device and shared.
             row.routePolyline?.let { poly ->
@@ -1735,6 +1759,27 @@ internal fun WorkoutDetailSheet(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
 
 /** Per-workout HRR readout (#516). Values are signed bpm changes from the exercise-end HR; missing
  *  minute windows remain dashes rather than being interpolated across a strap disconnect. */
+@Composable
+private fun WorkoutLapsCard(laps: org.json.JSONObject) {
+    val list = laps.optJSONArray("laps") ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(title = laps.optString("title"))
+        NoopCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (i in 0 until list.length()) {
+                    val lap = list.optJSONObject(i) ?: continue
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(lap.optString("title"), style = NoopType.subhead, color = Palette.textPrimary,
+                             modifier = Modifier.weight(1f))
+                        Text(lap.optString("line"), style = NoopType.caption,
+                             color = if (lap.optBoolean("skipped")) Palette.textTertiary else Palette.textSecondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun HeartRateRecoveryCard(result: HeartRateRecovery.Result) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -2000,6 +2045,7 @@ private fun RowActionsMenu(
 ) {
     var open by remember { mutableStateOf(false) }
     var relabelOpen by remember { mutableStateOf(false) }
+    var confirmRemoval by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
             Icon(Icons.Filled.MoreVert, contentDescription = uiString(R.string.l10n_workouts_screen_workout_actions_88be5c37),
@@ -2032,12 +2078,38 @@ private fun RowActionsMenu(
                     )
                 }
                 WorkoutSource.WHOOP, WorkoutSource.APPLE, WorkoutSource.LIFTING, WorkoutSource.ACTIVITY_FILE -> {
-                    DropdownMenuItem(
-                        text = { Text(uiString(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46), style = NoopType.body, color = Palette.textPrimary) },
-                        onClick = { open = false; onEdit(WorkoutEditing.asManualCopy(row), true) },
-                    )
+                    if (CoreWorkouts.canRemove(row.source)) {
+                        // Edited in place, as on the Forge pages: the screen's dialog saves the correction and
+                        // removes this import, so the session is listed once. onEdit gets the ORIGINAL here.
+                        DropdownMenuItem(
+                            text = { Text(uiString(R.string.l10n_workouts_screen_edit_b454359e), style = NoopType.body, color = Palette.textPrimary) },
+                            onClick = { open = false; onEdit(row, true) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(uiString(R.string.l10n_workouts_screen_delete_f6fdbe48), style = NoopType.body, color = Palette.statusCritical) },
+                            onClick = { open = false; confirmRemoval = true },
+                        )
+                    } else {
+                        DropdownMenuItem(
+                            text = { Text(uiString(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46), style = NoopType.body, color = Palette.textPrimary) },
+                            onClick = { open = false; onEdit(WorkoutEditing.asManualCopy(row), true) },
+                        )
+                    }
                 }
             }
+        }
+        if (confirmRemoval) {
+            AlertDialog(
+                onDismissRequest = { confirmRemoval = false },
+                title = { Text(uiString(R.string.forge_workout_remove_import)) },
+                text = { Text(uiString(com.noop.ui.forge.removeImportMessage(row.source))) },
+                confirmButton = {
+                    TextButton(onClick = { confirmRemoval = false; onDelete(row) }) {
+                        Text(uiString(R.string.l10n_workouts_screen_delete_f6fdbe48), color = Palette.statusCritical)
+                    }
+                },
+                dismissButton = { TextButton(onClick = { confirmRemoval = false }) { Text(uiString(R.string.forge_bp_cancel)) } },
+            )
         }
         // Sub-menu of common sports for re-labelling a detected bout.
         DropdownMenu(expanded = relabelOpen, onDismissRequest = { relabelOpen = false }) {
@@ -2150,9 +2222,9 @@ internal fun ManualWorkoutDialog(
         WorkoutEditing.preservingCaptured(base, editing)
     }
 
-    AlertDialog(
+    // A full page with Cancel and Add on top, as iOS's `ForgeWorkoutEditor` sheet (owner 2026-12-13).
+    NoopPageDialog(
         onDismissRequest = onDismiss,
-        containerColor = Palette.surfaceOverlay,
         title = {
             // A small Effort-world glyph so the dialog reads as part of the workouts (amber) world.
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2171,12 +2243,16 @@ internal fun ManualWorkoutDialog(
                     )
                 }
                 Spacer(Modifier.width(10.dp))
-                Text(if (editing == null) uiString(R.string.cx_add_workout) else uiString(R.string.cx_edit_workout),
-                    style = NoopType.title2, color = Palette.textPrimary)
+                Column {
+                    Text(if (editing == null) uiString(R.string.cx_add_workout) else uiString(R.string.cx_edit_workout),
+                        style = NoopType.title2, color = Palette.textPrimary)
+                    Text(uiString(if (editing == null) R.string.cx_add_workout_subtitle else R.string.cx_edit_workout_subtitle),
+                        style = NoopType.footnote, color = Palette.textSecondary)
+                }
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SportPickerField(sport, onChange = { sport = it })
                 SpanTimeField(
                     uiString(R.string.l10n_workouts_screen_started_faa9e7e7),
@@ -2205,16 +2281,26 @@ internal fun ManualWorkoutDialog(
                         durationMin = WorkoutEditing.spanDurationMin(startMillis / 1000L, picked / 1000L).toString()
                     },
                 )
-                DialogField(
-                    "Duration (minutes)", durationMin,
-                    onChange = { typed ->
-                        durationMin = typed
-                        typed.trim().toIntOrNull()?.takeIf { it > 0 }?.let { m ->
-                            endMillis = WorkoutEditing.endForDuration(startMillis / 1000L, m) * 1000L
-                        }
-                    },
-                    numeric = true,
-                )
+                // Minus and plus in steps of five, as iOS's duration stepper.
+                val minutes = durationMin.toIntOrNull() ?: 45
+                val setMinutes = { m: Int ->
+                    val next = m.coerceIn(1, 24 * 60)
+                    durationMin = next.toString()
+                    endMillis = WorkoutEditing.endForDuration(startMillis / 1000L, next) * 1000L
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(com.noop.core.StudioText.t("Duration"), style = NoopType.body, color = Palette.textPrimary,
+                         modifier = Modifier.weight(1f))
+                    Text(if (minutes < 60) androidx.compose.ui.res.stringResource(R.string.forge_tw_min, minutes)
+                         else androidx.compose.ui.res.stringResource(R.string.forge_day_h_min, minutes / 60, minutes % 60),
+                         style = NoopType.body, color = Palette.textSecondary)
+                    androidx.compose.material3.TextButton(enabled = minutes > 1, onClick = { setMinutes(minutes - 5) }) {
+                        Text("−", style = NoopType.title2)
+                    }
+                    androidx.compose.material3.TextButton(enabled = minutes < 24 * 60, onClick = { setMinutes(minutes + 5) }) {
+                        Text("+", style = NoopType.title2)
+                    }
+                }
                 DialogField("Distance ($distUnit, optional)", distance, onChange = { distance = it }, numeric = true)
                 DialogField("Avg HR (bpm, optional)", avgHr, onChange = { avgHr = it }, numeric = true)
                 DialogField("Calories (kcal, optional)", kcal, onChange = { kcal = it }, numeric = true)

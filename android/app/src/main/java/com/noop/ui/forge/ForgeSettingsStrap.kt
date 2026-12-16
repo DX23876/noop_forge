@@ -14,11 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Battery5Bar
 import androidx.compose.material.icons.rounded.DeviceHub
-import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -110,44 +107,24 @@ private fun StrandTone.badge(): ForgeBadgeTone = when (this) {
 }
 
 /**
- * The Strap page as iOS `ForgeStrapSettingsView` has it: the device row, then one row each for the connection page,
- * recording and battery, and double-tap and buzz, then Devices. Each row opens the page that holds those controls.
+ * The Strap page as iOS `ForgeStrapSettingsView` draws it: the connection card and its switches, Continuous HRV and
+ * Power saving on the page itself, then Strap Actions and Devices, then heart-rate sharing.
  */
 @Composable
 internal fun StrapSettingsPage(viewModel: AppViewModel, onOpenPage: (ForgeSettingsPage) -> Unit,
                                onOpenSub: (ForgeSettingsSub) -> Unit) {
-    val live by viewModel.live.collectAsStateWithLifecycle()
-    val name by viewModel.activeDeviceName.collectAsStateWithLifecycle()
-    val syncing = rememberDebouncedSyncing(live.backfilling)
-    val status = when (StrapRowStatus.of(named = name != null, onAir = live.connected, syncing = syncing,
-                                         charging = null, batteryPct = live.batteryPct)) {
-        StrapRow.None -> stringResource(R.string.forge_more_device_none)
-        StrapRow.Disconnected -> stringResource(R.string.forge_strap_disconnected)
-        StrapRow.Syncing -> stringResource(R.string.forge_qa_syncing)
-        StrapRow.Battery -> stringResource(R.string.forge_qa_connected_battery, live.batteryPct!!.roundToInt())
-        else -> stringResource(R.string.forge_strap_connected)
-    }
-    val green = ForgeTokens.Color.systemGreen.resolve()
+    // As iOS's `ForgeStrapSettingsView`: the connection card with its switches, then Continuous HRV and Power
+    // saving (no own Battery & Recording row), then Strap Actions and Devices, then heart-rate sharing last.
+    StrapConnectionSettings(viewModel, onOpenSub, withHeartRateSharing = false)
+    BatteryRecordingSettings(viewModel)
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-        // Its own symbol: the row below it is the connection page and wears the antenna.
-        HubRow(Icons.Rounded.Watch, green, name ?: stringResource(R.string.nav_devices), status) {
-            onOpenSub(ForgeSettingsSub.Devices)
-        }
-    }
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-        HubRow(Icons.Rounded.SettingsInputAntenna, green, stringResource(ForgeSettingsSub.StrapConnection.titleRes),
-               stringResource(R.string.fsw8_strap_conn_sub)) { onOpenSub(ForgeSettingsSub.StrapConnection) }
-        HubDivider()
-        HubRow(Icons.Rounded.Battery5Bar, green, stringResource(ForgeSettingsPage.BatteryRecording.titleRes),
-               stringResource(ForgeSettingsPage.BatteryRecording.subtitleRes)) { onOpenPage(ForgeSettingsPage.BatteryRecording) }
-        HubDivider()
         HubRow(Icons.Rounded.TouchApp, ForgeTokens.Color.systemOrange.resolve(), stringResource(ForgeSettingsPage.StrapActions.titleRes),
                stringResource(ForgeSettingsPage.StrapActions.subtitleRes)) { onOpenPage(ForgeSettingsPage.StrapActions) }
-    }
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+        HubDivider()
         HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemIndigo.resolve(), stringResource(R.string.nav_devices),
                stringResource(R.string.fsp2_devices_detail)) { onOpenSub(ForgeSettingsSub.Devices) }
     }
+    HeartRateSharingLink(onOpenSub)
 }
 
 /** A full-width action in the card, filled in the accent for the main one and quiet for the other. */
@@ -168,7 +145,8 @@ private fun RowScope.StrapAction(text: String, primary: Boolean, enabled: Boolea
  * way to heart-rate sharing. The Android-only controls that keep the link alive sit in their own card below.
  */
 @Composable
-internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
+internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit,
+                                     withHeartRateSharing: Boolean = true) {
     val context = LocalContext.current
     val live by viewModel.live.collectAsStateWithLifecycle()
     val advertisingNameProbe by viewModel.advertisingNameProbe.collectAsStateWithLifecycle()
@@ -177,17 +155,22 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
 
     val state = strapLinkState(live.encryptedBond, live.bonded, live.connected)
     // No header: "Strap" under the Strap page head would only repeat it (iOS hides it the same way).
-    SettingsCard(title = null, blurb = stringResource(R.string.fsp2_strap_blurb)) {
+    // No footer either: iOS's strap card has none.
+    SettingsCard(title = null, blurb = null) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
                 ForgeBadgePill(stringResource(strapLinkTitleRes(state)),
                                strapTone(live.encryptedBond, live.bonded, live.connected).badge())
-                live.batteryPct?.let { pct ->
-                    val charging = live.charging == true
-                    ForgeBadgePill(
-                        stringResource(if (charging) R.string.fsp2_battery_pill_charging else R.string.fsp2_battery_pill,
-                                       pct.roundToInt()),
-                        when (batteryTone(pct)) { StrandTone.Positive -> ForgeBadgeTone.Good; else -> ForgeBadgeTone.Attention })
+                // The one strap battery status (iOS `StrapBatteryPill`): live, the level in its band; otherwise the last
+                // level with when it was read, in a quiet tone, so yesterday's number never reads like a current one.
+                rememberStrapBatteryStatus(viewModel)?.let { st ->
+                    st.pill?.takeIf { st.active }?.let { pill ->
+                        ForgeBadgePill(pill, when {
+                            !st.isLive -> ForgeBadgeTone.Neutral
+                            st.tone == "positive" -> ForgeBadgeTone.Good
+                            else -> ForgeBadgeTone.Attention
+                        })
+                    }
                 }
             }
             Text(stringResource(strapLinkDetailRes(live.encryptedBond, live.bonded, live.connected, live.scanning)),
@@ -252,7 +235,13 @@ internal fun StrapConnectionSettings(viewModel: AppViewModel, onOpen: (ForgeSett
     }
 
     KeepConnectedCard(viewModel)
-    StepsCard(onOpen)
+    // The steps live with the data sources, as on iOS (`SettingsView.stepsSection`).
+    if (withHeartRateSharing) HeartRateSharingLink(onOpen)
+}
+
+/** The way to heart-rate sharing, the last group of the Strap page as on iOS. */
+@Composable
+private fun HeartRateSharingLink(onOpen: (ForgeSettingsSub) -> Unit) {
     SettingsCard(title = stringResource(R.string.fsp2_hrs_title), blurb = stringResource(R.string.fsp2_hrs_blurb)) {
         LinkRow(stringResource(R.string.fsp2_hrs_title), null) { onOpen(ForgeSettingsSub.HeartRateSharing) }
     }
@@ -327,7 +316,7 @@ private fun KeepConnectedCard(viewModel: AppViewModel) {
 
 /** Step correction and the step estimate (iOS `stepsCard`): only needed when the step count looks wrong. */
 @Composable
-private fun StepsCard(onOpen: (ForgeSettingsSub) -> Unit) {
+internal fun StepsCard(onOpen: (ForgeSettingsSub) -> Unit) {
     val context = LocalContext.current
     val profile = remember { ProfileStore.from(context) }
     var revision by remember { mutableIntStateOf(0) }

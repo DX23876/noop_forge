@@ -206,8 +206,13 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                             if (!g.complete) Text(uiString(R.string.gp_phase_of, g.index + 1, g.count),
                                                   style = NoopType.caption, color = Palette.textSecondary)
                         }
-                        if (!g.complete) androidx.compose.material3.TextButton(onClick = { vm.skipWorkoutPhase() }) {
-                            Text(uiString(R.string.gp_skip))
+                        // Skip or make the phase longer (owner 2026-12-12); pause is the workout's own, as on iOS.
+                        if (!g.complete) {
+                            val longer = remember { IntervalCore.words().optString("longer") }
+                            androidx.compose.material3.TextButton(onClick = { vm.extendWorkoutPhase() }) { Text(longer) }
+                            androidx.compose.material3.TextButton(onClick = { vm.skipWorkoutPhase() }) {
+                                Text(uiString(R.string.gp_skip))
+                            }
                         }
                     }
                     g.remaining?.takeIf { !g.complete }?.let { left ->
@@ -217,6 +222,9 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                         Text(uiString(R.string.gp_left, text), style = NoopType.subhead, color = Palette.textPrimary)
                     }
                     g.paceText?.takeIf { !g.complete }?.let { Text(it, style = NoopType.caption, color = Palette.textSecondary) }
+                    g.untilLine?.takeIf { !g.complete }?.let {
+                        Text(it, style = NoopType.caption, color = Palette.textSecondary)
+                    }
                 }
             }
 

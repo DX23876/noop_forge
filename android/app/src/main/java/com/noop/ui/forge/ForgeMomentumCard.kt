@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.MilitaryTech
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.Hotel
@@ -61,7 +64,8 @@ internal val MOMENTUM_DESTINATIONS = setOf("goalJourney", "plan", "liveSession",
 @Composable
 internal fun MomentumMessageCard(message: CoreMomentum.Message, compact: Boolean = false,
                                  onOpen: (() -> Unit)? = null, onHide: (() -> Unit)? = null,
-                                 onDestination: ((String) -> Unit)? = null, onAskCoach: (() -> Unit)? = null) {
+                                 onDestination: ((String) -> Unit)? = null, onAskCoach: (() -> Unit)? = null,
+                                 onAnswered: () -> Unit = {}) {
     val colors = Forge.colors
     val tint = when (message.tone) {
         "positive" -> colors.charge
@@ -92,6 +96,7 @@ internal fun MomentumMessageCard(message: CoreMomentum.Message, compact: Boolean
             }
             val detail = if (compact) message.actionLine ?: message.detail else message.detail
             if (detail.isNotBlank()) Text(detail, style = Forge.type.subhead, color = colors.textSecondary)
+            if (!compact) MomentumAnswers(message, tint, onAnswered)
             if (!compact) {
                 if (message.actionLine != null && message.actionLine != detail) {
                     Text(message.actionLine, style = Forge.type.body, color = colors.text)
@@ -145,6 +150,9 @@ internal fun momentumIcon(kind: String): androidx.compose.ui.graphics.vector.Ima
     "goalCheckIn" -> Icons.Rounded.TrackChanges
     "trainingAdvice" -> Icons.Rounded.SportsGymnastics
     "trainingNote" -> Icons.Rounded.AutoAwesome
+    "morningTalk" -> Icons.Rounded.WbTwilight
+    "workoutMoment" -> Icons.Rounded.MilitaryTech
+    "experimentReminder" -> Icons.Rounded.Science
     else -> Icons.Rounded.FavoriteBorder
 }
 
@@ -155,7 +163,8 @@ internal fun momentumIconOrNull(kind: String): androidx.compose.ui.graphics.vect
 private val MOMENTUM_KINDS = setOf(
     "statusOverride", "calibrating", "planDeviation", "weeklyTrainingGoal", "milestone", "weightMilestone", "restDayNeeded",
     "recoveryRead", "trainingSuggestion", "stepGoal", "stepsBelowUsual", "sleepCatchUp", "streak", "hrvTrend", "healthAlert",
-    "bedtimeTarget", "strapBattery", "cyclePhase", "goalCheckIn", "trainingAdvice", "trainingNote",
+    "bedtimeTarget", "strapBattery", "cyclePhase", "goalCheckIn", "trainingAdvice", "trainingNote", "morningTalk",
+    "workoutMoment", "experimentReminder",
 )
 
 /**
@@ -172,7 +181,7 @@ private fun CompactMomentumCard(message: CoreMomentum.Message, tint: androidx.co
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(momentumIcon(message.kind), contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
                 androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.forge_momentum_title).uppercase(), style = Forge.type.overline,
+                Text(stringResource(R.string.forge_momentum_title), style = Forge.type.overline,
                      color = colors.textSecondary, modifier = Modifier.weight(1f).semantics { heading() })
                 Text(stringResource(R.string.forge_momentum_all), style = Forge.type.footnote, color = colors.accent)
                 Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))

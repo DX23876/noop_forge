@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandAnalytics
 #if os(iOS)
 import UIKit
 #elseif os(macOS)
@@ -385,8 +386,14 @@ struct SmartAlarmView: View {
                 // The time itself lives in the wake-time card above, shared with the reminder. This card
                 // only decides WHETHER and on which days the strap buzzes at it.
                 if behavior.smartAlarmEnabled {
+                    #if os(iOS)
                     Divider().overlay(StrandPalette.hairline)
-                    alarmWeekdayPicker
+                    followPhoneAlarmSection
+                    #endif
+                    if !followsPhoneAlarm {
+                        Divider().overlay(StrandPalette.hairline)
+                        alarmWeekdayPicker
+                    }
                     // #864: a WHOOP 5/MG only arms its firmware alarm when Protocol probes is on (see
                     // BLEManager.armStrapAlarm, which logs "not armed" and returns otherwise). Without this
                     // branch the card claimed "Armed on the strap itself" to a 5/MG owner whose strap was
@@ -448,8 +455,60 @@ struct SmartAlarmView: View {
             // Deselecting a day leaves its per-day time alone: the reminder still fires that evening and
             // still reads it, and the time is back as it was if the day is selected again.
             .onChangeCompat(of: behavior.smartAlarmWeekdays) { _ in model.applySmartAlarm() }
+            .onChangeCompat(of: behavior.smartAlarmFollowsPhone) { _ in model.applySmartAlarm() }
         }
     }
+
+    #if os(iOS)
+    /// "Use the phone's alarm": the strap buzzes at the phone's next alarm instead of the schedule, so the wearer
+    /// sets one alarm. An iPhone does not let apps read its alarms, so a personal Shortcuts automation hands the time
+    /// over through `SetStrapAlarmIntent`; the steps to build it sit right here. When it is on, the hero's date line
+    /// says the time is the phone's; this section never repeats the time.
+    @ViewBuilder private var followPhoneAlarmSection: some View {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Use the phone's alarm")
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text("The strap buzzes when your phone's next alarm goes off, so you only set one alarm. If no alarm is set on your phone, the strap stays quiet.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Toggle("", isOn: $behavior.smartAlarmFollowsPhone)
+                .labelsHidden().toggleStyle(.switch).appleInspiredTint("alarms")
+                .accessibilityLabel("Use the phone's alarm")
+        }
+        .frame(minHeight: 42)
+        if behavior.smartAlarmFollowsPhone {
+            if resolvedStrapAlarm(from: Date()).fire == nil {
+                Text("NOOP has no phone alarm right now, so the strap stays quiet.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.statusWarningForeground)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    Text("Your iPhone does not let apps read its alarms, so a Shortcuts automation hands the time to NOOP each evening.")
+                    Text("1. In the Shortcuts app, open Automation and add an automation that runs every evening, for example at 21:00. Let it run without asking.")
+                    Text("2. Add the Clock action \"Get All Alarms\" and pick the alarm you wake up to.")
+                    Text("3. Add NOOP's \"Set Strap Alarm\" action with that alarm's time. On nights without an alarm, use \"Clear Strap Alarm\" instead.")
+                }
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, NoopMetrics.space2)
+            } label: {
+                Text("How to set it up")
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+            }
+            .tint(StrandPalette.textSecondary)
+        }
+    }
+    #endif
 
     /// The one wake schedule on this screen: a base time plus optional per-day times.
     ///
@@ -480,7 +539,13 @@ struct SmartAlarmView: View {
                             .font(StrandFont.body)
                             .foregroundStyle(StrandPalette.textPrimary)
                         // Says when this time wakes anybody, beside the picker people actually read.
-                        Text(watchActive ? "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on." : "Your strap alarm and the wind-down reminder both use this time. It only wakes you when the strap alarm is on.")
+                        Text(followsPhoneAlarm
+                             ? (watchActive
+                                ? "The wind-down reminder uses this time. Your watch alarm follows your phone's alarm instead."
+                                : "The wind-down reminder uses this time. Your strap alarm follows your phone's alarm instead.")
+                             : (watchActive
+                                ? "Your watch alarm and the wind-down reminder both use this time. It only wakes you when the watch alarm is on."
+                                : "Your strap alarm and the wind-down reminder both use this time. It only wakes you when the strap alarm is on."))
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -658,9 +723,24 @@ struct SmartAlarmView: View {
     /// `from` is a parameter so the ticking countdown re-resolves against the clock it is given rather
     /// than a `Date()` captured somewhere else.
     private func nextStrapAlarm(from now: Date = Date()) -> Date? {
-        NextStrapAlarm.date(enabled: behavior.smartAlarmEnabled, willArm: strapAlarmWillArm,
-                            minutes: behavior.smartAlarmMinutes, weekdays: behavior.smartAlarmWeekdays,
-                            overrides: overrides, from: now)
+        resolvedStrapAlarm(from: now).fire
+    }
+
+    /// The next fire with where its time came from ("Use the phone's alarm"), from the same resolver.
+    private func resolvedStrapAlarm(from now: Date) -> NextStrapAlarm.Resolved {
+        NextStrapAlarm.resolve(enabled: behavior.smartAlarmEnabled, willArm: strapAlarmWillArm,
+                               minutes: behavior.smartAlarmMinutes, weekdays: behavior.smartAlarmWeekdays,
+                               overrides: overrides, followsPhone: followsPhoneAlarm,
+                               phoneAlarmEpoch: behavior.phoneAlarmEpoch, from: now)
+    }
+
+    /// "Use the phone's alarm" is an iPhone setting: a Mac has no phone alarm to follow.
+    private var followsPhoneAlarm: Bool {
+        #if os(iOS)
+        behavior.smartAlarmFollowsPhone
+        #else
+        false
+        #endif
     }
 
     /// The next alarm as a weekday, date and time: "Mon 21 Sep 10:28".
@@ -673,8 +753,14 @@ struct SmartAlarmView: View {
     /// two lines two clocks up to a tick apart, and `nextSmartAlarmDate` returns the next strictly-future
     /// fire: straddle that moment and the countdown says "less than a minute" while the stamp names
     /// tomorrow. Two lines disagreeing about one fact is the exact defect this screen exists to remove.
+    ///
+    /// The one place the screen says where the time came from when it is the phone's alarm, so the source is
+    /// stated once, beside the moment it explains.
     private func nextStrapAlarmStamp(from now: Date = Date()) -> String? {
-        nextStrapAlarm(from: now).map { NextStrapAlarm.Style.app.format($0, skeleton: "EEE d MMM") }
+        let resolved = resolvedStrapAlarm(from: now)
+        guard let fire = resolved.fire else { return nil }
+        let stamp = NextStrapAlarm.Style.app.format(fire, skeleton: "EEE d MMM")
+        return resolved.source == .phone ? String(localized: "\(stamp), from your phone alarm") : stamp
     }
 
     /// How long until the strap alarm next buzzes, as "18 hours, 6 minutes", or nil when no alarm is set.

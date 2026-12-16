@@ -14,7 +14,9 @@ import org.json.JSONObject
 /** The stored profile passed to Swift for goal-energy reads; the core resolves formulas and energy. */
 internal fun JSONObject.withGoalProfile(profile: ProfileStore): JSONObject = put("energyProfile", JSONObject()
     .put("weightKg", profile.weightKg).put("heightCm", profile.heightCm)
-    .put("age", profile.age).put("maxHR", profile.hrMax))
+    .put("age", profile.age).put("maxHR", profile.hrMax)
+    // The date of birth, for the exact age the AgeLess line prices with; the energy math keeps whole years.
+    .put("dobMillis", profile.dateOfBirthMillis))
     // The aerobic ceiling beside it, so goals and the energy reads scale workouts as the daily pass does.
     .put("manualVO2max", profile.vo2maxManual).put("manualVO2maxDay", profile.vo2maxManualDay)
     .put("manualVO2maxWeightKg", profile.vo2maxManualWeightKg).put("activityLevelOverride", profile.activityLevelOverride)

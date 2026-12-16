@@ -38,6 +38,8 @@ object ForgeDemoStart {
         object Cycle : Target
         object WeeklyReport : Target
         object WeekPlan : Target
+        /** The strap's battery page (iOS `TabRoute.battery`, `--demo-route battery` on Android). */
+        object Battery : Target
         /** The You page behind the profile photo, which the shell opens itself. */
         object You : Target
     }
@@ -71,7 +73,7 @@ object ForgeDemoStart {
         "ageless" to MoreDest.AgeLess, "forgeageless" to MoreDest.AgeLess,
         "rhythmage" to MoreDest.RhythmAge, "rhythm" to MoreDest.BeatRhythm,
         "labbook" to MoreDest.Biomarkers, "stress" to MoreDest.Stress, "ecg" to MoreDest.Ecg,
-        "live" to MoreDest.Live, "breathe" to MoreDest.Breathe, "intervals" to MoreDest.Intervals,
+        "live" to MoreDest.Live, "breathe" to MoreDest.Breathe,
         "hydration" to MoreDest.Hydration, "alarms" to MoreDest.Alarms,
         "intelligence" to MoreDest.Scoring, "journal" to MoreDest.Journal,
     )
@@ -108,13 +110,14 @@ object ForgeDemoStart {
             key == "forgecycle" -> Target.Cycle
             key == "weekly" -> Target.WeeklyReport
             key == "weekplan" -> Target.WeekPlan
+            key == "battery" -> Target.Battery
             else -> moreRoutes[key]?.let { Target.More(it) }
         }
     }
 
     /** Every route name this build can open, for the screenshot tool's self-check. */
     internal fun knownRoutes(): Set<String> =
-        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan")
+        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "battery")
 
     private class Parsed(val tab: ForgeTab?, val target: Target?)
 
@@ -202,6 +205,11 @@ object ForgeDemoStart {
             }
             Target.WeekPlan -> ForgeOverlayPage(onDismiss = close) {
                 ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeekPlanPage(viewModel, onBack = close, onSchedule = {}, onAsk = null) }
+            }
+            Target.Battery -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                    ForgeStrapBatteryPage(viewModel, onBack = close, onDevices = { open = Target.Settings(null, ForgeSettingsSub.DevicesSources) })
+                }
             }
             else -> Unit
         }

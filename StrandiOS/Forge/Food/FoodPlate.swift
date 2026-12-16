@@ -22,11 +22,9 @@ struct FoodPlate: View {
         ZStack {
             GlowRing(fraction: goal.map { eaten / max(1, $0) } ?? 0, value: 0, format: Self.blank,
                      color: ForgeColor.food, diameter: Self.outer.diameter * scale, lineWidth: Self.outer.line * scale, overflow: true)
-                .shadow(color: ForgeColor.food.opacity(0.55), radius: 12)
             ForEach(Array(macros.enumerated()), id: \.offset) { index, macro in
                 GlowRing(fraction: macro.share, value: 0, format: Self.blank, color: macro.tint,
                          diameter: Self.inner[index] * scale, lineWidth: Self.innerLine * scale, overflow: true)
-                    .shadow(color: macro.tint.opacity(0.5), radius: 8)
             }
             centre
         }

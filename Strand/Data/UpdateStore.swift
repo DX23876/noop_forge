@@ -215,6 +215,41 @@ final class UpdateStore: ObservableObject {
         return isNew
     }
 
+    /// Stores the coach's own words for a letter (`AppMessage.letter`).
+    func setLetterText(_ id: String, text: String) {
+        var inbox = messageInbox
+        inbox.setLetter(id, text: text)
+        messageInbox = inbox
+    }
+
+    /// Puts a written daily letter in the list with its words and question (`CoachDailyLetters`). Returns whether
+    /// it is new.
+    @discardableResult
+    func postDailyLetter(_ draft: CoachDailyLetters.Draft, now: Date = Date()) -> Bool {
+        var inbox = messageInbox
+        let isNew = inbox.postDailyLetter(draft, now: Int(now.timeIntervalSince1970))
+        messageInbox = inbox
+        return isNew
+    }
+
+    /// Yes or no on an evening letter's question, kept on the letter; the caller saves it to the journal.
+    func answerLetterQuestion(_ id: String, answer: Bool) -> LetterQuestion? {
+        var inbox = messageInbox
+        let question = inbox.answerQuestion(id, answer: answer)
+        messageInbox = inbox
+        return question
+    }
+
+    /// The unread letter to open by itself now, marked so it opens once (`CoachLetterMode.popup`).
+    func popupLetter(defaults: UserDefaults = .standard) -> AppMessage? {
+        var inbox = messageInbox
+        guard let id = inbox.popupLetter(mode: CoachLetterMode.current(defaults: defaults), now: Self.nowSeconds) else {
+            return nil
+        }
+        messageInbox = inbox
+        return inbox.messages.first { $0.id == id }
+    }
+
     func markMessageRead(_ id: String) {
         var inbox = messageInbox
         inbox.markRead(id, now: Self.nowSeconds)
@@ -228,6 +263,14 @@ final class UpdateStore: ObservableObject {
     }
 
     /// Takes every message of a kind off the list, for a fact that stopped being true.
+    /// Removes the messages whose id starts with `prefix` (one answered letter), leaving the rest as they are.
+    func removeMessages(idPrefix prefix: String) {
+        guard messageInbox.messages.contains(where: { $0.id.hasPrefix(prefix) }) else { return }
+        var inbox = messageInbox
+        inbox.remove(idPrefix: prefix)
+        messageInbox = inbox
+    }
+
     func removeMessages(_ kind: AppMessageKind) {
         guard messageInbox.messages.contains(where: { $0.kind == kind }) else { return }
         var inbox = messageInbox

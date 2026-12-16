@@ -45,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -112,7 +111,8 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onProfile),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
                 ProfileAvatar(64.dp)
-                Text(stringResource(R.string.forge_you_profile), style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
+                // The wearer's name once given, as iOS's header.
+                Text(ProfileStore.from(LocalContext.current).name.ifBlank { stringResource(R.string.forge_you_profile) }, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.text, modifier = Modifier.weight(1f))
                 // The strap's runtime left beside its ring, as iOS's `ForgeYouStrapRuntime`: the battery page's own
                 // estimate and wording, hidden while charging or before an estimate can be trusted.
@@ -135,7 +135,7 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.surface.copy(alpha = 0.72f))
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(forgeCardSurface())
                     .clickable(role = Role.Button, onClick = onSettings).padding(horizontal = ForgeMetrics.space4, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Icon(Icons.Rounded.Settings, null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
@@ -178,7 +178,7 @@ private fun YouFact(icon: ImageVector, label: String, value: String, source: Str
                     onClick: (() -> Unit)?) {
     val colors = Forge.colors
     val shape = RoundedCornerShape(16.dp)
-    Row(modifier.clip(shape).background(colors.surface.copy(alpha = 0.72f))
+    Row(modifier.clip(shape).background(forgeCardSurface())
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -249,8 +249,8 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
     val colors = Forge.colors
     val tint = item.tint()
     val shape = RoundedCornerShape(if (tall) 24.dp else 20.dp)
-    Box(modifier.clip(shape).background(colors.surface.copy(alpha = 0.72f))
-            .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.02f))))
+    // Neutral, the colour on the symbol only (calm-chrome round, 2026-12-14, as iOS).
+    Box(modifier.clip(shape).background(forgeCardSurface())
             .clickable(role = Role.Button, onClick = onClick)) {
         if (tall) {
             Column(Modifier.fillMaxWidth().heightIn(min = 190.dp).padding(ForgeMetrics.space4), verticalArrangement = Arrangement.SpaceBetween) {

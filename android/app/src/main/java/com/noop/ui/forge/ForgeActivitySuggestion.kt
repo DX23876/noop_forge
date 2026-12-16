@@ -116,6 +116,17 @@ internal fun whenLine(r: CoreActivity.Result, item: CoreActivity.Item, withMinut
     return fill(format, args, item.minutes)
 }
 
+/** "Like on Tuesday: Cycling?" in the catalogue's words (core label `likeOn`). */
+internal fun likeLine(r: CoreActivity.Result, startSec: Long, kind: String): String =
+    fill(r.label("likeOn"), listOf(likeDay(startSec), kindName(r, kind)), 0)
+
+/** The day of the example session, as iOS `likeDay`: its weekday within the last week, else its date. */
+internal fun likeDay(startSec: Long, nowMs: Long = System.currentTimeMillis()): String {
+    val at = Date(startSec * 1000)
+    return if (nowMs - startSec * 1000 < 6 * 86_400_000L) java.text.SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format(at)
+    else android.text.format.DateFormat.format(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "dMMM"), at).toString()
+}
+
 /** Fills `%@`/`%1$@` and `%lld` the way the catalog writes them. */
 internal fun fill(format: String, strings: List<String>, number: Long): String {
     var next = 0
@@ -194,6 +205,10 @@ private fun SuggestionCard(r: CoreActivity.Result, item: CoreActivity.Item, more
             // wording comes from the same catalogue the iPhone reads.
             if (item.strapStepsMissing) {
                 Text(r.label("times.rough"), style = Forge.type.caption, color = colors.textSecondary)
+            }
+            // The kind came first because the wearer's own closest sessions were of it (core `ActivityLikeBefore`).
+            item.likeBefore?.let { like ->
+                Text(likeLine(r, like, item.likelyKind), style = Forge.type.footnote, color = colors.textSecondary)
             }
             // One row of three compact answers, as on iOS: save as the most likely kind, the rest behind one menu,
             // "Not training" to discard it for good.

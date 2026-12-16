@@ -64,7 +64,7 @@ internal fun StagesVsTypicalCard(deep: Double, rem: Double, light: Double, days:
     val total = deep + rem + light
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         Column {
-            Text(stringResource(R.string.forge_sl_last_night).uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary)
+            Text(stringResource(R.string.forge_sl_last_night), style = Forge.type.overline, color = Forge.colors.textSecondary)
             Text(stringResource(R.string.forge_sl_vs_typical), style = Forge.type.title2, color = Forge.colors.text)
         }
         ForgeCard(Modifier.fillMaxWidth()) {
@@ -86,7 +86,7 @@ private fun StageRow(label: String, last: Double, typical: Double?, nightTotal: 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(12.dp).background(color, RoundedCornerShape(3.dp)))
             Spacer(Modifier.width(8.dp))
-            Text(label.uppercase(Locale.getDefault()), style = Forge.type.overline, color = colors.text, maxLines = 1)
+            Text(label, style = Forge.type.overline, color = colors.text, maxLines = 1)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.forge_percent, share), style = Forge.type.captionNumber, color = color)
             Spacer(Modifier.weight(1f))
@@ -129,13 +129,13 @@ internal fun AsleepDurationCard(days: List<DailyMetric>) {
     fun h(v: Double) = String.format(Locale.getDefault(), "%.1f h", v)
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         Column {
-            Text(stringResource(R.string.forge_sl_trend).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+            Text(stringResource(R.string.forge_sl_trend), style = Forge.type.overline, color = colors.textSecondary)
             Text(stringResource(R.string.forge_sl_asleep_duration), style = Forge.type.title2, color = colors.text)
         }
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.forge_sl_hours_asleep).uppercase(), style = Forge.type.overline,
+                    Text(stringResource(R.string.forge_sl_hours_asleep), style = Forge.type.overline,
                          color = colors.textSecondary)
                     Text(stringResource(R.string.forge_sl_trailing30), style = Forge.type.subhead, color = colors.textSecondary)
                 }
@@ -203,7 +203,7 @@ internal fun ForgeSleepMarkCard(viewModel: com.noop.ui.AppViewModel) {
             Column(Modifier.weight(1f)) {
                 // The new design titles the card alone, as iOS's Sleep tab; the shipped design keeps its "Tap to log" line.
                 if (!ForgeDesign.preview) {
-                    Text(stringResource(R.string.forge_sl_tap_to_log).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+                    Text(stringResource(R.string.forge_sl_tap_to_log), style = Forge.type.overline, color = colors.textSecondary)
                 }
                 Text(stringResource(R.string.l10n_sleep_screen_sleep_marks_8e9b86f0), style = Forge.type.title2, color = colors.text,
                      modifier = if (ForgeDesign.preview) Modifier.padding(horizontal = ForgeMetrics.space1) else Modifier)

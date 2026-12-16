@@ -104,6 +104,24 @@ final class CoreTrendWindowTests: XCTestCase {
         XCTAssertNil(answer?.relative)
     }
 
+    /// From three months on Trends draws one mean per calendar week, dated at the week's first reading, the week
+    /// starting on the wearer's first weekday. 2026-11-01 is a Sunday.
+    func testWeeklyMeansFollowTheFirstWeekday() async throws {
+        let pts = (0...9).map { (day($0), Double($0)) }
+        struct P: Decodable, Equatable { let day: String; let value: Double }
+        func weekly(_ first: Int) async throws -> [P] {
+            let json = await CoreCall.run("trends.window.weekly", String(decoding: try JSONSerialization.data(
+                withJSONObject: ["points": wire(pts), "firstWeekday": first] as [String: Any]), as: UTF8.self))
+            return try JSONDecoder().decode([P].self, from: Data(json.utf8))
+        }
+        // Monday weeks: Sunday alone, Monday to Sunday, then Monday and Tuesday.
+        let monday = try await weekly(2)
+        XCTAssertEqual(monday, [P(day: day(0), value: 0), P(day: day(1), value: 4), P(day: day(8), value: 8.5)])
+        // Sunday weeks: Sunday to Saturday, then Sunday to Tuesday.
+        let sunday = try await weekly(1)
+        XCTAssertEqual(sunday, [P(day: day(0), value: 3), P(day: day(7), value: 8)])
+    }
+
     func testMalformedInputHasNoAnswer() async throws {
         let empty = try await call("trends.window.halves", [:])
         XCTAssertNil(empty)

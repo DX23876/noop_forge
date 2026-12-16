@@ -139,9 +139,16 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.markSeen() } }
     LaunchedEffect(configured) {
         val handed = CoachHandoff.consume()
-        if (handed != null && configured) vm.send(context, handed)
+        // A page's question opens a chat of its own; appended to the last thread it read as part of an older talk
+        // (photo round 2026-12-08).
+        if (handed != null && configured) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.noop.core.CoreCoach.newConversation() }
+            vm.send(context, handed)
+        }
         val card = CoachHandoff.consumeCard()
         if (card != null && configured) vm.askAboutCard(context, card.first, card.second)
+        // Nothing handed over: the coach may open with what is due today, as on the iPhone.
+        if (handed == null && card == null && configured) vm.runOpeningTurns(context)
     }
     // Same day-cycle gate as the liquid Today: the time-of-day sky settles behind the top content when the
     // user hasn't opted out; otherwise the scaffold paints the plain dark canvas.
@@ -383,7 +390,8 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
     // K15: the composer draft is persisted to SharedPreferences so it survives an app relaunch.
     // Restored on first composition, saved on every change. Keyed identically to the iOS twin.
     val draftPrefs = remember { context.getSharedPreferences("noop_coach_draft", android.content.Context.MODE_PRIVATE) }
-    var input by remember { mutableStateOf(draftPrefs.getString("draft", "") ?: "") }
+    // A sentence handed over to finish (the planner's "Tell the coach about you") replaces the stored draft.
+    var input by remember { mutableStateOf(CoachHandoff.consumeComposer() ?: draftPrefs.getString("draft", "") ?: "") }
     // K2: confirmation gate for the destructive "Clear conversation" action.
     var showClearConfirm by remember { mutableStateOf(false) }
     // The corrected key, typed into the editor the rejection message opens. Separate from `input` so a
@@ -579,7 +587,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                      textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 CoachTopicChipsAndroid(chrome) { vm.setTopic(it) }
             }
-            if (sending) CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c))
+            if (sending) CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c), chrome.memoryLine)
             // A page's own questions (its header's coach button) come before the general starters, as on iOS.
             if (chrome.showSuggestions) SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { suggestions }, onPick = { input = it })
             if (onOpenHistory != null && !chrome.isPrivate) {
@@ -616,7 +624,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                 // A5: what the coach is doing until the reply's first words arrive; then the reply itself streams.
                 if ((sending || chrome.transcribing) && messages.lastOrNull()?.role != "assistant") {
                     Spacer(Modifier.height(16.dp))
-                    CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c))
+                    CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c), chrome.memoryLine)
                 }
                 Spacer(Modifier.height(10.dp))
                 // K7: follow-up suggestion chips after each assistant reply (when not mid-send); right after a
@@ -626,7 +634,10 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                               drafts = drafts, onReview = onReviewDraft)
                     Spacer(Modifier.height(10.dp))
                     if (chrome.showSuggestions) {
-                        SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { vm.followUpSuggestions }, onPick = { input = it })
+                        // Never offer what this chat already asked (photo round 2026-12-08).
+                        val asked = messages.filter { it.role == "user" }.map { it.text.trim() }.toSet()
+                        SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { vm.followUpSuggestions }.filterNot { it.trim() in asked },
+                                         onPick = { input = it })
                     }
                 }
             }
@@ -646,16 +657,17 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Filled.Warning, contentDescription = null, tint = Palette.statusCritical, modifier = Modifier.size(18.dp))
+                    // The red stays on the mark, as iOS (calm-chrome round, 2026-12-14).
                     Text(
                         errorMsg,
                         style = NoopType.subhead,
-                        color = Palette.statusCritical,
+                        color = Palette.textPrimary,
                         modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_coach_screen_coach_error_error_ad9c8c46, errorMsg) },
                     )
                 }
                 when (recovery?.first) {
                     "reauthenticate" -> Text(
-                        stringResource(R.string.coach_enter_key_again), style = NoopType.footnote, color = Palette.statusCritical,
+                        stringResource(R.string.coach_enter_key_again), style = NoopType.footnote, color = Palette.accent,
                         modifier = Modifier.clip(RoundedCornerShape(50)).clickable { showKeyEditor = true }.padding(vertical = 4.dp),
                     )
                     "retry", null -> RetryButton(recovery?.second, enabled = !sending) { vm.regenerate() }
@@ -1303,9 +1315,9 @@ private fun RetryButton(waitSeconds: Int?, enabled: Boolean, onRetry: () -> Unit
             .graphicsLayer { alpha = if (ready) 1f else 0.6f },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(Icons.Filled.Refresh, contentDescription = null, tint = Palette.statusCritical, modifier = Modifier.size(16.dp))
+        Icon(Icons.Filled.Refresh, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(16.dp))
         Text(if (ready) stringResource(R.string.coach_retry) else stringResource(R.string.coach_retry_in, left),
-             style = NoopType.footnote, color = Palette.statusCritical)
+             style = NoopType.footnote, color = Palette.accent)
     }
 }
 

@@ -147,6 +147,25 @@ extension Repository {
                                      holdProgression: snapshot.safety.noProgression,
                                      lightWeek: snapshot.comeback.lightWeek,
                                      noCelebrations: snapshot.safety.noCelebrations) { UserDefaults.standard.string(forKey: $0) }
+        // The Training Studio's active plan: its current week and the next ones in the one plan (`StudioPlanSync`).
+        _ = try? await StudioPlanSync.refresh(store: store, today: snapshot.today)
+    }
+
+    /// The cardio lane's daily load up to yesterday, in the unit the Training Load screen and the Studio's forecast
+    /// share (`TrainingLoadEngine.DailyLoad`): priced load per day, zero for a day without cardio, nil for a day whose
+    /// training could not be priced. Days before the wearer's first cardio workout are left out, so they never
+    /// read as rest.
+    func cardioLaneDailyLoads() async -> [TrainingLoadEngine.DailyLoad] {
+        let days = TrainingLoadLanes.lookbackDays
+        let sessions = await trainingSessions(days: days).sessions
+        let resolution = await cardioLoads(for: sessions)
+        let laneHistory = await trainingLaneHistory(days: days)
+        let series = TrainingLoadLanes.cardioSeries(sessions: sessions, resolution: resolution,
+                                                    tzOffsetSeconds: TimeZone.current.secondsFromGMT(),
+                                                    history: laneHistory)
+        return TrainingLoadLanes.cardioDailyLoads(byDay: series.byDay, unknownDays: series.unknownDays,
+                                                  firstCardio: laneHistory.start.cardio,
+                                                  today: Repository.localDayKey(Date()), days: days)
     }
 
     /// The cardio lane's room today (`LaneOutlook.headroom`), read over exactly the history a reading

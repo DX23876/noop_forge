@@ -176,8 +176,8 @@ public enum CoreLongTermGoals {
         let source = try await CoreGoals.source(reader: reader, settings: settings, now: now)
         // The newest AgeLess week the goal is priced against, as Apple's page loads it; nothing while AgeLess is off.
         var week: HealthspanEngine.Inputs?
-        if settings.agelessEnabled, let age = settings.energyProfile?.age, age > 0 {
-            week = await HealthspanSnapshot.latestInputs(repo: CoreAgeLess.Reader(reader: reader, now: now), age: Int(age),
+        if settings.agelessEnabled, let age = settings.agelessAge ?? settings.energyProfile?.age, age > 0 {
+            week = await HealthspanSnapshot.latestInputs(repo: CoreAgeLess.Reader(reader: reader, now: now), age: age,
                                                          sex: settings.profileSex == "female" ? .female : .male)
         }
         return try await CoreGoalState.read(store: reader.store) { context -> Page? in

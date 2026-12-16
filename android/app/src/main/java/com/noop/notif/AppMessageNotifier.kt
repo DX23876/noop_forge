@@ -135,6 +135,9 @@ object MissingNightNotifier {
         DayStreakNotifier.check(context)
         WeekRecapNotifier.check(context)
         CoachMessageNotifier.check(context)
+        DailyLetterNotifier.check(context)
+        HelpTipNotifier.check(context)
+        PatternLetterNotifier.check(context)
         runCatching {
             val (answered, finding) = CoreRhythm.nightCheck(context)
             if (!answered) return
@@ -247,7 +250,94 @@ object WeekRecapNotifier {
             val recap = CoreRhythm.weekRecap(context, firstWeekday) ?: return
             AppMessageNotifier.raise(context, recap.kind, recap.numbers, NOTIF_ID, recap.id,
                                      mayNotify = prefs.getBoolean(KEY_NOTIFY, false), notBeforeSeconds = recap.notBefore)
+            // The coach writes the week as a letter in its own words, one attempt a week (iOS `checkWeekRecap`).
+            if (prefs.getString(com.noop.core.CoreMessages.LETTER_MODE_KEY, "popup") == "off") return
+            val store = UpdateStore.from(context)
+            val row = store.messages.firstOrNull { it.id == recap.id } ?: return
+            // The letter and the words it is written from (`CoachLetterWriting.attempt`): new figures for the week
+            // drop the old prose and allow one more attempt.
+            val attempt = recap.id + "|" + row.body
+            if (prefs.getString(KEY_LETTER_ATTEMPT, null) == attempt) return
+            // The attempt counts only once the coach may write (iOS checks `canWriteLetter` first): a key or consent
+            // added later in the week still gets this week's letter.
+            if (!com.noop.core.CoreCoach.canWriteLetter()) return
+            prefs.edit().putString(KEY_LETTER_ATTEMPT, attempt).apply()
+            val text = com.noop.core.CoreCoach.writeLetter(recap.kind, recap.id, row.body) ?: return
+            store.setLetterText(recap.id, text)
         }
+    }
+
+    /** The same key the iPhone keeps the last attempt under (`CoachLetterWriting.attemptKey`). */
+    private const val KEY_LETTER_ATTEMPT = "messages.letters.attempt"
+}
+
+/**
+ * A tip for the inbox (2026-12-12): one a day in the first two weeks, then "Did you know?" once a week, never a
+ * notification. Twin of `AppModel.checkHelpTip`.
+ */
+object HelpTipNotifier {
+    fun check(context: Context) {
+        runCatching {
+            if (!com.noop.core.SwiftCore.available) return
+            val json = com.noop.core.SwiftCore.call("messages.tip", "{}") ?: return
+            val tip = org.json.JSONObject(json).optJSONObject("tip") ?: return
+            UpdateStore.from(context).postMessage(tip.getString("kind"), id = tip.getString("id"),
+                                                  title = tip.getString("title"), body = tip.getString("body"))
+        }
+    }
+}
+
+/**
+ * The letters of suggestions and experiments (memory coach package 8): an offer that waits and a result that waits for
+ * keep or let go, on the page only, while the owner shows hidden patterns. Twin of `AppModel.checkPatternLetters`.
+ */
+object PatternLetterNotifier {
+    fun check(context: Context) {
+        runCatching {
+            if (!com.noop.core.SwiftCore.available) return
+            val prefs = context.getSharedPreferences(com.noop.core.CorePatternSuggestions.PREFS, Context.MODE_PRIVATE)
+            if (!prefs.getBoolean(com.noop.core.CorePatternSuggestions.SHOW_KEY, false)) return
+            // Letters off: suggestions and results wait on the coach's memory page only.
+            if (com.noop.core.CoreMessages.letterMode(context) == "off") return
+            val store = UpdateStore.from(context)
+            for (letter in com.noop.core.CorePatternSuggestions.letters(context)) {
+                store.postMessage(letter.kind, id = letter.id, title = letter.title, body = letter.body)
+            }
+        }
+    }
+}
+
+/**
+ * The coach's morning and evening letters (2026-12-12): the morning one once the night is scored and never before its
+ * time, the evening one from the wind-down time (19:00 without one). The shared coach writes and posts them; this
+ * delivers the key sentence as a notification unless the coach topic is off. Call off the main thread.
+ * Twin of the iPhone's `dailyLetterIfDue` in `runForgeNotesIfDue`.
+ */
+object DailyLetterNotifier {
+    private const val NOTIF_ID = 4223
+
+    fun check(context: Context) {
+        runCatching {
+            if (!com.noop.core.SwiftCore.available || !com.noop.ui.NoopPrefs.coachEnabled(context)) return
+            val store = UpdateStore.from(context)
+            val alarms = com.noop.alarm.SmartAlarmStore.from(context)
+            val tomorrow = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, 1) }
+            val wake = if (alarms.hasSetWakeTime) alarms.targetFor(tomorrow.get(java.util.Calendar.DAY_OF_WEEK)) else null
+            val draft = com.noop.core.CoreCoach.dailyLetter(store.inboxJson(), eveningStart(context, wake), wake,
+                                                           com.noop.ui.ProfileStore.from(context).name) ?: return
+            val letter = store.postDailyLetter(draft) ?: return
+            if (!letter.isNew || !letter.notify) return
+            if (com.noop.ui.NoopPrefs.of(context).getBoolean(com.noop.core.CoreMessages.topicOffKey("coach"), false)) return
+            AppMessageNotifier.deliver(context, letter.kind, letter.title, letter.headline, NOTIF_ID)
+        }
+    }
+
+    /** Epoch seconds of tonight's evening letter: the wind-down time when that reminder is on, 19:00 otherwise. */
+    internal fun eveningStart(context: Context, wakeTomorrow: Int?): Long {
+        val windDown = com.noop.alarm.WindDownStore.from(context)
+        val minute = wakeTomorrow?.takeIf { windDown.enabled }?.let { windDown.nudgeMinuteOfDay(it) }
+            ?.takeIf { it in (15 * 60) until (24 * 60) } ?: (19 * 60)
+        return java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toEpochSecond() + minute * 60L
     }
 }
 

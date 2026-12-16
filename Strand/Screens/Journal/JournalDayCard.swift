@@ -366,7 +366,7 @@ struct JournalDayCard: View {
         if row.state == "suggested" {
             Task { await model.answer(row.id, yes: row.answer ?? true, amount: row.amount, unit: row.unit,
                                       minute: row.minuteOfDay, duration: row.durationMinutes,
-                                      origin: row.basis == "yesterday" ? .yesterday : .data) }
+                                      origin: row.basis == "yesterday" ? .yesterday : row.basis == "usual" ? .new : .data) }
             return
         }
         switch (row.state, row.answer) {
@@ -808,6 +808,7 @@ struct JournalEntryRow: View, Equatable {
         if isSuggested {
             switch row.basis {
             case "yesterday": parts.append(String(localized: "like yesterday"))
+            case "usual": parts.append(String(localized: "Default"))
             case "measured": parts.append(String(localized: "from your data"))
             case "derived": parts.append(String(localized: "from the times"))
             default: break

@@ -868,17 +868,7 @@ struct PlanReviewCard: View {
         }
     }
 
-    static func regionName(_ region: TrainingBodyRegion) -> String {
-        switch region {
-        case .chest: String(localized: "Chest")
-        case .back: TrainingDisplayNames.region(.back)
-        case .shoulders: String(localized: "Shoulders")
-        case .arms: String(localized: "Arms")
-        case .core: String(localized: "Core")
-        case .legs: String(localized: "Legs")
-        case .other: String(localized: "Other")
-        }
-    }
+    static func regionName(_ region: TrainingBodyRegion) -> String { StudioRegionText.name(region) }
 
     static func dayName(_ day: TrainingWeekday) -> String {
         // TrainingWeekday counts Monday as 1; the calendar's symbols start on Sunday.

@@ -20,6 +20,8 @@ public struct PlannedDay: Codable, Equatable, Sendable, Identifiable {
         case coach
         case runPlan
         case walkPlan
+        /// A dated session of the Training Studio plan (`StudioPlan`), the session itself in `detail`.
+        case studio
     }
 
     /// How hard the day is meant to be. The coach's coarse vocabulary, which every planner can name.
@@ -102,6 +104,18 @@ public struct PlannedDay: Codable, Equatable, Sendable, Identifiable {
         guard intent != .rest, intent != .mobility else { return false }
         return family?.isStrength ?? false
     }
+
+    /// Whether the entry makes its day a diet training day as seen from `today` (decisions 2026-11-30 and S29, kept in
+    /// the core so every platform reads the same days). A past Studio day counts only when it happened, since the
+    /// recorded workouts already say what was done. A routine counts only from `today`, or from its plan's activation
+    /// day `activatedOn` when that is later: a plan is a promise about the days ahead and is never projected into the
+    /// past. Everything else counts as `isTrainingDayForDiet` says.
+    public func countsForDiet(today: String, activatedOn: String? = nil) -> Bool {
+        guard isTrainingDayForDiet else { return false }
+        if source == .studio, day < today { return status == .done }
+        guard source == .routine else { return true }
+        return day >= max(today, activatedOn ?? today)
+    }
 }
 
 /// The days of one week as every planner sees them: the active plan's routines by weekday and per-day override,
@@ -123,6 +137,12 @@ public struct PlannedWeek: Equatable, Sendable {
 
         /// Whether anything on the day is training the diet plan counts (strength or hard).
         public var isTrainingDayForDiet: Bool { items.contains(where: \.isTrainingDayForDiet) }
+
+        /// Whether the diet plan counts the day as seen from `today` (`PlannedDay.countsForDiet`); `activatedOn` gives
+        /// a routine entry's plan activation day.
+        public func countsForDiet(today: String, activatedOn: (PlannedDay) -> String? = { _ in nil }) -> Bool {
+            items.contains { $0.countsForDiet(today: today, activatedOn: activatedOn($0)) }
+        }
     }
 
     /// The first day of the week, "yyyy-MM-dd".
@@ -131,10 +151,11 @@ public struct PlannedWeek: Equatable, Sendable {
     /// Seven days from `start`.
     public let days: [Day]
 
-    /// The order entries of one day are read in: a committed coach session first (it was agreed for that day),
+    /// The order entries of one day are read in: a committed coach session first (it was agreed for that day), then a
+    /// Studio session (the plan that replaces the others while active),
     /// then the plan's routine, then the run and the walk plan. This is the rule Today followed informally
     /// ("a committed coach session, else a routine planned for today"), now in one place.
-    public static let precedence: [PlannedDay.Source] = [.coach, .routine, .runPlan, .walkPlan]
+    public static let precedence: [PlannedDay.Source] = [.coach, .studio, .routine, .runPlan, .walkPlan]
 
     /// The week containing `day`.
     ///

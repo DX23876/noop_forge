@@ -94,6 +94,9 @@ private enum class ExploreRange(val days: Int?, val label: String, val windowNam
     val reachesDeep: Boolean get() = days == null || days > WhoopRepository.RECENT_DAYS_CAP
 }
 
+/** The explorer's data-basis window: thirteen weeks, a quarter (iOS `MetricExplorerView.basisWeeks`). */
+private const val EXPLORE_BASIS_WEEKS = 13
+
 // MARK: - Metric descriptor (Android analogue of MetricCatalog's MetricDescriptor)
 
 /**
@@ -421,6 +424,17 @@ fun TrendsExploreScreen(vm: AppViewModel) {
 
     // Resolve the active window with the macOS sparse-widen rule.
     val series = if (seriesKeyLoaded == selected.key) loadedSeries else emptyList()
+    // How much data stands behind the measure over the last 13 weeks (iOS `MetricExplorerView.basisLine`).
+    val basisContext = androidx.compose.ui.platform.LocalContext.current
+    val basis by androidx.compose.runtime.produceState<com.noop.ui.forge.CoreDataBasis.Line?>(null, series, selected.key) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                com.noop.ui.forge.CoreDataBasis.lines(basisContext, java.time.LocalDate.now(), listOf(
+                    com.noop.ui.forge.CoreDataBasis.Item("m", selected.key, series.map { it.day }, weeks = EXPLORE_BASIS_WEEKS)))
+                    ?.items?.get("m")
+            }.getOrNull()
+        }
+    }
     val effectiveRange = remember(series, range) {
         if (series.isEmpty()) range
         else range.widening.firstOrNull { series.windowFor(it).isNotEmpty() } ?: ExploreRange.All
@@ -502,6 +516,7 @@ fun TrendsExploreScreen(vm: AppViewModel) {
             effectiveRange = effectiveRange,
             range = range,
             fellBack = fellBack,
+            basis = basis,
         )
         }
 
@@ -665,9 +680,11 @@ private fun HeroChartCard(
     effectiveRange: ExploreRange,
     range: ExploreRange,
     fellBack: Boolean,
+    basis: com.noop.ui.forge.CoreDataBasis.Line? = null,
 ) {
     val heroValue = latest?.let { metric.format(it.value) } ?: ","
-    val asOf = latest?.let { "as of ${it.day}" } ?: "no readings yet"
+    // Nothing stored says what is missing in the measure's own words ("No nights yet"), as iOS.
+    val asOf = latest?.let { "as of ${it.day}" } ?: basis?.emptyLine ?: "no readings yet"
     // The range bar above already prints the authoritative reading-count caption; the hero only
     // names its window so the count isn't doubled in one card height.
     val subtitle = if (fellBack) {
@@ -682,6 +699,10 @@ private fun HeroChartCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Overline(metric.title)
                     Text(subtitle, style = NoopType.footnote, color = Palette.textTertiary)
+                    // The quiet basis line under the window: "Measured in 11 of 13 weeks".
+                    if (latest != null) basis?.let { b ->
+                        Text(b.line ?: b.nothingRecent.orEmpty(), style = NoopType.footnote, color = Palette.textTertiary)
+                    }
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(heroValue, style = NoopType.number(20f), color = metric.accent)

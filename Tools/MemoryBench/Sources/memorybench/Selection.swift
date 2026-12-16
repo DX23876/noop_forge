@@ -198,9 +198,9 @@ func recencyHalfLifeDays(_ kind: SemanticSourceKind) -> Double? {
     switch kind {
     case .memoryFact, .habitHypothesis:
         return nil
-    case .conversationTitle, .conversationSummary, .userMessage:
+    case .conversationTitle, .conversationSummary, .userMessage, .coachStatement, .openThread:
         return 30
-    case .journalQuestion, .journalNote:
+    case .journalQuestion, .journalNote, .dayPicture:
         return 60
     case .recommendationFeedback:
         return 90

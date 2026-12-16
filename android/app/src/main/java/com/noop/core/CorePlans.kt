@@ -35,7 +35,9 @@ object CorePlans {
                     /** Last week in two sentences (Q46), for a followed plan. */
                     val weekReview: List<String> = emptyList(),
                     /** "lighter week" and its sentence while this week's sessions are eased, in the core's words. */
-                    val lighterWeek: String? = null, val lighterWeekDetail: String? = null) {
+                    val lighterWeek: String? = null, val lighterWeekDetail: String? = null,
+                    /** The programme holding a Studio plan's strength routines: the Studio card shows those. */
+                    val isStudioCarrier: Boolean = false) {
         val dayCount get() = days.count { it.value.isNotEmpty() }
     }
 
@@ -239,7 +241,8 @@ object CorePlans {
               focus: List<String> = emptyList(), spare: List<String> = emptyList(),
               pins: List<Pin> = emptyList(), equipmentProfiles: String? = null, safety: String? = null,
               age: Int? = null, endurance: Map<Int, Boolean> = emptyMap(), weekdays: List<Int>? = null,
-              template: String? = null, planId: String? = null, makeOwn: Boolean = false): Preview? {
+              template: String? = null, planId: String? = null, makeOwn: Boolean = false,
+              coachBrief: Boolean = false, recommended: List<String> = emptyList()): Preview? {
         val args = JSONObject()
             .put("daysPerWeek", daysPerWeek).put("equipment", JSONArray(equipment))
             .put("experience", experience).put("emphasis", emphasis)
@@ -264,6 +267,8 @@ object CorePlans {
         weekdays?.let { args.put("weekdays", JSONArray(it)) }
         template?.let { args.put("template", it) }
         planId?.let { args.put("planId", it).put("makeOwn", makeOwn) }
+        // The coach's brief shapes the request in the core (wished and avoided exercises, the chosen critiques).
+        if (coachBrief) args.put("coachBrief", true).put("recommended", JSONArray(recommended))
         return call("plans.build", args)?.let { json ->
             runCatching {
                 val o = JSONObject(json)
@@ -291,6 +296,50 @@ object CorePlans {
             }.getOrNull()
         }
     }
+
+    /** One point the coach disagreed with: the wish, the recommendation and why, each side's value for its lever. */
+    data class Critique(val id: String, val lever: String, val wish: String, val recommendation: String, val why: String,
+                        val wishValue: String?, val recommendedValue: String?)
+
+    /**
+     * The coach's brief for the planner (`PlanCoachBrief`): its answers as the cards' prefill, its critiques, and the
+     * health answers it suggests over the stored record, with the warning signs it heard in words.
+     */
+    data class CoachBrief(
+        val goal: String?, val daysPerWeek: Int?, val minutes: Int?, val place: String?, val experience: String?,
+        val emphasis: String?, val focus: List<String>, val spare: List<String>, val critiques: List<Critique>,
+        val hasSuggestion: Boolean, val suggestedKnownCondition: Boolean?, val suggestedPulseMedication: Boolean?,
+        val suggestedLifeState: String?, val heardSigns: List<String>, val heardWords: String,
+    )
+
+    /** The brief waiting for the planner (`plans.coachBrief`), or null when the coach left none. */
+    fun coachBrief(safety: String): CoachBrief? =
+        call("plans.coachBrief", JSONObject().put("safety", safety).put("day", today()))?.let { json ->
+            runCatching {
+                val o = JSONObject(json)
+                val b = o.optJSONObject("brief") ?: return@runCatching null
+                val ids = o.optJSONArray("critiqueIds").strings()
+                val suggested = o.optStringOrNull("suggestedHealth")?.let { runCatching { JSONObject(it) }.getOrNull() }
+                CoachBrief(
+                    b.optStringOrNull("goal"), b.optIntOrNull("daysPerWeek"), b.optIntOrNull("minutes"),
+                    b.optStringOrNull("place"), b.optStringOrNull("experience"), b.optStringOrNull("emphasis"),
+                    b.optJSONArray("focus").strings(), b.optJSONArray("spare").strings(),
+                    b.optJSONArray("critiques").objects().mapIndexed { i, c ->
+                        Critique(ids.getOrNull(i) ?: "$i", c.optString("lever"), c.optString("wish"),
+                                 c.optString("recommendation"), c.optString("why"),
+                                 c.optStringOrNull("wishValue"), c.optStringOrNull("recommendedValue"))
+                    },
+                    suggested != null,
+                    suggested?.let { if (it.has("knownCondition") && !it.isNull("knownCondition")) it.getBoolean("knownCondition") else null },
+                    suggested?.let { if (it.has("pulseMedication") && !it.isNull("pulseMedication")) it.getBoolean("pulseMedication") else null },
+                    suggested?.optStringOrNull("lifeState"),
+                    o.optJSONArray("heardSigns").strings(), o.optString("heardWords"),
+                )
+            }.getOrNull()
+        }
+
+    /** The brief has been used or put aside: the next plan starts from a new talk (`plans.clearCoachBrief`). */
+    fun clearCoachBrief() { call("plans.clearCoachBrief") }
 
     /** The guided way's and the board's words, from the catalogue the iPhone reads (`plans.boardTexts`). */
     fun boardTexts(): Map<String, String> =
@@ -468,7 +517,8 @@ object CorePlans {
             },
             days, o.optStringOrNull("goalLine"), o.optStringOrNull("ifThenLine"),
             o.optJSONArray("weekReview")?.strings().orEmpty(),
-            o.optStringOrNull("lighterWeek"), o.optStringOrNull("lighterWeekDetail"))
+            o.optStringOrNull("lighterWeek"), o.optStringOrNull("lighterWeekDetail"),
+            o.optBoolean("isStudioCarrier"))
     }
 
     /** The builder's experience preset from the strength log (Q16): the level and the sentence that says why. */

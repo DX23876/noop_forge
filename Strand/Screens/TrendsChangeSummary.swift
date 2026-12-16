@@ -191,13 +191,13 @@ struct TrendsChangeSummary: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Apple Health's category mark: the measure's symbol in white on a small square in its colour.
+    /// A category's mark: the measure's symbol in its colour, in a column as wide as the old square so rows still
+    /// line up. The coloured square behind it went in the calm-chrome round (owner 2026-12-14).
     static func categoryMark(_ symbol: String, tint: Color, size: CGFloat = 32) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: size * 0.5, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(tint))
+            .font(.system(size: size * 0.55, weight: .semibold))
+            .foregroundStyle(tint)
+            .frame(width: size * 0.8, height: size)
             .accessibilityHidden(true)
     }
 

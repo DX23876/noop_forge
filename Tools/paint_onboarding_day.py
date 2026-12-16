@@ -1,8 +1,7 @@
-"""Fork (DX23876), onboarding round 7 (owner 2026-11-28: "dann zeichne die Teile"). Paints the onboarding's day series: one alpine landscape, six times of day, a small runner on the path.
+"""Archive tool for the original onboarding day series: one alpine landscape, six times of day.
 
 Procedural, layered and softened with a paint filter so it reads as an illustration rather than a vector diagram.
-Usage: python3 Tools/paint_onboarding_day.py <outdir> [name ...]. The JPEGs go to
-StrandiOS/Resources/Assets.xcassets/onboarding-dayN.imageset and android/app/src/main/res/drawable-nodpi/onboarding_dayN.jpg.
+Usage: python3 Tools/paint_onboarding_day.py <outdir> [name ...]. The shipped onboarding uses a photo series.
 """
 import math
 import sys

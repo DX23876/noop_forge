@@ -22,6 +22,9 @@ enum CoreActivity {
         /// A walk the strap has no steps for, so its times are the bounds of the stretch the strap missed
         /// and the card must say so (`ActivityCandidates.Candidate.strapStepsMissing`).
         var strapStepsMissing: Bool
+        /// Start of the wearer's closest confirmed session of the first kind when that kind came first because of it
+        /// (`ActivityLikeBefore`): "like on Tuesday".
+        var likeBefore: Int?
     }
 
     struct Output: Encodable {
@@ -44,6 +47,7 @@ enum CoreActivity {
         "kind.walk": "Walk", "kind.run": "sport.running", "kind.cycle": "Cycling", "kind.strength": "Strength",
         "kind.other": "Other", "adjust": "Adjust",
         "times.rough": "No steps from the strap here, so the times are rough",
+        "likeOn": "Like on %@: %@?",
     ]
 
     static func settings(_ args: [String: Any]) -> ActivitySuggestions.Settings {
@@ -76,9 +80,12 @@ enum CoreActivity {
         let workouts = await reader.rawWorkoutRows(from: from - 86_400, to: now + 86_400, dismissedDetectedSpans: [])
         let dataThrough = await ActivitySuggestions.dataThrough(store: reader.store, deviceId: reader.activeDeviceId)
         let sessions = (try? await reader.store.loggedSessionSpans(from: from, to: now + 1)) ?? []
+        // The wearer's own sessions of the last half year teach which kind a span most likely is (`ActivityLikeBefore`).
+        let history = await reader.rawWorkoutRows(from: now - ActivityLikeBefore.historyDays * 86_400, to: now + 86_400,
+                                                  dismissedDetectedSpans: [])
         return ActivitySuggestions.resolve(candidates: candidates, answers: answers, workouts: workouts,
                                            sessions: sessions, legacyDismissed: legacy, settings: settings,
-                                           dataThrough: dataThrough)
+                                           dataThrough: dataThrough, history: history)
     }
 
     /// "answer" is everyday or housework (an answer row only), or sport/walk with `sport`, `start` and `end`
@@ -137,6 +144,6 @@ enum CoreActivity {
         }
         return Item(id: s.id, track: s.track.rawValue, start: s.start, end: s.end, avgBpm: s.avgBpm, load: s.load,
                     kinds: s.kinds.map(\.rawValue), state: state, asks: s.asks,
-                    strapStepsMissing: s.strapStepsMissing)
+                    strapStepsMissing: s.strapStepsMissing, likeBefore: s.likeBefore)
     }
 }

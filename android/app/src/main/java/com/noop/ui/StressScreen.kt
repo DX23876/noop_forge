@@ -78,6 +78,18 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.heading
+import kotlin.math.abs
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.shadow
+import com.noop.core.StudioText
 
 // MARK: - Stress Monitor (ported from Strand/Screens/StressView.swift)
 //
@@ -102,7 +114,8 @@ import kotlinx.coroutines.withContext
 // internally comparable.
 
 @Composable
-fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
+fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}, forge: Boolean = false,
+                 onAskCoach: ((title: String, summary: String) -> Unit)? = null) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
     // A Health Connect watch is the active device: it reads heart rate only every few minutes, so the hour-by-hour
     // view and the advanced card are left to a strap, as on iOS. The daily score stays.
@@ -204,7 +217,10 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
 
     LazyScreenScaffold(
         title = uiString(R.string.l10n_stress_screen_stress_bad33342),
-        subtitle = uiString(R.string.stress_screen_subtitle),
+        // The new design drops the subtitle (iOS `classicOnlySubtitle`) and carries the explainer and "Ask coach" in the
+        // header instead.
+        subtitle = if (forge) null else uiString(R.string.stress_screen_subtitle),
+        trailing = if (forge) { { ForgeStressHeaderActions(model, daytime, onAskCoach) } } else null,
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
         // into the theme canvas behind the header + hero vessel, full-bleed (full-width, up behind the
         // status bar via the scaffold's topBackground plumbing), and the cards float OVER it on the flat
@@ -216,6 +232,9 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
         when {
+            model != null && forge -> ForgeStressContent(
+                model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe,
+            )
             model != null -> StressContent(
                 model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe, watch,
             )
@@ -344,7 +363,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
             modifier = Modifier.staggeredAppear(1),
             verticalArrangement = Arrangement.spacedBy(Metrics.gap),
         ) {
-            SectionHeader(stringResource(R.string.forge_st_today), overline = stringResource(R.string.forge_st_markers), trailing = stringResource(R.string.forge_st_vs_baseline))
+            // The markers' day: today, or the older reading's date (iOS shows it instead of "this morning").
+            SectionHeader(model.staleDateText ?: stringResource(R.string.forge_st_today), overline = stringResource(R.string.forge_st_markers), trailing = stringResource(R.string.forge_st_vs_baseline))
             StressTiles(model)
         }
     }
@@ -377,6 +397,210 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
 
     // 5 · Transparency — how the number is built.
     item { StressMethodologyCard(model, modifier = Modifier.staggeredAppear(4)) }
+}
+
+// MARK: - The new design (iOS `StressView.forgeSections`)
+
+/** iOS `forgeLevel`: one decimal in the reader's own mark. */
+private fun forgeLevel(value: Double): String = String.format(Locale.getDefault(), "%.1f", value)
+
+/**
+ * The new design's order (prototype board "StressFull"): the number with the day under it, the markers as one list
+ * against the 30 days, the trend, then the extra readings and how it is worked out.
+ */
+private fun androidx.compose.foundation.lazy.LazyListScope.ForgeStressContent(
+    model: StressModel,
+    daytime: DaytimeStress.Result?,
+    daytimeUsesPersonalBaseline: Boolean,
+    stressIndex: StressIndex.Components?,
+    freqHrv: HrvFreqDomain.Bands?,
+    onBreathe: () -> Unit,
+) {
+    item { ForgeStressHero(model) }
+    when {
+        daytime == null -> item { StressDaytimeLoading() }
+        daytime.scored.isNotEmpty() -> item { StressDaytimeSection(daytime, daytimeUsesPersonalBaseline, onBreathe) }
+        else -> Unit
+    }
+    item {
+        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(StudioText.t("Markers"), style = NoopType.title2.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold), color = Palette.textPrimary,
+                     modifier = Modifier.weight(1f).semantics { heading() })
+                Text(StudioText.t("vs your 30 days"), style = NoopType.footnote, color = Palette.textSecondary)
+            }
+            ForgeStressMarkers(model)
+        }
+    }
+    item { StressTrendSection(model) }
+    if (hasAdvancedReadouts(stressIndex, freqHrv)) {
+        item { StressAdvancedCard(stressIndex, freqHrv) }
+    }
+    item { StressMethodologyCard(model) }
+}
+
+/** The explainer and "Ask coach", as the iPhone's header carries them. */
+@Composable
+private fun ForgeStressHeaderActions(model: StressModel?, daytime: DaytimeStress.Result?,
+                                     onAskCoach: ((String, String) -> Unit)?) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        com.noop.ui.forge.ExplainerInfoButton(
+            title = StudioText.t("What stress means here"),
+            text = StudioText.t("NOOP reads stress from your heart. A higher resting pulse and more even gaps between beats than you usually have push it up, the reverse brings it down. It shows the load on your body, not your mood."),
+        ) { com.noop.ui.forge.ExplainerStressHearts() }
+        if (model != null && onAskCoach != null && BottomBarStyleStore.coachEnabled) {
+            Row(
+                Modifier.clip(CircleShape).background(Palette.surfaceInset)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                        onAskCoach("Stress", stressCoachSummary(model, daytime))
+                    }
+                    .padding(horizontal = 11.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(14.dp))
+                Text(stringResource(R.string.forge_ask_coach), style = NoopType.caption, color = Palette.textPrimary)
+            }
+        }
+    }
+}
+
+/** What the coach reads about this page (iOS `coachCardContext`), in English like every block the coach reads. */
+private fun stressCoachSummary(model: StressModel, daytime: DaytimeStress.Result?): String {
+    val lines = mutableListOf(String.format(Locale.US, "Today's stress: %.1f of 3 (%s).", model.score, model.band.name))
+    model.rhrToday?.let { rhr ->
+        lines += "Resting HR $rhr bpm" + (model.rhrDelta?.let { String.format(Locale.US, " (%+.0f vs 30-day baseline)", it) } ?: "") + "."
+    }
+    model.hrvToday?.let { hrv ->
+        lines += String.format(Locale.US, "HRV %.0f ms", hrv) + (model.hrvDelta?.let { String.format(Locale.US, " (%+.0f vs baseline)", it) } ?: "") + "."
+    }
+    daytime?.peak?.level?.let { lines += String.format(Locale.US, "Intraday peak %.1f of 3.", it) }
+    return lines.joinToString(" ")
+}
+
+/**
+ * The page's one graphic (iOS `forgeHero`): today's number in a ring in its band colour, where it sits on the three
+ * bands, and the last two weeks on the same bands, so the number is read against its own recent past.
+ */
+@Composable
+private fun ForgeStressHero(model: StressModel) {
+    val tint = StressRamp.color(model.score)
+    NoopCard {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+                    GlowRing(fraction = (model.score.coerceIn(0.0, 3.0) / 3).toFloat(), value = model.score, color = tint,
+                             diameter = 112.dp, lineWidth = 10.dp, showsLabel = false)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(forgeLevel(model.score), style = NoopType.number(30f, weight = FontWeight.Bold), color = Palette.textPrimary)
+                        Text(StudioText.t("of 3"), style = NoopType.caption, color = Palette.textSecondary)
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(model.band.title, style = NoopType.title2.copy(fontWeight = FontWeight.Bold), color = tint)
+                    model.staleDateText?.let {
+                        Text(StudioText.t("Last reading %@", it), style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold),
+                             color = Palette.statusWarning)
+                    }
+                    Text(model.explanation, style = NoopType.subhead, color = Palette.textSecondary)
+                }
+            }
+            ForgeStressBands(model.score)
+            val recent = model.fullTrend.takeLast(14).map { it.value }
+            if (recent.size > 1) ForgeStressRecent(recent)
+        }
+    }
+}
+
+/** The three bands as one segmented bar with today's marker on it. */
+@Composable
+private fun ForgeStressBands(score: Double) {
+    val label = StudioText.t("Stress %@ of 3", forgeLevel(score))
+    Column(Modifier.clearAndSetSemantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(22.dp), contentAlignment = Alignment.CenterStart) {
+            val w = maxWidth
+            Row(Modifier.fillMaxWidth().height(10.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                listOf(StressRamp.CALM, StressRamp.STEADY, StressRamp.TENSE).forEach { c ->
+                    Box(Modifier.weight(1f).fillMaxHeight().background(c.copy(alpha = 0.85f), CircleShape))
+                }
+            }
+            val x = (w * (score.coerceIn(0.0, 3.0) / 3).toFloat() - 11.dp).coerceIn(0.dp, w - 22.dp)
+            Box(Modifier.offset(x = x).size(22.dp).shadow(6.dp, CircleShape, ambientColor = StressRamp.color(score),
+                    spotColor = StressRamp.color(score))
+                .background(Palette.surfaceRaised, CircleShape).padding(3.dp).background(Palette.textPrimary, CircleShape))
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Text(StudioText.t("calm"), style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f))
+            Text(StudioText.t("some"), style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f),
+                 textAlign = TextAlign.Center)
+            Text(StudioText.t("high"), style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f),
+                 textAlign = TextAlign.End)
+        }
+    }
+}
+
+/** The last two weeks as bars on the same three bands, today brightest. */
+@Composable
+private fun ForgeStressRecent(values: List<Double>) {
+    val caption = StudioText.t("The last %lld days", values.size)
+    val spoken = values.joinToString(", ") { forgeLevel(it) }
+    Column(Modifier.clearAndSetSemantics { contentDescription = caption; stateDescription = spoken },
+           verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().height(54.dp), verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            values.forEachIndexed { i, v ->
+                Box(Modifier.weight(1f).height(maxOf(4f, 54f * (v.coerceIn(0.0, 3.0) / 3).toFloat()).dp)
+                    .background(StressRamp.color(v).copy(alpha = if (i == values.lastIndex) 1f else 0.55f), RoundedCornerShape(3.dp)))
+            }
+        }
+        Text(caption, style = NoopType.footnote, color = Palette.textSecondary)
+    }
+}
+
+/** Resting heart rate, HRV and calm time as one list against the 30 days (iOS `forgeMarkers`). */
+@Composable
+private fun ForgeStressMarkers(model: StressModel) {
+    NoopCard(padding = 0.dp) {
+        Column {
+            ForgeMarkerRow(StudioText.t("Resting heart rate"), model.staleDateText ?: StudioText.t("this morning"),
+                           model.rhrToday?.toString() ?: "—", "bpm", forgeDeltaChip(model.rhrDelta, higherIsStress = true))
+            HorizontalDivider(color = Palette.hairline, modifier = Modifier.padding(start = 16.dp))
+            ForgeMarkerRow(StudioText.t("HRV"), model.staleDateText ?: StudioText.t("last night"),
+                           model.hrvToday?.roundToInt()?.toString() ?: "—", "ms", forgeDeltaChip(model.hrvDelta, higherIsStress = false))
+            HorizontalDivider(color = Palette.hairline, modifier = Modifier.padding(start = 16.dp))
+            ForgeMarkerRow(StudioText.t("Calm time"), model.calmTimeCaption, model.calmTimeValue, null, null)
+        }
+    }
+}
+
+/** No chip without a delta, "usual" inside half a unit, otherwise the change tinted by whether it points to stress. */
+private fun forgeDeltaChip(delta: Double?, higherIsStress: Boolean): Pair<String, Color>? {
+    delta ?: return null
+    if (abs(delta) < 0.5) return StudioText.t("usual") to Palette.textTertiary
+    val up = delta > 0
+    return StudioText.t("%@%lld vs usual", if (up) "+" else "−", abs(delta).roundToInt()) to
+        (if (up == higherIsStress) Palette.statusWarning else Palette.statusPositive)
+}
+
+@Composable
+private fun ForgeMarkerRow(title: String, detail: String?, value: String, unit: String?, chip: Pair<String, Color>?) {
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(title, style = NoopType.body.copy(fontWeight = FontWeight.SemiBold), color = Palette.textPrimary)
+            detail?.let { Text(it, style = NoopType.footnote, color = Palette.textSecondary) }
+        }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(value, style = NoopType.number(20f, weight = FontWeight.Bold), color = Palette.textPrimary)
+                unit?.let { Text(it, style = NoopType.caption, color = Palette.textSecondary) }
+            }
+            chip?.let { (text, color) ->
+                Text(text, style = NoopType.caption.copy(fontWeight = FontWeight.SemiBold), color = color, maxLines = 1,
+                     modifier = Modifier.background(color.copy(alpha = 0.14f), CircleShape).padding(horizontal = 8.dp, vertical = 2.dp))
+            }
+        }
+    }
 }
 
 // MARK: - Liquid hero tokens (the liquid restyle)
@@ -417,7 +641,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Overline("Stress monitor", modifier = Modifier.weight(1f))
+                Overline(StudioText.t("Stress monitor"), modifier = Modifier.weight(1f))
                 StatePill(model.band.title, tone = model.band.tone, showsDot = true)
             }
 
@@ -435,7 +659,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                         .semantics {
                             contentDescription = uiString(
                                 R.string.stress_score_accessibility,
-                                String.format(Locale.US, "%.1f", model.score),
+                                String.format(Locale.getDefault(), "%.1f", model.score),
                                 model.band.title,
                             )
                         },
@@ -451,7 +675,7 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                     // hit-transparent so the tap reaches the vessel (splash). Mirrors HeroScoreVessel.
                     CountUpText(
                         value = model.score,
-                        format = { String.format(Locale.US, "%.1f", it) },
+                        format = { String.format(Locale.getDefault(), "%.1f", it) },
                         style = NoopType.number(30f, weight = FontWeight.Bold)
                             .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
                         color = Color.White,
@@ -484,6 +708,11 @@ private fun StressHeroCard(model: StressModel, modifier: Modifier = Modifier) {
                 }
             }
 
+            // An older reading names its date, so it never reads as today's (photo round 2026-12-08, iOS `staleDateText`).
+            model.staleDateText?.let {
+                Text(stringResource(R.string.stress_last_reading, it),
+                     style = NoopType.footnote.copy(fontWeight = FontWeight.SemiBold), color = Palette.statusWarning)
+            }
             // One plain-English line, full width under the vessel row.
             Text(
                 model.explanation,
@@ -639,7 +868,7 @@ private fun StressDaytimeSection(
                         Text(
                             uiString(
                                 R.string.stress_peak_summary,
-                                String.format(Locale.US, "%.1f", peakLevel),
+                                String.format(Locale.getDefault(), "%.1f", peakLevel),
                                 hourLabel(peak.hour),
                             ),
                             style = NoopType.captionNumber,
@@ -1188,7 +1417,7 @@ internal fun DaytimeStressLine(hours: List<DaytimeStress.HourPoint>) {
 private fun daytimeLineDescription(hours: List<DaytimeStress.HourPoint>): String {
     val scored = hours.mapNotNull { p -> p.level?.let { p.hour to it } }
     if (scored.isEmpty()) return "No intraday stress data yet today."
-    val parts = scored.map { "${it.first}:00 ${String.format(Locale.US, "%.1f", it.second)}" }
+    val parts = scored.map { "${it.first}:00 ${String.format(Locale.getDefault(), "%.1f", it.second)}" }
     return "Hourly stress today: " + parts.joinToString(", ")
 }
 
@@ -1273,7 +1502,7 @@ private fun TimeInBandRow(band: StressTotalsBand, hours: Int, total: Double) {
 private fun timelineTrailing(day: DaytimeStress.Result): String {
     val n = day.scored.size
     val mean = day.dayMean ?: return "${n}h"
-    return "avg " + String.format(Locale.US, "%.1f", mean) + " · ${n}h"
+    return "avg " + String.format(Locale.getDefault(), "%.1f", mean) + " · ${n}h"
 }
 
 /**
@@ -1327,8 +1556,8 @@ private fun StressTiles(model: StressModel) {
             StatTile(
                 modifier = m,
                 label = uiString(R.string.l10n_stress_screen_stress_bad33342),
-                value = String.format(Locale.US, "%.1f", model.score),
-                caption = "of 3 · ${model.band.title}",
+                value = String.format(Locale.getDefault(), "%.1f", model.score),
+                caption = com.noop.core.StudioText.t("of 3 · %@", model.band.title),
                 accent = StressRamp.color(model.score),
             )
         },
@@ -1445,7 +1674,7 @@ private fun StressTrendSection(model: StressModel, modifier: Modifier = Modifier
     val dayLabels = remember(points) { points.map { shortDayLabel(it.day) } }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SectionHeader(stringResource(R.string.forge_st_trend), overline = stringResource(R.string.forge_st_history), trailing = range.label)
+        SectionHeader(StudioText.t("Stress Trend"), overline = StudioText.t("History"), trailing = range.label)
         if (points.size >= 2) {
             val avg = values.average()
             NoopCard(tint = Palette.stressColor) {
@@ -1455,15 +1684,15 @@ private fun StressTrendSection(model: StressModel, modifier: Modifier = Modifier
                         verticalAlignment = Alignment.Top,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Overline("Stress · ${range.label}")
+                            Overline(StudioText.t("Stress · %@", range.label))
                             Text(
-                                uiString(R.string.l10n_stress_screen_daily_0_3_proxy_63247929),
+                                StudioText.t("Daily 0-3 proxy"),
                                 style = NoopType.footnote,
                                 color = Palette.textTertiary,
                             )
                         }
                         Text(
-                            uiString(R.string.l10n_stress_screen_avg_complete_9c906427, String.format(Locale.US, "%.1f", avg)),
+                            StudioText.t("avg %@", String.format(Locale.getDefault(), "%.1f", avg)),
                             style = NoopType.captionNumber,
                             color = Palette.textSecondary,
                         )
@@ -1481,13 +1710,13 @@ private fun StressTrendSection(model: StressModel, modifier: Modifier = Modifier
                         // #1662: one decimal, matching the Today/Avg/Peak footer below. The default
                         // formatter collapses a value within 0.05 of an integer, so a 2.0 stress day
                         // scrubbed as "2" beside a footer reading "2.0".
-                        formatValue = { String.format(Locale.US, "%.1f", it) },
+                        formatValue = { String.format(Locale.getDefault(), "%.1f", it) },
                     )
                     HorizontalDivider(color = Palette.hairline)
                     Row(modifier = Modifier.fillMaxWidth()) {
-                        TrendFooterItem("Today", String.format(Locale.US, "%.1f", model.score))
-                        TrendFooterItem("Average", String.format(Locale.US, "%.1f", avg))
-                        TrendFooterItem("Days", points.size.toString())
+                        TrendFooterItem(StudioText.t("Today"), String.format(Locale.getDefault(), "%.1f", model.score))
+                        TrendFooterItem(StudioText.t("Average"), String.format(Locale.getDefault(), "%.1f", avg))
+                        TrendFooterItem(StudioText.t("Days"), points.size.toString())
                     }
                 }
             }
@@ -1535,12 +1764,12 @@ private fun androidx.compose.foundation.layout.RowScope.TrendFooterItem(label: S
 private fun StressMethodologyCard(model: StressModel, modifier: Modifier = Modifier) {
     NoopCard(tint = Palette.stressColor, modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Overline("How this is computed")
+            Overline(StudioText.t("How this is computed"))
             Text(
                 if (model.usingStored) {
-                    "Today's value is your recorded daily stress score (0-3)."
+                    StudioText.t("Today's value is your recorded daily stress score (0-3).")
                 } else {
-                    "Stress is derived from two autonomic signals."
+                    StudioText.t("Stress is derived from two autonomic signals.")
                 },
                 style = NoopType.body,
                 color = Palette.textPrimary,
@@ -1552,9 +1781,9 @@ private fun StressMethodologyCard(model: StressModel, modifier: Modifier = Modif
             )
             HorizontalDivider(color = Palette.hairline)
             Row(modifier = Modifier.fillMaxWidth()) {
-                BandLegend("0-1", "LOW", StressRamp.CALM)
-                BandLegend("1-2", "MEDIUM", StressRamp.STEADY)
-                BandLegend("2-3", "HIGH", StressRamp.TENSE)
+                BandLegend("0-1", com.noop.core.StudioText.t("LOW"), StressRamp.CALM)
+                BandLegend("1-2", com.noop.core.StudioText.t("MEDIUM"), StressRamp.STEADY)
+                BandLegend("2-3", com.noop.core.StudioText.t("HIGH"), StressRamp.TENSE)
             }
         }
     }
@@ -1659,10 +1888,13 @@ private fun HourlyNeedsStrapNote(modifier: Modifier = Modifier) {
 
 // MARK: - Stress band
 
-internal enum class StressBand(val title: String, val tone: StrandTone) {
-    Low("LOW", StrandTone.Positive),
-    Medium("MEDIUM", StrandTone.Warning),
-    High("HIGH", StrandTone.Critical);
+internal enum class StressBand(private val key: String, val tone: StrandTone) {
+    Low("Low", StrandTone.Positive),
+    Medium("Medium", StrandTone.Warning),
+    High("High", StrandTone.Critical);
+
+    /** The band in the iPhone's words ("Hoch" in German). */
+    val title: String get() = com.noop.core.StudioText.t(key)
 
     companion object {
         fun forScore(score: Double): StressBand = when {
@@ -1682,12 +1914,14 @@ internal enum class StressBand(val title: String, val tone: StrandTone) {
 // screen. Never the gold or red→green recovery ramp.
 
 private object StressRamp {
-    val CALM = Palette.accent           // calm WHOOP blue — low
-    val STEADY = Palette.statusPositive // balanced WHOOP green — baseline
-    val TENSE = Palette.statusWarning   // high WHOOP amber — high
+    // The new design's meaning colours, as iOS's forge `StressRamp`: the Forge accent reads as alarm, so calm takes
+    // Charge green, the middle amber and high red.
+    val CALM get() = Palette.chargeColor
+    val STEADY get() = Palette.metricAmber
+    val TENSE get() = Palette.statusCritical
 
     /** The 3-stop ramp, evenly spaced (blue → green → amber). */
-    val stops: List<Pair<Float, Color>> = listOf(
+    val stops: List<Pair<Float, Color>> get() = listOf(
         0.00f to CALM,
         0.50f to STEADY,
         1.00f to TENSE,
@@ -1699,13 +1933,16 @@ private object StressRamp {
 
 // MARK: - Trend range (the W/M/3M/6M/1Y/ALL window, mirroring ExploreRange)
 
-internal enum class StressRange(val label: String, val days: Int?) {
+internal enum class StressRange(private val key: String, val days: Int?) {
     Week("W", 7),
     Month("M", 30),
     Quarter("3M", 90),
     Half("6M", 180),
     Year("1Y", 365),
-    All("ALL", null),
+    All("ALL", null);
+
+    /** The picker label in the iPhone's words ("3 Mon.", "1J", "ALLE" in German). */
+    val label: String get() = com.noop.core.StudioText.t(key)
 }
 
 // MARK: - Stress model (transparent: stored value OR z-score derivation)
@@ -1727,6 +1964,8 @@ internal class StressModel private constructor(
     val calmTimeValue: String,
     val calmTimeCaption: String,
     val usingStored: Boolean,     // true when today's value came from the stored series
+    /** The reading's date when it is not today's (iOS `StressModel.staleDateText`), null for today's. */
+    val staleDateText: String? = null,
 ) {
     data class TrendPoint(val day: String, val value: Double)
 
@@ -1772,12 +2011,12 @@ internal class StressModel private constructor(
             val calmCaption: String
             if (recent.isEmpty()) {
                 calmValue = "—"
-                calmCaption = "needs history"
+                calmCaption = com.noop.core.StudioText.t("needs history")
             } else {
                 val calm = recent.count { it.value < 1.0 }
                 val pct = (calm.toDouble() / recent.size * 100).roundToInt()
                 calmValue = "$pct%"
-                calmCaption = "low-stress days · ${recent.size}d"
+                calmCaption = com.noop.core.StudioText.t("low-stress days · %lldd", recent.size)
             }
 
             return StressModel(
@@ -1796,6 +2035,14 @@ internal class StressModel private constructor(
                 calmTimeValue = calmValue,
                 calmTimeCaption = calmCaption,
                 usingStored = daily.usingStored,
+                staleDateText = daily.day.takeIf { it != java.time.LocalDate.now().toString() }?.let { day ->
+                    runCatching {
+                        // Day, short month and year in the language's order, as the iPhone ("11. Dez. 2026").
+                        val locale = Locale.getDefault()
+                        java.time.LocalDate.parse(day).format(java.time.format.DateTimeFormatter.ofPattern(
+                            android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMyyyy"), locale))
+                    }.getOrNull()
+                },
             )
         }
 

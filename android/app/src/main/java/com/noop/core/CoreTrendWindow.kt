@@ -22,6 +22,22 @@ object CoreTrendWindow {
     fun span(points: List<CoreRead.Point>, span: Int, today: String): Change? =
         ask("trends.window.span", JSONObject().put("points", wire(points)).put("span", span).put("today", today))
 
+    /**
+     * The points as one mean per calendar week, dated at the week's first reading (`trends.window.weekly`, the iPhone's
+     * `ForgeTrendsView.weeklyMeans`), the week starting on [firstWeekday] (1 Sunday, 2 Monday). Display only; the
+     * points unchanged when the core is not in this build.
+     */
+    fun weekly(points: List<CoreRead.Point>, firstWeekday: Int): List<CoreRead.Point> {
+        if (!SwiftCore.available || points.isEmpty()) return points
+        val json = SwiftCore.call("trends.window.weekly",
+                                  JSONObject().put("points", wire(points)).put("firstWeekday", firstWeekday).toString())
+            ?: return points
+        return runCatching {
+            val list = JSONArray(json)
+            (0 until list.length()).map { i -> list.getJSONObject(i).let { CoreRead.Point(it.getString("day"), it.getDouble("value")) } }
+        }.getOrDefault(points)
+    }
+
     private fun wire(points: List<CoreRead.Point>): JSONArray =
         JSONArray().apply { points.forEach { put(JSONArray().put(it.day).put(it.value)) } }
 

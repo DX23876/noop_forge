@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,12 +59,16 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -79,9 +84,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -124,6 +134,7 @@ object CardAppearance {
     /** Whether a transparency was ever chosen; the Forge new design draws its own glass until then (iOS 78 %). */
     var chosen by mutableStateOf(false)
     fun init(context: Context) {
+        com.noop.ui.forge.TodaySurfacePrefs.mergeOnce(context)
         opacity = (NoopPrefs.cardOpacityPercent(context) / 100f).coerceIn(0f, 1f)
         chosen = NoopPrefs.cardOpacityChosen(context)
     }
@@ -1722,3 +1733,96 @@ fun noopFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.col
     disabledContainerColor = Palette.surfaceInset,
 )
 
+
+
+/**
+ * A full page on the page ground, as iOS's sheets. Drawn by the overlay host in the app's own window: a dialog
+ * window stopped short of the screen's height and left a strip of the page underneath in view. Only a caller that
+ * is itself in another window (a dialog, a bottom sheet) gets a dialog, or the page would lie under it.
+ */
+@Composable
+@Suppress("DEPRECATION")
+fun NoopPageSurface(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
+    val ground = if (com.noop.ui.forge.ForgeDesign.preview) {
+        com.noop.ui.forge.forgeColors(com.noop.ui.forge.forgeDark()).canvas
+    } else {
+        Palette.surfaceBase
+    }
+    val host = LocalView.current
+    var context = host.context
+    while (context is android.content.ContextWrapper && context !is android.app.Activity) context = context.baseContext
+    val inAppWindow = host.rootView === (context as? android.app.Activity)?.window?.decorView
+    if (com.noop.ui.forge.ForgeDesign.preview && inAppWindow) {
+        com.noop.ui.forge.ForgeOverlayPage(onDismiss = onDismissRequest) {
+            Box(
+                Modifier.fillMaxSize().background(ground)
+                    // Takes every touch, so nothing reaches the page underneath.
+                    .pointerInput(Unit) { detectTapGestures {} }
+                    .safeDrawingPadding(),
+            ) { content() }
+        }
+        return
+    }
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(decorFitsSystemWindows = false),
+    ) {
+        val view = LocalView.current
+        val window = (view.parent as? DialogWindowProvider)?.window
+        val lightBars = ground.luminance() > 0.5f
+        SideEffect {
+            window?.let {
+                // Compose's custom-width dialog sizes the window to screenHeightDp, which can exclude the bars.
+                val fill = android.view.WindowManager.LayoutParams.MATCH_PARENT
+                if (it.attributes.width != fill || it.attributes.height != fill) it.setLayout(fill, fill)
+                it.statusBarColor = android.graphics.Color.TRANSPARENT
+                it.navigationBarColor = android.graphics.Color.TRANSPARENT
+                WindowCompat.getInsetsController(it, view).apply {
+                    isAppearanceLightStatusBars = lightBars
+                    isAppearanceLightNavigationBars = lightBars
+                }
+            }
+        }
+        Box(
+            Modifier.fillMaxSize().background(ground).safeDrawingPadding(),
+        ) { content() }
+    }
+}
+
+/**
+ * A full-page form in the place of a small dialog, as iOS shows its editing sheets: the dismiss action on the left
+ * and the confirm action on the right of a top bar, the title under it and the form below. Same slots as
+ * `AlertDialog`, so a form moves over by its name alone.
+ */
+@androidx.compose.runtime.Composable
+fun NoopPageDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @androidx.compose.runtime.Composable () -> Unit,
+    dismissButton: @androidx.compose.runtime.Composable () -> Unit,
+    title: @androidx.compose.runtime.Composable () -> Unit,
+    text: @androidx.compose.runtime.Composable () -> Unit,
+) {
+    NoopPageSurface(onDismissRequest) {
+        androidx.compose.foundation.layout.Column(
+            androidx.compose.ui.Modifier.fillMaxSize()
+                .padding(horizontal = Metrics.screenPadding, vertical = 12.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+        ) {
+            androidx.compose.foundation.layout.Row(
+                androidx.compose.ui.Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                dismissButton()
+                androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.weight(1f))
+                confirmButton()
+            }
+            // A dialog window has no surface of its own, so the title size and the text colour are set here.
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides Palette.textPrimary,
+            ) {
+                androidx.compose.material3.ProvideTextStyle(NoopType.title2) { title() }
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f).fillMaxWidth()) { text() }
+            }
+        }
+    }
+}

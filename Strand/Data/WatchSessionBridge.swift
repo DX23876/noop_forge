@@ -219,14 +219,24 @@ final class WatchSessionBridge: NSObject, ObservableObject {
 
     /// The next alarm as a window for the watch, only while the Apple Watch is the active device: a strap
     /// wearer's alarm buzzes on the strap, and one alarm must not ring twice. Resolved through the same
-    /// `NextStrapAlarm.date` the Alarms screen and Today read.
+    /// `NextStrapAlarm.date` the Alarms screen and Today read, "Use the phone's alarm" included.
     private func watchWakeWindow(now: Date = Date()) -> [Double]? {
         guard let model = AppModel.shared,
               model.deviceRegistry?.activeDeviceId == HealthPlatformDevice.appleWatch else { return nil }
         return NextStrapAlarm.watchWindow(fire: NextStrapAlarm.date(
             enabled: model.behavior.smartAlarmEnabled, willArm: true,
             minutes: model.behavior.smartAlarmMinutes, weekdays: model.behavior.smartAlarmWeekdays,
-            overrides: WindDownNudge.perDayWakeOverrides, from: now))
+            overrides: WindDownNudge.perDayWakeOverrides,
+            followsPhone: followsPhoneAlarm(model), phoneAlarmEpoch: model.behavior.phoneAlarmEpoch, from: now))
+    }
+
+    /// "Use the phone's alarm", as the Alarms screen reads it, so the watch rings when the screen says it will.
+    private func followsPhoneAlarm(_ model: AppModel) -> Bool {
+        #if os(iOS)
+        model.behavior.smartAlarmFollowsPhone
+        #else
+        false
+        #endif
     }
 
     @discardableResult
@@ -329,10 +339,12 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         if let day {
             let restSeries = await model.repo.exploreSeries(key: "sleep_performance", source: model.deviceId)
             restByDay = Dictionary(restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
-            let anchorIsToday = day.day == Repository.localDayKey(now)
-            restScore = TodayView.freshRestScore(
-                todayValue: restByDay[day.day], lastDay: restSeries.last?.day,
-                lastValue: restSeries.last?.value, isTodaySelected: anchorIsToday, todayKey: day.day)
+            // Today's own figure comes from Today's resolver, so wrist and ring agree; a carried day keeps its own.
+            if day.day == Repository.logicalDayKey(now) || day.day == Repository.localDayKey(now) {
+                restScore = await DashboardRestScore.today(repo: model.repo, now: now)
+            } else {
+                restScore = restByDay[day.day]
+            }
         }
 
         // The honesty rule: "no number for the anchor day" is calibrating only when there is some day

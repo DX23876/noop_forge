@@ -92,6 +92,32 @@ class MainActivity : ComponentActivity() {
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.DayWidgets.refreshEnergy(applicationContext) } }
+        // The Studio's session notes are planned again: the plan's rows may have moved while the app was away
+        // (iOS `StrandiOSApp` foreground, `StudioReminderScheduler.replan`).
+        lifecycleScope.launch { runCatching { com.noop.ui.forge.studio.StudioReminderScheduler.replan(applicationContext) } }
+        // The coach memory works its backlog at the daily-use pace while the app is open and, with "always ready",
+        // loads its model now (iOS `semanticMemoryAppBecameActive`).
+        val memorySeq = com.noop.core.CoreCoachMemory.nextLifecycleSeq()
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching {
+                com.noop.ai.CoachMemoryModel.installIfPresent(applicationContext)
+                com.noop.core.CoreCoachMemory.appBecameActive(applicationContext, memorySeq)
+            }
+        }
+    }
+
+    /** While NOOP is in front the device state reaches the core whenever it changes (pace rule, as on iOS). */
+    override fun onStart() {
+        super.onStart()
+        runCatching { com.noop.core.CoreCoachMemory.startWatching(applicationContext) }
+    }
+
+    /** Leaving the app stops the memory's work and releases its model, as iOS does on background. */
+    override fun onStop() {
+        super.onStop()
+        runCatching { com.noop.core.CoreCoachMemory.stopWatching(applicationContext) }
+        val memorySeq = com.noop.core.CoreCoachMemory.nextLifecycleSeq()
+        Thread { runCatching { com.noop.core.CoreCoachMemory.appWentToBackground(memorySeq) } }.start()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -197,6 +223,9 @@ class MainActivity : ComponentActivity() {
         // K5: self-heal the scheduled Coach morning-brief job (no-op when off / already scheduled).
         runCatching { CoachBriefScheduler.reschedule(applicationContext) }
 
+        // The coach memory's night run while charging (iOS `SemanticMemoryBackgroundTask`).
+        runCatching { com.noop.ai.CoachMemoryScheduler.reschedule(applicationContext) }
+
         // The coach's daily check-in and plan reminders (`CoachCheckIn`, `PlanReminder`): re-armed after a reboot
         // or update, and in "When I wake up" mode the wake time is learned again on every launch, as iOS does.
         lifecycleScope.launch(Dispatchers.IO) { runCatching { CoachReminders.refreshOnLaunch(applicationContext) } }
@@ -233,9 +262,19 @@ class MainActivity : ComponentActivity() {
         BackgroundImageStore.load(this)
         BottomBarStyleStore.load(this)   // the coach master switch, read before the first screen
 
-        setContent {
-            NoopTheme {
-                NoopRoot()
+        // The first screen reads the active device and builds the BLE client, two blocking registry queries to the
+        // core. Resolved off the main thread first: on Main they waited for the core to open its store and the app
+        // was killed as not responding on the first launch after an update (field ANR, 2026-12-12).
+        val app = application as com.noop.NoopApplication
+        if (app.startupIdsReady) {
+            setContent { NoopTheme { WithMigrationOverlay { NoopRoot() } } }
+        } else {
+            val ready = androidx.compose.runtime.mutableStateOf(false)
+            setContent { NoopTheme { WithMigrationOverlay { if (ready.value) NoopRoot() else StartupWait() } } }
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { app.warmStartupIds() }
+                    .onFailure { android.util.Log.w("MainActivity", "startup ids not warmed; resolving on first read", it) }
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { ready.value = true }
             }
         }
     }
@@ -1005,6 +1044,27 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_SMART_ALARM, enabled).apply()
     }
 
+    /** Strap alarm follows the phone's own alarm instead of NOOP's schedule (`PhoneAlarmFollow`). Default off. */
+    const val KEY_SMART_ALARM_FOLLOWS_PHONE = "noop.smartAlarmFollowsPhone"
+    /** The phone alarm the strap follows, epoch seconds, as `SystemAlarmFollower` last kept it; absent when none. */
+    private const val KEY_FOLLOWED_PHONE_ALARM = "noop.followedPhoneAlarmEpochSec"
+
+    fun smartAlarmFollowsPhone(context: Context): Boolean =
+        of(context).getBoolean(KEY_SMART_ALARM_FOLLOWS_PHONE, false)
+
+    fun setSmartAlarmFollowsPhone(context: Context, on: Boolean) {
+        of(context).edit().putBoolean(KEY_SMART_ALARM_FOLLOWS_PHONE, on).apply()
+    }
+
+    fun followedPhoneAlarmEpochSec(context: Context): Long? =
+        of(context).takeIf { it.contains(KEY_FOLLOWED_PHONE_ALARM) }?.getLong(KEY_FOLLOWED_PHONE_ALARM, 0L)
+
+    fun setFollowedPhoneAlarmEpochSec(context: Context, epochSec: Long?) {
+        val edit = of(context).edit()
+        if (epochSec == null) edit.remove(KEY_FOLLOWED_PHONE_ALARM) else edit.putLong(KEY_FOLLOWED_PHONE_ALARM, epochSec)
+        edit.apply()
+    }
+
     /** Wake time as minutes since midnight (default 420 = 07:00). */
     fun smartAlarmMinutes(context: Context): Int =
         of(context).getInt(KEY_SMART_ALARM_MINUTES, 7 * 60)
@@ -1697,7 +1757,40 @@ object NoopPrefs {
     /** Latch or clear the hello suppression for one device. A blank address writes nothing. */
     fun setHelloSuppressed(context: Context, peripheralId: String?, suppressed: Boolean) {
         val key = com.noop.ble.helloSuppressionPrefKey(peripheralId) ?: return
-        of(context).edit().apply { if (suppressed) putBoolean(key, true) else remove(key) }.apply()
+        val prefs = of(context)
+        prefs.edit().apply {
+            if (suppressed) {
+                // The first latch starts the retry clock (`HelloRetrySchedule` in the core); a latch already
+                // set keeps its clock and count, as on iOS.
+                if (!prefs.getBoolean(key, false)) {
+                    putLong("$key.at", System.currentTimeMillis() / 1000)
+                    remove("$key.retries")
+                }
+                putBoolean(key, true)
+            } else {
+                remove(key); remove("$key.at"); remove("$key.retries")
+            }
+        }.apply()
+    }
+
+    /** Whether this connect may try the switched-off handshake once more; the schedule is the core's
+     *  (`strap.helloRetryDue`). A latch from before the schedule has no time stamp and is due at once. */
+    fun helloRetryDue(context: Context, peripheralId: String?): Boolean {
+        val key = com.noop.ble.helloSuppressionPrefKey(peripheralId) ?: return false
+        val prefs = of(context)
+        if (!prefs.getBoolean(key, false)) return false
+        val args = org.json.JSONObject().put("retries", prefs.getInt("$key.retries", 0))
+        if (prefs.contains("$key.at")) args.put("latchedAtSec", prefs.getLong("$key.at", 0))
+        return com.noop.core.SwiftCore.call("strap.helloRetryDue", args.toString()) == "true"
+    }
+
+    /** Charges one retry before its handshake is written and restarts the wait. Returns the count. */
+    fun chargeHelloRetry(context: Context, peripheralId: String?): Int {
+        val key = com.noop.ble.helloSuppressionPrefKey(peripheralId) ?: return 0
+        val prefs = of(context)
+        val retries = prefs.getInt("$key.retries", 0) + 1
+        prefs.edit().putInt("$key.retries", retries).putLong("$key.at", System.currentTimeMillis() / 1000).apply()
+        return retries
     }
 
     /** Record a firmware string against the device it came from. A blank address writes nothing rather
@@ -1857,4 +1950,30 @@ fun NoopRoot() {
             }
         }
     }
+}
+
+/**
+ * The app with the long store migration's progress over it (`StoreMigrationOverlay`), the display kept on meanwhile.
+ * It also covers the startup wait, since a long migration is what keeps the core from opening its store there.
+ */
+@androidx.compose.runtime.Composable
+private fun WithMigrationOverlay(content: @androidx.compose.runtime.Composable () -> Unit) {
+    androidx.compose.foundation.layout.Box {
+        content()
+        StoreMigrationOverlay()
+    }
+}
+
+/**
+ * While [com.noop.NoopApplication.warmStartupIds] runs: nothing for the usual few milliseconds, then the data-update
+ * screen when the core is still opening its store, so a slow first launch after an update says what it is doing.
+ */
+@androidx.compose.runtime.Composable
+private fun StartupWait() {
+    var show by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(400)
+        show = true
+    }
+    if (show) DataUpdateScreen(startupOnly = true)
 }

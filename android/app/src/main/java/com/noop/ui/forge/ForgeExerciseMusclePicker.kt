@@ -69,14 +69,16 @@ internal fun ForgeExerciseMusclePicker(catalog: CoreTrainingLibrary.Catalog, onC
     val group = catalog.groups.firstOrNull { it.id == selection }
     // The artwork slug of every group, so a tap on the body finds its group and the chosen one lights up.
     val slugs = remember(catalog) { catalog.groups.associate { g -> g.id to g.muscleIds.mapNotNull(MuscleMapArt::muscle).toSet() } }
-    val fills = group?.let { g -> slugs[g.id].orEmpty().associateWith { colors.accent } }.orEmpty()
+    // iOS `TrainingMuscleMapAppearance.style`: the chosen group lights in the muscles' own colour.
+    val lit = ForgeBodyStyle.scale().last()
+    val fills = group?.let { g -> slugs[g.id].orEmpty().associateWith { lit } }.orEmpty()
     fun toggle(id: String) { selection = if (selection == id) null else id }
     fun tapped(slug: String) { catalog.groups.firstOrNull { slug in slugs[it.id].orEmpty() }?.let { toggle(it.id) } }
     val needle = query.trim()
     fun matches(id: String): Boolean {
         if (needle.isEmpty()) return true
         val row = rows[id] ?: return false
-        return row.title.contains(needle, ignoreCase = true) ||
+        return row.title.contains(needle, ignoreCase = true) || row.englishTitle.contains(needle, ignoreCase = true) ||
             row.equipment.any { (equipmentLabels[it] ?: it).contains(needle, ignoreCase = true) }
     }
     val primary = group?.primary.orEmpty().filter(::matches).mapNotNull(rows::get)
@@ -121,7 +123,7 @@ internal fun ForgeExerciseMusclePicker(catalog: CoreTrainingLibrary.Catalog, onC
                 section {
                     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2, start = 4.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.forge_library_exercises_for, group.title).uppercase(), style = Forge.type.overline,
+                        Text(stringResource(R.string.forge_library_exercises_for, group.title), style = Forge.type.overline,
                              color = colors.textTertiary, modifier = Modifier.weight(1f))
                         Text(stringResource(R.string.forge_provider_clear_selection),
                              style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,

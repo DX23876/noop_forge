@@ -31,6 +31,8 @@ enum ForgeColor {
     static let onDarkPhoto = Color.white
     static let onDarkPhotoSecondary = Color.white.opacity(0.78)
     static let tertiary = dyn(0x3C3C43, 0xEBEBF5, light: 0.42, dark: 0.42)
+    /// The guided session's stage: black in both appearances, so the step and the pulse read from a distance.
+    static let guidedStage = Color.black
     static let fill = dyn(0x767680, 0x767680, light: 0.13, dark: 0.26)
     static let separator = dyn(0x3C3C43, 0x545458, light: 0.18, dark: 0.55)
     static let hairline = dyn(0xFFFFFF, 0xFFFFFF, light: 0.9, dark: 0.12)
@@ -42,6 +44,8 @@ enum ForgeColor {
     static let trainingAccent = dyn(0xF05A00, 0xFF7A00)
     /// Text on the training accent: white on the light-mode orange, black on the bright dark-mode one.
     static let onTrainingAccent = dyn(0xFFFFFF, 0x000000)
+    /// A destructive action's word or symbol (remove, delete): Apple's accessible system red, never a fill.
+    static let destructive = dyn(0xD70015, 0xFF6961)
     /// Nutrition's action colour, a warm sand like the oats and almonds of its picture: the app's blue read as
     /// foreign on the page, and yellow is the fat ring's (owner, 2026-11-28). Text on it is dark in both
     /// appearances. Android's Forge palette (`FoodInk.actionSand`) carries the same values.
@@ -126,7 +130,8 @@ enum ForgeColor {
         guard NoopVisualStyle.forgeProfile == .colorful else { return accent }
         switch tab {
         case .today: return dyn(0x007AFF, 0x0A84FF)
-        case .training: return dyn(0x248A3D, 0x30D158)   // the shipped design's Training green
+        // The page's own orange (calm-chrome round, 2026-12-14): the bar was green while the page spoke orange.
+        case .training: return trainingAccent
         case .sleep: return dyn(0x5856D6, 0x7D7AFF)
         case .health: return dyn(0x13896B, 0x3DDC97)
         case .nutrition: return food
@@ -168,6 +173,10 @@ enum ForgeFont {
         rounded(size, size >= 40 ? .light : size >= 24 ? .regular : .medium).monospacedDigit()
     }
     static let body = Font.system(.subheadline)
+    /// A row's name and figures in a card (a stage, its share and length): body size at semibold.
+    static let rowLabel = Font.system(.subheadline, weight: .semibold)
+    /// The clock marks under a timeline.
+    static let axis = Font.system(.caption2, weight: .medium)
     static let caption = Font.system(.footnote)
     static let overDate = Font.system(.footnote, weight: .semibold)
 }
@@ -322,6 +331,13 @@ private struct ForgeTodayMotif: View {
     var raise: CGFloat = 0
 
     var body: some View {
+        scene
+            // Calmer than the painting itself (calm-chrome round, owner 2026-12-14): the rings are the colour on
+            // this page, the morning behind them is atmosphere.
+            .saturation(Self.saturation)
+    }
+
+    @ViewBuilder private var scene: some View {
         let hour = Calendar.current.component(.hour, from: Date())
         let height = behindCards ? Self.height : Self.heroHeight
         let fades = !behindCards
@@ -340,21 +356,27 @@ private struct ForgeTodayMotif: View {
     /// Taller than any iPhone, so the picture always reaches the sheet.
     private static let height: CGFloat = 960
     /// Down to just under the rings card, where the scene has faded out.
-    private static let heroHeight: CGFloat = 520
+    private static let heroHeight: CGFloat = 384
+    /// How much of the painting's colour the page keeps.
+    private static let saturation: Double = 0.7
 }
 
 // MARK: - Glass cards
 
 /// A card's plain surface for content laid out by hand (routines, focus areas, a night's figures): the same
-/// fill and the same Card transparency as `forgeCard`, so a fully clear setting leaves no stray box behind.
+/// fill and the same transparency as `forgeCard` (Today's own over its picture, Card transparency elsewhere), so a
+/// fully clear setting leaves no stray box behind.
 struct ForgeCardSurface: View {
     var radius: CGFloat = ForgeRadius.inner
+    /// The card's own tone, or the warm inset for a block laid inside a card (a note's factors).
+    var tone: Color = ForgeColor.card
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.forgeSurfaceOpacity) private var surfaceOpacity
 
     var body: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(ForgeColor.card.opacity(reduceTransparency ? 1 : Double(opacityPercent) / 100))
+            .fill(tone.opacity(reduceTransparency ? 1 : surfaceOpacity ?? Double(opacityPercent) / 100))
     }
 }
 
@@ -368,6 +390,8 @@ struct ForgeCardModifier: ViewModifier {
     /// A wash of this colour from the top edge, drawn in the card's own shape so it reaches every edge and follows
     /// the corners (the Today card's advice colour, owner 2026-11-28).
     var wash: Color? = nil
+    /// Whether card washes are drawn at all (off since the calm-chrome round).
+    static let drawsWash = false
     /// The redesign's glass when no Card transparency was ever chosen.
     static let defaultGlassPercent = CardAppearancePrefs.forgeDefaultPercent
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
@@ -386,7 +410,9 @@ struct ForgeCardModifier: ViewModifier {
             .background {
                 ZStack {
                     shape.fill(ForgeColor.card.opacity(opacity))
-                    if let wash {
+                    // The wash is no longer drawn (calm-chrome round, owner 2026-12-14): a colour per card spread the
+                    // colour over the frame. Callers keep passing it so a later profile can bring it back in one place.
+                    if let wash, ForgeCardModifier.drawsWash {
                         shape.fill(LinearGradient(colors: [wash.opacity(0.22), wash.opacity(0)],
                                                   startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.6)))
                     }
@@ -419,6 +445,8 @@ enum ForgeOpacity {
     static let wash: Double = 0.16
     /// A band or range drawn behind marks (a target, a zone).
     static let band: Double = 0.24
+    /// A kind colour laid faintly over a whole surface (a session card), so a week reads by colour without shouting.
+    static let veil: Double = 0.08
 }
 
 extension View {
@@ -451,55 +479,36 @@ struct ForgeHeaderBattery: View {
 
 /// The round control of a page header (owner 2026-11-28: one style for all of them): a symbol on the glass circle the
 /// other controls use, or on the accent for the one control that leads (the coach). 36 points inside a 44-point target.
+/// Something new behind it (the bell with unread notifications) shows as a small dot on the circle: the calm-chrome round
+/// (owner 2026-12-14) took away the amber fill, the glow and the pulse it had before.
 struct ForgeHeaderIcon: View {
     let symbol: String
     var prominent = false
-    /// Glows while there is something new behind it (the bell with unread notifications).
+    /// Marks the control while there is something new behind it.
     var glowing = false
 
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 16, weight: .semibold))
-            // White on its ground, whichever ground it is (owner 2026-11-28): glass at rest, the accent for the coach,
-            // the whole circle in the warm glow while something new waits.
-            .foregroundStyle(prominent || glowing ? ForgeColor.onAccent : ForgeColor.text)
+            .foregroundStyle(prominent ? ForgeColor.onAccent : ForgeColor.text)
             .frame(width: 36, height: 36)
-            .background {
-                if glowing { Circle().fill(Self.glow) } else if prominent { Circle().fill(ForgeColor.accent) }
+            .background { if prominent { Circle().fill(ForgeColor.accent) } }
+            .modifier(ForgeHeaderGlass(enabled: !prominent))
+            .overlay(alignment: .topTrailing) {
+                if glowing {
+                    Circle().fill(Self.glow)
+                        .frame(width: 9, height: 9)
+                        .overlay(Circle().strokeBorder(ForgeColor.canvas, lineWidth: 1.5))
+                        .offset(x: 1, y: -1)
+                        .accessibilityHidden(true)
+                }
             }
-            .modifier(ForgeHeaderGlass(enabled: !prominent && !glowing))
-            .shadow(color: glowing ? Self.glow.opacity(0.9) : .clear, radius: glowing ? 10 : 0)
-            .modifier(ForgeHeaderPulse(active: glowing))
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
     }
 
-    /// A warm glow: the accent is blue and vanished against the sky the header sits on.
+    /// The colour of the new-items dot.
     static let glow = StrandPalette.metricAmber
-}
-
-/// The glow breathing slowly while it holds; still under Reduce Motion, Low Power Mode and "Reduce motion in
-/// NOOP" (`NoopMotionState`), as every looping animation in the app.
-private struct ForgeHeaderPulse: ViewModifier {
-    let active: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ObservedObject private var motion = NoopMotionState.shared
-    @State private var bright = false
-
-    private var still: Bool { motion.poseStill(reduceMotion) }
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(active && !still && bright ? 0.82 : 1)
-            .onAppear { start() }
-            .onChange(of: active) { _, _ in start() }
-            .onChange(of: still) { _, _ in start() }
-    }
-
-    private func start() {
-        guard active, !still else { bright = false; return }
-        withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { bright = true }
-    }
 }
 
 private struct ForgeHeaderGlass: ViewModifier {

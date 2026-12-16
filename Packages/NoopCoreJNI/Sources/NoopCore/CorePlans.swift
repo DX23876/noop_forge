@@ -58,6 +58,9 @@ public enum CorePlans {
         /// "lighter week" and its sentence while this week's sessions are eased (the block's lighter week or one the
         /// wearer took), from the funnel the sessions are prescribed by; nil otherwise.
         public var lighterWeek: String? = nil
+        /// True for the programme that holds a Studio plan's strength routines (`StudioPlanSync.isCarrier`): the
+        /// Studio card shows those, so the strength card leaves this one out.
+        public var isStudioCarrier: Bool = false
         public var lighterWeekDetail: String? = nil
     }
 
@@ -210,7 +213,7 @@ public enum CorePlans {
                                                    workouts: history.workouts, templates: history.templates,
                                                    dietPlanJSON: dietPlanJSON, today: today,
                                                    tzOffsetSeconds: TimeZone.current.secondsFromGMT()) else { return nil }
-        let byId = Dictionary(library.map { ($0.id, $0.title) }, uniquingKeysWith: { a, _ in a })
+        let byId = Dictionary(library.map { ($0.id, ExerciseTitles.title($0)) }, uniquingKeysWith: { a, _ in a })
         return LighterWeek(planId: program.id.uuidString, lifts: offer.lifts,
                            names: offer.lifts.map { byId[$0] ?? $0 }, throughDay: offer.throughDay)
     }
@@ -255,7 +258,7 @@ public enum CorePlans {
         let found = TestWeekCheck.suggestions(program: inputs.program, routines: inputs.routines,
                                               workouts: inputs.workouts, today: today, weightStepKg: weightStepKg)
         guard !found.isEmpty else { return nil }
-        let names = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0.title) },
+        let names = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, ExerciseTitles.title($0)) },
                                uniquingKeysWith: { a, _ in a })
         return TestWeek(planId: inputs.program.id.uuidString, suggestions: found.map {
             TestWeekSuggestion(entryId: $0.entryId.uuidString, exerciseId: $0.exerciseId,
@@ -323,15 +326,25 @@ public enum CorePlans {
     public struct CoachBrief: Encodable {
         public var brief: PlanCoachBrief
         public var suggestedHealth: String?
+        /// Each critique's id (`PlanCoachBrief.Critique.id`), in the brief's order: the board keeps the chosen ones.
+        public var critiqueIds: [String] = []
+        /// The warning signs the coach heard that the safety record does not hold yet, and them in words for the
+        /// health card's question (`coachSigns`, `PlanBoardText.coachHeard`).
+        public var heardSigns: [String] = []
+        public var heardWords: String = ""
     }
 
     public static func coachBrief(safetyJSON: String?, today: String) -> CoachBrief? {
         guard let brief = PlanCoachBrief.decode(UserDefaults.standard.string(forKey: PlanCoachBrief.storageKey))
         else { return nil }
         let settings = TrainingSafety.Settings.decode(safetyJSON)
-        let suggested = brief.healthSuggestion(over: settings, today: today)
+        let suggestion = brief.healthSuggestion(over: settings, today: today)
+        let suggested = suggestion
             .flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) }
-        return CoachBrief(brief: brief, suggestedHealth: suggested)
+        let heard = (suggestion?.warningSigns ?? []).filter { !settings.warningSigns.contains($0) }
+        return CoachBrief(brief: brief, suggestedHealth: suggested, critiqueIds: brief.critiques.map(\.id),
+                          heardSigns: heard.map(\.rawValue),
+                          heardWords: heard.map(TrainingFlagshipText.warningSign).joined(separator: ", "))
     }
 
     public static func reopen(store: WhoopStore, id: String, weightStepKg: Double) async -> Reopened? {
@@ -550,6 +563,7 @@ public enum CorePlans {
             plan.lighterWeek = String(localized: "lighter week")
             plan.lighterWeekDetail = String(localized: "A lighter week: this week's sessions are prescribed at \(Int((lighter * 100).rounded())) % of their load.")
         }
+        plan.isStudioCarrier = StudioPlanSync.isCarrier(program)
         return plan
     }
 
@@ -880,7 +894,7 @@ public enum CorePlans {
                 PreviewRoutine(title: routine.title, shownTitle: PlanBoardText.session(routine.title),
                                minutes: SessionEstimate.minutes(routine),
                                lines: routine.exercises.map { entry in
-                                   let name = byId[entry.exerciseId]?.title ?? entry.exerciseId
+                                   let name = byId[entry.exerciseId].map { ExerciseTitles.title($0) } ?? entry.exerciseId
                                    let work = entry.sets.filter { $0.phase == .work }
                                    guard let first = work.first else { return name }
                                    if let low = first.repsMin {
@@ -903,7 +917,7 @@ public enum CorePlans {
                                    }
                                    let slot = draft?.slots[entry.id]
                                    return PreviewEntry(exerciseId: entry.exerciseId,
-                                                       name: byId[entry.exerciseId]?.title ?? entry.exerciseId,
+                                                       name: byId[entry.exerciseId].map { ExerciseTitles.title($0) } ?? entry.exerciseId,
                                                        sets: sets, reason: reasonKey(draft?.reasons[entry.id]),
                                                        pattern: slot?.pattern.rawValue, occurrence: slot?.occurrence,
                                                        primary: byId[entry.exerciseId]?.primaryMuscleId.map { [$0] } ?? [],
@@ -1006,7 +1020,7 @@ extension CorePlans {
             exercises: routine.exercises.map { entry in
                 RoutineExerciseDetail(
                     id: entry.id.uuidString, exerciseId: entry.exerciseId,
-                    title: exercises[entry.exerciseId]?.title ?? entry.exerciseId,
+                    title: exercises[entry.exerciseId].map { ExerciseTitles.title($0) } ?? entry.exerciseId,
                     mode: (exercises[entry.exerciseId]?.mode ?? .weightReps).rawValue,
                     restSeconds: entry.restSeconds, warmupRestSeconds: entry.warmupRestSeconds,
                     supersetId: entry.supersetId?.uuidString, note: entry.note,

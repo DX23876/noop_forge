@@ -133,10 +133,7 @@ internal fun ForgeWorkoutsPage(viewModel: AppViewModel, onBack: () -> Unit) {
         })
     }
     editing?.let { (row, copy) ->
-        com.noop.ui.ManualWorkoutDialog(editing = row, isCopy = copy, onDismiss = { editing = null }, onSave = { saved, replacing ->
-            viewModel.saveManualWorkout(saved, if (copy) null else replacing)
-            editing = null
-        })
+        ForgeWorkoutEditDialog(viewModel, row, copy, onClose = { editing = null })
     }
 }
 
@@ -340,13 +337,17 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
                                  onClick = { onDismiss(); viewModel.deleteWorkout(row); onRemoved() })
             }
-            else -> {
+            else -> if (CoreWorkouts.canRemove(row.source)) {
+                // Edited in place: [ForgeWorkoutEditDialog] saves the correction and removes this import, so the
+                // list never holds the session twice. onEdit gets the ORIGINAL here, with copy = true.
+                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_edit_b454359e)) },
+                                 onClick = { onDismiss(); onEdit(row, true) })
+                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
+                                 onClick = { onDismiss(); confirmRemoval = true })
+            } else {
+                // An import NOOP cannot remove (a WHOOP export, Hevy, Oura) stays read-only: only a copy.
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46)) },
                                  onClick = { onDismiss(); onEdit(WorkoutEditing.asManualCopy(row), true) })
-                if (CoreWorkouts.canRemove(row.source)) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
-                                     onClick = { onDismiss(); confirmRemoval = true })
-                }
             }
         }
     }
@@ -354,10 +355,7 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
         AlertDialog(
             onDismissRequest = { confirmRemoval = false },
             title = { Text(stringResource(R.string.forge_workout_remove_import)) },
-            text = {
-                Text(stringResource(if (CoreWorkouts.isHealthConnect(row.source)) R.string.forge_workout_remove_import_hc
-                                    else R.string.forge_workout_remove_import_apple))
-            },
+            text = { Text(stringResource(removeImportMessage(row.source))) },
             confirmButton = {
                 TextButton(onClick = { confirmRemoval = false; viewModel.removeImportedWorkout(row, onRemoved) }) {
                     Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = ForgeTokens.Color.systemRed.resolve())
@@ -371,4 +369,35 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
             DropdownMenuItem(text = { Text(sport) }, onClick = { relabel = false; viewModel.relabelDetected(row, sport) })
         }
     }
+}
+
+/** What removing an import keeps, by where it came from: Health Connect, Apple Health or an imported file. */
+internal fun removeImportMessage(source: String): Int = when {
+    CoreWorkouts.isHealthConnect(source) -> R.string.forge_workout_remove_import_hc
+    CoreWorkouts.isActivityFile(source) -> R.string.forge_workout_remove_import_file
+    else -> R.string.forge_workout_remove_import_apple
+}
+
+/**
+ * The edit form behind every [ForgeWorkoutMenu] host, for what the menu hands `onEdit`:
+ *  - `copy = false`: the wearer's own row, edited in place ([AppViewModel.saveManualWorkout] with `replacing`);
+ *  - `copy = true` and an import NOOP can remove: the ORIGINAL import. The form opens on its manual copy, and the save
+ *    stores the correction and then removes the import ([AppViewModel.replaceImportedWorkout]), so the session is
+ *    listed once;
+ *  - `copy = true` otherwise: an already built copy of a read-only import, saved as a pure add.
+ */
+@Composable
+internal fun ForgeWorkoutEditDialog(viewModel: AppViewModel, row: WorkoutRow?, copy: Boolean, onClose: () -> Unit) {
+    // No row when a workout is added; only the copy of a removable import replaces its original.
+    val replaced = row?.takeIf { copy && CoreWorkouts.canRemove(it.source) }
+    com.noop.ui.ManualWorkoutDialog(
+        editing = replaced?.let { WorkoutEditing.asManualCopy(it) } ?: row,
+        isCopy = copy,
+        onDismiss = onClose,
+        onSave = { saved, replacing ->
+            if (replaced != null) viewModel.replaceImportedWorkout(saved, original = replaced)
+            else viewModel.saveManualWorkout(saved, if (copy) null else replacing)
+            onClose()
+        },
+    )
 }

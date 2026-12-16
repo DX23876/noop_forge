@@ -47,6 +47,9 @@ public protocol AnalysisDataServices: AnyObject {
 @MainActor
 public protocol AnalysisProfileSource: AnyObject {
     var age: Int { get }
+    /// The age to the fraction of a year (`ExactAge`), which the stored AgeLess weeks price with, as the AgeLess
+    /// screens do. Whole years where the host knows no date of birth.
+    var exactAge: Double { get }
     var sex: String { get }
     var weightKg: Double { get }
     var heightCm: Double { get }
@@ -64,6 +67,10 @@ public protocol AnalysisProfileSource: AnyObject {
     func analyticsProfile() -> UserProfile
     /// The VO₂max the wearer entered and the day it was measured, nil without one.
     func enteredVO2max() -> (day: String, value: Double)?
+}
+
+public extension AnalysisProfileSource {
+    var exactAge: Double { Double(age) }
 }
 
 /// User-facing text the analysis needs and the platform translates.

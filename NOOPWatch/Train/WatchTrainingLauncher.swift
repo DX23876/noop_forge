@@ -84,6 +84,24 @@ final class WatchTrainingLauncher {
         remember(WatchLastWorkout(kind: .cardio, routineIds: [], sportId: sport.id, outdoor: outdoor))
     }
 
+    /// Starts a Studio session guided step by step (`WatchGuidedSessionModel`) inside a cardio recording of its
+    /// sport, so the workout is saved and reaches the phone like any cardio session. Not remembered as the last
+    /// workout: the plan names the session, not the watch.
+    func startGuided(_ session: StudioSession) {
+        guard !hasSessionOnScreen, !WatchStrengthSessionModel.shared.isFinishing else { return }
+        let workout = WatchWorkoutSession.shared
+        guard !workout.isBusy || workout.phase == .saved else { return }
+        let pack = WatchLink.shared.trainingPack
+        let descriptor = WatchGuidedSessionModel.descriptor(for: session, sports: WatchCardioSport.available(pack: pack))
+        WatchGuidedSessionModel.shared.begin(session, profile: pack?.athleteProfile, descriptorId: descriptor.id)
+        workout.start(descriptor)
+    }
+
+    /// Today's Studio endurance sessions the watch can guide, from the phone's pack.
+    static func guidedToday(pack: WatchTrainingPack?, now: Date = Date()) -> [StudioSession] {
+        pack?.studioSessions(on: WatchWrite.dayKey(for: now)) ?? []
+    }
+
     /// Starts the first thing planned today that the watch can start. False when nothing is.
     @discardableResult
     func startPlanned() -> Bool {

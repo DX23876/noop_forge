@@ -708,11 +708,11 @@ struct ForgeSectionHeading: View {
     }
 }
 
-/// Quiet symbols (design round 2026-12-02): a page that sets this draws its row symbols and status words plainly,
-/// in their colour without a tile or capsule behind them. The training analysis pages set it; a coloured tile on
-/// every row read as generated there.
+/// Quiet symbols (design round 2026-12-02): row symbols and status words drawn plainly, in their colour without a
+/// tile or capsule behind them. On everywhere since the calm-chrome round (owner 2026-12-14): a coloured square
+/// before every row was the Settings-app pattern and read as dated. A page may still set it false.
 private struct ForgeQuietSymbolsKey: EnvironmentKey {
-    static let defaultValue = false
+    static let defaultValue = true
 }
 
 extension EnvironmentValues {

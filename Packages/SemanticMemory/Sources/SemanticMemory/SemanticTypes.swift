@@ -23,6 +23,12 @@ public enum SemanticSourceKind: String, Codable, CaseIterable, Sendable {
     case journalNote
     case recommendationFeedback
     case habitHypothesis
+    /// What the coach said, with the wearer's reply when there was one (plan 2026-12-12, package 3).
+    case coachStatement
+    /// A question the coach asked that the wearer has not answered yet.
+    case openThread
+    /// A day in words: the night, Charge, training and journal against the wearer's own usual.
+    case dayPicture
 }
 
 public enum SemanticConsentScope: String, Codable, CaseIterable, Sendable {

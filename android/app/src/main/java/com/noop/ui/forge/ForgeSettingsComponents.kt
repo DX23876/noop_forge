@@ -29,6 +29,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,6 +95,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -106,6 +108,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -184,10 +187,17 @@ internal fun SettingsColumn(scroll: androidx.compose.foundation.ScrollState = re
     )
 }
 
-/** One hub row as iOS draws it (`SettingsHubRow`): icon tile, title over subtitle, chevron. */
+internal val SettingsGlyphSize = 30.dp
+
+/** One hub row as iOS draws it: glyph, title over subtitle, chevron. */
 @Composable
 internal fun HubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onClick: () -> Unit) =
     HubRowLayout(icon, tint, title, subtitle, followsIconColors = false, onClick = onClick)
+
+/** As [HubRow], with the page's current setting at the end ([value], iOS `ForgeHubRowLabel`'s value). */
+@Composable
+internal fun HubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, value: String?, onClick: () -> Unit) =
+    HubRowLayout(icon, tint, title, subtitle, followsIconColors = false, value = value, onClick = onClick)
 
 /** A More row: as [HubRow], its icon following "Coloured icons" (iOS `appleInspiredMenuIcon`). */
 @Composable
@@ -196,21 +206,31 @@ internal fun MoreHubRow(icon: ImageVector, tint: Color, title: String, onClick: 
 
 @Composable
 private fun HubRowLayout(icon: ImageVector, tint: Color, title: String, subtitle: String, followsIconColors: Boolean,
-                         onClick: () -> Unit) {
+                         value: String? = null, onClick: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
-        // `appleInspiredMenuIcon`: a 30 pt tile, corner 0.28 of its size, the white symbol at half its size.
-        // The More rows follow "Coloured icons" as iOS's `appleInspiredMenuIcon`; the Settings index keeps its tiles.
-        if (followsIconColors) ForgeMenuIcon(icon, tint, 30.dp)
-        else Box(Modifier.size(30.dp).background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+        if (followsIconColors) ForgeMenuIcon(icon, tint, SettingsGlyphSize)
+        else Box(Modifier.size(SettingsGlyphSize), contentAlignment = Alignment.Center) {
+            if (ForgeDesign.preview) {
+                Icon(icon, contentDescription = null, tint = if (ForgeIconColors.enabled) tint else colors.textSecondary,
+                     modifier = Modifier.size(16.dp))
+            } else {
+                Box(Modifier.matchParentSize().background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                }
+            }
         }
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Text(title, style = Forge.type.body, color = colors.text)
-            if (subtitle.isNotEmpty()) Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary)
+            if (subtitle.isNotEmpty()) Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary, maxLines = 2)
+        }
+        // The page's current setting at the end, as iOS's `ForgeHubRowLabel` value ("On", "Colorful").
+        if (!value.isNullOrEmpty()) {
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Text(value, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
         }
         Spacer(Modifier.width(ForgeMetrics.space2))
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
@@ -218,8 +238,22 @@ private fun HubRowLayout(icon: ImageVector, tint: Color, title: String, subtitle
 }
 
 @Composable
-internal fun HubDivider() {
-    HorizontalDivider(color = Forge.colors.divider.copy(alpha = 0.5f), modifier = Modifier.padding(start = ForgeMetrics.space6))
+internal fun HubDivider(inset: androidx.compose.ui.unit.Dp = ForgeMetrics.space6) {
+    HorizontalDivider(color = Forge.colors.divider.copy(alpha = 0.5f), modifier = Modifier.padding(start = inset))
+}
+
+@Composable
+internal fun SettingsGroupSurface(
+    contentPadding: androidx.compose.ui.unit.Dp = ForgeMetrics.space4,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (ForgeDesign.preview) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.space4))
+                   .background(forgeCardSurface()).padding(contentPadding), content = content)
+    } else {
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = contentPadding,
+                  content = content)
+    }
 }
 
 /**
@@ -231,7 +265,7 @@ internal fun SettingsCard(title: String?, blurb: String?, icon: ImageVector? = n
                           active: Boolean = false, headerAction: (@Composable () -> Unit)? = null,
                           footer: (@Composable ColumnScope.() -> Unit)? = null,
                           content: @Composable ColumnScope.() -> Unit) {
-    // iOS `SettingsSection` in the new design, built as iOS Settings builds a group: a small upper-case header
+    // iOS `SettingsSection` in the new design: a sentence-case header
     // above the card, the controls on the card, and the plain explanation as a footer under it. The icon and
     // tint stay in the signature for the callers; the header carries no icon, as on iOS.
     // iOS spaces its settings groups by the section gap; the column around them uses the card gap, so the
@@ -241,7 +275,7 @@ internal fun SettingsCard(title: String?, blurb: String?, icon: ImageVector? = n
         if (title != null || headerAction != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
                 if (title != null) {
-                    Text(title.uppercase(), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
+                    Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                          color = Forge.colors.textSecondary, modifier = Modifier.semantics { heading() })
                 }
                 // `Section2` on iOS: an active automation shows a small dot beside its name.
@@ -258,7 +292,7 @@ internal fun SettingsCard(title: String?, blurb: String?, icon: ImageVector? = n
                 }
             }
         }
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
+        SettingsGroupSurface {
             content()
         }
         if (blurb != null) {
@@ -279,15 +313,15 @@ internal fun SettingsCard(title: String?, blurb: String?, icon: ImageVector? = n
  */
 @Composable
 internal fun SettingsGroupHeader(title: String) {
-    Text(title.uppercase(), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
+    // As iOS `SettingsListTitle`: the title as written, subheadline semibold, not capitals.
+    Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
          color = Forge.colors.textSecondary,
-         modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4).padding(top = ForgeMetrics.space2)
+         modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp).padding(top = ForgeMetrics.space2)
              .semantics { heading() })
 }
 
 /**
- * The head of a Settings page (iOS `SettingsPageBanner`), as iOS Settings opens its own pages: the page's symbol
- * on a tile in the colour of its row in the index, centred, with one plain line on what the page is for.
+ * The classic Settings page introduction, with its category icon and description.
  */
 @Composable
 internal fun SettingsPageHead(page: ForgeSettingsPage) {
@@ -310,6 +344,47 @@ internal fun SettingRow(label: String, control: @Composable () -> Unit) {
         Text(label, style = Forge.type.body, color = Forge.colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
              modifier = Modifier.weight(1f).padding(end = ForgeMetrics.space2))
         control()
+    }
+}
+
+/** A short Settings choice, with the same outlined selection and glyph column as on iOS. */
+@Composable
+internal fun <T> SettingsChoiceRow(
+    title: String, icon: ImageVector, options: List<T>, selected: T,
+    label: @Composable (T) -> String, onSelect: (T) -> Unit,
+) {
+    if (!ForgeDesign.preview) {
+        SettingRow(title) { MenuPicker(label(selected), options, label, onSelect) }
+        return
+    }
+    val colors = Forge.colors
+    Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            Box(Modifier.size(SettingsGlyphSize), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(ForgeMetrics.space4),
+                     tint = if (ForgeIconColors.enabled) colors.accent else colors.textSecondary)
+            }
+            Text(title, style = Forge.type.body, color = colors.text)
+        }
+        Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(2.dp).selectableGroup()) {
+            for (option in options) {
+                val chosen = option == selected
+                Box(
+                    Modifier.weight(1f).heightIn(min = ForgeTokens.NoopMetrics.compactControlSize.dp)
+                        .clip(CircleShape)
+                        .then(if (chosen) Modifier.background(colors.surfaceTop)
+                            .border(ForgeMetrics.hairline, colors.accent, CircleShape) else Modifier)
+                        .selectable(selected = chosen, role = Role.RadioButton, onClick = { onSelect(option) })
+                        .padding(horizontal = ForgeMetrics.space1, vertical = ForgeMetrics.space1),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label(option), style = Forge.type.subhead.copy(
+                        fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal),
+                        textAlign = TextAlign.Center, color = if (chosen) colors.text else colors.textSecondary)
+                }
+            }
+        }
     }
 }
 
@@ -478,7 +553,7 @@ internal fun ForgeTitledCard(title: String?, blurb: String?, icon: ImageVector? 
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space5) {
         // `Section2` on iOS: an active automation says ON above its title.
         if (active) {
-            Text(stringResource(R.string.forge_sp_on).uppercase(), style = Forge.type.overline, color = Forge.colors.accent)
+            Text(stringResource(R.string.forge_sp_on), style = Forge.type.overline, color = Forge.colors.accent)
         }
         if (title != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -77,4 +77,56 @@ final class Whoop4TailProbeTests: XCTestCase {
         XCTAssertEqual(a.counterFirst, 500); XCTAssertEqual(a.counterLast, 400)
         XCTAssertNil(Whoop4TailProbe().logLine)
     }
+
+    /// The real record's `@84` byte reaches the probe through the decoder, not only through `add`.
+    func testRealRecordFeedsTheFlagByte() {
+        let out = parseFrame(frame())
+        let byte = out.parsed["sleep_state_byte"]?.intValue
+        XCTAssertNotNil(byte)
+        let st = extractHistoricalStreams([out], deviceClockRef: 0, wallClockRef: 0)
+        XCTAssertEqual(st.whoop4Tail.flagBytes, [byte!: 1])
+    }
+
+    /// A worn strap banks a record a second; an unworn one every ~30 s. The line has to tell them apart.
+    func testCoverageSeparatesDenseFromSparse() {
+        var dense = Whoop4TailProbe()
+        for t in 0..<600 { dense.add(ts: t, confidence: 255, rr: [], spo2Candidate: 0, counter: nil, flagByte: 0x20) }
+        XCTAssertEqual(dense.coveragePercent!, 100, accuracy: 1e-9)
+        XCTAssertEqual(dense.gaps, 0)
+
+        var sparse = Whoop4TailProbe()
+        for k in 0..<20 { sparse.add(ts: k * 30, confidence: 0, rr: [], spo2Candidate: 0, counter: nil, flagByte: 0x00) }
+        XCTAssertEqual(sparse.coveragePercent!, 20.0 * 100 / 571, accuracy: 1e-9)
+        XCTAssertEqual(sparse.gaps, 19)
+        XCTAssertEqual(sparse.gapSeconds, 570)
+        XCTAssertEqual(sparse.longestGap, 30)
+        XCTAssertEqual(sparse.logLine?.contains("coverage=3.5% over 0.2 h (gaps>5s=19 total=9 min longest=30 s)"), true)
+        XCTAssertEqual(sparse.logLine?.hasSuffix("flag@84 1 values: 0x00=100.0%"), true)
+    }
+
+    /// Merging counts the gap between two chunks and adds the byte histograms; the top values are sorted by
+    /// count, ties by the lower byte, and capped.
+    func testMergeCountsTheBoundaryGapAndAddsFlagBytes() {
+        var a = Whoop4TailProbe(), b = Whoop4TailProbe()
+        a.add(ts: 0, confidence: nil, rr: [], spo2Candidate: nil, counter: nil, flagByte: 0x21)
+        a.add(ts: 1, confidence: nil, rr: [], spo2Candidate: nil, counter: nil, flagByte: 0x20)
+        b.add(ts: 41, confidence: nil, rr: [], spo2Candidate: nil, counter: nil, flagByte: 0x20)
+        b.add(ts: 42, confidence: nil, rr: [], spo2Candidate: nil, counter: nil, flagByte: 0x01)
+        b.add(ts: 43, confidence: nil, rr: [], spo2Candidate: nil, counter: nil, flagByte: 0x00)
+        a.merge(b)
+        XCTAssertEqual(a.gaps, 1); XCTAssertEqual(a.longestGap, 40)
+        XCTAssertEqual(a.flagBytes, [0x00: 1, 0x01: 1, 0x20: 2, 0x21: 1])
+        XCTAssertEqual(a.topFlagBytes.map(\.byte), [0x20, 0x00, 0x01])
+        XCTAssertEqual(a.logLine?.hasSuffix("flag@84 4 values: 0x20=40.0% 0x00=20.0% 0x01=20.0%"), true)
+    }
+
+    /// A record sent out of order is not a gap, and a probe without any `@84` byte says so.
+    func testOutOfOrderIsNoGapAndNoFlagSaysDash() {
+        var p = Whoop4TailProbe()
+        p.add(ts: 100, confidence: nil, rr: [], spo2Candidate: nil, counter: nil)
+        p.add(ts: 50, confidence: nil, rr: [], spo2Candidate: nil, counter: nil)
+        XCTAssertEqual(p.gaps, 0)
+        XCTAssertNil(p.coveragePercent)
+        XCTAssertEqual(p.logLine?.hasSuffix("coverage - · flag@84 -"), true)
+    }
 }

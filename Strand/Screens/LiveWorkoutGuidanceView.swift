@@ -32,8 +32,17 @@ struct LiveWorkoutGuidanceView: View {
                         if phase.meters != nil, !model.workoutGPSIsFresh(at: context.date), !workout.isPaused {
                             Text("Distance phase waiting for GPS.").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         }
-                        Button("Next phase", systemImage: "forward.end.fill", action: model.skipWorkoutPhase)
-                            .font(StrandFont.subhead).frame(minHeight: 44).disabled(workout.isPaused)
+                        if let bpm = phase.untilBpm {
+                            Text(IntervalText.untilPulse(bpm)).font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                        }
+                        // Pause is the workout's own; here the phase is skipped or made longer (owner 2026-12-12).
+                        HStack(spacing: NoopMetrics.space4) {
+                            Button("Next phase", systemImage: "forward.end.fill", action: model.skipWorkoutPhase)
+                            Spacer(minLength: 0)
+                            Button(IntervalText.longer, systemImage: "plus.circle", action: model.extendWorkoutPhase)
+                        }
+                        .font(StrandFont.subhead).frame(minHeight: 44).disabled(workout.isPaused)
                     } else {
                         Label("Plan complete. End the workout when ready.", systemImage: "checkmark.circle")
                             .font(StrandFont.subhead)

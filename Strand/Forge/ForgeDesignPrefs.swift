@@ -9,10 +9,9 @@ import StrandDesign
 ///
 /// Analysis migration required: no. This only selects which user interface is shown.
 enum ForgeDesignPrefs {
-    /// How strongly the page's colour covers Today's picture behind the tiles, in percent. 0 turns it off.
-    /// How solid Today's tiles and notes are over the day's picture, in percent.
+    /// Today's own transparency until 2026-12-12, read only by `mergeTodaySurfaceOnce`: Today now follows Card
+    /// transparency like every other page (owner 2026-12-12, one slider).
     static let todaySurfaceKey = "forge.today.surfacePercent"
-    static let todaySurfaceDefault = 75
     static let previewKey = "noop.forgeDesign.preview"
     static let defaultPreview = true
 
@@ -33,6 +32,17 @@ enum ForgeDesignPrefs {
     /// The marker is what keeps this from being a trap: without it the clear would run at every launch and
     /// nobody could ever leave the new design again. With it, an "off" set AFTER the flip is a decision and
     /// survives every later release.
+    /// One slider for every page (owner 2026-12-12). A wearer who moved only Today's own slider keeps that look:
+    /// its value becomes Card transparency, once. Where Card transparency was set too it stands, as it now
+    /// covers Today. Either way Today's own key goes.
+    static func mergeTodaySurfaceOnce(_ defaults: UserDefaults = .standard) {
+        guard let today = defaults.object(forKey: todaySurfaceKey) as? Int else { return }
+        if defaults.object(forKey: CardAppearancePrefs.opacityKey) == nil {
+            defaults.set(min(100, max(0, today)), forKey: CardAppearancePrefs.opacityKey)
+        }
+        defaults.removeObject(forKey: todaySurfaceKey)
+    }
+
     static func flipOnce(_ defaults: UserDefaults = .standard) {
         guard !defaults.bool(forKey: flippedKey) else { return }
         defaults.removeObject(forKey: previewKey)

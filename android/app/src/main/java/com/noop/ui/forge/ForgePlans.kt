@@ -682,7 +682,7 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
 // MARK: - Small shared pieces
 
 @Composable
-private fun StepperRow(label: String, canDown: Boolean, canUp: Boolean, down: () -> Unit, up: () -> Unit) {
+internal fun StepperRow(label: String, canDown: Boolean, canUp: Boolean, down: () -> Unit, up: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = Forge.type.subhead, color = Forge.colors.text, modifier = Modifier.weight(1f))
         StepperButton("−", canDown, down)

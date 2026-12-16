@@ -32,7 +32,7 @@ enum CoreJointPain {
         return Output(reports: ExerciseSwap.encode(updated),
                       title: ExerciseSwap.recurring(exerciseId, in: updated, today: today) ? JointPainText.recurring
                                                                                             : JointPainText.offer,
-                      suggestions: suggestions.map { [$0.id, $0.title] },
+                      suggestions: suggestions.map { [$0.id, ExerciseTitles.title($0)] },
                       library: JointPainText.library, keep: JointPainText.keep)
     }
 }

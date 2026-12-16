@@ -14,6 +14,10 @@ struct ForgeTrainingView: View {
     let onStartWorkout: () -> Void
     @State private var addingWorkout = false
     @State private var settingsOpen = false
+    /// The Training tab's several-file import: running while true, its summary once done.
+    @State private var importing = false
+    @State private var importSummary: ForgeWorkoutImport.Summary?
+    @EnvironmentObject private var model: AppModel
     /// A recent workout opened for editing from its long press.
     @State private var editing: ForgeWorkoutEditor.Target?
     var onAsk: (String) -> Void = { _ in }
@@ -47,8 +51,7 @@ struct ForgeTrainingView: View {
             }
         }
     }
-    @ObservedObject private var layoutStore = ForgeTrainingLayoutStore.shared
-    @State private var arranging = false
+    @ObservedObject private var layoutStore = ForgePageLayoutStore.training
     @State private var page = Page.workouts
     /// Strength history for the body card's muscle map; nil until read.
     @State private var muscleHistory: ResolvedStrengthHistory?
@@ -106,24 +109,21 @@ struct ForgeTrainingView: View {
                         case .workouts:
                             // Start (with the plans and their library), the body's state, the week.
                             startHero
-                            // The wearer's order and choice of sections (#96); the start button stays on top.
-                            if !layoutStore.layout.visible.contains(.plans), let guidance = repo.trainingGuidance {
-                                // The safety notes ride with the plans; they show even when the plans are hidden.
-                                TrainingSafetyNotes(constraints: guidance.safety)
+                            // The wearer's order and choice of sections (#96), arranged by holding one (package 9); the
+                            // start button stays on top.
+                            if layoutStore.arranging {
+                                ForgeArrangeBoard(store: layoutStore, tint: ForgeColor.trainingAccent)
+                            } else {
+                                ForgeArrangeHint()
+                                if !layoutStore.layout.isVisible("plans"), let guidance = repo.trainingGuidance {
+                                    // The safety notes ride with the plans; they show even when the plans are hidden.
+                                    TrainingSafetyNotes(constraints: guidance.safety)
+                                }
+                                ForEach(layoutStore.layout.visible, id: \.self) { section in
+                                    workoutsSection(section).forgeArrangeHold(layoutStore)
+                                }
+                                ForgeArrangeFoot(store: layoutStore)
                             }
-                            ForEach(layoutStore.layout.visible, id: \.self) { section in
-                                workoutsSection(section)
-                            }
-                            Button { arranging = true } label: {
-                                Label(String(localized: "Arrange page"), systemImage: "arrow.up.arrow.down")
-                                    .font(.system(.subheadline, weight: .semibold))
-                                    .foregroundStyle(ForgeColor.secondary)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                            }
-                            .buttonStyle(.plain)
-                            .padding(.top, 8)
-                            .sheet(isPresented: $arranging) { ForgeTrainingLayoutEditor(store: layoutStore) }
                         case .analysis:
                             analysis
                         case .history:
@@ -147,6 +147,9 @@ struct ForgeTrainingView: View {
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .task(id: "\(repo.refreshSeq)|\(weekStartRaw)") { await load() }
         .sheet(isPresented: $addingWorkout) { ForgeWorkoutEditor() }
+        .alert(item: $importSummary) { summary in
+            Alert(title: Text(summary.title), message: Text(summary.message), dismissButton: .default(Text("OK")))
+        }
         .sheet(isPresented: $settingsOpen) { TrainingSettingsSheet() }
         .sheet(item: $editing) { ForgeWorkoutEditor(target: $0) }
         .onChange(of: session.hasLiveSession) { _, live in
@@ -234,7 +237,7 @@ struct ForgeTrainingView: View {
     }
 
     /// "Start training" as the tab's one big button (owner 2026-12-02): it opens the shared start sheet that picks
-    /// the activity. Adding a session that already happened and live heart rate sit under it as quiet chips.
+    /// the activity. Importing workout files and logging a past session sit under it, side by side.
     private var startHero: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button(action: onStartWorkout) {
@@ -257,16 +260,24 @@ struct ForgeTrainingView: View {
                 .contentShape(Capsule())
             }
             .buttonStyle(LiquidPressStyle())
-            // One quiet chip, not two: Live heart rate sits in the same menu (design round 2026-12-05).
-            Menu {
-                // A session that already happened, for one the strap missed or that was forgotten.
-                Button { addingWorkout = true } label: { Label("Add workout", systemImage: "plus") }
-                NavigationLink(value: MoreDestination.live) { Label("Live", systemImage: "heart.fill") }
-                // A way to start a session, so it sits with the others rather than on a page of tools.
-                NavigationLink(value: MoreDestination.intervals) { Label("Interval timer", systemImage: "timer") }
-            } label: {
-                chipLabel("Add workout", "plus")
+            // Two buttons with one job each (owner 2026-12-12): workout files from a watch or another app, and a
+            // session that already happened but was not recorded. Live readings moved to Health; intervals are
+            // part of starting a workout.
+            HStack(spacing: 10) {
+                Button {
+                    guard !importing else { return }
+                    importing = true
+                    Task {
+                        importSummary = await ForgeWorkoutImport.run(repo: repo, model: model)
+                        importing = false
+                    }
+                } label: {
+                    chipLabel(importing ? "Importing…" : "Import", "square.and.arrow.down")
+                }
+                .disabled(importing)
+                Button { addingWorkout = true } label: { chipLabel("Log past workout", "plus") }
             }
+            .buttonStyle(.plain)
         }
     }
 
@@ -275,8 +286,11 @@ struct ForgeTrainingView: View {
         Label(title, systemImage: image)
             .font(.system(.subheadline, weight: .semibold))
             .foregroundStyle(ForgeColor.text)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 46)
+            // Two lines rather than an ellipsis where a translation is long.
+            .lineLimit(2).minimumScaleFactor(0.85)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 46)
             .background(Capsule().fill(ForgeColor.card.opacity(0.75)))
     }
 
@@ -313,20 +327,22 @@ struct ForgeTrainingView: View {
 
     // MARK: Sections
 
-    @ViewBuilder private func workoutsSection(_ section: TrainingTabLayout.Section) -> some View {
+    @ViewBuilder private func workoutsSection(_ section: String) -> some View {
         switch section {
-        case .advice:
+        case "advice":
             if let guidance = repo.trainingGuidance {
                 TrainingAdviceCard(guidance: guidance, showPlanned: false, showAdvice: false, showYesterday: false)
             }
-        case .plans:
+        case "plans":
             ForgeTrainingFlagship(guidance: repo.trainingGuidance, hub: hub,
                                   onStartRoutine: { session.requestStrength(routines: [$0]) },
+                                  onStartRoutineFromSheet: { session.requestStrength(routines: [$0], closingSheet: true) },
                                   onAsk: coachFeatureEnabled ? onAsk : nil)
-        case .library: routines
-        case .muscles: bodyCard
-        case .body: ForgeTrainingBodySection(guidance: repo.trainingGuidance)
-        case .week: yourWeek
+        case "library": routines
+        case "muscles": bodyCard
+        case "body": ForgeTrainingBodySection(guidance: repo.trainingGuidance)
+        case "week": yourWeek
+        default: EmptyView()
         }
     }
 
@@ -385,7 +401,7 @@ struct ForgeTrainingView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(weekTitle(week.start))
-                            .font(StrandFont.caption.weight(.semibold)).tracking(1.2).textCase(.uppercase)
+                            .font(StrandFont.subhead.weight(.semibold))
                             .foregroundStyle(ForgeColor.secondary)
                         Spacer(minLength: 8)
                         Text(weekSummary(week.rows))
@@ -403,8 +419,8 @@ struct ForgeTrainingView: View {
                                     workoutRow(row)
                                 }
                                 .buttonStyle(.plain)
-                                .contextMenu { ForgeWorkoutMenuItems(row: row, edit: { editing = $0 }) }
-                                // Visible, as in the shipped list: the redesign had no way to delete from here.
+                                // Visible, as in the shipped list: the redesign had no way to delete from here. Holding a
+                                // row opens nothing: holding is for arranging pages (package 9), the button is the menu.
                                 ForgeWorkoutActionsButton(row: row).padding(.trailing, 4)
                             }
                         }
@@ -522,7 +538,7 @@ struct ForgeTrainingView: View {
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 168, alignment: .leading)
             .background {
-                shape.fill(ForgeColor.card)
+                ForgeCardSurface(radius: 24)
                     .overlay(shape.fill(LinearGradient(colors: [tint.opacity(0.22), tint.opacity(0.03)],
                                                        startPoint: .top, endPoint: .bottom)))
             }

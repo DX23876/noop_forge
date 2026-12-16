@@ -233,6 +233,17 @@ final class JournalObservationsTests: XCTestCase {
         XCTAssertEqual(meditation.map(\.answer), [true, false, false])
     }
 
+    func testUsuallyNoOnAnAskedEntryCountsOnlyOnDaysTheJournalWasKept() {
+        // shared_bed has no source: an empty day is a no only when the wearer answered something else that day.
+        let all = JournalObservations.build(imported: [], native: [], events: [
+            event("shared_bed", day: "2026-12-02"),
+            event("alcohol", day: "2026-12-03"),
+        ], resolver: resolver, autoMissingIsNo: ["shared_bed": "2026-12-01"], range: ("2026-12-01", "2026-12-04"))
+        let bed = all.filter { $0.behaviourId == "shared_bed" }
+        XCTAssertEqual(bed.map(\.day), ["2026-12-02", "2026-12-03"], "the 1st and 4th had no answer at all: unknown")
+        XCTAssertEqual(bed.map(\.answer), [true, false])
+    }
+
     // MARK: - Day attribution
 
     func testAfterMidnightBeforeSleepBelongsToTheEveningBefore() {
@@ -309,6 +320,22 @@ final class JournalPrefillTests: XCTestCase {
         let again = JournalPrefill.plan(day: day, items: [.init(id: "creatine")], today: [:], yesterday: carried[0],
                                         recent: broken)
         XCTAssertTrue(again.askStillTrue.isEmpty)
+    }
+
+    func testNoUnlessISaySoSuggestsNoEvenAfterAYes() {
+        let items: [JournalPrefill.Item] = [.init(id: "shared_bed", isFeeling: false, section: .daily, defaultNo: true),
+                                            .init(id: "alcohol", isFeeling: false, section: .daily, defaultNo: true)]
+        let plan = JournalPrefill.plan(
+            day: day, items: items,
+            today: ["alcohol": obs("alcohol", true, .measured, day: day, amount: 2)],
+            yesterday: ["shared_bed": obs("shared_bed", true, .wearer)])
+        XCTAssertEqual(plan.suggestions["shared_bed"]?.basis, .usual, "yesterday's yes is not carried over")
+        XCTAssertEqual(plan.suggestions["shared_bed"]?.answer, false)
+        XCTAssertEqual(plan.suggestions["alcohol"]?.basis, .measured, "measured data still wins")
+        let answered = JournalPrefill.plan(day: day, items: items,
+                                           today: ["shared_bed": obs("shared_bed", true, .wearer, day: day)], yesterday: [:])
+        XCTAssertEqual(answered.answered["shared_bed"]?.answer, true)
+        XCTAssertNil(answered.suggestions["shared_bed"])
     }
 
     func testBackfillReachesThreeDays() {

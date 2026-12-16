@@ -173,7 +173,11 @@ private fun SeriesTileFace(tile: SeriesTile, tint: Color, selected: Boolean, onC
 
 internal enum class GoalDayState { Today, TodayMet, Met, Missed, Rest, Future, NoData }
 
-internal data class WeekSegment(val id: String, val icon: ImageVector, val minutes: Double)
+/** One session of a workout day; [kind] is "strength", "cardio" or "other", as the Training Load page colours it. */
+internal data class WeekSegment(val id: String, val icon: ImageVector, val minutes: Double, val kind: String = "other")
+
+/** The kinds in a fixed order, as iOS `GoalWeekColumns.Kind.allCases`. */
+private val SEGMENT_KINDS = listOf("strength", "cardio", "other")
 
 internal data class WeekColumn(
     val id: String, val state: GoalDayState, val label: String, val segments: List<WeekSegment> = emptyList(),
@@ -183,6 +187,8 @@ internal data class WeekColumn(
 internal sealed interface WeekScale {
     /** Stacked workouts against the longest training day (at least an hour). */
     data class Minutes(val top: Double) : WeekScale
+    /** A day's reading against the goal's threshold line. */
+    data class Threshold(val line: Double, val top: Double) : WeekScale
     /** An amount against the busiest day. */
     data class Amount(val top: Double) : WeekScale
 }
@@ -212,13 +218,26 @@ internal fun buildWeekColumns(context: Context, goal: CoreGoals.Period): Pair<Li
         val byDay = goal.counted.groupBy { it.day }
         val columns = goal.periodDays.mapIndexed { i, day ->
             val state = dayState(goal, i)
-            val sessions = byDay[day].orEmpty()
+            val sessions = byDay[day].orEmpty().sortedBy { it.startTs ?: 0L }
             WeekColumn(day, state, goalWeekdayInitial(day),
-                segments = sessions.map { WeekSegment(it.id, sportIcon(it.title), DEFAULT_SESSION_MINUTES) },
+                segments = sessions.map { WeekSegment(it.id, sportIcon(it.title), it.minutes ?: DEFAULT_SESSION_MINUTES, it.kind) },
                 spoken = spoken(day, state, if (sessions.isEmpty()) null else goalAmount(context, sessions.size.toDouble(), goal.metric)))
         }
         val longest = columns.maxOfOrNull { c -> c.segments.sumOf { it.minutes } } ?: 0.0
         return columns to WeekScale.Minutes(max(60.0, longest))
+    }
+    val line = goal.weekLine
+    if (goal.aggregation == "hitDays" && line != null && goal.dayReadings.any { it != null }) {
+        // A days goal over a threshold: the day's own reading against the dashed line, so a missed day shows how close it came.
+        val columns = goal.periodDays.mapIndexed { i, day ->
+            val state = dayState(goal, i)
+            val reading = goal.dayReadings.getOrNull(i)
+            val text = reading?.let { readingText(context, goal.metric, it) }
+            WeekColumn(day, state, goalWeekdayInitial(day), reading = reading, readingText = text,
+                       spoken = spoken(day, state, text))
+        }
+        val top = max(goal.dayReadings.filterNotNull().maxOrNull() ?: 0.0, line) * 1.08
+        return columns to WeekScale.Threshold(line, top)
     }
     val columns = goal.periodDays.mapIndexed { i, day ->
         val state = dayState(goal, i)
@@ -232,6 +251,24 @@ internal fun buildWeekColumns(context: Context, goal: CoreGoals.Period): Pair<Li
     return columns to WeekScale.Amount(max(top, 1.0))
 }
 
+/** A reading as it sits in its column (`readingText`): hours with one decimal, steps in their short form. */
+private fun readingText(context: Context, metric: String, value: Double): String {
+    val locale = Locale.getDefault()
+    return when (metric) {
+        "sleepNights" -> {
+            val number = android.icu.text.NumberFormat.getInstance(locale).apply {
+                minimumFractionDigits = 1; maximumFractionDigits = 1
+            }
+            android.icu.text.MeasureFormat.getInstance(locale, android.icu.text.MeasureFormat.FormatWidth.NARROW, number)
+                .format(android.icu.util.Measure(value, android.icu.util.MeasureUnit.HOUR))
+        }
+        "stepDays" -> android.icu.text.CompactDecimalFormat
+            .getInstance(locale, android.icu.text.CompactDecimalFormat.CompactStyle.SHORT)
+            .apply { maximumFractionDigits = 1 }.format(value.toLong())
+        else -> goalNumber(context, value, metric)
+    }
+}
+
 /** A week goal's seven days: what really happened on each, today outlined while nothing counted yet, days ahead dashed. */
 @Composable
 internal fun GoalWeekColumns(columns: List<WeekColumn>, scale: WeekScale, tint: Color, height: Dp = ForgeMetrics.space8 * 4) {
@@ -240,7 +277,18 @@ internal fun GoalWeekColumns(columns: List<WeekColumn>, scale: WeekScale, tint: 
     // One element for the week: the columns are drawn, the sentence is what the screen reader reads.
     Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = sentence },
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-        Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+        val lineColor = colors.textSecondary
+        Row(Modifier.fillMaxWidth().height(height)
+                // Behind the bars: a day that passed covers the line, one that fell short shows it.
+                .drawWithContent {
+                    if (scale is WeekScale.Threshold && scale.top > 0) {
+                        val y = size.height * (1f - (scale.line / scale.top).toFloat())
+                        drawLine(lineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(),
+                                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+                    }
+                    drawContent()
+                },
+            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
             verticalAlignment = Alignment.Bottom) {
             columns.forEach { column ->
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
@@ -256,6 +304,34 @@ internal fun GoalWeekColumns(columns: List<WeekColumn>, scale: WeekScale, tint: 
             }
         }
     }
+    // A key only when the week holds more than one kind of session.
+    val kinds = columns.flatMap { c -> c.segments.map { it.kind } }.toSet().let { present -> SEGMENT_KINDS.filter { it in present } }
+    if (kinds.size > 1) {
+        Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space1),
+            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
+            kinds.forEach { kind ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                    Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(segmentColor(kind, tint)))
+                    Text(stringResource(when (kind) {
+                        "strength" -> R.string.forge_th_strength
+                        "cardio" -> R.string.forge_tl_cardio
+                        else -> R.string.forge_report_other
+                    }), style = Forge.type.caption, color = colors.textSecondary)
+                }
+            }
+        }
+        if (scale is WeekScale.Minutes) {
+            Text(stringResource(R.string.forge_goals_height_caption), style = Forge.type.caption, color = colors.textTertiary)
+        }
+    }
+}
+
+/** A session's colour, as on the Training Load page: strength and cardio in their lanes, anything else in the goal's colour. */
+@Composable
+private fun segmentColor(kind: String, tint: Color): Color = when (kind) {
+    "strength" -> TrainingLane.Strength.color
+    "cardio" -> TrainingLane.Cardio.color
+    else -> tint
 }
 
 @Composable
@@ -287,22 +363,27 @@ private fun WeekDay(column: WeekColumn, scale: WeekScale, tint: Color, height: D
                         column.segments.asReversed().forEach { segment ->
                             val own = max(minSegment.value, height.value * (segment.minutes / max(scale.top, 1.0)).toFloat())
                             val h = if (total > height.value) max(minSegment.value * 0.8f, own * (height.value - gaps) / max(total - gaps, 1f)) else own
-                            Box(Modifier.fillMaxWidth().height(h.dp).clip(shape).background(tint), contentAlignment = Alignment.Center) {
+                            Box(Modifier.fillMaxWidth().height(h.dp).clip(shape).background(segmentColor(segment.kind, tint)),
+                                contentAlignment = Alignment.Center) {
                                 Icon(segment.icon, contentDescription = null, tint = colors.onDark, modifier = Modifier.size(ForgeMetrics.space4))
                             }
                         }
                     }
                 }
             }
-            is WeekScale.Amount -> {
+            is WeekScale.Amount, is WeekScale.Threshold -> {
                 val reading = column.reading
-                if (reading != null && reading > 0 && scale.top > 0) {
-                    val h = max(stub.value, height.value * min(1.0, reading / scale.top).toFloat())
-                    Box(Modifier.fillMaxWidth().height(h.dp).clip(shape).background(tint)
+                val top = if (scale is WeekScale.Threshold) scale.top else (scale as WeekScale.Amount).top
+                if (reading != null && reading > 0 && top > 0) {
+                    // Full colour once it passed the line, faint below it.
+                    val passed = (scale as? WeekScale.Threshold)?.let { reading >= it.line } ?: true
+                    val h = max(stub.value, height.value * min(1.0, reading / top).toFloat())
+                    Box(Modifier.fillMaxWidth().height(h.dp).clip(shape).background(if (passed) tint else tint.copy(alpha = 0.28f))
                             .then(if (now) Modifier.border(1.5.dp, tint, shape) else Modifier),
                         contentAlignment = Alignment.TopCenter) {
                         column.readingText?.let {
-                            Text(it, style = Forge.type.captionNumber.copy(fontWeight = FontWeight.SemiBold), color = colors.onDark,
+                            Text(it, style = Forge.type.captionNumber.copy(fontWeight = FontWeight.SemiBold),
+                                 color = if (passed) colors.onDark else colors.text,
                                  maxLines = 1, overflow = TextOverflow.Clip,
                                  modifier = Modifier.padding(horizontal = halfSpace).padding(top = ForgeMetrics.space2))
                         }
@@ -376,6 +457,13 @@ internal fun PeriodFiguresCard(goal: CoreGoals.Period) {
     } else if (goal.aggregation == "average") {
         figures += Figure(goalNumber(context, goal.periodTarget, goal.metric), goalUnit(context, goal.metric),
                           stringResource(R.string.forge_goals_target))
+    }
+    // A projection only says something while days are left to change it.
+    val projected = goal.projected
+    if (projected != null && goal.daysLeft > 1 && goal.aggregation != "average" &&
+        goal.state !in setOf("achieved", "outOfReach", "protected", "noData")) {
+        figures += Figure("≈ " + goalNumber(context, projected, goal.metric), goalUnit(context, goal.metric),
+                          stringResource(R.string.forge_goals_projected))
     }
     val best = goal.history.maxOfOrNull { it.value }
     val needed = goal.requiredPerDay
@@ -454,7 +542,7 @@ internal fun PeriodHistoryCard(goal: CoreGoals.Period) {
                     EmphasizedLine(reached.toString(), line)
                     if (goal.bestStreak > 1 && streak != null) Text(streak, style = Forge.type.footnote, color = colors.textSecondary)
                 } else {
-                    Text(stringResource(if (week) R.string.forge_goals_last_weeks else R.string.forge_goals_last_months).uppercase(),
+                    Text(stringResource(if (week) R.string.forge_goals_last_weeks else R.string.forge_goals_last_months),
                          style = Forge.type.overline, color = colors.textSecondary)
                     if (goal.bestStreak > 1 && streak != null) Text(streak, style = Forge.type.footnote, color = colors.textSecondary)
                 }
@@ -499,7 +587,7 @@ internal fun PeriodCountedCard(goal: CoreGoals.Period) {
     var showNot by rememberSaveable(goal.id) { mutableStateOf(false) }
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_goals_counted).uppercase(), style = Forge.type.overline, color = colors.textSecondary,
+            Text(stringResource(R.string.forge_goals_counted), style = Forge.type.overline, color = colors.textSecondary,
                  modifier = Modifier.weight(1f))
             Text(goal.counted.size.toString(), style = Forge.type.bodyNumber, color = colors.textSecondary)
             Spacer(Modifier.width(ForgeMetrics.space1))
@@ -551,14 +639,14 @@ internal fun PeriodPlanCard(goal: CoreGoals.Period) {
     if ((goal.suggestedDays.isEmpty() && goal.restDays.isEmpty()) || goal.state == "achieved" || goal.state == "outOfReach") return
     val colors = Forge.colors
     val context = LocalContext.current
-    // Planned days that can still add to the goal, from today on.
-    val first = max(0, goal.todayIndex)
+    // Planned days that can still add to the goal: from today, or from tomorrow once today is final.
+    val first = max(0, goal.todayIndex) + if (goal.todayClosed) 1 else 0
     val openPlanned = goal.periodDays.indices.count { it >= first && goal.periodDays[it] !in goal.restDays }
     val restLeft = goal.restDays.filter { it >= (goal.periodDays.getOrNull(first) ?: "") }.sorted()
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             val word = stringResource(if (goal.period == "week") R.string.forge_goals_word_week else R.string.forge_goals_word_month)
-            Text(stringResource(R.string.forge_goals_plan_title, word).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+            Text(stringResource(R.string.forge_goals_plan_title, word), style = Forge.type.overline, color = colors.textSecondary)
             if (goal.suggestedDays.isNotEmpty()) {
                 // When the suggestion is every day that is left, "suggested" would be a pretence.
                 Text(stringResource(if (goal.suggestedDays.size >= openPlanned) R.string.forge_goals_plan_every_day else R.string.forge_goals_plan_suggested,
@@ -572,6 +660,30 @@ internal fun PeriodPlanCard(goal: CoreGoals.Period) {
             if ((goal.state == "close" || goal.state == "behind") && goal.aggregation != "hitDays" && needed != null) {
                 Text(stringResource(R.string.forge_goals_plan_per_day, goalAmount(context, needed, goal.metric)),
                      style = Forge.type.footnote, color = colors.textSecondary)
+            }
+        }
+    }
+}
+
+/** The plan's next step (`rampCard`): the long-term plan suggests a new target for this week, the wearer takes it or stays. */
+@Composable
+internal fun PeriodRampCard(goal: CoreGoals.Period, onTake: (Double) -> Unit, onStay: () -> Unit) {
+    val suggested = goal.rampSuggestion ?: return
+    val colors = Forge.colors
+    val context = LocalContext.current
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            Text(stringResource(R.string.forge_goals_next_step), style = Forge.type.overline, color = colors.textSecondary)
+            Text(stringResource(R.string.forge_goals_ramp_line, goalAmount(context, suggested, goal.metric),
+                                goalAmount(context, goal.target, goal.metric)),
+                 style = Forge.type.footnote, color = colors.text)
+            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+                Text(stringResource(R.string.forge_goals_ramp_take, goalNumber(context, suggested, goal.metric)),
+                     style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
+                     modifier = Modifier.clickable(role = Role.Button) { onTake(suggested) }.padding(vertical = ForgeMetrics.space2))
+                Text(stringResource(R.string.forge_goals_ramp_stay, goalNumber(context, goal.target, goal.metric)),
+                     style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
+                     modifier = Modifier.clickable(role = Role.Button, onClick = onStay).padding(vertical = ForgeMetrics.space2))
             }
         }
     }

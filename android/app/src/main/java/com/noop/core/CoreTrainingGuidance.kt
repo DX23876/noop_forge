@@ -38,7 +38,8 @@ object CoreTrainingGuidance {
                      val sets: Int?)
     data class Week(val start: String, val minutes: Int, val everydayMinutes: Int, val ratedMinutes: Int,
                     val strengthDays: Int, val targetLow: Int, val targetHigh: Int, val strengthDaysLow: Int,
-                    val balanceHint: Boolean, val complete: Boolean)
+                    val balanceHint: Boolean, val complete: Boolean,
+                    val fromOwnGoal: Boolean = false)
     data class Food(val ateTooLittle: Boolean, val ateOverPlan: Boolean, val proteinLow: Boolean)
     data class Rating(val sessionId: String, val sport: String, val startTs: Long, val endTs: Long)
     data class Movable(val id: String, val title: String, val tomorrow: String)
@@ -161,7 +162,7 @@ object CoreTrainingGuidance {
                 val w = arr.getJSONObject(i)
                 Week(w.optString("start"), w.optInt("minutes"), w.optInt("everydayMinutes"), w.optInt("ratedMinutes"),
                      w.optInt("strengthDays"), w.optInt("targetLow"), w.optInt("targetHigh"), w.optInt("strengthDaysLow"),
-                     w.optBoolean("balanceHint"), w.optBoolean("complete"))
+                     w.optBoolean("balanceHint"), w.optBoolean("complete"), w.optBoolean("fromOwnGoal"))
             }
         } ?: emptyList()
         val rating = o.optJSONObject("askRating")?.let {
@@ -202,6 +203,10 @@ object TrainingGuidanceHolder {
     val snapshot: kotlinx.coroutines.flow.StateFlow<CoreTrainingGuidance.Snapshot?> = state
     private val lock = kotlinx.coroutines.sync.Mutex()
     @Volatile private var loadedKey: String? = null
+    private val count = kotlinx.coroutines.flow.MutableStateFlow(0)
+    /** Counts finished reads. Each one has also written the walking and running plans' days, so what shows those
+     *  days reads again when this moves, even when the snapshot itself is unchanged. */
+    val loads: kotlinx.coroutines.flow.StateFlow<Int> = count
 
     /** Reads the snapshot unless one for `revision` and `generation` is already loaded. Call off the main thread. */
     suspend fun ensure(context: Context, revision: Long, generation: Int, maxHR: Double?, sex: String,
@@ -214,6 +219,7 @@ object TrainingGuidanceHolder {
             val fresh = CoreTrainingGuidance.read(context, maxHR, sex, dismissed)
             state.value = fresh
             loadedKey = key
+            count.value += 1
             // The coupled band helpers read today's capped band from here (Training Load plan, Q14).
             com.noop.ui.todayBandOverride = fresh?.advice?.let { a ->
                 val low = a.band21Low; val high = a.band21High

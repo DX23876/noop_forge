@@ -34,6 +34,8 @@ public enum CoreBackup {
         let fm = FileManager.default
         let destURL = URL(fileURLWithPath: dest)
         try? fm.removeItem(at: destURL)
+        // #91: a run Android killed never reached its `defer`, and each left two copies of the database here.
+        clearStaleStaging(scratch: scratch)
         let snapshotDirectory = URL(fileURLWithPath: scratch, isDirectory: true)
             .appendingPathComponent("export-\(UUID().uuidString)", isDirectory: true)
         defer { try? fm.removeItem(at: snapshotDirectory) }
@@ -49,7 +51,7 @@ public enum CoreBackup {
                 dbURL: snapshot, to: destURL, settingsJSON: settings,
                 manifestJSON: BackupArchive.manifestJSON(appVersion: appVersion, appBuild: appBuild,
                                                          platform: "android"),
-                scratchRoot: URL(fileURLWithPath: scratch, isDirectory: true))
+                scratchRoot: snapshotDirectory)
             return .done
         } catch BackupArchive.WriteError.integrity(let complaint) {
             return .failed("integrity:\(complaint)")
@@ -62,6 +64,26 @@ public enum CoreBackup {
         }
     }
 
+    /// The prefixes of what a backup stages in `scratch`: an export's own folder (which since #91 holds the
+    /// snapshot and the archive's temporary entries), the loose files older builds wrote beside it, and the
+    /// folders a restore extracts and prepares in (`BackupArchive.restore`).
+    static let stagingPrefixes = ["export-", "backup-snapshot-", "settings-", "extra-", "manifest-",
+                                  "import-", "adopt-", "prepare-"]
+
+    /// Removes everything an earlier export or restore left in `scratch` (#91). Android ends a backup in the
+    /// background without warning, and then the cleanup in `defer` never runs; every retry used to add two full
+    /// copies of the database, 9.5 GB in one night on one phone. Only staging goes: a staged import
+    /// (`import.noopbak`) and the restored settings stay. The caller runs one export or import at a time
+    /// (`CoreBackup.kt` holds a lock), so nothing removed here belongs to a run still in progress.
+    public static func clearStaleStaging(scratch: String) {
+        let fm = FileManager.default
+        let root = URL(fileURLWithPath: scratch, isDirectory: true)
+        guard let names = try? fm.contentsOfDirectory(atPath: root.path) else { return }
+        for name in names where stagingPrefixes.contains(where: { name.hasPrefix($0) }) {
+            try? fm.removeItem(at: root.appendingPathComponent(name))
+        }
+    }
+
     /// Restores `source` over the store at `dbPath` (`BackupArchive.restore`: archive and SQLite checks, the
     /// previous store kept beside it, rollback on failure). The caller restarts the app afterwards, since the open
     /// store still reads the file it had before. `willReplaceDatabase` runs immediately before the store file moves
@@ -71,6 +93,8 @@ public enum CoreBackup {
         // An Android Room backup (ryanbr's app, or Forge before the core owned the store) is converted into a
         // core store first (`RoomStoreAdoption`); its two tombstone tables become the shared defaults lists.
         var adopted: RoomStoreAdoption.Report?
+        // #91: a restore Android killed left its extracted copy here; the same lock guards this as the export.
+        clearStaleStaging(scratch: scratch)
         // Read before the swap: afterwards this file holds the backup's registry, not this phone's.
         let followedStrap = WhoopStore.followedStrap(inStoreAt: dbPath)
         let outcome = BackupArchive.restore(

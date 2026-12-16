@@ -1,4 +1,6 @@
 import Foundation
+import StrandAnalytics
+import StrandCore
 import StrandTraining
 import WhoopStore
 
@@ -29,11 +31,11 @@ public enum DemoDataset {
     /// fitness age, VO₂max, vitality and body age tiles read empty while everything around them is full.
     public static let computedDeviceId = "my-whoop-noop"
     static let appleId = "apple-health"
-    /// 120 days: long enough for a thirty-day curve to have a shape, a ninety-day change to exist, and the
-    /// weekly derived scores to have eight stamps.
-    public static let days = 120
+    /// 200 days: long enough for a thirty-day curve to have a shape and a ninety-day change to exist, and
+    /// longer than AgeLess's 182-day window, so the demo's AgeLess stands on a full half year instead of
+    /// "still settling" (owner, 2026-12-11).
+    public static let days = 200
 
-    static let sports = ["Running", "Cycling", "Strength Training", "Walking", "Rowing", "Swimming", "Yoga"]
     /// Effort is stored on the 0 to 100 axis; the generator thinks in the old 0 to 21 and rescales.
     static let strainScale = 100.0 / 21.0
 
@@ -51,6 +53,11 @@ public enum DemoDataset {
     static func seed(store: WhoopStore, today: Date) async throws {
         let plan = build(today: today)
         _ = try await store.upsertDailyMetrics(plan.daily, deviceId: deviceId)
+        // The same days and nights under the computed owner too, as a strap NOOP scores itself keeps them. AgeLess
+        // reads only NOOP's own scored days (`DailyAnalysis.healthspanDays`), so without these the demo's AgeLess
+        // had no night at all and named every core measure as missing (seen in the simulator 2026-12-11).
+        _ = try await store.upsertDailyMetrics(plan.daily, deviceId: computedDeviceId)
+        _ = try await store.upsertSleepSessions(plan.sleeps, deviceId: computedDeviceId)
         _ = try await store.upsertBodyWeights(plan.weights)
         _ = try await store.upsertSleepSessions(plan.sleeps, deviceId: deviceId)
         _ = try await store.upsertMetricSeries(plan.series, deviceId: deviceId)
@@ -60,6 +67,22 @@ public enum DemoDataset {
         if !plan.whoopWorkouts.isEmpty { _ = try await store.upsertWorkouts(plan.whoopWorkouts, deviceId: deviceId) }
         if !plan.appleWorkouts.isEmpty { _ = try await store.upsertWorkouts(plan.appleWorkouts, deviceId: appleId) }
         if !plan.cycle.isEmpty { _ = try await store.upsertMetricSeries(plan.cycle, deviceId: CycleTrackingStore.sourceId) }
+        // The logged lifts, as NOOP's own workouts, and the phone-recorded runs with their splits and heart
+        // rate, the two things the Training Studio's athlete model learns from. The lifts' exercise definitions
+        // go first: the app stores the whole catalogue only when Training first opens, and the first daily pass
+        // runs before that, so without them its athlete model met eight unknown ids and learned no 1RM by name
+        // and no volume per muscle (seen in the simulator 2026-12-11). The later full seed finds them stored.
+        let named = Set(plan.lifts.flatMap { $0.exercises.map(\.exerciseId) })
+        let definitions = (TrainingStarterCatalog.exercises + BundledExerciseCatalog.exercises)
+            .filter { named.contains($0.id) }
+        try await store.upsertTrainingExercises(definitions, nowTs: Int(today.timeIntervalSince1970))
+        try await store.upsertNativeWorkouts(plan.lifts)
+        for run in plan.recordedRuns {
+            let envelope = RecordingEnvelope(id: run.id, deviceId: deviceId, row: run.row, timeline: run.timeline)
+            let payload = String(decoding: try JSONEncoder().encode([envelope]), as: UTF8.self)
+            try await store.saveWorkoutRecording(run.row, deviceId: deviceId, payloadJSON: payload,
+                                                 computedEnergy: false)
+        }
         // The plan last: its week references its routines, and `upsertTrainingPlan` is the call that
         // writes them in that order.
         //
@@ -103,6 +126,28 @@ public enum DemoDataset {
         /// checks. The physiology is NOT shaped to a cycle here: that is what `--demo-cycle` does on the
         /// Apple side, where the whole dataset is rebuilt around one.
         public let cycle: [MetricPoint]
+        /// The strength sessions with every set, logged in NOOP against the plan's two routines: loads that
+        /// climb over the half year, reps inside the routine's range, an effort rating on every working set.
+        public let lifts: [NativeWorkout]
+        /// The runs of the last eight weeks, recorded with the phone: 1 km splits and heart rate every five
+        /// seconds, so pace, drift and the near-maximal efforts behind a critical speed are all in the data.
+        public let recordedRuns: [RecordedRun]
+    }
+
+    /// One phone-recorded run: its workout row and the timeline the recorder would have stored with it.
+    public struct RecordedRun {
+        public let id: UUID
+        public let row: WorkoutRow
+        public let timeline: WorkoutRecordingTimeline
+    }
+
+    /// The stored form of a recording (`CompletedWorkoutRecording` in the app): id, owner, row and timeline.
+    /// A demo run has no route, which the app's decoder allows.
+    struct RecordingEnvelope: Encodable {
+        let id: UUID
+        let deviceId: String
+        let row: WorkoutRow
+        let timeline: WorkoutRecordingTimeline
     }
 
     /// The demo's training plan with its two routines, so Training has a week and Today has a session to
@@ -155,17 +200,17 @@ public enum DemoDataset {
         let push = TrainingRoutine(
             id: UUID(uuidString: "D0000000-0000-4000-A000-000000000001")!, title: "Push",
             exercises: [
-                RoutineExercise(exerciseId: "exdb:0025", sets: sets(4, 5, 8, kg: 72.5), restSeconds: 180),
-                RoutineExercise(exerciseId: "exdb:0091", sets: sets(3, 8, 10, kg: 42.5), restSeconds: 150),
-                RoutineExercise(exerciseId: "exdb:0334", sets: sets(3, 12, 15, kg: 12), restSeconds: 90),
-                RoutineExercise(exerciseId: "exdb:0201", sets: sets(3, 10, 12, kg: 30), restSeconds: 90),
+                RoutineExercise(exerciseId: "noop:barbell-bench-press", sets: sets(4, 5, 8, kg: 72.5), restSeconds: 180),
+                RoutineExercise(exerciseId: "noop:overhead-press", sets: sets(3, 8, 10, kg: 42.5), restSeconds: 150),
+                RoutineExercise(exerciseId: "noop:lateral-raise", sets: sets(3, 12, 15, kg: 12), restSeconds: 90),
+                RoutineExercise(exerciseId: "noop:triceps-pushdown", sets: sets(3, 10, 12, kg: 30), restSeconds: 90),
             ])
         let pull = TrainingRoutine(
             id: UUID(uuidString: "D0000000-0000-4000-A000-000000000002")!, title: "Pull and legs",
             exercises: [
-                RoutineExercise(exerciseId: "exdb:0043", sets: sets(4, 5, 8, kg: 95), restSeconds: 210),
-                RoutineExercise(exerciseId: "exdb:0085", sets: sets(3, 6, 8, kg: 85), restSeconds: 180),
-                RoutineExercise(exerciseId: "exdb:0027", sets: sets(3, 8, 10, kg: 60), restSeconds: 150),
+                RoutineExercise(exerciseId: "noop:back-squat", sets: sets(4, 5, 8, kg: 95), restSeconds: 210),
+                RoutineExercise(exerciseId: "noop:romanian-deadlift", sets: sets(3, 6, 8, kg: 85), restSeconds: 180),
+                RoutineExercise(exerciseId: "noop:barbell-row", sets: sets(3, 8, 10, kg: 60), restSeconds: 150),
                 RoutineExercise(exerciseId: "exdb:0017", sets: sets(3, 6, 10, kg: 0), restSeconds: 120),
             ])
         let program = TrainingProgram(
@@ -207,6 +252,7 @@ public enum DemoDataset {
         var cycle: [MetricPoint] = []
         var series: [MetricPoint] = [], computed: [MetricPoint] = [], hydration: [MetricPoint] = []
         var apple: [AppleDaily] = [], whoopWorkouts: [WorkoutRow] = [], appleWorkouts: [WorkoutRow] = []
+        var lifts: [NativeWorkout] = [], recordedRuns: [RecordedRun] = []
 
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
@@ -214,6 +260,20 @@ public enum DemoDataset {
 
         var weight = 79.5
         var fitness = 0.0
+        // The training is decided first and drawn from a generator of its own, so the day's recovery and
+        // effort follow the sessions, and the sessions' sets and splits never shift the physiology's figures.
+        var week = schedule(start: start, calendar: calendar)
+        // Today keeps only what is already over: a session at six this evening must not stand as done at four in
+        // the afternoon (seen 2026-12-11: today's Pull and legs was logged, so the plan pointed at Monday).
+        if let last = week.indices.last {
+            let lastDate = start.addingTimeInterval(Double(last) * 86_400)
+            let weekday = calendar.component(.weekday, from: lastDate)
+            let weekend = weekday == 1 || weekday == 7
+            let hourNow = calendar.component(.hour, from: today)
+            week[last] = Array(week[last].enumerated()
+                .prefix { sessionHour(slot: $0.offset, weekend: weekend) + 2 <= hourNow }.map(\.element))
+        }
+        var training = Generator(seed: 0x5EED_2026)
 
         for i in 0..<days {
             let date = start.addingTimeInterval(Double(i) * 86_400)
@@ -222,8 +282,7 @@ public enum DemoDataset {
             let weekend = weekday == 1 || weekday == 7
             fitness += 0.012
 
-            let trains = rng.next() < (weekend ? 0.40 : 0.62)
-            let workoutCount = !trains ? 0 : (rng.next() < 0.22 ? 2 : 1)
+            let workoutCount = week[i].count
 
             let totalSleep = clamp(rng.gauss(430, 35), 300, 540)
             let efficiency = clamp(rng.gauss(89, 4), 72, 98)
@@ -261,6 +320,9 @@ public enum DemoDataset {
                                         of: date.addingTimeInterval(-86_400)) ?? date
             let onset = Int(bedtime.timeIntervalSince1970) + Int(rng.next() * 3600 - 1800)
             let inBed = Int((totalSleep + totalSleep * (100 - efficiency) / 100) * 60)
+            // The mean heart rate of the main sleep, a few beats over the night's resting low, where the engine
+            // writes it: AgeLess reads its resting-heart-rate measure from this series.
+            computed.append(MetricPoint(day: day, key: "rhr_primary_session", value: Double(rhr) + 3))
             sleeps.append(CachedSleepSession(startTs: onset, endTs: onset + inBed, efficiency: round1(efficiency),
                                              restingHr: rhr, avgHrv: round1(hrv),
                                              stagesJSON: stagesJSON(deep: deep, rem: rem, light: light,
@@ -299,28 +361,16 @@ public enum DemoDataset {
                                     avgHr: Int(rng.gauss(72, 5)), maxHr: Int(rng.gauss(150, 12)),
                                     walkingHr: Int(rng.gauss(108, 6)), weightKg: round2(weight)))
 
-            for k in 0..<workoutCount {
-                let sport = sports[Int(rng.next() * Double(sports.count)) % sports.count]
-                let duration = clamp(rng.gauss(48, 16), 18, 110) * 60
-                let hour = weekend ? 9 : 18
-                let begin = (calendar.date(bySettingHour: hour, minute: Int(rng.next() * 50), second: 0, of: date)
-                             ?? date).timeIntervalSince1970 + Double(k) * 3600
-                let avg = Int(rng.gauss(138, 12))
-                let fromStrap = rng.next() < 0.7
-                let distanceSports: Set<String> = ["Running", "Cycling", "Walking", "Swimming", "Rowing"]
-                let zones = (0..<5).map { _ in clamp(rng.gauss(20, 8), 0, 100) }
-                let row = WorkoutRow(startTs: Int(begin), endTs: Int(begin + duration), sport: sport,
-                                     source: fromStrap ? deviceId : appleId,
-                                     durationS: round1(duration),
-                                     energyKcal: round1(duration / 60 * rng.gauss(9, 2)),
-                                     avgHr: avg, maxHr: avg + Int(rng.gauss(22, 6)),
-                                     strain: round1(clamp(strain * rng.gauss(0.6, 0.1), 4 * strainScale, 100)),
-                                     distanceM: distanceSports.contains(sport)
-                                        ? round1(max(rng.gauss(6500, 2500), 500)) : nil,
-                                     // Only strap rows carry zones, as real imports do: an Apple row never
-                                     // has them, and the demo should exercise both shapes.
-                                     zonesJSON: fromStrap ? zonesJSON(zones) : nil, notes: nil, steps: nil)
-                if fromStrap { whoopWorkouts.append(row) } else { appleWorkouts.append(row) }
+            var slot = 0
+            for session in week[i] {
+                let progress = Double(i) / Double(days - 1)
+                let made = workout(session, date: date, slot: slot, weekend: weekend, dayIndex: i,
+                                   progress: progress, dayStrain: strain, weightKg: weight,
+                                   calendar: calendar, rng: &training)
+                slot += 1
+                if let lift = made.lift { lifts.append(lift) }
+                if let run = made.recorded { recordedRuns.append(run); continue }
+                if made.fromStrap { whoopWorkouts.append(made.row) } else { appleWorkouts.append(made.row) }
             }
         }
 
@@ -339,8 +389,12 @@ public enum DemoDataset {
                                         value: round1(clamp(vitality + rng.gauss(0, 1), 40, 80))))
             computed.append(MetricPoint(day: day, key: "body_age",
                                         value: round1(clamp(bodyAge + rng.gauss(0, 0.3), 30, 45))))
-            fitnessAge -= 0.75; vo2 += 0.75; vitality += 2; bodyAge -= 0.6
+            // The same change across the window as over the first 120 days, so a longer history does not
+            // run the scores into their bounds and leave the recent months flat.
+            let pace = 120.0 / Double(days)
+            fitnessAge -= 0.75 * pace; vo2 += 0.75 * pace; vitality += 2 * pace; bodyAge -= 0.6 * pace
         }
+        computed += rhythmRows(today: today, calendar: calendar)
 
         // Day stress exactly as a real import derives it, so the stress tile and its day read like an
         // imported account rather than like a second method.
@@ -386,7 +440,298 @@ public enum DemoDataset {
 
         return Plan(daily: daily, weights: weights, sleeps: sleeps, series: series, computedSeries: computed,
                     hydration: hydration, apple: apple, whoopWorkouts: whoopWorkouts, appleWorkouts: appleWorkouts,
-                    cycle: cycle)
+                    cycle: cycle, lifts: lifts, recordedRuns: recordedRuns)
+    }
+
+    // MARK: - Training
+
+    /// The demo person's training (owner, 2026-12-11: one person who fills both the Training Studio and
+    /// AgeLess). The plan's Push on Monday and Thursday and its Pull and legs on Tuesday and Friday, after
+    /// work; an easy run on Wednesday; a long run on Saturday; something light now and then on Sunday; and a
+    /// week away about fifteen weeks ago, when only walks happened. In the last eight weeks every Saturday
+    /// runs, and three of the four are 1, 2 and 3 km time trials, so the athlete model finds near-maximal
+    /// efforts of different lengths to fit a critical speed through.
+    enum Session: Equatable {
+        case push, pull, easyRun, longRun, timeTrial(km: Int), walk, other(String)
+    }
+
+    /// The sessions of every day of the window, oldest first.
+    /// The days the daily rhythm (`RhythmAge`) has a readout for, counted back from today.
+    static let rhythmDays = 60
+
+    /// The daily rhythm's stored readout for the last `rhythmDays` days, as the daily pass writes it: the rhythm
+    /// age, the fitted curve and its hour profile. The demo has no per-second motion for the pass to read, so
+    /// without these the page only said it was waiting for three days of wear. The rhythm age eases from about a
+    /// year and a half older to half a year younger, so the history chart has a direction; the day peaks in the
+    /// early afternoon with a quiet evening. A generator of its own, so the figures seeded before it keep theirs.
+    /// The iPhone's `--demo-seed` account (`AppleDemoSeeder`) writes the same rows.
+    public static func rhythmRows(today: Date, calendar: Calendar = .current) -> [MetricPoint] {
+        var rng = Generator(seed: 0x52_48_59_54)
+        var rows: [MetricPoint] = []
+        let last = calendar.startOfDay(for: today)
+        for i in 0..<rhythmDays {
+            let day = dayKey(last.addingTimeInterval(-Double(rhythmDays - 1 - i) * 86_400))
+            let progress = Double(i) / Double(max(rhythmDays - 1, 1))
+            let mesor = round2(clamp(27 + 1.5 * progress + rng.gauss(0, 0.6), 22, 34))
+            let amplitude = round2(clamp(22 + 2 * progress + rng.gauss(0, 0.6), 17, 30))
+            let peak = round2(clamp(14.4 + rng.gauss(0, 0.3), 12.5, 16))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmAdvanceKey,
+                                    value: round2(1.6 - 2.2 * progress + rng.gauss(0, 0.2))))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmMesorKey, value: mesor))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmAmplitudeKey, value: amplitude))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmPeakKey, value: peak))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmSDKey, value: round2(1.1 + rng.gauss(0, 0.1))))
+            rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmHoursKey, value: 168))
+            for hour in 0..<24 {
+                let fitted = RhythmAge.fittedActivity(hour: Double(hour) + 0.5, mesor: mesor, amplitude: amplitude,
+                                                      peakHour: peak)
+                rows.append(MetricPoint(day: day, key: DailyAnalysis.rhythmHourKey(hour),
+                                        value: round2(max(1, fitted + rng.gauss(0, 2.5)))))
+            }
+        }
+        return rows
+    }
+
+    static func schedule(start: Date, calendar: Calendar) -> [[Session]] {
+        var rng = Generator(seed: 0x5C4E_D01E)
+        let others = ["Cycling", "Walking", "Yoga", "Swimming", "Rowing", "HIIT"]
+        return (0..<days).map { i in
+            let date = start.addingTimeInterval(Double(i) * 86_400)
+            let daysAgo = days - 1 - i
+            if (104...110).contains(daysAgo) { return rng.next() < 0.7 ? [.walk] : [] }
+            var out: [Session] = []
+            switch calendar.component(.weekday, from: date) {
+            case 2, 5: if rng.next() < 0.9 { out.append(.push) }
+            case 3, 6: if rng.next() < 0.88 { out.append(.pull) }
+            case 4: if rng.next() < 0.7 { out.append(.easyRun) }
+            case 7:
+                if daysAgo < 56 {
+                    out.append([.longRun, .timeTrial(km: 1), .timeTrial(km: 2), .timeTrial(km: 3)][(daysAgo / 7) % 4])
+                } else if rng.next() < 0.8 {
+                    out.append(.longRun)
+                }
+            default:
+                if rng.next() < 0.5 { out.append(.other(others[Int(rng.next() * Double(others.count)) % others.count])) }
+            }
+            if out.contains(where: { $0 == .push || $0 == .pull }), rng.next() < 0.12 { out.append(.walk) }
+            return out
+        }
+    }
+
+    /// One exercise of a routine as the demo person progressed on it: the load at the start of the window and
+    /// at its end (the routine's own target), the plate step, and the routine's sets and rep range.
+    struct Lift {
+        let exerciseId: String
+        let fromKg: Double?
+        let toKg: Double?
+        let stepKg: Double
+        let sets: Int
+        let reps: ClosedRange<Int>
+        let rest: Int
+    }
+
+    /// The plan's two routines (`program`), each lift ending at the routine's target load. The assisted
+    /// pull-up is logged by reps alone, from six to ten over the window. The other lifts are NOOP's own entries,
+    /// the ones a Studio strength goal names and the profile shows by a translated name: an ExerciseDB squat is
+    /// known to the athlete model by its title, so a goal on the squat found no 1RM and the forecast said "too
+    /// little of your own data" over half a year of squats (seen in the simulator 2026-12-11).
+    static let pushLifts = [
+        Lift(exerciseId: "noop:barbell-bench-press", fromKg: 62.5, toKg: 75, stepKg: 2.5, sets: 4, reps: 5...8, rest: 180),
+        Lift(exerciseId: "noop:overhead-press", fromKg: 35, toKg: 45, stepKg: 2.5, sets: 3, reps: 8...10, rest: 150),
+        Lift(exerciseId: "noop:lateral-raise", fromKg: 9, toKg: 12, stepKg: 1, sets: 3, reps: 12...15, rest: 90),
+        Lift(exerciseId: "noop:triceps-pushdown", fromKg: 25, toKg: 32.5, stepKg: 2.5, sets: 3, reps: 10...12, rest: 90),
+    ]
+    static let pullLifts = [
+        Lift(exerciseId: "noop:back-squat", fromKg: 80, toKg: 97.5, stepKg: 2.5, sets: 4, reps: 5...8, rest: 210),
+        Lift(exerciseId: "noop:romanian-deadlift", fromKg: 70, toKg: 87.5, stepKg: 2.5, sets: 3, reps: 6...8, rest: 180),
+        Lift(exerciseId: "noop:barbell-row", fromKg: 50, toKg: 62.5, stepKg: 2.5, sets: 3, reps: 8...10, rest: 150),
+        Lift(exerciseId: "exdb:0017", fromKg: nil, toKg: nil, stepKg: 1, sets: 3, reps: 6...10, rest: 120),
+    ]
+
+    /// A stable id for the n-th row of a kind, so a second seed of the same day writes the same rows.
+    static func demoId(_ kind: Int, _ n: Int) -> UUID {
+        UUID(uuidString: String(format: "D0000000-0000-4000-%04X-%012X", 0xC000 | kind, n))!
+    }
+
+    /// What one session leaves in the store: its workout row (from the strap or from Apple Health), the
+    /// lift log of a strength session, and the recording of a run of the last eight weeks.
+    struct MadeWorkout {
+        let row: WorkoutRow
+        let fromStrap: Bool
+        let lift: NativeWorkout?
+        let recorded: RecordedRun?
+    }
+
+    /// When a day's sessions start: the first after work (in the morning at the weekend), a second at noon.
+    static func sessionHour(slot: Int, weekend: Bool) -> Int { slot > 0 ? 12 : (weekend ? 9 : 18) }
+
+    static func workout(_ session: Session, date: Date, slot: Int, weekend: Bool, dayIndex: Int, progress: Double,
+                        dayStrain: Double, weightKg: Double, calendar: Calendar,
+                        rng: inout Generator) -> MadeWorkout {
+        let daysAgo = days - 1 - dayIndex
+        let hour = sessionHour(slot: slot, weekend: weekend)
+        let begin = Int((calendar.date(bySettingHour: hour, minute: Int(rng.next() * 40), second: 0, of: date)
+                         ?? date).timeIntervalSince1970)
+        let strain = round1(clamp(dayStrain * rng.gauss(0.6, 0.1), 4 * strainScale, 100))
+        let fromStrap = rng.next() < 0.7
+        switch session {
+        case .push, .pull:
+            let lifts = session == .push ? pushLifts : pullLifts
+            let routine = program().routines[session == .push ? 0 : 1]
+            var exercises: [NativeWorkoutExercise] = []
+            var seconds = 6 * 60
+            for (e, lift) in lifts.enumerated() {
+                var sets: [NativeWorkoutSet] = []
+                // Double progression: inside one load the reps climb through the range, then the load steps up.
+                let raw = lift.fromKg.map { $0 + ((lift.toKg ?? $0) - $0) * progress }
+                let load = raw.map { ($0 / lift.stepKg).rounded(.down) * lift.stepKg }
+                let within = raw.flatMap { r in load.map { (r - $0) / lift.stepKg } } ?? progress
+                let span = lift.reps.upperBound - lift.reps.lowerBound
+                let reps = lift.reps.lowerBound + min(span, Int(within * Double(span + 1)))
+                if e == 0, let load {
+                    for (n, share) in [0.5, 0.75].enumerated() {
+                        sets.append(NativeWorkoutSet(id: demoId(2, dayIndex * 100 + e * 10 + n), index: n,
+                                                     phase: .warmup,
+                                                     weightKg: (load * share / lift.stepKg).rounded() * lift.stepKg,
+                                                     reps: n == 0 ? 8 : 4, isCompleted: true))
+                        seconds += 120
+                    }
+                }
+                for n in 0..<lift.sets {
+                    let missed = n >= 2 && rng.next() < 0.35 ? 1 : 0
+                    let rpe = min(9.5, ((7.5 + within * 1.2 + Double(n) * 0.3) * 2).rounded() / 2)
+                    let index = sets.count
+                    sets.append(NativeWorkoutSet(id: demoId(2, dayIndex * 100 + e * 10 + index), index: index,
+                                                 weightKg: load, reps: max(lift.reps.lowerBound - 1, reps - missed),
+                                                 effort: TrainingEffortRating(scale: .rpe, value: rpe),
+                                                 isCompleted: true))
+                    seconds += lift.rest + 45
+                }
+                exercises.append(NativeWorkoutExercise(id: demoId(1, dayIndex * 10 + e), exerciseId: lift.exerciseId,
+                                                       routineId: routine.id, sets: sets, restSeconds: lift.rest))
+            }
+            let end = begin + seconds
+            let avg = Int(rng.gauss(114, 6))
+            let row = WorkoutRow(startTs: begin, endTs: end, sport: "Strength Training",
+                                 source: fromStrap ? deviceId : appleId, durationS: Double(seconds),
+                                 energyKcal: round1(Double(seconds) / 60 * rng.gauss(6.2, 0.6)),
+                                 avgHr: avg, maxHr: avg + Int(rng.gauss(38, 6)), strain: strain, distanceM: nil,
+                                 zonesJSON: fromStrap ? zonesJSON([38, 34, 18, 8, 2]) : nil, notes: nil, steps: nil)
+            let lift = NativeWorkout(id: demoId(0, dayIndex), title: routine.title, startedAt: begin, endedAt: end,
+                                     plannedDay: dayKey(date), routineIds: [routine.id], exercises: exercises,
+                                     tracker: nil, sessionRPE: min(9, (7 + progress + rng.gauss(0, 0.5)).rounded()),
+                                     sessionRPEOrigin: .workoutCompletion)
+            return MadeWorkout(row: row, fromStrap: fromStrap, lift: lift, recorded: nil)
+
+        case .easyRun, .longRun, .timeTrial:
+            // Easy pace from about 6:03 to 5:39 per km over the half year.
+            let easy = (2.75 + 0.2 * progress) * rng.gauss(1, 0.015)
+            var legs: [RunLeg]
+            switch session {
+            case .timeTrial(let km):
+                // The warm-up well below the trial's pace: a window of warm-up and trial together must not
+                // read as one even effort (it did at easy pace, and spoiled the fit with a fourth point).
+                legs = [RunLeg(meters: 2_000, speed: easy * 0.9, heartRate: 138, drift: 0),
+                        RunLeg(meters: Double(km) * 1_000, speed: trialSpeed(km: km) * rng.gauss(1, 0.004),
+                               heartRate: 178 + Double(km) * 2, drift: 0),
+                        RunLeg(meters: 1_500, speed: easy * 0.92, heartRate: 138, drift: 0)]
+            case .longRun:
+                legs = [RunLeg(meters: (rng.gauss(12_500, 1_200) / 100).rounded() * 100, speed: easy * 0.97,
+                               heartRate: 141, drift: rng.gauss(7, 1.5))]
+            default:
+                legs = [RunLeg(meters: (rng.gauss(7_000, 900) / 100).rounded() * 100, speed: easy,
+                               heartRate: 143, drift: rng.gauss(4, 1.2))]
+            }
+            if daysAgo < 56 {
+                let run = recordedRun(start: begin, legs: legs, weightKg: weightKg, strain: strain,
+                                      id: demoId(3, dayIndex), rng: &rng)
+                return MadeWorkout(row: run.row, fromStrap: false, lift: nil, recorded: run)
+            }
+            let meters = legs.reduce(0) { $0 + $1.meters }
+            let seconds = legs.reduce(0) { $0 + $1.meters / $1.speed }
+            let avg = Int(rng.gauss(146, 4))
+            let row = WorkoutRow(startTs: begin, endTs: begin + Int(seconds), sport: "Running",
+                                 source: fromStrap ? deviceId : appleId, durationS: round1(seconds),
+                                 energyKcal: round1(meters / 1_000 * weightKg), avgHr: avg,
+                                 maxHr: avg + Int(rng.gauss(14, 3)), strain: strain, distanceM: round1(meters),
+                                 zonesJSON: fromStrap ? zonesJSON([8, 30, 44, 15, 3]) : nil, notes: nil, steps: nil)
+            return MadeWorkout(row: row, fromStrap: fromStrap, lift: nil, recorded: nil)
+
+        case .walk, .other:
+            let sport: String
+            if case .other(let name) = session { sport = name } else { sport = "Walking" }
+            let minutes = sport == "Walking" ? rng.gauss(50, 12) : rng.gauss(45, 10)
+            let duration = clamp(minutes, 20, 100) * 60
+            let distanceSports: [String: Double] = ["Walking": 1.4, "Cycling": 6.5, "Swimming": 0.6, "Rowing": 3.4]
+            let avg = Int(rng.gauss(sport == "Walking" || sport == "Yoga" ? 102 : 132, 7))
+            let row = WorkoutRow(startTs: begin, endTs: begin + Int(duration), sport: sport,
+                                 source: fromStrap ? deviceId : appleId, durationS: round1(duration),
+                                 energyKcal: round1(duration / 60 * (sport == "Walking" || sport == "Yoga" ? 4.2 : 8.5)),
+                                 avgHr: avg, maxHr: avg + Int(rng.gauss(20, 5)), strain: strain,
+                                 distanceM: distanceSports[sport].map { round1(duration * $0 * rng.gauss(1, 0.08)) },
+                                 zonesJSON: fromStrap ? zonesJSON([45, 35, 15, 4, 1]) : nil, notes: nil, steps: nil)
+            return MadeWorkout(row: row, fromStrap: fromStrap, lift: nil, recorded: nil)
+        }
+    }
+
+    /// The demo person's critical speed and the distance above it (3.78 m/s, 150 m: a 10 km in about 45
+    /// minutes), which set the time-trial paces: a trial of `km` takes (distance − D′) / CS. Chosen so the
+    /// three trials (3:45, 8:09, 12:34) sit inside the model's duration buckets rather than on an edge, where
+    /// a second's noise would split one trial's two runs into two buckets.
+    static let criticalSpeed = 3.78
+    static let dPrime = 150.0
+
+    static func trialSpeed(km: Int) -> Double {
+        let meters = Double(km) * 1_000
+        return meters / ((meters - dPrime) / criticalSpeed)
+    }
+
+    /// A stretch of a run at one pace, with the heart rate it settles at and how far that drifts upward by the
+    /// end of the stretch.
+    struct RunLeg {
+        let meters: Double
+        let speed: Double
+        let heartRate: Double
+        let drift: Double
+    }
+
+    /// The run as the phone would have recorded it: a fix every five seconds, 1 km splits, heart rate rising
+    /// toward each stretch's level with a forty-second lag, zones from the demo person's maximum.
+    static func recordedRun(start: Int, legs: [RunLeg], weightKg: Double, strain: Double, id: UUID,
+                            rng: inout Generator) -> RecordedRun {
+        let maxHR = 207 - 0.7 * 34.0
+        var timeline = WorkoutRecordingTimeline(splitLengthM: 1_000,
+                                                zoneUpperBPM: [0.6, 0.7, 0.8, 0.9, 1.0].map { ($0 * maxHR).rounded() },
+                                                zoneLowerBPM: [0.5, 0.6, 0.7, 0.8, 0.9].map { ($0 * maxHR).rounded() })
+        timeline.startUnixSeconds = Double(start)
+        let total = legs.reduce(0) { $0 + $1.meters }
+        var t = 0.0, distance = 0.0, hr = 96.0
+        var leg = 0, legStart = 0.0, legStartTime = 0.0
+        var beats: [Int] = []
+        while distance < total {
+            while leg < legs.count - 1, distance >= legStart + legs[leg].meters {
+                legStart += legs[leg].meters
+                legStartTime = t
+                leg += 1
+            }
+            let current = legs[leg]
+            t += 5
+            distance = min(total, distance + current.speed * 5 * rng.gauss(1, 0.02))
+            let along = min(1, (t - legStartTime) / (current.meters / current.speed))
+            let target = current.heartRate + current.drift * along
+            hr += (target - hr) * (1 - Foundation.exp(-5 / 40))
+            let bpm = Int((hr + rng.gauss(0, 1.2)).rounded())
+            timeline.recordDistance(distance, at: t, segment: 0)
+            timeline.recordHeartRate(bpm, at: t)
+            beats.append(bpm)
+        }
+        timeline.endUnixSeconds = Double(start) + t
+        let avg = beats.reduce(0, +) / max(1, beats.count)
+        let row = WorkoutRow(startTs: start, endTs: start + Int(t), sport: "Running", source: "manual",
+                             durationS: t, energyKcal: round1(total / 1_000 * weightKg), avgHr: avg,
+                             maxHr: beats.max(), strain: strain, distanceM: round1(total), zonesJSON: nil,
+                             notes: nil, steps: nil)
+        return RecordedRun(id: id, row: row, timeline: timeline)
     }
 
     // MARK: - Shaping

@@ -21,6 +21,8 @@ struct UpdatesInboxView: View {
     let onClose: () -> Void
     /// The followed plan's questions (strength planner): a lighter week, new weights, a sore spot.
     @State private var planChecks = PlanChecks()
+    /// The letter open as a page (`CoachLetterView`), over the inbox.
+    @State private var openLetter: AppMessage?
 
     private var unread: [UpdateItem] { updateStore.sortedItems.filter { !$0.read } }
     private var read: [UpdateItem] { updateStore.sortedItems.filter { $0.read } }
@@ -48,6 +50,22 @@ struct UpdatesInboxView: View {
         // as on Today, instead of a plain canvas that made the cards look as if the setting did nothing.
         .background(UpdatesInboxBackdrop())
         .onAppear { updateStore.pruneExpired() }
+        #if os(iOS)
+        .fullScreenCover(item: $openLetter) { letterPage($0) }
+        #else
+        .sheet(item: $openLetter) { letterPage($0).frame(width: 520, height: 680) }
+        #endif
+    }
+
+    private func letterPage(_ message: AppMessage) -> some View {
+        CoachLetterView(message: message, onTalk: !coach.canChat ? nil : {
+            let current = updateStore.messageInbox.messages.first { $0.id == message.id } ?? message
+            let letter = CoachLetter(message: current, coachName: CoachIdentityStore.shared.identity.name)
+            coach.openLetter(title: letter.title, text: letter.paragraphs.joined(separator: "\n\n"))
+            openLetter = nil
+            router.requestedDestination = .coach
+            onClose()
+        }, onClose: { openLetter = nil })
     }
 
     // MARK: Header
@@ -170,6 +188,13 @@ struct UpdatesInboxView: View {
     private func openMessage(_ message: AppMessage, accepted: Bool = false) {
         StrandHaptic.selection.play()
         withAnimation(StrandMotion.interactive) { updateStore.markMessageRead(message.id) }
+        // With letters off, a weekly review is an ordinary message.
+        if message.kind.isLetter, CoachLetterMode.current() != .off { openLetter = message; return }
+        if let target = HelpTips.topic(ofMessage: message)?.target {
+            router.open(help: target)
+            onClose()
+            return
+        }
         if message.kind.fromCoach {
             guard coach.openCoachMessage(id: message.id, accepted: accepted) else { return }
             if accepted { updateStore.dismissMessage(message.id) }
@@ -270,6 +295,7 @@ struct UpdatesInboxView: View {
 private struct MessageTopicSwitches: View {
     @State private var open = false
     @AppStorage(WeekRecapRule.notifyKey) private var weekRecapNotify = false
+    @AppStorage(CoachLetterMode.key) private var letterMode = CoachLetterMode.popup.rawValue
     @State private var off: Set<String> = Set(AppMessageTopics.all.filter {
         UserDefaults.standard.bool(forKey: AppMessageTopics.offKey($0))
     })
@@ -292,6 +318,17 @@ private struct MessageTopicSwitches: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
                 .toggleStyle(.switch)
+                // How the coach's letters arrive (2026-12-12): opening by themselves, in this list only, or not at all.
+                Picker(selection: $letterMode) {
+                    ForEach(CoachLetterMode.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }
+                } label: {
+                    Text("Letters from the coach").font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                }
+                .pickerStyle(.menu)
+                Text("The weekly review comes as a letter from the coach. With a key, the coach writes it in its own words.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text("A topic switched off stays on this page and sends no notifications.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)

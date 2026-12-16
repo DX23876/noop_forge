@@ -34,12 +34,12 @@
       },
       "extractionState" : "manual"
     },
-    "Charge, Effort and Rest as score rings, plus live HR and strap battery at a glance." : {
+    "Charge, Effort and Rest as score rings, plus your last heart rate and strap battery at a glance." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energie, Belastung und Erholung als Ringe, dazu Live-Herzfrequenz und Strap-Akku auf einen Blick."
+            "value" : "Energie, Belastung und Erholung als Ringe, dazu dein letzter Puls und der Strap-Akku auf einen Blick."
           }
         }
       },

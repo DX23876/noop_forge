@@ -641,7 +641,7 @@ struct TrainingHubView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(routine.title).font(.headline)
-                            Text(routine.exercises.compactMap { model.exerciseById[$0.exerciseId]?.title }.joined(separator: " · "))
+                            Text(routine.exercises.compactMap { model.exerciseById[$0.exerciseId].map { ExerciseNameText.title($0) } }.joined(separator: " · "))
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         }.padding(.vertical, 4)
                     }
@@ -839,7 +839,7 @@ private struct TrainingRoutineImportPreviewView: View {
                         if !preview.result.newExercises.isEmpty {
                             Label("New exercises to add: \(preview.result.newExercises.count)",
                                   systemImage: "plus.circle")
-                            Text(preview.result.newExercises.map(\.title).formatted(.list(type: .and)))
+                            Text(preview.result.newExercises.map { ExerciseNameText.title($0) }.formatted(.list(type: .and)))
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         }
                         if preview.result.skippedExercises > 0 {
@@ -872,8 +872,8 @@ private struct TrainingRoutineImportPreviewView: View {
 
     private func routineSummary(_ routine: TrainingRoutine) -> String {
         let names = routine.exercises.prefix(3).compactMap { slot in
-            exercises[slot.exerciseId]?.title
-                ?? preview.result.newExercises.first { $0.id == slot.exerciseId }?.title
+            (exercises[slot.exerciseId] ?? preview.result.newExercises.first { $0.id == slot.exerciseId })
+                .map { ExerciseNameText.title($0) }
         }
         let more = routine.exercises.count > 3 ? ", …" : ""
         return String(localized: "\(routine.exercises.count) exercises") + " · " + names.joined(separator: ", ") + more
@@ -945,7 +945,7 @@ struct StrengthWorkoutSummaryView: View {
     @State private var zoneMinutes: [Double]?
     @State private var loadedPhysiology = false
     @State private var titleSaveTask: Task<Void, Never>?
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -1080,7 +1080,7 @@ struct StrengthWorkoutSummaryView: View {
     }
 
     private func routineTargetsText(_ update: RoutineTargetUpdate) -> String {
-        let names = update.exerciseIds.map { exerciseById[$0]?.title ?? $0 }
+        let names = update.exerciseIds.map { exerciseById[$0].map { ExerciseNameText.title($0) } ?? $0 }
             .formatted(.list(type: .and))
         return String(localized: "Today's weights or repetitions differ from your routine for \(names). Save them as the targets for your next session?")
     }
@@ -1174,7 +1174,7 @@ struct StrengthWorkoutSummaryView: View {
                 NoopCard {
                     VStack(alignment: .leading, spacing: 7) {
                         HStack {
-                            Text(definition?.title ?? exercise.exerciseId)
+                            Text(definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId)
                                 .font(StrandFont.subhead.weight(.semibold))
                             Spacer()
                             if exercise.supersetId != nil {
@@ -1496,7 +1496,7 @@ struct NativeWorkoutLoggerView: View {
     @AppStorage(TrainingPreferences.mediaPresentationKey) private var mediaPresentationRaw = TrainingMediaPresentation.large.rawValue
     @AppStorage(TrainingPreferences.hapticsKey) private var hapticsEnabled = true
     @AppStorage(TrainingPreferences.strapDoubleTapKey) private var strapDoubleTapLogsSet = true
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -1529,6 +1529,7 @@ struct NativeWorkoutLoggerView: View {
                     if let notice = model.strapNotice {
                         StrapTapNotice(text: notice) { model.dismissStrapNotice() }
                     }
+                    if let offer = model.loadOffer { loadOfferCard(offer) }
                     workoutContent
                     Button { showingExercises = true } label: {
                         Label("Add exercise", systemImage: "plus.circle.fill")
@@ -1558,7 +1559,7 @@ struct NativeWorkoutLoggerView: View {
                         return
                     }
                     scrolledExerciseId = id
-                    let group = { (exerciseId: UUID) in
+                    let group = { (exerciseId: UUID) -> UUID? in
                         model.draft.exercises.first { $0.id == exerciseId }?.supersetId
                     }
                     if let shared = group(id), shared == group(previous) { return }
@@ -1621,7 +1622,7 @@ struct NativeWorkoutLoggerView: View {
                                 titleVisibility: .visible) {
                 if let swap = painSwap {
                     ForEach(swap.suggestions, id: \.id) { other in
-                        Button(other.title) { model.replaceExercise(swap.entryId, with: other); painSwap = nil }
+                        Button(ExerciseNameText.title(other)) { model.replaceExercise(swap.entryId, with: other); painSwap = nil }
                     }
                     Button(JointPainText.library) {
                         replacementExerciseId = swap.entryId; painSwap = nil; showingExercises = true
@@ -1925,7 +1926,7 @@ struct NativeWorkoutLoggerView: View {
     private func forgeExerciseRow(_ index: Int, prefix: LocalizedStringKey? = nil, action: @escaping () -> Void) -> some View {
         let exercise = model.draft.exercises[index]
         let definition = exercises.first { $0.id == exercise.exerciseId }
-        let title = definition?.title ?? exercise.exerciseId
+        let title = definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId
         let done = !exercise.sets.isEmpty && exercise.sets.allSatisfy(\.isCompleted)
         let started = exercise.sets.contains(where: \.isCompleted)
         return Button(action: action) {
@@ -2142,7 +2143,7 @@ struct NativeWorkoutLoggerView: View {
                     // The name opens the exercise's page: how to do it, records and recent sessions.
                     Button { detailExercise = definition } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(definition?.title ?? exercise.exerciseId).font(forgeSkin ? StrandFont.title2 : StrandFont.headline)
+                            Text(definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId).font(forgeSkin ? StrandFont.title2 : StrandFont.headline)
                                 .foregroundStyle(definition == nil || forgeSkin ? StrandPalette.textPrimary : StrandPalette.accent)
                                 .multilineTextAlignment(.leading)
                             Text(definition?.primaryMuscleId.map(TrainingDisplayNames.muscle) ?? "")
@@ -2197,7 +2198,7 @@ struct NativeWorkoutLoggerView: View {
                         Button("Exercise history") {
                             historyRequest = TrainingHistoryRequest(
                                 id: exercise.exerciseId,
-                                title: definition?.title ?? exercise.exerciseId,
+                                title: definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId,
                                 mode: definition?.mode ?? .weightReps,
                                 unilateral: definition?.isUnilateral == true)
                         }
@@ -2240,7 +2241,7 @@ struct NativeWorkoutLoggerView: View {
                     Text(note).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary).lineLimit(2)
                 }
                 if forgeSkin { forgeGuidance(exercise, definition: definition) }
-                exerciseChips(exercise, title: definition?.title ?? exercise.exerciseId)
+                exerciseChips(exercise, title: definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId)
                 setTable(exerciseIndex, exercise,
                          mode: TrainingSetColumns.effectiveMode(definition?.mode ?? .weightReps,
                                                                 semantics: exercise.equipmentSnapshot?.loadSemantics),
@@ -2276,7 +2277,7 @@ struct NativeWorkoutLoggerView: View {
         return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 HStack {
-                    Text(definition?.title ?? exercise.exerciseId).font(StrandFont.headline)
+                    Text(definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId).font(StrandFont.headline)
                     Spacer()
                     Text("\(exercise.sets.filter(\.isCompleted).count)/\(exercise.sets.count)")
                         .font(StrandFont.caption.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
@@ -2646,7 +2647,7 @@ struct NativeWorkoutLoggerView: View {
                     .frame(width: 48, height: 48)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Exercise demonstration for \(exercise.title)"))
+            .accessibilityLabel(String(localized: "Exercise demonstration for \(ExerciseNameText.title(exercise))"))
         }
     }
 
@@ -2661,7 +2662,7 @@ struct NativeWorkoutLoggerView: View {
                     // The animations are drawn on white; a full-width plate keeps them from reading as a square.
                     .background(forgeSkin ? Color.white : Color.clear,
                                 in: RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
-                    .accessibilityLabel(String(localized: "Exercise demonstration for \(exercise.title)"))
+                    .accessibilityLabel(String(localized: "Exercise demonstration for \(ExerciseNameText.title(exercise))"))
                 Text(ExerciseMediaStore.Provider.displayCredit)
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
             }
@@ -3159,6 +3160,33 @@ struct NativeWorkoutLoggerView: View {
     // asked post-workout by `SessionRPECard`, already wired into `StrengthWorkoutSummaryView` below,
     // with its own reminder if it's skipped there. Asking it again mid-session would be a second,
     // unsynced answer to the same question, so this card is notes only while the workout is running.
+    /// The offer for the next set after a set with its reserve logged: the load and one tap to take it.
+    private func loadOfferCard(_ offer: NativeWorkoutSessionModel.LoadOffer) -> some View {
+        let weight = TrainingPreferences.formattedWeight(offer.weightKg, unit: weightUnit)
+        return NoopCard(tint: StrandPalette.accent) {
+            HStack(alignment: .center, spacing: 8) {
+                Image(systemName: offer.heavier ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
+                    .foregroundStyle(StrandPalette.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Next set: \(weight)?").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    Text(offer.heavier ? "The last set left more in the tank than planned."
+                                       : "The last set was harder than planned.")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Button("Use it") { model.acceptLoadOffer() }
+                    .buttonStyle(.borderedProminent).tint(StrandPalette.accent)
+                Button { model.dismissLoadOffer() } label: {
+                    Image(systemName: "xmark").foregroundStyle(StrandPalette.textSecondary)
+                }
+                .buttonStyle(.plain)
+                .frame(minWidth: 44, minHeight: 44)
+                .accessibilityLabel(Text("Dismiss"))
+            }
+        }
+    }
+
     private var noteCard: some View {
         NoopCard {
             TextField("Workout notes", text: Binding(
@@ -3412,7 +3440,7 @@ private struct TrainingExerciseHistorySheet: View {
     let mode: TrainingMeasurementMode
     let unilateral: Bool
     let entries: [TrainingPerformanceHistory.Entry]
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -3661,7 +3689,7 @@ private struct TrainingPlateCalculatorView: View {
     @AppStorage("training.plateCalculator.available") private var availableRaw = "25,20,15,10,5,2.5,1.25"
     @AppStorage("training.plateCalculator.profiles") private var profilesRaw = "[]"
     @AppStorage("training.plateCalculator.selectedProfile") private var selectedProfileId = ""
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     @AppStorage("training.plateCalculator.barLbKg") private var imperialBarKg = 45 / UnitFormatter.poundsPerKilogram
     @AppStorage(TrainingPreferences.imperialPlatePairsKey) private var imperialAvailableRaw = TrainingPreferences.defaultImperialPlatePairsKg
     @AppStorage("training.plateCalculator.profilesLb") private var imperialProfilesRaw = "[]"
@@ -4000,7 +4028,7 @@ private struct RoutineEditorView: View {
         TrainingPreferences.defaultRestSeconds
     @AppStorage(TrainingPreferences.warmupRestKey) private var warmupRest =
         TrainingPreferences.defaultWarmupRestSeconds
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -4070,8 +4098,8 @@ private struct RoutineEditorView: View {
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(exercises.first { $0.id == routine.exercises[index].exerciseId }?.title
-                                     ?? routine.exercises[index].exerciseId)
+                                Text((exercises.first { $0.id == routine.exercises[index].exerciseId }.map { ExerciseNameText.title($0) }
+                                      ?? routine.exercises[index].exerciseId) as String)
                                 if routine.exercises[index].supersetId != nil {
                                     Label("Superset", systemImage: "link")
                                         .font(.caption).foregroundStyle(StrandPalette.metricCyan)
@@ -4249,7 +4277,7 @@ private struct TrainingRoutinePreviewView: View {
                             .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textTertiary)
                             .frame(width: 24)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(exercises[entry.exerciseId]?.title ?? entry.exerciseId)
+                            Text(exercises[entry.exerciseId].map { ExerciseNameText.title($0) } ?? entry.exerciseId)
                                 .font(StrandFont.headline)
                             Text("\(entry.sets.filter { $0.phase == .work }.count) working sets · \(entry.restSeconds) sec rest")
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -4297,7 +4325,7 @@ private struct TrainingRoutinePreviewView: View {
 private struct RoutineExerciseEditor: View {
     @Binding var entry: RoutineExercise
     let exercise: TrainingExercise?
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -4346,7 +4374,7 @@ private struct RoutineExerciseEditor: View {
             }
         }
         .forgeListBackground()
-        .navigationTitle(exercise?.title ?? String(localized: "Exercise"))
+        .navigationTitle(exercise.map { ExerciseNameText.title($0) } ?? String(localized: "Exercise"))
     }
 }
 
@@ -4354,7 +4382,7 @@ private struct RoutineSetEditor: View {
     @Binding var set: RoutineSetPlan
     let mode: TrainingMeasurementMode
     let number: Int
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }

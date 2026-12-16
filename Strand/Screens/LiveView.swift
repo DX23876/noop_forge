@@ -129,7 +129,7 @@ struct LiveView: View {
     @State private var heartRateDemandHeld = false
 
     var body: some View {
-        ScreenScaffold(title: NoopVisualStyle.skin == .forge ? "Live heart rate" : "Live Body Console",
+        ScreenScaffold(title: NoopVisualStyle.skin == .forge ? "Live readings" : "Live Body Console",
                        subtitle: classicOnlySubtitle("Your current heart rate and workout controls."),
                        topBackground: liquidScaffoldSky()) {
             if NoopVisualStyle.skin == .forge {

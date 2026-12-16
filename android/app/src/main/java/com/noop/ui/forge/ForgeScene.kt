@@ -128,7 +128,7 @@ val blurSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.
 enum class ForgeBackdrop { Scene, Night, Sky, Canvas }
 
 /** How far down the screen Today's scene reaches before it has faded into the canvas. */
-val SCENE_HEIGHT = 600.dp
+private val SCENE_HEIGHT = 384.dp
 
 /** How far the scene reaches with "Sky behind cards" on (`SceneScreenBackground(height: 1100)` in `LiquidScaffoldSky`). */
 val SCENE_BEHIND_CARDS_HEIGHT = 1100.dp
@@ -168,6 +168,11 @@ private val SKY_HEIGHT = 240.dp
 internal val SCENE_WASH_STOPS: List<Pair<Float, Float>> = listOf(
     0.00f to 0.05f + 0.12f, 0.22f to 0.05f, 0.34f to 0.145f, 0.62f to 0.62f, 0.92f to 1f, 1f to 1f,
 )
+
+/** Today's day scene calmer than the painting (calm-chrome round, owner 2026-12-14): 70 % of its colour, as iOS's
+ *  `ForgeTodayMotif.saturation`. The rings carry the page's colour. */
+private val CALM_SCENE = androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+    androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(0.7f) })
 
 /**
  * The backdrop behind [content] for [kind], with the ink for text drawn straight on it and the status bar icons that
@@ -216,7 +221,8 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
             plain -> if (ForgeDesign.preview && ForgeColorProfile.current == ForgeColorProfile.Ember) EmberAtmosphere()
             fullScene -> Box(Modifier.fillMaxWidth().height(SCENE_BEHIND_CARDS_HEIGHT)) {
                 Image(painter, contentDescription = null, contentScale = ContentScale.Crop,
-                      alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize())
+                      alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize(),
+                      colorFilter = if (kind == ForgeBackdrop.Night) null else CALM_SCENE)
                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(*washStops)))
                 if (kind == ForgeBackdrop.Night) {
                     Box(Modifier.fillMaxWidth().height(250.dp).background(Brush.verticalGradient(
@@ -225,7 +231,7 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
             }
             kind == ForgeBackdrop.Scene -> Box(Modifier.fillMaxWidth().height(SCENE_HEIGHT)) {
                 Image(painter, contentDescription = null, contentScale = ContentScale.Crop,
-                      alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize())
+                      alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize(), colorFilter = CALM_SCENE)
                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(*washStops)))
             }
             kind == ForgeBackdrop.Night -> Box(Modifier.fillMaxWidth().height(NIGHT_HEIGHT)) {

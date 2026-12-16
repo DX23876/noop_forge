@@ -22,19 +22,23 @@ LANGUAGES = ["de", "es", "fr", "it", "pl", "pt-PT", "ru", "zh-Hans", "zh-Hant"]
 SHARED = {"Today", "Training"}
 
 
-def help_sentences() -> list[str]:
+def help_sentences(catalog: dict | None = None) -> list[str]:
     keys: list[str] = []
     for source in SOURCES:
         found = re.findall(r'String\(localized: "((?:[^"\\]|\\.)*)"\)', source.read_text(encoding="utf-8"))
-        # An interpolated count is stored under its catalogue format.
-        keys += [re.sub(r"\\\([^)]*\)", "%lld", k) for k in found]
+        # An interpolation is stored under its catalogue format: a count as %lld, a text as %@ (the source does not
+        # say which, so the form the catalogue holds wins).
+        for k in found:
+            count = re.sub(r"\\\([^)]*\)", "%lld", k)
+            text = re.sub(r"\\\([^)]*\)", "%@", k)
+            keys.append(text if catalog is not None and count not in catalog and text in catalog else count)
     return sorted(set(keys))
 
 
 class HelpWordingTests(unittest.TestCase):
     def setUp(self):
         self.catalog = json.loads(CATALOG.read_text(encoding="utf-8"))["strings"]
-        self.keys = help_sentences()
+        self.keys = help_sentences(self.catalog)
 
     def test_the_source_has_the_help_sentences(self):
         self.assertGreaterEqual(len(self.keys), 45, "the parser found too few sentences: it no longer reads the source")

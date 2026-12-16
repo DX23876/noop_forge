@@ -39,7 +39,7 @@ public struct OnboardingWizard: View {
 
     private enum Step: Int, CaseIterable {
         case welcome, what, expectations, device, watch, ring, bluetooth, wear, scan, bonded, profile, priorities, tiles,
-             importData, backup, notifications, appearance, done
+             importData, backup, memory, notifications, appearance, done
 
         var isFirst: Bool { self == .welcome }
         var isLast: Bool { self == .done }
@@ -57,7 +57,7 @@ public struct OnboardingWizard: View {
             case .oura: return allCases.filter { ![.watch, .bluetooth, .wear, .scan, .bonded].contains($0) }
             }
             #else
-            return allCases.filter { ![.device, .watch, .ring, .priorities, .tiles, .backup].contains($0) }
+            return allCases.filter { ![.device, .watch, .ring, .priorities, .tiles, .backup, .memory].contains($0) }
             #endif
         }
     }
@@ -126,6 +126,7 @@ public struct OnboardingWizard: View {
                     case .tiles:      TilesStep(tiles: OnboardingPackage.tiles(for: picked), dropped: $droppedTiles)
                     case .importData: ImportStep()
                     case .backup:     BackupStep()
+                    case .memory:     MemoryStep()
                     case .notifications: NotificationsStep(device: device)
                     case .appearance: AppearanceStep()
                     case .done:       DoneStep()
@@ -274,6 +275,7 @@ public struct OnboardingWizard: View {
         case .tiles:      return String(localized: "Set up my Today")
         case .importData: return String(localized: "Continue")
         case .backup:     return String(localized: "Continue")
+        case .memory:     return String(localized: "Continue")
         case .notifications: return String(localized: "Continue")
         case .appearance: return String(localized: "Continue")
         case .done:       return String(localized: "Enter NOOP Forge")
@@ -886,6 +888,16 @@ private struct ProfileStep: View {
             VStack(spacing: 16) {
                 StrandCard {
                     VStack(spacing: 18) {
+                        // The name the app and the coach call the wearer by (owner 2026-12-13), as Android's setup.
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Your name").strandOverline()
+                            TextField("Your name", text: $profile.name)
+                                .textFieldStyle(.roundedBorder)
+                                .autocorrectionDisabled()
+                        }
+
+                        Divider().overlay(StrandPalette.hairline)
+
                         // #146: capture a date of birth so age advances on its own instead of going stale.
                         DatePicker(selection: $profile.dateOfBirth,
                                    in: ProfileStore.dateOfBirthRange,
@@ -1905,6 +1917,28 @@ private struct BackupStep: View {
     }
 }
 
+/// The coach's memory model (owner, 2026-12-12): a download of its own, offered here once so the coach can find
+/// related things the wearer wrote from the first day. Skipping it is fine; the coach settings offer it again.
+private struct MemoryStep: View {
+    var body: some View {
+        StepShell(title: String(localized: "Give the coach a memory"),
+                  subtitle: String(localized: "With its memory model the coach finds what you wrote before, even in other words. It runs on this phone only.")) {
+            VStack(spacing: 18) {
+                InfoCard(icon: "brain.head.profile", role: "purple",
+                         title: String(localized: "A download of its own"),
+                         message: String(localized: "About 330 MB, once. Updates of NOOP keep it."))
+                #if os(iOS)
+                CoachMemoryModelRow(allowsDelete: false)
+                #endif
+                Text("You can also do this later in the coach's settings under Memory.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+}
+
 private extension View {
     /// A light tick when a choice changes, where the system has it (iOS 17, macOS 14).
     @ViewBuilder func onboardingSelectionFeedback<T: Equatable>(trigger: T) -> some View {
@@ -1936,13 +1970,12 @@ private struct WelcomeSoundInvite: View {
 }
 
 #if os(iOS)
-/// The picture behind the onboarding: one landscape at six times of day (`Tools/paint_onboarding_day.py`), chosen by
-/// how far the wearer has come, crossfading from step to step and drifting very slowly unless motion is reduced. A
-/// veil keeps the content legible: the sky shows behind the title, the rest sits on the app's own background.
+/// Six photos through a day of movement and recovery, chosen by onboarding progress. The images crossfade
+/// and drift slowly unless motion is reduced. A veil keeps the content legible against the photos.
 private struct OnboardingDayPicture: View {
     let progress: Double
     let still: Bool
-    /// The first and the last page show the landscape; the pages with content veil it more.
+    /// The welcome and finish pages let more of the photo show.
     let hero: Bool
     @State private var drift = false
 

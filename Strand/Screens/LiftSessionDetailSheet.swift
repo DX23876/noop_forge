@@ -39,7 +39,7 @@ struct LiftSessionDetailSheet: View {
     /// Session RPE as stored now. The edit sheet can correct it, and the session load must follow.
     @State private var sessionRpe: Double?
 
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var unitSystem: UnitSystem { weightUnitSetting.unit.system }
 
     private var durationSec: Int {

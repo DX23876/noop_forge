@@ -942,6 +942,14 @@ struct JournalCatalogSheet: View {
                         Button(entry.autoMissingIsNo ? "Ask when no data comes" : "Always recorded by a source") {
                             Task { await model.setAutoMissingIsNo(entry.id, !entry.autoMissingIsNo) }
                         }
+                    } else if !entry.derived {
+                        // What the switch does, under its name: silence is a no, and only on a day the journal was kept.
+                        Button {
+                            Task { await model.setAutoMissingIsNo(entry.id, !entry.autoMissingIsNo) }
+                        } label: {
+                            Text(entry.autoMissingIsNo ? "Leave empty days open" : "No by default")
+                            Text("An empty day counts as no on days you answer something else in the journal.")
+                        }
                     }
                 } label: { Image(systemName: "ellipsis.circle").foregroundStyle(StrandPalette.textSecondary) }
                 .menuStyle(.borderlessButton)

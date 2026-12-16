@@ -168,6 +168,8 @@ enum CoreTrainingGuidance {
         await LadderPlanSync.syncAll(store: store, today: today, holdProgression: snapshot.safety.noProgression,
                                      lightWeek: snapshot.comeback.lightWeek,
                                      noCelebrations: snapshot.safety.noCelebrations) { args[$0] as? String }
+        // The Training Studio's active plan: its current week and the next ones in the one plan (`StudioPlanSync`).
+        _ = try? await StudioPlanSync.refresh(store: store, today: today)
         return output(snapshot)
     }
 

@@ -70,6 +70,22 @@ object CoreTrainingSession {
                         val note: String?)
     data class Splits(val title: String, val rows: List<SplitRow>)
 
+    /** The best split note of a finished recording (`workout.personalBest`): kind, id and figures, null when none. */
+    data class PersonalBest(val kind: String, val id: String, val numbers: Map<String, Double>)
+
+    fun personalBest(sport: String, startTs: Long, points: List<com.noop.location.RoutePoint>,
+                     previous: List<List<com.noop.location.RoutePoint>>, imperial: Boolean): PersonalBest? {
+        if (points.size < 2 || previous.isEmpty()) return null
+        fun route(p: List<com.noop.location.RoutePoint>) = JSONArray(p.map { JSONArray(listOf(it.tMs.toDouble(), it.lat, it.lon)) })
+        val args = JSONObject().put("sport", sport).put("startTs", startTs).put("points", route(points))
+            .put("previous", JSONArray(previous.map(::route))).put("imperial", imperial)
+        val o = SwiftCore.call("workout.personalBest", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        if (o.isNull("kind")) return null
+        val n = o.optJSONObject("numbers")
+        val numbers = n?.keys()?.asSequence()?.associateWith { n.optDouble(it) } ?: emptyMap()
+        return PersonalBest(o.getString("kind"), o.getString("id"), numbers)
+    }
+
     /** Distance splits of a stored GPS workout, from the core (`workout.splits`), as iOS's recorded sections. */
     fun splits(points: List<com.noop.location.RoutePoint>, heartRate: List<HeartPoint>, imperial: Boolean): Splits? {
         if (points.size < 2) return null

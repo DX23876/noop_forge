@@ -15,6 +15,7 @@ enum CoreBackupChecks {
         case "backup.checks.failing": return CoreRead.json(["failing": BackupChecks.isFailing()])
         case "backup.databaseBytes": return databaseBytes(args)
         case "backup.texts": return CoreRead.json(texts(args))
+        case "backup.partials": return partials(args)
         default: return nil
         }
     }
@@ -62,6 +63,16 @@ enum CoreBackupChecks {
         guard let path = args["path"] as? String, path.hasPrefix("/") else { return #"{"error":"invalid"}"# }
         guard let bytes = BackupArchive.databaseBytes(inBackupAt: URL(fileURLWithPath: path)) else { return "{}" }
         return CoreRead.json(["bytes": bytes])
+    }
+
+    /// `names`: every file in the backup folder. Answers the suffix a backup carries while it is written
+    /// (`BackupArchive.partialSuffix`) and which of the names are unfinished backups a stopped run left behind, so the
+    /// folder backup writes and cleans up by the same rule as on the iPhone.
+    private static func partials(_ args: [String: Any]) -> String {
+        let names = (args["names"] as? [String]) ?? []
+        struct Wire: Encodable { let suffix: String; let leftovers: [String] }
+        return CoreRead.json(Wire(suffix: BackupArchive.partialSuffix,
+                                  leftovers: names.filter(BackupArchive.isLeftoverPartial)))
     }
 
     /// `outcome`: `succeeded`, `writeFailed` or `folderUnavailable`. Answers whether the bell should speak now.

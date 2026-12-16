@@ -68,7 +68,8 @@ final class EnergyPlanModel: ObservableObject {
         let days = summaries.filter { $0.day < today }.compactMap { summary -> BurnDay? in
             guard let total = summary.totalBurnedSoFar else { return nil }
             return BurnDay(day: summary.day, totalKcal: total, source: summary.source,
-                           coverage: summary.coverage.energy, everydayKcal: summary.everydayBurnedSoFar)
+                           coverage: summary.coverage.energy, everydayKcal: summary.everydayBurnedSoFar,
+                           restingKcal: summary.estimatedBMR24h)
         }
         burn = EnergyPlanning.measuredBurn(days: days)
         burnedByDay = Dictionary(summaries.compactMap { s in s.totalBurnedSoFar.map { (s.day, $0) } },

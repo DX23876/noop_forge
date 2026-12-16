@@ -193,7 +193,7 @@ internal fun GoalOnboardingPage(onClose: (saved: Boolean) -> Unit) {
                             Icon(if (s.veryAggressive) Icons.Rounded.Warning else Icons.Rounded.Info, contentDescription = null,
                                  tint = if (s.veryAggressive) Forge.colors.effort else Forge.colors.accent, modifier = Modifier.size(18.dp))
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(l["pace"].orEmpty().uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary)
+                                Text(l["pace"].orEmpty(), style = Forge.type.overline, color = Forge.colors.textTertiary)
                                 Text(w, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                             }
                         }
@@ -283,7 +283,7 @@ private fun Note(text: String) = Text(text, style = Forge.type.footnote, color =
 internal fun Field(label: String, value: String, placeholder: String, numeric: Boolean = false, modifier: Modifier = Modifier,
                   onChange: (String) -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label.uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary)
+        Text(label, style = Forge.type.overline, color = Forge.colors.textTertiary)
         OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), singleLine = true,
                           placeholder = { Text(placeholder) }, colors = forgeFieldColors(),
                           keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default)

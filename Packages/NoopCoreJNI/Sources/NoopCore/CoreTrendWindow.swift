@@ -10,6 +10,10 @@ import StrandAnalytics
 /// - `trends.window.span`: `span` days ending on `today` against the `span` days before (`WhatChanged.change`).
 ///
 /// Both answer the move (`TrendWindowChange`) or `null` where a half is too thin to compare.
+///
+/// - `trends.window.weekly`: the points as one mean per calendar week, dated at the week's first reading, with the
+///   week starting on `firstWeekday` (1 Sunday, 2 Monday), as the iPhone's `ForgeTrendsView.weeklyMeans` draws a
+///   range of three months or more. Display only: answers `[[day, value], ...]`.
 enum CoreTrendWindow {
 
     static func run(_ op: String, _ args: [String: Any]) -> String? {
@@ -17,6 +21,9 @@ enum CoreTrendWindow {
         case "trends.window.halves":
             let series = points(args).compactMap { p in utc.date(from: p.day).map { (key: $0, value: p.value) } }
             return answer(TrendWindow.halves(of: series))
+        case "trends.window.weekly":
+            return CoreRead.json(weeklyMeans(points(args), firstWeekday: (args["firstWeekday"] as? NSNumber)?.intValue ?? 2)
+                .map { WeekPoint(day: $0.day, value: $0.value) })
         case "trends.window.span":
             return answer(WhatChanged.change(series: points(args),
                                              span: (args["span"] as? NSNumber)?.intValue ?? 0,
@@ -24,6 +31,26 @@ enum CoreTrendWindow {
         default:
             return nil
         }
+    }
+
+    static func weeklyMeans(_ pts: [(day: String, value: Double)], firstWeekday: Int) -> [(day: String, value: Double)] {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC") ?? .current
+        cal.firstWeekday = firstWeekday
+        var groups: [Date: [(date: Date, day: String, value: Double)]] = [:]
+        for p in pts {
+            guard let date = utc.date(from: p.day), let start = cal.dateInterval(of: .weekOfYear, for: date)?.start else { continue }
+            groups[start, default: []].append((date, p.day, p.value))
+        }
+        return groups.keys.sorted().compactMap { key in
+            guard let g = groups[key], let first = g.min(by: { $0.date < $1.date }) else { return nil }
+            return (day: first.day, value: g.map(\.value).reduce(0, +) / Double(g.count))
+        }
+    }
+
+    private struct WeekPoint: Encodable {
+        let day: String
+        let value: Double
     }
 
     private struct Wire: Encodable {

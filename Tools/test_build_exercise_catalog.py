@@ -168,3 +168,39 @@ class BuildTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoopCorrectionTests(unittest.TestCase):
+    """Bars a body-weight exercise needs, added implements and beginner steps (round-2 plan A.8, S53)."""
+
+    def test_dips_and_hangs_need_their_bar(self):
+        self.assertEqual(generator.implied_equipment("Chest Dip", ["bodyweight"]), ["bodyweight", "dip-bar"])
+        self.assertEqual(generator.implied_equipment("Chin-Up", ["bodyweight"]), ["bodyweight", "pull-up-bar"])
+        self.assertEqual(generator.implied_equipment("Hanging Leg Raise", ["bodyweight"]),
+                         ["bodyweight", "pull-up-bar"])
+        self.assertEqual(generator.implied_equipment("Bench Dip (Knees Bent)", ["bodyweight"]),
+                         ["bench", "bodyweight"])
+        self.assertEqual(generator.implied_equipment("Triceps Dips Floor", ["bodyweight"]), ["bodyweight"])
+        self.assertEqual(generator.implied_equipment("Ring Dips", ["bodyweight"]), ["bodyweight", "rings"])
+        self.assertEqual(generator.implied_equipment("Push-Up", ["bodyweight"]), ["bodyweight"])
+        # Only pure body-weight records are touched.
+        self.assertEqual(generator.implied_equipment("Cable Pull-Up", ["cable"]), ["cable"])
+
+    def test_corrections_are_idempotent_and_set_the_content_version(self):
+        entry = {"sourceId": "0289", "title": "Dumbbell Bench Press", "equipmentIds": ["dumbbell"],
+                 "instructions": ["Repeat for the desired number of repetitions."], "contentVersion": 4}
+        once = generator.noop_corrections(entry)
+        self.assertEqual(once["equipmentIds"], ["bench", "dumbbell"])
+        self.assertEqual(once["instructions"], generator.BEGINNER_STEPS["0289"])
+        self.assertEqual(once["contentVersion"], generator.CONTENT_VERSION)
+        self.assertEqual(generator.noop_corrections(once), once)
+
+    def test_beginner_steps_stay_short_plain_and_free_of_boilerplate(self):
+        for upstream_id, steps in generator.BEGINNER_STEPS.items():
+            self.assertTrue(3 <= len(steps) <= 6, upstream_id)
+            text = " ".join(steps).lower()
+            self.assertNotIn("desired number", text, upstream_id)
+            self.assertLessEqual(len(text.split()), 120, upstream_id)
+            for word in ("scapula", "retract", "supinate", "pronate", "isometric"):
+                self.assertNotIn(word, text, upstream_id)
+

@@ -60,6 +60,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.DirectionsWalk
@@ -74,6 +75,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -96,6 +98,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import com.noop.ui.forge.studio.StudioActiveCard
+import com.noop.ui.forge.studio.StudioBuilderView
+import com.noop.ui.forge.studio.StudioCoachTexts
+import com.noop.ui.forge.studio.StudioDraftRows
+import com.noop.ui.forge.studio.StudioStartSheet
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -110,11 +117,12 @@ import java.time.format.TextStyle
  */
 @Composable
 internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onChanged: () -> Unit,
-                                  strengthToday: (@Composable () -> Unit)? = null, hasStrengthToday: Boolean = false,
+                                  strengthToday: (@Composable (com.noop.core.CorePlans.Plan?) -> Unit)? = null, hasStrengthToday: Boolean = false,
                                   onNewStrength: (() -> Unit)? = null, onOpenStrength: ((String) -> Unit)? = null,
                                   onWeek: (() -> Unit)? = null, onAsk: ((String) -> Unit)? = null,
+                                  onStartRoutine: ((String) -> Unit)? = null, heartRate: () -> Int? = { null },
                                   showPlans: Boolean = true, showBody: Boolean = true, showSafety: Boolean = showPlans) {
-    // The Training tab places "Your plans" and "Your body" as sections of their own (#96, `training.layout.*`), so it
+    // The Training tab places "Your plans" and "Your body" as sections of their own (#96, `page.layout.*`), so it
     // draws this twice, each with one part; the safety notes ride with the plans, or with the body while those are hidden.
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -123,15 +131,34 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         value = withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() }
     }
     val hold = guidance?.safety?.noProgression ?: false
-    val plans by produceState(emptyList<CoreTrainingFlagship.Plan>(), reload, guidance?.today, hold) {
+    // The guidance read writes the plan days, so a new or changed plan shows them once that read is through.
+    val synced by com.noop.core.TrainingGuidanceHolder.loads.collectAsState()
+    val plans by produceState(emptyList<CoreTrainingFlagship.Plan>(), reload, guidance?.today, hold, synced) {
         value = withContext(Dispatchers.IO) {
             listOfNotNull(CoreTrainingFlagship.plan(context, "walk", hold), CoreTrainingFlagship.plan(context, "run", hold))
         }
     }
     // The followed strength plan, the strength side of iOS's "Your plans" (design round 2026-12-02).
     val strength by produceState<com.noop.core.CorePlans.Plan?>(null, reload, guidance?.today) {
+        // Unless it holds a Studio plan's routines: the Studio card shows those (iOS `strengthProgram`).
         value = if (onNewStrength == null) null
-                else withContext(Dispatchers.IO) { com.noop.core.CorePlans.snapshot()?.activeStrength }
+                else withContext(Dispatchers.IO) {
+                    com.noop.core.CorePlans.snapshot()?.activeStrength?.takeUnless { it.isStudioCarrier }
+                }
+    }
+    // The Training Studio: the followed plan first, then its drafts (iOS `studio.load` and `studio.loadAgeLess`).
+    val studio by produceState<JSONObject?>(null, reload, guidance?.today, hold) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreStudio.load(context) }
+    }
+    val studioActive = studio?.has("active") == true
+    val studioDrafts = studio?.optJSONArray("drafts")?.length() ?: 0
+    var building by remember { mutableStateOf<JSONObject?>(null) }
+    // DEBUG: a Studio page a photo round asked for (iOS `StudioDemoPage.requested`), once the followed plan has loaded.
+    var demoPage by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(studio) {
+        if (studio != null) com.noop.ui.forge.studio.StudioDemoPage.requested(context)?.let { page ->
+            if (page == "builder") building = JSONObject() else demoPage = page
+        }
     }
     var choosingPlan by remember { mutableStateOf(false) }
     var unwell by remember { mutableStateOf(false) }
@@ -143,7 +170,12 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     val colors = Forge.colors
     val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
     val stopped = guidance?.safety?.stop ?: false
-    fun changed() { reload++; onChanged() }
+    fun changed() {
+        reload++
+        onChanged()
+        // A Studio change may move the plan's rows: its session notes follow (iOS `studioRemindersChanged`).
+        scope.launch { runCatching { com.noop.ui.forge.studio.StudioReminderScheduler.replanIfChanged(context) } }
+    }
     fun answer(id: String, value: String) {
         scope.launch {
             withContext(Dispatchers.IO) { CoreTrainingFlagship.answer(id, value) }
@@ -174,7 +206,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         // "Your plans", as iOS: every plan in one place, strength beside walking and running, one way to a new plan, the
         // week's plan from the heading, and the coach for today under them while nothing is left today.
         val hub = onNewStrength != null
-        if (showPlans && (plans.isNotEmpty() || !stopped || lines.isNotEmpty() || (hub && (strength != null || strengthToday != null)))) {
+        if (showPlans && (plans.isNotEmpty() || !stopped || lines.isNotEmpty() || studioActive || studioDrafts > 0 ||
+                          (hub && (strength != null || strengthToday != null)))) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.weight(1f)) { SectionTitle(if (hub) stringResource(R.string.forge_tr_your_plans) else m.yourPlan) }
                 if (onWeek != null) TextButton(onClick = onWeek) {
@@ -192,24 +225,19 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                     }
                 }
             }
-            if (hub) strengthToday?.invoke()
-            strength?.let { plan ->
-                ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpenStrength?.invoke(plan.id) }
-                            .padding(horizontal = ForgeMetrics.space4, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        PlanSymbolTile(Icons.Rounded.FitnessCenter, colors.effort, 40.dp)
-                        Spacer(Modifier.width(ForgeMetrics.space3))
-                        Column(Modifier.weight(1f)) {
-                            Text(plan.title.ifEmpty { stringResource(R.string.forge_plan_unnamed) },
-                                 style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
-                            Text(stringResource(R.string.forge_tr_strength_plan), style = Forge.type.footnote, color = colors.textSecondary)
-                        }
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
-                    }
-                }
+            // The followed Studio plan on top, then its drafts (iOS `StudioActiveCard`, the draft rows).
+            if (studioActive) StudioActiveCard(revision = reload, onStartRoutine = { onStartRoutine?.invoke(it) },
+                                               onStartRoutineFromSheet = onStartRoutine, heartRate = heartRate,
+                                               onChanged = ::changed)
+            if (studioDrafts > 0) StudioDraftRows(revision = reload, onAsk = onAsk, onChanged = ::changed)
+            // One strength card, as iOS's `ForgeStrengthPlanCard`: today's routine inside the followed plan, or the plan
+            // alone when nothing is due today. Today's routines of a followed Studio plan start from its card instead.
+            if (hub && strengthToday != null && !studioActive) strengthToday(strength)
+            else strength?.let { plan ->
+                TrainingPlannedToday(null, plan, onOpenPlan = { onOpenStrength?.invoke(plan.id) })
             }
-            plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer) }
+            plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer,
+                                                onSettings = { setup = p.kind }) }
             if (hub) {
                 ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                     Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { choosingPlan = true }
@@ -272,11 +300,42 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         }
     }
 
-    // "Which plan?", as iOS's `ForgeNewPlanSheet`: strength, walking or running, a plan already running left out.
-    if (choosingPlan) NewPlanSheet(offerWalk = "walk" !in kinds && !stopped, offerRun = "run" !in kinds && !stopped,
-                                   t = t, onDismiss = { choosingPlan = false }) { choice ->
+    // The Studio's start (four ways in, then single-kind plans) unless the safety layer has stopped training, where only
+    // the strength plan stays on offer (iOS `ForgeNewPlanSheet(offerStudio: false, ...)`).
+    if (choosingPlan && stopped) NewPlanSheet(offerWalk = false, offerRun = false,
+                                              t = t, onDismiss = { choosingPlan = false }) { choice ->
         choosingPlan = false
-        if (choice == "strength") onNewStrength?.invoke() else setup = choice
+        if (choice == "strength") onNewStrength?.invoke()
+    }
+    if (choosingPlan && !stopped) StudioStartSheet(hasCoach = onAsk != null, offerWalk = "walk" !in kinds,
+                                                   offerRun = "run" !in kinds, onDismiss = { choosingPlan = false }) { choice ->
+        // The chooser closes first, then the chosen plan's own page opens: two sheets never stack (iOS `openPicked`).
+        choosingPlan = false
+        when (choice.optString("kind")) {
+            "compose" -> building = JSONObject()
+            "quick" -> building = JSONObject().put("quick", true)
+            "system" -> building = JSONObject().put("system", choice.optString("system"))
+            "coach" -> onAsk?.invoke(StudioCoachTexts.build())
+            "importText" -> onAsk?.invoke(StudioCoachTexts.import(choice.optString("text")))
+            "strength" -> onNewStrength?.invoke()
+            "walk", "run" -> setup = choice.optString("kind")
+        }
+    }
+    demoPage?.let { page ->
+        val close = { demoPage = null; changed() }
+        ForgeOverlayPage(onDismiss = close) {
+            androidx.activity.compose.BackHandler { close() }
+            com.noop.ui.forge.studio.StudioDemoPageView(page, onClose = close, heartRate = heartRate)
+        }
+    }
+    building?.let { request ->
+        val close = { building = null }
+        ForgeOverlayPage(onDismiss = close) {
+            androidx.activity.compose.BackHandler { close() }
+            StudioBuilderView(onFinished = { building = null; changed() }, onClose = close,
+                              system = request.optString("system").takeIf { it.isNotEmpty() },
+                              quick = request.optBoolean("quick"))
+        }
     }
     if (caring) BodyCareDialog(t, onDismiss = { caring = false }) { part, days ->
         caring = false
@@ -295,12 +354,23 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         }
     }
     setup?.let { kind ->
-        PlanSetupDialog(kind, t, allowRace = guidance?.safety?.noAmbitiousTier != true,
+        val existing = plans.firstOrNull { it.kind == kind }
+        PlanSetupDialog(kind, t, allowRace = guidance?.safety?.noAmbitiousTier != true, existing = existing,
+                        onEnd = {
+                            setup = null
+                            scope.launch {
+                                withContext(Dispatchers.IO) { CoreTrainingFlagship.end(context, kind) }
+                                changed()
+                            }
+                        },
                         onDismiss = { setup = null }) { tier, days, start, race ->
             setup = null
             scope.launch {
                 withContext(Dispatchers.IO) {
-                    CoreTrainingFlagship.start(context, kind, tier, days, start, race?.day, race?.distance, race?.minutes)
+                    CoreTrainingFlagship.start(context, kind, tier, days, start, race?.day, race?.distance, race?.minutes,
+                                               existing = existing?.raw)
+                    // A new walking or running plan takes over from a followed Studio plan, which rests (its done days stay).
+                    if (existing == null) com.noop.core.CoreStudio.call(context, "studio.entry.restActive")
                 }
                 changed()
             }
@@ -375,7 +445,7 @@ private fun Note(icon: ImageVector, tint: Color, title: String, body: String?, a
  */
 @Composable
 private fun PlanTodayCard(p: CoreTrainingFlagship.Plan, t: CoreTrainingFlagship.Texts, onOpen: () -> Unit,
-                          onAnswer: (String, String) -> Unit) {
+                          onAnswer: (String, String) -> Unit, onSettings: () -> Unit) {
     val colors = Forge.colors
     val m = t.more
     val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
@@ -400,8 +470,14 @@ private fun PlanTodayCard(p: CoreTrainingFlagship.Plan, t: CoreTrainingFlagship.
                     Text(headline, style = Forge.type.headline, color = colors.text)
                     Text(p.stageLine, style = Forge.type.footnote, color = colors.textSecondary)
                 }
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary,
-                     modifier = Modifier.size(18.dp))
+                // The plan's settings beside its title, as iOS's `ForgePlanSettingsButton`.
+                Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onSettings),
+                    contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(36.dp).background(colors.inset, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Tune, contentDescription = t.more.planSettings, tint = colors.textSecondary,
+                             modifier = Modifier.size(18.dp))
+                    }
+                }
             }
             if (entry != null && (entry.status == "planned" || entry.status == "moved")) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -529,11 +605,11 @@ private fun dayName(day: String): String = runCatching {
 @Composable
 private fun UnwellDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit, onSave: (List<String>) -> Unit) {
     var picked by remember { mutableStateOf(setOf<String>()) }
-    AlertDialog(
+    com.noop.ui.NoopPageDialog(
         onDismissRequest = onDismiss,
         title = { Text(t.unwellTitle) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 Text(t.unwellPrompt, style = Forge.type.body, color = Forge.colors.text)
                 t.signs.forEach { (key, label) ->
                     ToggleRow(label, null, key in picked) { on -> picked = if (on) picked + key else picked - key }
@@ -547,26 +623,33 @@ private fun UnwellDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit, o
 }
 
 @Composable
-private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRace: Boolean = true, onDismiss: () -> Unit,
+private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRace: Boolean = true,
+                            existing: CoreTrainingFlagship.Plan? = null, onEnd: () -> Unit = {}, onDismiss: () -> Unit,
                             onStart: (tier: String, days: List<Int>, start: Int, race: RaceChoice?) -> Unit) {
-    var tier by remember { mutableStateOf("beginner") }
-    var raceDay by remember { mutableStateOf(LocalDate.now().plusWeeks(12)) }
-    var raceDistance by remember { mutableStateOf("tenK") }
-    var weekMinutes by remember { mutableIntStateOf(120) }
-    var pickingDate by remember { mutableStateOf(false) }
-    var days by remember { mutableStateOf(setOf(1, 3, 6)) }
-    var start by remember { mutableIntStateOf(0) }
-    val steps by produceState(emptyList<String>(), tier) {
-        value = withContext(Dispatchers.IO) { CoreTrainingFlagship.preview(kind, tier) }
+    // A running plan that is changed opens with its own answers, as iOS's `TrainingLadderSetupSheet(existing:)`.
+    val stored = remember(existing?.raw) { existing?.raw?.let { runCatching { JSONObject(it) }.getOrNull() } }
+    var tier by remember { mutableStateOf(existing?.tier ?: "beginner") }
+    var raceDay by remember {
+        mutableStateOf(stored?.optString("raceDay")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                           ?: LocalDate.now().plusWeeks(12))
     }
-    LaunchedEffect(tier) { start = 0 }
-    AlertDialog(
+    var raceDistance by remember { mutableStateOf(stored?.optString("raceDistance")?.ifEmpty { null } ?: "tenK") }
+    var weekMinutes by remember { mutableIntStateOf(stored?.optInt("startMinutes", 120) ?: 120) }
+    var pickingDate by remember { mutableStateOf(false) }
+    var confirmEnd by remember { mutableStateOf(false) }
+    var days by remember { mutableStateOf(existing?.weekdays?.toSet() ?: setOf(1, 3, 6)) }
+    var start by remember(kind, tier) { mutableIntStateOf(0) }
+    var steps by remember(kind, tier) { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(kind, tier) {
+        steps = withContext(Dispatchers.IO) { CoreTrainingFlagship.preview(kind, tier) }
+    }
+    com.noop.ui.NoopPageDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (kind == "walk") t.walkPlanName else t.runPlanName) },
+        title = { Text(if (existing != null) t.more.planSettings else if (kind == "walk") t.walkPlanName else t.runPlanName) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                Text(if (kind == "walk") t.more.walkPlanIntro else t.more.runPlanIntro, style = Forge.type.body,
-                     color = Forge.colors.text)
+                if (existing == null) Text(if (kind == "walk") t.more.walkPlanIntro else t.more.runPlanIntro,
+                                           style = Forge.type.body, color = Forge.colors.text)
                 if (kind == "run") {
                     Text(t.more.planKind, style = Forge.type.footnote, color = Forge.colors.textSecondary,
                          modifier = Modifier.padding(top = ForgeMetrics.space2))
@@ -616,28 +699,46 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRa
                     }
                 }
                 Text(t.more.daysCaption, style = Forge.type.footnote, color = Forge.colors.textSecondary)
-                Text(t.startAt, style = Forge.type.footnote, color = Forge.colors.textSecondary)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.IconButton(enabled = start > 0, onClick = { start-- }) {
-                        Icon(Icons.Rounded.Remove, contentDescription = t.startAt)
+                if (existing == null) steps.getOrNull(start)?.let { stage ->
+                    Text(t.startAt, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(com.noop.core.StudioText.t("Stage %lld of %lld", start + 1, steps.size),
+                             style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.IconButton(enabled = start > 0, onClick = { start-- }) {
+                            Icon(Icons.Rounded.Remove, contentDescription = t.startAt)
+                        }
+                        androidx.compose.material3.IconButton(enabled = start < steps.lastIndex, onClick = { start++ }) {
+                            Icon(Icons.Rounded.Add, contentDescription = t.startAt)
+                        }
                     }
-                    androidx.compose.material3.IconButton(enabled = start < steps.size - 1, onClick = { start++ }) {
-                        Icon(Icons.Rounded.Add, contentDescription = t.startAt)
-                    }
+                    Text(stage, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 }
-                steps.getOrNull(start)?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
                 Text(t.painNote, style = Forge.type.footnote, color = Forge.colors.textTertiary)
+                if (existing != null) TextButton(onClick = { confirmEnd = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(t.endPlan, color = ForgeTokens.StrandPalette.statusCritical.resolve(), fontWeight = FontWeight.SemiBold)
+                }
             }
         },
         confirmButton = {
             TextButton(enabled = days.isNotEmpty(), onClick = {
                 onStart(tier, days.sorted(), start,
                         if (kind == "run" && tier == "ambitious") RaceChoice(raceDay.toString(), raceDistance, weekMinutes) else null)
-            }) { Text(t.startPlan) }
+            }) { Text(if (existing == null) t.startPlan else t.more.done) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(t.cancel) } },
     )
     if (pickingDate) RaceDatePicker(raceDay, t.save, onDismiss = { pickingDate = false }) { raceDay = it; pickingDate = false }
+    if (confirmEnd) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { confirmEnd = false },
+        title = { Text(t.more.endPlanQuestion) },
+        text = { Text(t.more.endPlanDetail) },
+        confirmButton = {
+            TextButton(onClick = { confirmEnd = false; onEnd() }) {
+                Text(t.endPlan, color = ForgeTokens.StrandPalette.statusCritical.resolve())
+            }
+        },
+        dismissButton = { TextButton(onClick = { confirmEnd = false }) { Text(t.cancel) } },
+    )
 }
 
 /**
@@ -701,8 +802,9 @@ internal fun ForgeModeSettings(current: String, onChanged: () -> Unit) {
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
             Text(texts.modeTitle, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-            texts.modes.forEach { (raw, label) ->
-                ChoiceCheckRow(label, current == raw) { CoreTrainingFlagship.setMode(context, raw, false); onChanged() }
+            ForgeSegmented(texts.modes.map { it.second }, texts.modes.indexOfFirst { it.first == current }.coerceAtLeast(0),
+                           Modifier.fillMaxWidth()) { i ->
+                CoreTrainingFlagship.setMode(context, texts.modes[i].first, false); onChanged()
             }
             Text(texts.modeCaption, style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
@@ -713,7 +815,7 @@ internal fun ForgeModeSettings(current: String, onChanged: () -> Unit) {
 private fun BodyCareDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit, onSave: (String, Int?) -> Unit) {
     var part by remember { mutableStateOf("knee") }
     var days by remember { mutableStateOf<Int?>(7) }
-    AlertDialog(
+    com.noop.ui.NoopPageDialog(
         onDismissRequest = onDismiss,
         title = { Text(t.goEasyOn) },
         text = {
@@ -1063,7 +1165,7 @@ private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStar
         Text(v.note, style = Forge.type.footnote, color = colors.textSecondary, modifier = Modifier.padding(top = 8.dp))
     }
     counting?.let { r ->
-        AlertDialog(
+        com.noop.ui.NoopPageDialog(
             onDismissRequest = { counting = null },
             title = { Text(r.name) },
             text = {
@@ -1082,6 +1184,6 @@ private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStar
                     com.noop.core.CoreFitness.selfRecord(context, r.kind, count); counting = null; bump++
                 }) { Text(v.save) }
             },
-            dismissButton = { TextButton(onClick = { counting = null }) { Text(stringResource(R.string.forge_th_done)) } })
+            dismissButton = { TextButton(onClick = { counting = null }) { Text(com.noop.core.StudioText.t("Cancel")) } })
     }
 }

@@ -1,97 +1,67 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 9,
+    "reported": 4,
     "working": 0
   },
   "decided": [],
   "fixed": [
     {
-      "closed": "2026-12-06",
-      "n": 89,
+      "closed": "2026-12-14",
+      "n": 114,
       "status": "fixed",
-      "title": "Hevy sync fails with \"Couldn't read Hevy's response\" when any routine has a set with no weight or reps (incl. rep-range…"
+      "title": "2×2 widget rounds Effort differently from Today"
     },
     {
-      "closed": "2026-12-06",
-      "n": 71,
-      "status": "fixed",
-      "title": "German translation of the recovery baseline reset says \"Charge\" instead of \"Recovery\""
-    },
-    {
-      "closed": "2026-12-06",
-      "n": 68,
-      "status": "fixed",
-      "title": "Test Centre screens show untranslated and inconsistent text in non-English locales"
-    },
-    {
-      "closed": "2026-12-06",
-      "n": 67,
-      "status": "fixed",
-      "title": "Sleep duration editing does not \"stick\" / recalculate"
-    },
-    {
-      "closed": "2026-12-06",
-      "n": 66,
-      "status": "fixed",
-      "title": "German workout start sheet: untranslated section headings and malformed sport labels"
-    }
-  ],
-  "generated": "2026-12-09T16:13:44Z",
-  "issues": [
-    {
-      "n": 108,
-      "opened": "2026-12-09",
-      "status": "reported",
-      "title": "Morning advice says last night was not measured even though the Sleep view shows a recorded night"
-    },
-    {
-      "n": 101,
-      "opened": "2026-12-08",
-      "status": "reported",
-      "title": "Android: App permanently hangs after enabling weigh-in reminder"
-    },
-    {
-      "n": 100,
-      "opened": "2026-12-08",
-      "status": "reported",
-      "title": "Android: Data Sources page is not fully localized in German"
-    },
-    {
-      "n": 98,
-      "opened": "2026-12-08",
-      "status": "reported",
-      "title": "Android: pull-to-refresh keeps showing “Fetching…” after the Health Connect import has finished"
-    },
-    {
-      "n": 97,
-      "opened": "2026-12-08",
-      "status": "reported",
-      "title": "Anthropic API 400 – \"text content blocks must be non-empty\" only on data questions (tool-calling path)"
-    },
-    {
-      "n": 94,
-      "opened": "2026-12-07",
-      "status": "reported",
-      "title": "Android 2×2 widget can show a stale Recovery score after recalibration"
-    },
-    {
-      "n": 93,
-      "opened": "2026-12-07",
-      "status": "reported",
-      "title": "Android widget metric labels are not localized in German"
-    },
-    {
+      "closed": "2026-12-14",
       "n": 91,
-      "opened": "2026-12-05",
-      "status": "reported",
+      "status": "fixed",
       "title": "Android: pull-to-refresh grows the app cache, 46.6 GB within 3 days"
     },
     {
+      "closed": "2026-12-14",
       "n": 81,
-      "opened": "2026-12-04",
-      "status": "reported",
+      "status": "fixed",
       "title": "App crashes when it boots"
+    },
+    {
+      "closed": "2026-12-12",
+      "n": 108,
+      "status": "fixed",
+      "title": "Morning advice says last night was not measured even though the Sleep view shows a recorded night"
+    },
+    {
+      "closed": "2026-12-12",
+      "n": 101,
+      "status": "fixed",
+      "title": "Android: App permanently hangs after enabling weigh-in reminder"
+    }
+  ],
+  "generated": "2026-12-14T21:47:40Z",
+  "issues": [
+    {
+      "n": 129,
+      "opened": "2026-12-14",
+      "status": "reported",
+      "title": "Recovery chart in the Health weekly report should use bars"
+    },
+    {
+      "n": 127,
+      "opened": "2026-12-14",
+      "status": "reported",
+      "title": "Polar H10 reports rising live heart rate while its sensor is off the strap"
+    },
+    {
+      "n": 126,
+      "opened": "2026-12-14",
+      "status": "reported",
+      "title": "Live screen’s Manage devices action does not open device management"
+    },
+    {
+      "n": 125,
+      "opened": "2026-12-14",
+      "status": "reported",
+      "title": "Today’s Live heart-rate entry opens Resting HR instead of the Live screen"
     }
   ],
   "schema": 1,

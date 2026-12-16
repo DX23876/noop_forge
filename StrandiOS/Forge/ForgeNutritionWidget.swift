@@ -32,7 +32,7 @@ struct ForgeNutritionWidget: View {
                 full
             }
         }
-        .task(id: repo.refreshSeq) { reading = await ForgeNutritionReading.load(repo: repo, profile: profile) }
+        .task(id: repo.derivedReload) { reading = await ForgeNutritionReading.load(repo: repo, profile: profile) }
     }
 
     private var left: String? {
@@ -143,15 +143,19 @@ struct ForgeNutritionReading {
     /// it reads a month of summaries and a balance estimate over half a year. One resolver, asked once per
     /// refresh, rather than three loads of the same thing on one screen.
     @MainActor
-    private static var cached: (seq: Int, day: String, reading: ForgeNutritionReading?)?
+    private static var cached: (key: Repository.DerivedReload, day: String, reading: ForgeNutritionReading?)?
 
     /// Main-actor because the energy plan model is: the tile's own `.task` already runs there.
     @MainActor
     static func load(repo: Repository, profile: ProfileStore) async -> ForgeNutritionReading? {
         let todayKey = Repository.localDayKey(Date())
-        if let cached, cached.seq == repo.refreshSeq, cached.day == todayKey { return cached.reading }
+        // Keyed on the energy model and the analysis too, not the data refresh alone: the targets are priced
+        // from the energy model, whose commit does not bump `refreshSeq`, so a reading taken before it kept
+        // the first launch's protein and carbs for the whole session.
+        let key = repo.derivedReload
+        if let cached, cached.key == key, cached.day == todayKey { return cached.reading }
         let reading = await read(repo: repo, profile: profile)
-        cached = (repo.refreshSeq, todayKey, reading)
+        cached = (key, todayKey, reading)
         return reading
     }
 

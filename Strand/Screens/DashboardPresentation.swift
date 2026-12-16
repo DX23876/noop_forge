@@ -32,6 +32,30 @@ enum DashboardRestScore {
         // The night's own stored need and regularity (AI-34), the ones the pass scored its Rest with.
         return AnalyticsEngine.Rest.composite(daily: daily, inputs: restTraits.inputs(forDay: day))
     }
+
+    /// Today's Rest as Today's ring draws it: `value` first, then the stored series while its last night is
+    /// fresh. `seriesByDay` is read at the day of `displayDay`, today's own row when there is one.
+    static func today(todayKey: String, displayDay: DailyMetric?, days: [DailyMetric],
+                      importedSleep: [String: ImportedSleepFigures], restTraits: RestTraitLookup,
+                      series: [(day: String, value: Double)]) -> Double? {
+        if let resolved = value(day: todayKey, days: days, importedSleep: importedSleep, restTraits: restTraits) {
+            return resolved
+        }
+        return TodayView.freshRestScore(
+            todayValue: displayDay.flatMap { row in series.last { $0.day == row.day }?.value },
+            lastDay: series.last?.day, lastValue: series.last?.value, isTodaySelected: true, todayKey: todayKey)
+    }
+
+    /// The same figure for the surfaces outside the app's pages (widgets, the watch), so a ring there can
+    /// never say something else than Today's.
+    @MainActor
+    static func today(repo: Repository, now: Date) async -> Double? {
+        let series = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 30)
+        let key = Repository.logicalDayKey(now)
+        return today(todayKey: key, displayDay: repo.today ?? repo.days.last(where: { $0.day == key }),
+                     days: repo.days, importedSleep: repo.importedSleep, restTraits: repo.restTraits,
+                     series: series)
+    }
 }
 
 /// A high-frequency AppModel publisher has no dependency edge into the dashboard's parent body.

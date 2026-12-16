@@ -103,6 +103,13 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
         catalog = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrainingLibrary.catalog(com.noop.core.CoreTraining.effectiveEquipment(context, availablePayload).toList()) }
         loaded = true
     }
+    // The exercises with a recorded session, read after the catalog so the list shows at once.
+    var done by remember { mutableStateOf<List<CoreTrainingLibrary.Done>>(emptyList()) }
+    LaunchedEffect(revision) {
+        done = withContext(Dispatchers.IO) {
+            CoreRead.open(context); CoreTrainingLibrary.doneBefore(dismissedTrainingWorkouts(context))
+        }
+    }
     fun toggleFavorite(id: String) {
         val values = favorites.toMutableSet()
         if (!values.add(id)) values.remove(id)
@@ -177,6 +184,12 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
     val filtersActive = region != null || muscle != null || mode != null || equipment != null || favoritesOnly
     val favoriteRows = remember(c, favorites) { c?.exercises.orEmpty().filter { it.id in favorites } }
     val showFavorites = !favoritesOnly && favoriteRows.isNotEmpty() && query.isBlank() && !filtersActive
+    val doneRows = remember(c, done) {
+        val byId = c?.exercises.orEmpty().associateBy { it.id }
+        done.mapNotNull { d -> byId[d.id]?.let { it to d } }.sortedBy { it.first.title.lowercase() }
+    }
+    val showDone = !favoritesOnly && doneRows.isNotEmpty() && query.isBlank() && !filtersActive
+    val units = strengthUnits()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     LazyColumn(Modifier.fillMaxHeight().widthIn(max = ForgeMetrics.maxContentWidth).fillMaxWidth()
             .statusBarsPadding().navigationBarsPadding().imePadding(), contentPadding = PaddingValues(ForgeMetrics.screenPadding)) {
@@ -255,6 +268,17 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                         picked = row.id in picked)
                 }
             }
+            // What this wearer has done before, with their own record instead of the catalogue's description.
+            if (showDone) {
+                section { LibrarySectionTitle(com.noop.core.StudioText.t("Done before")) }
+                itemsIndexed(doneRows, key = { _, pair -> "done-" + pair.first.id }) { index, (row, record) ->
+                    LibraryRow(row, record.heaviestKg?.let { UnitFormatter.massFromKilograms(it, units) }
+                                   ?: com.noop.core.StudioText.t("%lld sessions", record.sessions),
+                        row.id in favorites, index, doneRows.size,
+                        onOpen = { selected = row.id }, onPick = if (onPicked != null) ({ choose(row.id) }) else null,
+                        picked = row.id in picked)
+                }
+            }
             section { LibrarySectionTitle(stringResource(R.string.forge_library_all_exercises), stringResource(R.string.forge_library_count, shown.size)) }
             if (shown.isEmpty()) section { ForgeCard(Modifier.fillMaxWidth()) {
                 ReportHeading(stringResource(R.string.forge_library_no_match))
@@ -302,7 +326,7 @@ private fun LibraryChip(selected: Boolean, onClick: () -> Unit, label: String, i
 @Composable
 internal fun LibrarySectionTitle(title: String, trailing: String? = null) {
     Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.Bottom) {
-        Text(title.uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary, modifier = Modifier.weight(1f))
+        Text(title, style = Forge.type.overline, color = Forge.colors.textTertiary, modifier = Modifier.weight(1f))
         trailing?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textTertiary) }
     }
 }
@@ -526,12 +550,11 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
                 else e.equipment.map { equipmentName(it) }.joinToString(", "))
             if (d.unilateral) ReportNote(stringResource(R.string.forge_library_unilateral))
         }
-        val tint = TrainingLane.Strength.color
-        val fills = remember(e, tint) {
-            buildMap {
-                e.secondary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, tint.copy(alpha = 0.35f)) }
-                e.primary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, tint) }
-            }
+        // The same ramp as every other muscle figure: full for the muscles the exercise works first, half for the rest.
+        val scale = ForgeBodyStyle.scale()
+        val fills = buildMap {
+            e.secondary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, MuscleMapArt.scaleColor(scale, 0.5)) }
+            e.primary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, MuscleMapArt.scaleColor(scale, 1.0)) }
         }
         ForgeCard(Modifier.fillMaxWidth()) {
             ForgeSegmented(listOf(stringResource(R.string.forge_th_front), stringResource(R.string.forge_th_back)),

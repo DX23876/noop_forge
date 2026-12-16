@@ -55,38 +55,19 @@ enum HelpTour {
     }
 }
 
-/// First-time tips with a brake (onboarding round 7): at most one a day, only about a place the wearer is looking at,
-/// never the same one twice, never while the tour runs, and all of them can be switched off.
+/// First-time tips with a brake (onboarding round 7): never the same one twice, never while the tour runs, and all of
+/// them can be switched off. Since 2026-12-12 they go to the inbox (`inboxTip`), not onto Today.
 enum HelpTips {
     static let offKey = "help.tips.off"
     static let seenKey = "help.tips.seen"
-    static let dayKey = "help.tips.day"
-    static let todayTipKey = "help.tips.todayTip"
     /// When the tips were first asked for on this device; the window below counts from it.
     static let startedKey = "help.tips.startedAt"
-    /// Tips come only in the first days of use (owner, 2026-12-04). After that the guide holds them all and
-    /// nothing is pushed onto the page on its own.
+    /// A tip a day comes only in the first days of use (owner, 2026-12-04); after that one "Did you know?" a week
+    /// (owner, 2026-12-12), in the inbox.
     static let windowDays = 14
 
     static func isEnabled(defaults: UserDefaults = .standard) -> Bool { !defaults.bool(forKey: offKey) }
     static func setEnabled(_ on: Bool, defaults: UserDefaults = .standard) { defaults.set(!on, forKey: offKey) }
-
-    /// The tip to show among the topics whose place is on screen (`visible`), or nil. Today's tip stays today's
-    /// until it is put away; a new one comes only on another day.
-    static func next(visible: [HelpTopic], dayKey: String, now: Date = Date(), defaults: UserDefaults = .standard) -> HelpTopic? {
-        guard isEnabled(defaults: defaults), !HelpTour.isActive(defaults: defaults) else { return nil }
-        guard withinWindow(now: now, defaults: defaults) else { return nil }
-        let seen = seenSet(defaults)
-        if defaults.string(forKey: Self.dayKey) == dayKey {
-            guard let raw = defaults.string(forKey: todayTipKey), let topic = HelpTopic(rawValue: raw),
-                  !seen.contains(topic), visible.contains(topic) else { return nil }
-            return topic
-        }
-        guard let topic = visible.first(where: { !seen.contains($0) && !HelpTour.steps.contains($0) }) else { return nil }
-        defaults.set(dayKey, forKey: Self.dayKey)
-        defaults.set(topic.rawValue, forKey: todayTipKey)
-        return topic
-    }
 
     /// Whether the first `windowDays` of use are still running. The start is written the first time it is asked.
     static func withinWindow(now: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
@@ -103,6 +84,49 @@ enum HelpTips {
         var seen = seenSet(defaults)
         seen.insert(topic)
         defaults.set(seen.map(\.rawValue).sorted().joined(separator: ","), forKey: seenKey)
+    }
+
+    // MARK: Tips in the inbox (2026-12-12)
+
+    /// The day the last tip went to the inbox, and the week of the last "Did you know?".
+    static let inboxDayKey = "help.tips.inboxDay"
+    static let didYouKnowWeekKey = "help.tips.didYouKnowWeek"
+    /// A "Did you know?" comes at most once a week, after the first days' tips.
+    static let didYouKnowGapDays = 7
+
+    /// What goes to the inbox today, if anything: in the first `windowDays` of use one tip a day, after that one
+    /// "Did you know?" a week, each about a topic the wearer has not met yet, never the tour's own topics, never the
+    /// same twice. Writes its own marks, so a second call on the same day answers nil. Off with the tips switch.
+    static func inboxTip(now: Date = Date(), dayKey: String, defaults: UserDefaults = .standard)
+        -> (topic: HelpTopic, kind: AppMessageKind)? {
+        guard isEnabled(defaults: defaults), !HelpTour.isActive(defaults: defaults) else { return nil }
+        let seen = seenSet(defaults)
+        let candidates = HelpTopic.allCases.filter { !seen.contains($0) && !HelpTour.steps.contains($0) && $0.target != nil }
+        guard let topic = candidates.first else { return nil }
+        if withinWindow(now: now, defaults: defaults) {
+            guard defaults.string(forKey: inboxDayKey) != dayKey else { return nil }
+            defaults.set(dayKey, forKey: inboxDayKey)
+            dismiss(topic, defaults: defaults)
+            return (topic, .helpTip)
+        }
+        let last = defaults.double(forKey: didYouKnowWeekKey)
+        guard last == 0 || now.timeIntervalSince1970 - last >= Double(didYouKnowGapDays) * 86_400 else { return nil }
+        defaults.set(now.timeIntervalSince1970, forKey: didYouKnowWeekKey)
+        dismiss(topic, defaults: defaults)
+        return (topic, .didYouKnow)
+    }
+
+    /// The topic a tip message is about (`help-tip:<topic>` or `did-you-know:<topic>`), nil for other messages.
+    static func topic(ofMessage message: AppMessage) -> HelpTopic? {
+        guard message.kind == .helpTip || message.kind == .didYouKnow,
+              let raw = message.id.split(separator: ":").last else { return nil }
+        return HelpTopic(rawValue: String(raw))
+    }
+
+    /// The message a tip becomes: its kind, id and words (the topic's own title and text).
+    static func message(for topic: HelpTopic, kind: AppMessageKind) -> (id: String, title: String, body: String) {
+        let title = kind == .didYouKnow ? String(localized: "Did you know? \(topic.title)") : topic.title
+        return ("\(kind.rawValue):\(topic.rawValue)", title, topic.body)
     }
 
     private static func seenSet(_ defaults: UserDefaults) -> Set<HelpTopic> {

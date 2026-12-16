@@ -127,6 +127,7 @@ struct CoachView: View {
     @ObservedObject private var hevyWorkoutStore = HevyWorkoutProposalStore.shared
     /// The coach's identity (#R9) — avatar + name shown in the header, updated live from settings.
     @ObservedObject private var identityStore = CoachIdentityStore.shared
+    @ObservedObject private var semanticMemory = CoachSemanticMemory.shared
     /// Drives the per-reply memory receipt: what a turn saved, and the controls to confirm, correct or
     /// undo it. Observed so confirming a fact here updates the row without leaving the chat.
     @ObservedObject private var memory = CoachMemory.shared
@@ -138,9 +139,6 @@ struct CoachView: View {
     /// the action row's "Live Session" chip when the user has turned the feature off, so the chip never
     /// looks tappable for something it can't actually open (#P3).
     @AppStorage(LiveSessionPrefs.betaKey) private var liveSessionsBeta = true
-    /// Apple-inspired leading-icon coloring (SettingsView's "Apple-inspired colors") — same switch that
-    /// recolors the More tab and Coach's submenus. See `CoachIconColors`.
-    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var appleHealthColors = AppleInspiredColorsPrefs.defaultEnabled
 
     /// #1862: shared with the Today Coach launcher sheet — see `CoachPrompts`.
     ///
@@ -645,8 +643,8 @@ struct CoachView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     CoachChatHero(name: identityStore.identity.name, status: heroStatus,
-                                  isPrivate: isPrivateChat, size: coach.messages.isEmpty ? 104 : 88)
-                        .padding(.bottom, coach.messages.isEmpty ? 4 : 18)
+                                  isPrivate: isPrivateChat, size: coach.messages.isEmpty ? 176 : 150)
+                        .padding(.bottom, coach.messages.isEmpty ? 16 : 18)
                         .onGeometryChange(for: Bool.self) { proxy in
                             proxy.frame(in: .named(Self.scrollSpace)).maxY > 24
                         } action: { visible in
@@ -856,11 +854,8 @@ struct CoachView: View {
     private var notConnected: some View {
         VStack(spacing: 16) {
             Spacer()
-            Image(systemName: "sparkles")
-                .font(.system(size: 40))
-                .foregroundStyle(appleHealthColors
-                                 ? CoachIconColors.color(for: "chat.notConnected")
-                                 : StrandPalette.accent)
+            // The coach's own face rather than a sparkle: it is a person to talk to once connected.
+            CoachAvatarView(size: 72)
             Text("Connect a provider to start")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -1294,7 +1289,15 @@ struct CoachView: View {
         case .proposeGoalSetup:        Text("A goal and routines prepared for your review")
         case .proposeDietChange:       Text("A change to your diet plan, waiting on the plan page")
         case .proposeStrengthPlan:     Text("Your wishes for a strength plan, waiting in the planner")
+        case .planContext:             Text("Your athlete profile, safety limits and Training Studio plans")
+        case .findExercises:           Text("The exercises in your NOOP library")
+        case .solvePlan:               Text("Three plan strategies from the planning engine")
+        case .auditPlan:               Text("The app's check of a training plan")
+        case .proposeTrainingPlan:     Text("A training plan drafted for your review in Training Studio")
+        case .reviseTrainingPlan:      Text("Changes to a plan, saved as a draft for your review")
+        case .importTrainingPlan:      Text("Your plan from elsewhere, saved as a draft for your review")
         case .foodLog:                 Text("What you logged eating, its notes and goals")
+        case .tonightSleep:            Text("Tonight's sleep need and bedtime")
         case .showCard:                Text("One of your own figures, shown as a card")
         case .findHevyExercises:       Text("The exercises in your Hevy catalogue")
         case .hevyRoutines:            Text("The routines saved in your Hevy account")
@@ -1476,9 +1479,18 @@ struct CoachView: View {
     /// What the coach is doing while a reply is on its way, in words beside its portrait: the data it is
     /// reading right now, or that it is writing. Dots in a bubble said only "busy"; the line says what for.
     private var typingIndicator: some View {
-        CoachThinkingLine(name: identityStore.identity.name, tool: coach.activeTool,
-                          transcribing: coach.transcribingVoice, avatarSize: Self.assistantAvatarSize)
-            .accessibilityLabel("Coach is thinking")
+        VStack(alignment: .leading, spacing: 6) {
+            CoachThinkingLine(name: identityStore.identity.name, tool: coach.activeTool,
+                              transcribing: coach.transcribingVoice, avatarSize: Self.assistantAvatarSize)
+                .accessibilityLabel("Coach is thinking")
+            // Whether this answer draws on the memory: loading (it waits up to 15 seconds) or still being built.
+            if let line = semanticMemory.chatStatusLine {
+                Label(line, systemImage: "brain")
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .padding(.leading, Self.assistantAvatarSize + 10)
+            }
+        }
     }
 
     /// Retry, optionally gated behind the provider's own `Retry-After`. When a 429 says "wait 30
@@ -1489,8 +1501,8 @@ struct CoachView: View {
         let ready = retryCountdown <= 0
         Button { coach.regenerate() } label: {
             Label(ready ? "Retry" : "Retry in \(retryCountdown)s", systemImage: "arrow.clockwise")
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.statusCritical)
+                .font(StrandFont.footnote.weight(.semibold))
+                .foregroundStyle(StrandPalette.accent)
                 .opacity(ready ? 1 : 0.6)
         }
         .buttonStyle(.plain)
@@ -1516,9 +1528,11 @@ struct CoachView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(StrandPalette.statusCritical)
                     .accessibilityHidden(true)
+                // The red stays on the mark; a whole paragraph in red shouted about a state (offline) that
+                // only asks for a retry (calm-chrome round, 2026-12-14).
                 Text(message)
                     .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.statusCritical)
+                    .foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
@@ -1533,8 +1547,8 @@ struct CoachView: View {
             case .reauthenticate:
                 Button { activeSheet = .settings } label: {
                     Label("Enter your key again", systemImage: "key")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.statusCritical)
+                        .font(StrandFont.footnote.weight(.semibold))
+                        .foregroundStyle(StrandPalette.accent)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Open settings to enter your API key again")

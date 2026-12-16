@@ -128,6 +128,13 @@ class WorkoutEditingTest {
     }
 
     @Test
+    fun classify_aConfirmedSuggestionIsTheWearersOwn() {
+        // It fell through to APPLE: the menu offered only "Duplicate as manual" and the session could not be deleted.
+        assertEquals(WorkoutSource.MANUAL, WorkoutEditing.classify("detected-confirmed"))
+        assertEquals(WorkoutSource.MANUAL, WorkoutEditing.classify(WorkoutEditing.CONFIRMED_SUGGESTION_SOURCE))
+    }
+
+    @Test
     fun displaySport_renamesDetectedToken() {
         assertEquals("Activity", WorkoutEditing.displaySport("detected"))
         assertEquals("Running", WorkoutEditing.displaySport("Running"))

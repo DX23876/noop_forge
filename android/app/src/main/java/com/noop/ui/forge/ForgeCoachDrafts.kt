@@ -204,7 +204,7 @@ internal fun RoutineReviewPage(onClose: () -> Unit) {
 private fun ChangeList(title: String, names: List<String>, icon: ImageVector, tint: Color) {
     if (names.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title.uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary)
+        Text(title, style = Forge.type.overline, color = Forge.colors.textTertiary)
         names.forEach { name ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, null, tint = tint, modifier = Modifier.size(12.dp))
@@ -234,7 +234,7 @@ internal fun WorkoutReviewPage(onClose: () -> Unit) {
             w.cards.forEach { c ->
                 ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(c.label.uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary)
+                        Text(c.label, style = Forge.type.overline, color = Forge.colors.textTertiary)
                         Text(c.title, style = Forge.type.headline, color = Forge.colors.text)
                         Text(c.date, style = Forge.type.caption, color = Forge.colors.textSecondary)
                         c.exercises.forEach { e ->
@@ -313,7 +313,7 @@ internal fun GoalDraftReviewPage(proposalId: String, onClose: () -> Unit) {
                         if (g.templateTitle != null) {
                             ValueLine(l["type"].orEmpty(), g.templateTitle)
                         } else {
-                            Text(l["type"].orEmpty().uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary)
+                            Text(l["type"].orEmpty(), style = Forge.type.overline, color = Forge.colors.textTertiary)
                             g.kinds.chunked(3).forEach { row ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     row.forEach { k -> Pill(k.label, k.id == g.kind, Modifier.weight(1f)) { set("kind", k.id) } }
@@ -334,7 +334,7 @@ internal fun GoalDraftReviewPage(proposalId: String, onClose: () -> Unit) {
                                          .clickable(role = Role.Button) { picking = true }.padding(horizontal = 12.dp, vertical = 8.dp))
                             }
                         }
-                        Text(l["why"].orEmpty().uppercase(), style = Forge.type.overline, color = Forge.colors.textTertiary)
+                        Text(l["why"].orEmpty(), style = Forge.type.overline, color = Forge.colors.textTertiary)
                         g.tags.forEach { t -> CheckLine(t.label, t.on) { set("tag", t.id) } }
                         g.safetyWarning?.let { WarningLine(it) }
                         g.volumeWarning?.let { WarningLine(it) }
@@ -546,7 +546,7 @@ private fun RoutineEditorDialog(
                         }
                     }
                 }
-                Text(l["schedule"].orEmpty().uppercase(), style = Forge.type.overline)
+                Text(l["schedule"].orEmpty(), style = Forge.type.overline)
                 ToggleLine(l["everyDay"].orEmpty(), daily) { daily = it }
                 if (!daily) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     (1..7).forEach { day ->
@@ -555,7 +555,7 @@ private fun RoutineEditorDialog(
                         Pill(name, day in weekdays, Modifier.weight(1f)) { weekdays = if (day in weekdays) weekdays - day else weekdays + day }
                     }
                 }
-                Text(l["supports"].orEmpty().uppercase(), style = Forge.type.overline)
+                Text(l["supports"].orEmpty(), style = Forge.type.overline)
                 goals.forEach { g -> CheckLine(g.label, g.id in goalIds) { goalIds = if (g.id in goalIds) goalIds - g.id else goalIds + g.id } }
             }
         },

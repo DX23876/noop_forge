@@ -246,8 +246,10 @@ val forkCoreLocalization = layout.buildDirectory.dir("generated/core-l10n")
 val forkCorePseudoLocalization = layout.buildDirectory.dir("generated/core-l10n-debug")
 val buildCoreLocalization by tasks.registering {
     description = "Splits the Apple String Catalogs per language for the shared Swift core on Android."
+    // The exercise names (`ExerciseNameText`) too: the Training Studio names a lift in the wearer's language on Android.
     val catalogs = listOf(rootProject.file("../Strand/Resources/Localizable.xcstrings"),
-                          rootProject.file("../Packages/StrandDesign/Sources/StrandDesign/Resources/Localizable.xcstrings"))
+                          rootProject.file("../Packages/StrandDesign/Sources/StrandDesign/Resources/Localizable.xcstrings"),
+                          rootProject.file("../Strand/Resources/ExerciseNames.xcstrings"))
     // The scores named in the app language (`ScoreNames`): a second table per language that has them, `<code>-names.l10n`,
     // the ordinary table with those strings replaced, read while the wearer's switch is on.
     val scoreNames = rootProject.file("../Strand/Resources/ScoreNames.xcstrings")

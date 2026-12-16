@@ -13,6 +13,7 @@ hold).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-14 | Calm chrome for the whole app ([`design/calm-chrome-2026-12-14.md`](design/calm-chrome-2026-12-14.md)): neutral tiles and cards, symbols in the secondary colour instead of coloured squares, no glow except the score rings, no tracked capitals, a calmer Today scene. Area colour moves to symbols, charts and the tab. Supersedes the tile glow (2026-12-07) and the glowing bell (2026-11-28) | The owner found Today dated; the audit traced it to photo, frosted cards, icon squares, washes, tracked capitals and glow, all in shared components |
 | 2026-07-23 | iOS/macOS-only; stop necessarily tracking upstream | Android target dropped; the fork is 779 commits ahead / 0 behind and diverges freely now |
 | 2026-07-23 | Cross-platform parity contract (byte-identical analytics, FNV-1a hashing, Room/GRDB agreement) is **retired** | No Android reimplementation to stay in sync with. Offline / no-server / no-account / anonymous constraints are separate and still binding |
 | 2026-07-23 | Redesign evolves existing shared screens + Palette **in place** (not additive new files under StrandiOS/Redesign/) | StrandDesign is already forked (gold→blue); screens are shared Strand/ code; LiquidTodayView already implements the mockup's core. Additive files would duplicate shared logic and stand up a second redesign |
@@ -3030,6 +3031,491 @@ The owner took every decision in [`ONBOARDING_PLAN.md`](ONBOARDING_PLAN.md) sect
 
 **Analysis migration required: no** — plan decisions; nothing built.
 
+## 2026-12-10 — Training Studio: one planner for everything, and its engine
+
+The owner wants the best training planner of all time as the app's showcase, in 13.1. Plan and working notes:
+[`training-studio/`](training-studio/) (inventory, technical checks, science with sources).
+
+- **S1** One plan and one board for every kind of training (strength, running, walking, cycling, swimming,
+  rowing, intervals, mobility, fixed sport sessions); the strength planner and the walking and running ladders
+  become building blocks of it. A Studio plan, once followed, stands down every other plan.
+- **S2** The coach writes the whole plan (exercises from the catalogue, sets, repetitions, endurance steps, weeks,
+  phases); the core validates and repairs every plan, whoever wrote it, and the wearer confirms on the board.
+- **S3** Everything can be set by hand: each exercise in detail (sets, reps, rest, RIR, tempo, supersets), the
+  weeks (split, phases, length, progression, date), endurance in detail (step builder with effort, zone, pace,
+  heart rate or power) and the day schedule (days, times, minutes, rest days, double sessions).
+- **S4** Extras: the living plan, the device calendar (only free windows reach the coach, never titles), guided
+  sessions on iPhone, watch and Android, and plan import through the coach.
+- **S5** Adaptations are offers with one tap, never silent (§9.2 rule 4 unchanged).
+- **S6** Several goals, ordered by priority; the first decides the phases, the others get at least their
+  maintenance dose.
+- **S7** Engine level, not templates: a personal athlete model with provenance, planning as optimisation with
+  three strategies, a pre-start simulation, pro periodisation, in-session autoregulation, re-planning of the next
+  7 to 14 days, a plan audit and learning after each block. The load model is never fitted per person and D′ from
+  ordinary runs is never used for planning (science.md, finding 1).
+- **S8** Easy endurance share: at least 70 % below three hours of endurance a week, 80 % above (was 80 % for all,
+  Q37).
+- **S9** Taper by race distance: 7 to 10 days up to 10 km, 10 to 14 for a half marathon, 2 to 3 weeks for a
+  marathon, volume down 41 to 60 %, intensity kept (was two weeks for every race, Q37).
+- **S10** After heavy leg work to failure the engine prefers 72 h before the next hard leg or run session when the
+  week allows; 48 h stays the hard limit.
+- **S11** The Studio is graphically the app's showcase: designed in the real app, impeccable critique at least
+  32 of 40 per page.
+- **S12** A body region's weekly hard sets are judged against the per-muscle evidence times the region's major
+  muscle groups (legs 3, back and arms 2, others 1; `StudioConstants.regionHardSets`). The solver, the
+  validator, the audit and the athlete model's population prior read this one range.
+- **S13** A mobility block does not count toward a day's one session (two with doubles allowed):
+  `StudioSession.countsTowardDayLimit`, read by the solver, the validator and the board.
+- **S14** The race of a dated goal is marked (`StudioReason.raceDay`) and exempt from day budgets and growth
+  caps; the audit judges the load ramp without it.
+- **S15** The solver and the validator share one growth-cap reader (`StudioGrowthCaps`), and a test holds every
+  solver plan to needing no validator repair.
+- **S16** Starting a walking, running or strength plan while a Studio plan is followed rests the Studio plan
+  (done days stay), as activating a Studio plan stands the others down. One followed plan writes the week.
+- **S17** Goal coverage has one reader, the audit (`PlanAudit.goalCoverage`): the strategy grid's words and the
+  plan check's words come from the same number, so they cannot word one goal differently. The grid's "Less for"
+  names only a goal this strategy gives clearly less (0.1 or more) than the best of the three does.
+- **S18** The forecast reads form the morning of each day (the balance after the day before), so a race day
+  shows how fresh the wearer starts it, and it carries the wearer's last six weeks of real form from the same
+  model (`StudioForecast.past`) so the curve runs from the past into the plan without a seam.
+- **S19** A session already at its day cap holds its length through a phase (`StudioGrowth.holding`) while
+  lighter weeks still lighten it; a long run no longer than the week's easy runs is not planned as a long run;
+  the season builder refuses a week whose load rises past the audit's weekly ceiling.
+- **S20** Without recorded runs the builder asks where the wearer stands (longest recent run, running in a usual
+  week) instead of starting every runner at the twenty-minute floor; the coach may pass the same two values.
+  `StudioSetup.effectiveProfile` is the one place they enter, measured values always win, and the solver, the
+  validator and the audit read their profile through it. A race's long run is placed on the day it can grow on
+  (the solver scores a day by its room up to the distance's long session), not on the day it fills today. Found in
+  the 2026-12-10 photo round: a cold 10 km plan had no long run at all and covered the race at 22 %.
+- **S21** Only races, endurance goals and sports repeat in a goal stack (`StudioGoal.repeats`); a second tap on
+  any other goal tile removes it. The forecast draws the planned form as a seven-day centred mean with the daily
+  values faint underneath, and its time axis starts at the first day it has. Engine names of strength days
+  ("Full body A") are read through `StudioSessionTitle.strengthDay` and shown in the wearer's language.
+- **S22** The way into a new plan is one start sheet: four picture tiles (plan with the coach, build it yourself,
+  proven systems, import a plan) above the single-kind plans. Proven systems are a core catalog
+  (`StudioSystems`): a goal stack, a periodization model and a usual week per system, which the solver fits like
+  any request; the builder opens on the week card and saves the plan with origin `template`. A plan is imported
+  as text only: photos are read with Vision and PDFs with PDFKit on the device, and that text goes to the coach,
+  which builds a draft the engine checks. The device calendar gives the solver busy times only
+  (`StudioRequest.busy`), never titles, and a refused permission turns the switch back off. The morning offer
+  (`PlanAdaptation.morningOffer`) and last week's review (`PlanAdaptation.weekReview`, days with any recorded
+  session against the plan's days) show on the plan's card and change nothing until tapped; an answered offer
+  does not come back. A running system carries the running it presumes (`presumedLongestRunMinutes`,
+  `presumedWeeklyRunMinutes`), which the builder fills in as the stated start when nothing is recorded, and its
+  weeks are never shorter than the engine's own minimal build from that start (a test holds every race system to
+  it): the 10 km system presumes 45 easy minutes, the first 5 km takes 17 weeks. Found in the photo round: a cold
+  wearer taking the 10 km system got a plan that only held on, with a "date is close" warning.
+- **S23** (owner, 2026-12-10) Strength is offered, not forced. When no goal in the stack plans strength itself (no
+  strength or muscle goal, no "keep what I have"), the goal card asks once whether to add two short strength
+  sessions; the answer is `StudioSetup.addsStrength` (optional, so older setups read as yes) and Next waits for
+  it. On a no, health, weight-loss and sport goals and the balanced strategy's WHO floor drop their strength
+  days, and the audit measures those goals without them. Running and cycling are two equal tiles up front
+  (`StudioGoal.tiles`); a stack may mix them (rides in the week, a long run at the weekend), and two endurance
+  sports are a conflict only beside a race. A sport goal asks on which days it is played and for how long; those
+  days become fixed sessions with ids `sport-<goalId>-<weekday>` (`StudioAvailability.setSportDays`), removed
+  with the goal, so the plan builds around them. The audit counts a sport goal as half its played days in the
+  week and half the support around them (mobility, one easy endurance session, the strength days unless refused):
+  without days a sport is at most half met. The week card's fixed sessions open their own editor. The forecast
+  draws the faint daily values only in the three weeks before an event; elsewhere a ninety-minute sport swung
+  them so far that they drowned the weekly curve. `NoopCoreJNI` now links `CoachStudioTools.swift`, whose missing
+  link had broken the core build since the coach tools landed.
+- **S24** An outside review of the Studio (2026-12-10, strength athlete, endurance and team sport, app developer
+  views; relayed from the Apple Watch session with the owner's yes) found two errors, fixed now: a ride, swim or
+  row goal showed the wearer's critical running speed as its outlook (the athlete model reads runs only; such a
+  goal now shows its coverage alone), and a sport's played days did not count as key days, so full-body strength
+  could land the day before a match (`StudioAvailability.isSportDay` now joins `fixedKeyDays`, so the 48-hour
+  heavy-legs rule and the spacing of hard days read them). Its other points are scheduled, not built, in
+  `STATE.md` (next Studio round). One point was withdrawn by the reviewer: two sessions a day already exist
+  (`Day.allowsDouble`, the soft `doubleDay` rule). Kept as strengths by name: offers instead of orders, no
+  streaks, the comeback after illness, matching Health workouts, backup, VoiceOver, the deterministic solver,
+  one constants table with sources.
+- **S25** (round 2, 2026-12-10 night) A fixed session that is hard or key, in any family (a club training, a
+  match), anchors a key day exactly like hard endurance: one reader, `StudioSession.anchorsKeyDay`, for the
+  solver's `fixedKeyDays`, the validator's heavy-legs and hard-days repairs and the audit's legs check. A fixed
+  session is never the one that moves; two fixed ones close together are the wearer's own choice. It does not count
+  as endurance intensity (the easy share and the hard-session cap stay endurance-only). Found in the same round: a
+  finished guided session saved nothing (the screen's "Save session" ran a closure no caller passed); it now
+  records a manual workout through the one manual-workout path (`StudioSessionRecord`, no strain invented, nothing
+  under a minute). The body parts the wearer marked to spare now reach the Studio's morning offer, not only the
+  old planner.
+- **S26** (round 2 order, owner through the Apple Watch session, 2026-12-10 evening) The outside review's packages
+  P0 to P8 are specified by agents and merged in `docs/fork/training-studio/round-2-plan.md`, ordered by priority,
+  with what is built tonight and what stays a spec. Decisions the agent took alone overnight are listed there as
+  "agent, owner checks": effort reuses the session-RPE store; AgeLess for new wearers asks two questions and does
+  not read imported Apple Health days; a weight-loss goal gets three strength sessions with ample time; a sport's
+  played days do not shift diet calories; warm words get new keys; reminders are off by default; exercise names
+  are translated only for the set the solver reaches.
+- **S27** Every plan the solver makes records the engine version (`StudioPlan.engine`, `StudioEngine.version`,
+  now 2; a plan without it reads as 1). A newer engine never rewrites a running plan by itself; a rebuild will
+  only ever be offered (specified in the round 2 plan, not built). A persona bank of eight typical wearers holds
+  the three strategies of each as readable golden plans; any change to the solver's output fails it until the
+  engine version is bumped and the goldens are rewritten, so a plan change is always deliberate and visible in
+  review. Its first run found the solver planning more hard sets for a region than the validator allows (now
+  trimmed in the solver by the validator's own limit) and four weaker plans listed in the round 2 plan.
+- **S28** A strength day that can only sit right before a key day (a match, a hard club training, a key run)
+  keeps its template without the leg lifts, as an upper-body and trunk session titled "Upper", instead of falling
+  out of the week. The search pays a cost for it (0.5 against a strength placement of 2), so a week with a safe
+  day for the legs still wins. Found by the persona bank: a footballer playing Tuesday and Saturday with a hard
+  club training on Thursday had said yes to strength and got none, with "too little time" as the reason. The
+  engine version stays 2, since no released build stored a version-2 plan.
+- **S29** Studio days reach the diet plan without gaps: the Studio writes four weeks of planned days from the
+  current week's start (was three), so the diet's 21 days ahead are covered on every weekday, and a past Studio
+  day counts as a training day for the diet only when it was done. A third strength session for weight loss with
+  ample time was tried and withdrawn: in the persona bank it displaced the brisk walk.
+- **S30** The screen after a guided Studio session shows the minutes large, the steps done, the share of time in
+  the pulse range, this week's sessions for each goal the session served (at most two), the next session and, for
+  the plan's first session, one line saying so. Two optional taps follow: effort on the session-RPE scale 1 to 10
+  (stored in the one session-RPE store, keyed by the workout's start) and feeling on five words (the Feeling Scale
+  folded to five points, new table studioFeedback, GRDB v118). "Save session" stores the workout, then the answers,
+  and marks the plan's row for today done; "Not now" stores the workout alone. The Studio's page and phase names
+  use warm words with their own keys: "Why this plan works", "Where this takes you", "Tried and tested plans",
+  "Matters most this week", "Short on time", and Groundwork, Build-up, Sharpening, Freshening up, Easy weeks,
+  Keeping it, More reps, Heavier, Heaviest. Agent decision, owner checks the words.
+- **S31** The Studio says what a plan would do to AgeLess, in the strategy grid (one row, "1.2 years younger",
+  "About the same" or "Less than now") and on the plan page (one line, the basis under it, the minutes behind it
+  in detailed mode). Only the three training measures change, priced from the plan's usual week (the mean over
+  its weeks, steps by the forecast's own heart-rate mapping; race day and the wearer's fixed sessions left out);
+  sleep, steps, fitness and resting pulse stay. The start is the wearer's newest AgeLess week, else the engine's
+  own targets for the age ("people your age who already do the recommended amount"), deliberately modest. Every
+  figure says "by the numbers". Not built yet: the answers for new wearers, the countdown to an own AgeLess, the
+  steps of a walking plan, "Into my plan" and the weekly pace line (round-2 plan C.P2.3 to C.P2.5).
+  The wearer's own fixed sessions count on the plan's side as well, because the measured start counts them: a steady
+  one as moderate minutes, a hard or key one with a quarter of its minutes hard (`StudioAgeLess.fixedHardShare`,
+  after Stølen 2005 for team sports). Agent decision from the code review, owner checks the quarter.
+
+- **S32** The Studio builder has the nutrition card of the old planner: four eating goals and "Not now" (the
+  default), the goal stack's suggestion one tap away (weight loss anywhere gives "Lose weight", a leading muscle
+  goal "Build up", everything else "Keep my weight"). It shows only while no eating plan exists. The choice is kept
+  in the plan's setup; starting the plan writes the eating plan, never a saved draft, and only when no eating plan
+  exists at that moment. A plan without strength sessions does not count strength days in the protein target.
+- **S33** "Your week": from 17:00 on the plan week's last day through the first three days of the next, the plan
+  card shows the days done of the days planned, "A good week." when the week reached its range (every key day, four
+  in five of the planned days, at least one) and otherwise "Every session counts. Next week starts fresh.", the
+  review's sentence, the weekly question and the next week's first session. "Too much" offers the coming days about
+  a tenth lighter (easy endurance shorter, accessory sets off, key sessions and main lifts kept); "too little" offers
+  easy endurance a tenth longer within the growth caps and the day's minutes, and one more set on one accessory per
+  strength session. Not asked before a taper, a race or easy-weeks phase, a lighter week or a comeback week. Each
+  answer is stored (one per week) and only ever becomes an offer. After a lighter week the growth caps measure from
+  it, so the following weeks may be eased too instead of jumping straight back. Agent decision, owner checks.
+- **S34** Design round on the Studio pages. The strategy step leads with one way, picked by the best coverage over
+  the goals weighted by their rank (near ties to the shorter week, the same effect for less time, then Balanced): "We suggest: …", the week's hours
+  as the figure, why in one sentence and each goal's share as a bar; the three ways side by side open under "Compare
+  three ways". Once the wearer picks a way there, a new solve keeps it. The athlete profile opens with up to three
+  sentences from the wearer's own values only (recovery by kind of session, best weekdays, share of a session done).
+  A free day on the board reads "Recovery. Tomorrow: …". A timed step of a guided session fills an 8 pt ring in its
+  kind's colour. Session cards lose their coloured left stripe (the symbol tile and the wash carry the kind), and
+  "Your week" has its title beside the figure instead of a label above it. Agent decision, owner checks.
+- **S35** A Studio plan gets the old planner's lighter-week offer (Q75): when the first exercise of each strength
+  session of a week fell three sessions in a row below its usual spread, the plan card offers that week at the
+  phase's lighter share. It reads the current week through its third day and the next week after that, so taking it
+  never rewrites days already behind; never during a weight-loss diet, a taper or a week already lighter. Either
+  answer holds it back until a newer session. The review fixes of the same day: "Too much" never trims a session's
+  main lift (only its first exercise counts as main) and shortens easy endurance only; a guided session's workout
+  keeps its wall-clock window. Agent decision, owner checks.
+- **S36** The solver's work is measured per strategy (placements, memo hits, nodes, placements stopped at the node
+  limit, objective evaluations, season passes, audits) and pinned for every persona in `golden/meters.txt`; a
+  strategy may take at most 9,000 nodes, twice the largest recorded (hybrid, minimal: 4,454). With the S28 change
+  (no early pruning of leg days) no placement of any persona reaches the 4,000-node limit, and a whole persona solves
+  in 0.2 to 0.4 s in a debug build on the Mac, so the three strategies stay one after another and the fallback with a
+  task group is not built. A signpost "StudioSolve" times a solve on a real phone. Agent decision, owner checks.
+- **S37** Strength balance. The five-day split's upper day presses horizontally and pulls vertically (was: pressed
+  overhead again), so the week holds two of each kind of press and pull; the persona bank's lifter had 4 hard chest
+  sets a week against 15 or more for the back. A session trimmed to fit its minutes loses a pulling set only after
+  the presses with as many sets, so no persona plan presses more than it pulls. The audit notes (information only)
+  pulling below 0.8 of pushing (a NOOP default; Kolber 2009 and 2010 found recreational lifters lean to the front of
+  the shoulder) and a week of three or more strength sessions with two or more leg sessions and no single-leg work
+  (Speirs 2016: single-leg work helps, it is not needed; two short full-body days have no room for it). The engine
+  version stays 2 (no released build stored a version-2 plan). The old planner's five-day split changes the same way.
+- **S38** Reminders before planned Studio sessions, off by default and a device setting: at most one note a day, for
+  the day's first open session, at the time the session carries, else the time the wearer named for the weekday,
+  else the week's preferred start, else the usual start the athlete model saw, 30 minutes early and never before
+  07:00 or after 21:30. Nothing on rest days, for an answered session or one without any time; never a second note,
+  never a "missed" note, no badge. The times and the place are kept with the plan (`StudioIntention`), so they are
+  backed up and reach Android. Agent decision, owner checks.
+- **S39** Strength preferences for experienced lifters (round-2 plan D) live in `StudioSetup.strength` and are all
+  optional: left out, the engine plans exactly as before (the persona goldens changed only by the new reasons and
+  slots on each exercise). Style ranks implements, never forbids them: where the reviewed catalogue has no
+  body-weight squat a loaded one stays. Supersets pair only antagonists or a quiet exercise with an accessory, never a
+  hinge with a pull and never a main lift that carries six repetitions or fewer. Rotation keeps every movement's
+  first main lift and changes accessories (and with "variants" a second weekly squat, hinge or press becomes paused,
+  slow lowering or deficit) from the second block on, never in a peak, taper, race or realization block. A strength
+  goal may now repeat, each lift pinned in rank order. A swap applies to one week or the whole plan, where it is kept
+  as a pin; "never again" adds the old exercise to the avoided ones; a joint report holds an exercise out of the
+  swap list for 14 days as in the old planner. Agent decision, owner checks.
+- **S40** The old planner's strength features stay in the Studio. Every Studio strength session carries its progression
+  (linear for a beginner, double progression otherwise, the wearer's choice or "by hand" which excludes the session
+  from automatic progression), and the logger steps each lift by its own equipment (`ProgressionConfiguration
+  .equipmentStep`). Steps per kind of equipment are set in Settings › Training; a kind left unset keeps the general
+  weight step, so nothing changes until the wearer chooses one. StrongLifts 5×5 and Greyskull LP run in the Studio
+  as published, their sessions taking turns A, B, A then B, A, B. A joint report holds an exercise out of every
+  solve (the builder's and the coach's) for 14 days without writing it into the plan. After a set with its reserve
+  logged the logger offers the next set's load, one tap to take it, never changed by itself. Agent decision, owner
+  checks.
+- **S41** Persona bank findings 2, 4 and 5. The balanced strategy gives a strength or muscle goal ranked below
+  another two sessions as its floor when the week has five days or more (the hybrid runner and lifter now gets two
+  strength days, strength coverage 1.00). "Too little time" is said only when the plan uses at least 90 % of the
+  offered minutes: a plan held short by the safe ramp leaves minutes free, and calling that a lack of time was wrong
+  (beginner, weight loss and over 60 lose the sentence). Strength that is no goal of its own (the health dose a
+  weight-loss or health plan keeps) gets two working sets in the primary-first week instead of one, so it is a session
+  rather than the day's leftover. Filling all offered minutes up to the safety caps was not done: the ramp is the
+  reason, not a fault. Agent decision, owner checks.
+- **S42** P1 participation (round-2 plan B.2.2, B.2.4 to B.2.8) is built in the core (`PlanFeedback.swift`) as
+  offers only. A kind whose last three answers within 28 days were rough gets its easy, non-key sessions of the next
+  seven days as the best liked kind (walking for running when none is liked, cycling while a knee, hip or ankle is
+  spared); sessions serving a goal of that very sport are offered by feel instead, and key, long and race sessions are
+  never touched. Kinds that felt good (mean of +1 over two answers or more) lead goals without a sport of their own
+  (`StudioSetup.preferredFamilies`, filled by the builder). A sore spot named after a session is marked for the
+  planner's 14 days and offers those days without what loads it. A session said too long or too short twice within
+  28 days offers the rest of its block 10 % shorter or longer within the growth caps. "Not feeling it?" offers up to
+  two later sessions of the week for today, each through the one swap check (`PlanAdaptation.exchange`, now also used
+  by the rest-day swap) both ways. Liking an exercise keeps it in the plan's picks; "don't like it" opens the swap sheet
+  set to every week and never again. The coach's plan context carries what the wearer said in the last six weeks.
+  The "Tell me more" part of the completion screen (length, sore spot) came with it; its strength path stays P5.
+  Agent decision, owner checks.
+- **S43** P2 AgeLess in the Studio, rest (round-2 plan C.P2.3 to C.P2.6). A training lever on the AgeLess page
+  offers "Into my plan" while a Studio plan is followed: strength adds a 20-minute full-body session (the plan's own
+  first lifts at two sets, else a squat, push and pull from the catalogue) on a free day not next to strength; easy
+  minutes lengthen easy sessions within each day's minutes; hard minutes turn the longest easy session (never the long
+  one) into 2-minute repeats. It applies from next week, skips lighter weeks, taper, race and recovery, is repaired by
+  the validator and stored only on "Add to my plan"; nothing fits gives "No free day". Its own sheet replaces the
+  draft review the spec named, because the review offers discarding the plan. A wearer without an AgeLess of their own
+  may answer two questions (minutes a week, how much leaves them out of breath at 0, 15 or 30 %); the plan's AgeLess
+  then starts from these ("From your answers"), strength still from its target. Sleep is not asked. The answers are
+  in the backup. The plan's AgeLess line counts down to the wearer's own AgeLess (nights, missing measures, or
+  settling while under half a year). The week's card says what weeks like it would do to the pace of ageing, at the
+  measured level only, with the week's banked zone minutes in place of the last 30 days' (strength keeps its recent
+  value). Reasons ("What should it bring you?", up to three or the wearer's words) are a builder step after the goals,
+  pre-selected from the coach goals' motivation tags, stored with the plan and shown one a week on the week's card,
+  rotated by what the wearer kept, never twice in a row and each at least every fourth week. The coach reads them only
+  in a hard week (lighter week, two missed sessions, or a week called too much), the own words only under a coach
+  goal's motivation consent. Measured reason lines ("7 h 10 min a night") stay spec. Agent decision, owner checks.
+- **S44** P3 weight and nutrition, first part (round-2 plan C.P3.2 to C.P3.4). A weight-loss plan's page shows the
+  weight plan from the weight page's own goal and trend (one source, so P3.1's separate resolver was not needed for
+  this card) with the benefits in stages: the weight at which 5 % is reached, then the measured improvements usually
+  seen from there; knee load at about 4 kg per kg lost per step; the breathing-pauses observation only when that
+  reason was picked. Every session gets at most one nutrition line in fixed order (low energy, race loading in the last
+  two days before a race over 90 minutes, the eve of a long session, carbohydrate on the way from an hour, protein on
+  a strength day). The low-energy input stays off until the shared low-energy rule (C.P3.4.5) exists. The core has the
+  carbohydrate bands, protein days and the forecast's slowing week with tests; the weight forecast picture, training's
+  share of the deficit, the week's food-quality line and moving `StudioGoal`'s target weight to one resolver stay spec.
+  Weight loss keeps two strength sessions with ample time (the three-session try stays withdrawn). Agent decision,
+  owner checks.
+- **S45** P5 rest, P6 and P8 (round-2 plan B.4.3, B.4.5, C.P6, A.8). Quick start: two questions on the goal card
+  (days, minutes) and the place; the days come from the wearer's own habits or fixed defaults, the plan goes straight
+  to its reveal with the season band, "Adjust" opens the full week card. "Tell me more" after a strength session asks
+  per exercise "Like it" or "Don't like it", stored as the P1 preference. The morning offer reads signals from the rest
+  of the app (last night's alcohol or stress in the journal, cramps, back pain or tiredness in the cycle notes, a sleep
+  debt of three nights or more): each only offers a lighter session, never softens a rest advice, and the cycle phase
+  itself plans nothing. The coach reads reasons only in a hard week (S43); a weekly proactive coach review stays spec.
+  P8: `Tools/exercise_content_audit.py` counts title and instruction problems over all 1324 exercises and over the 32
+  the planner reaches, ratcheted against a baseline (a gate before a release, not per commit). The 32 reachable names
+  are translated into all app languages in their own table (`ExerciseNames.xcstrings`, keys `exercise.<id>.title`);
+  every other exercise keeps its catalogue title. Beginner instruction rewrites stay spec. Agent decision, owner checks.
+- **S46** P7 slice 6: age and balance (round-2 plan E). The wearer's age (the profile's, as the coach reads it) now
+  reaches the solver, the validator and the audit, never the stored plan: from 60 the strength maintenance dose is two
+  sessions of two sets, so the over-60 persona's minimal plan grows from 121 to 135 minutes. Balance is an offer from
+  65, not a ninth goal kind (the spec left that to the owner; an offer needs no new goal tile and no Codable case): one
+  question on the goal card, "Recommended by the WHO for people over 65." the only claim. A yes plans three 15-minute
+  Otago blocks a week (knee bends, sit to stand, heel and toe raises, standing and walking balance, second rounds when
+  time is left), as mobility so they never count toward the day limit, kept in every strategy, each with "Stand next to
+  a counter or a sturdy chair." From 65 with a health goal or balance work, the audit names a week with fewer than three
+  balance days. New persona golfer68. The four levels and the step-up offer, and slices 1 to 5 (watts and critical
+  power, swimming, multisport, team seasons, other sports) stay spec. Agent decision, owner checks.
+- **S47** Review findings of round 2. (1) With balance work on, the strength menu holds a 15-minute block beside the
+  balance block, so a 30-minute day keeps strength and balance instead of balance pushing strength out (three
+  30-minute days at 68: two to three short strength blocks and three balance blocks). (2) A journal answer belongs to
+  the day the wearer lived and reaches the next morning only (it fired on two mornings). (3) The reason rotation keeps
+  one history per plan (`Shown.planId`; rows from before stay, belong to no plan and are trimmed). (4) An empty
+  equipment list means a full gym only at the gym: at home or outside the engine plans with body weight
+  (`StudioSetup.usableEquipment`, used by the solver, the add-dose, the swap and both validation contexts); the
+  push-and-pull note stays silent for body weight alone, which has nothing to pull with. The golfer68 and over60
+  goldens move with it. Agent decision, owner checks.
+- **S48** P2 rest (round-2 plan C.P2.3, C.P2.6). The week card's reason is read against the wearer's own data where
+  the app holds it: sleep (mean hours a night of the week against the plan's first week, a change named from ten
+  minutes), day stress (mean against the first week, from three points) and a race (days to go); a week needs three
+  days with a value. AgeLess, stronger and faster keep "Your reason" (AgeLess has its own lines on the plan page; the
+  estimated max and critical speed have no weekly series worth a sentence yet). Without a followed plan an AgeLess
+  training lever shows "Plan it in the Studio", which opens the builder with a health goal and the AgeLess reason
+  picked, all changeable. Agent decision, owner checks.
+- **S49** P3.1 and P3.2. One target weight: `WeightGoalSource.resolve` (StrandCore) is what the weight page, the
+  Studio's weight card and its goal sheet read: the active weight goal, else the diet plan's goal weight. The Studio
+  goal sheet no longer edits a weight of its own; it shows the resolved target and opens the goal setup ("Set a target
+  weight"). A Studio plan that still carries `targetWeightKg` (the coach's `target_weight_kg`, older plans) hands it
+  to the weight goal when started, the way a diet plan's goal weight does. The weight picture (`StudioWeightPicture`)
+  runs the diet forecast from the trend weight at the pace the weight page uses, so the slowing week is the
+  forecast's own; it names weeks to the target as the band's range, the slowing, the hold after the goal and, with a
+  diet plan only, training's net energy ((MET − 1) × kg × h, Herrmann 2024 Compendium) as a share of the weekly
+  deficit ±30 %. Agent decision, owner checks.
+- **S50** P3.4.5 and P3.4.6. One low-energy rule, `TrainingSafety.lowEnergy` (ate too little and a lane far above
+  usual, no period needed, Mountjoy 2023): the morning guidance exposes it, the Studio offers a lighter week with
+  `Because.lowEnergy` and the doctor-or-dietitian sentence, and the session nutrition line puts it first in the current
+  week. RED-S (with an overdue period) keeps its own constraint. A health goal's plan page shows the food week from four
+  logged days: vegetable portions a day of five and the days with at least 16 g of whole grain (fibre forms leave
+  grains out). Agent decision, owner checks.
+- **S51** P5 rest (round-2 plan B.4.1). When the strength logger saves a routine of the followed Studio plan
+  (`StudioMaterialize.session(ofRoutine:in:)` finds its week and session), the Studio's completion screen opens in
+  place of the workout summary: minutes, the best set in the wearer's unit, the week's goal lines, what comes next,
+  how it felt and "Tell me more". The effort is not asked again (the logger's finish sheet asked it), "Not now" only
+  closes (the workout is stored), "See the workout" opens the summary as before; a routine of no Studio session goes
+  straight to the summary. The answers go through the same recorder as a guided session's. iPhone only; the Mac keeps
+  its summary. Agent decision, owner checks.
+- **S52** P6 rest: the coach's weekly review of a Studio plan (round-2 plan C.P6). It rides on the coach's existing
+  weekly review (once in seven days, proactive messages at their normal level, a provider and data consent) and is
+  about the Studio plan while one is followed and the switch "Weekly Training Studio review" is on (recommended, on by
+  default, in the coach's proactive settings, carried in the coach backup). It reads the plan through
+  `get_plan_context` and may propose at most one change through `revise_training_plan`, which only ever writes a
+  draft; without tools it only talks. The coach's broad context carries the followed plan in outline
+  (`StudioCoachReview.contextBlock`) under the plan-adherence consent. The switch, the gate and the instruction live
+  in the core for Android. Agent decision, owner checks.
+- **S53** P8 rest (round-2 plan A.8). The catalogue generator (`Tools/build_exercise_catalog.py`, content version 5)
+  applies NOOP's corrections to every build, and `--patch` applies them to the shipped file without the upstream
+  download: body-weight work that hangs from or presses on bars needs the bar (dips a dip bar, chin-ups, pull-ups,
+  hanging raises, levers and inverted rows a pull-up bar, bench dips a bench, ring work rings), so a plan at home
+  with nothing listed no longer prescribes chest dips (golfer68's upper day now pushes up); the dumbbell bench press
+  names its bench. The nine catalogue exercises the planner reaches get NOOP's own beginner steps (three to six
+  plain steps, no "repeat for the desired number", no anatomy words, an easier way where the move is hard). The
+  reachable set is 32 again, all of them translated; the audit's reachable counts are all zero and the baseline is
+  rewritten. The rest of the catalogue keeps upstream's text. Agent decision, owner checks.
+- **S54** P7 slice 4a and 4b, match days and the season (round-2 plan E). A sport goal's played days can be marked as
+  matches (`setSportDays(…, matchDays:)`, `StudioReason.matchDay`); plans from before have none. The day before and
+  the day after a match hold at most 30 easy minutes or mobility and no strength (`StudioMatchRule`, one reader for
+  the solver's soft weights of 0.1 each and the audit's new notices `matchEveTooHard` and `matchRecoveryShort`;
+  Malone 2015, Nédélec 2012; the 30 minutes are NOOP's). The two-matches-a-week rule (one maintenance strength
+  session on MD+2) is not built. A sport goal may carry `seasonStart` and `seasonEnd`. Reduced from the spec: the
+  season parts are a label over the existing engine phases (`StudioSeasonPart` on `PhaseShape` and `StudioPhase`)
+  instead of three new phase kinds, so no solver switch had to learn new cases: off-season runs on two weeks of
+  recovery (easy sessions only) then base, pre-season is the six weeks before the start on build (its quality
+  sessions are the conditioning intervals), in-season is maintenance with one strength session a week (Rønnestad
+  2011). "Extra conditioning only with fewer than two played days" is not built. The screens name the phases
+  "Off-season", "Pre-season" and "Season"; the goal sheet asks "Which of these days are matches?" and the season
+  dates; the coach can read and set `season_start` and `season_end`. Persona `footballSeason` is new; `footballer`
+  keeps its matches-free week (only its mobility and strength content moved, by S55). Agent decision, owner checks.
+- **S55** P7 slices 4c and 5, the sport list and what each sport leans on. `StudioGoal.Sport` gains rugby,
+  handball, volleyball, hockey, sprints and jumps, and throwing events (a distance event stays a running race).
+  `StudioSports` holds a profile per sport: catalogue exercises, six mobility drills (four new drill keys: wall
+  slides, hip circles, wrist and finger circles, side lunge stretch) and, for hiking and golf, the endurance family
+  that supports it. Changed from the spec: the sport's exercises are added to the strength sessions (up to two a
+  session, taken in turn, two sets well short of failure, a carry held 40 seconds, inserted after the first two lifts
+  so trimming for time takes plain accessories first) instead of pinned to movement slots, because most of them carry
+  no reviewed movement pattern and a pin would never land. Leg work only on a day that already trains the legs, and
+  none while a body part is spared, since the list has no reviewed load map yet. They carry the reason "Pulling
+  strength and grip for climbing" and its siblings, never an injury promise; the session carries
+  `StudioReason.sportSupport`. A hiking goal plans a long weekend hike that grows like a long run and one easy walk.
+  Conditioning is the season's pre-season for every sport (no per-sport conditioning kind), the combat rounds and the
+  plyometric block (40 to 100 contacts) are not built, and the audit's "one third of support sets in the focus
+  patterns" is not built. Personas `climber` and `hiker` are new; the hiker trains at a gym, because at home with
+  dumbbells the planner finds almost no exercises (an anatomy gap in the catalogue, reported in the round's report).
+  Agent decision, owner checks.
+- **S56** P7 slice 6 rest, balance levels with a step-up. Four levels after the Otago progression (Campbell 1997,
+  Robertson 2002): supported (level 1, every block as before), one hand lightly on the counter (2), the standing
+  holds 90 seconds instead of 60 (3), turning the head and looking around while balancing (4). The level lives in
+  the setup (`balanceLevel`, `balanceLevelSince`, both optional); a drill carries the cue as a key (`StudioDrill.cue`,
+  nil for every drill from before, so stored plans encode as they did). The strength moves of the block keep their
+  dose at every level. Every four weeks from the plan's start or the last answer the plan page offers "Ready for the
+  next level?" with "Step up" and "Not yet"; "Not yet" asks again four weeks later, and level 4 is the top. Stepping
+  up rebuilds only the balance blocks at their own length (`StudioBalanceLevel.steppedUp`), so no other session and
+  no validator repair is touched. Feedback-led steps still wait for P1's answers. The guided session shows the
+  drill's name but not yet its cue. Never a promise of fewer falls. Agent decision, owner checks.
+- **S57** P7 slice 1, cycling power: only 1c, on a value the wearer states. The builder asks a cycling goal for "Your
+  power (CP or FTP)" (`StudioSetup.statedCriticalPowerW`, 50 to 600 W, read as `.personal` into
+  `AthleteProfile.criticalPower`; a measured value would always win). Rides then aim at shares of critical power
+  (`StudioTarget.criticalPowerShare`, Coggan's levels read on CP: easy to 0.75, threshold 0.95 to 1.02, hard 1.06 to
+  1.20; cut points 0.56, 0.76, 0.88, 0.95, 1.03, 1.21, every band's edges and middle reading back as its own effort,
+  `easyCeilingFractionOfCP` 0.75). The guided session says "Hold 238 to 255 watts", a watts target reads as an effort
+  once a power is known, the audit reads both, and the coach can read and write `cp_share`. Not built, because each
+  needs the owner first: 1a (power in the workout recording and the Health `cyclingPower` read, which adds a
+  permission prompt, an open point of the spec) and 1b (fitting CP and W′ from recorded rides, an analysis migration
+  on AI-40); the CP field test, the outlook's `criticalPower` measure and the "From what you told us" row on the
+  athlete profile wait with them. The mapping of Coggan's levels onto CP is NOOP's and wants a science.md entry, as
+  the spec's open points say. Persona `riderPower` is new; every stored plan, profile and setup encodes as before.
+  Agent decision, owner checks.
+- **S58** P7 slice 2, swimming, reduced to a stated test. The builder asks a swimming goal for the pool length (25 or
+  50 m) and, optionally, a 400 m and a 200 m time; critical swim speed is 200 / (t400 − t200) (Wakayoshi 1992),
+  accepted only when the 400 m was slower per length (t400 > 2·t200) and the result lies in 0.5 to 2.0 m/s, read as
+  `.personal` into `AthleteProfile.criticalSwimSpeed`. A swim the solver writes is now a pool session
+  (`StudioSwim`): warm-up, four to eight one-length technique drills (catch-up, single-arm, fingertip drag, kick
+  with a board, side kick, sculling; the new step role `.drill`), a main set by phase (long swim steady 400s,
+  technique swim easy 100s, base steady 200s, build threshold 100s, peak threshold 400s, rests 15 or 30 s) and a
+  cool-down, every distance a whole number of pool lengths, also as the weeks grow. A beginner swims at least a third
+  of the time as drills. With a test, swims aim at shares of CSS (`StudioTarget.cssShare`: easy 0.80 to 0.88,
+  threshold 0.97 to 1.01, hard 1.02 to 1.08) and the guided session names the pace per 100 m; without one they carry
+  efforts. The set shapes and shares are NOOP's from common coaching practice, labelled so. Not built: reading
+  swims from Apple Health or the strap to fit CSS (an analysis on AI-40 that wants the owner), open water, stroke
+  types and a swim field-test offer. Slice 3 (triathlon bricks and the three-sport week) is not built in this round:
+  it composes slices 1 and 2 and needs the most solver work; it stays open for round 3. Persona `swimmer` is new.
+  Agent decision, owner checks.
+- **S59** P7 slice 3 (triathlon and duathlon) is not built in round 2. It is the largest slice: a multisport goal
+  that expands into three leg demands with shares, bricks that join a ride and a run on one day
+  (`StudioSession.brickAfter`, which the validator, the day limit and the board all read), a taper by format, three
+  outlooks per goal and a new race tile. A reduced version that splits the race into three hidden goals inside the
+  solver was weighed and rejected, because every screen and the coach look sessions and outlooks up by the goals the
+  wearer made, and three invented ids would show up there. Climbing, team sports, athletics, hiking and golf are
+  covered by slices 4 and 5 (S54, S55) and the balance levels by S56; with slices 1 and 2 (S57, S58) in, slice 3 is
+  the only open part of P7 and moves to round 3 unchanged. Until then a triathlete can stack a swim, a ride and a run
+  goal, which raises the `twoEnduranceSports` conflict on purpose. Agent decision, owner checks.
+- **S60** Design round for the four parts still in the old style ("big photos, bold", owner 2026-12-11), built with
+  the photos already in the app and Forge tokens only: the session sheet opens on the session's photo with its
+  title, day, effort and figures (length, exercises and sets, or steps), the day and length in a card below it; the
+  endurance editor shows each step as a deep tile in the kind's colour with a bold length; the strength editor
+  shows each exercise's own picture (the demonstration when the media pack is there, the lit muscles otherwise) with
+  its place in the session; the guided session's photo melts into the dark stage, the step's name sits on a deep
+  chip and the aim is set large; each part of the athlete profile ("What your training shows") has its own photo
+  head, and its symbols are white on deep tiles. Agent decision, owner checks on the simulator photos.
+- **S61** A strength session starts from its sheet on the plan page only on its own day: the sheet's Start opens
+  that session's routine of that week among today's open logger routines, found by its id
+  (`StudioMaterialize.routine(of:planId:week:among:)`), the lookup the active card now uses too, so two strength
+  sessions on one day each start their own. Another day's session has no Start, because the logger holds only
+  today's routines open and a session done ahead would bypass the week's done-marking by day. Ending a logged
+  routine of the plan marks its planned row done whatever the wearer answers on the completion screen (Save, Not
+  now or a swipe down), with no answers and no feedback rows unless given. Agent decision, owner checks.
+
+- **Approved:** the owner approved every agent decision S35 to S61 above on 2026-12-11 ("Ich nicke alles ab", by
+  voice through the Apple Watch session). Each "Agent decision, owner checks" stays as written, as history. Not
+  covered: whether critical power and the swim threshold learn from recorded workouts or stay on stated values.
+
+- **S62** The Training Studio's design direction for its full redesign (owner 2026-12-11: "ein 10.000 Mal besseres
+  Design", within "big photos, bold" from S34 and S60), written in
+  [`training-studio/design-direction.md`](training-studio/design-direction.md): every Studio page opens on a photo
+  (plan, reveal, the way to the goal, session, check, forecast, profile, quick start); Training's orange
+  (`ForgeColor.trainingAccent`) is the one colour to press on every Studio page, as on the Training page, and the
+  kinds' colours are kept for data only; figures stand with their name small above a large rounded value, so a
+  count reads right in every language; a length under ninety minutes is said in minutes, never as "0.3 h"; an
+  endurance session wears its own step shape along the foot of its tile; a free day is a quiet line, not a dashed
+  box; today carries a filled mark on the board; the season band carries labelled hour lines; one filled button per
+  screen, and removing is a red symbol or word, never a filled pill; the plan page's bar takes its material and the
+  plan's name once the photo has scrolled away; a week change springs (a crossfade under Reduce Motion). No plan
+  logic changes. Agent decision, owner checks on the simulator photos.
+- **S63** Critical power and the swim threshold learn from recorded workouts, first as an offer with a range the
+  wearer accepts (owner 2026-12-11, "Ja"); a learned value never replaces a stated one by itself and the planner
+  reads it only after it was accepted. Nothing of it is built yet, because NOOP stores nothing to learn from
+  (checked 2026-12-11 against the code and the standing real-data copy): no watts are stored anywhere (a power
+  meter or smart trainer is shown live in a workout but not saved; Apple Health cycling power and the power field
+  of imported activity files are not read), and a swim is stored only as its total distance and duration (no laps
+  or lengths from Apple Health, no swim recording of NOOP's own), whose average holds the rests and is no maximal
+  effort, so it cannot give a critical swim speed. The real data held 20 rides without power and no swim. What
+  has to come first: saving the watts of a connected power sensor in the workout recording, or reading Apple
+  Health cycling power for imported rides; reading the per-length swim distance samples of Apple Health swims.
+  Then the fit (critical power from the best mean power of 3 to 20 minutes, the two-parameter work-time line with
+  the gates of critical speed; critical swim speed from the best 400 and 200 m or the best lengths) and the offer
+  follow, each tested on synthetic athletes that recover several injected values. Until then the stated values
+  stay the only source, as before. Agent decision on the order of work, owner checks.
+
+**Analysis migration required: yes** — the athlete model is a new stored derivation; it rides on the unreleased
+AI-40 as a new rebuild step, no second bump.
+
+## 2026-12-10 — Oura: code from reverse-engineering repos
+
+| Decision | Why |
+|---|---|
+| Code from reverse-engineering repos may be adopted where its license allows, decompile-derived included (owner, 2026-12-10). open_oura (MIT since 2026) is adapted with its notice in ATTRIBUTION.md, starting with the hardware-family prefix table for the Oura generation; GPL (open_ring) and unlicensed repos stay facts only; Oura's decrypted models and the classifier trained from Oura's stager are not taken | The owner lifted the "no decompiled code" line for this fork. A license only grants what its author owns: MIT on open_oura covers Thomas Marchand's code, not Oura's model weights, and publishing those in a public repository invites a takedown. A Ring 4 reports `ORE_06`, which the old "`_NN` is the generation" rule left unresolved |
+
+## 2026-12-10 — The cycle's temperature rise is "three over six"
+
+| Decision | Why |
+|---|---|
+| A cycle's shift day is the first night after the period on which that night and the next two each carry a fused luteal index above the highest of the six nights before it, at least four of those six present (`CycleShiftRule` in StrandAnalytics, the one resolver for the cycle page, the phase, the luteal comparison, the fertile-days history, the training pattern and the illness offset; Android reads it through the shared core). A night without a reading inside the three is skipped (at most two within five nights). The cycle length comes only from logged period starts (`CyclePhaseEngine.loggedCycleLength`); without a logged start the engine names no cycle day and no next-period window. A logged cycle with no rise yet is read as before the rise, never as the engine's luteal guess. The engine's elevation edges stay as chart markers only. Analysis migration: yes, riding on the unreleased AI-40; nothing is stored, every reader computes it on read | With a known cycle injected into a real wearer's nightly noise, the old rule (the first single night half a spread above the median, after the period) put the shift more than two days early in 53 to 73 % of cycles and found a rise in 68 of 69 runs without one; three over six was early in 4 to 7 % and found a false rise in 17 of 69, at the price of "no rise yet" more often, the better failure for a screen that promises nothing. The onset-gap cycle length was found in none of the runs (`docs/fork/research/oura-algorithms-comparison.md`, last section). Owner approved building it |
+
+
 ## 2026-12-09 — NOOP without a strap: the Apple Watch scores like a strap
 
 The owner asked for NOOP to work with an Apple Watch (or an Oura ring) and no WHOOP strap, with scores as close
@@ -3041,7 +3527,7 @@ plan file of that session. The session decided these, each with its reason:
 | Decision | Why |
 |---|---|
 | The watch's own readings are stored as streams under a device of their own, `apple-watch`; Health's daily totals, workouts and body data stay under `apple-health` | The analysis then scores the watch with the strap's code. A separate id also means removing the watch as a device can never delete Health's imports, which the shared id `apple-health` risked |
-| The registry row moves from `apple-health` to `apple-watch` in GRDB v115 (v114 went to main's WHOOP 4.0 table in the merge of 2026-12-10), only for `sourceKind = liveAppleWatch` | A one-time rename with a test; dayOwnership follows. Nothing else used the row id |
+| The registry row moves from `apple-health` to `apple-watch` in GRDB v122 (v114 to v121 went to main's own tables in the merges of 2026-12-10 and 2026-12-16), only for `sourceKind = liveAppleWatch` | A one-time rename with a test; dayOwnership follows. Nothing else used the row id |
 | The watch owns a day only while it is the active device (`resolveDayOwner`) | Otherwise a strap wearer's day without strap data would be scored from the watch into `my-whoop-noop`, and the watch's SDNN would enter the strap's RMSSD baseline |
 | The comparison runs as a lean second pass (`WatchParallelScoring`), not as a second full `DailyAnalysis` pass | The full pass also detects workouts, learns the step calibration, refreshes the energy model and writes suggestions; running it twice would do all that twice for one device. The lean pass reuses `analyzeDay`, the provided-night path, `ChargeBaselines` and the recovery recompute, so the numbers come from the same code |
 | The watch's nights are taken as Apple reports them (the provided-night path, #804), never restaged | Owner decision 1; Apple's stager sees the watch's motion and HR, ours would see only sparse HR |

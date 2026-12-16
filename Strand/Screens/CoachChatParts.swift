@@ -11,8 +11,8 @@ import UIKit
 
 // MARK: - Portrait
 
-/// The coach's portrait at the top of a chat: large, with a soft glow taken from the portrait's own
-/// colours, the name and what the coach is doing. It scrolls away with the chat; the header then shows
+/// The coach's portrait at the top of a chat: large, on a plain ground (the blurred glow behind it went in
+/// the calm-chrome round, 2026-12-14), the name and what the coach is doing. It scrolls away with the chat; the header then shows
 /// the small portrait.
 struct CoachChatHero: View {
     let name: String
@@ -23,16 +23,8 @@ struct CoachChatHero: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            ZStack {
-                // The portrait blurred behind itself: the glow has the coach's own colours.
-                CoachAvatarView(size: size * 1.25)
-                    .blur(radius: 28)
-                    .opacity(0.55)
-                    .accessibilityHidden(true)
-                CoachAvatarView(size: size)
-                    .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
-            }
-            .frame(height: size * 1.25)
+            CoachAvatarView(size: size)
+                .padding(.vertical, 8)
             VStack(spacing: 3) {
                 Text(name)
                     .font(StrandFont.title2.weight(.semibold))

@@ -51,10 +51,24 @@ public struct WatchTrainingPack: Codable, Equatable, Sendable {
     public var cardioSports: [CardioSport]
     /// Records, progress and the week's muscles. Nil from a phone that predates them.
     public var progress: WatchStrengthProgress?
+    /// The phone's day (yyyy-MM-dd) `studioSessions` were read for. Nil from a phone that predates the Studio.
+    public var studioDay: String?
+    /// The active Studio plan's endurance sessions on `studioDay`, in plan order, for the guided session on the
+    /// wrist (`GuidedScript`). Nil from a phone that predates them; empty when nothing is planned.
+    public var studioSessions: [StudioSession]?
+    /// The stored athlete profile the guided script resolves its bands from. Nil from an older phone or before
+    /// the first analysis pass; the script then falls back to effort words without bands.
+    public var athleteProfile: AthleteProfile?
+
+    // The optional fields are synthesised with `decodeIfPresent` and `encodeIfPresent`: a pack from an older
+    // phone decodes with them nil, an older watch ignores them, and a pack that leaves them nil encodes (and so
+    // revisions) exactly as before.
 
     public init(revision: String, generatedAt: Date = Date(), routines: [TrainingRoutine],
                 exercises: [TrainingExercise], history: [NativeWorkout], plannedRoutineIds: [UUID],
-                settings: Settings, cardioSports: [CardioSport], progress: WatchStrengthProgress? = nil) {
+                settings: Settings, cardioSports: [CardioSport], progress: WatchStrengthProgress? = nil,
+                studioDay: String? = nil, studioSessions: [StudioSession]? = nil,
+                athleteProfile: AthleteProfile? = nil) {
         self.revision = revision
         self.generatedAt = generatedAt
         self.routines = routines
@@ -64,6 +78,16 @@ public struct WatchTrainingPack: Codable, Equatable, Sendable {
         self.settings = settings
         self.cardioSports = cardioSports
         self.progress = progress
+        self.studioDay = studioDay
+        self.studioSessions = studioSessions
+        self.athleteProfile = athleteProfile
+    }
+
+    /// The Studio sessions to offer on `day`: none when the phone read them for another day (the watch is past
+    /// midnight and the phone has not sent a new pack yet).
+    public func studioSessions(on day: String) -> [StudioSession] {
+        guard studioDay == day else { return [] }
+        return studioSessions ?? []
     }
 
     /// A content revision: FNV-1a 64 over the encoded pack with revision and time blanked, so the same

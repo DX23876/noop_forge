@@ -26,6 +26,9 @@ DYNAMIC_SITES: dict[str, str] = {
     "android/app/src/main/java/com/noop/ui/ActiveWorkoutStore.kt:shared":
         "the journal's transport lambda; ActiveWorkoutJournal calls it only with the literals in "
         "DYNAMIC_SITE_NAMES, which RepositoryTest checks against the file and the core",
+    "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioEditor.kt:run":
+        "the Studio editors' one sender; `rememberStudioEditor` refuses any op outside `studioEditorOps`, the "
+        "literals listed in DYNAMIC_SITE_NAMES",
 }
 
 # The names each dynamic site sends, written out, because the census cannot follow them (a constructor
@@ -34,6 +37,9 @@ DYNAMIC_SITES: dict[str, str] = {
 DYNAMIC_SITE_NAMES: dict[str, set[str]] = {
     "android/app/src/main/java/com/noop/ui/ActiveWorkoutStore.kt:shared":
         {"workout.journal.store", "workout.journal.load", "workout.journal.clear"},
+    "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioEditor.kt:run":
+        {"studio.editor.strength", "studio.editor.setRow", "studio.editor.prefs", "studio.editor.endurance",
+         "studio.editor.step"},
 }
 
 # Kotlin names that no case spells out but a prefix handler in the core answers on purpose.

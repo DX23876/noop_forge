@@ -389,7 +389,7 @@ private struct MuscleMetricDetailView: View {
                 Section("Exercise evidence") {
                     ForEach(strength.exerciseEvidence) { item in
                         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                            Text(item.exerciseTitle)
+                            Text(ExerciseNameText.title(id: item.exerciseId, fallback: item.exerciseTitle))
                             Text(exerciseTrend(item))
                                 .font(StrandFont.caption)
                                 .foregroundStyle(StrandPalette.textSecondary)
@@ -431,7 +431,7 @@ private struct MuscleMetricDetailView: View {
         Section("Recent contributing sessions") {
             ForEach(Array(rows.prefix(10))) { row in
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    Text(row.exerciseTitle)
+                    Text(ExerciseNameText.title(id: row.exerciseId, fallback: row.exerciseTitle))
                     Text(row.sessionTitle)
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary)

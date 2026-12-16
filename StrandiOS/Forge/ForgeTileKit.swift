@@ -7,9 +7,10 @@ import StrandDesign
 // the same instrument rather than as a form. Each part carries no data rule of its own: the tiles hand in what their
 // pages already resolved.
 
-/// How strongly a mark glows: the rings' light at night, a soft lift by day, where a glow on paper reads as a smudge.
+/// How strongly a tile's mark glows: not at all since the calm-chrome round (owner 2026-12-14). Only the score rings
+/// keep their light; a glow on every bar and line spread the colour over the frame instead of the data.
 enum ForgeGlow {
-    static func opacity(_ scheme: ColorScheme) -> Double { scheme == .dark ? 0.55 : 0.22 }
+    static func opacity(_ scheme: ColorScheme) -> Double { 0 }
     static let radius: CGFloat = 5
 }
 
@@ -269,9 +270,9 @@ struct ForgeTileEmpty: View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.system(.subheadline, weight: .semibold))
+                // In the measure's colour without a disc (calm-chrome round, 2026-12-14).
                 .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
+                .frame(width: 24, height: 36)
                 .accessibilityHidden(true)
             Text(verbatim: text)
                 .font(ForgeFont.caption)

@@ -208,7 +208,7 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
     val ringSize = minOf(byHeight, byWidth).toInt().coerceIn(32, 160)
     val charge = snap.recoveryPct
     val chargeTint = charge?.let { ink.charge(it.toDouble()) } ?: ink.green
-    val effortShown = effortText(snap.effortPct)
+    val effortShown = effortText(snap.effortScore)
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
             .clickable(actionStartActivity<MainActivity>()).padding(6.dp),

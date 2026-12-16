@@ -50,6 +50,12 @@ object CoreSleepEdit {
         /** The store refused the write; nothing was changed. */
         WRITE_FAILED("writeFailed"),
 
+        /**
+         * A restored backup replaced the database file under the open store and the app has not been
+         * restarted; nothing was written, since the write would have gone to the old file.
+         */
+        STORE_REPLACED("storeReplaced"),
+
         /** Nothing was there to act on (a delete or an undo that found no row). */
         NOT_FOUND("notFound"),
 
@@ -75,6 +81,8 @@ object CoreSleepEdit {
         val undoToken: String? = null,
         val wakeDays: List<String> = emptyList(),
         val rescore: Boolean = false,
+        /** What the store observed when it refused, for the strap log; lanes and steps only, no ids or times. */
+        val detail: String? = null,
     ) {
         /** Something was written. [Outcome.PARTIAL] counts: the rows that went are gone either way. */
         val ok: Boolean get() = outcome == Outcome.SAVED || outcome == Outcome.PARTIAL
@@ -128,6 +136,7 @@ object CoreSleepEdit {
             undoToken = if (o.isNull("undoToken")) null else o.optString("undoToken").ifEmpty { null },
             wakeDays = (0 until daysArray.length()).map(daysArray::getString),
             rescore = o.optBoolean("rescore", false),
+            detail = if (o.isNull("detail")) null else o.optString("detail").ifEmpty { null },
         )
     }
 }

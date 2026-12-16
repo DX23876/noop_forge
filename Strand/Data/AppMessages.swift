@@ -65,6 +65,18 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     case coachQuestion = "coach-question"
     case coachPattern = "coach-pattern"
     case coachPlan = "coach-plan"
+    /// A tip about a place in the app (2026-12-12): one a day in the first two weeks, then "Did you know?" once a
+    /// week (`HelpTips.inboxTip`). Off with the tips switch, never a notification.
+    case helpTip = "help-tip"
+    case didYouKnow = "did-you-know"
+    /// Suggestions grown from hidden patterns (memory coach package 8): an offer to try one for two weeks, and the
+    /// result when the two weeks are over. Letters, never a notification; the owner's patterns switch governs them.
+    case coachSuggestion = "coach-suggestion"
+    case experimentResult = "experiment-result"
+    /// The coach's daily letters (2026-12-12, "Briefe morgens und abends"): the morning once the night is scored,
+    /// the evening at wind-down with one journal question. Written by the coach only, kept seven days.
+    case morningLetter = "morning-letter"
+    case eveningLetter = "evening-letter"
 
     var priority: AppMessagePriority {
         switch self {
@@ -75,7 +87,9 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .goalAchieved, .goalReview, .weekRecap: return .progress
         // The plan offer is the coach's one message that may notify (plan C3).
         case .coachPlan: return .important
-        case .coachQuestion, .coachPattern: return .info
+        // The daily letters may notify; each has its own switch (`CoachDailyLetters`).
+        case .morningLetter, .eveningLetter: return .important
+        case .coachQuestion, .coachPattern, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult: return .info
         // Good news stays on the page: never a notification for it (plan B4).
         case .batteryFull, .inactivity, .smartAlarm, .goalMilestone, .dayStreak, .personalBest: return .info
         }
@@ -93,7 +107,10 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .goalAchieved, .goalReview, .goalMilestone, .dayStreak: return "goals"
         case .weekRecap: return "data"
         case .backupDeviceOnly, .backupFailing: return "data"
-        case .coachQuestion, .coachPattern, .coachPlan: return "coach"
+        case .coachQuestion, .coachPattern, .coachPlan, .coachSuggestion, .experimentResult, .morningLetter,
+             .eveningLetter: return "coach"
+        // Not in `AppMessageTopics.all`: the tips switch governs them, and they never notify.
+        case .helpTip, .didYouKnow: return "tips"
         }
     }
 
@@ -105,7 +122,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm, .nightMissing: return day
         case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp, .sleepDebt, .backupFailing: return 2 * day
         case .backupDeviceOnly, .goalMilestone, .personalBest, .weekRecap, .coachQuestion, .coachPattern,
-             .coachPlan: return 7 * day
+             .coachPlan, .helpTip, .didYouKnow, .morningLetter, .eveningLetter: return 7 * day
+        case .coachSuggestion, .experimentResult: return 14 * day
         case .dayStreak: return 2 * day
         }
     }
@@ -122,6 +140,12 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
              .personalBest: return nil
         case .weekRecap: return "trends"
         case .coachQuestion, .coachPattern, .coachPlan: return "coach"
+        // The answers are on the coach's memory page; the letter says so.
+        case .coachSuggestion, .experimentResult: return nil
+        // A daily letter opens as a letter.
+        case .morningLetter, .eveningLetter: return nil
+        // The topic's own place, read from the message id (`HelpTips.topic(ofMessage:)`).
+        case .helpTip, .didYouKnow: return nil
         }
     }
 
@@ -139,6 +163,12 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .coachQuestion: return "questionmark.bubble"
         case .coachPattern: return "link"
         case .coachPlan: return "figure.run"
+        case .helpTip: return "lightbulb"
+        case .didYouKnow: return "sparkles"
+        case .coachSuggestion: return "wand.and.stars"
+        case .experimentResult: return "testtube.2"
+        case .morningLetter: return "sun.horizon"
+        case .eveningLetter: return "moon.stars"
         default: break
         }
         switch topic {
@@ -155,6 +185,13 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
 extension AppMessageKind {
     /// Whether the coach wrote it (plan C); everything else the app worked out by itself.
     var fromCoach: Bool { topic == "coach" }
+
+    /// Whether it opens as a letter from the coach (`CoachLetterView`) rather than as a row (2026-12-12): the
+    /// weekly review, a suggestion and an experiment's result.
+    var isLetter: Bool {
+        self == .weekRecap || self == .coachSuggestion || self == .experimentResult || self == .morningLetter
+            || self == .eveningLetter
+    }
 }
 
 /// Where a message sits on the page: unread, read this week, or older.
@@ -205,6 +242,13 @@ struct AppMessage: Codable, Equatable, Identifiable, Sendable {
     var expiresAt: Int
     var readAt: Int?
     var dismissedAt: Int?
+    /// A letter's words in the coach's own voice, when the coach wrote them (`AICoachEngine.writeLetter`); the
+    /// page falls back to `shownBody` without them.
+    var letter: String?
+    /// When the letter opened by itself (`CoachLetterMode.popup`), so it does so once.
+    var poppedAt: Int?
+    /// The evening letter's journal question, answered on the letter and kept as a journal entry of its day.
+    var question: LetterQuestion?
 
     var isRead: Bool { readAt != nil }
 
@@ -217,6 +261,21 @@ struct AppMessage: Codable, Equatable, Identifiable, Sendable {
     /// What the page shows: the strap's words written again from the figures, the stored words otherwise.
     var shownTitle: String { AppMessageText.words(kind, numbers: numbers)?.title ?? title }
     var shownBody: String { AppMessageText.words(kind, numbers: numbers)?.body ?? body }
+}
+
+/// A journal question under an evening letter: one of the wearer's own journal entries, picked by the coach for the
+/// day, answered yes or no on the letter and saved as that day's journal answer (`JournalBook.answer`).
+struct LetterQuestion: Codable, Equatable, Sendable {
+    /// The journal entry's id (`JournalBook.Entry.id`).
+    var id: String
+    /// Its name as the journal shows it, asked as "<name> today?".
+    var text: String
+    /// The journal day it is about.
+    var day: String
+    var answer: Bool?
+
+    /// The line the letter asks.
+    var asked: String { String(localized: "\(text) today?") }
 }
 
 /// The list one phone keeps. Plain value, every change a pure function, stored whole as JSON.
@@ -255,6 +314,9 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
             messages[i].updatedAt = now
             messages[i].expiresAt = now + kind.lifetime
             if changed, messages[i].dismissedAt == nil { messages[i].readAt = nil }
+            // The coach's words quoted the old figures: they go, so the letter shows the new ones and may be written
+            // again, instead of prose and figures that disagree.
+            if changed, messages[i].letter != nil { messages[i].letter = nil }
             return false
         }
         messages.append(AppMessage(id: id, kind: kind, title: title, body: body, numbers: numbers,
@@ -264,6 +326,47 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
 
     mutating func markRead(_ id: String, now: Int) {
         for i in messages.indices where messages[i].id == id && messages[i].readAt == nil { messages[i].readAt = now }
+    }
+
+    /// Stores the coach's own words for a letter.
+    mutating func setLetter(_ id: String, text: String) {
+        for i in messages.indices where messages[i].id == id { messages[i].letter = text }
+    }
+
+    /// Stores the journal question an evening letter asks.
+    mutating func setQuestion(_ id: String, question: LetterQuestion?) {
+        for i in messages.indices where messages[i].id == id { messages[i].question = question }
+    }
+
+    /// Records the answer on the letter; the caller saves it to the journal. Returns the question answered.
+    @discardableResult
+    mutating func answerQuestion(_ id: String, answer: Bool) -> LetterQuestion? {
+        guard let i = messages.firstIndex(where: { $0.id == id }), messages[i].question != nil else { return nil }
+        messages[i].question?.answer = answer
+        return messages[i].question
+    }
+
+    /// The unread letter to open by itself now, marked so it never does so twice: only in `.popup` mode and only
+    /// a letter at most two days old.
+    mutating func popupLetter(mode: CoachLetterMode, now: Int) -> String? {
+        guard mode == .popup else { return nil }
+        guard let i = messages.indices.first(where: {
+            let m = messages[$0]
+            return m.kind.isLetter && !m.isRead && m.poppedAt == nil && m.dismissedAt == nil && m.expiresAt > now
+                && m.createdAt >= now - 2 * 86_400 && Self.letterIsSettled(m, now: now)
+        }) else { return nil }
+        messages[i].poppedAt = now
+        return messages[i].id
+    }
+
+    /// How long a weekly review waits for the coach's own words before it may open by itself without them.
+    static let letterWritingGrace = 10 * 60
+
+    /// Whether a letter's words are final: the weekly review once the coach wrote it, or once the coach had time to
+    /// and did not (no key, no consent, a failed call). Opening it earlier showed the app's words and marked it popped,
+    /// so the coach's version never opened by itself.
+    static func letterIsSettled(_ m: AppMessage, now: Int) -> Bool {
+        m.kind != .weekRecap || m.letter != nil || m.createdAt <= now - letterWritingGrace
     }
 
     mutating func markAllRead(now: Int) {
@@ -281,6 +384,12 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
     /// that discharged).
     mutating func remove(kind: AppMessageKind) {
         messages.removeAll { $0.kind == kind }
+    }
+
+    /// Takes the messages whose id starts with `prefix` off the page and out of the store, and only those: the read
+    /// and popped marks of every other letter stay.
+    mutating func remove(idPrefix prefix: String) {
+        messages.removeAll { $0.id.hasPrefix(prefix) }
     }
 
     /// Drops what expired and what is older than `keepSeconds`.
@@ -371,7 +480,8 @@ enum AppMessageText {
         case .goalMilestone: return nil
         case .weekRecap: return weekRecap(numbers)
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly, .backupFailing, .coachQuestion,
-             .coachPattern, .coachPlan: return nil
+             .coachPattern, .coachPlan, .helpTip, .didYouKnow, .coachSuggestion, .experimentResult, .morningLetter,
+             .eveningLetter: return nil
         }
     }
 
@@ -508,5 +618,84 @@ enum AppMessageText {
     static func batteryFull() -> Words {
         Words(title: String(localized: "Strap fully charged"),
               body: String(localized: "The strap is at 100%."))
+    }
+}
+
+// MARK: - Letters (2026-12-12)
+
+/// How a letter reaches the wearer: it opens by itself once when the app opens, it waits in the inbox, or the app
+/// writes none (the weekly review then stays an ordinary message, suggestions and results wait on the coach's memory
+/// page). Both phones keep it under the same key; default is "popup".
+enum CoachLetterMode: String, CaseIterable, Sendable {
+    case popup, inbox, off
+
+    static let key = "messages.letters.mode"
+
+    static func current(defaults: UserDefaults = .standard) -> CoachLetterMode {
+        defaults.string(forKey: key).flatMap(CoachLetterMode.init(rawValue:)) ?? .popup
+    }
+
+    var label: String {
+        switch self {
+        case .popup: return String(localized: "Open by itself")
+        case .inbox: return String(localized: "Inbox only")
+        case .off: return String(localized: "Off")
+        }
+    }
+}
+
+/// A letter as the page lays it out: title, paragraphs, the week's figures and the coach's name under it. Pure, so both
+/// phones show the same letter from the same message.
+struct CoachLetter: Equatable {
+    struct Figure: Equatable, Identifiable {
+        let id: String
+        let label: String
+        let valueText: String
+        /// This week's bar as a share of the larger of the two weeks, 0...1.
+        let share: Double
+        /// The week before on the same scale, when it had enough days.
+        let beforeShare: Double?
+        let changeText: String?
+    }
+
+    let title: String
+    let paragraphs: [String]
+    let figures: [Figure]
+    let signature: String
+    /// The evening letter's journal question, with its answer once given.
+    let question: LetterQuestion?
+
+    init(message: AppMessage, coachName: String) {
+        title = message.shownTitle
+        let words = (message.letter?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
+            ?? message.shownBody
+        paragraphs = words.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        figures = message.kind == .weekRecap ? Self.weekFigures(message.numbers) : []
+        signature = coachName
+        question = message.question
+    }
+
+    static func weekFigures(_ n: [String: Double]) -> [Figure] {
+        func figure(_ key: String, label: String, text: (Double) -> String, change: (Double) -> String) -> Figure? {
+            guard let now = n[key] else { return nil }
+            let before = n[key + "Delta"].map { now - $0 }
+            let top = max(now, before ?? 0, 1)
+            return Figure(id: key, label: label, valueText: text(now), share: min(1, now / top),
+                          beforeShare: before.map { min(1, max(0, $0) / top) },
+                          changeText: n[key + "Delta"].map(change))
+        }
+        func signed(_ v: Double, _ text: String) -> String {
+            v.rounded() == 0 ? String(localized: "Same as the week before") :
+                (v > 0 ? String(localized: "\(text) more than the week before")
+                       : String(localized: "\(text) less than the week before"))
+        }
+        return [
+            figure("sleepMin", label: String(localized: "Sleep a night"), text: { AppMessageText.clock($0) },
+                   change: { signed($0, AppMessageText.clock(abs($0))) }),
+            figure("charge", label: String(localized: "Charge"), text: { "\(Int($0.rounded()))" },
+                   change: { signed($0, "\(Int(abs($0).rounded()))") }),
+            figure("steps", label: String(localized: "Steps a day"), text: { Int($0.rounded()).formatted() },
+                   change: { signed($0, Int(abs($0).rounded()).formatted()) }),
+        ].compactMap { $0 }
     }
 }

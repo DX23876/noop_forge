@@ -3,18 +3,643 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-09 (after the PR and parity push)
+Last updated: 2026-12-16 (tester fixes and cleanup pushed to `origin/main` as `072499bfc`)
 
 ## Release
 
-- Shipped: **13.0.0** (`v13.0.0-dx`), analysis recipe AI-39.
-- In progress: **13.1.0**, not released. It ships only on the owner's word.
+- Shipped: **13.1.0** (`v13.1.0-dx`, 2026-12-14, run 49176537815 on `99244c51c`), analysis recipe AI-40. Before it 13.0.0.
 - Analysis recipe on `main`: **AI-40** (`b0df330b2`), unreleased. Every 13.1 analysis change rides on AI-40;
   no further bump before 13.1 ships.
 
 ## Working branch
 
-`feature/strapless-devices` (worktree `.claude/worktrees/strapless-devices`, target fork, not pushed): NOOP
+`feature/forge-polish` is the working branch and equals `origin/main` (`072499bfc`, 2026-12-16). The Hermes
+worktree `Noop-hermes` beside the main checkout (branch `bot/noop`) is fast-forwarded to the same commit. Cleanup on
+2026-12-15: Codex's uncommitted work was committed, `merge-2026-12-12` (phone alarm, sleep history picker,
+nightly VACUUM, migration progress, interrupted backups) merged and its worktree removed, the ryanbr worktree
+and the finished Codex and design worktrees removed, eight branches deleted. Kept unmerged on purpose:
+`feature/strapless-devices` (+ `fix/offload-wrist-log`), `local/fw-flash-lab`, the coach branches
+(`claude/continue-previous-session-07be89`, `claude/ai-coach-baustellen-b783e2`,
+`claude/semantic-memory-audit-ec0d27`, `feature/coach-performance-and-cost`) and
+`feature/training-load-instruments`, for the owner to look at.
+
+Tester fixes on main (Discord, 2026-12-15): sleep times that would not save (two causes reproduced in tests:
+a backup restored without a relaunch, and two lanes with one onset; the log now names the cause, every sleep
+write refuses a replaced store file), the iPhone profile photo, activity detection settings in the backup,
+exercise names in nine languages (core `ExerciseTitles`, 1349 names per language checked for real gym names;
+instructions stay English), and the night chart on the Sleep page switchable between lanes and the Mac's
+stages graph on iOS and Android. Code-reviewed before the push. Checked: package tests, Tools tests, i18n gate,
+Android compile and unit tests, macOS StrandTests and iOS build under Xcode 27.2 (not the pinned Xcode); a
+Debug build is on the owner's iPhone without the last review fixes. Not checked on a device: any of the
+above. Open: soccer is detected on no platform (nothing to port from the Mac); whether activity detection
+should default to on (decided off on 2026-10-31); Android shows no notification for an activity detected in a
+background sync; which of the two sleep causes the tester hit (needs their next log).
+
+2026-12-14 evening (calm chrome, branch `feature/forge-polish`, local only): the shared components follow
+`docs/fork/design/calm-chrome-2026-12-14.md` on iOS and Android. Tile glow off (only the score rings glow), card and
+tile washes off, plain symbols instead of coloured squares and tinted discs, bell with a small dot instead of glow and
+pulse, sentence case for ring labels and live heart rate, Today scene and Food photo at 70 % saturation. Checked:
+iOS simulator and macOS builds, Android compile, Tools tests, i18n gate, doc lint; Today and Health looked at in the
+simulator (light). Not checked: dark mode after the change, Android on a device or emulator, `Tools/local-tests.sh`.
+Photo round afterwards (same day): iOS light and dark (Today, Food, Training, Health) and Android Today in the
+emulator. Fixed in it: Android section labels in sentence case everywhere (shared overline style, 66 forced capitals
+removed), seven filled squares on Android advice and training rows, empty states without a disc on both platforms,
+the Training tab in its page's orange on iOS and per-tab colours on Android as on iOS. Seen but open: the Android
+demo app hangs ("isn't responding") in the emulator, also before this round (first record 16:43 with the old build);
+not looked into further, no root to read the trace.
+
+Coach round (same day, calm chrome): the header's coach button shows the coach's own portrait instead of a
+sparkle on every page (iOS `ForgeCoachButton`, Android `ForgeHeaderCoachButton`), the chat's large portrait
+lost its blurred glow and thick ring (1 pt hairline on both platforms), the error note keeps red only on its
+mark with the retry in the accent, and the not-connected state shows the portrait instead of a sparkle. Checked
+in the simulator (light); Android compiled, not photographed. Follow-up the same day with a local stand-in provider (chat and settings seen with
+real replies): the chat portrait is about 70 % larger (176 pt / dp in an empty chat), the provider pill in the
+coach settings is a plain status line, the follow-up chip "Why is my charge low today?" became "Why is my
+Recovery low today?" (German said "deine Charge"), and Today's advice card turns a list item's dash into a
+bullet. The Android list follow-up is covered in the Today advice round below.
+
+Today advice round: the default mountain scene fades out above the advice text. The coach's note reads in primary
+ink, and list continuations line up with their text. Android uses its existing Coach Markdown renderer for the
+note instead of stripping emphasis. The Momentum heading uses a quiet count and a plain check control on both
+phones. The iPhone simulator build and photos in light and dark passed under Xcode 27.2.
+The Android demo build and nine Coach Markdown tests passed, with a multiline sample note photographed
+in light and dark. The carried Recovery caption now uses the canvas text colour below the shorter scene.
+On 2026-12-15, the iPhone card gained a preview of up to three list items or a short excerpt, with
+Read more opening the original note in Coach. A four-item fixture confirmed the cap in the simulator.
+Analysis migration required: no.
+
+Settings round: the index opens on search, then one group for profile and strap. Navigation glyphs and
+group surfaces are neutral, with the strap ring still showing its live or last known level. Shared
+settings groups use the same flat surfaces, and Android follows the iPhone's page layout with controls
+directly under the header. Seven short choices in Language & Units use segmented controls on Android
+as on iPhone, and Appearance shows a preview for each theme mode.
+The updated iPhone simulator build and Android demo build passed. The Android emulator opened search
+from the Settings index, opened Training from its row and changed Appearance to its dark preview.
+The photo pass covered 27 paired Settings routes. The Android demo still showed the earlier emulator
+ANR on the Goals settings cold start, so that screen could not be visually confirmed there.
+All nine macOS Settings search tests and nine Android Coach Markdown tests passed, along with the
+translation gate and source checks.
+Analysis migration required: no.
+
+Health and icon colour follow-up (2026-12-15): on iOS and Android the Health tab starts with the
+vitals summary and any out-of-range card in the default layout. Live readings sit below the
+summary and remain available when vitals are hidden. The rearrange hint sits with the page controls.
+Forge Settings glyphs follow the Coloured icons preference on flat surfaces.
+The iPhone simulator showed a vitals alert above Live readings. The Android emulator showed the
+empty vitals summary above Live readings. Settings glyphs were photographed in both switch states
+on each platform. The iPhone build, Android demo build, and the Android Coach Markdown suite passed.
+Analysis migration required: no.
+
+Vital warning follow-up (2026-12-15): the Health warning card uses the Heart page's range display.
+The card names the vital and shows its measurement, direction and deviation, with the point placed
+against the verified range. When a matching range cannot be resolved, the card shows the measurement
+and an outside-range label. The measurement date and Coach actions remain available.
+The summary uses a smaller type hierarchy. A long press on a vital tile opens its editor, and a labelled
+control below the grid also opens it. The comparison uses a neutral band and the chosen accent for the
+point. The iPhone simulator and Android emulator builds passed and showed below- and above-range examples.
+Analysis migration required: no.
+
+Training Load polish (2026-12-15): the usual range is a neutral band with a dot for the current load,
+and an entirely unmeasured zero cardio total is omitted beside its explanation. Android opens with
+the strength and cardio standing and the weekly calendar, followed by its existing advice and settings.
+The iPhone and Android demo builds passed; both views were checked. The Android demo had no
+current training data, so its populated comparison bar was not visually checked.
+Analysis migration required: no.
+
+Training Load calendar redesign (2026-12-15): Forge opens with two rolling seven-day totals and a
+selectable calendar week. Strength and cardio keep separate rows, units and personal comparisons.
+Selecting a day reveals recorded sessions or the planned entry, using the existing training-week readout.
+The usual range, history and development open on demand below the calendar.
+The iOS build (Xcode 27.2), Android demo build, two Android week-reader tests, i18n and source checks
+passed. Simulator photos show the calendar and planned entry on both phones. The current demo week
+had no measured sessions and the interactive Simulator window was unavailable, so populated bars and
+day navigation were not visually checked.
+Analysis migration required: no.
+
+Populated calendar photo pass (2026-12-15): a temporary copy of the demo store supplied two lifting
+sessions and measured heart-rate traces in both lanes. iOS and Android showed daily bars and the
+same rolling totals (42.9 weighted sets and 674 cardio points). The photo pass caught a shifting
+bar baseline on iOS when a lane lacked a usual-day line; the iOS simulator rebuild and follow-up
+photo confirmed the fix. The original iPhone simulator store was restored and the emulator stopped.
+Analysis migration required: no.
+
+Forge load calendar polish (2026-12-15): iOS and Android display the localized date interval,
+distinguish the selected day by a quiet surface, and match the comparison key to the dashed line.
+The shorter chart and two-line session rows keep the selected day's details together.
+The iOS build, Android demo build and calendar reader tests passed. Both populated screenshots
+show the compact rows and localized interval. The demo run displays 57 cardio points on iOS and
+56 on Android, as in the earlier capture.
+Analysis migration required: no.
+
+13.1.0 report follow-up (same branch): the shared training plan tool declares the required exercise ID.
+Gemini sends the shared schema in the API's JSON Schema field, which supports the plan's open objects.
+Coach settings on Apple and Android explain the eligible ChatGPT Plus or Pro plan before sign-in.
+The Android sideload guide names the signed APK, device requirements and checksum for installer reports.
+The shared regression failed for all four tool request formats before the fix and passed afterwards.
+The focused macOS Gemini tests and iOS simulator build passed under Xcode 27.2.
+Android resource compilation and the i18n gate passed.
+Live provider requests and the reported APK install on the affected phone remain unverified.
+Analysis migration required: no.
+
+## Checkpoint 2026-12-14 later (Today polish round, branch `feature/forge-polish`, local only)
+
+- Audit of Today with every widget, light, dark and card transparency 0, 78 and 100 (unslop). Seven faults
+  fixed on iOS and Android: the pinned bar's Charge dot now takes its ring's band colour; the Last night strip
+  uses the stage colours its legend names (Android already did); the sleep-debt line reads "this week" in
+  German and Russian; the first-run card waits for the store's first refresh; widgets over derived series
+  reload when an analysis pass finishes (`Repository.analysisRevision`, `derivedReload`) or the energy model
+  commits; the week plan widget counts the training plan's routines as planned; the food targets are no
+  longer cached past an energy-model commit.
+- Next, decided with the owner: a walk through every tab (light, dark, transparency 0) into one finding list,
+  then one direction for the whole app, applied to the shared components first and to both platforms.
+  The design findings on Today (tile washes, five tinted header buttons, tracked caps, three night formats,
+  glows in dark mode, the daytime sky in dark mode) wait for that round.
+
+## Checkpoint 2026-12-14 (13.1.0 released)
+
+- Second release run 49176537815 passed: package tests, iOS IPA, macOS zip, Android APK, sideload source
+  (`4f68a5737`). The journal crash was a test helper (`attributesOfItem[.size] as! Int`) faulting under the
+  runner's older Swift runtime; it now reads `URLResourceValues.fileSize`. App code was not affected.
+- Still open: replies on #69, #111 and #114; the temporary page /forge/13-1/ to be removed on the owner's word;
+  `ci/journal-crash` and `ci/13-1-check` test branches left on origin (push deletions are not allowed here).
+
+## Checkpoint 2026-12-13 late (first 13.1 release run)
+
+- Release run 49165276171 on `b77ad2478` failed in the package tests and published nothing.
+- Fixed locally in `a40b80768`, not pushed: six keyed labels showed their key in English, the arrange board
+  wiggled under reduced motion, two test expressions too slow to type-check and one SQL digit separator.
+- Open: `ActiveWorkoutJournalTests.testAStoreAppendsOnlyNewSamplesAndTheHeaderStaysTheSameSize` ends the run with
+  signal 11 on the release runner only. It passes locally with Swift 6.4.1, 6.4.2, under AddressSanitizer and on
+  the iOS 17.5 simulator. Next: run it on the runner from a test branch (needs the owner's OK to push).
+- Temporary showcase page live at dx23876.github.io/forge/13-1/, to be removed 2026-12-14.
+
+## Checkpoint 2026-12-13 (13.1 release preparation)
+
+- Six new onboarding photographs and five Training Studio photographs ship on both phones. The Studio mappings
+  also use the existing activity photos wherever those describe the selected goal or session.
+- Android training forms are pages of the overlay host in the app window (`NoopPageSurface`): the dialog window
+  left a strip of the page underneath and a dimmed status bar in the emulator. A caller in another window still
+  gets a dialog. Start page (with and without a picked sport), past workout and walking plan were photographed.
+  The walk/run stage counter appears once its preview is ready and uses the shared translation.
+- The last Android emulator log recorded a process start timeout and a separate earlier job timeout. It did not
+  establish a cause. The later emulator
+  run started the app normally. The new imagery has not been looked at on a device or simulator.
+- The iOS release workflow builds the dispatched revision, allows 90 minutes and checks that the separately
+  downloaded coach model stays out of the IPA. On 2026-12-13 the download returned HTTP 200 and GitHub's
+  asset digest matched the checksum pinned in the apps.
+- Strict platform parity reports zero open Android follow-ups since `v13.0.0-dx`. See the separate screen
+  verification notes below.
+- The iPhoneOS asset catalog and the 12 new or changed Android resources compiled. The 757 Tools tests,
+  translation coverage, Studio parity and source hygiene checks passed.
+- Android Full and Demo debug APKs built. Both contain all 11 final photos byte for byte and passed the Swift
+  core resource check. The Android JVM run recorded 6,816 passes and 6 skips with zero failures.
+- Analysis migration required: no. Full `Tools/local-tests.sh` (includes iOS simulator tests), pinned Xcode,
+  push and publication remain pending.
+
+## Checkpoint 2026-12-13 (training import, intervals, daily letters, menu bar; branch `feature/gedaechtnis-coach`)
+
+Plan `backlog/plans/TRAINING_INTERVALLE_BRIEFINGS_PLAN.md` (git-ignored), approved 2026-12-12, built in one go with
+one test round at the end (owner, 2026-12-13).
+
+- Package 1, import: "Import" (several FIT, GPX or TCX files, `ActivityFileImport`, core kind `activity`) and "Log
+  past workout" on the Training tab of both phones; Live page renamed "Live readings" and reached from Health.
+- Package 2, intervals: "With intervals" in the start sheet for endurance sports and HIIT (`IntervalTemplate`,
+  `IntervalLibrary`, GRDB v121 `intervalTemplate` and `workoutLap`, core ops `intervals.*`), six built-ins, own
+  templates with an editor, pause, skip and Longer, pulse phases, 3-2-1 countdown, buzzes, laps on the workout page.
+  The standalone interval timer is gone on both phones (`IntervalTimerView`, `IntervalsScreen.kt`, `pages.json`).
+- Package 3, daily letters: morning and evening letter from the coach (`CoachDailyLetters`, shared with the core,
+  op `coach.dailyLetter`, Android `DailyLetterNotifier`), each on its own switch; the evening letter asks one journal
+  question with Yes and No and takes the wind-down reminder's place while the coach is on; the morning letter takes
+  the scheduled brief's place. New coach tool `get_tonight_sleep`. A morning waiting for a wake time no longer
+  blocks the evening letter (found with the local coach stand-in).
+- Briefings (owner, 2026-12-13, plan `backlog/plans/COACH_BRIEFING_PLAN.md`): both letters are now written like
+  a personal trainer who looked at the numbers (real figures against the usual, good and bad, a position on the
+  day, goals, plan and rest day), by the chat model with the coach's read-only tools when the provider takes them
+  (`AICoachEngine.letterReply`; same model with the full data otherwise), up to eight paragraphs. Length setting
+  Short, Normal, Detailed (about 120, 250, 450 words, `CoachDailyLetters.Length`, `coachLetters.length`) on both
+  phones. The letter page shows the coach's picture large with its name. "Talk about it" only when the coach is
+  on and connected (`coach.canChat`). Today's line under the advice skips a short greeting. Not built: an
+  app-written overview for people without a coach.
+- Mac menu bar: Charge, Effort and Rest rings plus last night's stages.
+- Fixes: the brief notification and widget showed `{charge}` (tester report); they now get the filled text.
+  ChatGPT sign-in preselects the newest general GPT model for chat and its mini for background work
+  (`ChatGPTSignIn.recommendedChatModel`, `recommendedCheapModel`).
+- Checked: core tests (NoopCoreJNI letters and inbox, StrandAnalytics intervals, StrandCore sign-in), i18n gate,
+  Tools Python tests, NOOPiOS and Strand builds (Xcode 27.2, not the pinned 26.6), iOS photos of import, start sheet
+  and Health; Android `compileFullDebugKotlin assembleDemoDebug` and emulator photos of import, intervals, live and
+  coach contact; letters on the simulator with the local stand-in (morning and evening, journal answer stored,
+  briefing with large picture, length picker). Open: Android photos of the briefing page, `Tools/local-tests.sh`,
+  push. Analysis migration required: no.
+- Name (2026-12-13): the letters use the profile name; setup asks for it on the "About you" step on both
+  phones. Android forms that were small dialogs (start page, past workout, feeling unwell, body part, walk/run
+  plan, self tests) are full pages (`NoopPageSurface`), compared with iOS except the self tests.
+- Known parity gap, older than this branch: iOS sets a past workout's span on the heart rate curve
+  (`WorkoutSpanPicker`, 79c8a9f0c); Android has no such control.
+
+
+## Gedächtnis-Coach: Fortschritt (branch `feature/gedaechtnis-coach`, local only)
+
+Plan approved 2026-12-12, nine packages in one go, one push at the end (owner's yes). Ideas and decisions:
+`backlog/ideas/gesamtplan-gedaechtnis-coach-2026-12-12.md` (git-ignored, on this Mac).
+
+| Package | Share | State |
+|---|---|---|
+| 1 Memory repaired, visible, in the core | 18 % | done: `CoachSemanticMemory` shared with the Android core, old journal answers folded per question and month, no row limit at night, `IndexingPace` throttle, 15 s wait for a cold model, "Memory always ready", contents card, iOS 26 continued build |
+| 2 Memory on Android | 34 % | code written (llama.cpp b9623 for arm64, model download with SHA-256, WorkManager night run, memory card, chat line); Android core builds with llama; full download and overnight indexing on a phone still need verification |
+| 2b Model as its own download on both phones (owner, 2026-12-12) | (in 2) | iOS no longer bundles the model (`project.yml`), `CoachMemoryModelDownload` fetches and checks it into Application Support (kept through updates, out of backups); setup step "Give the coach a memory" on both phones; memory card row with delete; Android download runs in the app's own scope. The release asset is reachable |
+| 6 Letters, inbox, tips | 42 % | done: weekly review opens as a letter (`CoachLetterView`, `CoachLetterPage`), coach writes it in its own words with the memory (`AICoachEngine.writeLetter`, one attempt a week), popup/inbox/off setting, tips go to the inbox (`HelpTips.inboxTip`, daily for 14 days then weekly "Did you know?"), Today tip card removed. iOS simulator build and Android compile green, core tests green |
+| 4 Days like these | 54 % | done: `SimilarDays` (StrandAnalytics, robust spreads, circular bedtimes), `SimilarDaysRead` (nights like this one, read on demand from the daily rows, nothing stored, so no recipe step), card on the sleep page of both phones (`ForgeSimilarNightsCard`, `ForgeSleepSimilarNights.kt`, words shared in `SimilarNightsText`), evening line only for answers clearly more often than usual. "Like on Tuesday: cycling?" (`ActivityLikeBefore`) puts the kind of the wearer's own closest confirmed suggestions first. Checked on the owner's data (2026-12-10 copy): card on 50 of 57 nights, neighbours' Charge 13.5 points off against 19.7 for the plain mean, evening line on 1 night; like-before 74 of 75 right when learning from confirmed suggestions (fewer than half from all workouts, so it learns only from those). Similar training sessions move to package 7 (honouring a workout) |
+| 3 Memory learns data and every language | 63 % | done: routing by meaning (`CoachRouteClassifier`, weights trained by `Tools/coach_routes/build_route_vectors.py` from anchor questions in all ten app languages, using the shipped model): it uses the question vector the memory search already has, only adds a route (lexicon first, then meaning, then the cheap model) and also feeds the tool-less context planner. On 80 held-out questions (40 ordinary ones): 76 right, none opened by mistake, none to the wrong tool. New memory kinds: what the coach said with the reply, the coach's unanswered question (open thread), the day in words (`DayPicture`, StrandCore, words only against the own 60-day usual, fixed Charge bands, nightly run on both phones, patterns consent, journal only with its consent). Checked on the owner's data (2026-12-10 copy): 30 days read right after two fixes found there (Charge against fixed bands, one entry per sport); journal lines need 14 journal days in the window (the copy has none since August). Letters reach the memory when opened as a chat. Analysis migration required: no (nothing stored as a derived table) |
+| 5 Hidden patterns (owner only) | 75 % | done: `HiddenPatterns` (StrandAnalytics): every factor day against its most similar day without it (same weekday group, each control once), Student's t, Benjamini-Hochberg q 0.10 over the whole run, reverse direction and definitional pairs dropped; a find is dated by the first 28-day cutoff that made it and judged by the next five occasions (one-sided t at 0.10). Synthetic checks: injected effects found with size and lag, a factor that follows a bad morning is not a cause, noise confirmed about once in thirty histories. `HiddenPatternsPass` (StrandCore) derives the feature library (journal answers, bedtime against the usual, hard day, rest day, third training day, load spike, steps, short night; conditions Friday/Saturday evening, short night, hard week), runs weekly and as rebuild step `hiddenPatterns` on AI-40, stores `hiddenPattern` (GRDB v119). Medication, cycle and feelings are never suggestable. Owner list on the memory page of both phones (`HiddenPatternsCard`, Android `CoachMemoryPage.kt`), off by default, with "Did you know that already?". Owner's data (2026-12-10 copy, 2084 days, 89 features, 1687 tests): nothing clears q 0.10 today; two finds from July 2025 were rejected by the days after; on the watch list (q 0.25, never confirmed): earlier bedtime with better sleep performance (+8, +16 after a short night), later bedtime with resting heart rate +2.5 three days later. Search 1.8 s in a debug build. Not built: cycle phase, phone use, time zones, energy balance, free-text causes through the API model |
+| 7 Lively moments | 84 % | done: `LivelyMoments` (StrandCore) decides whether there is a moment and which facts it carries; `LivelyMomentsText` (shared, symlinked into the core) words it as Momentum rows on both phones (`MomentumKind.morningTalk`, `.workoutMoment`, tier 1, today only) with answer buttons (`MomentumAnswers` on iOS, `MomentumAnswers` in `ForgeMomentum.kt`, core op `momentum.answer`). Morning talk: once the night is in (same day, 14 hours), the night in one sentence against the usual (median of 14 nights, said from 20 minutes), yesterday's answer as the thread, three answers stored as the journal's felt sleep scale (`sleep_quality_felt` 2, 3, 4) so effects and hidden patterns read it; the older morning rating counts as answered. Honouring a workout: the latest session of at least 10 minutes within 6 hours, only when it is the farthest or longest of its kind in 90 days (3 earlier ones), the hardest of 30 days (5 earlier), a pulse 3 or more beats lower than in 3 similar sessions (same kind, length within 15 %), or a third training day in a row; otherwise silence. "How did it feel?" is kept per session (cursor). Repeat guard: two wordings per moment, a wording that shares 80 % of its words with what the same kind said on another day of the last 21 days is not used again, without a free one the moment stays silent; the log lives in the defaults (`moments.shown`). With a key the coach words these rows through the existing Momentum wording (`wordMomentumIfNeeded`) and still writes its own notes after a workout and in the evening (`runForgeNotesIfDue`); the evening wrap-up is the existing evening report in the Today timeline, so no second readout was added. Not built: the memory search plus API judgement as a second repeat layer (the word guard stands in), counting shown and answered cards for the two-week trial |
+| 8 Suggestions and experiments | 92 % | done: `PatternSuggestions` (StrandCore) turns a confirmed, steerable hidden pattern into a suggestion (bedtime, rest day, hard day, training streak, load spike, steps, journal behaviours of drinks, food, supplements, evening, movement and mind, own entries; never medication, cycle, body, a short night or the calendar), at most one a week and none while one waits, the strongest first; "not now" rests 28 days, "not for me" 90 days with an optional reason that goes into the coach's memory as a confirmed preference. "Try it" starts a 14-day experiment, up to three at once and never two on the same factor or outcome. After the last outcome day `PatternExperiment` (StrandAnalytics) compares the days kept with the most similar day before the start that went the old way (the pattern search's own matching, each comparison day once): helped or rather worse at p < 0.1 two-sided and at least a quarter of the outcome's spread, otherwise no clear difference, under five pairs too few days (a factor without effect: at most 7 false claims in 40 synthetic histories). "Keep as a habit" adds a weekly habit goal (five days) for journal factors; derived factors are kept without a goal. Stored in `patternExperiment` (GRDB v120, the wearer's decisions, outside the rebuild); judged and offered in the daily pass after the weekly pattern search. Both letters (`AppMessageKind.coachSuggestion`, `.experimentResult`, letters on the page, never notifications) and the card under the hidden patterns on the memory page of both phones (`PatternSuggestionsCard`, Android `CoachMemoryPage.kt`, core ops `coach.suggestions`, `.answer`, `.letters`) follow the owner's patterns switch. Owner's data: no pattern is confirmed yet (package 5 run), so no suggestion comes yet; the full path runs on a synthetic history in `PatternSuggestionsTests`. A running experiment shows on Today as a Momentum row (`MomentumKind.experimentReminder`, tier 2): its day of the two weeks and what to keep to; adherence is counted from the journal and the strap, no buttons. Not built: non-steerable patterns as planning knowledge for the Training Studio |
+| 9 Arrange pages by holding | 97 % | done: `PageSectionLayout` + `ArrangeablePage` (StrandCore, replaces `TrainingTabLayout`; Training keeps its #96 keys), core ops `page.layout.resolve/move/step/hide` (`CorePageLayout`). Holding a section for half a second on Sleep (night, details, tonight, history), Training (the six #96 sections) or Health (vitals, cycle, long term, areas; the vital tiles keep their own hold) turns the page into cards: drag onto another to move, minus hides, hidden ones wait at the bottom with a plus, Done ends (iOS and Android `ForgePageArrange`). Training lost its "Arrange page" dialog and the hold menu on workout rows (the "•••" button stays). Accessibility actions Move earlier and Move later, one shared hint (`pages.arrange.hintSeen`), help topic `arrangePages`. Photographed 2026-12-12 on the iOS simulator (demo data) and the Android emulator (empty store): hold, hide, drag, reset and Done work on both; Android Training no longer leaves a gap for an empty advice card. Seen once on the emulator right after a reinstall: an ANR "No response to onStartJob" (a WorkManager job, not this change), not reproduced |
+| Close-out: photos, notes, full tests, push question | 100 % | running: notes done (`a5315c71a`), photos of package 9 done; `Tools/local-tests.sh` on the final tree, then the push question to the owner |
+
+After the nine packages the same branch took (all local, 42 commits ahead of `origin/main` `d8b77a8a6`):
+review fixes for the memory coach (`c4a8f6933`, `a0e90e17d` semantic memory ops renamed to `coach.semantic.*` so
+Android's remembered facts answer again, `ae5c0f0c4` safer suggestions and experiment verdicts, riding on AI-40);
+outside PRs #110, #112, #115 to #118 merged with their authors' commits and credited (`03a593eb1`); exact age for
+the stored AgeLess weeks, goals and Studio (`fd04d1023`, `4511885f5`, rides on AI-40); every card follows the
+transparency setting and Today lost its own slider (`1cb0cf99e`, `83fd03ad8`); journal taps re-read only the day
+(`62a0b437f`); yellow smileys on the feeling scales (`287af005b`); Crown steps on the watch (`a3757f69b`).
+Package 2's on-device model download and overnight run remain open.
+
+Review round 2026-12-12 (four review agents, 47 findings; list in the session, not in the repository): all 34 open
+findings fixed in `8a69680f2` (page arranging, journal, watch, transparency) and `d68a40622` (memory, letters,
+moments). Checked: `swift test` for the touched StrandCore and NoopCoreJNI suites, `compileFullDebugKotlin`, the
+Tools Python tests (757), the i18n gate, the doc lint and the NOOPiOS simulator build (Xcode 27.2, not the pinned
+26.6). Still to do: a full `Tools/local-tests.sh` on the final tree, then the push question. The Android follow-up
+ledger was closed in `93aa96f04` and subsequent commits. The strict debt gate passes.
+
+Not verifiable here: a real night run on the owner's iPhone and an Android device, the coach with a real key.
+
+## Checkpoint 2026-12-12 morning (open issues, branch `fix/open-issues-2026-12-12`)
+
+- Branch from `origin/main` `d8b77a8a6`, local only. Pushing to `origin/main` waits for the owner's yes.
+- Discussion #111: the WHOOP 4.0 beat gate (#84) is off by default (`HRBeatSupport.isEnabled`); it took the
+  exercise out of day Effort. Rides on AI-40; the day scan's `scoringVersion` is 2 so testing builds re-derive their
+  window once. No Lab switch yet.
+- #91: killed Android backups no longer leave database copies in `cache/core-backup` (core clears export and restore
+  staging, one lock in `CoreBackup.kt`, folder document created after verification, empty snapshots do not count).
+- #114: Android widgets show the same 0-21 Effort decimal as Today.
+- App suggestions can become public `enhancement` issues (`Tools/publish_reports.py`); the feed workflow checks out the
+  current default branch and keeps its own generated file on a rebase conflict.
+- Not done: #113/#99 (workout import into Training, several files at once), a feature that needs the import logic in
+  the core and a photo round; PR #110 and PR #112 (outside PRs, merging needs the owner).
+- Checked: swift test for the touched suites (StrandAnalytics, StrandCore, NoopCoreJNI), Android compile plus widget
+  and backup unit tests, Tools Python tests (752), i18n gate, code review (high) with its findings fixed or answered.
+  `Tools/local-tests.sh` runs on this tree after this commit.
+- Owner's part for suggestions: the secret `NOOP_MODERATION_KEY` is still unset, so no proposal is drafted and no
+  suggestion is released automatically.
+
+## Checkpoint 2026-12-12 night (testing build of the Training Studio)
+
+- On `main`: the Studio port and its review fixes (`0fd7db89c`, merges `e3c526a2d`, `bf5740158`), the sleep fix
+  `2c04f8db7` (a bedtime tap bounds the night without locking it; repair cursor `sleep.markLockRepair.v1`, no
+  recipe bump), `aac9e5ceb` (Xcode 26.6 compile fix: views holding `TrainingWeightUnitSetting` keep an internal
+  initializer; `private var x = Default()` makes the memberwise init private under the pinned compiler, not under
+  Xcode 27) and `da48b60e0` (iOS leg of the testing build gets 90 minutes; it ran past 60 with the Studio).
+- `Tools/local-tests.sh` passed on `2c04f8db7` and on `aac9e5ceb`'s tree (`NOOP_IOS_SIMULATOR="NOOP Goals Demo"`;
+  this Mac has no "iPhone 17 Pro" simulator). Push CI green on both.
+- Testing build published: run 48917054837 on `da48b60e0`, every job green (core Linux, Android CI, both macOS
+  slices, iOS Release in 64 min, publish, APK). `testing-latest` (prerelease, 13.1.0, 2026-12-12) carries the
+  Android APK, the macOS zip, the iOS unsigned and full unsigned IPAs and their sha256 files. Two runs before it
+  were cancelled: `2c04f8db7` (macOS slice refused the weight-unit views under Xcode 26.6) and `aac9e5ceb` (iOS
+  leg past 60 minutes).
+- Not checked: the testing build on a real iPhone, Mac or Android phone; the guided Studio session with a real
+  strap.
+
+## Checkpoint 2026-12-11 night (Training Studio on Android, branch `feature/training-studio`, local only)
+
+- Owner order: Android 1:1 with the iPhone's Training Studio, no code missing. Built on the shared core: the
+  controller moved to `Strand/Data/StudioController.swift` (`StudioRepository`, iOS `Repository` and Android
+  `CoreStudio.Host` conform), the rules the iOS views held moved to shared logic files in `Strand/Screens/`
+  (`StudioBuilderLogic`, `StudioPlanLogic`, `StudioEditorLogic`, `StudioSessionLogic`, `StudioStartLogic`,
+  `StudioUnitText` in `StudioTexts`), the core answers `studio.<group>.*` view models (`CoreStudio*.swift`), Kotlin
+  draws them (`ui/forge/studio/*.kt`, texts through `StudioText.t` from the shared catalogue).
+- Gate: `Tools/check_studio_parity.py` (every iOS Studio view, modifier, style and shape has its Kotlin function,
+  every text an iOS Studio file shows is on Android, every `StudioText.t` key exists); exceptions with reasons in
+  `docs/fork/android/studio-parity-exceptions.json`; inventories per group in `docs/fork/android/studio-parity/`.
+  `i18n_audit.py` takes `StudioText.t` and view-model field literals as keys.
+- Checked: the parity gate clean, `i18n_audit.py --ci origin/main` PASS, Tools tests, NoopCore `swift build`, the
+  Android Swift core and `compileFullDebugKotlin`, NOOPiOS simulator build (before the builder group's last iOS
+  edits), APK and Android unit tests. Commits `924f3f7ce` (port) and `018123447` (photo-round fixes: Android dates
+  and weekdays follow the app language, tied plan-check regions keep one order); NOOPiOS rebuilt after them.
+- Photo round (demo data, emulator `noop-check` with software GPU): builder cards, plan, plan check, forecast,
+  profile and strength sheet match iOS in structure and text. Not photographed on Android: guided session and
+  completion (the demo plan has no endurance session). The athlete profile stays empty on a fresh Android demo
+  install until the daily analysis pass has run. The emulator is barely usable on this Mac (start timeouts and ANRs
+  in ordinary start-up code while memory is full); Xcode closed for it.
+- Not checked yet: macOS `Strand` build, `Tools/local-tests.sh`, real strap, a real Android phone.
+- Known gaps (in the inventories): the coach's weekly Studio review switch (Android's coach has no weekly review),
+  the step sheet's fixed detents, a few animation details.
+
+## Checkpoint 2026-12-11 evening (demo data for the Studio and AgeLess, branch `feature/training-studio`)
+
+- `DemoDataset` (core, both platforms) now carries one person for 200 days: lifts on NOOP's own exercises with
+  sets, effort and double progression (push and pull twice a week), easy, long and time-trial runs with the last
+  eight weeks recorded (1 km splits, heart rate), a holiday week, computed-owner days and sleeps plus the
+  `rhr_primary_session` series for AgeLess. The athlete model learns 1RMs, weekly gain, volume per region,
+  critical speed about 3.8 m/s and decoupling from it; AgeLess reads a full 182-day window (31.8 against 34).
+  Today keeps only sessions that are over. Tests in `DemoDatasetTests` (NoopCoreJNI), 18 pass.
+- Commits: `fb737fed4`, `02a54b128`, `d8716b0b0`, `480ad3993`, `e5deef63c`, `bf8e47824` (demo) and `8cbe716c6`
+  (Studio plan page closes after "Put aside"). All "Analysis migration required: no".
+- Tapped through in the simulator (Xcode 27.2, not the pinned 26.6): builder to reveal, quick start (with the
+  strength offer), plan page, session sheet with strength and endurance editors, guided run with pace from CS to
+  the finish screen and "Not now", your week, plan check, forecast, profile, reminders, put aside, AgeLess.
+- Open, not fixed: skipping every step of a guided session at once ends on "Well done, 0 min" and counts as the
+  plan's first session; the demo plan title "Upper and lower, twice a week", its routine names and its note are
+  English on a German screen; "strength start from the plan sheet" was not found on a Studio strength sheet
+  (it has no start button for a day that is not today). Checks passed: `swift test` StrandCore (1097) and
+  StrandTraining (643), `swift build` NoopCoreJNI, Tools tests (746), i18n gate, doc lint. Not checked: Android, a real iPhone,
+  `Tools/local-tests.sh`. The simulator's device-level prefs had a stale max HR override (195) from earlier
+  debugging; deleted there, nothing in the tree.
+
+## Checkpoint 2026-12-11 later still (S63, learned power and swim threshold, branch `feature/training-studio`)
+
+- The owner answered the open question: critical power and the swim threshold learn from recorded workouts, as
+  an offer with a range (S63). Not built: NOOP stores no watts and no swim laps, and the real-data copy holds 20
+  rides without power and no swim, so a fit would have nothing to read. First step when wanted: store power
+  (sensor watts in the recording, or Apple Health cycling power) and Apple Health swim lengths; then the fit and
+  the offer. Stated values stay the only source meanwhile.
+
+## Checkpoint 2026-12-11 later (Training Studio redesign S62, branch `feature/training-studio`, local only)
+
+- Owner order: "ein 10.000 Mal besseres Design" for the Studio. Direction written as S62 and
+  [`training-studio/design-direction.md`](training-studio/design-direction.md): photos lead every Studio page,
+  Training's orange is the one colour to press, kinds keep their colours for data, figures as label over value,
+  durations under 90 min in minutes, labelled hour lines on the season band, plan bar takes the name on scroll.
+- Commits (DX23876, "Analysis migration required: no", Android-follow-up trailer; no plan logic changed):
+  the redesign commit and the finish-review commit after it (`git log -2`).
+- Checked: NOOPiOS simulator build (Xcode 27.2, not the pinned 26.6), photographed light, dark and at
+  accessibility extra large on demo data (plan, audit, forecast, profile, guided, Training tab, your week; start
+  sheet, builder goals, week, body, strategy, reveal, session sheet by tapping); i18n gate, doc lint and Tools
+  Python tests pass. Photos are in the untracked `artifacts/design-*` folders (never commit them).
+- Second pass (same day, one more commit): the audit, forecast and profile pages open on an edge-to-edge photo
+  under a clear bar (`studioPhotoPage`, no empty bar above the photo); the Training tab's plan card is flat (photo
+  edge to edge, season, today) with "Your week" and offers as cards of their own beside it, buttons in orange;
+  the reveal line no longer repeats weeks and sessions ("Your way to %@, fitted to the time you have.", nine
+  languages); the season band's hour words stand at the band's visible edge at every text size; "Where and how"
+  picks the place on three picture tiles; the completion screen shows the workout's own minutes when its recap
+  has no player (it read "0 min" after a logged workout) and its save button grows with large text; the audit's
+  week title stays on one line. Demo pages `--demo-studio completion|strength` added (DEBUG only).
+  Scores after the pass: Wo und wie 33, Plan Check 33, Ausblick 32, Profil 32, Deine Woche 32, Aktive Karte 33,
+  completion 32, strength editor 32 (all others unchanged at 32 to 35).
+- Not checked: `Tools/local-tests.sh`, a real iPhone, VoiceOver, Today's mark on the board (the demo plan starts
+  after today), the back button on the photo pages when pushed (the demo opens them as a root page).
+- Open design points: Android has none of S62 yet (follow-up debt); the forecast axis says Fresh / Normal / Tired
+  in words only (by the plain-language rule); the profile's empty state is text heavy; "Your week" at zero done
+  shows only the pale ring track; the band's top hour word can sit on the curve's peak.
+
+## Checkpoint 2026-12-11 late (Training Studio round 2 close-out, branch `feature/training-studio`, local only)
+
+- Fixed since the night checkpoint (all commits as DX23876, "Analysis migration required: no", no recipe bump):
+  - `06b94c1d5` a balance step-up keeps the weeks behind the wearer.
+  - `ff467fe0d` swim bars at swim speed (`StudioDuration.drawnSwimSeconds`, the profile's swim test or a typical
+    1.0 m/s); the profile page reads the plan's effective profile and shows the stated cycling power (W) and swim
+    threshold (/100 m) as the wearer's own values.
+  - `3f4c728f1` strength logger (owner order via the watch session): Not now and a swipe down after a logged plan
+    routine mark its row done; a strength session of today starts from its plan-page sheet; two strength sessions
+    on one day each start their own routine (`StudioMaterialize.routine(of:planId:week:among:)`). Decision S61:
+    the sheet's start covers today's sessions only.
+  - `7a6b79b3f` the three new strings in all nine languages.
+  - `f13b2e004` (real data) a key session squeezed below its warm-up and cool-down turns easy instead of one cold
+    block at threshold (a 13-minute "threshold ride" failed its own easy-share audit every build week).
+  - `35b323f1c` (real data) goal lifts and the profile page find the wearer's 1RM: the athlete model keys lifts by
+    `ExerciseIdentity` key, goals by catalogue id, so strength outlooks never had a current value and the profile
+    printed internal keys. `AthleteProfile.oneRepMax(ofExercise:catalog:)`, `ExerciseIdentity.exercise(forKey:in:)`.
+- Real-data check: the iPhone was not reachable, so the standing copy of 2026-12-10 (Datagrave, `merged2`) ran
+  through a scratch core harness (athlete model, five goal setups, validator and audit; harness and copy deleted,
+  nothing tracked). Open findings, not fixed: the long session is not placed on the day with the most room and can
+  be shorter than an easy one (rides, swims; changing it moves persona goldens); a two-swim week lands at 67 to
+  69 % easy against the 70 % floor because the long swim's main set is steady by design (S58); the profile can
+  read "129 % of a planned session" when sessions run long; experience reads "beginner" from strength days only;
+  one imported lift ("Leg Press (Machine)") has a key no catalogue entry carries and is left off the profile page.
+- Checked: `Tools/local-tests.sh` passed on `35b323f1c` (all packages, macOS StrandTests, iOS NOOPiOSTests on the
+  "NOOP Goals Demo" simulator, both Android flavours; Xcode 27.2, not the pinned 26.6); NOOPiOS simulator, macOS
+  Strand and NOOPWatch builds; StrandAnalytics 3809, StrandTraining 642, StrandCore 1097 tests; Tools Python 746;
+  i18n gate and doc lint pass. Not checked: a real iPhone or strap, the new strength start and Not now by tapping in
+  the simulator, the profile page with real data on screen.
+- `404e5e390` replaced the real lift value in two 1RM tests with a neutral one (test only); `Tools/local-tests.sh`
+  has not run on that tree, so it runs again before any push.
+- Decisions S35 to S61 approved by the owner on 2026-12-11 ("Ich nicke alles ab"). The one open owner question:
+  should critical power and the swim threshold learn from recorded workouts, or stay on stated values only?
+
+## Checkpoint 2026-12-11 night (Training Studio round 2 rest, branch `feature/training-studio`, local only)
+
+- Built since the evening (decisions S47 to S60): review fixes (S47); P2 measured reasons and "Plan it in the
+  Studio" (S48); P3 one target weight, weight picture, low-energy rule and food week (S49, S50); P5 the strength
+  logger ends on the completion screen (S51); P6 the coach's weekly review of a followed plan (S52); P8 beginner
+  steps from the catalogue generator (S53); P7 slices 4 and 5, match days, seasons, more sports and what each
+  sport leans on (S54, S55), balance levels with a step-up (S56), slice 1 rides on a stated critical power (S57),
+  slice 2 pool swims with drills and a stated swim test (S58); the redesign of the session sheet, both editors,
+  the guided session and the athlete profile ("big photos, bold", S60).
+- Open: P7 slice 3 (triathlon and duathlon) moves to round 3 (S59); slice 1a/1b (recording power, the Health
+  power read, fitting CP) and fitting CSS from recorded swims wait for the owner; home strength plans stay thin
+  because most catalogue exercises carry no movement pattern (the hiker persona was moved to a gym for it).
+- Also changed outside the Studio pages in this round: the coach (`AICoach.swift` weekly review of a followed
+  Studio plan and its plan outline in the context, `CoachStudioTools.swift`, a new switch "Weekly Training Studio
+  review" in `CoachSettingsView`, its key `coach.studioWeeklyReview` carried in `CoachBackup`); the strength
+  logger's end sheet (`ActiveSessionPresentation`, iOS only, opens the Studio completion screen for a Studio
+  routine); the one goal weight (`WeightGoalSource` in StrandCore, used by `WeightTrackerPreparation`, which now
+  also adopts a Studio target weight); the low-energy rule `TrainingSafety.lowEnergy` in StrandAnalytics, read by
+  `TrainingGuidanceReader`; the exercise catalogue (`build_exercise_catalog.py`, `contentVersion` 5: bar work
+  needs the bar, beginner steps); the watch's guided session model.
+- New personas: footballSeason, climber, hiker, riderPower, swimmer. Every round-2 commit carries an Android
+  follow-up.
+- Left open from the review (nits): a balance step-up also rewrites past weeks; the profile bar draws swim bars
+  by running pace; the stated critical power and swim threshold are not yet shown on the profile page; the golfer
+  persona's short strength sessions predate the round.
+- Last commit `712a9002e`; working tree clean apart from the untracked `artifacts/` and a strap log, never
+  committed. Second check by the main session on 2026-12-12: commits all as DX23876 without AI trailer, each
+  with "Analysis migration required"; StrandTraining 638 and Tools Python 746 green again, i18n gate and doc lint
+  pass. StrandAnalytics tests were not rerun after the new `TrainingSafety.lowEnergy`.
+- Checked: NOOPiOS built for the iPhone simulator under Xcode 27.2 (not the pinned Xcode 26.6); plan, guided
+  session and profile pages opened in the demo simulator; `swift test` StrandTraining (638) and StrandCore (1096)
+  green; `swift build` NoopCoreJNI; Tools Python tests (746) green; `i18n_audit.py --ci origin/main` and
+  `doc_comment_lint.py` pass. Not checked: `Tools/local-tests.sh`, the macOS Strand build, the watch app build,
+  Android, a real strap or iPhone.
+
+## Checkpoint 2026-12-11 evening (Training Studio round 2, branch `feature/training-studio`, local only)
+
+- Built since the afternoon, in the order of the round-2 plan: P0 rest (lighter-week offer S35, reminders and the
+  solver meter S36 and S38), P4 strength for experienced lifters (S37, S39, S40), the persona bank findings (S41),
+  P1 participation (S42), P2 AgeLess answers, levers and reasons (S43), P3 first part (S44), P5 quick start, reveal
+  and "Tell me more", P6 app signals and P8 exercise names (S45), P7 slice 6 age and balance from 65 (S46).
+  Last commits: `d23be4f24` (core), `1c9bfe760` (review fixes), `a127cbbfe` (iOS screens, strings).
+- What was still spec here is built in the night checkpoint above, except P7 slice 3 (round 3).
+- Review over `09b3ba258..HEAD` (high): fixed a render loop that froze the app on the quick start (a throwaway
+  `ProfileStore()` in a view body writes UserDefaults; `ProfileStore.persistedAge` reads without writing), a
+  doubled add-dose session id, a mobility goal losing its stretches beside balance, English exercise names in the
+  session sheet and strength editor, the add-dose limits' age key, three counted strings without singular forms.
+  Left open (nits): balance squeezes strength on 30-minute days, a journal "yesterday" entry can fire two
+  mornings, motive history is shared across plans; pre-existing: home without equipment still gets barbells.
+- Checked: StrandTraining 603 tests and the reruns after the fixes, StrandCore 1088, `swift build` in NoopCoreJNI,
+  Tools Python 743 OK, `i18n_audit.py --ci` PASS, `doc_comment_lint` clean, the NOOPiOS build for the simulator,
+  quick start through to the first week on demo data. Compiled under Xcode 27.2, not the pinned Xcode.
+  Not checked: `Tools/local-tests.sh`, the macOS `Strand` build (shared `Profile.swift`, exercise library files),
+  Android (follow-ups on every Studio commit), a real strap, a full photo round of every changed page.
+
+## Checkpoint 2026-12-11 afternoon (Training Studio, branch `feature/training-studio`, local only)
+
+- Built after the morning: the nutrition card in the builder (S32), "Your week" with the weekly question (S33) and
+  a design round over the Studio pages (S34): the suggested way first with "Compare three ways" under it, the
+  athlete profile in sentences, warm rest days on the board, a ring for timed steps of a guided session, session
+  cards without the coloured stripe, the audit title inline. Agent decisions for the owner to check are in
+  `decisions.md` (S32 to S34) and the round-2 plan.
+- DEBUG photo hooks: `--demo-studio plan|audit|forecast|profile|guided|builder` opens a Studio page,
+  `--demo-your-week` shows "Your week" on any day.
+- Checked: StrandTraining (all tests), StrandCore eating tests, `swift build` in NoopCoreJNI, Tools Python 740 OK,
+  `i18n_audit.py --ci` PASS, `doc_comment_lint` clean, the NOOPiOS build for the simulator, every Studio page
+  photographed light, dark and at a large text size on demo data. Compiled under Xcode 27.2, not the pinned Xcode.
+  Not checked: `Tools/local-tests.sh`, Android (follow-ups on every Studio commit), the athlete-profile sentences
+  with real data (the demo has no own values), a real strap.
+
+## Checkpoint 2026-12-11 morning (Training Studio round 2, branch `feature/training-studio`, local only)
+
+- Plan of the round: `docs/fork/training-studio/round-2-plan.md` (sections A to E from five spec agents, the order
+  table says what is built and what stays spec, the agent's own decisions are listed there for the owner to check).
+- Committed overnight on top of `09b3ba258` (ten commits, nothing pushed, nothing merged): fixed hard sessions and
+  played sport days anchor key days in solver, validator and audit (S24, S25); a guided session saves a manual
+  workout, its effort, its feeling and marks its planned row done (S25, S30); BodyCare marks reach the morning offer;
+  the engine version in every plan and a persona bank of eight wearers with golden plans (S27); the solver trims
+  region sets by the validator's own limit (S27); an upper-body day before a match instead of no strength (S28);
+  Studio days reach the diet plan without gaps (S29, `weeksAhead` 4); the screen after a guided session with goal
+  lines, what comes next, effort and feeling, and warmer words for phases and pages (S30); what a plan does to
+  AgeLess in the strategy grid and on the plan page (S31).
+- WhoopStore migration added: **v118** `studio-feedback` (table `studioFeedback`, iOS only in the schema oracle).
+  The next Studio migration takes v119.
+- Code review (high) over `09b3ba258..HEAD`: seven findings, six fixed in `dcdf9f359`, one needed no change.
+- Checked: StrandTraining 520, StrandCore 1073, WhoopStore 1078, StrandAnalytics 3809 tests; `swift build` in NoopCoreJNI; Tools Python
+  tests; `i18n_audit.py --ci` PASS; `doc_comment_lint` clean; the NOOPiOS build for the simulator; the plan page with
+  the AgeLess line and the warm phase names seen in the simulator on demo data. Compiled under Xcode 27.2, not under
+  the pinned Xcode. Not checked: `Tools/local-tests.sh`, Android (every Studio commit carries an Android-follow-up),
+  the guided session with a real strap pulse.
+- Not reached tonight, still spec: nutrition card in the builder, "Your week" with the weekly question, the
+  lighter-week bridge, and everything marked spec in the order table.
+- Persona findings still open: the hybrid plan gets one strength day; beginner strength sessions are short with one
+  set; low coverage reads harsh; the solver does not read age yet (P7).
+
+## Checkpoint 2026-12-10 evening (Training Studio, branch `feature/training-studio`)
+
+- Plan: `docs/fork/training-studio/` (science.md, ui-brief.md, photo-prompts.md), decisions S1 to S16 in
+  `decisions.md`. Owner approved the plan 2026-12-10; ships in 13.1.
+- Core committed and tested (StrandTraining 499 tests): types and constants, session regulation and guided
+  scripts, GuidedPlayer, validator and audit, living plan and scheduler, solver and periodisation (agreement
+  test: solver plans need no validator repair), simulation and block review (StrandCore), the daily athlete model
+  (v117 `athleteProfile`, new AI-40 rebuild step `athleteModel`; Analysis migration required: yes, no bump),
+  StudioPlanSync wired into both platforms' guidance refresh.
+- iOS pages in `StrandiOS/Forge/Studio/` (entry card in "Your plans", builder path, plan page with
+  season band and board, session editors, strategies, forecast, audit, athlete profile, draft review, guided
+  session), coach tools and the watch view committed earlier. Late round (S22): design pass with photo goal
+  tiles, the start sheet (coach, build, proven systems, import), the proven-systems catalog (`StudioSystems`,
+  12 systems, tested), import from photo or PDF as text to the coach, device calendar busy times, morning offer
+  and last week's review on the plan card, health and food section in the builder. Checked in the simulator in
+  light, dark and the largest text sizes; compiled under Xcode 27.2, not under the pinned Xcode.
+- Night round (S23, owner wishes relayed from the Apple Watch session): strength as a one-time offer
+  (`addsStrength`), running and cycling as equal tiles that may mix, sport goals ask their played days (fixed
+  sessions), a fixed-sessions editor on the week card, the forecast's daily line only before an event, the
+  missing `CoachStudioTools.swift` link in `NoopCoreJNI` restored. Checked in the simulator (run, ride and
+  football on two days, strategies, fixed sessions); compiled under Xcode 27.2, not under the pinned Xcode.
+- Next Studio round, from the outside review (S24), in this order:
+  1. Trust: a version of the solver rules in the plan document so a rebuild after an update never changes a
+     running plan silently; a frozen persona bank (beginner, hybrid, cyclist, footballer, over 60, little time)
+     of hand-checked plans as a regression test; solver run time measured for older iPhones.
+  2. Strength: exercise swap and browsing in the Studio with a reason per exercise (`ExerciseSwap` exists);
+     supersets for short sessions (`supersetGroup` is never set); a weight step per equipment; push and pull
+     balance; a training style (machines, free weights, bodyweight, mixed); accessory rotation between blocks;
+     more than one strength goal or a focus region without a muscle goal.
+  3. Team sport: match-day logic (the day before easy, the day after recovery), pre-season, season and break
+     phases, athletics (jumps, sprints, changes of direction); specific support for climbing, combat sports,
+     golf and hiking; balance and fall prevention for older wearers.
+  4. Endurance: a power measure for cycling (CP or FTP), swim threshold pace and technique sessions,
+     triathlon and duathlon with brick sessions instead of the two-sports conflict.
+  5. Use: a first plan after three or four questions, refined later; reminders of planned sessions;
+     explanations without a coach key; exercise names and beginner instructions checked in nine languages.
+- Open: owner's word that iOS is final, then Android 1:1 in one pass (`com.noop.ui.forge.studio`); the calendar
+  and the import on a real iPhone; `Tools/local-tests.sh` before the push.
+- WhoopStore migrations held by this branch: v115 `training-plan`, v116, v117 `athlete-profile`. Any further
+  Studio migration takes the next free number from v118 and is noted here; `feature/strapless-devices`
+  renumbers its `v115-apple-watch-device-id` behind these when it merges main (agreed 2026-12-10).
+- Android oracle copy `android/app/src/test/resources/schema_oracle.json` is stale since v116 and no test reads
+  it (SchemaOracleTest.kt is gone); left untouched.
+
+Taken ahead of `feature/strapless-devices` (local; its Apple Watch work waits for a test on the owner's
+iPhone) on `feature/cycle-rise-and-oura-gen`, 2026-12-10: the parts that do not depend on the watch.
+
+- Oura sources round two (2026-12-10): open_ring, oura-ring4-ble and open_oura read by fact-only readers;
+  findings in `docs/OURA_PROTOCOL.md` §11. The Ring 4 IBI layout NOOP uses is confirmed. open_oura is MIT
+  now: its hardware-family table replaced the "`_NN` is the generation" rule (`ORE_06` is a Ring 4), Swift
+  and Kotlin, tests green. Not built from it yet: Ring 5 extended history, `16 01 02` fast interval, 0x1F
+  pushes, the official app's per-category subscribes. ringverse, relue and a search for new repos were not
+  read (that reader was stopped).
+- Oura algorithms beside NOOP's (2026-12-10): open_oura's ported R-R cleaner, nightly skin temperature
+  and baseline run on the owner's nights, `docs/fork/research/oura-algorithms-comparison.md`. HRV agrees
+  within about 1 ms, no change. Skin temperature: on 122 nights neither method is more reliable (about 0.2
+  between night halves and with the heart for both), Oura's swings twice as wide, NOOP keeps its mean.
+  Charge, body signal and illness handle single nights fine; the cycle rise does not: on the owner's noise
+  with a cycle added, the first-single-night rule is more than two days early in 53 to 73 % of cycles and
+  finds a rise in 68 of 69 cycles without one. "Three over six" is early in 4 to 7 %.
+- Built (owner's yes): `CycleShiftRule` in StrandAnalytics is the one rise resolver for iOS and Android, cycle
+  length only from logged starts, rides on AI-40 (computed on read, no rebuild step). Open: without a logged
+  period the engine's phase word still comes from single-night edges. Harness outside the repo.
+
+## Checkpoint 2026-12-10 afternoon (torn backups)
+
+- On `fix/backup-interrupted` (from `origin/main` `ea355aefd`), committed locally, not pushed: a folder backup is
+  written as `<name>.noopbak.partial`, read back, then renamed; leftovers are removed on the next run (core, iOS,
+  Android). iOS runs the daily catch-up only in the foreground. Package tests and `compileFullDebugKotlin` pass;
+  the app targets are not compiled yet and `Tools/local-tests.sh` has not run.
+- Cause found for the owner's missing nights (12-07 to 12-10): another NOOP-family app on the same iPhone took
+  the strap's banked records first. No code change for that.
+
+`feature/system-alarm` (2026-12-10, local commits, not pushed): see "Strap alarm follows the phone alarm" below.
+
+## Strap alarm follows the phone alarm (`feature/system-alarm`, 2026-12-10, local)
+
+- Setting "Use the phone's alarm" on the strap alarm, both platforms, default off. Decisions in the core
+  (`StrandAnalytics/PhoneAlarmFollow`, tested; Android through `alarm.follow.plan` / `alarm.follow.remember`):
+  the phone alarm replaces the own schedule (kept for when the setting is off); no phone alarm means the strap
+  stays quiet, no fallback to the schedule; the strap buzzes at the phone alarm's time (no lead, no window);
+  alarms more than a week out are not armed.
+- Android: `SystemAlarmFollower` reads `AlarmManager.getNextAlarmClock` (broadcast receiver, screen open, switch
+  on); NOOP's own phone wake (`SmartAlarmScheduler.setAlarmClock`) is recognised by its show intent and never
+  followed; the core keeps the wearer's later alarm when NOOP's own is next. Re-arms the strap only while the
+  app's view model lives; otherwise at the next bond (same as every strap-alarm change before).
+- iOS: apps cannot read Clock alarms, so App Intents "Set Strap Alarm" (time) and "Clear Strap Alarm" take the
+  time from a personal Shortcuts automation; "Set Strap Alarm" also turns the setting on (setting up the
+  automation is the choice to follow); the Alarms screen has the switch and plain setup steps. Following
+  the phone alarm cancels the backup notification (the phone rings itself). Mac: no setting.
+- One resolver: `NextStrapAlarm.resolve` (arming, Alarms screen, Today line) and `AppViewModel.strapAlarmPlan`
+  (arming, strap card). The source "from your phone alarm" is stated once (iOS: the hero's date line).
+- Owner left the open choices to the agent (2026-12-10): no phone alarm keeps the strap quiet, same moment as
+  the phone, Shortcuts turn the setting on, AlarmKit not built for now (the phone alarm already rings).
+- Not built, possible later: AlarmKit (iOS 26+) backup ring at the strap alarm time. Needs an
+  `NSAlarmKitUsageDescription` in `project.yml`, an authorization request, `AlarmManager.shared.schedule` with a
+  fixed schedule replaced on every `applySmartAlarm`, and cancel on disarm; all behind `if #available(iOS 26, *)`.
+- Unverified: everything on a real strap; the Android broadcast and the own-alarm filter on a device; the
+  Shortcuts recipe (the "Get All Alarms" step) on a real iPhone.
+
+## Checkpoint 2026-12-10 morning (the "left as is" differences closed)
+
+- On `merge/prs-2026-12-09`, one commit on top of `9dd3c687f`; pushed after `Tools/local-tests.sh` passes.
+- Both platforms now capture from one demo account: iOS starts with `--demo-data` (the shared `DemoDataset`,
+  food demo added), which Android's demo seeds too; `--demo-seed` (the iOS-only Apple seeder) is no longer the
+  capture default. Capture starts skip the morning journal sheet; `page-strap` opens the redesign's Strap page.
+- Android now follows iOS on: the Strap page (battery and recording moved there from the hub; no blurb, no
+  device row; steps moved to Devices and data sources), the Test Centre's maintenance rows inline, the muscle
+  map's round flip button, and the Training tab (one "Your week" card with planned dashed rings, the embedded
+  "Enough this week?" opening a new Weekly goal sheet for the own goal, no yesterday card in the advice, one
+  strength plan card as iOS's `ForgeStrengthPlanCard`).
+- Left as is, by platform: keep-screen-on (iOS) and keep-connected (Android) on the Strap page; Android's extra
+  "Diagnostic tools" link in the Test Centre (Android-only logging).
+- Still not on main: `feature/sleep-trend-picker` (sleep fix, strap warning).
+
+### `feature/strapless-devices`
+
+- 2026-12-16: `origin/main` (`12709699c`) merged in, so the branch carries every commit of main. The watch's registry move is now `v122-apple-watch-device-id`, behind main's v115 to v121. The watch alarm follows "Use the phone's alarm" like the strap alarm (`WatchSessionBridge`).
+`feature/strapless-devices` (worktree `.claude/worktrees/strapless`, target fork, not pushed): NOOP
 without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) under 2026-12-09.
 
 - Done and tested in the packages: the watch's readings as streams under `apple-watch` (`HealthStreamMapping`),
@@ -124,12 +749,6 @@ without a strap, Apple Watch first. Decisions in [`decisions.md`](decisions.md) 
   Owner's plan for the push: merge main, mark the Apple Watch "Beta" in setup, a debug build on the iPhone for a
   day or two on real data, then the push.
 
-Before this branch: none open. On 2026-12-09 every open branch was merged through `feature/merge-2026-12-09` and pushed to
-`origin/main` (`e71862871`): `feature/ui-night-polish`, `feature/message-inbox` (with `coach-chat`,
-`journal-entries` and `opt-dbsize2`), `feature/strength-planner`, `claude/practical-allen-32lq19` (Stress v2
-plan, translations and test coverage), the onboarding plan, the agent-run reports and the PAT blood-pressure
-feasibility tooling. The next piece of work starts a fresh branch from `origin/main`.
-
 ## Checkpoint 2026-12-09 evening (PRs and iOS/Android parity)
 
 - `origin/main` at `407d56d4c`, pushed from `merge/prs-2026-12-09` after `Tools/local-tests.sh` passed on the
@@ -161,6 +780,19 @@ feasibility tooling. The next piece of work starts a fresh branch from `origin/m
   untracked `artifacts/`). Still on GitHub: 17 finished remote branches only the owner can delete.
 - Disk: 6.8 GB free, under the 15 GB build floor. Free space before the next build.
 - Sections below that say "not pushed" or "local" describe work that is on `main` now; their open points stand.
+
+## Nightly store compaction (agent branch `worktree-agent-a3f9e5dfa5db8f986`, local, not pushed)
+
+- Core: `StoreCompaction` (WhoopStore) runs a VACUUM when the free pages are at least 15 % of the file and
+  200 MiB, with twice the live data plus 256 MiB free on the volume, `temp_store = FILE` for the run (MEMORY
+  would hold the whole compacted store in RAM), refusing an unindexed rowid table with gaps (VACUUM renumbers
+  those), and truncating the WAL afterwards. `StoreContentDigest` gives per-table counts and hashes.
+- Triggers: iOS `StoreCompactionBackgroundScheduler` (BGProcessingTask, external power, `.storecompact`),
+  Android `StoreCompactionWorker` (charging, idle, storage not low; ops `storage.compact`,
+  `storage.compactStop`). Both uncompiled: no Xcode or Gradle build ran on this branch.
+- Real data (2026-11-28 store copy): 5.35 GB, 5.58 GB after the migrations (566 s), 2.58 GB after the
+  compaction (135 s); every table's rows and hash identical (rowids too), integrity and quick check ok; backup
+  round trip in `BackupRoundTripBenchTests`.
 
 ## Packages for 13.1
 
@@ -456,3 +1088,58 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
 - The strength and cardio week summaries, muscle stimulus and the training history always start the week on
   Monday, while the plan, the weekly tonnes and the activity grid follow the week-start setting. Following the
   setting everywhere touches about fifteen places, the week navigation included.
+
+## 2026-12-12: Android follow-ups on feature/gedaechtnis-coach (unpushed)
+
+Closed on Android: b51fb4e04f (goal period page), 8c7d0b5b0f, 00f682cd29, 32be4b8662 (planner coach),
+dcf71654ae (Studio review switch), 3bdf828abd (header sliders, stress date, new chat per page question),
+39cab00403 (best split note) and f1199459a6, the readouts round: sleep debt page, steady bedtime, wear
+calendar, data basis lines (51135c7e3, 2d30e464e), Compare runs, shared days, day shift and verdict words
+(76ef637b3, core op `compare.read`), the Your data page (d96d54a19, `coach.yourData` over DataExits) and one
+strap battery status for the battery page, the strap pill and the hub row (9d06e08bf, `battery.status`).
+VitalReadout and SleepNeedGap were already on Android. `check_platform_parity.py --debt` reports no open
+follow-ups. Passed on this tree: Tools Python tests (757), i18n gate, doc lint, `swift test` for the new core
+tests, `compileFullDebugKotlin`. Full `Tools/local-tests.sh` stopped at the owner's wish and not run on
+this tree; it must pass before the push.
+
+PR #121 (rome6) merged and reworded: the switch reads "No by default" with a line saying what it does, and an
+empty day counts as no only on a day the wearer answered something in the journal (0c7586747, rides on AI-40).
+PR #120 reviewed, waiting for the owner's yes.
+
+Photo round 2026-12-13 (iPhone simulator beside the Android demo emulator), fixed in 094d99da9: Compare and
+Stress in the phone's language, the sleep debt chart's curve, marks and dates, the calendar's weekday labels
+and title, the Your data routes, and a `battery` start route. Rephotographed and matching: Compare, Stress,
+the strap battery page, the sleep debt page. Larger gaps left for their own rounds: the Android Trends page
+(iPhone: Charge/Effort/Rest chips, weekly averages, "More values" list, metric explorer; Android: daily points,
+English weekly digest sentences, PDF card), the Settings hub (intro, search, row subtitles), the Sleep tab's weekly sleep goal card and
+"Edit sleep stages" link, and English text on the Android Alarms page. The stress page is rebuilt in the new design (75a89816c) and
+matches the iPhone except the page picture beside the title, which iOS shows on about 30 pages
+(`.pagePicture`, `CoachPicture`) and Android on none.
+
+Gap round 2026-12-13 (all at once, one APK, one iPhone build): Trends rebuilt as on the iPhone (1ae5daf7d: score
+chips, weekly averages from 90 days through the core op `trends.window.weekly`, heart tiles, "More values" with
+before and now from `CoreTrendsChange`, week by day, metric explorer and the PDF report behind "More"; 2fb06121a:
+range pills and the change card's wash and meaning), the Settings hub (bfaeb98db, group titles as written in
+2fb06121a), deleted sleeps behind "Edit sleep periods" (f54211b62), the Alarms page translated (5cb553702) and
+headed by the next strap wake with its countdown (2fb06121a), Compare's overlay and scatter (00b81bb19) and its
+metrics card, page pictures beside the titles of eleven hosted pages (a4f1ff892), What works as coach cards in the
+wearer's language. Checked: core `swift test` for the touched suites, `compileFullDebugKotlin`, the i18n gate, the
+doc lint, the Tools Python tests (757, after d360699e2), the NOOPiOS simulator build (Xcode 27.2, not the pinned
+26.6), the demo APK. Left as is: the stress chart's colour gradient, the iPhone's avatar on the profile row.
+
+Screen comparison round 2026-12-13 (two read passes over the code, then an emulator photo per changed page): the
+walking and running plan on Android has its settings (days, race, end; the core's `ladder.make` keeps start and
+stage while the kind stays) and shows its days once the guidance read wrote them; setup buttons and texts as on
+the iPhone; training settings in the iPhone's order; past workout with a duration stepper; History grouped by week
+with totals; "Done before" in the exercise library (core op `training.doneBefore`, one row per lift, on the iPhone
+too); Analysis as four tiles with "Fitness & progress" as its own page; "Bring in history" and a segmented step
+source in Devices and data sources. Checked: core `swift build` and the touched tests, `compileDemoDebugKotlin`,
+the demo APK on the emulator, the i18n gate, the Tools tests (757), the doc lint. Known gap: Android's "Fitness &
+progress" has neither the iPhone's progress section for chosen lifts and sports nor its VO2max card.
+
+Owner's findings after that round, fixed on Android: worked muscles were still drawn graphite (rows, routine
+figures, muscle map, exercise page) where the iPhone draws them in the Training orange since 2026-12-05; a metric
+tile without a value or a line was shorter than its neighbour. Checked with emulator photos.
+
+13.1.0 release preparation is complete on this branch (notes, What's new in both apps, version and build 335).
+Open before publishing: the full local run on this tree, then the owner's yes for the push and the release.

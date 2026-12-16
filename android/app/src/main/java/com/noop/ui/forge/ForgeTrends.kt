@@ -1,5 +1,18 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.rounded.EventRepeat
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.asPaddingValues
+import kotlin.math.abs
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.vector.ImageVector
 import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -16,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +61,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
@@ -125,6 +141,10 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
     val range = TrendRange.valueOf(rangeName)
     var weekOffset by rememberSaveable { mutableIntStateOf(0) }
     var history by remember { mutableStateOf(false) }
+    var reportOpen by remember { mutableStateOf(false) }
+    var exploreOpen by remember { mutableStateOf(false) }
+    // The measure whose own page is open over Trends (a score's "More about", a heart tile, a row below).
+    var detail by remember { mutableStateOf<CoreRead.Metric?>(null) }
     // The change summary's rows (`CoreTrendsChange`): the card under the range bar and the heart tiles read the same
     // rows, as iOS's `moveBadge` does, so a tile and the summary cannot report one measure's move differently.
     // iOS `ForgeTrendsView.span`: all history has no span before it, so it compares the last year with the one before.
@@ -164,75 +184,367 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@Column
         }
-        RangeBar(range, all[CoreRead.Metric.Charge].orEmpty(), today) { rangeName = it.name }
+        RangeBar(range) { rangeName = it.name }
         ChangeSummaryCard(summaryDays, summary)
         // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
         fun window(m: CoreRead.Metric) = resolveWindow(all[m].orEmpty(), range, today).first
-        val subtitle = range.days?.let { stringResource(R.string.forge_tr_trailing_days, it) }
-            ?: stringResource(R.string.forge_tr_all_history)
-        val tall = width != ForgeWidth.Compact
-        // iOS `scoreCard`: one chart with Charge, Effort and Rest as tabs.
-        var scoreName by rememberSaveable { mutableStateOf("Charge") }
-        Row(Modifier.fillMaxWidth().background(colors.heroFill, RoundedCornerShape(percent = 50)).padding(3.dp)) {
-            listOf("Charge" to R.string.forge_charge, "Effort" to R.string.forge_effort, "Rest" to R.string.forge_rest).forEach { (n, res) ->
-                val sel = n == scoreName
-                Box(Modifier.weight(1f).height(36.dp)
-                        .background(if (sel) colors.surfaceTop else Color.Transparent, RoundedCornerShape(percent = 50))
-                        .clickable(role = Role.Tab) { scoreName = n },
-                    contentAlignment = Alignment.Center) {
-                    Text(stringResource(res), style = Forge.type.subhead, color = if (sel) colors.text else colors.textSecondary, maxLines = 1)
-                }
+        val weeklyLine = (range.days ?: 366) >= 90
+        val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
+        // A row below opens its measure as iOS's `TabRoute.metricSourced` does: the measure's own page where Android
+        // has one, else Explore on that measure.
+        fun openMeasure(row: CoreTrendsChange.Row) {
+            val metric = when (row.key) {
+                "sleep_total_min" -> CoreRead.Metric.SleepMinutes
+                "resp_rate" -> CoreRead.Metric.RespRate
+                "steps" -> CoreRead.Metric.Steps
+                "rest", "sleep_performance" -> CoreRead.Metric.Rest
+                else -> null
+            }
+            if (metric != null) detail = metric
+            else {
+                com.noop.ui.ExploreLaunch.pendingKey = row.key
+                com.noop.ui.ExploreLaunch.pendingTitle = row.title
+                exploreOpen = true
             }
         }
-        when (scoreName) {
-            "Effort" -> RangeCard(stringResource(R.string.forge_effort), subtitle, "", window(CoreRead.Metric.Effort), range, today,
-                                  colors.effort, higherIsBetter = null, tall = tall, format = effortFormat)
-            "Rest" -> RangeCard(stringResource(R.string.forge_rest), subtitle, "", window(CoreRead.Metric.Rest), range, today,
-                                colors.rest, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
-            else -> RangeCard(stringResource(R.string.forge_charge), subtitle, "", window(CoreRead.Metric.Charge), range, today,
-                              colors.charge, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
+        // How much data stands behind each card (iOS `countBasis`), over the window each card actually shows.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val basis by produceState<CoreDataBasis.Lines?>(null, all, range, today) {
+            value = withContext(Dispatchers.IO) {
+                runCatching {
+                    CoreDataBasis.lines(context, today, listOf(
+                        CoreRead.Metric.Charge to "recovery", CoreRead.Metric.Effort to "strain", CoreRead.Metric.Rest to "rest",
+                        CoreRead.Metric.Hrv to "hrv", CoreRead.Metric.RestingHr to "rhr",
+                    ).map { (m, key) ->
+                        val (pts, eff) = resolveWindow(all[m].orEmpty(), range, today)
+                        CoreDataBasis.Item(key, key, pts.map { it.day }, windowDays = eff.days)
+                    })
+                }.getOrNull()
+            }
         }
+        val tall = width != ForgeWidth.Compact
+        // iOS `scoreCard`: Charge, Effort and Rest in one card, chosen with the capsules on top.
+        var scoreName by rememberSaveable { mutableStateOf(TrendScore.Charge.name) }
+        ScoreCard(TrendScore.valueOf(scoreName), { scoreName = it.name }, all, range, today, summary, summaryDays,
+                  basis, tall, effortFormat, onMore = { detail = it })
         // iOS `heartSignals`: heart rate variability and resting heart rate side by side, each with its range average,
-        // the move against the window before (the summary's own row, as iOS's `moveBadge`) and its line.
-        SectionHeader(stringResource(R.string.forge_mcat_heart))
+        // the move against the window before (the summary's own row, as iOS's `moveBadge`) and its line. A tap opens
+        // the measure.
+        SectionHeader(StudioText.t("Heart"))
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             listOf(
-                Triple(CoreRead.Metric.Hrv, R.string.today_card_hrv to R.string.forge_unit_ms, colors.accent),
-                Triple(CoreRead.Metric.RestingHr, R.string.forge_tr_rhr to R.string.forge_unit_bpm, colors.heart),
+                Triple(CoreRead.Metric.Hrv, StudioText.t("HRV") to stringResource(R.string.forge_unit_ms), colors.accent),
+                Triple(CoreRead.Metric.RestingHr, StudioText.t("Resting heart rate") to stringResource(R.string.forge_unit_bpm), colors.heart),
             ).forEach { (metric, names, tint) ->
                 val pts = window(metric)
+                val shownLine by produceState(pts, pts, weeklyLine) {
+                    value = if (weeklyLine) withContext(Dispatchers.IO) { CoreTrendWindow.weekly(pts, firstWeekday) } else pts
+                }
                 val mean = pts.map { it.value }.average().takeIf { pts.isNotEmpty() }
                 val key = if (metric == CoreRead.Metric.Hrv) "hrv" else "rhr"
-                val change = wholePercent(summary?.rows?.firstOrNull { it.key == key }?.change)
+                val row = summary?.rows?.firstOrNull { it.key == key }
                 MetricTile(
                     icon = if (metric == CoreRead.Metric.Hrv) Icons.Rounded.MonitorHeart else Icons.Rounded.Favorite,
-                    tint = tint, label = stringResource(names.first), value = mean?.roundToInt()?.toString(),
-                    unit = stringResource(names.second), noData = stringResource(R.string.forge_no_data),
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    delta = change?.let { (if (it > 0) "+" else "") + "$it %" },
-                    below = if (pts.size >= 2) {
-                        { com.noop.ui.Sparkline(pts.map { it.value }, Modifier.padding(top = ForgeMetrics.space2), tint) }
+                    tint = tint, label = names.first, value = mean?.roundToInt()?.toString(),
+                    unit = names.second,
+                    // A tile with nothing stored says what is missing (iOS `emptyBadge`), never a bare dash.
+                    noData = basis?.items?.get(key)?.emptyLine ?: stringResource(R.string.forge_no_data),
+                    modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(ForgeMetrics.cardRadius))
+                        .clickable { detail = metric },
+                    delta = row?.let { moveBadge(it) },
+                    below = if (shownLine.size >= 2) {
+                        { com.noop.ui.Sparkline(shownLine.map { it.value }, Modifier.padding(top = ForgeMetrics.space2), tint) }
                     } else null,
                 )
             }
         }
-        // iOS `weekSection`: the week in review sits below the range charts.
-        WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
-        LargeRow(Icons.Rounded.BarChart, ForgeTokens.Color.systemOrange.resolve(),
-                 stringResource(R.string.forge_tr_training_history), stringResource(R.string.forge_tr_training_history_sub)) {
-            history = true
+        // One quiet line under both heart tiles (iOS `heartBasisLine`).
+        basis?.heart?.let {
+            Text(it, style = Forge.type.caption, color = colors.textTertiary, modifier = Modifier.padding(horizontal = 4.dp))
         }
+        // iOS `otherMeasures`: every other measure the summary reads, those that moved first, the steady ones in a line.
+        OtherMeasures(summary) { row -> openMeasure(row) }
+        // iOS `weekSection`: the week in review sits below the measures.
+        WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
         // `TrendsView.yearStrip`: at least a year of Charge, all of it on ALL.
         YearCalendarCard(all[CoreRead.Metric.Charge].orEmpty(), range, today)
-        // `exportReportRow`: ryanbr's Android report export (range picker and PDF), in the Forge colours.
-        ForgeExportReportCard(viewModel)
+        // iOS `moreSection`: the long training history and the one-page report, as two rows.
+        SectionHeader(StudioText.t("More"))
+        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            TrendsMoreRow(Icons.Rounded.EventRepeat, colors.effort, StudioText.t("Training history"),
+                          StudioText.t("Strength, cardio and session load over months and years")) { history = true }
+            HorizontalDivider(Modifier.padding(start = 56.dp), color = colors.divider)
+            TrendsMoreRow(Icons.Rounded.Description, colors.accent, StudioText.t("Export trends report"),
+                          StudioText.t("A one-page PDF to keep or share")) { reportOpen = true }
+        }
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
     if (history) {
         ForgeOverlayPage(onDismiss = { history = false }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeTrainingHistoryPage(onClose = { history = false }) }
         }
+    }
+    if (reportOpen) {
+        ForgeOverlayPage(onDismiss = { reportOpen = false }) {
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                           .padding(WindowInsets.systemBars.asPaddingValues())
+                           .padding(horizontal = ForgeMetrics.screenPadding),
+                       verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    PageTitle(StudioText.t("Export trends report"), onBack = { reportOpen = false })
+                    ForgeExportReportCard(viewModel)
+                }
+            }
+        }
+    }
+    if (exploreOpen) {
+        ForgeOverlayPage(onDismiss = { exploreOpen = false }) {
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                Hosted(stringResource(R.string.nav_explore), onBack = { exploreOpen = false }) {
+                    com.noop.ui.TrendsExploreScreen(viewModel)
+                }
+            }
+        }
+    }
+    ForgeMetricDetail(detail, viewModel) { detail = null }
+}
+
+/** The three scores Trends' score card switches between (iOS `ForgeTrendsView.Score`). */
+private enum class TrendScore(val metric: CoreRead.Metric, val labelRes: Int, val seriesKey: String) {
+    Charge(CoreRead.Metric.Charge, R.string.forge_charge, "recovery"),
+    Effort(CoreRead.Metric.Effort, R.string.forge_effort, "strain"),
+    Rest(CoreRead.Metric.Rest, R.string.forge_rest, "rest"),
+}
+
+@Composable
+private fun TrendScore.tint(): Color = when (this) {
+    TrendScore.Charge -> Forge.colors.charge
+    TrendScore.Effort -> Forge.colors.effort
+    TrendScore.Rest -> Forge.colors.rest
+}
+
+/** A heart signal's move from the summary's own row (iOS `moveBadge`): "Steady", or the arrow and the percent. */
+@Composable
+private fun moveBadge(row: CoreTrendsChange.Row): String {
+    val pct = abs(row.change * 100).roundToInt()
+    return if (row.verdict == CoreTrendsChange.Verdict.Steady) StudioText.t("Steady")
+        else (if (row.change > 0) "↑ " else "↓ ") + "$pct %"
+}
+
+/**
+ * iOS `scoreCard`: the chosen score's average over the range, its move against the span before, its line (weekly
+ * means from three months on, through the core, so a quarter reads as a shape rather than a comb), how much data
+ * stands behind it, and the way to the score's own page.
+ */
+@Composable
+private fun ScoreCard(score: TrendScore, onScore: (TrendScore) -> Unit, all: Map<CoreRead.Metric, List<CoreRead.Point>>,
+                      range: TrendRange, today: LocalDate, summary: CoreTrendsChange.Summary?, summaryDays: Int,
+                      basis: CoreDataBasis.Lines?, tall: Boolean, effortFormat: (Double) -> String,
+                      onMore: (CoreRead.Metric) -> Unit) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    val locale = Locale.getDefault()
+    // The window falls back to the next wider range that holds a reading; the chart's span and dates follow the
+    // range actually shown, never the one picked, so a widened month is not squeezed into a week's axis.
+    val (pts, shownRange) = resolveWindow(all[score.metric].orEmpty(), range, today)
+    val weekly = (shownRange.days ?: 366) >= 90
+    val firstWeekday = if (WeekStartPrefs.sundayFirst(context)) 1 else 2
+    val shown by produceState(pts, pts, weekly, firstWeekday) {
+        value = if (weekly) withContext(Dispatchers.IO) { CoreTrendWindow.weekly(pts, firstWeekday) } else pts
+    }
+    val format: (Double) -> String = if (score == TrendScore.Effort) effortFormat else WHOLE_NUMBER
+    // Charge and Effort read the summary's own rows; Rest, which the summary does not carry, goes through the same
+    // resolver over the same two spans (iOS `changeBadge`).
+    // The whole Rest series: the span before the window lies outside it, so the windowed points could never answer.
+    val restAll = all[TrendScore.Rest.metric].orEmpty()
+    val restMove by produceState<CoreTrendWindow.Change?>(null, restAll, summaryDays) {
+        value = withContext(Dispatchers.IO) { CoreTrendWindow.span(restAll, summaryDays, today.toString()) }
+    }
+    val change: Pair<Double, Boolean?>? = when (score) {
+        TrendScore.Rest -> restMove?.relative?.let { rel -> rel to (if (abs(rel) < 0.02) null else rel > 0) }
+        else -> summary?.rows?.firstOrNull { it.key == score.seriesKey }?.let { row ->
+            row.change to when (row.verdict) {
+                CoreTrendsChange.Verdict.Better -> true
+                CoreTrendsChange.Verdict.Worse -> false
+                else -> null
+            }
+        }
+    }
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TrendScore.entries.forEach { s ->
+                val on = s == score
+                val tint = s.tint()
+                Row(Modifier.heightIn(min = 34.dp)
+                        .background(if (on) tint.copy(alpha = 0.18f) else Color.Transparent, RoundedCornerShape(percent = 50))
+                        .clip(RoundedCornerShape(percent = 50))
+                        .clickable(role = Role.Tab) { onScore(s) }
+                        .semantics { selected = on }
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).background(tint, CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(s.labelRes), style = Forge.type.subhead.copy(
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
+                         color = if (on) colors.text else colors.textSecondary, maxLines = 1)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        if (pts.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(format(pts.map { it.value }.average()),
+                     style = Forge.type.title1.copy(fontSize = 40.sp, fontWeight = FontWeight.SemiBold), color = colors.text)
+                Spacer(Modifier.width(8.dp))
+                Text(StudioText.t("average"), style = Forge.type.subhead, color = colors.textSecondary)
+                Spacer(Modifier.weight(1f))
+                change?.let { (rel, good) ->
+                    val pct = abs(rel * 100).roundToInt()
+                    val tone = when (good) { true -> colors.chargeInk; false -> colors.effort; null -> colors.textSecondary }
+                    Row(Modifier.heightIn(min = 28.dp).background(tone.copy(alpha = 0.12f), RoundedCornerShape(percent = 50))
+                            .padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (pct == 0) "=" else if (rel > 0) "↑" else "↓",
+                             style = Forge.type.footnote.copy(fontWeight = FontWeight.Bold), color = tone)
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.forge_ed_pct, pct), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = tone)
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+        if (pts.isEmpty() && basis != null) {
+            // Nothing stored for this score at all: say what is missing rather than draw an empty curve.
+            Box(Modifier.fillMaxWidth().heightIn(min = 120.dp).background(colors.heroFill, RoundedCornerShape(ForgeMetrics.space3))
+                    .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                Text(basis.items[score.seriesKey]?.emptyState ?: stringResource(R.string.forge_not_enough_days),
+                     style = Forge.type.body, color = colors.textSecondary, textAlign = TextAlign.Center)
+            }
+        } else if (shown.size >= 2) {
+            val values = pts.map { it.value }
+            val lo = if (score == TrendScore.Effort) floor(values.min() / 5) * 5 else 0.0
+            val hi = if (score == TrendScore.Effort) ceil(values.max() / 5) * 5 + (if (values.max() == values.min()) 5 else 0) else 100.0
+            val first = shownRange.days?.let { today.minusDays(it - 1L) } ?: LocalDate.parse(pts.first().day)
+            val span = (today.toEpochDay() - first.toEpochDay() + 1).toInt()
+            Row(Modifier.fillMaxWidth().height(if (tall) 200.dp else 170.dp)) {
+                Column(Modifier.widthIn(min = 32.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+                    Text(format(hi), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
+                    Text(format((hi + lo) / 2), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
+                    Text(format(lo), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1, softWrap = false)
+                }
+                LineChart(shown, span, lo, hi, values.average(), score.tint(), Modifier.weight(1f).fillMaxSize())
+            }
+            val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON), locale)
+            Row(Modifier.fillMaxWidth().padding(start = 32.dp, top = ForgeMetrics.space1)) {
+                Text(first.format(f), style = Forge.type.caption, color = colors.textTertiary)
+                Spacer(Modifier.weight(1f))
+                Text(today.format(f), style = Forge.type.caption, color = colors.textTertiary)
+            }
+        } else {
+            Box(Modifier.fillMaxWidth().heightIn(min = 120.dp).background(colors.heroFill, RoundedCornerShape(ForgeMetrics.space3)),
+                contentAlignment = Alignment.Center) {
+                Text(StudioText.t("Not enough data for this window."), style = Forge.type.body, color = colors.textSecondary)
+            }
+        }
+        if (pts.isNotEmpty()) {
+            val parts = listOfNotNull(if (weekly && shown.size >= 2) StudioText.t("Weekly averages") else null,
+                                      basis?.items?.get(score.seriesKey)?.line)
+            if (parts.isNotEmpty()) {
+                Spacer(Modifier.height(ForgeMetrics.space2))
+                Text(parts.joinToString(" · "), style = Forge.type.caption, color = colors.textTertiary)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        val title = stringResource(score.labelRes)
+        Row(Modifier.fillMaxWidth().clickable { onMore(score.metric) }.padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(StudioText.t("More about %@", title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                 color = colors.accent)
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+/**
+ * iOS `otherMeasures`: every measure the summary reads beyond the scores and the heart, in one card: those that moved
+ * with their before and after and how many readings stand behind the recent span, then the steady ones in one line.
+ */
+@Composable
+private fun OtherMeasures(summary: CoreTrendsChange.Summary?, onOpen: (CoreTrendsChange.Row) -> Unit) {
+    val colors = Forge.colors
+    val others = summary?.rows.orEmpty().filter { it.key !in TRENDS_SHOWN_ABOVE && it.title.isNotEmpty() }
+    if (others.isEmpty()) return
+    val moved = others.filter { it.verdict != CoreTrendsChange.Verdict.Steady }
+    val steady = others.filter { it.verdict == CoreTrendsChange.Verdict.Steady }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionHeader(StudioText.t("Other measures"))
+        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            moved.forEachIndexed { i, row ->
+                if (i > 0) HorizontalDivider(Modifier.padding(start = 60.dp), color = colors.divider)
+                val tint = measureTint(row.key)
+                val tone = when (row.verdict) {
+                    CoreTrendsChange.Verdict.Better -> colors.chargeInk
+                    CoreTrendsChange.Verdict.Worse -> colors.effort
+                    else -> colors.textSecondary
+                }
+                val pct = abs(row.change * 100).roundToInt()
+                Row(Modifier.fillMaxWidth().clickable { onOpen(row) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(32.dp).background(tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(measureIcon(row.key), null, tint = tint, modifier = Modifier.size(17.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(row.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+                             maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.forge_ch_from_to, row.before, row.now), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
+                        if (row.readingsLine.isNotEmpty()) {
+                            Text(row.readingsLine, style = Forge.type.caption, color = colors.textTertiary, maxLines = 1)
+                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Row(Modifier.heightIn(min = 24.dp).background(tone.copy(alpha = 0.12f), RoundedCornerShape(percent = 50))
+                            .padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (row.change > 0) "↑" else "↓", style = Forge.type.caption.copy(fontWeight = FontWeight.Bold), color = tone)
+                        Spacer(Modifier.width(3.dp))
+                        Text(stringResource(R.string.forge_ed_pct, pct), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tone)
+                    }
+                    Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+                }
+            }
+            if (steady.isNotEmpty()) {
+                if (moved.isNotEmpty()) HorizontalDivider(Modifier.padding(start = 16.dp), color = colors.divider)
+                val names = android.icu.text.ListFormatter.getInstance(Locale.getDefault()).format(steady.map { it.title })
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.Top) {
+                    Text("=", style = Forge.type.subhead.copy(fontWeight = FontWeight.Bold), color = colors.textTertiary)
+                    Spacer(Modifier.width(10.dp))
+                    Text(StudioText.t("Holding steady: %@", names), style = Forge.type.subhead, color = colors.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+/** The measures the score card and the heart tiles already show (iOS `ForgeTrendsView.shownAbove`). */
+private val TRENDS_SHOWN_ABOVE = setOf("recovery", "strain", "hrv", "rhr")
+
+/** One row of the "More" card: a tinted symbol, a title, a line under it and a chevron (iOS `ForgeRow`). */
+@Composable
+private fun TrendsMoreRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onClick: () -> Unit) {
+    val colors = Forge.colors
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(28.dp).background(tint, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(16.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Forge.type.body, color = colors.text)
+            Text(subtitle, style = Forge.type.footnote, color = colors.textSecondary)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -270,6 +582,7 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
     val earliest = all.values.flatten().minOfOrNull { it.day }?.let(LocalDate::parse) ?: today
     val minOffset = -(java.time.temporal.ChronoUnit.WEEKS.between(earliest, today)).toInt()
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        SectionHeader(StudioText.t("Week by week"))
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onStep(maxOf(minOffset, offset - 1)) }, enabled = offset > minOffset) {
                 Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.forge_tr_prev_week),
@@ -315,17 +628,8 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
                 }
             }
         }
-        if (digest.focalPoints.isNotEmpty()) {
-            ForgeCard(Modifier.fillMaxWidth()) {
-                digest.focalPoints.forEach { line ->
-                    Row(verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Rounded.AutoAwesome, null, tint = colors.accent, modifier = Modifier.size(18.dp).padding(top = 2.dp))
-                        Spacer(Modifier.width(ForgeMetrics.space2))
-                        Text(line, style = Forge.type.subhead, color = colors.text)
-                    }
-                }
-            }
-        }
+        // iOS `TrendsWeekByDay`: how the week got to its means, one row of seven bars each for the three scores.
+        WeekByDay(all, digest.weekStart)
         // "Share recap": iOS shares the card as an image; Android hands the same recap to the share sheet as text.
         val title = when (offset) {
             0 -> stringResource(R.string.forge_tr_this_week)
@@ -336,22 +640,79 @@ private fun WeekReview(all: Map<CoreRead.Metric, List<CoreRead.Point>>, today: L
                             stringResource(R.string.forge_effort) to WeeklyMetric.EFFORT,
                             stringResource(R.string.forge_rest) to WeeklyMetric.REST)
         val chooser = stringResource(R.string.forge_tr_share_recap)
-        androidx.compose.material3.Button(colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-            containerColor = colors.surface, contentColor = colors.text), onClick = {
+        // A plain accent link, as iOS draws "Share recap" under the week.
+        Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable {
             val text = buildString {
                 appendLine("NOOP · $title (${weekRange(digest.weekStart, digest.weekEnd)})")
                 labels.forEach { (label, metric) ->
                     digest.summary(metric)?.thisWeek?.takeIf { it.n > 0 }?.let { appendLine("$label: ${it.mean.roundToInt()}") }
                 }
-                digest.focalPoints.forEach { appendLine("• $it") }
             }.trim()
             val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(android.content.Intent.EXTRA_TEXT, text)
             context.startActivity(android.content.Intent.createChooser(send, chooser))
-        }) {
-            Icon(Icons.Rounded.IosShare, null, modifier = Modifier.size(18.dp))
+        }.padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.IosShare, null, tint = colors.accent, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(chooser, style = Forge.type.headline)
+            Text(chooser, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+        }
+    }
+}
+
+/**
+ * The week day by day (iOS `TrendsWeekByDay`): seven bars from the week's first day for Charge, Effort and Rest. A
+ * day without a score is a small mark on the baseline, never a zero bar.
+ */
+@Composable
+private fun WeekByDay(all: Map<CoreRead.Metric, List<CoreRead.Point>>, weekStart: String) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    val locale = Locale.getDefault()
+    val start = runCatching { LocalDate.parse(weekStart) }.getOrNull() ?: return
+    val keys = (0..6).map { start.plusDays(it.toLong()) }
+    val factor = effortDisplayFactor(UnitPrefs.effortScale(context))
+    val effortMax = 100.0 * factor
+    fun row(m: CoreRead.Metric) = all[m].orEmpty().associate { it.day to it.value }.let { by -> keys.map { by[it.toString()] } }
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(StudioText.t("By day"), style = Forge.type.headline, color = colors.text)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        listOf(
+            Triple(stringResource(R.string.forge_charge), colors.charge, row(CoreRead.Metric.Charge) to 100.0),
+            Triple(stringResource(R.string.forge_effort), colors.effort, row(CoreRead.Metric.Effort).map { v -> v?.let { it * factor } } to effortMax),
+            Triple(stringResource(R.string.forge_rest), colors.rest, row(CoreRead.Metric.Rest) to 100.0),
+        ).forEach { (name, tint, data) ->
+            val (values, max) = data
+            Row(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space3).semantics(mergeDescendants = true) {
+                    contentDescription = name + ": " + values.joinToString(", ") { it?.roundToInt()?.toString() ?: "–" }
+                }, verticalAlignment = Alignment.Bottom) {
+                Text(name, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
+                     modifier = Modifier.width(58.dp))
+                Spacer(Modifier.width(ForgeMetrics.space2))
+                Row(Modifier.weight(1f).height(34.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.Bottom) {
+                    values.forEach { v ->
+                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
+                            if (v != null) {
+                                val fraction = (v / max).coerceIn(0.04, 1.0).toFloat()
+                                Box(Modifier.fillMaxWidth().fillMaxHeight(fraction)
+                                        .background(tint.copy(alpha = 0.85f), RoundedCornerShape(3.dp)))
+                            } else {
+                                Box(Modifier.fillMaxWidth().height(3.dp).background(colors.divider, RoundedCornerShape(50)))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.width(58.dp + ForgeMetrics.space2))
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                keys.forEach { d ->
+                    Text(d.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale),
+                         style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center,
+                         modifier = Modifier.weight(1f))
+                }
+            }
         }
     }
 }
@@ -380,7 +741,7 @@ private fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric
     val colors = Forge.colors
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         // The label keeps its domain's colour; only the ring follows the value (`DigestOrganicRingRow.cell`).
-        Text(stringResource(labelRes).uppercase(), style = Forge.type.overline, color = labelTint, maxLines = 1)
+        Text(stringResource(labelRes), style = Forge.type.overline, color = labelTint, maxLines = 1)
         Box(Modifier.fillMaxWidth().height(diameter), contentAlignment = Alignment.Center) {
             OrganicRing(s?.thisWeek?.takeIf { it.n > 0 }?.mean, tint, diameter, metric, Modifier.requiredSize(diameter), format)
         }
@@ -399,47 +760,35 @@ private fun WeekRing(labelRes: Int, s: WeeklyMetricSummary?, tint: Color, metric
     }
 }
 
-/** The range pills with the trailing caption beside them and the reading count below (`TrendsView.rangeBar`). */
+/** The range pills (iOS `ForgeTrendsView.rangePicker`): one capsule, the chosen range filled in the accent. */
 @Composable
-private fun RangeBar(range: TrendRange, charge: List<CoreRead.Point>, today: LocalDate, onPick: (TrendRange) -> Unit) {
+private fun RangeBar(range: TrendRange, onPick: (TrendRange) -> Unit) {
     val colors = Forge.colors
-    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).background(colors.heroFill, RoundedCornerShape(percent = 50)).padding(3.dp)) {
-                TrendRange.entries.forEach { r ->
-                    val selected = r == range
-                    Box(Modifier.weight(1f).height(36.dp)
-                            .background(if (selected) colors.surfaceTop else Color.Transparent, RoundedCornerShape(percent = 50))
-                            .clickable(role = Role.Tab) { onPick(r) },
-                        contentAlignment = Alignment.Center) {
-                        Text(stringResource(r.labelRes), style = Forge.type.subhead,
-                             color = if (selected) colors.text else colors.textSecondary, maxLines = 1)
-                    }
-                }
-            }
-            Spacer(Modifier.width(ForgeMetrics.space2))
-            Column {
-                if (range.days != null) {
-                    Text(stringResource(R.string.forge_tr_trailing).uppercase(), style = Forge.type.overline, color = Forge.sceneInk.secondary)
-                    Text(stringResource(R.string.forge_tr_n_days, range.days).uppercase(), style = Forge.type.overline,
-                         color = Forge.sceneInk.secondary)
-                } else Text(stringResource(R.string.forge_tr_all_history).uppercase(), style = Forge.type.overline,
-                            color = Forge.sceneInk.secondary)
+    Row(Modifier.fillMaxWidth().background(colors.surface.copy(alpha = 0.72f), RoundedCornerShape(percent = 50)).padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        TrendRange.entries.forEach { r ->
+            val selected = r == range
+            Box(Modifier.weight(1f).heightIn(min = 34.dp)
+                    .background(if (selected) colors.accent else Color.Transparent, RoundedCornerShape(percent = 50))
+                    .clip(RoundedCornerShape(percent = 50))
+                    .clickable(role = Role.Tab) { onPick(r) }
+                    .semantics { this.selected = selected },
+                contentAlignment = Alignment.Center) {
+                Text(rangeShort(r), style = Forge.type.footnote.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold),
+                     color = if (selected) colors.onAccent else colors.textSecondary, maxLines = 1)
             }
         }
-        val (window, effective) = resolveWindow(charge, range, today)
-        val n = window.size
-        val widened = effective != range
-        val name = stringResource(effective.nameRes)
-        Text(when {
-                widened && n == 1 -> stringResource(R.string.forge_tr_one_widened, name)
-                widened -> stringResource(R.string.forge_tr_widened, n, name)
-                n == 1 -> stringResource(R.string.forge_tr_one_reading, name)
-                else -> stringResource(R.string.forge_tr_readings, n, name)
-            },
-             style = Forge.type.footnote,
-             color = if (widened) ForgeTokens.StrandPalette.statusWarning.resolve() else Forge.sceneInk.tertiary)
     }
+}
+
+/** The pill's word for a range, as iOS's `rangeShort`. */
+private fun rangeShort(r: TrendRange): String = when (r) {
+    TrendRange.Week -> StudioText.t("Week")
+    TrendRange.Month -> StudioText.t("Month")
+    TrendRange.Quarter -> StudioText.t("3 mo.")
+    TrendRange.Half -> StudioText.t("6 mo.")
+    TrendRange.Year -> StudioText.t("Year")
+    TrendRange.All -> StudioText.t("All")
 }
 
 /**
@@ -450,7 +799,8 @@ private fun RangeBar(range: TrendRange, charge: List<CoreRead.Point>, today: Loc
 @Composable
 private fun RangeCard(title: String, subtitle: String, unit: String, points: List<CoreRead.Point>, range: TrendRange,
                       today: LocalDate, tint: Color, higherIsBetter: Boolean?, tall: Boolean,
-                      format: (Double) -> String = WHOLE_NUMBER, fixedRange: ClosedFloatingPointRange<Double>? = null) {
+                      format: (Double) -> String = WHOLE_NUMBER, fixedRange: ClosedFloatingPointRange<Double>? = null,
+                      basis: CoreDataBasis.Line? = null) {
     val colors = Forge.colors
     val locale = Locale.getDefault()
     // `TrendsView.periodChange` through the core (`TrendWindow.halves`): the later half of the shown readings against
@@ -461,7 +811,7 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text(title.uppercase(), style = Forge.type.overline, color = colors.textSecondary, maxLines = 1,
+                Text(title, style = Forge.type.overline, color = colors.textSecondary, maxLines = 1,
                      overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary)
             }
@@ -475,7 +825,12 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
         }
         if (points.size < 2) {
             Spacer(Modifier.height(ForgeMetrics.space2))
-            Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = colors.textTertiary)
+            // Nothing stored at all says what is missing and when it fills (iOS `DataBasisWording.emptyState`).
+            Text(if (points.isEmpty() && basis != null) basis.emptyState else stringResource(R.string.forge_not_enough_days),
+                 style = Forge.type.body, color = colors.textTertiary)
+            if (points.isNotEmpty()) basis?.line?.let {
+                Text(it, style = Forge.type.caption, color = colors.textTertiary)
+            }
             return@ForgeCard
         }
         Spacer(Modifier.height(ForgeMetrics.space4))
@@ -498,6 +853,10 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
             Text(first.format(f), style = Forge.type.caption, color = colors.textTertiary)
             Spacer(Modifier.weight(1f))
             Text(today.format(f), style = Forge.type.caption, color = colors.textTertiary)
+        }
+        // How much data stands behind the line (iOS: "Weekly averages · 42 nights behind this").
+        basis?.line?.let {
+            Text(it, style = Forge.type.caption, color = colors.textTertiary, modifier = Modifier.padding(start = 32.dp))
         }
         move?.absolute?.takeIf { kotlin.math.abs(it) > 0.0001 }?.let { d ->
             val chip = when {
@@ -552,7 +911,7 @@ private fun TrendCard(titleRes: Int, unit: String, current: List<CoreRead.Point>
     val colors = Forge.colors
     val locale = Locale.getDefault()
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(titleRes).uppercase(), style = Forge.type.overline, color = colors.textSecondary,
+        Text(stringResource(titleRes), style = Forge.type.overline, color = colors.textSecondary,
              maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(ForgeMetrics.space1))
         val avg = average
@@ -714,6 +1073,65 @@ internal fun ForgeHostedTrend(metric: CoreRead.Metric) {
               LocalDate.now(), tint as Color, better as Boolean?, tall = false)
 }
 
+/** How much stored data stands behind a measure (`basis.lines`, the iPhone's `DataBasisWording`). */
+internal object CoreDataBasis {
+    data class Item(val id: String, val key: String, val dayKeys: List<String> = emptyList(), val windowDays: Int? = null,
+                    val weeks: Int? = null, val readings: Int? = null)
+    data class Line(val line: String?, val emptyLine: String, val emptyState: String, val nothingRecent: String?)
+    data class Lines(val items: Map<String, Line>, val heart: String?)
+
+    /** The wearer's week start as the core counts weeks: 1 Sunday, 2 Monday. */
+    fun firstWeekday(context: android.content.Context): Int =
+        if (com.noop.ui.NoopPrefs.of(context).getString("training.weekStartsOn", null) == "sunday") 1 else 2
+
+    fun lines(context: android.content.Context, today: LocalDate, items: List<Item>): Lines? {
+        val args = org.json.JSONObject().put("today", today.toString()).put("firstWeekday", firstWeekday(context))
+            .put("items", org.json.JSONArray(items.map { i ->
+                org.json.JSONObject().put("id", i.id).put("key", i.key).put("dayKeys", org.json.JSONArray(i.dayKeys)).apply {
+                    i.windowDays?.let { put("windowDays", it) }
+                    i.weeks?.let { put("weeks", it) }
+                    i.readings?.let { put("readings", it) }
+                }
+            }))
+        val o = com.noop.core.SwiftCore.call("basis.lines", args.toString())
+            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return null
+        fun org.json.JSONObject.s(k: String) = if (!has(k) || isNull(k)) null else optString(k)
+        val raw = o.optJSONObject("items") ?: return null
+        val map = raw.keys().asSequence().associateWith { k ->
+            val l = raw.getJSONObject(k)
+            Line(l.s("line"), l.optString("emptyLine"), l.optString("emptyState"), l.s("nothingRecent"))
+        }
+        return Lines(map, o.s("heart"))
+    }
+}
+
+/** The worn view of the Trends calendar from the core (`trends.wearCalendar`), words included. */
+internal object CoreWearCalendar {
+    /** How strongly a worn but quiet day is filled (iOS `ForgeWearStrip.wornOpacity`). */
+    const val WORN_ALPHA = 0.38f
+
+    data class Calendar(val states: String, val firstDay: LocalDate?, val title: String, val caption: String,
+                        val summary: String, val chargeLabel: String, val wornLabel: String, val viewLabel: String,
+                        val legendNotWorn: String, val legendWorn: String, val legendActive: String) {
+        /** 'n', 'w' or 'a' for a day in the calendar, null before its first day or after its last. */
+        fun state(day: LocalDate): Char? {
+            val first = firstDay ?: return null
+            val i = (day.toEpochDay() - first.toEpochDay()).toInt()
+            return states.getOrNull(i)
+        }
+    }
+
+    fun read(span: Int): Calendar? {
+        val o = com.noop.core.SwiftCore.call("trends.wearCalendar", org.json.JSONObject().put("span", span).toString())
+            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return null
+        return Calendar(o.optString("states"),
+                        if (o.isNull("firstDay") || !o.has("firstDay")) null else runCatching { LocalDate.parse(o.getString("firstDay")) }.getOrNull(),
+                        o.optString("title"), o.optString("caption"), o.optString("summary"), o.optString("chargeLabel"),
+                        o.optString("wornLabel"), o.optString("viewLabel"), o.optString("legendNotWorn"),
+                        o.optString("legendWorn"), o.optString("legendActive"))
+    }
+}
+
 /**
  * The year calendar of Charge as iOS draws it (`YearHeatStrip` in `TrendsView.yearStrip`): weeks as columns, Monday
  * first, each day tinted by its Charge on the recovery scale, days without one as a faint square; at least a year,
@@ -729,16 +1147,31 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
     val monday = start.minusDays((start.dayOfWeek.value - 1).toLong())
     val weeks = ((today.toEpochDay() - monday.toEpochDay()) / 7 + 1).toInt()
     val scored = (0 until span).count { byDay.containsKey(start.plusDays(it.toLong()).toString()) }
-    val title = if (range == TrendRange.All && span > 365) stringResource(R.string.forge_tr_charge_all)
-                else stringResource(R.string.forge_tr_charge_year)
+    val chargeTitle = if (range == TrendRange.All && span > 365) stringResource(R.string.forge_tr_charge_all)
+                      else stringResource(R.string.forge_tr_charge_year)
     val locale = Locale.getDefault()
+    // The second view: which days the strap was worn and which of those were active (iOS `ForgeWearStrip`), from the
+    // core's `WearCalendar`. Read once the view is chosen.
+    var worn by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    val wear by produceState<CoreWearCalendar.Calendar?>(null, span, revision) {
+        value = withContext(Dispatchers.IO) { runCatching { CoreWearCalendar.read(span) }.getOrNull() }
+    }
+    val wc = wear
+    val title = if (worn && wc != null) wc.title else chargeTitle
     ForgeCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.forge_tr_calendar).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
-                Text(title, style = Forge.type.headline, color = colors.text)
-            }
-            Text(stringResource(R.string.forge_tr_n_days, scored), style = Forge.type.footnote, color = colors.textTertiary)
+        // The caption under the title, as on the iPhone: beside it, a long worn caption squeezed the title into a
+        // break in the middle of the word.
+        Column {
+            Text(stringResource(R.string.forge_tr_calendar), style = Forge.type.overline, color = colors.textSecondary)
+            Text(title, style = Forge.type.headline, color = colors.text, maxLines = 1)
+            Text(if (worn && wc != null) wc.caption else stringResource(R.string.forge_tr_n_days, scored),
+                 style = Forge.type.footnote, color = colors.textTertiary)
+        }
+        if (wc != null) {
+            Spacer(Modifier.height(ForgeMetrics.space2))
+            ForgeSegmented(listOf(wc.chargeLabel, wc.wornLabel), if (worn) 1 else 0,
+                           Modifier.fillMaxWidth().semantics { contentDescription = wc.viewLabel }) { worn = it == 1 }
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
         val cell = 12.dp; val gap = 3.dp; val label = 12.dp
@@ -747,7 +1180,16 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
         val inset = colors.inset
         val text = colors.textTertiary
         val textPx = with(androidx.compose.ui.platform.LocalDensity.current) { 9.sp.toPx() }
-        Box(Modifier.fillMaxWidth().horizontalScroll(scroll)) {
+        Row {
+        // Monday, Wednesday, Friday and Sunday on the left, as iOS labels its rows.
+        Box(Modifier.width(22.dp).height(label + (cell + gap) * 7)) {
+            listOf(0, 2, 4, 6).forEach { d ->
+                Text(java.time.DayOfWeek.of(d + 1).getDisplayName(java.time.format.TextStyle.SHORT, locale).trimEnd('.'),
+                     style = Forge.type.caption, color = colors.textTertiary, maxLines = 1,
+                     modifier = Modifier.offset(y = label + (cell + gap) * d - 2.dp))
+            }
+        }
+        Box(Modifier.weight(1f).horizontalScroll(scroll)) {
             Canvas(Modifier.width((cell + gap) * weeks).height(label + (cell + gap) * 7)) {
                 val c = cell.toPx(); val g = gap.toPx(); val top = label.toPx()
                 val paint = android.graphics.Paint().apply { color = text.toArgb(); textSize = textPx; isAntiAlias = true }
@@ -760,15 +1202,39 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
                     for (d in 0 until 7) {
                         val day = weekStart.plusDays(d.toLong())
                         if (day.isBefore(start) || day.isAfter(today)) continue
-                        val v = byDay[day.toString()]
-                        drawRoundRect(if (v != null) colors.chargeRing(v) else inset,
+                        val fill = if (worn && wc != null) {
+                            // Worn days in the page's accent, never traffic-light colours: wearing is not good or bad.
+                            when (wc.state(day)) {
+                                'a' -> colors.accent
+                                'w' -> colors.accent.copy(alpha = CoreWearCalendar.WORN_ALPHA)
+                                'n' -> inset
+                                else -> null
+                            }
+                        } else byDay[day.toString()]?.let { colors.chargeRing(it) } ?: inset
+                        fill ?: continue
+                        drawRoundRect(fill,
                                       topLeft = Offset(w * (c + g), top + d * (c + g)), size = Size(c, c),
                                       cornerRadius = androidx.compose.ui.geometry.CornerRadius(c * 0.25f, c * 0.25f))
                     }
                 }
             }
         }
+        }
         Spacer(Modifier.height(ForgeMetrics.space3))
+        if (worn && wc != null) {
+            Row(Modifier.semantics(mergeDescendants = true) { contentDescription = wc.summary },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                listOf(inset to wc.legendNotWorn, colors.accent.copy(alpha = CoreWearCalendar.WORN_ALPHA) to wc.legendWorn,
+                       colors.accent to wc.legendActive).forEach { (fill, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(10.dp).background(fill, RoundedCornerShape(2.5.dp)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(label, style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+                    }
+                }
+            }
+            return@ForgeCard
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_tr_depleted), style = Forge.type.footnote, color = colors.textTertiary)
             Spacer(Modifier.width(ForgeMetrics.space2))
@@ -826,12 +1292,20 @@ private fun ChangeSummaryCard(days: Int, summary: CoreTrendsChange.Summary?) {
     val good = colors.charge
     val bad = colors.effort
     val quiet = colors.textTertiary
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.forge_tr_changed).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
-        Text(pluralStringResource(R.plurals.forge_tr_compared, days, days), style = Forge.type.footnote, color = colors.textSecondary)
-        Spacer(Modifier.height(ForgeMetrics.space2))
-        Text(title, style = Forge.type.title2, color = colors.text)
-        Text(detail, style = Forge.type.subhead, color = colors.textSecondary)
+    // Washed in Charge when more got better, in Effort when more got worse (iOS `overview`).
+    val wash = when { better > worse -> colors.charge; worse > better -> colors.effort; else -> null }
+    ForgeCard(Modifier.fillMaxWidth(), wash = wash) {
+        Text(pluralStringResource(R.plurals.forge_tr_compared, days, days),
+             style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        Text(title, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
+        Spacer(Modifier.height(4.dp))
+        Text(detail, style = Forge.type.body, color = colors.text)
+        // What the lead's move means, in the iPhone's words for it (`TrendsChangeSummary.meaning`).
+        loaded.lead?.let { lead -> changeMeaning(lead) }?.let {
+            Spacer(Modifier.height(6.dp))
+            Text(it, style = Forge.type.caption, color = colors.textSecondary)
+        }
         Spacer(Modifier.height(ForgeMetrics.space3))
         Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             listOf(better to good, worse to bad, steady to quiet.copy(alpha = 0.4f)).filter { it.first > 0 }.forEach { (n, c) ->
@@ -884,4 +1358,33 @@ private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
             }
         }
     }
+}
+
+/** What a measure's move means, by its verdict and direction: the iPhone's sentence for it (`TrendsChangeSummary.meaning`). */
+private fun changeMeaning(row: CoreTrendsChange.Row): String {
+    if (row.verdict == CoreTrendsChange.Verdict.Steady) {
+        return StudioText.t("No real change. Steady is good when the level is where you want it.")
+    }
+    val better = row.verdict == CoreTrendsChange.Verdict.Better
+    val key = when (row.key) {
+        "recovery" -> if (better) "Your body bounced back better on most mornings. Keep the habits that got you here."
+                      else "Your body recovered less on most mornings. An easier day or an earlier night helps it catch up."
+        "hrv" -> if (better) "Higher variability usually means your nervous system is relaxed and recovering well."
+                 else "Lower variability often follows hard training, short sleep, stress or a cold coming on."
+        "rhr" -> if (better) "A lower resting pulse is a classic sign of growing fitness and good recovery."
+                 else "A rising resting pulse can mean fatigue, stress, alcohol or a cold. Worth an easier day."
+        "sleep_total_min" -> if (better) "More sleep gives your body more time to repair. It shows up in your scores."
+                             else "Shorter nights add up. Even 30 minutes earlier to bed makes a difference."
+        "sleep_consistency" -> if (better) "Regular bed and wake times keep your body clock steady and your sleep deeper."
+                               else "Your sleep times drifted. A fixed wake time is the easiest anchor."
+        "stress" -> if (better) "Calmer days: your heart spent less time under strain outside of training."
+                    else "More strain in daily life. Short breaks and slow breathing help your body settle."
+        "steps" -> if (better) "More everyday movement is one of the strongest levers for long-term health."
+                   else "Fewer steps than before. A short walk after meals is an easy way back."
+        "strain" -> if (row.change > 0) "You trained more than before. Make sure your recovery keeps pace."
+                    else "You trained less than before. Fine for a rest week, otherwise a nudge to move."
+        "resp_rate" -> "Breathing rate at night usually stays very stable. A clear, lasting rise can be an early sign of illness."
+        else -> "Day-to-day weight is mostly water. The trend over several weeks is what counts."
+    }
+    return StudioText.t(key)
 }

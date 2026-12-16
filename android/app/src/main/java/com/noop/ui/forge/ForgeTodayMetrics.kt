@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -132,7 +134,7 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
         val editLabel = stringResource(R.string.forge_lay_edit_key_metrics)
         Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_key_metrics).uppercase(), style = Forge.type.overline, color = colors.textSecondary,
+            Text(stringResource(R.string.forge_key_metrics), style = Forge.type.overline, color = colors.textSecondary,
                  modifier = Modifier.weight(1f))
             // The window label only while detailed tiles draw a trend; otherwise nothing here shows one.
             if (detailed) {
@@ -142,7 +144,7 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
                     else -> R.string.forge_lay_14_day_trend
                 }), style = Forge.type.caption, color = colors.textTertiary, modifier = Modifier.padding(end = ForgeMetrics.space3))
             }
-            Text(stringResource(R.string.forge_lay_edit).uppercase(), style = Forge.type.overline, color = colors.accent,
+            Text(stringResource(R.string.forge_lay_edit), style = Forge.type.overline, color = colors.accent,
                  modifier = Modifier.clickable(role = Role.Button, onClick = onEdit).padding(ForgeMetrics.space2)
                      .semantics { contentDescription = editLabel })
         }
@@ -163,8 +165,8 @@ internal fun ForgeKeyMetrics(model: TodayModel?, revision: Int, onEdit: () -> Un
                        below = sparks[metric]?.let { values -> @Composable { KeyTileSpark(values, tint) } })
         }
         gridded.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                row.forEach { Tile(it, Modifier.weight(1f)) }
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                row.forEach { Tile(it, Modifier.weight(1f).fillMaxHeight()) }
                 repeat(columns - row.size) { Box(Modifier.weight(1f)) }
             }
         }
@@ -199,19 +201,22 @@ internal fun rememberKeyTiles(model: TodayModel?, metrics: Collection<KeyMetric>
     val date = model?.date ?: com.noop.ui.logicalDayNow()
     val isToday = date == com.noop.ui.logicalDayNow()
     // Weight and today's burn come from their own stores, read only while their tile is chosen.
-    val weightKg by produceState<Double?>(null, date, metrics) {
-        value = if (KeyMetric.WEIGHT !in metrics) null else withContext(Dispatchers.IO) {
+    // Every figure below opens on what it was when the tab was last shown (`produceCachedState`).
+    val tilesKey = "tiles.$date.${metrics.joinToString(",")}.$detailed.$windowDays.$latestFallback"
+    val weightKg by produceCachedState<Double?>("$tilesKey.weight", null, date, metrics) {
+        if (KeyMetric.WEIGHT !in metrics) null else withContext(Dispatchers.IO) {
             CoreBody.snapshot(context)?.weight?.lastOrNull { it.day <= date.toString() }?.value
         }
     }
-    val energyTotal by produceState<Double?>(null, date, metrics) {
-        value = if (KeyMetric.CALORIES !in metrics || !isToday) null else withContext(Dispatchers.IO) {
+    val energyTotal by produceCachedState<Double?>("$tilesKey.energy", null, date, metrics) {
+        if (KeyMetric.CALORIES !in metrics || !isToday) null else withContext(Dispatchers.IO) {
             CoreEnergyDetail.today(context, dismissedTrainingWorkouts(context))?.total
         }
     }
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val sparks by produceState<Map<KeyMetric, List<Double>>>(emptyMap(), date, metrics, detailed, windowDays, coreRevision) {
-        value = if (!detailed) emptyMap() else withContext(Dispatchers.IO) {
+    val sparks by produceCachedState<Map<KeyMetric, List<Double>>>("$tilesKey.sparks", emptyMap(),
+                                                                    date, metrics, detailed, windowDays, coreRevision) {
+        if (!detailed) emptyMap() else withContext(Dispatchers.IO) {
             val cutoff = date.minusDays(windowDays - 1L).toString(); val to = date.toString()
             // The whole history up to the day, so a sparse series can fall back to its latest measurements.
             val dismissed = if (KeyMetric.CALORIES in metrics) dismissedTrainingWorkouts(context) else emptyList()
@@ -221,7 +226,18 @@ internal fun rememberKeyTiles(model: TodayModel?, metrics: Collection<KeyMetric>
                     ?.summaries?.mapNotNull { s -> s.total?.let { s.day to it } }
                 else -> metric.series?.let { s -> CoreRead.series(s, "1970-01-01", to).map { it.day to it.value } }
             }
-            metrics.mapNotNull { m -> history(m)?.let { m to windowedSpark(it, cutoff, windowDays) } }
+            // The window alone first: with two points in it `windowedSpark` uses nothing else, so the whole history
+            // (every day since the first, for every tile, again after every data change) is read only when the
+            // window is too sparse and the tile falls back to its latest measurements. Same figures, far less work.
+            fun spark(metric: KeyMetric): List<Double>? {
+                val series = metric.series
+                if (series != null && metric != KeyMetric.WEIGHT && metric != KeyMetric.CALORIES) {
+                    val window = CoreRead.series(series, cutoff, to).map { it.day to it.value }
+                    if (window.count { it.first >= cutoff } >= 2) return windowedSpark(window, cutoff, windowDays)
+                }
+                return history(metric)?.let { windowedSpark(it, cutoff, windowDays) }
+            }
+            metrics.mapNotNull { m -> spark(m)?.let { m to it } }
                 .filter { it.second.size >= 2 }.toMap()
         }
     }
@@ -229,8 +245,9 @@ internal fun rememberKeyTiles(model: TodayModel?, metrics: Collection<KeyMetric>
     // With [latestFallback] (the new design's tiles, as iOS's `ForgeMeasureWidget` reads `values.last`), a measure
     // the day has no value for yet shows its latest one, so the small hours and a morning before the sync read a
     // figure, not "No data yet". Steps are a day total: yesterday's count is not today's (DX23876/noop#63).
-    val latest by produceState<Map<KeyMetric, Double>>(emptyMap(), date, metrics, latestFallback, coreRevision) {
-        value = if (!latestFallback) emptyMap() else withContext(Dispatchers.IO) {
+    val latest by produceCachedState<Map<KeyMetric, Double>>("$tilesKey.latest", emptyMap(),
+                                                              date, metrics, latestFallback, coreRevision) {
+        if (!latestFallback) emptyMap() else withContext(Dispatchers.IO) {
             val to = date.toString()
             metrics.mapNotNull { m ->
                 m.series?.let { s -> CoreRead.series(s, date.minusDays(60).toString(), to).lastOrNull()?.let { m to it.value } }
@@ -239,8 +256,8 @@ internal fun rememberKeyTiles(model: TodayModel?, metrics: Collection<KeyMetric>
     }
     // The wrist temperature's own latest, since it is not a Key Metric of its own: it shares the skin
     // tile with the deviation and only decides which of the two that tile leads with.
-    val latestSkinAbs by produceState<Double?>(null, date, latestFallback, coreRevision) {
-        value = if (!latestFallback) null else withContext(Dispatchers.IO) {
+    val latestSkinAbs by produceCachedState<Double?>("$tilesKey.skinAbs", null, date, latestFallback, coreRevision) {
+        if (!latestFallback) null else withContext(Dispatchers.IO) {
             CoreRead.series(CoreRead.Metric.SkinTempAbs, date.minusDays(60).toString(), date.toString()).lastOrNull()?.value
         }
     }

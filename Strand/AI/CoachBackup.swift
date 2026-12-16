@@ -47,7 +47,7 @@ enum CoachBackup {
     /// counters and this device's layout, none of which belong in a backup.
     static let carriedKeys: [String] = [
         // Who the coach is and how it speaks.
-        "coach.identity", "ai.persona", "ai.verbosity", "ai.allowEmoji", "ai.proactiveLevel",
+        "coach.identity", "ai.persona", "ai.verbosity", "ai.allowEmoji", "ai.proactiveLevel", "coach.studioWeeklyReview",
         "ai.autoSummarize", "ai.systemPrompt",
         // What it is allowed to see. Safe to carry because the master switch is not carried.
         "ai.dataConsent", "ai.toolConsent", "ai.includeOnDeviceSignals",

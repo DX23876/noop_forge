@@ -9,6 +9,8 @@ struct WatchPickerItem: Identifiable {
     enum Kind {
         case cardio(WatchCardioSport)
         case routine(TrainingRoutine)
+        /// A Studio endurance session, guided step by step.
+        case guided(StudioSession)
         case free
         /// The last page: add a sport to the list.
         case add

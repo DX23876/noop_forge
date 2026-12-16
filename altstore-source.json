@@ -20,6 +20,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "13.1.0",
+          "buildVersion": "335",
+          "date": "2026-12-14",
+          "localizedDescription": "NOOP Forge 13.1.0. See the release notes for what changed.",
+          "downloadURL": "https://github.com/DX23876/noop_forge/releases/download/v13.1.0-dx/NOOP-ios-unsigned-v13.1.0-dx.ipa",
+          "size": 194260449,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "13.0.0",
           "buildVersion": "334",
           "date": "2026-11-29",
@@ -221,12 +230,12 @@
           "NSHealthUpdateUsageDescription": "NOOP writes the metrics it computes from your strap back into Apple Health, on-device and only when you allow it."
         }
       },
-      "version": "13.0.0",
-      "buildVersion": "334",
-      "versionDate": "2026-11-29",
-      "versionDescription": "NOOP Forge 13.0.0. See the release notes for what changed.",
-      "downloadURL": "https://github.com/DX23876/noop_forge/releases/download/v13.0.0-dx/NOOP-ios-unsigned-v13.0.0-dx.ipa",
-      "size": 499289108,
+      "version": "13.1.0",
+      "buildVersion": "335",
+      "versionDate": "2026-12-14",
+      "versionDescription": "NOOP Forge 13.1.0. See the release notes for what changed.",
+      "downloadURL": "https://github.com/DX23876/noop_forge/releases/download/v13.1.0-dx/NOOP-ios-unsigned-v13.1.0-dx.ipa",
+      "size": 194260449,
       "minOSVersion": "17.0"
     }
   ]

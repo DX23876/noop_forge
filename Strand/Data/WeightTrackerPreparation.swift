@@ -39,14 +39,11 @@ enum WeightTrackerPreparation {
     /// The active weight goal, else the diet plan's goal weight: one goal weight for both (F26). The plan's own
     /// value stands in only while no weight goal exists.
     static func goal(goals: CoachGoalStore, plan: DietPlan?) -> WeightTracker.Goal? {
-        if let g = goals.activeGoals.first(where: { $0.kind == .weight }), let target = g.target {
-            let baseline = g.baseline ?? target
-            return WeightTracker.Goal(baseline: baseline, target: target, createdAt: g.createdAt, targetDate: g.targetDate,
-                                      band: g.measure?.band, storedMilestones: g.milestones.map(\.value))
-        }
-        guard let plan, plan.goal == .lose || plan.goal == .gain, let target = plan.goalWeightKg,
-              let start = WeightSeries.date(forDay: plan.startDay) else { return nil }
-        return WeightTracker.Goal(baseline: plan.startWeightKg, target: target, createdAt: start)
+        let g = goals.activeGoals.first(where: { $0.kind == .weight })
+        return WeightGoalSource.resolve(goal: g.map {
+            .init(target: $0.target, baseline: $0.baseline, createdAt: $0.createdAt, targetDate: $0.targetDate,
+                  band: $0.measure?.band, milestones: $0.milestones.map(\.value))
+        }, plan: plan)
     }
 
     /// The diet plan's pace in kg a week, signed: its percent of body weight in the plan's direction. Nil without a
@@ -78,15 +75,27 @@ enum WeightTrackerPreparation {
     /// when there is none and a goal slot is free.
     static func adoptPlanGoal(_ plan: DietPlan?, goals: CoachGoalStore, now: Date = Date()) {
         guard let plan, plan.goal == .lose || plan.goal == .gain, let target = plan.goalWeightKg else { return }
+        adoptTarget(target, losing: plan.goal == .lose, baseline: plan.startWeightKg, goals: goals, now: now)
+    }
+
+    /// A target weight from a Studio plan (the coach's `target_weight_kg`, or a plan made before C.P3.1) becomes the
+    /// weight goal's, the same way as a diet plan's: the Studio keeps no weight of its own (S49).
+    static func adoptStudioTarget(_ target: Double, currentKg: Double?, goals: CoachGoalStore, now: Date = Date()) {
+        guard target > 0 else { return }
+        let baseline = currentKg ?? target
+        adoptTarget(target, losing: target <= baseline, baseline: baseline, goals: goals, now: now)
+    }
+
+    private static func adoptTarget(_ target: Double, losing: Bool, baseline: Double, goals: CoachGoalStore, now: Date) {
         if var goal = goals.activeGoals.first(where: { $0.kind == .weight }) {
             guard goal.measure?.band == nil, goal.target.map({ abs($0 - target) > 0.05 }) ?? true else { return }
             goal.target = target
             goals.commit(goal, editingId: goal.id)
         } else {
             guard goals.canAdd(kind: .weight) == nil else { return }
-            let template = GoalCatalog.template(plan.goal == .lose ? .weightLose : .weightGain)
+            let template = GoalCatalog.template(losing ? .weightLose : .weightGain)
             goals.commit(CoachGoal(kind: .weight, title: template?.title.localizedCatalogValue ?? "Weight",
-                                   baseline: plan.startWeightKg, target: target, createdAt: now,
+                                   baseline: baseline, target: target, createdAt: now,
                                    templateId: template?.id.rawValue))
         }
     }

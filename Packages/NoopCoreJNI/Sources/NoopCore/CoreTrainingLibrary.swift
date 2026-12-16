@@ -7,12 +7,15 @@ import WhoopStore
 /// localizes labels and chooses an exercise; no records or anatomy are recalculated in Kotlin.
 public enum CoreTrainingLibrary {
     public struct Row: Encodable {
-        public var id: String, title: String, mode: String, source: String
+        /// `title` is the name to show, in the app's language (`ExerciseTitles`); `englishTitle` the stored one, which
+        /// the host's search also matches.
+        public var id: String, title: String, englishTitle: String, mode: String, source: String
         public var primaryMuscle: String?
         public var aliases: [String], region: String, primary: [String], secondary: [String], equipment: [String], matchingMuscles: [String]
         init(_ exercise: TrainingExercise) {
             let info = TrainingLibraryPreparation.Info(exercise)
-            id = exercise.id; title = exercise.title; mode = exercise.mode.rawValue; source = exercise.source.rawValue
+            id = exercise.id; title = ExerciseTitles.title(exercise); englishTitle = exercise.title
+            mode = exercise.mode.rawValue; source = exercise.source.rawValue
             primaryMuscle = info.primary.first; aliases = exercise.aliases
             region = info.region.rawValue; primary = info.primary; secondary = info.secondary; equipment = info.equipment; matchingMuscles = info.matchingMuscles
         }
@@ -70,7 +73,8 @@ public enum CoreTrainingLibrary {
 
     public static func catalog(store: WhoopStore, availableEquipment: Set<String> = []) async throws -> Catalog {
         await CoreTraining.prepare(store: store)
-        let exercises = try await store.trainingExercises()
+        // In the order of the shown names, so a translated library still reads A to Z (`ExerciseTitles`).
+        let exercises = ExerciseTitles.sortedByShownTitle(try await store.trainingExercises())
         let rows = exercises.map(Row.init)
         let rights = BundledExerciseCatalog.rights
         return Catalog(exercises: rows, muscles: TrainingMuscleCatalog.all.map(\.id),
@@ -80,6 +84,34 @@ public enum CoreTrainingLibrary {
             provider: rights.provider, licence: rights.licence, attribution: rights.attribution,
             availableExerciseIds: exercises.filter { TrainingEquipmentCatalog.matches($0.equipmentIds, available: availableEquipment) }.map(\.id),
             groups: groups(exercises))
+    }
+
+    /// One exercise the wearer has trained before, for the library's "Done before" section.
+    public struct Done: Codable, Sendable {
+        public let id: String
+        public let sessions: Int
+        public let heaviestKg: Double?
+    }
+
+    /// `training.doneBefore`: the exercises with at least one recorded session, as the iPhone's library lists them.
+    public static func doneBefore(reader: StoreReader, dismissedWorkouts: [String],
+                                  now: Int = Int(Date().timeIntervalSince1970)) async -> [Done] {
+        await CoreTraining.prepare(store: reader.store)
+        guard let exercises = try? await reader.store.trainingExercises() else { return [] }
+        let from = now - TrainingHistoryWindow.allDays * 86_400
+        async let native = StrengthHistoryReader.pagedNativeWorkouts(store: reader.store, from: from, to: now + 86_400)
+        let history = await StrengthHistoryReader.read(store: reader.store, days: TrainingHistoryWindow.allDays, now: now) {
+            await TrainingSessionResolver.read(reader: reader, from: from, to: now + 86_400,
+                dismissedDetectedSpans: dismissedWorkouts)
+        }
+        let performance = await TrainingPerformanceHistory(native: native, resolved: history, exercises: exercises)
+        // One row per lift: the same exercise from two catalogues shares its history (`ExerciseIdentity`).
+        var seen = Set<String>()
+        return exercises.compactMap { exercise in
+            let records = performance.records(for: exercise.id, mode: exercise.mode)
+            return records.sessionCount > 0 && seen.insert(ExerciseIdentity.historyKey(exercise) ?? exercise.id).inserted
+                ? Done(id: exercise.id, sessions: records.sessionCount, heaviestKg: records.heaviestSetKg) : nil
+        }
     }
 
     public static func detail(reader: StoreReader, id: String, dismissedWorkouts: [String],

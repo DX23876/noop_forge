@@ -134,6 +134,9 @@ enum CoreCoach {
             struct Wire: Encodable { var lines: [Line]; var unmatched: [CoachFoodLogging.Guess] }
             return CoreRead.json(Wire(lines: result.lines.map { Line(item: $0.item, grams: $0.grams) }, unmatched: result.unmatched))
         }
+        // The semantic memory (2026-12-12): status, model install and the runs WorkManager starts. Its own prefix, since
+        // `coach.memory.*` are the remembered facts below (add, update, remove, ...), which a shared prefix swallowed.
+        if op.hasPrefix("coach.semantic.") { return await CoreCoachMemory.run(op, args: args, coach: coach) }
         let id = (args["id"] as? String).flatMap(UUID.init(uuidString:))
         switch op {
         case "coach.configure":
@@ -302,6 +305,73 @@ enum CoreCoach {
             // A tap on a coach message: a new chat opening with it and what it rests on; `accepted` takes a plan offer.
             return CoreRead.json(["ok": coach.openCoachMessage(id: args["messageId"] as? String ?? "",
                                                                accepted: args["accepted"] as? Bool ?? false)])
+        case "coach.yourData":
+            // "Your data" (`YourDataView`): every way data can leave, from `DataExits`, with the coach's own state.
+            return CoreRead.json(CoreYourData.output(args, coach: coach))
+        case "coach.toolsActive":
+            // Whether the provider takes tools (`toolCallingActive`): the planner's "Tell the coach about you" waits on it,
+            // since only a tool call (`propose_strength_plan`) can fill the cards.
+            return CoreRead.json(["ok": coach.toolCallingActive])
+        case "coach.openingTurns":
+            // On opening the chat, as iOS's CoachView does: the morning brief, then a proactive nudge, a goal look-back
+            // and the weekly review, each with its own lock and real-signal gate, and at most one speaks per open.
+            guard coach.isConfigured, coach.dataConsent, !coach.sending else { return CoreRead.json(["spoke": false]) }
+            if await coach.startBriefIfNeeded() { return CoreRead.json(["spoke": true]) }
+            if await coach.runProactiveNudgeIfNeeded() { return CoreRead.json(["spoke": true]) }
+            if await coach.runGoalReviewIfNeeded() { return CoreRead.json(["spoke": true]) }
+            return CoreRead.json(["spoke": await coach.runWeeklyReviewIfNeeded()])
+        case "coach.canChat":
+            return CoreRead.json(["ok": coach.canChat])
+        case "coach.letter.canWrite":
+            return CoreRead.json(["ok": coach.canWriteLetter])
+        case "coach.letter.write":
+            // The coach's own words for a letter (`AICoachEngine.writeLetter`), or null; one cheap model call.
+            guard let kind = AppMessageKind(rawValue: args["kind"] as? String ?? "") else { return "null" }
+            guard let text = await coach.writeLetter(kind: kind, id: args["id"] as? String ?? "",
+                                                     body: args["body"] as? String ?? "") else { return "null" }
+            return CoreRead.json(["text": text])
+        case "coach.dailyLetter":
+            // The morning or evening letter due now (`dailyLetterIfDue`), written but not yet posted; `draft` null
+            // when none is due or the coach could not write. The inbox handed in is only read for the last letters.
+            let inbox = AppMessageInbox.decode(args["inbox"] as? String)
+            CoachTonightSleep.wakeTomorrow = (args["wakeTomorrow"] as? NSNumber)?.intValue
+            // The profile's name lives in Android's own preferences; the letter calls the wearer by it.
+            if let name = args["name"] as? String {
+                UserDefaults.standard.set(String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)),
+                                          forKey: CoachDailyLetters.nameKey)
+            }
+            let now = Date()
+            let start = (args["eveningStart"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
+                ?? Calendar.current.date(bySettingHour: ForgeCoachNotes.eveningStartHour, minute: 0, second: 0, of: now)
+                ?? now
+            guard let draft = await coach.dailyLetterIfDue(now: now, eveningStart: start,
+                                                          quiet: args["quiet"] as? Bool ?? ForgeCoachNotes.isQuiet(now),
+                                                          previous: inbox.recentDailyLetters()) else {
+                return #"{"draft":null}"#
+            }
+            guard let data = try? JSONEncoder().encode(draft) else { return #"{"draft":null}"# }
+            return CoreStudio.object(["draft": String(decoding: data, as: UTF8.self)])
+        case "coach.dailyLetter.post":
+            // Posted into the inbox as it is now, not the one the letter was written from: the model call takes
+            // long enough for other messages and read marks to change it.
+            guard let raw = args["draft"] as? String,
+                  let draft = try? JSONDecoder().decode(CoachDailyLetters.Draft.self, from: Data(raw.utf8)) else {
+                return #"{"draft":null}"#
+            }
+            var current = AppMessageInbox.decode(args["inbox"] as? String)
+            let isNew = current.postDailyLetter(draft, now: Int(Date().timeIntervalSince1970))
+            return CoreStudio.object(["inbox": current.encoded(), "draft": [
+                "kind": draft.kind.messageKind.rawValue, "id": draft.id, "title": draft.title,
+                "headline": draft.headline, "isNew": isNew,
+                "notify": CoachDailyLetters.isEnabled(draft.kind)] as [String: Any]])
+        case "coach.letters":
+            // The daily letters' switches, for Android's wind-down reminder and its scheduled brief, which step aside.
+            return CoreRead.json(["morning": CoachDailyLetters.isEnabled(.morning),
+                                  "evening": CoachDailyLetters.isEnabled(.evening)])
+        case "coach.letter.open":
+            // "Talk about it" under a letter: a new chat that opens with it.
+            coach.openLetter(title: args["title"] as? String ?? "", text: args["text"] as? String ?? "")
+            return CoreRead.json(["ok": true])
         case "coach.messages.answer":
             // "Annoying" or "not true" on a coach message (`CoachMessagePlan.Feedback`).
             guard let feedback = CoachMessagePlan.Feedback(rawValue: args["feedback"] as? String ?? "") else {
@@ -366,6 +436,16 @@ enum CoreCoach {
             if let v = args["memoryModel"] as? String { coach.memoryModel = v }
             if let v = args["cardModel"] as? String { coach.cardModel = v }
             if let v = args["deepModel"] as? String { coach.deepModel = v }
+            if let v = args["studioReview"] as? Bool { UserDefaults.standard.set(v, forKey: StudioCoachReview.settingKey) }
+            // The daily letters (2026-12-12): each on its own switch, the morning one never before its time.
+            if let v = args["morningLetter"] as? Bool { UserDefaults.standard.set(v, forKey: CoachDailyLetters.Kind.morning.enabledKey) }
+            if let v = args["eveningLetter"] as? Bool { UserDefaults.standard.set(v, forKey: CoachDailyLetters.Kind.evening.enabledKey) }
+            if let v = args["letterLength"] as? String, CoachDailyLetters.Length(rawValue: v) != nil {
+                UserDefaults.standard.set(v, forKey: CoachDailyLetters.lengthKey)
+            }
+            if let v = (args["letterEarliest"] as? NSNumber)?.intValue {
+                UserDefaults.standard.set(min(max(v, 0), 24 * 60 - 1), forKey: CoachDailyLetters.earliestKey)
+            }
             // A quick preset writes its bundle where each control reads it (`CoachPreset.apply`); the voice
             // lives in the identity the core stores.
             if let raw = args["preset"] as? String, let preset = CoachPreset(rawValue: raw) {
@@ -711,6 +791,8 @@ enum CoreCoach {
             } else {
                 thinkingLine = String(localized: "\(coachName) is writing…")
             }
+            // Whether this answer draws on the memory, the line iOS shows under its thinking line (2026-12-12).
+            memoryLine = CoachSemanticMemory.shared.chatStatusLine
             let convo = coach.activeConversation
             isPrivate = convo?.isPrivate ?? false
             topic = convo?.topic?.rawValue
@@ -726,6 +808,7 @@ enum CoreCoach {
         var queued: [String] = []
         var transcribing = false
         var thinkingLine: String?
+        var memoryLine: String?
         var isPrivate = false
         var topic: String?
         var chatVerbosity: String?
@@ -1053,6 +1136,15 @@ struct SettingsState: Encodable {
     /// pages hold them. The master switch is Android's own (`NoopPrefs.coachEnabled`), handed in by `configure`.
     var presets: [Choice]
     var memoryModel: String, cardModel: String, deepModel: String
+    /// The weekly look at a followed Training Studio plan (S52), on unless switched off; shown with normal check-ins.
+    var studioReview = StudioCoachReview.isOn(UserDefaults.standard.object(forKey: StudioCoachReview.settingKey) as? Bool)
+    /// The morning and evening letters and the morning letter's earliest time, in minutes after midnight.
+    var morningLetter = CoachDailyLetters.isEnabled(.morning)
+    var eveningLetter = CoachDailyLetters.isEnabled(.evening)
+    var letterEarliest = CoachDailyLetters.earliestMinutes()
+    /// How detailed both letters are (`CoachDailyLetters.Length`).
+    var letterLength = CoachDailyLetters.length().rawValue
+    var letterLengths = CoachDailyLetters.Length.allCases.map { Choice(id: $0.rawValue, label: $0.label, detail: "") }
     var usage: [Usage] = []
     struct Usage: Encodable { var title: String, line: String, detail: String? }
     /// The words of those cards, from the iOS catalogue.
@@ -1091,6 +1183,14 @@ struct SettingsState: Encodable {
             "dragged": "Dragged freely — tap a corner to pin it. Corners stay clear of the tab bar and header.",
             "lock": "Lock position", "lockDetail": "Stops the button moving if you brush it. Tapping still opens Coach.",
             "askCoach": "Ask your Coach",
+            "studio": "Weekly Training Studio review",
+            "studioDetail": "Once a week the coach looks at your plan and may suggest one change as a draft. Recommended.",
+            "morningLetter": "Morning letter",
+            "morningLetterDetail": "Your coach goes through the night and your values and says what today should be. Comes once the night is scored.",
+            "notBefore": "Not before",
+            "eveningLetter": "Evening letter",
+            "eveningLetterDetail": "Your coach looks back on the day, says what tonight needs and asks one journal question. Takes the wind-down reminder's place.",
+            "letterLength": "Length of the letters",
         ]
         labels = words.mapValues { $0.localizedCatalogValue }
         // The floating button's corners (`CoachButtonCorner`) and the line naming the pinned one.

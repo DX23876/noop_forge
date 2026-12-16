@@ -51,7 +51,7 @@ struct TrainingExerciseLibraryView: View {
     @State private var favoritesOnly = false
     @State private var showingMusclePicker = false
     @AppStorage("training.favoriteExerciseIds") private var favoritePayload = ""
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
 
     var body: some View {
         List {
@@ -236,8 +236,13 @@ struct TrainingExerciseLibraryView: View {
         }
     }
 
+    /// One row per lift: the same exercise from two catalogues shares its history (`ExerciseIdentity`).
     private var doneBefore: [TrainingExercise] {
-        exercises.filter { performance.records(for: $0.id, mode: $0.mode).sessionCount > 0 }
+        var seen = Set<String>()
+        return exercises.filter {
+            performance.records(for: $0.id, mode: $0.mode).sessionCount > 0
+                && seen.insert(ExerciseIdentity.historyKey($0) ?? $0.id).inserted
+        }
     }
 
     /// A row with the wearer's own record in place of the catalogue's description.
@@ -290,9 +295,11 @@ struct TrainingExerciseLibraryView: View {
         TrainingLibraryPreparation.Info(exercise).matchesMuscle(muscleId)
     }
 
+    /// In the order of the shown names: the store sorts by the English title, which reads as no order once the names
+    /// are translated (`ExerciseTitles`).
     private var filteredExercises: [TrainingExercise] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return exercises.filter { exercise in
+        let matching = exercises.filter { exercise in
             let regionMatches = region == nil || bodyRegion(exercise) == region
             let muscleMatches = muscle.map { matchesMuscle(exercise, $0) } ?? true
             let measurementMatches = measurement == nil || exercise.mode == measurement
@@ -300,7 +307,7 @@ struct TrainingExerciseLibraryView: View {
                 || (equipment == "available" && matchesAvailableEquipment(exercise))
                 || exercise.equipmentIds.map(TrainingDisplayNames.canonicalEquipment).contains(equipment)
             let queryMatches = needle.isEmpty
-                || exercise.title.localizedCaseInsensitiveContains(needle)
+                || ExerciseNameText.matches(exercise, query: needle)
                 || (exercise.primaryMuscleId?.localizedCaseInsensitiveContains(needle) ?? false)
                 || TrainingDisplayNames.muscle(exercise.primaryMuscleId).localizedCaseInsensitiveContains(needle)
                 || exercise.equipmentIds.contains { TrainingDisplayNames.equipment($0).localizedCaseInsensitiveContains(needle) }
@@ -310,6 +317,7 @@ struct TrainingExerciseLibraryView: View {
             return regionMatches && muscleMatches && measurementMatches && equipmentMatches && queryMatches
                 && favoriteMatches
         }
+        return ExerciseTitles.sortedByShownTitle(matching)
     }
 
     private var equipmentOptions: [String] {
@@ -368,7 +376,7 @@ private struct TrainingExerciseDetailView: View {
     @ObservedObject private var media = ExerciseMediaStore.shared
     @State private var showingMediaManager = false
     @State private var chartRange: ChartRange = .quarter
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
     }
@@ -405,7 +413,7 @@ private struct TrainingExerciseDetailView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(exercise.title).font(StrandFont.title1)
+                                Text(ExerciseNameText.title(exercise)).font(StrandFont.title1)
                                 Text(modeTitle(exercise.mode))
                                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             }
@@ -497,7 +505,7 @@ private struct TrainingExerciseDetailView: View {
     private func forgeContent(_ info: TrainingLibraryPreparation.Info) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
-                Text(exercise.title).font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
+                Text(ExerciseNameText.title(exercise)).font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
                 Spacer(minLength: NoopMetrics.space2)
                 Button(action: onToggleFavorite) {
                     Image(systemName: isFavorite ? "star.fill" : "star")

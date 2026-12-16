@@ -29,8 +29,13 @@ struct FoodCompleteDayRow: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(asks && !complete ? ForgeColor.accent.opacity(0.12) : ForgeColor.card,
-                        in: .rect(cornerRadius: ForgeRadius.card))
+            .background {
+                if asks && !complete {
+                    RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous).fill(ForgeColor.accent.opacity(0.12))
+                } else {
+                    ForgeCardSurface(radius: ForgeRadius.card)
+                }
+            }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

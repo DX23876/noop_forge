@@ -141,7 +141,7 @@ internal fun EffortPickerSheet(scale: String, current: Double?, onPick: (Double?
             }
             Text(stringResource(if (scale == "rir") R.string.forge_ef_rir_note else R.string.forge_ef_rpe_note),
                  style = Forge.type.caption, color = Forge.colors.textSecondary)
-            Text(stringResource(R.string.forge_ef_exact).uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary)
+            Text(stringResource(R.string.forge_ef_exact), style = Forge.type.overline, color = Forge.colors.textSecondary)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Stepper(SetEffort.format(exact),
                         onMinus = { exact = (exact - 0.5).coerceAtLeast(range.start) },

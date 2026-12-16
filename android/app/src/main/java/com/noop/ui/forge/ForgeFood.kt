@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.TextSnippet
 import androidx.compose.material3.AlertDialog
@@ -536,7 +537,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         SettingsColumn(pageScroll) {
             val foodButtons: @Composable () -> Unit = {
                 IconButton(onClick = { settings = true }) {
-                    Icon(Icons.Rounded.Settings, stringResource(R.string.food_data_title), tint = Forge.sceneInk.text)
+                    Icon(Icons.Rounded.Tune, stringResource(R.string.food_data_title), tint = Forge.sceneInk.text)
                 }
             }
             if (asTab) {
@@ -545,12 +546,13 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 val openSettings = LocalForgeOpenSettings.current ?: LocalForgeOpenMore.current
                 TabHeader(stringResource(R.string.food_title), onProfile = { openSettings?.invoke() },
                           onSearch = rememberOpenSearch(), coach = CoachPage("nutrition", day.toString()), subtitle = dayTitle(day),
-                          viewModel = viewModel)
-                // The food data is the row at the end of the Day view, as iOS: a second icon row here made three
-                // header rows before the plate (design critique 2026-11-28).
+                          viewModel = viewModel,
+                          // The page's own settings in the header, as on Training: sliders, not a second gear beside the
+                          // app's (photo round 2026-12-08). The row at the end of the Day view stays.
+                          onTune = stringResource(R.string.food_data_title) to { settings = true })
             } else {
                 PageTitle(stringResource(R.string.food_title), onBack) { foodButtons() }
-                Text(dayTitle(day).uppercase(Locale.getDefault()), style = Forge.type.overline, color = Forge.sceneInk.secondary)
+                Text(dayTitle(day), style = Forge.type.overline, color = Forge.sceneInk.secondary)
             }
             FoodDayJump(day) { day = it }
             ForgeSegmented(listOf(stringResource(R.string.food_view_day), stringResource(R.string.food_view_history)),
@@ -789,8 +791,7 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
                             drawArc(tint.copy(alpha = 0.2f), 0f, 360f, false, topLeft, box, style = Stroke(w))
                             val sweep = (360 * min(1.0, max(0.0, share))).toFloat()
                             if (sweep > 0) {
-                                // A soft glow under the arc, then the arc deepening towards its tip.
-                                drawArc(tint.copy(alpha = 0.22f), -90f, sweep, false, topLeft, box, style = Stroke(w * 1.9f, cap = StrokeCap.Round))
+                                // The arc alone: the glow under it went in the calm-chrome round (2026-12-14, as iOS).
                                 drawArc(tint, -90f, sweep, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
                             }
                             // Past a full turn a second lap in a deeper shade, as iOS `GlowRing(overflow:)` draws it.

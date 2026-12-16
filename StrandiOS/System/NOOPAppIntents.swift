@@ -1,6 +1,7 @@
 #if os(iOS)
 import Foundation
 import AppIntents
+import StrandAnalytics
 
 /// Queue of actions requested by an App Intent while the app may be suspended. Intents can't reach
 /// into the running `AppModel` directly (BLE only lives in the foreground app), so they enqueue here
@@ -88,6 +89,76 @@ struct BuzzStrapIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         PendingIntents.append(.buzz)
         return .result()
+    }
+}
+
+/// "Use the phone's alarm" on an iPhone: apps cannot read the Clock app's alarms, so a personal Shortcuts automation
+/// reads them ("Get All Alarms") and hands the time over here. The time is turned into the moment it means by the core
+/// (`PhoneAlarmFollow.epoch(forShortcutTime:)`) and stored; the strap is armed from the one resolver the Alarms screen
+/// and Today read (`NextStrapAlarm`). Runs inside NOOP's own process without opening it, like Sync Strap; when NOOP is
+/// not running yet, the stored time is armed at the next connect.
+enum StrapAlarmShortcut {
+    @MainActor
+    static func store(_ epoch: Int?) {
+        if let model = AppModel.shared {
+            model.behavior.phoneAlarmEpoch = epoch
+            model.applySmartAlarm()
+        } else if let epoch {
+            UserDefaults.standard.set(epoch, forKey: BehaviorStore.phoneAlarmEpochKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: BehaviorStore.phoneAlarmEpochKey)
+        }
+    }
+
+    /// Setting up the automation is the wearer's choice to follow the phone alarm, so handing a time over turns
+    /// "Use the phone's alarm" on; clearing leaves the switch alone.
+    @MainActor
+    static func turnOnFollowing() {
+        if let model = AppModel.shared {
+            model.behavior.smartAlarmFollowsPhone = true
+        } else {
+            UserDefaults.standard.set(true, forKey: BehaviorStore.followsPhoneKey)
+        }
+    }
+}
+
+enum StrapAlarmShortcutError: Error, CustomLocalizedStringResourceConvertible {
+    case unreadableTime
+    var localizedStringResource: LocalizedStringResource {
+        "NOOP couldn't read that alarm time."
+    }
+}
+
+/// Hand the phone alarm's time to NOOP, so the strap buzzes then.
+struct SetStrapAlarmIntent: AppIntent {
+    static let title: LocalizedStringResource = "Set Strap Alarm"
+    static let description = IntentDescription("Set the time your strap buzzes, from your phone's alarm. Turns on \"Use the phone's alarm\" in NOOP's Alarms.")
+    static let openAppWhenRun = false
+
+    @Parameter(title: "Alarm time")
+    var time: Date
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let epoch = PhoneAlarmFollow.epoch(forShortcutTime: time, now: Date()) else {
+            throw StrapAlarmShortcutError.unreadableTime
+        }
+        StrapAlarmShortcut.turnOnFollowing()
+        StrapAlarmShortcut.store(epoch)
+        return .result(dialog: "Strap alarm set.")
+    }
+}
+
+/// Tell NOOP the phone has no alarm, so the strap stays quiet.
+struct ClearStrapAlarmIntent: AppIntent {
+    static let title: LocalizedStringResource = "Clear Strap Alarm"
+    static let description = IntentDescription("Tell NOOP there is no phone alarm, so the strap stays quiet.")
+    static let openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        StrapAlarmShortcut.store(nil)
+        return .result(dialog: "Strap alarm cleared.")
     }
 }
 

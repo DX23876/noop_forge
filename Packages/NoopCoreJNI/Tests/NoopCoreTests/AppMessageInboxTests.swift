@@ -134,4 +134,100 @@ final class AppMessageInboxTests: XCTestCase {
         XCTAssertEqual(row?["title"] as? String, AppMessageText.batteryLow(pct: 12).title)
         XCTAssertTrue((row?["body"] as? String ?? "").contains("12%"))
     }
+
+    // MARK: Letters (2026-12-12)
+
+    private func weekLetter(_ inbox: inout AppMessageInbox, at time: Int) {
+        _ = inbox.upsert(kind: .weekRecap, id: "week-recap:2026-12-07", title: "Your week", body: "Sleep: 7:00.",
+                         numbers: ["sleepMin": 420, "sleepMinDelta": 30, "steps": 8000, "stepsDelta": -2000], now: time)
+    }
+
+    func testALetterOpensByItselfOnceAndOnlyInPopupMode() {
+        var inbox = AppMessageInbox()
+        weekLetter(&inbox, at: now)
+        XCTAssertNil(inbox.popupLetter(mode: .inbox, now: now + 10))
+        XCTAssertNil(inbox.popupLetter(mode: .off, now: now + 10))
+        XCTAssertNil(inbox.popupLetter(mode: .popup, now: now + 10), "it waits for the coach's words")
+        inbox.setLetter("week-recap:2026-12-07", text: "A calm week.")
+        XCTAssertEqual(inbox.popupLetter(mode: .popup, now: now + 10), "week-recap:2026-12-07")
+        XCTAssertNil(inbox.popupLetter(mode: .popup, now: now + 20), "only once")
+    }
+
+    func testAWeekLetterWithoutTheCoachsWordsOpensOnceTheCoachHadItsTime() {
+        var inbox = AppMessageInbox()
+        weekLetter(&inbox, at: now)
+        XCTAssertNil(inbox.popupLetter(mode: .popup, now: now + AppMessageInbox.letterWritingGrace - 1))
+        XCTAssertEqual(inbox.popupLetter(mode: .popup, now: now + AppMessageInbox.letterWritingGrace),
+                       "week-recap:2026-12-07")
+    }
+
+    func testAnsweringOneLetterLeavesTheOthersAsTheyWere() {
+        // Review 2026-12-12: answering one experiment removed every result letter, and the others came back unread.
+        var inbox = AppMessageInbox()
+        _ = inbox.upsert(kind: .experimentResult, id: "experiment:a:2026-12-01", title: "t", body: "a", now: now)
+        _ = inbox.upsert(kind: .experimentResult, id: "experiment:b:2026-12-02", title: "t", body: "b", now: now)
+        inbox.markRead("experiment:b:2026-12-02", now: now + 1)
+        let prefix = PatternSuggestionsText.answeredLetterPrefix(id: "a", action: .keep)!
+        inbox.remove(idPrefix: prefix)
+        XCTAssertEqual(inbox.messages.map(\.id), ["experiment:b:2026-12-02"])
+        XCTAssertTrue(inbox.messages[0].isRead, "the other letter keeps its read mark")
+        XCTAssertNil(PatternSuggestionsText.answeredLetterPrefix(id: "a", action: .stop))
+    }
+
+    func testNewFiguresClearTheCoachsOldWords() {
+        var inbox = AppMessageInbox()
+        _ = inbox.upsert(kind: .weekRecap, id: "w", title: "t", body: "b", numbers: ["steps": 8000], now: now)
+        inbox.setLetter("w", text: "8000 steps a day.")
+        _ = inbox.upsert(kind: .weekRecap, id: "w", title: "t", body: "b", numbers: ["steps": 9000], now: now + 60)
+        XCTAssertNil(inbox.messages[0].letter, "prose quoting the old figures goes")
+    }
+
+    func testAReadOrOldLetterDoesNotOpenByItself() {
+        var read = AppMessageInbox()
+        weekLetter(&read, at: now)
+        read.markRead("week-recap:2026-12-07", now: now + 1)
+        XCTAssertNil(read.popupLetter(mode: .popup, now: now + 2))
+        var old = AppMessageInbox()
+        weekLetter(&old, at: now)
+        XCTAssertNil(old.popupLetter(mode: .popup, now: now + 3 * 86_400), "a letter older than two days waits in the list")
+        var strap = AppMessageInbox()
+        _ = strap.upsert(kind: .batteryLow, id: "b", title: "t", body: "b", now: now)
+        XCTAssertNil(strap.popupLetter(mode: .popup, now: now + 1), "only letters open by themselves")
+    }
+
+    func testTheLetterUsesTheCoachsWordsAndLaysOutTheWeek() {
+        var inbox = AppMessageInbox()
+        weekLetter(&inbox, at: now)
+        let plain = CoachLetter(message: inbox.messages[0], coachName: "Svea")
+        XCTAssertEqual(plain.paragraphs, [inbox.messages[0].shownBody], "without the coach's words the app's words")
+        inbox.setLetter("week-recap:2026-12-07", text: "A calm week.\nTry an earlier night.")
+        let letter = CoachLetter(message: inbox.messages[0], coachName: "Svea")
+        XCTAssertEqual(letter.paragraphs, ["A calm week.", "Try an earlier night."])
+        XCTAssertEqual(letter.signature, "Svea")
+        XCTAssertEqual(letter.figures.map(\.id), ["sleepMin", "steps"])
+        let sleep = letter.figures[0]
+        XCTAssertEqual(sleep.share, 1, accuracy: 0.0001)
+        XCTAssertEqual(sleep.beforeShare ?? -1, 390.0 / 420.0, accuracy: 0.0001)
+        let steps = letter.figures[1]
+        XCTAssertEqual(steps.share, 0.8, accuracy: 0.0001, "the week before had more steps")
+        XCTAssertEqual(steps.beforeShare ?? -1, 1, accuracy: 0.0001)
+        // A letter survives a refresh of the same week.
+        weekLetter(&inbox, at: now + 60)
+        XCTAssertEqual(inbox.messages[0].letter, "A calm week.\nTry an earlier night.")
+    }
+
+    func testTheLetterOpAnswersTheLayoutAndRefusesOtherMessages() throws {
+        var inbox = AppMessageInbox()
+        weekLetter(&inbox, at: now)
+        _ = inbox.upsert(kind: .batteryLow, id: "b", title: "t", body: "b", now: now)
+        let json = try XCTUnwrap(CoreMessages.run("messages.letter", ["inbox": inbox.encoded(), "id": "week-recap:2026-12-07",
+                                                                     "coachName": "Marv", "now": now]))
+        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        XCTAssertEqual(o["signature"] as? String, "Marv")
+        XCTAssertEqual((o["figures"] as? [Any])?.count, 2)
+        let other = try XCTUnwrap(CoreMessages.run("messages.letter", ["inbox": inbox.encoded(), "id": "b", "now": now]))
+        XCTAssertTrue(other.contains("error"))
+        let listed = try XCTUnwrap(CoreMessages.run("messages.list", ["inbox": inbox.encoded(), "now": now]))
+        XCTAssertTrue(listed.contains("\"letter\":true"))
+    }
 }

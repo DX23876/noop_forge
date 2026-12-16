@@ -1,6 +1,7 @@
 import SwiftUI
 import StrandDesign
 import StrandCore
+import SemanticMemory
 
 /// Everything that configures Coach, moved out of the chat so the conversation stays clean: provider /
 /// key / model setup, the data-consent opt-ins, coaching persona, daily check-in, persistent memory,
@@ -35,6 +36,7 @@ struct CoachSettingsView: View {
     @State private var chatGPTSignInError: String?
     /// OpenAI's guidelines ask for a one-time note on the first sign-in that the plan is now in use.
     @AppStorage("ai.chatgpt.welcomed") private var chatGPTWelcomed = false
+    @AppStorage(StudioCoachReview.settingKey) private var studioWeeklyReview = true
     @State private var showChatGPTWelcome = false
     /// Confirmation gate before `clearKey()` — a deliberately separate, harder-to-reach action from
     /// Disconnect (#P4 4.3), since it actually deletes the Keychain key.
@@ -76,6 +78,9 @@ struct CoachSettingsView: View {
     /// The scheduled morning brief (iOS only — it rides a `BGAppRefreshTask`, which macOS has no
     /// equivalent of; the macOS coach generates its brief when the screen opens, as it always has).
     @State private var briefOn: Bool = CoachBriefScheduler.isEnabled
+    @AppStorage(CoachDailyLetters.Kind.morning.enabledKey) private var morningLetterOn = true
+    @AppStorage(CoachDailyLetters.Kind.evening.enabledKey) private var eveningLetterOn = true
+    @AppStorage(CoachDailyLetters.lengthKey) private var letterLength = CoachDailyLetters.Length.normal.rawValue
     @State private var briefTime: Date = CoachBriefScheduler.timeAsDate
     @State private var briefDenied: Bool = false
     @State private var planReminderOn: Bool = PlanReminder.isEnabled
@@ -197,6 +202,8 @@ struct CoachSettingsView: View {
             // The daily brief's scheduled request, delivered notifications and widget text are AI output
             // too; withdraw them rather than leave them on display after the switch went off. (#2269)
             CoachBriefScheduler.applyMasterSwitch(enabled)
+            // The evening letter takes the wind-down reminder's place only while the coach is on.
+            WindDownNudge.applyLetterSwitch()
         }
         .navigationTitle(showsPageBanner ? Text(SettingsPage.coach.title) : Text("Coach settings"))
         #if !os(macOS)
@@ -713,9 +720,11 @@ struct CoachSettingsView: View {
     private var contactSubpage: some View {
         subpageScaffold {
             proactiveBar
+            dailyLettersBar
             morningSuggestionBar
             #if os(iOS)
-            morningBriefBar
+            // The morning letter took the scheduled brief's place; the old row stays for a wearer who turned it off.
+            if !morningLetterOn { morningBriefBar }
             #endif
             checkInBar
             planReminderBar
@@ -887,6 +896,55 @@ struct CoachSettingsView: View {
                 Text("The coach only reaches out on a real milestone or a run of missed sessions — never chatter. Each message uses your provider (and your tokens).")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if coach.proactiveLevel == .normal {
+                    // The weekly look at a followed Training Studio plan (S52), recommended on.
+                    Toggle(isOn: $studioWeeklyReview) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Weekly Training Studio review")
+                                .font(SettingsRowFont.value).foregroundStyle(StrandPalette.textPrimary)
+                            Text("Once a week the coach looks at your plan and may suggest one change as a draft. Recommended.")
+                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .toggleStyle(.switch)
+                    .appleInspiredTint("coach")
+                }
+            }
+        }
+    }
+
+    /// What the memory can recall, per kind of entry, and when it last worked through the night (2026-12-12). The
+    /// entries themselves are edited where they live: facts above, conversations in the coach, answers in the
+    /// journal. Removing one there removes it here at the next reconcile.
+    private var semanticContentsBar: some View {
+        NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("What the memory holds")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                let rows = SemanticSourceKind.allCases.compactMap { kind -> (String, Int, Int)? in
+                    guard let count = semanticMemory.kindCounts[kind], count.indexed + count.pending > 0 else { return nil }
+                    return (CoachSemanticMemory.kindLabel(kind), count.indexed, count.pending)
+                }
+                ForEach(rows, id: \.0) { row in
+                    HStack {
+                        Text(row.0).font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
+                        Spacer(minLength: 8)
+                        Text(row.2 > 0 ? "\(row.1) of \(row.1 + row.2)" : "\(row.1)")
+                            .font(StrandFont.footnote).monospacedDigit()
+                            .foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if let night = semanticMemory.lastNightRunAt {
+                    Text("Last night run: \(night.formatted(date: .abbreviated, time: .shortened))")
+                        .settingsCaption()
+                } else {
+                    Text("No night run yet. It runs while the phone charges overnight.")
+                        .settingsCaption()
+                }
+                Text("To remove something, delete it where it lives: a fact above, a conversation in the coach, an answer in the journal.")
+                    .settingsCaption()
             }
         }
     }
@@ -895,7 +953,12 @@ struct CoachSettingsView: View {
         subpageScaffold {
             memoryBar
             semanticMemoryBar
+            if semanticMemory.isEnabled, !semanticMemory.kindCounts.isEmpty { semanticContentsBar }
             if coach.dataConsent { memoryMaintenanceBar }
+            // Memory coach package 5: hidden patterns, for the owner only until they are trusted.
+            HiddenPatternsCard()
+            // Package 8: suggestions and experiments grown from those patterns, under the same switch.
+            PatternSuggestionsCard()
         }
         .navigationTitle("Memory")
         .coachSubpageHead("Memory")
@@ -934,6 +997,32 @@ struct CoachSettingsView: View {
                     .toggleStyle(.switch)
                     .appleInspiredTint("coach")
                     .accessibilityLabel("Semantic memory")
+                }
+
+                #if os(iOS)
+                // The model is a download of its own (2026-12-12); without it the memory works with keywords.
+                if semanticMemory.isEnabled { CoachMemoryModelRow() }
+                #endif
+
+                // "Memory always ready" (2026-12-12): the model loads when the app opens and stays while it is open,
+                // so the first question never waits. Off by default: it holds about 330 MB while the app runs.
+                if semanticMemory.isEnabled {
+                    Toggle(isOn: Binding(
+                        get: { semanticMemory.keepReady },
+                        set: { semanticMemory.keepReady = $0 }
+                    )) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Memory always ready")
+                                .font(SettingsRowFont.value)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            Text("Keeps the memory loaded while NOOP is open, so the coach answers from it straight away. Uses about 330 MB of memory and a little more battery.")
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .toggleStyle(.switch)
+                    .appleInspiredTint("coach")
                 }
 
                 // The engine's own numbers are for testing; they show while a Test Centre domain is on.
@@ -985,6 +1074,13 @@ struct CoachSettingsView: View {
                         .appleInspiredTint("coach")
                         .accessibilityLabel("Semantic memory indexing progress")
                         .accessibilityValue("\(semanticMemory.status.completionPercentage) percent")
+                    if let paused = semanticMemory.pausedReason {
+                        Text(CoachSemanticMemory.pauseText(paused))
+                            .settingsCaption()
+                    } else if semanticMemory.status.pendingDocuments > 0, !semanticMemory.isIndexing {
+                        Text("The rest is built at night while the phone charges, and a little at a time while NOOP is open.")
+                            .settingsCaption()
+                    }
                 }
 
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 8)],
@@ -997,6 +1093,10 @@ struct CoachSettingsView: View {
                         .buttonStyle(.bordered)
                     } else {
                         Button("Continue indexing") {
+                            #if os(iOS)
+                            // iOS 26: the build may continue behind the app with a progress display.
+                            if SemanticMemoryBackgroundTask.startContinuedBuild(coach: coach) { return }
+                            #endif
                             Task { await coach.startManualSemanticIndexing() }
                         }
                         .buttonStyle(.noopProminent)
@@ -1781,10 +1881,22 @@ struct CoachSettingsView: View {
     // MARK: - Connected summary + disconnect
 
     private var connectedHeader: some View {
-        HStack(spacing: 10) {
-            StatePill("\(coach.provider.displayName) · \(coach.model)", tone: .accent, showsDot: true)
+        HStack(spacing: 8) {
+            if NoopVisualStyle.skin == .forge {
+                // A status, not a badge (calm-chrome round, 2026-12-14): a green dot and the provider in the
+                // secondary text colour, where a tinted capsule competed with the toggle above it.
+                Circle().fill(StrandPalette.statusPositive).frame(width: 8, height: 8).accessibilityHidden(true)
+                Text(verbatim: "\(coach.provider.displayName) · \(coach.model)")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            } else {
+                StatePill("\(coach.provider.displayName) · \(coach.model)", tone: .accent, showsDot: true)
+            }
             Spacer()
         }
+        .padding(.horizontal, NoopVisualStyle.skin == .forge ? 4 : 0)
     }
 
     /// Answers whether the connection actually worked before the user's first real question.
@@ -2041,6 +2153,58 @@ struct CoachSettingsView: View {
             }
         }
         .disabled(!(coach.isConfigured && coach.dataConsent))
+    }
+
+    /// The coach's daily letters (2026-12-12): a morning briefing once the night is scored, never before the chosen
+    /// time, and an evening one at wind-down with one question from the journal. Each on its own switch; one length
+    /// for both (2026-12-13).
+    private var dailyLettersBar: some View {
+        NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle(isOn: $morningLetterOn) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Morning letter").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        Text("Your coach goes through the night and your values and says what today should be. Comes once the night is scored.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .toggleStyle(.switch).appleInspiredTint("coach")
+                if morningLetterOn {
+                    HStack {
+                        Text("Not before").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        Spacer(minLength: 8)
+                        DatePicker("Not before", selection: $briefTime, displayedComponents: .hourAndMinute)
+                            .labelsHidden()
+                            .onChangeCompat(of: briefTime) { newValue in
+                                CoachBriefScheduler.setTimeMinutes(
+                                    CoachBriefScheduler.minutes(from: newValue),
+                                    generateBrief: { [weak coach] in await coach?.generateBriefText() })
+                            }
+                    }
+                }
+                Divider()
+                Toggle(isOn: $eveningLetterOn) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Evening letter").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        Text("Your coach looks back on the day, says what tonight needs and asks one journal question. Takes the wind-down reminder's place.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .toggleStyle(.switch).appleInspiredTint("coach")
+                .onChangeCompat(of: eveningLetterOn) { _ in WindDownNudge.applyLetterSwitch() }
+                if morningLetterOn || eveningLetterOn {
+                    Divider()
+                    Text("Length of the letters").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    Picker("Length of the letters", selection: $letterLength) {
+                        ForEach(CoachDailyLetters.Length.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+            }
+        }
     }
 
     // MARK: - Scheduled morning brief
@@ -2837,7 +3001,7 @@ struct CoachSettingsView: View {
                     .accessibilityHint("Signs NOOP out of your ChatGPT account. Your conversations stay.")
                 }
             } else {
-                Text("Use your ChatGPT plan instead of an API key. You sign in on OpenAI's own page, so NOOP never sees your password.")
+                Text("Use an eligible ChatGPT Plus or Pro plan instead of an API key. You sign in on OpenAI's own page, so NOOP never sees your password.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

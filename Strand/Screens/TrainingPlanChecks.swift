@@ -43,7 +43,7 @@ struct PlanChecks: Equatable {
               planId == nil || planId == program.id else { return checks }
         let routines = await repo.nativeTrainingRoutines(programId: program.id)
         let library = await repo.nativeTrainingExercises()
-        let names = Dictionary(library.map { ($0.id, $0.title) }, uniquingKeysWith: { a, _ in a })
+        let names = Dictionary(library.map { ($0.id, ExerciseNameText.title($0)) }, uniquingKeysWith: { a, _ in a })
         if LighterWeekOffer.applies(to: program, today: today) {
             let history = await repo.resolvedStrengthHistory(days: 120)
             if let offer = LighterWeekReading.offer(

@@ -472,7 +472,9 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
             // Start-workout + a Refresh-battery action, gated on a live link (parity with the macOS
             // sessionActions). The Refresh button re-reads strap battery / connection on demand.
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-                Button(
+                // Starting a workout lives with the workouts, not on the live readings (owner 2026-12-12, as iOS's
+                // Forge page since 2026-11-21); a running one still shows above, because it is this stream recorded.
+                if (!com.noop.ui.forge.ForgeDesign.preview) Button(
                     onClick = { showSportPicker = true },
                     modifier = Modifier.weight(1f),
                     enabled = activeConnection,

@@ -210,6 +210,72 @@ final class PackTests: XCTestCase {
         XCTAssertNotEqual(a.revision, changed.stamped().revision)
     }
 
+    private func studioRun() -> StudioSession {
+        StudioSession(id: "easy-run", family: .running, effort: .easy, title: "Easy run", weekday: .thursday,
+                      minutes: 40, content: .endurance(StudioEndurance(steps: [
+                        StudioStep(id: "w", role: .warmup, length: .seconds(600), target: .effort(.recovery)),
+                        StudioStep(id: "m", role: .steady, length: .seconds(1500), target: .effort(.easy)),
+                      ])))
+    }
+
+    /// A newer phone's pack with the Studio fields reaches a newer watch intact.
+    func testStudioFieldsRoundTrip() throws {
+        var p = pack()
+        p.generatedAt = Date(timeIntervalSince1970: 1_765_400_000)
+        p.studioDay = "2026-12-10"
+        p.studioSessions = [studioRun()]
+        p.athleteProfile = AthleteProfile(maxHeartRate: StudioEstimate(value: 188, basis: .measured),
+                                          restingHeartRate: StudioEstimate(value: 52, basis: .personal),
+                                          computedFor: "2026-12-10")
+        let stamped = p.stamped()
+        let data = try WatchLinkCoder.encode(WatchEnvelope(kind: WatchTrainingPack.kind, payload: stamped))
+        let back = try WatchLinkCoder.decode(WatchTrainingPack.self, kind: WatchTrainingPack.kind, from: data).payload
+        XCTAssertEqual(back, stamped)
+        XCTAssertEqual(back.studioSessions(on: "2026-12-10").map(\.id), ["easy-run"])
+        XCTAssertTrue(back.studioSessions(on: "2026-12-11").isEmpty)
+        XCTAssertNotEqual(stamped.revision, pack().stamped().revision)
+    }
+
+    /// An older phone's pack (no Studio keys) decodes on a newer watch with the fields nil, and leaving them nil
+    /// keeps the revision the older phone computed.
+    func testOlderPackWithoutStudioFieldsDecodes() throws {
+        let old = pack().stamped()
+        let json = try XCTUnwrap(String(data: try WatchLinkCoder.encoder().encode(old), encoding: .utf8))
+        XCTAssertFalse(json.contains("studio"))
+        XCTAssertFalse(json.contains("athleteProfile"))
+        let back = try WatchLinkCoder.decoder().decode(WatchTrainingPack.self, from: Data(json.utf8))
+        XCTAssertNil(back.studioDay)
+        XCTAssertNil(back.studioSessions)
+        XCTAssertNil(back.athleteProfile)
+        XCTAssertTrue(back.studioSessions(on: "2026-12-10").isEmpty)
+        XCTAssertEqual(WatchTrainingPack.revision(of: back), old.revision)
+    }
+
+    /// The pack shape a watch built before the Studio fields reads.
+    private struct OlderWatchPack: Codable {
+        var revision: String
+        var generatedAt: Date
+        var routines: [TrainingRoutine]
+        var exercises: [TrainingExercise]
+        var history: [NativeWorkout]
+        var plannedRoutineIds: [UUID]
+        var settings: WatchTrainingPack.Settings
+        var cardioSports: [WatchTrainingPack.CardioSport]
+        var progress: WatchStrengthProgress?
+    }
+
+    /// A newer phone's pack still decodes on an older watch, which ignores the Studio keys.
+    func testNewerPackDecodesOnAnOlderWatch() throws {
+        var p = pack()
+        p.studioDay = "2026-12-10"
+        p.studioSessions = [studioRun()]
+        p.athleteProfile = AthleteProfile(computedFor: "2026-12-10")
+        let data = try WatchLinkCoder.encoder().encode(p.stamped())
+        let older = try WatchLinkCoder.decoder().decode(OlderWatchPack.self, from: data)
+        XCTAssertEqual(older.plannedRoutineIds, p.plannedRoutineIds)
+        XCTAssertEqual(older.cardioSports.map(\.id), ["running"])
+    }
+
     func testFnvKnownValue() {
         XCTAssertEqual(WatchLinkHash.fnv1a64(Data()), 0xcbf2_9ce4_8422_2325)
         XCTAssertEqual(WatchLinkHash.fnv1a64(Data("a".utf8)), 0xaf63_dc4c_8601_ec8c)

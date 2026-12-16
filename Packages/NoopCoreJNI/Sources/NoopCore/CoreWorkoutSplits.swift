@@ -25,4 +25,33 @@ enum CoreWorkoutSplits {
         }
         return Output(title: GuidedWorkoutText.splitsTitle, rows: rows)
     }
+
+    /// `workout.personalBest`: a recorded route against the earlier routes of the same sport, as iOS compares a
+    /// finished recording (`Repository.personalBest`). The note for the messages page when its best measured split
+    /// beats every earlier comparable one; `kind` nil otherwise, and for the first qualifying recording.
+    struct Best: Encodable {
+        let kind: String?
+        let id: String?
+        let numbers: [String: Double]
+    }
+
+    static func personalBest(sport: String, startTs: Int, points: [(ms: Double, lat: Double, lon: Double)],
+                             previous: [[(ms: Double, lat: Double, lon: Double)]], imperial: Bool) -> Best {
+        let length = imperial ? 1609.344 : 1000
+        func candidate(_ route: [(ms: Double, lat: Double, lon: Double)]) -> WorkoutPersonalBest.Candidate? {
+            let built = WorkoutRecordingTimeline.fromRoute(points: route.map { (seconds: $0.ms / 1000, lat: $0.lat, lon: $0.lon) },
+                                                           heartRate: [], splitLengthM: length)
+            return WorkoutPersonalBest.candidate(timeline: built.timeline, sport: sport)
+        }
+        guard let current = candidate(points) else { return Best(kind: nil, id: nil, numbers: [:]) }
+        // A malformed or gapped older route makes no comparison, never a false record.
+        let best = previous.compactMap(candidate).filter { WorkoutPersonalBest.comparable(current, $0) }
+            .min { $0.seconds < $1.seconds }
+        guard let result = WorkoutPersonalBest.improvement(current: current, previous: best) else {
+            return Best(kind: nil, id: nil, numbers: [:])
+        }
+        let m = AppMessageText.personalBestMessage(recordingStart: startTs, seconds: result.current.seconds,
+                                                   previousSeconds: result.previous.seconds, meters: result.current.meters)
+        return Best(kind: m.kind.rawValue, id: m.id, numbers: m.numbers)
+    }
 }

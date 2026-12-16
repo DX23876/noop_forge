@@ -160,6 +160,15 @@ extension WhoopStore {
         }
     }
 
+    /// Set the encoded GPS route (Google polyline, five decimals) on one stored workout. Android draws it on the
+    /// workout's map; Apple keeps its routes in files and leaves the column null. A missing row changes nothing.
+    public func setWorkoutRoutePolyline(_ polyline: String?, key: WorkoutKey) async throws {
+        try syncWrite { db in
+            try db.execute(sql: "UPDATE workout SET routePolyline = ? WHERE deviceId = ? AND startTs = ? AND sport = ?",
+                           arguments: [polyline, key.deviceId, key.startTs, key.sport])
+        }
+    }
+
     /// Shared by normal upserts and the atomic recorded-workout transaction.
     static func writeWorkout(_ r: WorkoutRow, deviceId: String, in db: Database) throws {
         try db.execute(sql: """
@@ -196,8 +205,9 @@ extension WhoopStore {
                 """, arguments: [deviceId, sport, from, to])
             let deleted = db.changesCount
             // v78: a workout's elevation goes with it, so a later row on the same key never inherits it. The
-            // same holds for the heart rate NOOP filled in (v73) and where its energy came from (v72).
-            for table in ["workoutElevation", "workoutHeartRateFill", "workoutEnergySource"] {
+            // same holds for the heart rate NOOP filled in (v73), where its energy came from (v72) and its
+            // interval laps (v121).
+            for table in ["workoutElevation", "workoutHeartRateFill", "workoutEnergySource", "workoutLap"] {
                 try db.execute(sql: """
                     DELETE FROM \(table)
                     WHERE deviceId = ? AND sport = ? AND startTs >= ? AND startTs <= ?

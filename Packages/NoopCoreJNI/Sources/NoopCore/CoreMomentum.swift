@@ -19,7 +19,13 @@ public enum CoreMomentum {
         /// `MomentumMessage.compactDelta`: the figure a one-line row shows, nil where the headline already says it.
         public var compactDelta: String?
         public var actionTitle: String?, destination: String?
+        /// A lively moment's answers (`MomentumMessage.answers`): the morning talk's, a workout's "How did it feel?".
+        public var answers: [Answer] = []
+        public var answerKey: String?
+        public var answered: Int?
     }
+
+    public struct Answer: Encodable { public var value: Int, title: String }
 
     public struct Output: Encodable { public var messages: [Message] }
 
@@ -30,7 +36,8 @@ public enum CoreMomentum {
                             recoveryEpoch: Double, snoozedRaw: String, lastKind: String, lastAt: Double,
                             healthAlertCopy: String? = nil, strapHoursRemaining: Double? = nil,
                             cyclePhase: String? = nil, cycleDayLow: Int? = nil, cycleDayHigh: Int? = nil,
-                            now: Date = Date()) async throws -> Output {
+                            dismissedWorkouts: [String] = [], patternsShown: Bool? = nil,
+                            distanceSystem: String? = nil, now: Date = Date()) async throws -> Output {
         let todayKey = LogicalDay.key(now)
         let from = StoreReader.localDayKey(now.addingTimeInterval(-60 * 86_400))
         let to = StoreReader.localDayKey(now.addingTimeInterval(86_400))
@@ -50,6 +57,10 @@ public enum CoreMomentum {
             .first { $0.day == todayKey }?.steps
 
         var c = MomentumBuilder.Context()
+        // The morning talk and an honoured workout, worded and checked against repeats (`LivelyMomentsText`).
+        c.moments = await LivelyMomentsText.messages(reader: reader, now: now, dismissedDetectedSpans: dismissedWorkouts,
+                                                     patternsShown: patternsShown,
+                                                     distance: distanceSystem.flatMap(UnitSystem.init(rawValue:)))
         c.displayDay = display
         c.allDays = days
         c.hrvBaseline = baselines.hrv
@@ -102,9 +113,17 @@ public enum CoreMomentum {
                 Message(kind: m.kind.rawValue, tone: m.tone.rawValue, headline: m.headline, detail: m.detail,
                         actionLine: m.actionLine, progress: m.progress?.fraction, progressLabel: m.progress?.label,
                         progressChip: m.progress?.chipText, deltaText: m.deltaText, compactDelta: m.compactDelta, actionTitle: m.action?.title,
-                        destination: m.action?.destination.rawValue)
+                        destination: m.action?.destination.rawValue,
+                        answers: m.answers.map { Answer(value: $0.value, title: $0.title) },
+                        answerKey: m.answerKey, answered: m.answered)
             })
         }
+    }
+
+    /// Stores a tapped answer of a lively moment (`LivelyMomentsText.answer`).
+    public static func answer(store: WhoopStore, kind: String, key: String, value: Int) async {
+        guard let kind = MomentumKind(rawValue: kind) else { return }
+        await LivelyMomentsText.answer(store: store, kind: kind, key: key, value: value)
     }
 
     /// The snoozed kinds after hiding one for the rest of the logical day (`MomentumResolver.snoozing`).

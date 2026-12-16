@@ -87,10 +87,7 @@ internal fun rememberWorkoutOpener(viewModel: AppViewModel): (com.noop.data.Work
         })
     }
     editing?.let { (row, copy) ->
-        com.noop.ui.ManualWorkoutDialog(editing = row, isCopy = copy, onDismiss = { editing = null }, onSave = { saved, replacing ->
-            viewModel.saveManualWorkout(saved, if (copy) null else replacing)
-            editing = null
-        })
+        ForgeWorkoutEditDialog(viewModel, row, copy, onClose = { editing = null })
     }
     return { detail = it }
 }
@@ -235,7 +232,7 @@ internal fun TodayTrainingLoadForge(onOpenAll: () -> Unit) {
         if (newDesign) Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenAll).padding(horizontal = 4.dp)) {
             ForgeTileHeader(stringResource(R.string.forge_tl_title), Icons.Rounded.BarChart, accent)
         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_tl_title).uppercase(), style = Forge.type.overline,
+            Text(stringResource(R.string.forge_tl_title), style = Forge.type.overline,
                  color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.forge_momentum_all), style = Forge.type.caption, color = Forge.colors.accent,
                  modifier = Modifier.clickable(role = Role.Button, onClick = onOpenAll))

@@ -53,8 +53,12 @@ data class ForgeColors(
     val nutritionAccent: Color, val onNutritionAccent: Color, val nutritionInk: Color,
     // The cycle page's phase colours, the values of iOS `ForgeColor.cyclePeriod`/`cycleFollicular`/`cycleShift`/`cycleFertile`.
     val cyclePeriod: Color, val cycleFollicular: Color, val cycleShift: Color, val cycleFertile: Color,
+    // The Sleep history's measure colours, the values of iOS `ForgeColor.nutrientIndigo`/`nutrientRose`/`nutrientSea`/`nutrientSky`.
+    val trendIndigo: Color, val trendRose: Color, val trendSea: Color, val trendSky: Color,
     /** Text and icons on an accent fill (iOS `forgeOnAccent`): white, or the calm profile's own dark ink. */
     val onAccent: Color = Color.White,
+    /** Charge's ink for words and small marks on a pale charge wash (iOS `ForgeColor.chargeInk`). */
+    val chargeInk: Color = Color(0xFF0E5C4A),
 )
 
 @Immutable
@@ -194,8 +198,19 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     nutritionInk = FoodInk.sandInk.pick(dark),
     cyclePeriod = CycleInk.period.pick(dark), cycleFollicular = CycleInk.follicular.pick(dark),
     cycleShift = CycleInk.shift.pick(dark), cycleFertile = CycleInk.fertile.pick(dark),
+    trendIndigo = TrendInk.indigo.pick(dark), trendRose = TrendInk.rose.pick(dark), trendSea = TrendInk.sea.pick(dark),
+    trendSky = TrendInk.sky.pick(dark),
     onAccent = c.onAccent?.takeIf { newDesign }?.pick(dark) ?: Color.White,
+    chargeInk = if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
     )
+}
+
+/** The Sleep history's measure hues (iOS `ForgeTheme.swift` nutrient tones); hand-set there too, not design-system tokens. */
+private object TrendInk {
+    val indigo = ForgeColor(light = 0xFF4338CA, dark = 0xFFA5B4FC)
+    val rose = ForgeColor(light = 0xFFBE185D, dark = 0xFFFB7185)
+    val sea = ForgeColor(light = 0xFF0E7490, dark = 0xFF22D3EE)
+    val sky = ForgeColor(light = 0xFF0369A1, dark = 0xFF7DD3FC)
 }
 
 /** The cycle phases' hues (iOS `ForgeTheme.swift`); hand-set there too, not design-system tokens. */
@@ -283,7 +298,9 @@ val forgeType = ForgeType(
     bodyNumber = ForgeTokens.StrandFont.bodyNumber.style(), subhead = ForgeTokens.StrandFont.subhead.style(),
     caption = ForgeTokens.StrandFont.caption.style(), captionNumber = ForgeTokens.StrandFont.captionNumber.style(),
     footnote = ForgeTokens.StrandFont.footnote.style(),
-    overline = ForgeTokens.StrandFont.overline.style().copy(letterSpacing = ForgeTokens.StrandFont.overlineTracking.sp),
+    // A section label in sentence case, 13 sp semibold with no tracking (calm-chrome round, owner 2026-12-14): the Forge
+    // pages on iOS name sections this way; the small tracked capitals read as dated.
+    overline = ForgeTokens.StrandFont.footnote.style().copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
     heroNumber = ForgeTokens.StrandFont.heroNumber.style(),
 )
 
@@ -301,6 +318,9 @@ object ForgeMetrics {
     val sectionGap = ForgeTokens.NoopMetrics.sectionGap.dp
     /** Between the rings and whatever follows, as iOS keeps it: more than a section break. */
     val heroGap = ForgeTokens.NoopMetrics.heroGap.dp
+    /** Today's side margin and the room between its tiles, as iOS keeps them. */
+    val todayMargin = ForgeTokens.NoopMetrics.todayMargin.dp
+    val todayTileGap = ForgeTokens.NoopMetrics.todayTileGap.dp
     val rowSpacing = ForgeTokens.NoopMetrics.rowSpacing.dp
     val space1 = ForgeTokens.NoopMetrics.space1.dp
     val space2 = ForgeTokens.NoopMetrics.space2.dp
@@ -368,4 +388,26 @@ fun ForgeTheme(dark: Boolean = forgeDark(), content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalForgeColors provides colors) {
         MaterialTheme(colorScheme = material, typography = forgeTypography, content = content)
     }
+}
+
+/**
+ * Words, marks and shades drawn over a photo (iOS writes `.white` and `.black` over the Studio's photo heroes and
+ * tiles): the same in light and dark, since the photo, not the page, is the background.
+ */
+object ForgePhoto {
+    val ink = Color.White
+    val shade = Color.Black
+}
+
+/** Apple's system fill (`Color(.systemFill)`, iOS `ForgeColor.fill`): a neutral track or chip under a value. */
+val ForgeColors.systemFill: Color get() = Color(0xFF767680).copy(alpha = if (dark) 0.26f else 0.13f)
+
+/** The fixed display sizes the Studio's iOS views set beside the type scale (`.system(size:)` and Dynamic Type steps). */
+object ForgeDisplaySize {
+    val caption2 = 11.sp
+    val headline = 17.sp
+    val stat = 20.sp
+    val title = 28.sp
+    val largeTitle = 34.sp
+    val largeTitleLine = 40.sp
 }

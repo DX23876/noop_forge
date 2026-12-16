@@ -29,6 +29,8 @@ object CoreCoach {
         /** The new chat parts' words from the iOS catalogue (`chatWords` in the core), and the empty chat's greeting. */
         val words: Map<String, String> = emptyMap(), val greeting: String = "",
         val showSuggestions: Boolean = true,
+        /** Under the thinking line: the memory is loading or still being built (iOS `chatStatusLine`). */
+        val memoryLine: String? = null,
     ) {
         /** One of [words], or the English fallback while the core has not answered yet. */
         fun w(key: String, fallback: String = ""): String = words[key] ?: fallback
@@ -327,6 +329,12 @@ object CoreCoach {
         val presets: List<Choice> = emptyList(), val memoryModel: String = "", val cardModel: String = "",
         val deepModel: String = "", val usage: List<Usage> = emptyList(),
         val labels: Map<String, String> = emptyMap(),
+        /** The weekly look at a followed Training Studio plan, on unless switched off. */
+        val studioReview: Boolean = true,
+        /** The coach's morning and evening letters and the morning letter's earliest time (minutes after midnight). */
+        val morningLetter: Boolean = true, val eveningLetter: Boolean = true, val letterEarliest: Int = 360,
+        /** How detailed both letters are (`CoachDailyLetters.Length`) and its choices. */
+        val letterLength: String = "normal", val letterLengths: List<Choice> = emptyList(),
     )
     /** One usage line of the settings (`tokenUsageBar`, `cumulativeUsageBar`). */
     data class Usage(val title: String, val line: String, val detail: String?)
@@ -373,6 +381,10 @@ object CoreCoach {
             o.optJSONArray("usage").let { a -> (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it).let { u ->
                 Usage(u.getString("title"), u.getString("line"), if (u.isNull("detail") || !u.has("detail")) null else u.getString("detail")) } } },
             o.optJSONObject("labels")?.let { j -> j.keys().asSequence().associateWith { j.getString(it) } }.orEmpty(),
+            studioReview = o.optBoolean("studioReview", true),
+            morningLetter = o.optBoolean("morningLetter", true), eveningLetter = o.optBoolean("eveningLetter", true),
+            letterEarliest = o.optInt("letterEarliest", 360),
+            letterLength = o.optString("letterLength", "normal"), letterLengths = choices("letterLengths"),
         )
     }
 
@@ -385,6 +397,66 @@ object CoreCoach {
         if (!o.has("id")) return null
         return CoachMessage(o.getString("kind"), o.getString("id"), o.optString("title"), o.optString("body"),
                             o.optBoolean("mayNotify"))
+    }
+
+    /** The daily letters' switches (`CoachDailyLetters.isEnabled`): morning and evening; both on by default. */
+    fun letterSwitches(): Pair<Boolean, Boolean> =
+        call("coach.letters", "{}")?.let { it.optBoolean("morning", true) to it.optBoolean("evening", true) } ?: (false to false)
+
+    /** A written letter as the core handed it out, not yet posted (`coach.dailyLetter`). */
+    data class DailyLetterDraft(val json: String)
+
+    /** A morning or evening letter posted into [inbox] (`coach.dailyLetter.post`). */
+    data class DailyLetter(val inbox: String, val kind: String, val id: String, val title: String, val headline: String,
+                           val isNew: Boolean, val notify: Boolean)
+
+    /**
+     * The morning or evening letter due now, written by the shared coach (post it with [postDailyLetter]); null when none is due or
+     * the coach could not write. [eveningStart] is in epoch seconds and [wakeTomorrow] in minutes after midnight.
+     * May wait for the coach to reply. Call off the main thread.
+     */
+    fun dailyLetter(inbox: String?, eveningStart: Long, wakeTomorrow: Int?, name: String = ""): DailyLetterDraft? {
+        // Quiet hours are the core's own rule (`ForgeCoachNotes.isQuiet`), so they are not handed in.
+        val args = JSONObject().put("inbox", inbox ?: "").put("eveningStart", eveningStart)
+        wakeTomorrow?.let { args.put("wakeTomorrow", it) }
+        args.put("name", name)
+        val written = call("coach.dailyLetter", args.toString()) ?: return null
+        val draft = written.optString("draft").takeIf { !written.isNull("draft") && it.isNotEmpty() } ?: return null
+        return DailyLetterDraft(draft)
+    }
+
+    /** Puts a written letter into [inbox] as it is now. */
+    fun postDailyLetter(inbox: String?, draft: DailyLetterDraft): DailyLetter? {
+        val args = JSONObject().put("inbox", inbox ?: "").put("draft", draft.json)
+        val o = call("coach.dailyLetter.post", args.toString()) ?: return null
+        val d = o.optJSONObject("draft") ?: return null
+        return DailyLetter(o.optString("inbox"), d.optString("kind"), d.optString("id"), d.optString("title"),
+                           d.optString("headline"), d.optBoolean("isNew"), d.optBoolean("notify"))
+    }
+
+    /** Whether a letter may offer "Talk about it": the coach is on and connected (`AICoachEngine.canChat`). */
+    fun canChat(): Boolean = call("coach.canChat", "{}")?.optBoolean("ok") ?: false
+
+    /** Whether the coach may write a letter now (`AICoachEngine.canWriteLetter`): on, proactive, connected, allowed. */
+    fun canWriteLetter(): Boolean = call("coach.letter.canWrite", "{}")?.optBoolean("ok") ?: false
+
+    /** Whether the provider takes tools (`toolCallingActive`), which the planner's coach entry waits on. */
+    fun toolsActive(): Boolean = call("coach.toolsActive", "{}")?.optBoolean("ok") ?: false
+
+    /**
+     * On opening the chat, as iOS does: the morning brief, a proactive nudge, a goal look-back or the weekly review,
+     * at most one, each behind its own lock. Long-running (it may wait for a reply); off the main thread.
+     */
+    fun openingTurns(): Boolean = call("coach.openingTurns", "{}")?.optBoolean("spoke") ?: false
+
+    /** The coach's own words for a letter, or null (no key, no consent, or the words did not pass). Blocking. */
+    fun writeLetter(kind: String, id: String, body: String): String? =
+        call("coach.letter.write", JSONObject().put("kind", kind).put("id", id).put("body", body).toString())
+            ?.optString("text")?.takeIf { it.isNotBlank() }
+
+    /** "Talk about it" under a letter: a new chat that opens with it. */
+    fun openLetter(title: String, text: String) {
+        call("coach.letter.open", JSONObject().put("title", title).put("text", text).toString())
     }
 
     /** A tap on a coach message: a new chat opening with it and what it rests on; [accepted] takes a plan offer. */
@@ -630,7 +702,7 @@ object CoreCoach {
                       strings("queued"), o.optBoolean("transcribing"), opt("thinkingLine"), o.optBoolean("isPrivate"),
                       opt("topic"), opt("chatVerbosity"), o.optBoolean("acceptsPhotos"), o.optBoolean("voiceMessages"),
                       choices("topics"), choices("verbosities"), labels("chatLabels"), o.optString("greeting"),
-                      o.optBoolean("showSuggestions", true))
+                      o.optBoolean("showSuggestions", true), memoryLine = opt("memoryLine"))
     }
 
     private fun call(op: String, args: String): JSONObject? {

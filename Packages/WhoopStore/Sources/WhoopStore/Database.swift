@@ -2486,13 +2486,151 @@ extension WhoopStore {
             try CompactSampleLayout.migrate(db, table: "whoop4AuxSample", freeBytes: nil)
         }
 
+        // Training Studio (fork, 2026-12-10): one row per Studio plan, the whole `StudioPlan` as versioned JSON, with
+        // its status (draft, active, resting, archived) beside it so the active plan is found without decoding every
+        // plan. Its dated sessions reach the one plan as `plannedDay` rows of source `studio`. Wearer input, one new
+        // table, nothing existing touched; Android runs it through the shared core. Analysis migration required: no.
+        migrator.registerMigration("v115-training-plan") { db in
+            try db.execute(sql: """
+                CREATE TABLE trainingPlan (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  json TEXT NOT NULL,
+                  status TEXT NOT NULL,
+                  createdAt INTEGER NOT NULL,
+                  updatedAt INTEGER NOT NULL
+                )
+                """)
+        }
+
+        // Training Studio (fork, 2026-12-10): a Studio session prescribes tempo and repetitions in reserve per set; the
+        // routines it materialises for the logger keep both. Two nullable columns, nothing existing changes meaning.
+        // Analysis migration required: no.
+        migrator.registerMigration("v116-routine-set-tempo-rir") { db in
+            try db.alter(table: "trainingRoutineSetPlan") { t in
+                t.add(column: "tempo", .text)
+                t.add(column: "targetRIR", .double)
+            }
+        }
+
+        // Training Studio (fork, 2026-12-10): the personal athlete model, one row per day the daily analysis pass
+        // computed it, the whole `AthleteProfile` as JSON (`AthleteModelPass`). Derived, one new table, nothing
+        // existing touched; Android runs it through the shared core. Analysis migration required: yes, rides on
+        // AI-40 (`AnalysisRecipe.RebuildStep.athleteModel`).
+        migrator.registerMigration("v117-athlete-profile") { db in
+            try db.execute(sql: """
+                CREATE TABLE athleteProfile (
+                  day TEXT NOT NULL PRIMARY KEY,
+                  json TEXT NOT NULL,
+                  computedAt INTEGER NOT NULL
+                )
+                """)
+        }
+
+        // Training Studio (fork, 2026-12-11): what the wearer says about the plan (how a session felt, a week, an
+        // exercise, a session's length). Effort stays in trainingSessionRating. Input, not derived.
+        // Analysis migration required: no.
+        migrator.registerMigration("v118-studio-feedback") { db in
+            try db.execute(sql: """
+                CREATE TABLE studioFeedback (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  planId TEXT NOT NULL,
+                  day TEXT NOT NULL,
+                  kind TEXT NOT NULL,
+                  sessionId TEXT,
+                  family TEXT,
+                  exerciseId TEXT,
+                  value INTEGER NOT NULL,
+                  createdAt INTEGER NOT NULL
+                )
+                """)
+            try db.execute(sql: "CREATE INDEX studioFeedback_plan_day ON studioFeedback(planId, day)")
+        }
+
+        // Memory coach (fork, 2026-12-12, package 5): hidden patterns, what the weekly search over the wearer's own
+        // history found and how the days after each find judged it (`HiddenPatternsPass`). Derived, replaced whole on
+        // every run, nothing existing touched; Android runs it through the shared core. Analysis migration required:
+        // yes, rides on AI-40 (`AnalysisRecipe.RebuildStep.hiddenPatterns`).
+        migrator.registerMigration("v119-hidden-pattern") { db in
+            try db.execute(sql: """
+                CREATE TABLE hiddenPattern (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  feature TEXT NOT NULL,
+                  outcome TEXT NOT NULL,
+                  lag INTEGER NOT NULL,
+                  condition TEXT,
+                  effect REAL NOT NULL,
+                  standardized REAL NOT NULL,
+                  pairs INTEGER NOT NULL,
+                  p REAL NOT NULL,
+                  foundDay TEXT NOT NULL,
+                  forward TEXT NOT NULL,
+                  state TEXT NOT NULL,
+                  suggestable INTEGER NOT NULL,
+                  computedDay TEXT NOT NULL
+                )
+                """)
+        }
+        // The wearer's answers to suggestions grown from hidden patterns and the experiments they ran (memory coach
+        // plan, package 8). The wearer's own decisions, never derived: the analysis rebuild leaves it alone.
+        migrator.registerMigration("v120-pattern-experiment") { db in
+            try db.execute(sql: """
+                CREATE TABLE patternExperiment (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  feature TEXT NOT NULL,
+                  outcome TEXT NOT NULL,
+                  lag INTEGER NOT NULL,
+                  condition TEXT,
+                  intended INTEGER NOT NULL,
+                  state TEXT NOT NULL,
+                  offeredDay TEXT NOT NULL,
+                  decidedDay TEXT,
+                  startDay TEXT,
+                  endDay TEXT,
+                  reason TEXT,
+                  verdict TEXT,
+                  difference REAL,
+                  keptDays INTEGER,
+                  knownDays INTEGER
+                )
+                """)
+        }
+
+        // Intervals in every workout (fork, 2026-12-13): the wearer's own interval templates, each the whole
+        // `IntervalTemplate` as JSON, and the laps a guided workout ran (one row per phase: what it was, how long it
+        // took, the metres it covered, whether it was skipped), so Android keeps them as the iPhone's recording does.
+        // Wearer input and a record of the session, two new tables, nothing existing touched.
+        // Analysis migration required: no.
+        migrator.registerMigration("v121-interval-templates-and-laps") { db in
+            try db.execute(sql: """
+                CREATE TABLE intervalTemplate (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  json TEXT NOT NULL,
+                  updatedAt INTEGER NOT NULL
+                )
+                """)
+            try db.execute(sql: """
+                CREATE TABLE workoutLap (
+                  deviceId TEXT NOT NULL,
+                  startTs INTEGER NOT NULL,
+                  sport TEXT NOT NULL,
+                  idx INTEGER NOT NULL,
+                  kind TEXT NOT NULL,
+                  seconds REAL NOT NULL,
+                  meters REAL NOT NULL,
+                  skipped INTEGER NOT NULL,
+                  targetZone INTEGER,
+                  PRIMARY KEY (deviceId, startTs, sport, idx)
+                )
+                """)
+        }
+
         // NOOP without a strap (fork, 2026-12-09): the Apple Watch device moves off "apple-health", which stays
         // the namespace of Health's daily totals, workouts and steps, onto its own "apple-watch", under which
         // its heart rate, nights and wrist temperature are now stored as streams and scored like a strap's.
         // Renames only a registry row that IS the watch, and the day ownerships pinned to it, so removing the
         // watch device can no longer reach the Health imports through `deleteAllData(deviceId:)`.
         // Analysis migration required: yes, carried by AI-40.
-        migrator.registerMigration("v115-apple-watch-device-id") { db in
+        migrator.registerMigration("v122-apple-watch-device-id") { db in
             try AppleWatchDeviceIdMigration.migrate(db)
         }
         return migrator

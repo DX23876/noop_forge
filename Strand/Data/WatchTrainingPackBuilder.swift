@@ -6,12 +6,16 @@ import StrandCore
 import StrandDesign
 import StrandTraining
 import StrandWatchLink
+import WhoopStore
 
 /// Builds the training pack the watch runs a strength session from, out of what the phone's own Training
 /// tab reads: the followed plan's routines, the exercises they and the recent workouts use, the newest
 /// finished workout per exercise (the "last time" prefill), what is still open today (`PlannedToday`,
 /// the same rule the Training tab applies), the logger's settings, and every sport the watch can record
-/// with the HealthKit activity type the phone's Health export writes for each.
+/// with the HealthKit activity type the phone's Health export writes for each. For the guided session on the
+/// wrist it adds the active Studio plan's endurance sessions of today and the stored athlete profile, both read
+/// from the core as the phone's Studio card reads them (`StudioPlan.guidedEnduranceSessions(on:)`,
+/// `AthleteModelPass.latest`); the watch turns them into steps with the same `GuidedScript`.
 @MainActor
 enum WatchTrainingPackBuilder {
     struct Output {
@@ -99,13 +103,30 @@ enum WatchTrainingPackBuilder {
             // The watch asks for the same rating after each set as the phone's logger shows.
             effortScale: TrainingPreferences.effort.rawValue)
 
+        // The Studio: today's endurance sessions of the plan being followed and the athlete profile. Without an
+        // active plan all three stay nil, so the pack (and its revision) is the one an older phone sent.
+        var studioDay: String?
+        var studioSessions: [StudioSession]?
+        var athleteProfile: AthleteProfile?
+        if let store = await repo.storeHandle(),
+           let studioPlan = (try? await store.activeStudioPlan())?.plan {
+            let day = Repository.localDayKey(now)
+            let sessions = studioPlan.guidedEnduranceSessions(on: day)
+            studioDay = day
+            studioSessions = sessions
+            // Only carried when there is something to guide: the profile changes daily and would re-send the pack.
+            if !sessions.isEmpty { athleteProfile = await AthleteModelPass.latest(store: store) }
+        }
+
         let pack = WatchTrainingPack(revision: "", generatedAt: now, routines: routines, exercises: exercises,
                                      history: history, plannedRoutineIds: openIds, settings: settings,
                                      cardioSports: cardioSports(),
                                      // Records and progress over the whole year, by the phone's own estimate.
                                      progress: WatchStrengthProgress.build(
                                         workouts: workouts, definitions: catalog, exerciseIds: used, now: now,
-                                        oneRepMax: LiftMetrics.estimatedOneRepMaxKg)).stamped()
+                                        oneRepMax: LiftMetrics.estimatedOneRepMaxKg),
+                                     studioDay: studioDay, studioSessions: studioSessions,
+                                     athleteProfile: athleteProfile).stamped()
         return Output(pack: pack, openToday: openToday, mediaOrder: mediaOrder)
     }
 

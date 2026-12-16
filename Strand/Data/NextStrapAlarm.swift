@@ -27,12 +27,35 @@ enum NextStrapAlarm {
         !(whoop5Detected && !PuffinExperiment.isEnabled)
     }
 
-    /// The next fire, or nil when the alarm is off or will not be armed. Resolved through the same
-    /// `nextSmartAlarmDate` the strap is armed from, so a day with its own time resolves to that time.
-    static func date(enabled: Bool, willArm: Bool, minutes: Int, weekdays: Set<Int>,
-                     overrides: [Int: Int], from now: Date) -> Date? {
-        guard enabled, willArm else { return nil }
-        return AppModel.nextSmartAlarmDate(minutes: minutes, weekdays: weekdays, overrides: overrides, from: now)
+    /// The next buzz and where its time came from: the wearer's schedule, or the phone alarm a Shortcuts automation
+    /// handed over ("Use the phone's alarm"). The choice between them is the core's (`PhoneAlarmFollow.plan`), shared
+    /// with Android; the schedule's own next fire is the same `nextSmartAlarmDate` the strap is armed from, so a day
+    /// with its own time resolves to that time.
+    struct Resolved: Equatable {
+        let fire: Date?
+        let source: PhoneAlarmFollow.Source
+    }
+
+    static func resolve(enabled: Bool, willArm: Bool, minutes: Int, weekdays: Set<Int>, overrides: [Int: Int],
+                        followsPhone: Bool = false, phoneAlarmEpoch: Int? = nil, from now: Date) -> Resolved {
+        let schedule = enabled && !followsPhone
+            ? AppModel.nextSmartAlarmDate(minutes: minutes, weekdays: weekdays, overrides: overrides, from: now)
+            : nil
+        let plan = PhoneAlarmFollow.plan(enabled: enabled && willArm, followsPhone: followsPhone,
+                                         phoneAlarmEpoch: phoneAlarmEpoch,
+                                         scheduleEpoch: schedule.map { Int($0.timeIntervalSince1970) },
+                                         now: Int(now.timeIntervalSince1970))
+        // The schedule's own Date is handed back as it is, so the epoch's whole seconds never shift it.
+        guard let epoch = plan.fireEpoch else { return Resolved(fire: nil, source: plan.source) }
+        return Resolved(fire: plan.source == .schedule ? schedule : Date(timeIntervalSince1970: TimeInterval(epoch)),
+                        source: plan.source)
+    }
+
+    /// The next fire, or nil when the alarm is off or will not be armed.
+    static func date(enabled: Bool, willArm: Bool, minutes: Int, weekdays: Set<Int>, overrides: [Int: Int],
+                     followsPhone: Bool = false, phoneAlarmEpoch: Int? = nil, from now: Date) -> Date? {
+        resolve(enabled: enabled, willArm: willArm, minutes: minutes, weekdays: weekdays, overrides: overrides,
+                followsPhone: followsPhone, phoneAlarmEpoch: phoneAlarmEpoch, from: now).fire
     }
 
     /// How a time of day reads under the Clock setting.

@@ -11,6 +11,8 @@ enum WorkoutGuidancePreferences {
     static let enabledKey = "workout.guidance.enabled"
     static let planKey = "workout.guidance.plan"
     static let templatesKey = "workout.guidance.templates"
+    /// The interval template picked in the start panel (an `IntervalTemplate` id); the plan itself is `planKey`.
+    static let selectedTemplateKey = "workout.intervals.selected"
     static let pacerKey = "workout.pacer.enabled"
     static let pacerMetersKey = "workout.pacer.meters"
     static let pacerSecondsKey = "workout.pacer.seconds"

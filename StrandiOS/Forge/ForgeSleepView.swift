@@ -33,6 +33,9 @@ struct ForgeSleepView: View {
     @State private var shownNight: Night?
     @State private var restByDay: [String: Double] = [:]
     @State private var historyRange: HistoryRange = .month
+    @ObservedObject private var layoutStore = ForgePageLayoutStore.sleep
+    @State private var historyMetric: SleepTrendMetric = .hours
+    @State private var consistencyByDay: [String: Double] = [:]
     @State private var loaded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -103,15 +106,16 @@ struct ForgeSleepView: View {
                             addSleepRow(endTs: Int(Date().timeIntervalSince1970))
                         }
                         SleepUndoStrip(editor: editor)
-                        if let model, let night {
-                            nightCard(night)
-                            naps(night)
-                            addSleepRow(endTs: night.session.endTs)
-                            if night.stages.total > 0 { ForgeNightBreakdown(model: model, night: night) }
-                            nightFacts(model)
+                        // The sections under the head in the wearer's order, arranged by holding one (package 9).
+                        if layoutStore.arranging {
+                            ForgeArrangeBoard(store: layoutStore, tint: ForgeColor.rest)
+                        } else {
+                            ForgeArrangeHint()
+                            ForEach(layoutStore.layout.visible, id: \.self) { section in
+                                sleepSection(section).forgeArrangeHold(layoutStore)
+                            }
+                            ForgeArrangeFoot(store: layoutStore)
                         }
-                        tonight
-                        history
                         // Upkeep sits at the foot behind one quiet link, only while there is something to look after.
                         if !repo.dismissedSleepManagementWindows().isEmpty {
                             ForgeSleepPeriodsLink(appModel: appModel)
@@ -161,6 +165,8 @@ struct ForgeSleepView: View {
             loaded = true
             let series = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 400)
             restByDay = Dictionary(series.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+            let consistency = await repo.exploreSeries(key: "sleep_consistency", source: Repository.whoopSource, days: 400)
+            consistencyByDay = Dictionary(consistency.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
         }
         .task(id: nightOffset) {
             defer {
@@ -440,6 +446,32 @@ struct ForgeSleepView: View {
         }
     }
 
+    // MARK: Sections
+
+    /// One arrangeable section of the page, by the name `PageSectionLayout` stores.
+    @ViewBuilder private func sleepSection(_ section: String) -> some View {
+        switch section {
+        case "night":
+            if let night {
+                VStack(alignment: .leading, spacing: 14) {
+                    nightCard(night)
+                    naps(night)
+                    addSleepRow(endTs: night.session.endTs)
+                }
+            }
+        case "details":
+            if let model, let night {
+                VStack(alignment: .leading, spacing: 14) {
+                    if night.stages.total > 0 { ForgeNightBreakdown(model: model, night: night) }
+                    nightFacts(model)
+                }
+            }
+        case "tonight": tonight
+        case "history": history
+        default: EmptyView()
+        }
+    }
+
     // MARK: This night
 
     /// The body through the night, each figure with its last fourteen nights as bars, this night drawn
@@ -488,71 +520,26 @@ struct ForgeSleepView: View {
 
     /// Hours asleep night by night with the sleep need as a dotted line, as in the prototype.
     private var history: some View {
-        let points: [(Date, Double)] = repo.days.suffix(historyRange.days).compactMap { d in
-            guard let m = d.totalSleepMin, let date = Self.dayParser.date(from: d.day) else { return nil }
-            return (date, m / 60)
-        }
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
             ForgeSectionTitle(title: "History")
             Picker("Range", selection: $historyRange) {
                 ForEach(HistoryRange.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
-            if points.count > 1 {
-                VStack(alignment: .leading, spacing: 10) {
-                Chart {
-                    ForEach(Array(points.enumerated()), id: \.offset) { index, p in
-                        BarMark(x: .value("Night", p.0, unit: .day), y: .value("Hours", p.1))
-                            .foregroundStyle(ForgeColor.rest.opacity(index == points.count - 1 ? 1 : 0.55))
-                            .cornerRadius(historyRange == .year ? 1 : 5)
-                            // A week is seven bars, so each says its hours (the reference apps do too), inside the
-                            // bar's top so the dotted need line never crosses a figure; a month or a year is too
-                            // dense to label.
-                            .annotation(position: .overlay, alignment: .top, spacing: 6) {
-                                if historyRange == .week {
-                                    let isLast = index == points.count - 1
-                                    Text(UnitFormatter.localizedMark(String(format: "%.1f", p.1)))
-                                        .font(.system(.caption2, weight: isLast ? .bold : .semibold))
-                                        .foregroundStyle(isLast ? Color.white : ForgeColor.text.opacity(0.85))
-                                        .padding(.top, 6)
-                                }
-                            }
-                    }
-                    RuleMark(y: .value("Need", need / 60))
-                        .foregroundStyle(ForgeColor.restInk)
-                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [2, 4]))
-                }
-                .chartYAxis(.hidden)
-                .chartXAxis {
-                    if historyRange == .week {
-                        AxisMarks(values: .stride(by: .day)) { _ in
-                            AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
-                        }
-                    } else {
-                        AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                            AxisValueLabel(format: .dateTime.day().month(.abbreviated))
-                        }
-                    }
-                }
-                .frame(height: 150)
-                .accessibilityLabel(Text("Hours asleep night by night"))
-                // The chart has no scale of its own; the dotted line's key gives it one.
-                HStack(spacing: 6) {
-                    HStack(spacing: 2) {
-                        ForEach(0..<3, id: \.self) { _ in Circle().fill(ForgeColor.restInk).frame(width: 2.5, height: 2.5) }
-                    }
-                    Text("Need \(ForgeTodayView.hoursMinutes(need)) h")
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                }
-                .accessibilityElement(children: .combine)
-                }
-                .forgeCard(radius: ForgeRadius.card, padding: 16)
+            SleepTrendMetricPicker(selection: $historyMetric)
+            if repo.days.count > 1 {
+                SleepTrendChart(metric: historyMetric, days: repo.days, consistency: consistencyByDay,
+                                needHours: need / 60, rangeDays: historyRange.days)
+                    .forgeCard(radius: ForgeRadius.card, padding: 16)
             }
             if let night, let phase = appModel.circadianPhase, phase.confidence != .unreadable {
                 let clock = BodyClockDialCard(estimate: phase,
                                               actualBedHour: SleepView.localClockHour(night.session.effectiveStartTs),
                                               actualWakeHour: SleepView.localClockHour(night.session.endTs), bare: true)
                 if clock.drawsDial { clock.forgeCard(radius: ForgeRadius.card, padding: 16) }
+            }
+            if let night {
+                ForgeSimilarNightsCard(day: Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(night.session.endTs))))
             }
             ForgeBedtimeRegularityCard()
             GoalsContextCard(context: .sleep)

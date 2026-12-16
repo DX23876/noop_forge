@@ -143,7 +143,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             ScoreCell(
                 label = uiString(R.string.fw_effort),
                 pct = snap.effortPct,
-                shown = effortText(snap.effortPct),
+                shown = effortText(snap.effortScore),
                 color = snap.effortPct?.let { effortColor(dark) } ?: textSecondary,
                 valueSize = 22.sp,
                 textSecondary = textSecondary,

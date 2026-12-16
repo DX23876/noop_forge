@@ -75,6 +75,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.ui.CardAppearance
 
+/** Whether card washes are drawn at all (off since the calm-chrome round, iOS `ForgeCardModifier.drawsWash`). */
+private const val DRAWS_CARD_WASH = false
+
 /**
  * A card as the iOS screens draw it (`NoopCardChrome` with iOS's quiet edges and quiet rims): an opaque raised
  * surface with no rim, resting on a soft shadow in the light appearance and on its fill alone in the dark. A
@@ -98,13 +101,7 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
     // The new design (preview) draws its cards as iOS's `ForgeCardModifier`: its own glass until a transparency is
     // chosen, no rim at any transparency, and the shadow fading with the fill.
     val newDesign = ForgeDesign.preview
-    val todaySurface = LocalTodaySurface.current
-    val opacity = when {
-        glass -> 1f
-        todaySurface != null -> todaySurface
-        newDesign && !CardAppearance.chosen -> NEW_DESIGN_GLASS
-        else -> CardAppearance.opacity
-    }
+    val opacity = if (glass) 1f else forgeCardOpacity()
     val transparent = opacity < 1f && !newDesign
     val surface = when {
         !glass -> (fill ?: colors.surface).let { it.copy(alpha = it.alpha * opacity) }
@@ -168,8 +165,9 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
                     style = androidx.compose.ui.graphics.drawscope.Stroke(w))
             })
         }
-        // A wash of `wash` from the top edge over the surface, in the card's own shape (iOS `ForgeCardModifier.wash`).
-        if (wash != null) {
+        // A wash of `wash` from the top edge over the surface, in the card's own shape (iOS `ForgeCardModifier.wash`). Not
+        // drawn since the calm-chrome round (owner 2026-12-14), as iOS's `drawsWash`; callers keep passing it.
+        if (wash != null && DRAWS_CARD_WASH) {
             Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
                 0f to wash.copy(alpha = 0.22f), 0.6f to wash.copy(alpha = 0f))))
         }
@@ -181,6 +179,26 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
 }
 
 private val CARD_SHADOW = Color.Black.copy(alpha = 0.06f)
+
+/**
+ * How solid a card's surface is, on every page, Today included (one slider since 2026-12-12): the new design's glass
+ * until a Card transparency is chosen, else the chosen one. The one reading [ForgeCard] and [forgeCardSurface] share, as iOS's
+ * `ForgeCardModifier` and `ForgeCardSurface` share theirs.
+ */
+@Composable
+internal fun forgeCardOpacity(): Float {
+    return when {
+        ForgeDesign.preview && !CardAppearance.chosen -> NEW_DESIGN_GLASS
+        else -> CardAppearance.opacity
+    }
+}
+
+/**
+ * A card's plain surface for content laid out by hand (routines, area tiles, a favourite), iOS's `ForgeCardSurface`:
+ * [tone] (the card's own by default) at the same transparency as [ForgeCard], so a clear setting leaves no solid box.
+ */
+@Composable
+internal fun forgeCardSurface(tone: Color = Forge.colors.surface): Color = tone.copy(alpha = tone.alpha * forgeCardOpacity())
 
 /** The new design's card fill when no Card transparency was chosen (iOS `ForgeCardModifier.defaultGlassPercent`). */
 private const val NEW_DESIGN_GLASS = 0.78f
@@ -201,6 +219,9 @@ enum class ChargeBand { Depleted, Low, Moderate, Primed, Peak;
 /** The ring colour of a Charge score: its band's stop on the recovery ramp (`chargeRingColor`). */
 fun ForgeColors.chargeRing(score: Double): Color = recoveryStops[ChargeBand.of(score).ordinal].second
 
+/** The least height of a key metric tile (iOS `ForgeMetricTile.minHeight`). */
+internal val METRIC_TILE_MIN_HEIGHT = 132.dp
+
 /** A key metric tile: icon plate, small caps label, the value with its unit. */
 @Composable
 fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, unit: String?, noData: String,
@@ -219,9 +240,13 @@ fun MetricTile(icon: ImageVector, tint: Color, label: String, value: String?, un
             // instead of ending in an ellipsis in a half-width tile.
             // The new design names the tile in sentence case in the text colour, as iOS's `ForgeMetricTile`; the
             // shipped design keeps its small caps.
-            if (newDesignTile) Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+            // A long single word ("Ruheherzfrequenz") breaks at a syllable with a hyphen, never mid-letter.
+            if (newDesignTile) Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold,
+                                    hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+                                    lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = colors.text,
                                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-            else Text(label.uppercase(), style = Forge.type.overline, color = colors.textSecondary, maxLines = 2,
+            else Text(label, style = Forge.type.overline.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+                      lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = colors.textSecondary, maxLines = 2,
                       overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.padding(top = ForgeMetrics.space2 + ForgeMetrics.space1))
@@ -287,7 +312,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     // The new design heads its sections as iOS's ForgeSectionTitle (`ForgeFont.section`, 20 pt bold), in sentence case.
     if (ForgeDesign.preview) Text(text, style = Forge.type.title2, color = Forge.colors.text,
                                   modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
-    else Text(text.uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary,
+    else Text(text, style = Forge.type.overline, color = Forge.colors.textSecondary,
               modifier = modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1))
 }
 

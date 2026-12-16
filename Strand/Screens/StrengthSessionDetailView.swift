@@ -48,7 +48,7 @@ struct StrengthSessionDetailView: View {
     /// estimate the workout detail and the list show, so the three cannot disagree.
     @State private var energy: WorkoutEnergyEstimate.Resolved?
     @StateObject private var profile = ProfileStore()
-    private var weightUnitSetting = TrainingWeightUnitSetting()
+    var weightUnitSetting = TrainingWeightUnitSetting()
 
     private var trainingWeightUnit: TrainingWeightUnit {
         weightUnitSetting.unit
@@ -488,7 +488,7 @@ struct StrengthSessionDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(block.title)
+                    Text(ExerciseNameText.title(id: block.templateId ?? "", fallback: block.title))
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)

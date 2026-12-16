@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 
 /// The app's one message list for Android (`AppMessages.swift`, Nachrichtenseite plan step A): the words of a
 /// message, adding it to the list and the list's reads and marks. Pure; Kotlin keeps the list's JSON under
@@ -38,11 +39,16 @@ enum CoreMessages {
                 let destination: String?, read: Bool, updatedAt: Int
                 /// "new", "week" or "older" (`AppMessageGroup`), and whether the coach wrote it.
                 let group: String, coach: Bool
+                /// A letter (`AppMessageKind.isLetter`): it opens as a page.
+                let letter: Bool
+                /// A tip's place in the app (`HelpTarget`), where tapping it leads.
+                let helpTarget: String?
             }
             let rows = inbox.visible(now: now).map {
                 Row(id: $0.id, kind: $0.kind.rawValue, title: $0.shownTitle, body: $0.shownBody, topic: $0.kind.topic,
                     priority: $0.kind.priority.rawValue, destination: $0.kind.destination, read: $0.isRead,
-                    updatedAt: $0.updatedAt, group: $0.group(now: now).rawValue, coach: $0.kind.fromCoach)
+                    updatedAt: $0.updatedAt, group: $0.group(now: now).rawValue, coach: $0.kind.fromCoach,
+                    letter: $0.kind.isLetter, helpTarget: HelpTips.topic(ofMessage: $0)?.target?.rawValue)
             }
             struct Wire: Encodable { let inbox: String; let messages: [Row]; let unread: Int }
             return CoreRead.json(Wire(inbox: inbox.encoded(), messages: rows, unread: inbox.unreadCount(now: now)))
@@ -54,6 +60,62 @@ enum CoreMessages {
             return CoreRead.json(["inbox": inbox.encoded()])
         case "messages.dismiss":
             inbox.dismiss(id(), now: now)
+            return CoreRead.json(["inbox": inbox.encoded()])
+        case "messages.letter":
+            // A letter laid out for its page (`CoachLetter`), the same on both phones.
+            guard let message = inbox.messages.first(where: { $0.id == id() }), message.kind.isLetter else {
+                return #"{"error":"letter"}"#
+            }
+            let name = args["coachName"] as? String ?? ""
+            let letter = CoachLetter(message: message, coachName: name)
+            let date = Date(timeIntervalSince1970: TimeInterval(message.createdAt))
+                .formatted(.dateTime.weekday(.wide).day().month(.wide))
+            struct Figure: Encodable {
+                let label: String, valueText: String, share: Double, beforeShare: Double?, changeText: String?
+            }
+            struct Wire: Encodable {
+                let from: String, date: String, openLabel: String, title: String, paragraphs: [String]
+                let figures: [Figure], signature: String
+                /// The evening letter's journal question (`LetterQuestion.asked`), its answer once given, and the
+                /// words of its two buttons.
+                let question: String?, answer: Bool?, yes: String, no: String
+            }
+            return CoreRead.json(Wire(
+                from: String(localized: "From \(name)"), date: date,
+                openLabel: String(localized: "Open the letter from \(name)"), title: letter.title,
+                paragraphs: letter.paragraphs,
+                figures: letter.figures.map { Figure(label: $0.label, valueText: $0.valueText, share: $0.share,
+                                                     beforeShare: $0.beforeShare, changeText: $0.changeText) },
+                signature: letter.signature, question: letter.question?.asked, answer: letter.question?.answer,
+                yes: String(localized: "Yes"), no: String(localized: "No")))
+        case "messages.answerQuestion":
+            // Yes or no on an evening letter's question: kept on the letter; Kotlin saves it with `journal.answer`.
+            guard let answer = args["answer"] as? Bool, let q = inbox.answerQuestion(id(), answer: answer) else {
+                return #"{"error":"question"}"#
+            }
+            return CoreRead.json(["inbox": inbox.encoded(), "journalId": q.id, "day": q.day])
+        case "messages.popupLetter":
+            // The unread letter to open by itself now, marked so it opens once; id null when none.
+            let mode = (args["mode"] as? String).flatMap(CoachLetterMode.init(rawValue:)) ?? .popup
+            let letterId = inbox.popupLetter(mode: mode, now: now)
+            struct Wire: Encodable { let inbox: String; let id: String? }
+            return CoreRead.json(Wire(inbox: inbox.encoded(), id: letterId))
+        case "messages.setLetter":
+            inbox.setLetter(id(), text: args["text"] as? String ?? "")
+            return CoreRead.json(["inbox": inbox.encoded()])
+        case "messages.tip":
+            // Today's tip for the inbox (`HelpTips.inboxTip`): kind, id and words to post, or null.
+            guard let tip = HelpTips.inboxTip(dayKey: LogicalDay.key(Date())) else { return #"{"tip":null}"# }
+            let m = HelpTips.message(for: tip.topic, kind: tip.kind)
+            return CoreRead.json(["tip": ["kind": tip.kind.rawValue, "id": m.id, "title": m.title, "body": m.body]])
+        case "messages.removeAnswered":
+            // The letter one answer settles (`PatternSuggestionsText.answeredLetterPrefix`), and only that one.
+            guard let action = PatternSuggestions.Action(rawValue: args["action"] as? String ?? "") else {
+                return #"{"error":"action"}"#
+            }
+            if let prefix = PatternSuggestionsText.answeredLetterPrefix(id: id(), action: action) {
+                inbox.remove(idPrefix: prefix)
+            }
             return CoreRead.json(["inbox": inbox.encoded()])
         case "messages.remove":
             guard let kind = kind(args) else { return #"{"error":"kind"}"# }

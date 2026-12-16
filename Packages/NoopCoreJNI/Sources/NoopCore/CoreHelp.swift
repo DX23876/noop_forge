@@ -77,8 +77,4 @@ enum CoreHelp {
                      skip: String(localized: "Skip the tour"))
         }
     }
-
-    static func tip(visible ids: [String], dayKey: String) -> Row? {
-        HelpTips.next(visible: ids.compactMap(HelpTopic.init(rawValue:)), dayKey: dayKey).map(row)
-    }
 }

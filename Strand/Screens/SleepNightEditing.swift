@@ -157,6 +157,8 @@ final class SleepNightEditor: ObservableObject {
             return String(localized: "This night's stored record couldn't be found, so the times weren't changed.")
         case .writeFailed:
             return String(localized: "Saving the new sleep times failed. Nothing was changed.")
+        case .storeReplaced:
+            return String(localized: "A restored backup takes effect after NOOP restarts. Quit and reopen NOOP, then change the times again. Nothing was changed.")
         }
     }
 }

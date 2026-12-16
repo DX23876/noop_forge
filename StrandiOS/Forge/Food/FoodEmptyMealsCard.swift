@@ -26,7 +26,7 @@ struct FoodEmptyMealsCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
-        .background(ForgeColor.card, in: .rect(cornerRadius: ForgeRadius.card))
+        .background(ForgeCardSurface(radius: ForgeRadius.card))
     }
 }
 #endif

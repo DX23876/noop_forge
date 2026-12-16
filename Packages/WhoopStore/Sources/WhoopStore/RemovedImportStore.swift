@@ -5,7 +5,11 @@ import GRDB
 /// Connect; NOOP keeps its source and exact start, and the database turns away every later import of it.
 extension WhoopStore {
     /// The import namespaces a wearer may remove a session from. Every other import stays read-only.
-    public static let removableImportSources: Set<String> = ["apple-health", "health-connect"]
+    ///
+    /// `activity-file` (an imported GPX, TCX or FIT) joined the two health stores: a file imported by mistake, or under
+    /// the wrong sport, was otherwise stuck in the list for good. The trigger keeps it away if the same file is
+    /// imported again; the file itself is never touched.
+    public static let removableImportSources: Set<String> = ["apple-health", "health-connect", "activity-file"]
 
     /// Removes the session starting at `startTs` from `deviceId`'s imports and everything derived from it, and marks
     /// it so no import brings it back, whatever sport or end a later import gives it. Sessions with another start, and

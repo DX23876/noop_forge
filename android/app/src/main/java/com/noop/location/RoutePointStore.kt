@@ -41,6 +41,14 @@ object RoutePointStore {
             ?.let { decode(it.readText()).takeIf { p -> p.size >= 2 } }
     }.getOrNull()
 
+    /** The points of every earlier recording of [sport] (started before [beforeTs]), for the best split comparison. */
+    fun loadSportBefore(context: Context, sport: String, beforeTs: Long): List<List<RoutePoint>> = runCatching {
+        val suffix = "-" + sport.filter { it.isLetterOrDigit() }.lowercase() + ".csv"
+        File(context.filesDir, DIR).listFiles().orEmpty().filter { f ->
+            f.name.endsWith(suffix) && (f.name.substringBefore('-').toLongOrNull() ?: Long.MAX_VALUE) < beforeTs
+        }.mapNotNull { f -> runCatching { decode(f.readText()) }.getOrNull()?.takeIf { it.size >= 2 } }
+    }.getOrDefault(emptyList())
+
     /** The file for one workout. The sport is reduced to letters and digits so any name is a safe path. */
     fun fileName(startTs: Long, sport: String): String =
         "$startTs-${sport.filter { it.isLetterOrDigit() }.lowercase()}.csv"

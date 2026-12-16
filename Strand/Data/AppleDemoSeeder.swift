@@ -623,6 +623,8 @@ enum AppleDemoSeeder {
         _ = try await store.upsertDailyMetrics(daily, deviceId: whoop)
         _ = try await store.upsertSleepSessions(sleeps, deviceId: whoop)
         _ = try await store.upsertMetricSeries(series, deviceId: whoop)
+        // The daily rhythm's readout, the same rows the shared demo account carries (`DemoDataset.rhythmRows`).
+        _ = try await store.upsertMetricSeries(DemoDataset.rhythmRows(today: Date(), calendar: cal), deviceId: whoop)
         _ = try await store.upsertMetricSeries(appleSeries, deviceId: apple)
         if !cycleRows.isEmpty { _ = try await store.upsertMetricSeries(cycleRows, deviceId: CycleTrackingStore.sourceId) }
         _ = try await store.upsertAppleDaily(appleRows, deviceId: apple)

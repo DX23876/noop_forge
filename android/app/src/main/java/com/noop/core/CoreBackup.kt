@@ -43,22 +43,40 @@ object CoreBackup {
     var lastExportDatabaseBytes: Long? = null
         private set
 
-    fun export(context: Context, out: OutputStream): Result {
+    /**
+     * One export or import at a time (#91). Both stage in the same cache folder, and the core clears what an
+     * export that Android killed left there before it starts; a second run at the same moment would lose its own
+     * files to that cleanup. The automatic backup and a manual one can otherwise meet.
+     */
+    private val lock = Any()
+
+    fun export(context: Context, out: OutputStream): Result =
+        export(context) { staged -> staged.inputStream().use { it.copyTo(out) } }
+
+    /**
+     * Exports the store and hands the verified archive to [deliver], which runs only once the core wrote and
+     * checked it. A destination created inside [deliver] therefore never exists as an empty file when the run is
+     * killed before the archive is done (#91). The staged archive is deleted afterwards, also when [deliver] throws.
+     */
+    fun export(context: Context, deliver: (File) -> Unit): Result = synchronized(lock) export@{
         lastExportDatabaseBytes = null
-        if (!SwiftCore.available) return Result.Failed("noCore")
+        if (!SwiftCore.available) return@export Result.Failed("noCore")
         CoreRead.open(context)
-        if (!CoreUserInputs.ensure(context)) return Result.Failed("inputMigration")
+        if (!CoreUserInputs.ensure(context)) return@export Result.Failed("inputMigration")
         val dir = scratch(context)
         val staged = File(dir, "export.noopbak")
         val settings = runCatching { BackupSettingsBridge.snapshotJson(context) }.getOrNull()
-        val result = parse(SwiftCore.exportBackup(staged.path, dir.path, BuildConfig.VERSION_NAME,
-                                                  BuildConfig.VERSION_CODE.toString(), settings))
-        if (result == Result.Done) {
-            lastExportDatabaseBytes = databaseBytes(staged)
-            staged.inputStream().use { it.copyTo(out) }
+        try {
+            val result = parse(SwiftCore.exportBackup(staged.path, dir.path, BuildConfig.VERSION_NAME,
+                                                      BuildConfig.VERSION_CODE.toString(), settings))
+            if (result == Result.Done) {
+                lastExportDatabaseBytes = databaseBytes(staged)
+                deliver(staged)
+            }
+            result
+        } finally {
+            staged.delete()
         }
-        staged.delete()
-        return result
     }
 
     private fun databaseBytes(archive: File): Long? {
@@ -67,8 +85,8 @@ object CoreBackup {
         return runCatching { JSONObject(json).getLong("bytes") }.getOrNull()
     }
 
-    fun import(context: Context, input: InputStream, allowOversize: Boolean = false): Result {
-        if (!SwiftCore.available) return Result.Failed("noCore")
+    fun import(context: Context, input: InputStream, allowOversize: Boolean = false): Result = synchronized(lock) body@{
+        if (!SwiftCore.available) return@body Result.Failed("noCore")
         CoreRead.open(context)
         val dir = scratch(context)
         val staged = File(dir, "import.noopbak")
@@ -77,16 +95,16 @@ object CoreBackup {
         val result = parse(SwiftCore.importBackup(staged.path, dir.path, allowOversize))
         if (result !is Result.TooLarge) staged.delete()
         if (result == Result.Imported) afterRestore(context, dir)
-        return result
+        return@body result
     }
 
     /** Imports the file staged by the last [import] that answered [Result.TooLarge], this time allowing it. */
-    fun importStagedAnyway(context: Context): Result {
+    fun importStagedAnyway(context: Context): Result = synchronized(lock) body@{
         val dir = scratch(context)
         val staged = File(dir, "import.noopbak")
-        if (!staged.isFile) return Result.Failed("noStagedFile")
+        if (!staged.isFile) return@body Result.Failed("noStagedFile")
         restoredSettings(dir).delete()
-        return parse(SwiftCore.importBackup(staged.path, dir.path, true)).also {
+        return@body parse(SwiftCore.importBackup(staged.path, dir.path, true)).also {
             staged.delete()
             if (it == Result.Imported) afterRestore(context, dir)
         }

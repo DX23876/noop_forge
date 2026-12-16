@@ -2,8 +2,6 @@ package com.noop.ui.forge
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.ui.draw.shadow
-import androidx.compose.animation.core.animateFloat
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -30,6 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.noop.ui.CoachIdentityAvatar
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreCoach
@@ -62,7 +62,7 @@ internal fun coachPageSuggestions(context: Context, kind: String): List<String> 
     else -> emptyList()
 }.map(context::getString)
 
-/** The header's coach button: a sparkle with a dot while the coach wrote something on its own that is unseen. */
+/** The header's coach button: the coach's face, with a dot while the coach wrote something on its own that is unseen. */
 @Composable
 internal fun ForgeHeaderCoachButton(kind: String, day: String?) {
     val open = LocalForgeOpenCoach.current ?: return
@@ -73,14 +73,16 @@ internal fun ForgeHeaderCoachButton(kind: String, day: String?) {
             delay(60_000)
         }
     }
+    // The coach's identity (Svea, Marv, a symbol or the wearer's own photo), read once; Svea until it is known.
+    val identity by produceState<CoreCoach.Identity?>(null) { value = withContext(Dispatchers.IO) { CoreCoach.identity() } }
     val label = stringResource(R.string.nav_coach)
     Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label) { open(CoachPage(kind, day)) },
         contentAlignment = Alignment.Center) {
-        // A round button like its neighbours (the strap, the plus, the search), as iOS's glass circle.
-        // The one control that leads, on the accent (owner 2026-11-28), as iOS's coach button.
-        HeaderCircle(prominent = true) { Icon(Icons.Rounded.AutoAwesome, contentDescription = label, tint = Forge.colors.onAccent, modifier = Modifier.size(18.dp)) }
+        // The coach's own face where a sparkle stood (calm-chrome round, 2026-12-14), as iOS's coach button.
+        Box(Modifier.semantics { contentDescription = label }) { CoachIdentityAvatar(identity, 36.dp) }
         if (unseen) {
             Box(Modifier.align(Alignment.TopEnd).offset(x = (-4).dp, y = 4.dp).size(9.dp)
+                    .border(1.5.dp, Forge.colors.canvas, CircleShape)
                     .background(Forge.colors.accent, CircleShape))
         }
     }
@@ -88,38 +90,30 @@ internal fun ForgeHeaderCoachButton(kind: String, day: String?) {
 
 /** The 36 dp round ground of a header button, the same as Today's plus: iOS draws these as glass circles. */
 @Composable
-internal fun HeaderCircle(prominent: Boolean = false, glowing: Boolean = false, content: @Composable () -> Unit) {
+internal fun HeaderCircle(prominent: Boolean = false, content: @Composable () -> Unit) {
     val colors = Forge.colors
-    // A warm glow, as iOS's `ForgeHeaderIcon.glow`: the accent is blue and vanished against the sky behind the header.
-    val glow = ForgeTokens.StrandPalette.metricAmber.resolve()
-    // One style for every header control (owner 2026-11-28): the glass circle, the accent for the one that leads (the
-    // coach), and a pulsing accent glow while something new waits behind it (the bell), as iOS's `ForgeHeaderIcon`.
-    // Posed still under battery saver and "Remove animations" (#909): the glow then holds, it does not pulse.
-    val still = com.noop.ui.rememberPoseStill()
-    val pulse = if (!glowing) 0f else if (still) 0.8f else {
-        val t = androidx.compose.animation.core.rememberInfiniteTransition()
-        t.animateFloat(0.35f, 0.9f, androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(1100), androidx.compose.animation.core.RepeatMode.Reverse)).value
-    }
+    // One style for every header control (owner 2026-11-28): the glass circle, and the accent for the one that leads (the
+    // coach), as iOS's `ForgeHeaderIcon`. The bell's amber glow and pulse went in the calm-chrome round (2026-12-14).
     Box(Modifier.size(36.dp)
-            .then(if (glowing) Modifier.shadow(10.dp, CircleShape, ambientColor = glow.copy(alpha = pulse),
-                                                spotColor = glow.copy(alpha = pulse)) else Modifier)
-            // The whole circle in the warm glow while something new waits, the accent for the coach, glass otherwise.
-            .background(if (glowing) glow.copy(alpha = 0.75f + pulse * 0.25f) else if (prominent) colors.accent else colors.heroFill, CircleShape)
-            .border(1.dp, if (glowing || prominent) Color.Transparent else colors.heroBorder, CircleShape),
+            .background(if (prominent) colors.accent else colors.heroFill, CircleShape)
+            .border(1.dp, if (prominent) Color.Transparent else colors.heroBorder, CircleShape),
         contentAlignment = Alignment.Center) { content() }
 }
 
-/** The bell of Today's header (owner 2026-11-28): the notifications, glowing while something is unread. */
+/** The bell of Today's header (owner 2026-11-28): the notifications, with a small amber dot while something is unread
+ *  (calm-chrome round, 2026-12-14, as iOS's `ForgeHeaderIcon`). */
 @Composable
 internal fun ForgeHeaderBellButton(unread: Int, onOpen: () -> Unit) {
     val label = stringResource(R.string.forge_db_updates)
     Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
         contentAlignment = Alignment.Center) {
-        HeaderCircle(glowing = unread > 0) {
-            // White on its ground, glass or glow alike (owner 2026-11-28).
-            Icon(Icons.Rounded.Notifications, contentDescription = label,
-                 tint = if (unread > 0) Color.White else Forge.sceneInk.text, modifier = Modifier.size(18.dp))
+        HeaderCircle {
+            Icon(Icons.Rounded.Notifications, contentDescription = label, tint = Forge.sceneInk.text, modifier = Modifier.size(18.dp))
+        }
+        if (unread > 0) {
+            Box(Modifier.align(Alignment.TopEnd).offset(x = (-4).dp, y = 4.dp).size(9.dp)
+                    .background(ForgeTokens.StrandPalette.metricAmber.resolve(), CircleShape)
+                    .border(1.5.dp, Forge.colors.canvas, CircleShape))
         }
     }
 }

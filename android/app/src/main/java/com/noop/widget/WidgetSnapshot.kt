@@ -27,6 +27,9 @@ data class WidgetSnapshot(
     val restPct: Int? = null,
     /** Today's Effort 0–100 (the day's strain on the 0–100 scale), null until there's a HR window (#516). */
     val effortPct: Int? = null,
+    /** The same Effort unrounded, so the 0–21 readout rounds once, as Today does (#114): 51.3 shows 10.8, while
+     *  rounding to 51 first showed 10.7. Null where [effortPct] is null; the ring itself draws [effortPct]. */
+    val effortScore: Double? = null,
     /** Heart rate to show: the live sample when streaming, else the last-known reading carried over so a
      *  momentary quiet patch (5/MG HR-profile lull, a reconnect) doesn't blank the widget. Null only when
      *  there is no recent reading at all. See [HrDisplay]. */
@@ -86,6 +89,8 @@ object WidgetSnapshotStore {
 
     /** The logical day the stored scores belong to, and when a producer last reported the link. */
     private const val KEY_SCORE_DAY = "scoreDay"
+    /** The unrounded Effort (#114), beside the rounded `effort` the rings draw. */
+    private const val KEY_EFFORT_SCORE = "effortScore"
     private const val KEY_ALIVE_AT = "aliveAt"
 
     /** Moves on every write, so a widget Glance is already composing reads the new numbers too: `updateAll` on a
@@ -123,6 +128,7 @@ object WidgetSnapshotStore {
             .putInt("recovery", scores.charge?.roundToInt() ?: -1)
             .putInt("rest", scores.rest?.roundToInt() ?: -1)
             .putInt("effort", scores.effort?.roundToInt() ?: -1)
+            .putFloat(KEY_EFFORT_SCORE, scores.effort?.toFloat() ?: -1f)
             .putLong(KEY_SCORE_DAY, logicalDayNow().toEpochDay())
             .apply()
         revision.update { it + 1 }
@@ -311,6 +317,7 @@ object WidgetSnapshotStore {
             .putInt("recovery", snap.recoveryPct ?: -1)
             .putInt("rest", snap.restPct ?: -1)
             .putInt("effort", snap.effortPct ?: -1)
+            .putFloat(KEY_EFFORT_SCORE, (snap.effortScore ?: snap.effortPct?.toDouble())?.toFloat() ?: -1f)
             .putInt("battery", snap.batteryPct ?: -1)
             .putBoolean("connected", snap.connected)
             .putLong("updatedAt", snap.updatedAtMs)
@@ -355,12 +362,17 @@ object WidgetSnapshotStore {
             live = p.getBoolean("hrLive", false),
             nowMs = System.currentTimeMillis(),
         )
+        // Effort belongs to one day; Charge and Rest are carried as Today carries them.
+        val effortPct = p.getInt("effort", -1).takeIf {
+            it >= 0 && p.getLong(KEY_SCORE_DAY, Long.MIN_VALUE) == logicalDayNow().toEpochDay()
+        }
         return WidgetSnapshot(
             recoveryPct = p.getInt("recovery", -1).takeIf { it >= 0 },
             restPct = p.getInt("rest", -1).takeIf { it >= 0 },
-            // Effort belongs to one day; Charge and Rest are carried as Today carries them.
-            effortPct = p.getInt("effort", -1).takeIf {
-                it >= 0 && p.getLong(KEY_SCORE_DAY, Long.MIN_VALUE) == logicalDayNow().toEpochDay()
+            effortPct = effortPct,
+            effortScore = effortPct?.let { pct ->
+                // A store from before #114 has no exact figure; the rounded one stands in for it.
+                p.getFloat(KEY_EFFORT_SCORE, -1f).takeIf { it >= 0f }?.toDouble() ?: pct.toDouble()
             },
             heartRate = hr,
             heartRateStale = hrStale,
@@ -416,6 +428,12 @@ internal object HrDisplay {
 }
 
 /**
+ * The finest Effort step a widget can show: a tenth on the 0–21 scale (#114). The gates key on this rather than on the
+ * raw score, so a live score moving by hundredths does not redraw every widget for a readout that stands still.
+ */
+internal fun effortTenths(snap: WidgetSnapshot): Int? = snap.effortScore?.let { (it * 2.1).roundToInt() }
+
+/**
  * The second gate, after [PushGate]: does anything the widgets DISPLAY differ from what they were last
  * sent?
  *
@@ -464,7 +482,7 @@ internal object RenderedGate {
         // changed nothing else, would be declined here as "nothing the widgets display changed" and the
         // curve would sit an hour behind whatever unrelated value moved next.
         val newestStress = visible.stressSeries.lastOrNull { it.level != null }
-        val key = "${visible.recoveryPct}|${visible.restPct}|${visible.effortPct}|" +
+        val key = "${visible.recoveryPct}|${visible.restPct}|${visible.effortPct}|${effortTenths(visible)}|" +
             "${visible.batteryPct}|${visible.connected}|${visible.heartRate}|" +
             "${visible.heartRateStale}|${visible.hrSeries.size}|${newest?.ts}|${newest?.bpm}|" +
             "${visible.stressSeries.size}|${newestStress?.ts}|${newestStress?.level}|" +
@@ -505,7 +523,7 @@ internal object PushGate {
         // instead, and covers it better: it reads back what was STORED, so it sees the same thing
         // whichever producer last wrote. A curve that arrives while this gate is closed waits at most
         // HR_REFRESH_MS, against an hourly score.
-        "${snap.recoveryPct}|${snap.restPct}|${snap.effortPct}|" +
+        "${snap.recoveryPct}|${snap.restPct}|${snap.effortPct}|${effortTenths(snap)}|" +
             "${snap.batteryPct?.div(5)}|${snap.connected}|${snap.heartRate != null}"
 
     fun admit(snap: WidgetSnapshot): Boolean =

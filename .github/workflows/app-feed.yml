@@ -31,7 +31,12 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      # The branch as it is when this run starts, not the commit the issue event named. Runs wait in the
+      # concurrency queue, and one that started from the event's older commit found the feed commit of the run
+      # before it on main and failed its rebase on docs/app-feed.json (7 of 30 runs up to 2026-12-12).
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
 
       - name: Read the issues
         env:
@@ -162,9 +167,11 @@ jobs:
           git add docs/app-feed.json
           git -c "user.name=${BOT_NAME}" -c "user.email=${BOT_MAIL}" \
             commit -m "chore(feed): refresh the in-app Roadmap feed"
-          # Another push can land while this run works: replay the one feed commit on it and try again.
+          # Another push can land while this run works: replay the one feed commit on it and try again. The file
+          # is generated whole from the issues as they are now, so where both sides changed it this run's copy
+          # is the newer one (`-X theirs` keeps the replayed commit's side during a rebase).
           for attempt in 1 2 3; do
             git push && exit 0
-            git -c "user.name=${BOT_NAME}" -c "user.email=${BOT_MAIL}" pull --rebase origin main
+            git -c "user.name=${BOT_NAME}" -c "user.email=${BOT_MAIL}" pull --rebase -X theirs origin main
           done
           git push

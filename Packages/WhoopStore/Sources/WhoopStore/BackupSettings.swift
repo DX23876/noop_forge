@@ -28,6 +28,9 @@ public enum BackupSettings {
     /// as a number, nested objects) is dropped rather than guessed at.
     public enum Kind: Sendable {
         case int, double, string
+        /// A switch, written as a JSON `true`/`false`. Only a real JSON boolean decodes: a number is never
+        /// read as a switch, the mirror of `true` never becoming age 1 for the numeric kinds.
+        case bool
     }
 
     /// THE whitelist — the only keys `settings.json` may carry, keyed by their CANONICAL
@@ -90,7 +93,7 @@ public enum BackupSettings {
         // SCOPE: NAMES only — the wire carries no kind/group, so a numeric custom behaviour restores as a
         // plain .bool toggle (identical on both platforms; historical entries keep their DB numericValue).
         "journal.customBehaviors": .string,
-        // The dated basal-formula log, as JSON (the wire carries Int/Double/String only). Without it a
+        // The dated basal-formula log, as JSON (the wire carries scalars only, no objects). Without it a
         // restore silently reverts to Harris-Benedict and the energy curve steps a second time with
         // nobody having changed anything — the wearer would be looking at a bug that is really a lost
         // setting. Append-only data, so a restore can only ever bring back what was already true.
@@ -147,6 +150,16 @@ public enum BackupSettings {
         "training.equipmentProfiles": .string,
         // The wearer's own weekly goal for "Enough this week" (`OwnWeeklyGoal`, Q33) as one JSON string.
         "trainingLoad.ownWeeklyGoal": .string,
+        // A new wearer's two AgeLess answers (`StudioAgeLess.Answers`, round 2 C.P2.4) as one JSON string.
+        "studio.agelessAnswers": .string,
+        // Activity detection (`ActivitySuggestions`): whether it runs, whether walks are asked about and how often
+        // to ask. Off unless the wearer turned it on, and per install, so a restore onto a new phone left it off
+        // and that phone never detected the activities the other device did (tester report 2026-12-15: soccer
+        // found on the Mac, nothing on the iPhone after a restore). The notification switch stays per device: it
+        // needs that device's own permission.
+        "activity.detect": .bool,
+        "activity.walks": .bool,
+        "activity.level": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -199,7 +212,12 @@ public enum BackupSettings {
         "training.jointPainReports": "training.jointPainReports",
         "fitness.selfTests": "fitness.selfTests",
         "training.equipmentProfiles": "training.equipmentProfiles",
+        "studio.agelessAnswers": "studio.agelessAnswers",
         "trainingLoad.ownWeeklyGoal": "trainingLoad.ownWeeklyGoal",
+        // Spelled out rather than read from `ActivitySuggestions`, which lives in StrandCore above this package.
+        "activity.detect": "noopAutoDetectWorkouts",
+        "activity.walks": "noop.activityDetection.walks",
+        "activity.level": "noop.activityDetection.level",
     ]
 
     // MARK: - Snapshot / apply (UserDefaults boundary)
@@ -242,7 +260,7 @@ public enum BackupSettings {
     }
 
     /// UserDefaults key `ProfileStore` stores the #146 date of birth under. Not a whitelisted backup
-    /// key (a Date can't ride the Int/Double/String JSON contract) — only cleared on restore so the
+    /// key (a Date can't ride the scalar JSON contract) — only cleared on restore so the
     /// restored Int age re-derives it. Must match `ProfileStore.K.dateOfBirth`.
     static let dobDefaultsKey = "profile.dateOfBirth"
 
@@ -290,6 +308,9 @@ public enum BackupSettings {
         case .double:
             guard let n = value as? NSNumber, !isBoolean(n) else { return nil }
             return n.doubleValue
+        case .bool:
+            if let n = value as? NSNumber { return isBoolean(n) ? n.boolValue : nil }
+            return value as? Bool
         }
     }
 

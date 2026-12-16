@@ -1,7 +1,7 @@
 {
   "attribution" : "Exercise data: ExerciseDB v1 via hasaneyldrm\/exercises-dataset, MIT licence. Exercise media is not included and is not covered by that licence.",
   "availableExerciseIds" : [
-    "user:483f5808-9222-447a-bb75-b8c9cfdd49fd"
+    "user:5f9bee84-7a79-4f6c-b265-00805e93cb3f"
   ],
   "equipment" : [
     "ab-wheel",
@@ -36,10 +36,11 @@
       "aliases" : [
 
       ],
+      "englishTitle" : "Bench press",
       "equipment" : [
         "barbell"
       ],
-      "id" : "user:483f5808-9222-447a-bb75-b8c9cfdd49fd",
+      "id" : "user:5f9bee84-7a79-4f6c-b265-00805e93cb3f",
       "matchingMuscles" : [
         "chest",
         "front_delts",
@@ -406,7 +407,7 @@
         "exdb:1259",
         "exdb:0129",
         "exdb:1399",
-        "user:483f5808-9222-447a-bb75-b8c9cfdd49fd",
+        "user:5f9bee84-7a79-4f6c-b265-00805e93cb3f",
         "exdb:0139",
         "exdb:0140",
         "exdb:0137",
@@ -825,7 +826,7 @@
         "exdb:0122",
         "exdb:1258",
         "exdb:1259",
-        "user:483f5808-9222-447a-bb75-b8c9cfdd49fd",
+        "user:5f9bee84-7a79-4f6c-b265-00805e93cb3f",
         "exdb:0151",
         "exdb:0155",
         "exdb:0158",
@@ -1917,7 +1918,7 @@
         "exdb:1258",
         "exdb:3360",
         "exdb:1259",
-        "user:483f5808-9222-447a-bb75-b8c9cfdd49fd",
+        "user:5f9bee84-7a79-4f6c-b265-00805e93cb3f",
         "exdb:2466",
         "exdb:0148",
         "exdb:0151",

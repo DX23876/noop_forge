@@ -154,6 +154,32 @@ final class CoreGoalsTests: XCTestCase {
         XCTAssertFalse(resumeRemoved.ok)
     }
 
+    /// The plan's next step: taking it sets the target, either answer needs the period it answers.
+    func testTheRampAnswerSetsTheTargetOnlyWhenTaken() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        _ = await CoreGoals.addPeriodGoal(store: store, metric: "workouts", period: "week", target: 3, threshold: nil)
+        var output = try await CoreGoals.snapshot(reader: reader, settings: settings)
+        let goal = try XCTUnwrap(output.period.first)
+
+        let missing = await CoreGoals.changePeriodGoal(store: store, id: goal.id, action: "stayRamp", target: nil,
+                                                       reason: nil)
+        XCTAssertFalse(missing.ok, "an answer without its period is refused")
+        let stay = await CoreGoals.changePeriodGoal(store: store, id: goal.id, action: "stayRamp", target: nil,
+                                                    reason: nil, periodStart: goal.periodStart)
+        XCTAssertTrue(stay.ok)
+        output = try await CoreGoals.snapshot(reader: reader, settings: settings)
+        XCTAssertEqual(output.period.first?.target, 3)
+
+        let take = await CoreGoals.changePeriodGoal(store: store, id: goal.id, action: "takeRamp", target: 4,
+                                                    reason: nil, periodStart: goal.periodStart)
+        XCTAssertTrue(take.ok)
+        output = try await CoreGoals.snapshot(reader: reader, settings: settings)
+        XCTAssertEqual(output.period.first?.target, 4)
+        XCTAssertNil(output.period.first?.rampSuggestion)
+        XCTAssertNil(output.period.first?.weekLine, "a workouts goal has no threshold line")
+    }
+
     func testSetupOffersEveryMetricWithItsRanges() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])

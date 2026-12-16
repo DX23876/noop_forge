@@ -166,7 +166,7 @@ struct LiquidLiveHR: View {
     private func readout(showsChevron: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("BEATS PER MINUTE").font(StrandFont.overline).tracking(1.6)
+                Text("Beats per minute").font(StrandFont.caption.weight(.medium))
                     .foregroundStyle(StrandPalette.textSecondary)
                 Text(subtitle).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }

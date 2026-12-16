@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Accessibility
+import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.DropdownMenu
@@ -37,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -82,6 +85,17 @@ fun ForgeSegmented(options: List<String>, selected: Int, modifier: Modifier = Mo
 
 private fun Modifier.fillMaxWidthHeight(): Modifier = this.then(Modifier.fillMaxWidth()).then(Modifier.height(28.dp))
 
+/** A round 44 dp button on the figure, as iOS's `figureControls`: the training accent on a raised circle. */
+@Composable
+private fun FigureButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val colors = Forge.colors
+    Box(Modifier.size(44.dp).background(colors.surfaceTop, CircleShape).clickable(role = Role.Button, onClickLabel = label,
+                                                                                   onClick = onClick),
+        contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = label, tint = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve(), modifier = Modifier.size(20.dp))
+    }
+}
+
 /**
  * The muscle analytics surface (`MuscleAnalyticsSurface`): Balance, Fatigue or Strength on the figure, front or back,
  * with what the readings cover; [compact] is the Training card, otherwise the Explore page lists the muscles too.
@@ -95,43 +109,48 @@ fun MuscleAnalyticsSurface(muscles: CoreTraining.MuscleAnalytics, compact: Boole
     var back by rememberSaveable { mutableStateOf(false) }
     var figure by remember { mutableStateOf(prefs.getString(FIGURE_KEY, "male") ?: "male") }
     var figureMenu by remember { mutableStateOf(false) }
+    val profileSex = remember { com.noop.ui.ProfileStore.from(context).sex }
+    val figureIsChosen = profileSex != "male" && profileSex != "female"
+    val shownFigure = if (figureIsChosen) figure else profileSex
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         ForgeSegmented(MuscleMode.entries.map { stringResource(it.label) }, mode.ordinal, Modifier.fillMaxWidth()) {
             mode = MuscleMode.entries[it]
         }
         Text(stringResource(mode.question), style = Forge.type.subhead, color = colors.textSecondary)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            ForgeSegmented(listOf(stringResource(R.string.forge_th_front), stringResource(R.string.forge_th_back)),
-                           if (back) 1 else 0, Modifier.weight(1f)) { back = it == 1 }
-            Box {
-                Box(Modifier.size(width = 50.dp, height = 36.dp)
-                        .background(colors.charge.copy(alpha = 0.15f), RoundedCornerShape(18.dp))
-                        .clickable { figureMenu = true },
-                    contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Accessibility, contentDescription = null, tint = colors.charge,
-                         modifier = Modifier.size(20.dp))
-                }
-                DropdownMenu(expanded = figureMenu, onDismissRequest = { figureMenu = false }) {
-                    listOf("male" to R.string.forge_th_male_figure, "female" to R.string.forge_th_female_figure)
-                        .forEach { (value, label) ->
-                            DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = {
-                                figure = value; figureMenu = false
-                                prefs.edit().putString(FIGURE_KEY, value).apply()
-                            })
+        val fills = mapFills(muscles, mode)
+        val ids = currentIds(muscles, mode)
+        // As iOS: turning the figure and choosing it sit on the picture itself, top right, so only the mode control
+        // stands above the map. The figure follows the profile; only someone who gave neither sex chooses it.
+        Box(Modifier.fillMaxWidth()) {
+            ForgeBodyMap(shownFigure, if (back) "back" else "front", fills,
+                         Modifier.fillMaxWidth().height(if (compact) 250.dp else 330.dp),
+                         description = stringResource(mode.question),
+                         onTap = { slug ->
+                             val best = MuscleMapArt.ids(slug, ids).maxByOrNull { score(muscles, mode, it) }
+                             if (best != null) onOpen(mode, best)
+                         })
+            Column(Modifier.align(Alignment.TopEnd), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                FigureButton(Icons.Rounded.Autorenew,
+                             stringResource(if (back) R.string.forge_th_front else R.string.forge_th_back)) { back = !back }
+                if (figureIsChosen) {
+                    Box {
+                        FigureButton(Icons.Rounded.Accessibility,
+                                     stringResource(if (shownFigure == "female") R.string.forge_th_female_figure
+                                                    else R.string.forge_th_male_figure)) { figureMenu = true }
+                        DropdownMenu(expanded = figureMenu, onDismissRequest = { figureMenu = false }) {
+                            listOf("male" to R.string.forge_th_male_figure, "female" to R.string.forge_th_female_figure)
+                                .forEach { (value, label) ->
+                                    DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = {
+                                        figure = value; figureMenu = false
+                                        prefs.edit().putString(FIGURE_KEY, value).apply()
+                                    })
+                                }
                         }
+                    }
                 }
             }
         }
-        val fills = mapFills(muscles, mode)
-        val ids = currentIds(muscles, mode)
-        ForgeBodyMap(figure, if (back) "back" else "front", fills,
-                     Modifier.fillMaxWidth().height(if (compact) 250.dp else 330.dp),
-                     description = stringResource(mode.question),
-                     onTap = { slug ->
-                         val best = MuscleMapArt.ids(slug, ids).maxByOrNull { score(muscles, mode, it) }
-                         if (best != null) onOpen(mode, best)
-                     })
         if (ids.isEmpty()) {
             Text(stringResource(mode.empty), style = Forge.type.subhead, color = colors.textSecondary)
         } else {

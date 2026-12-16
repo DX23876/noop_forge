@@ -69,7 +69,6 @@ MORE_WITNESS = {
     "labBook": (MORE, "LabBookScreen("),
     "stress": (MORE, "StressScreen("),
     "breathe": (MORE, "BreatheScreen("),
-    "intervals": (MORE, "IntervalsScreen("),
     "rhythm": (MORE, "RhythmRoute("),
     "ecg": (MORE, "ForgeEcgPage("),
     "strength": (MORE, "ForgeStrengthHub("),

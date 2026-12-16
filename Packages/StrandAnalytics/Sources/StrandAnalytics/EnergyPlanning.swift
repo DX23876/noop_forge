@@ -68,14 +68,17 @@ public struct BurnDay: Equatable, Sendable {
     public let coverage: Double?
     /// The everyday share inside `totalKcal` (`DailyEnergySummary.everydayBurnedSoFar`), when the day has one.
     public let everydayKcal: Double?
+    /// What 24 hours at rest cost this body (`estimatedBMR24h`), nil when unknown.
+    public let restingKcal: Double?
 
     public init(day: String, totalKcal: Double, source: EnergySource, coverage: Double?,
-                everydayKcal: Double? = nil) {
+                everydayKcal: Double? = nil, restingKcal: Double? = nil) {
         self.day = day
         self.totalKcal = totalKcal
         self.source = source
         self.coverage = coverage
         self.everydayKcal = everydayKcal
+        self.restingKcal = restingKcal
     }
 
     /// Whether this day's burn rests on a measurement rather than on a model. `mixed` is deliberately
@@ -163,6 +166,10 @@ public enum EnergyPlanning {
     /// is not evidence of what that day cost.
     public static let minimumDayCoverage = 0.5
 
+    /// A whole day costs at least what lying still for it does. A total clearly under that is a day recorded in
+    /// part, and averaging it in once told a wearer to eat the 1,200 kcal floor.
+    public static let minimumRestingFraction = 0.9
+
     /// What a published formula predicts for a whole day: basal rate times a PAL convention.
     public static func formulaTdee(basalKcal: Double, activity: ActivityLevel) -> Double? {
         guard basalKcal > 0, basalKcal.isFinite else { return nil }
@@ -171,7 +178,10 @@ public enum EnergyPlanning {
 
     /// Summarises measured burn over `days`, refusing the "measured" label when it is not earned.
     public static func measuredBurn(days: [BurnDay]) -> MeasuredBurn {
-        let usable = days.filter { $0.totalKcal > 0 && $0.totalKcal.isFinite }
+        let usable = days.filter { day in
+            day.totalKcal > 0 && day.totalKcal.isFinite
+                && (day.restingKcal.map { day.totalKcal >= $0 * minimumRestingFraction } ?? true)
+        }
         var composition: [EnergySource: Int] = [:]
         for day in usable { composition[day.source, default: 0] += 1 }
 

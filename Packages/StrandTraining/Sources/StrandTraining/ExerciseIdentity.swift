@@ -21,6 +21,12 @@ public enum ExerciseIdentity {
         return "title:" + folded(exercise.title)
     }
 
+    /// The catalogue exercise a key stands for: an exercise id as it is, else the first entry whose key it is (the
+    /// athlete model stores lifts by key, the catalogue and the goals by id). Nil when no entry carries it.
+    public static func exercise(forKey key: String, in catalog: [TrainingExercise]) -> TrainingExercise? {
+        catalog.first { $0.id == key } ?? catalog.first { self.key($0) == key }
+    }
+
     /// The key under which logged history and records are joined, or nil to keep the exercise's own id. Only a
     /// reviewed identity joins: its entries share one muscle definition, while two ExerciseDB entries that merely
     /// share a title may not. Every history reader uses this one rule, so "last time" and the record agree.

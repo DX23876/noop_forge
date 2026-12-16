@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.noop.ingest.WhoopCsvExporter
@@ -28,6 +29,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,7 +108,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -233,6 +234,7 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     AppleHealth(R.string.nav_apple_health),
     SelfHostedPush(R.string.nav_self_hosted_push),
     Storage(R.string.fsp5_storage_title),
+    YourData(R.string.forge_your_data),
     HowNoopWorks(R.string.l10n_settings_screen_how_noop_works_3396b27a, closes = true),
     ScoringGuide(R.string.l10n_settings_screen_how_your_scores_work_21a0e2be, closes = true),
     HowScores(R.string.forge_set_how_scores),
@@ -317,6 +319,10 @@ internal fun ForgeColor.resolve(): Color = Color(if (Forge.colors.dark) dark els
 @Composable
 fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: ForgeSettingsPage? = null,
                   onSearch: (() -> Unit)? = null, initialSub: ForgeSettingsSub? = null) {
+    // The one search over the foot of the index, wherever Settings opens from: the caller's own, else the app's
+    // search (More, with its field focused), closing Settings first, as iOS's hub always offers it.
+    val appSearch = rememberOpenSearch()
+    val hubSearch: (() -> Unit)? = onSearch ?: appSearch?.let { open -> { onClose(); open() } }
     // Opened on one page (More's profile row, as iOS opens `SettingsView(initialPage: .profile)`), Back from it closes.
     // A help topic's "Show me" opens a subpage the same way (Backup & Sync, Data Sources).
     val opened: Route? = initialSub?.let { Route.Sub(it) } ?: initialPage?.let { Route.Page(it) }
@@ -331,7 +337,7 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
         else { pageStates.removeState(stack.encode()); stackRaw = stack.dropLast(1).encode() }
     }
     BackHandler(enabled = stack.isNotEmpty()) { pop() }
-    ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+    ForgeSceneBackdrop(if (ForgeDesign.preview) ForgeBackdrop.Canvas else ForgeBackdrop.Sky) {
         AnimatedContent(
             targetState = stack,
             transitionSpec = {
@@ -344,13 +350,14 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
             pageStates.SaveableStateProvider(shown.encode()) {
             when (val top = shown.lastOrNull()) {
                 null -> if (ForgeDesign.preview) NewDesignHub(viewModel, onClose, onOpen = { push(Route.Page(it)) },
-                                                         onSub = { push(Route.Sub(it)) }, onSearch = onSearch)
+                                                         onSub = { push(Route.Sub(it)) }, onSearch = hubSearch)
                         else Hub(onClose, onOpen = { push(Route.Page(it)) })
                 is Route.Page ->
                     if (top.page.hosted) HostedPage(top.page, viewModel, onBack = ::pop)
                     else Page(top.page, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
                               onOpenPage = { push(Route.Page(it)) })
-                is Route.Sub -> SubScreen(top.sub, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) })
+                is Route.Sub -> SubScreen(top.sub, viewModel, onBack = ::pop, onOpen = { push(Route.Sub(it)) },
+                                          onOpenPage = { push(Route.Page(it)) })
             }
             }
         }
@@ -382,9 +389,7 @@ private fun Hub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit) {
 }
 
 /**
- * The new design's Settings, as iOS `ForgeSettingsView` opens them from the profile photo: the profile first, the one
- * search, then the pages in the prototype's groups. The strap keeps its three Android pages in its group, and
- * "All settings" stays last, since the classic screen still holds settings no page has.
+ * The Forge Settings index, in the same order as iOS: search, profile and strap, then the page categories.
  */
 @Composable
 private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit,
@@ -396,71 +401,71 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
     // With a Health Connect watch as the active device there is no strap: its row and actions stay out, as iOS
     // `StrapOnly` keeps them out for the Apple Watch.
     val strapless = viewModel.watchActive()
-    // As iOS `ForgeSettingsView`: plain groups with a heading each, the strap's row with its state at the head, and the
-    // one search floating over the foot.
+    val labelInset = ForgeMetrics.space4 + SettingsGlyphSize + ForgeMetrics.space3
     @Composable
     fun group(title: Int, rows: List<@Composable () -> Unit>) {
-        SettingsGroupHeader(stringResource(title))
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-            rows.forEachIndexed { i, row -> row(); if (i < rows.lastIndex) HubDivider() }
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            SettingsGroupHeader(stringResource(title))
+            SettingsGroupSurface(contentPadding = 0.dp) {
+                rows.forEachIndexed { i, row -> row(); if (i < rows.lastIndex) HubDivider(labelInset) }
+            }
         }
     }
-    fun page(p: ForgeSettingsPage, title: Int? = null): @Composable () -> Unit = {
-        HubRow(p.icon, p.tint(), stringResource(title ?: p.titleRes), "") { onOpen(p) }
+    // A page's row: its name and, in grey under it, what the page holds (iOS `pageRow` over `SettingsPage.subtitle`).
+    fun page(p: ForgeSettingsPage, title: Int? = null, value: String? = null): @Composable () -> Unit = {
+        HubRow(p.icon, p.tint(), stringResource(title ?: p.titleRes), stringResource(p.subtitleRes), value) { onOpen(p) }
     }
-    Box(Modifier.fillMaxSize()) {
-        SettingsColumn {
-            Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.l10n_settings_screen_settings_c7f73bb5), style = Forge.type.title1,
-                     color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
-                androidx.compose.material3.TextButton(onClick = onClose) {
-                    Text(stringResource(R.string.forge_set_done), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
-                         color = colors.accent)
-                }
+    SettingsColumn {
+        PageTitle(stringResource(R.string.l10n_settings_screen_settings_c7f73bb5), onClose)
+        if (onSearch != null) {
+            val shape = RoundedCornerShape(ForgeMetrics.groupedRadius)
+            Row(Modifier.fillMaxWidth().heightIn(min = ForgeTokens.NoopMetrics.controlHeight.dp)
+                    .background(colors.surface, shape).border(ForgeMetrics.hairline, colors.divider, shape)
+                    .clickable(role = Role.Button, onClick = onSearch).padding(horizontal = ForgeMetrics.space4),
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.textSecondary,
+                     modifier = Modifier.size(ForgeMetrics.space5))
+                Text(stringResource(R.string.forge_hub_search), style = Forge.type.body, color = colors.textSecondary)
             }
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onOpen(ForgeSettingsPage.Profile) }
-                        .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
-                    horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
-                    com.noop.ui.ProfileAvatar(size = 30.dp, contentDescription = null)
-                    Text(stringResource(R.string.forge_set_your_profile), style = Forge.type.body, color = colors.text,
-                         modifier = Modifier.weight(1f))
-                    Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+        }
+        SettingsGroupSurface(contentPadding = 0.dp) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onOpen(ForgeSettingsPage.Profile) }
+                    .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
+                com.noop.ui.ProfileAvatar(size = SettingsGlyphSize, contentDescription = null)
+                Column(Modifier.weight(1f)) {
+                    Text(com.noop.ui.ProfileStore.from(androidx.compose.ui.platform.LocalContext.current).name
+                             .ifBlank { stringResource(R.string.forge_set_your_profile) },
+                         style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text)
+                    Text(stringResource(ForgeSettingsPage.Profile.subtitleRes), style = Forge.type.subhead,
+                         color = colors.textSecondary, maxLines = 2)
                 }
+                Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
             }
-            if (!strapless) ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+            if (!strapless) {
+                HubDivider(labelInset)
                 StrapHubRow(viewModel) { onOpen(ForgeSettingsPage.Strap) }
             }
-            group(R.string.forge_hub_plan_coach, listOf(
-                page(ForgeSettingsPage.Training),
-                { HubRow(ForgeSettingsPage.Coach.icon, ForgeSettingsPage.Coach.tint(), stringResource(ForgeSettingsPage.Coach.titleRes),
-                         stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off)) { onOpen(ForgeSettingsPage.Coach) } }))
-            group(if (strapless) R.string.watch_settings_devices else R.string.forge_set_strap_devices, listOfNotNull(
-                if (strapless) null else page(ForgeSettingsPage.BatteryRecording),
-                if (strapless) null else page(ForgeSettingsPage.StrapActions),
-                { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
-                         "") { onSub(ForgeSettingsSub.DevicesSources) } }))
-            group(R.string.forge_hub_look_language, listOf(page(ForgeSettingsPage.Appearance), page(ForgeSettingsPage.TodayTrends),
-                                                           page(ForgeSettingsPage.LanguageUnits)))
-            group(R.string.forge_hub_reminders, listOf(page(ForgeSettingsPage.Notifications, R.string.forge_hub_alerts_reminders)))
-            // As iOS's hub: data and calculations only; how the scores work sits under Help ("How your scores work").
-            group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup), page(ForgeSettingsPage.Calculations)))
-            group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),
-                page(ForgeSettingsPage.Lab), page(ForgeSettingsPage.About)))
-            Spacer(Modifier.height(72.dp))
         }
-        if (onSearch != null) {
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, colors.canvas.copy(alpha = 0.94f))))
-                    .padding(horizontal = 20.dp, vertical = ForgeMetrics.space2)) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).background(colors.surfaceTop, RoundedCornerShape(50))
-                        .clickable(role = Role.Button, onClick = onSearch).padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
-                    Text(stringResource(R.string.forge_hub_search), style = Forge.type.body, color = colors.textSecondary)
-                }
-            }
-        }
+        group(R.string.forge_hub_plan_coach, listOf(
+            page(ForgeSettingsPage.Training),
+            page(ForgeSettingsPage.Coach, value = stringResource(if (coachOn) R.string.forge_hub_on else R.string.forge_hub_off))))
+        group(if (strapless) R.string.watch_settings_devices else R.string.forge_set_strap_devices, listOfNotNull(
+            // As iOS's hub: Battery & Recording sits on the Strap page, not in this group.
+            if (strapless) null else page(ForgeSettingsPage.StrapActions),
+            { HubRow(Icons.Rounded.DeviceHub, ForgeTokens.Color.systemTeal.resolve(), stringResource(R.string.forge_set_devices_sources),
+                     StudioText.t("Devices, imports and where steps come from")) { onSub(ForgeSettingsSub.DevicesSources) } }))
+        val language = AppLanguagePrefs.selected(context)
+        group(R.string.forge_hub_look_language, listOf(
+            page(ForgeSettingsPage.Appearance, value = stringResource(ForgeColorProfile.current.settingsLabelRes)),
+            page(ForgeSettingsPage.TodayTrends),
+            page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }),
+        ))
+        group(R.string.forge_hub_reminders, listOf(page(ForgeSettingsPage.Notifications, R.string.forge_hub_alerts_reminders)))
+        // As iOS's hub: data and calculations only; how the scores work sits under Help ("How your scores work").
+        group(R.string.forge_hub_data_calc, listOf(page(ForgeSettingsPage.DataBackup), page(ForgeSettingsPage.Calculations)))
+        group(R.string.forge_hub_help_more, listOf(page(ForgeSettingsPage.Help), page(ForgeSettingsPage.Roadmap),
+            page(ForgeSettingsPage.Lab), page(ForgeSettingsPage.About)))
     }
 }
 
@@ -468,27 +473,27 @@ private fun NewDesignHub(viewModel: AppViewModel, onClose: () -> Unit, onOpen: (
 @Composable
 private fun StrapHubRow(viewModel: AppViewModel, onClick: () -> Unit) {
     val colors = Forge.colors
-    val live by viewModel.live.collectAsStateWithLifecycle()
-    val state = when {
-        !live.connected -> stringResource(R.string.forge_strap_disconnected)
-        live.batteryPct == null -> stringResource(R.string.forge_strap_connected)
-        else -> "${live.batteryPct!!.roundToInt()} %"
-    }
-    val fraction = if (live.connected) live.batteryPct?.let { (it / 100.0).coerceIn(0.0, 1.0).toFloat() } else null
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
-        horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).drawBehind {
-            val w = 5.dp.toPx()
+    // The one strap battery status the battery page and the strap settings show (iOS `ForgeStrapRow` over
+    // `StrapBatteryStatusReader`): a level from an earlier link carries its stamp and a quieter ring.
+    val status = rememberStrapBatteryStatus(viewModel)
+    val state = status?.summary ?: stringResource(R.string.forge_strap_disconnected)
+    val fraction = status?.takeIf { it.active }?.percent?.let { (it / 100.0).coerceIn(0.0, 1.0).toFloat() }
+    val ringAlpha = if (status?.isLive == true) 1f else 0.4f
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(SettingsGlyphSize).drawBehind {
+            val w = ForgeMetrics.space1.toPx()
             val inset = w / 2
             val size = androidx.compose.ui.geometry.Size(this.size.width - w, this.size.height - w)
             val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
             drawArc(colors.inset, 0f, 360f, false, topLeft, size, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
-            if (fraction != null) drawArc(colors.charge, -90f, 360f * fraction, false, topLeft, size,
+            if (fraction != null) drawArc(colors.charge.copy(alpha = ringAlpha), -90f, 360f * fraction, false, topLeft, size,
                 style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
         })
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.l10n_settings_screen_strap_02b88eeb), style = Forge.type.headline, color = colors.text)
+            Text(stringResource(R.string.l10n_settings_screen_strap_02b88eeb),
+                 style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text)
             Text(state, style = Forge.type.subhead, color = colors.textSecondary)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
@@ -526,9 +531,8 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
     var profileEditing by remember { mutableStateOf(false) }
     SettingsColumn {
         PageTitle(stringResource(page.titleRes), onBack)
-        // The profile opens on the wearer, every other page on its head (iOS `SettingsPageBanner`).
-        // The Strap page opens on the device row, as iOS's grouped Strap page does.
-        if (page != ForgeSettingsPage.Profile && page != ForgeSettingsPage.Strap) SettingsPageHead(page)
+        // The Forge pages begin with their controls, as on iPhone.
+        if (!ForgeDesign.preview && page != ForgeSettingsPage.Profile && page != ForgeSettingsPage.Strap) SettingsPageHead(page)
         key(revision) {
             when (page) {
                 ForgeSettingsPage.Roadmap -> ProjectHubSection(
@@ -567,20 +571,28 @@ private fun Page(page: ForgeSettingsPage, viewModel: AppViewModel, onBack: () ->
 
 /** A classic screen under a Forge back bar. Screens that carry their own title get the bar without one. */
 @Composable
-internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage? = null, content: @Composable () -> Unit) {
+internal fun Hosted(title: String?, onBack: () -> Unit, head: ForgeSettingsPage? = null, picture: PagePicture? = null,
+                    content: @Composable () -> Unit) {
     // Every Settings page has one look, as on iOS: the classic screen takes the Forge colours (no beige canvas),
     // draws nothing behind itself so the backdrop runs through, and puts the Forge title at the top of its own
     // scroll instead of under a fixed bar.
     val colors = Forge.colors
     val ink = Forge.sceneInk
     val tokens = remember(colors) { hostedTokens(colors) }
-    val chrome = remember(title, onBack, ink, head) {
+    val chrome = remember(title, onBack, ink, head, picture) {
         HostedChrome(
             horizontalPadding = ForgeMetrics.screenPadding, maxContentWidth = ForgeMetrics.maxContentWidth,
             rowSpacing = ForgeMetrics.gap, cardRadius = ForgeMetrics.groupedRadius,
         ) { pageTitle, subtitle, trailing ->
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                PageTitle(title ?: pageTitle, onBack, trailing)
+                // The page's picture at the end of its title row, after any action, as iOS's scaffold draws it.
+                val end: (@Composable () -> Unit)? = if (picture == null) trailing else {
+                    {
+                        trailing?.invoke()
+                        ForgeCoachPicture(picture.main, picture.accent, picture.tint, Modifier.size(CoachPictureSize.medium))
+                    }
+                }
+                PageTitle(title ?: pageTitle, onBack, end)
                 // A Settings page says what it is for in its head, which replaces the classic subtitle.
                 if (head != null) {
                     SettingsPageHead(head)
@@ -702,7 +714,8 @@ private fun HostedPage(page: ForgeSettingsPage, viewModel: AppViewModel, onBack:
 }
 
 @Composable
-private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit) {
+private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit,
+                      onOpenPage: (ForgeSettingsPage) -> Unit = {}) {
     val context = LocalContext.current
     when (sub) {
         ForgeSettingsSub.StepsCalibration -> Hosted(stringResource(sub.titleRes), onBack) {
@@ -756,6 +769,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.HrZones -> HrZonesSettingsPage(onBack)
         ForgeSettingsSub.Equipment -> EquipmentSettingsPage(onBack)
         ForgeSettingsSub.Storage -> StorageSettingsPage(onBack)
+        ForgeSettingsSub.YourData -> YourDataPage(onBack, onOpen, onOpenPage)
         ForgeSettingsSub.ProjectRoadmap -> SettingsColumn {
             PageTitle(stringResource(R.string.forge_roadmap_title), onBack)
             RoadmapPlanSection()

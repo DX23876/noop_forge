@@ -97,7 +97,7 @@ struct ForgeDevicesSourcesView: View {
         SettingsListGroup(title: "Steps from",
                           info: repo.activeDeviceIsAppleWatch ? Text("Automatic takes the count Apple Health holds.")
                                                               : Text("Automatic takes the strap's count first, then the phone's.")) {
-            SettingsSegments(options: stepsSourceOptions, selection: $stepsSourceRaw, tint: .teal)
+            SettingsSegments(options: stepsSourceOptions, selection: $stepsSourceRaw)
             .padding(.vertical, NoopMetrics.space1)
             .accessibilityLabel(Text("Steps from"))
         }

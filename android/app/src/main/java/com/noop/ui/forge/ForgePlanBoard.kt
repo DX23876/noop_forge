@@ -9,6 +9,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
+import com.noop.R
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Feedback
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -163,6 +168,12 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
     var confirming by remember { mutableStateOf<String?>(null) }
     var swapping by remember { mutableStateOf<CorePlans.PreviewEntry?>(null) }
     var moving by remember { mutableStateOf<Int?>(null) }
+    // The coach's brief (K1 to K7) and its door: "Tell the coach about you" only while the coach is on and its
+    // provider takes tools, since only a tool call fills the cards.
+    var brief by remember { mutableStateOf<CorePlans.CoachBrief?>(null) }
+    var coachDoor by remember { mutableStateOf(false) }
+    var talking by remember { mutableStateOf(false) }
+    val coachOn = remember { NoopPrefs.coachEnabled(context) }
 
     // A ready-made programme, or a saved plan the board cannot build again, keeps its shape and only swaps.
     val keepsShape = answers.template != null || (reopened?.let { !it.rebuilds && !answers.makeOwn } ?: false)
@@ -170,7 +181,9 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
 
     suspend fun loadIntake(template: String?, place: String?) = core(context) {
         val safety = CoreTrainingFlagship.safetyAnswers(context)
-        CorePlans.intake(equipmentKnown = usualEquipment.isNotEmpty(), healthAnswered = safety.knownCondition != null,
+        // A brief that suggests health answers opens the health card again for the wearer to confirm.
+        val healthOpen = brief?.let { it.hasSuggestion || it.heardSigns.isNotEmpty() } == true
+        CorePlans.intake(equipmentKnown = usualEquipment.isNotEmpty(), healthAnswered = safety.knownCondition != null && !healthOpen,
                          hasEatingPlan = prefs.getString("food.plan", null) != null, detailed = detailed,
                          muscleIds = BOARD_MUSCLE_IDS, bodyCare = CoreTrainingFlagship.bodyCare(context),
                          safety = CoreTrainingFlagship.safetyJSON(context), age = age, equipment = usualEquipment,
@@ -180,6 +193,10 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
     LaunchedEffect(Unit) {
         t = core(context) { CorePlans.boardTexts() }
         val safety = CoreTrainingFlagship.safetyAnswers(context)
+        if (coachOn && adjusting == null) {
+            brief = core(context) { CorePlans.coachBrief(CoreTrainingFlagship.safetyJSON(context)) }
+            coachDoor = core(context) { com.noop.core.CoreCoach.toolsActive() }
+        }
         val path = loadIntake(null, null)
         intake = path
         var next = answers
@@ -199,6 +216,8 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                                  important = r.important, blockWeeks = r.blockWeeks, weekdays = r.weekdays)
                 step = Int.MAX_VALUE / 2
             }
+        } else {
+            brief?.let { next = next.applying(it, safety.lifeState) }
         }
         val plans = core(context) { CorePlans.snapshot() }?.plans.orEmpty()
         resting = plans.firstOrNull { it.isActive && it.kind == "strength" && it.id != adjusting }?.let { p ->
@@ -222,9 +241,11 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                             blockWeeks = x.blockWeeks, goal = x.goal, dueDay = x.dueDay?.toString(),
                             important = x.important, cue = x.cue, place = x.place, focus = x.focus,
                             spare = x.spare.toList(), pins = x.pins, equipmentProfiles = profiles ?: "{}",
-                            safety = CoreTrainingFlagship.safetyWith(context, x.knownCondition, x.pulseMedication, x.lifeState),
+                            safety = CoreTrainingFlagship.safetyWith(context, x.knownCondition, x.pulseMedication, x.lifeState,
+                                                                     x.confirmedSigns),
                             age = age, endurance = path.endurance, weekdays = if (movesDays) x.weekdays else null,
-                            template = x.template, planId = adjusting, makeOwn = x.makeOwn)
+                            template = x.template, planId = adjusting, makeOwn = x.makeOwn,
+                            coachBrief = x.coachBrief, recommended = x.recommended.toList())
         }
     }
     // The board's "last time", read once per set of exercises rather than on every lever.
@@ -284,9 +305,11 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                                 blockWeeks = x.blockWeeks, goal = x.goal, dueDay = x.dueDay?.toString(),
                                 important = x.important, cue = x.cue, place = x.place, focus = x.focus,
                                 spare = x.spare.toList(), pins = x.pins, equipmentProfiles = profiles ?: "{}",
-                                safety = CoreTrainingFlagship.safetyWith(context, x.knownCondition, x.pulseMedication, x.lifeState),
+                                safety = CoreTrainingFlagship.safetyWith(context, x.knownCondition, x.pulseMedication, x.lifeState,
+                                                                         x.confirmedSigns),
                                 age = age, endurance = endurance, weekdays = if (movesDays) x.weekdays else null,
                                 template = x.template, planId = adjusting, makeOwn = x.makeOwn,
+                                coachBrief = x.coachBrief, recommended = x.recommended.toList(),
                                 save = true, activate = follow)
             }
             val id = result?.savedId
@@ -295,7 +318,10 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                 // eating plan: all only now, so leaving the builder without saving changes nothing (as on the iPhone).
                 core(context) {
                     CoreTrainingFlagship.storeSafety(context, CoreTrainingFlagship.safetyWith(context, x.knownCondition,
-                                                                                              x.pulseMedication, x.lifeState))
+                                                                                              x.pulseMedication, x.lifeState,
+                                                                                              x.confirmedSigns))
+                    // The brief has been used; the next plan starts from a new talk.
+                    if (x.coachBrief) CorePlans.clearCoachBrief()
                     CoreTrainingFlagship.markBodyCare(context, x.spare)
                 }
                 val eat = x.eating
@@ -327,6 +353,16 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                                             else SolidColor(Forge.colors.surface)))
                     }
                 }
+                if (step == 0 && coachOn && coachDoor && adjusting == null) {
+                    CoachEntry(t, filled = brief != null) {
+                        scope.launch {
+                            // A chat of its own, so the planner talk is not read as part of an old one.
+                            core(context) { com.noop.core.CoreCoach.newConversation() }
+                            com.noop.ui.CoachHandoff.pendingComposer = tx("tell_coach_prompt") + " "
+                            talking = true
+                        }
+                    }
+                }
                 AnimatedContent(targetState = step, label = "card",
                                 transitionSpec = {
                                     (slideInHorizontally { it / 3 } + fadeIn()) togetherWith
@@ -344,6 +380,9 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                 if (shown != null && shown.routines.isNotEmpty()) {
                     val title = path.templates.firstOrNull { it.id == answers.template }?.title ?: reopened?.title?.takeIf { it.isNotBlank() }
                     BoardHero(answers, t, shown, title)
+                }
+                brief?.takeIf { it.critiques.isNotEmpty() }?.let { b ->
+                    Critiques(b, answers, t) { c, rec -> answers = answers.choosing(c, rec) }
                 }
                 val levers = path.levers
                 Levers(levers, answers, t, accent) { l ->
@@ -479,6 +518,72 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
             }
         }
     }
+    if (talking) {
+        ForgeOverlayPage(onDismiss = { talking = false }) {
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                ForgeCoachDestination(androidx.compose.ui.res.stringResource(R.string.nav_coach), onBack = { talking = false }, onOpen = {})
+            }
+        }
+    }
+    // Back from the coach: a new brief prefills the cards.
+    LaunchedEffect(talking) {
+        if (talking || !coachOn || adjusting != null) return@LaunchedEffect
+        val fresh = core(context) { CorePlans.coachBrief(CoreTrainingFlagship.safetyJSON(context)) } ?: return@LaunchedEffect
+        if (fresh != brief) {
+            brief = fresh
+            answers = answers.applying(fresh, CoreTrainingFlagship.safetyAnswers(context).lifeState)
+            intake?.let { loadIntake(answers.template, answers.place)?.let { p -> intake = p } }
+        }
+    }
+}
+
+/** "Tell the coach about you" (K1): the chat opens with a sentence to finish; what the coach hears fills the cards. */
+@Composable
+private fun CoachEntry(t: Map<String, String>, filled: Boolean, onClick: () -> Unit) {
+    val purple = ForgeTokens.StrandPalette.metricPurple.resolve()
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(purple.copy(alpha = 0.12f))
+                .clickable(role = Role.Button, onClick = onClick).padding(ForgeMetrics.space4),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            PlanOrb(Icons.Rounded.Forum, purple, 40.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                Text(t["tell_coach"] ?: "", style = Forge.type.headline.copy(fontFamily = roundedFamily), color = Forge.colors.text)
+                Text((if (filled) t["coach_filled"] else t["tell_coach_caption"]) ?: "", style = Forge.type.caption,
+                     color = Forge.colors.textSecondary)
+            }
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary, modifier = Modifier.size(18.dp))
+        }
+        Text(t["coach_data_line"] ?: "", style = Forge.type.footnote, color = Forge.colors.textTertiary)
+    }
+}
+
+/** One card per point the coach disagreed with (K5): the wish, the recommendation and why, and the wearer picks. */
+@Composable
+private fun Critiques(brief: CorePlans.CoachBrief, a: BoardAnswers, t: Map<String, String>,
+                      choose: (CorePlans.Critique, Boolean) -> Unit) {
+    val purple = ForgeTokens.StrandPalette.metricPurple.resolve()
+    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Icon(Icons.Rounded.Forum, contentDescription = null, tint = purple, modifier = Modifier.size(14.dp))
+            Text(t["coach_title"] ?: "", style = Forge.type.caption.copy(fontWeight = FontWeight.Bold), color = purple)
+        }
+        brief.critiques.forEach { c ->
+            val taken = c.id in a.recommended
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Forge.colors.surface.copy(alpha = 0.6f))
+                       .padding(ForgeMetrics.space4),
+                   verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                Text(c.why, style = Forge.type.subhead, color = Forge.colors.text)
+                Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    ChoiceTile(Icons.Rounded.Person, t["my_wish"] ?: "", c.wish, !taken, accent, Modifier.weight(1f), compact = true) {
+                        choose(c, false)
+                    }
+                    ChoiceTile(Icons.Rounded.AutoAwesome, t["coach_recommendation"] ?: "", c.recommendation, taken, purple,
+                               Modifier.weight(1f), compact = true) { choose(c, true) }
+                }
+            }
+        }
+    }
 }
 
 /** The board's save actions as the iPhone draws them: a filled capsule for the main one, a tinted one beside it. */
@@ -565,7 +670,51 @@ internal data class BoardAnswers(
     val weekdays: List<Int>? = null,
     /** The saved plan being adjusted becomes the wearer's own and is built from the answers. */
     val makeOwn: Boolean = false,
+    /** A coach's brief shapes the build (its wished and avoided exercises); the critiques set to its recommendation. */
+    val coachBrief: Boolean = false, val recommended: Set<String> = emptySet(),
+    /** Warning signs the coach heard, in words for the health card, and whether the wearer confirmed them. */
+    val heardSigns: List<String> = emptyList(), val heardWords: String = "", val signsConfirmed: Boolean? = null,
 )
+
+/** The signs the safety record takes with the plan: only the ones the wearer confirmed. */
+private val BoardAnswers.confirmedSigns: List<String> get() = if (signsConfirmed == true) heardSigns else emptyList()
+
+/** The coach's brief over the cards (`PlanBuilderState.apply`): its answers as the prefill, its health answers as
+ *  suggestions the health card shows for the wearer to confirm. */
+private fun BoardAnswers.applying(brief: CorePlans.CoachBrief, storedLifeState: String?): BoardAnswers {
+    var a = copy(coachBrief = true, heardSigns = brief.heardSigns, heardWords = brief.heardWords)
+    brief.goal?.let { a = a.copy(goal = it) }
+    brief.daysPerWeek?.let { a = a.copy(days = it.coerceIn(2, 6)) }
+    brief.minutes?.let { a = a.copy(minutes = it.coerceIn(20, 120)) }
+    brief.place?.let { a = a.copy(place = it) }
+    brief.experience?.let { a = a.copy(experience = it) }
+    brief.emphasis?.let { a = a.copy(emphasis = it) }
+    if (brief.focus.isNotEmpty()) a = a.copy(focus = brief.focus)
+    a = a.copy(spare = a.spare + brief.spare)
+    if (brief.hasSuggestion) {
+        if (a.knownCondition == null) a = a.copy(knownCondition = brief.suggestedKnownCondition)
+        if (a.pulseMedication == null) a = a.copy(pulseMedication = brief.suggestedPulseMedication)
+        brief.suggestedLifeState?.takeIf { it != storedLifeState }?.let { a = a.copy(lifeState = it) }
+    }
+    return a
+}
+
+/** The wearer's answer to one critique: their own wish or the coach's recommendation, written to the lever it is about. */
+private fun BoardAnswers.choosing(c: CorePlans.Critique, recommendation: Boolean): BoardAnswers {
+    val value = if (recommendation) c.recommendedValue else c.wishValue
+    var a = copy(recommended = if (recommendation) recommended + c.id else recommended - c.id)
+    when (c.lever) {
+        "goal" -> value?.let { a = a.copy(goal = it) }
+        "days" -> value?.toIntOrNull()?.let { a = a.copy(days = it.coerceIn(2, 6)) }
+        "minutes" -> value?.toIntOrNull()?.let { a = a.copy(minutes = it.coerceIn(20, 120)) }
+        "place" -> value?.let { a = a.copy(place = it) }
+        "experience" -> value?.let { a = a.copy(experience = it) }
+        "emphasis" -> value?.let { a = a.copy(emphasis = it) }
+        "focus" -> a = a.copy(focus = (value ?: "").split(",").map { it.trim() }.filter { it in REGIONS })
+        else -> Unit // an exercise: the core reads the chosen critiques when it builds
+    }
+    return a
+}
 
 /** The muscle ids the figure draws; the core says which region each belongs to (`plans.intake`). */
 private val BOARD_MUSCLE_IDS = listOf(
@@ -778,17 +927,26 @@ private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, p
         }
         "body" -> BodyCard(a, t, path, tint, change)
         "health" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+            // What the coach heard, shown to confirm before the safety record takes it.
+            if (a.heardSigns.isNotEmpty()) {
+                YesNo(tx("coach_heard").replace("{0}", a.heardWords), tx("coach_heard_caption"), Icons.Rounded.Feedback,
+                      a.signsConfirmed, t, tint) { change(a.copy(signsConfirmed = it)) }
+            }
             YesNo(tx("known_condition"), tx("known_condition_caption"), Icons.Rounded.MonitorHeart, a.knownCondition, t, tint) {
                 change(a.copy(knownCondition = it))
             }
             YesNo(tx("pulse_question"), tx("pulse_caption"), Icons.Rounded.Medication, a.pulseMedication, t, tint) {
                 change(a.copy(pulseMedication = it))
             }
-            // Pregnancy and the months after a birth shape the plan at once (the safety layer); asked unless the
-            // profile says male, as on the iPhone.
+            // Pregnancy and the months after a birth shape the plan at once (the safety layer); asked of whoever the
+            // cycle is for, by the one shared rule (`plan.asksPregnancy`), as on the iPhone. A store-free core call.
             val context = LocalContext.current
-            val sex = remember { com.noop.ui.ProfileStore.from(context).sex }
-            if (sex == "female" || sex.isEmpty()) {
+            val asksPregnancy = remember {
+                val profile = com.noop.ui.ProfileStore.from(context)
+                val args = org.json.JSONObject().put("sex", profile.sex).put("bodyFormulaSex", profile.bodyFormulaSex)
+                com.noop.core.SwiftCore.call("plan.asksPregnancy", args.toString()) == "true"
+            }
+            if (asksPregnancy) {
                 val stored = remember { CoreTrainingFlagship.safetyAnswers(context).lifeState }
                 Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
                            .padding(ForgeMetrics.space4),

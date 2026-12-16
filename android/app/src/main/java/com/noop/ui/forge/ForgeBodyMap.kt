@@ -236,13 +236,12 @@ object MuscleMapArt {
 object ForgeBodyStyle {
     @Composable fun hairline() = Forge.colors.border
     /**
-     * The ramp a worked muscle is drawn in (`TrainingMuscleMapAppearance.scale`). The new design lights
-     * it in training's own teal; the classic one keeps the four-stop ramp. Without the first branch the
-     * same exercise was orange here and teal on iOS.
+     * The ramp a worked muscle is drawn in (`TrainingMuscleMapAppearance.scale`): the new design lights it in the
+     * Training area's orange, as iOS does; the classic one keeps the four-stop ramp.
      */
     @Composable fun scale(): List<Color> {
-        val teal = ForgeTokens.StrandPalette.trainingData.resolve()
-        return if (ForgeDesign.preview) listOf(Forge.colors.border, teal.copy(alpha = 0.45f), teal)
+        val worked = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+        return if (ForgeDesign.preview) listOf(Forge.colors.border, worked.copy(alpha = 0.45f), worked)
                else listOf(Forge.colors.border, ForgeTokens.StrandPalette.metricCyan.resolve(),
                            Forge.colors.accent, ForgeTokens.StrandPalette.effortColor.resolve())
     }

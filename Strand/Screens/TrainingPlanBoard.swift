@@ -858,12 +858,15 @@ struct PlanBodyChoices: View {
     }
 }
 
-/// The safety layer's own questions, asked once (Q67, Q68). Nothing new is collected here. A woman's profile (or one
-/// that names no sex) is also asked about pregnancy, which shapes the plan; what the coach heard is shown to confirm.
+/// The safety layer's own questions, asked once (Q67, Q68). Nothing new is collected here. Whoever the cycle is for
+/// (`CycleAudience.asksPregnancy`) is also asked about pregnancy, which shapes the plan; what the coach heard is shown
+/// to confirm.
 struct PlanHealthChoices: View {
     @ObservedObject var state: PlanBuilderState
     var tint: Color = PlanTint.accent
-    @AppStorage("profile.sex") private var profileSex = ""
+    /// Nil while the profile's sex was never set, which the profile screens show as male.
+    @AppStorage("profile.sex") private var profileSex: String?
+    @AppStorage("profile.bodyFormulaSex") private var bodyFormulaSex = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space4) {
@@ -877,7 +880,7 @@ struct PlanHealthChoices: View {
                      symbol: "heart.text.square", value: $state.knownCondition)
             question(TrainingFlagshipText.pulseQuestionTitle, caption: TrainingFlagshipText.pulseCaption,
                      symbol: "pills", value: $state.pulseMedication)
-            if profileSex == "female" || profileSex.isEmpty { lifeState }
+            if CycleAudience.asksPregnancy(sex: profileSex, bodyFormulaSex: bodyFormulaSex) { lifeState }
         }
     }
 
@@ -1387,7 +1390,7 @@ struct PlanBoardView: View {
                     TrainingExercisePicture(exercise: exercise, outlined: false)
                 }
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                    Text(exercise?.title ?? entry.exerciseId)
+                    Text(exercise.map { ExerciseNameText.title($0) } ?? entry.exerciseId)
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(2).multilineTextAlignment(.leading)
@@ -1572,7 +1575,7 @@ struct PlanBoardSwapSheet: View {
     private func row(_ exercise: TrainingExercise, chosen: Bool) -> some View {
         HStack(spacing: NoopMetrics.space3) {
             TrainingExercisePicture(exercise: exercise)
-            Text(exercise.title).font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textPrimary)
+            Text(ExerciseNameText.title(exercise)).font(StrandFont.subhead.weight(.medium)).foregroundStyle(StrandPalette.textPrimary)
             Spacer()
             if chosen { Image(systemName: "pin.fill").foregroundStyle(TrainingMuscleMapAppearance.accent) }
         }

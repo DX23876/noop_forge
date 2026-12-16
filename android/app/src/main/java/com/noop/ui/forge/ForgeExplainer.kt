@@ -78,6 +78,17 @@ internal fun ExplainerInfoButton(title: Int, text: String, picture: @Composable 
     if (open) ExplainerSheet(stringResource(title), text, onDismiss = { open = false }, picture = picture)
 }
 
+/** The same with a title worded by the core's catalogue (a page whose words come from the iPhone's keys). */
+@Composable
+internal fun ExplainerInfoButton(title: String, text: String, picture: @Composable () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    IconButton(onClick = { open = true }) {
+        Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.forge_ex_what_this_means),
+             tint = Forge.colors.textSecondary, modifier = Modifier.size(20.dp))
+    }
+    if (open) ExplainerSheet(title, text, onDismiss = { open = false }, picture = picture)
+}
+
 /** iOS `ExplainerSheet`: the picture, its title and its text, with Done. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -309,4 +320,42 @@ internal fun ExplainerClaspFingers() {
         androidx.compose.ui.res.painterResource(R.drawable.ecg_clasp), contentDescription = null,
         contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)))
+}
+
+/** iOS `ExplainerStressHearts`: a calm heart's beats with uneven room between them over a tense heart's fast, even ones. */
+@Composable
+internal fun ExplainerStressHearts() {
+    val c = Forge.colors
+    ExplainerPanel(c.effort, height = 190.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            StressLane(com.noop.core.StudioText.t("Calm"), c.charge, listOf(0.12f, 0.36f, 0.66f, 0.9f))
+            StressLane(com.noop.core.StudioText.t("Tense"), c.effort, listOf(0.09f, 0.25f, 0.41f, 0.57f, 0.73f, 0.89f))
+        }
+    }
+}
+
+@Composable
+private fun StressLane(name: String, tint: Color, beats: List<Float>) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(name, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+        Canvas(Modifier.fillMaxWidth().height(52.dp)) {
+            val mid = size.height * 0.62f
+            val tall = size.height * 0.55f
+            val unit = size.width * 0.016f
+            val path = Path().apply {
+                moveTo(0f, mid)
+                beats.forEach { b ->
+                    val x = b * size.width
+                    lineTo(x - unit * 1.4f, mid)
+                    lineTo(x - unit * 0.6f, mid + tall * 0.12f)
+                    lineTo(x, mid - tall)
+                    lineTo(x + unit * 0.7f, mid + tall * 0.2f)
+                    lineTo(x + unit * 1.5f, mid)
+                }
+                lineTo(size.width, mid)
+            }
+            drawPath(path, tint.copy(alpha = 0.35f), style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, tint, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
 }

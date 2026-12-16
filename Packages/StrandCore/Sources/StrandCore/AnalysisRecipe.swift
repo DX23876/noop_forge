@@ -381,6 +381,17 @@ public enum AnalysisRecipe {
     // R-R beats around them (`HRBeatSupport`) are left out of Effort and workout detection, and a long run of them
     // closes a detected workout instead of being bridged. The rebuild scores every 4.0 day again; days without
     // stored beats, and every 5/MG, ring or imported day, stay identical. Daytime stress reads today live.
+    // Superseded (2026-12-12, DX23876/noop_forge discussion #111): a WHOOP 4.0 records no R-R while the wearer
+    // moves, so the gate removed the exercise itself and a day with two hours of training scored an Effort near
+    // zero. The gate is off by default (`HRBeatSupport.isEnabled`) until it is validated on rest and exercise of
+    // more than one wearer; AI-40's rebuild therefore scores every day ungated, as before #84. A testing build
+    // that already ran AI-40 with the gate re-derives its daily window once (`DailyAnalysis` scoringVersion 2);
+    // older days it scored gated keep that value until the next recipe.
+    // AI-40 also carries (2026-12-10, fork, Training Studio plan point 1): a new derived table, `athleteProfile`
+    // (GRDB v117), holds the personal athlete model the Studio plans with (`AthleteModel`: estimated 1RM, strength
+    // trend, volume tolerance, critical speed from GPS efforts, recovery hours, adherence), one row per day. The
+    // rebuild's `.athleteModel` step computes it after the series it reads were rebuilt; the daily pass keeps it
+    // current. No stored input is rewritten.
     // AI-40 also carries (2026-12-09, fork, NOOP without a strap): Effort credits each heart-rate reading of a
     // sparse-cadence stream (a watch's, median gap of four minutes or more) with up to one and a half times
     // that gap, at most ten minutes, instead of two minutes (`StrainScorer.gapCapMinutes`); every strap stream
@@ -392,6 +403,23 @@ public enum AnalysisRecipe {
     // instead of the first single elevated night after the period, and the cycle length comes only from logged
     // period starts. Nothing of it is stored: the cycle page, the phase, the fertile-days history, the training
     // pattern and the illness reading compute it on read from the stored nights, so no rebuild step is added.
+    // AI-40 also carries (2026-12-12, fork, memory coach package 5): a new derived table, `hiddenPattern` (GRDB v119),
+    // holds what the weekly search for hidden patterns found in the wearer's own history and how the days after each
+    // find judged it (`HiddenPatternsPass`). The rebuild's `.hiddenPatterns` step runs it once over the rebuilt
+    // series; the daily pass runs it again every seven days. No stored input is rewritten.
+    // AI-40 also carries (2026-12-12, fork): the stored AgeLess weeks price with the exact age (`ExactAge`, as the
+    // AgeLess page does) instead of whole years; the rebuild's `.healthspanReset` step re-derives every week. A testing
+    // build that already ran AI-40 keeps its older weeks in whole years until the next recipe; the daily pass prices
+    // the current weeks exactly. Accepted, like the gated Effort days above: only testers ran AI-40 before this.
+    // AI-40 also carries (2026-12-12, fork, after #121): "Usually no" on a journal entry no source records makes an
+    // empty day a no only on a day the wearer answered something in the journal; a day without any answer stays
+    // unknown. Entries a source records keep reading every empty day as no. The rebuild's journal effects and hidden
+    // patterns steps read the observations again, so no step is added.
+    // AI-40 also carries (2026-12-09, fork, merged after 13.1.0 shipped AI-40): an edited or hand-added night over
+    // heart rate with no motion is staged from heart rate and R-R (`EditedSleepHeal.restage`, the V2 family with no
+    // gravity, as the day scan stages such a night) instead of keeping reclipped stages that call the added time
+    // awake. The rebuild stages edited nights again; a store that already ran AI-40 (13.1.0 and the testing builds)
+    // gets it from the heal signature (`|restage=2`), which stages every edited night in the heal window once more.
     // AI-40 also carries (2026-12-10, fork, NOOP without a strap): while a watch is the active device, a workout
     // that watch recorded with its own active energy (an Apple Health workout for the Apple Watch, a Health
     // Connect one for the Health Connect watch) prices the energy buckets the watch measured with that figure
@@ -433,6 +461,11 @@ public enum AnalysisRecipe {
         /// What each journal behaviour does to the mornings after it, over the whole journal
         /// (`JournalEffectsPass`), after the daily step stored every day's scores it compares.
         case journalEffects
+        /// The Training Studio's personal athlete model (`AthleteModelPass`), computed again from the stored
+        /// history after every series it reads (Charge, resting heart rate, sessions) was rebuilt.
+        case athleteModel
+        /// Hidden patterns over the whole rebuilt history (`HiddenPatternsPass`), after the series it compares.
+        case hiddenPatterns
         /// The screens' snapshot, refreshed before the recipe cursor moves.
         case publish
     }

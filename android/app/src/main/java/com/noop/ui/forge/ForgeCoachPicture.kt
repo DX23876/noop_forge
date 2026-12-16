@@ -66,6 +66,9 @@ internal fun ForgeCoachPicture(main: ImageVector, accent: ImageVector, tint: Col
     }
 }
 
+/** A page's picture beside its title (iOS `.pagePicture(_:accent:tint:)`): the symbol, its badge and the colour. */
+internal data class PagePicture(val main: ImageVector, val accent: ImageVector, val tint: Color)
+
 /** The three sizes a coach picture comes in (iOS `CoachPictureSize`). */
 internal object CoachPictureSize {
     /** Tiles, routines, devices. */

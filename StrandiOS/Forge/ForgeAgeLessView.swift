@@ -57,7 +57,7 @@ struct ForgeAgeLessView: View {
         .toolbar { ToolbarItem(placement: .primaryAction) { HealthspanInfoButton().labelStyle(.iconOnly) } }
         .task(id: repo.refreshSeq) {
             guard let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { snapshot = nil; return }
-            snapshot = await HealthspanSnapshot.load(repo: repo, age: profile.age, sex: sex)
+            snapshot = await HealthspanSnapshot.load(repo: repo, age: profile.exactAge, sex: sex)
         }
     }
 
@@ -363,7 +363,10 @@ struct ForgeAgeLessLevers: View {
                             .foregroundStyle(ForgeColor.text)
                         Text(verbatim: "\(HealthspanSection.value(lever.component, lever.currentValue)) → \(HealthspanSection.value(lever.component, lever.newValue))")
                             .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
-                        ForgeAgeLessGoalButton(lever: lever)
+                        HStack(spacing: 8) {
+                            ForgeAgeLessGoalButton(lever: lever)
+                            ForgeAgeLessPlanButton(lever: lever)
+                        }
                     }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 0) {

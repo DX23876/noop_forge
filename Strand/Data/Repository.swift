@@ -126,6 +126,8 @@ enum SleepEditFailure: Error, Equatable {
     case ownerUnresolved
     /// The store transaction failed or matched a different number of rows than planned; nothing was written.
     case writeFailed
+    /// A backup restore replaced the database file and the app has not been relaunched; nothing was written.
+    case storeReplaced
 }
 
 /// Read model over the on-device WhoopStore. Opens its own handle (WAL + busy-timeout makes the
@@ -272,6 +274,20 @@ final class Repository: ObservableObject {
     /// so the card sat stale until an unrelated sync landed. Race-free: Repository is @MainActor.
     @Published private(set) var hydrationSeq = 0
     func noteHydrationChanged() { hydrationSeq += 1 }
+
+    /// Bumped at the end of every daily-analysis pass. The pass writes derived series (AgeLess, training load,
+    /// what works, the diet plan's inputs) that none of the merged caches hold, so when it scored no new day
+    /// `refresh()` finds nothing changed and `refreshSeq` stays put: the Today widgets that read those series
+    /// sat empty until the next launch. Widgets over derived data reload on `derivedReload` instead.
+    @Published private(set) var analysisRevision = 0
+    func noteAnalysisPassFinished() { analysisRevision &+= 1 }
+
+    /// What a view over derived series reloads on: a data refresh, a finished analysis pass or a committed
+    /// energy-model window (the food targets and the energy card are priced from it).
+    struct DerivedReload: Hashable { let data: Int; let analysis: Int; let energy: Int }
+    var derivedReload: DerivedReload {
+        DerivedReload(data: refreshSeq, analysis: analysisRevision, energy: energyPresentationRevision)
+    }
 
     /// Bumped after an energy-model window commits. Energy is stored outside the merged daily caches,
     /// so `refreshSeq` cannot describe this change; dashboards use this narrow signal to refresh calories.
@@ -943,9 +959,9 @@ final class Repository: ObservableObject {
         // already holds days, and a release build has no such argument.
         if let opened, CommandLine.arguments.contains("--demo-data") {
             _ = try? await DemoDataset.seedIfEmpty(store: opened)
-            // A week of meals too, exactly as the core's `seedDemo` writes them for Android. Without it the
+            // Four weeks of meals too, exactly as the core's `seedDemo` writes them for Android. Without it the
             // demo account ate nothing on this phone and the Nutrition tile was offered on one phone only.
-            _ = await FoodDemoSeed.seedIfEmpty(store: opened)
+            _ = await FoodDemoSeed.seedIfEmpty(store: opened, days: 28)
             // And the same four months of journal answers, leaning on the mornings just written.
             _ = await JournalDemoSeed.seedIfEmpty(store: opened)
         }
@@ -959,6 +975,12 @@ final class Repository: ObservableObject {
 
     /// Expose the shared store handle (used by the importer to persist mapped rows).
     func storeHandle() async -> WhoopStore? { await ensureStore() }
+
+    /// The Today warning when the strap's history stops arriving (`StrapSyncHealth`, shared with Android).
+    func strapSyncWarning(facts: StrapLinkFacts, now: Date = Date()) async -> StrapSyncWarning? {
+        guard facts.hasStrap, let store = await storeHandle() else { return nil }
+        return await StrapSyncHealth.read(store: store, deviceId: deviceId, facts: facts, now: now)
+    }
 
     // MARK: - Native training
 
@@ -1978,7 +2000,11 @@ final class Repository: ObservableObject {
         // does. What stays here is the one thing that is this platform's own: WHERE the "the wearer
         // deleted this" markers live, which on Apple is UserDefaults and on Android the store's own table.
         let priorTombstones = dismissedSleepSpans
-        let result = await SleepNightEdit.editTimes(
+        // `editTimesExplained` also says what the store observed when it refused, for the log line below.
+        // Without it every refusal after planning read "refused: writeFailed", and a swapped database file,
+        // a row a concurrent pass had just replaced and an SQLite error were one and the same line (tester
+        // report 2026-12-15).
+        let (result, refusalDetail) = await SleepNightEdit.editTimesExplained(
             store: store, ownerIds: sleepOwnerIds, group: group,
             newStartTs: newStartTs, newEndTs: newEndTs, allowRelocation: allowRelocation,
             now: Int(Date().timeIntervalSince1970),
@@ -2000,12 +2026,16 @@ final class Repository: ObservableObject {
         case .failure(let why):
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),
-                           outcome: "refused: \(why.rawValue)")
+                           outcome: "refused: \(why.rawValue)" + (refusalDetail.map { " (\($0))" } ?? ""))
             // `noBlocks` cannot reach a caller that passes the displayed night's own blocks, and reads to
             // the wearer as the same thing as a row that could not be found.
-            return .failure(why == .invalidWindow ? .invalidWindow
-                            : why == .noOverlap ? .noOverlap
-                            : why == .writeFailed ? .writeFailed : .ownerUnresolved)
+            switch why {
+            case .invalidWindow: return .failure(.invalidWindow)
+            case .noOverlap: return .failure(.noOverlap)
+            case .writeFailed: return .failure(.writeFailed)
+            case .storeReplaced: return .failure(.storeReplaced)
+            case .noBlocks, .ownerUnresolved: return .failure(.ownerUnresolved)
+            }
         case .success(let done):
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),
@@ -3129,6 +3159,98 @@ final class Repository: ObservableObject {
     /// The app's language for journal names.
     nonisolated static var journalLanguageTag: String { JournalLanguage.tag }
 
+    /// "Nights like this one" for the night that ended on `day` (`SimilarDaysRead`, plan 2026-12-12 package 4), worded
+    /// for the sleep page; nil before sixty days of history or without eight good neighbours.
+    func similarNights(day: String) async -> SimilarNightsText.Words? {
+        guard let store = await ensureStore(),
+              let finding = await SimilarDaysRead.nights(like: day, reader: storeReader(store)) else { return nil }
+        let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        return SimilarNightsText.words(finding) {
+            JournalAnswers.displayName($0, languageTag: Self.journalLanguageTag, settings: settings)
+        }
+    }
+
+    /// The owner's hidden pattern list (memory coach package 5): what the weekly pass stored, worded as on Android.
+    /// The lively moments for now (`LivelyMomentsText`): the morning talk and an honoured workout, as Momentum rows.
+    func livelyMoments(now: Date = Date()) async -> [MomentumMessage] {
+        guard let store = await ensureStore() else { return [] }
+        return await LivelyMomentsText.messages(reader: storeReader(store), now: now,
+                                                dismissedDetectedSpans: dismissedDetectedSpans)
+    }
+
+    /// Stores a tapped answer of a lively moment.
+    func answerMoment(kind: MomentumKind, key: String, value: Int) async {
+        guard let store = await ensureStore() else { return }
+        await LivelyMomentsText.answer(store: store, kind: kind, key: key, value: value)
+        if kind == .morningTalk { scheduleJournalIndexRefresh() }
+    }
+
+    func hiddenPatternWords() async -> HiddenPatternsText.Words? {
+        guard let store = await ensureStore() else { return nil }
+        let rows = (try? await store.hiddenPatterns()) ?? []
+        let reactions = await HiddenPatternsPass.reactions(store: store, ids: rows.map(\.id))
+        let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        return HiddenPatternsText.words(rows, reactions: reactions) {
+            JournalAnswers.displayName($0, languageTag: Self.journalLanguageTag, settings: settings)
+        }
+    }
+
+    /// The card of suggestions and experiments (memory coach package 8).
+    func patternSuggestionWords() async -> PatternSuggestionsText.Words? {
+        guard let store = await ensureStore() else { return nil }
+        let name = await journalNamer(store: store, languageTag: Self.journalLanguageTag)
+        return await PatternSuggestionsText.card(store: store, name: name)
+    }
+
+    /// The letters of suggestions and experiments that are due.
+    func patternLetters() async -> [PatternSuggestionsText.Letter] {
+        guard let store = await ensureStore() else { return [] }
+        return await PatternSuggestionsText.letters(store: store,
+                                                    name: await journalNamer(store: store,
+                                                                             languageTag: Self.journalLanguageTag))
+    }
+
+    /// The wearer's answer to a suggestion or an experiment. "Not for me" with a reason goes into the coach's memory;
+    /// "keep as a habit" adds a weekly habit goal when a journal entry can count it. Returns whether a goal was added.
+    @MainActor
+    @discardableResult
+    func answerSuggestion(id: String, action: PatternSuggestions.Action, reason: String? = nil) async -> Bool {
+        guard let store = await ensureStore(),
+              let row = await PatternSuggestions.answer(store: store, id: id, action: action, reason: reason) else {
+            return false
+        }
+        if action == .notForMe, let reason = row.reason {
+            let english = await journalNamer(store: store, languageTag: "en")
+            CoachMemory.shared.add(PatternSuggestionsText.memoryFact(row, reason: reason, name: english),
+                                   category: .preference, source: .user, confirmedByUser: true)
+        }
+        // The answered letter has done its job; every other letter keeps its marks.
+        if let prefix = PatternSuggestionsText.answeredLetterPrefix(id: id, action: action) {
+            UpdateStore.shared.removeMessages(idPrefix: prefix)
+        }
+        guard action == .keep, let habit = PatternSuggestionsText.habitGoal(row) else { return false }
+        let goals = PeriodGoalStore.shared
+        let goal = PeriodGoal(metric: .habitDays, period: .week, target: habit.target, threshold: nil,
+                              habitKey: habit.key, habitWantsYes: habit.wantsYes, createdAt: Date())
+        guard goals.canAdd(goal) == nil else { return false }
+        goals.commit(goal, today: Self.logicalDayKey(Date()))
+        return true
+    }
+
+    private func journalNamer(store: WhoopStore, languageTag: String) async -> (String) -> String {
+        let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        return { JournalAnswers.displayName($0, languageTag: languageTag, settings: settings) }
+    }
+
+    /// The owner's answer to one find: knew it, or new to them.
+    func setHiddenPatternReaction(id: String, knew: Bool) async {
+        guard let store = await ensureStore() else { return }
+        await HiddenPatternsPass.setReaction(knew ? .knew : .new, id: id, store: store)
+    }
+
     /// The shown name of a journal key (a behaviour id, a feeling end, an own entry or an unsorted wording).
     func journalName(_ key: String) async -> String {
         let settings = Dictionary(((try? await ensureStore()?.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
@@ -3139,6 +3261,12 @@ final class Repository: ObservableObject {
     /// The journal for the coach: one row per behaviour and day named in English, so the model reads the same
     /// words whatever the app's language. Entries the wearer keeps private from the coach (mood and medication
     /// by default) are registered with `CoachSensitiveJournalPolicy`, which every coach path already asks.
+    /// The last year in words for the coach's memory (`DayPicture`), read in the nightly memory run.
+    func dayPictures(journal: [JournalEntry]) async -> [DayPicture.Picture] {
+        guard let store = await ensureStore() else { return [] }
+        return await DayPicture.memoryPictures(reader: storeReader(store), journal: journal)
+    }
+
     func coachJournalEntries(days: Int = 4000) async -> [JournalEntry] {
         let coach = JournalAnswers.coachEntries(await journalEntries(days: days), entries: await journalBookEntries())
         CoachSensitiveJournalPolicy.setPrivateLabels(coach.privateNames)
@@ -3675,6 +3803,13 @@ final class Repository: ObservableObject {
                     if let elevation = Self.recordedElevation(evidence, row: row, deviceId: deviceId) {
                         try await store.upsertWorkoutElevations([elevation])
                     }
+                }
+                // Interval laps follow the workout onto its new key; the old key's go with its row.
+                let laps = try await store.workoutLaps(key: WorkoutKey(deviceId: deviceId, startTs: old.startTs,
+                                                                       sport: old.sport))
+                if !laps.isEmpty {
+                    try await store.replaceWorkoutLaps(laps, key: WorkoutKey(deviceId: deviceId, startTs: row.startTs,
+                                                                             sport: row.sport))
                 }
                 _ = try await store.deleteWorkouts(deviceId: deviceId, sport: old.sport,
                                                    from: old.startTs, to: old.startTs)

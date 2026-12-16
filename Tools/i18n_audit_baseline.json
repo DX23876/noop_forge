@@ -85,16 +85,8 @@
       "of %.1f L"
     ],
     [
-      "android/app/src/main/java/com/noop/ui/InsightsHubScreen.kt",
-      "d = %.2f"
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/InsightsScreen.kt",
       "r = %+.2f"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/IntervalsScreen.kt",
-      " $it"
     ],
     [
       "android/app/src/main/java/com/noop/ui/LabBookScreen.kt",
@@ -133,24 +125,8 @@
       "Surfaces your strap's nightly SpO₂ estimate in the Blood Oxygen tile when no "
     ],
     [
-      "android/app/src/main/java/com/noop/ui/SmartAlarmScreen.kt",
-      "Armed on the strap itself, so it can buzz at your wake time even if your phone is asleep or NOOP is closed. Sends the exact alarm command the official app sends, confirmed buzzing on a real WHOOP 4.0 (community wire capture + on-device test, #535). Keep a backup alarm for anything you truly can't miss."
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/SmartAlarmScreen.kt",
-      "Connect your strap to arm this; it's set on the strap's own firmware alarm. Confirmed working on WHOOP 4.0; still experimental on 5.0 and MG. Keep a backup alarm for anything you truly can't miss."
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/StepsCalibrationScreen.kt",
       "%+.0f%%"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/StressScreen.kt",
-      "Stress is derived from two autonomic signals."
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/StressScreen.kt",
-      "Today's value is your recorded daily stress score (0-3)."
     ],
     [
       "android/app/src/main/java/com/noop/ui/TestCentreScreen.kt",
@@ -309,14 +285,6 @@
     [
       "Strand/Screens/AddDeviceWizard.swift",
       "WHOOP"
-    ],
-    [
-      "StrandiOS/App/StrandiOSApp.swift",
-      "Card kinds"
-    ],
-    [
-      "StrandiOS/App/StrandiOSApp.swift",
-      "Navigation, data, hero and state."
     ]
   ]
 }

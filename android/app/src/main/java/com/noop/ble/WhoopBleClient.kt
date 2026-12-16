@@ -1250,6 +1250,8 @@ class WhoopBleClient(
         // disconnect/reconnect fixes is really a missing keep-alive. We re-arm + poll battery every
         // 30s, and bounce a truly silent link after 120s (the auto version of disconnect+reconnect).
         private const val KEEPALIVE_INTERVAL_MS = 30_000L
+        /** No live pulse sample for this long blanks the shown pulse (iOS `LiveState.heartRateSilenceSeconds`). */
+        private const val LIVE_HR_SILENCE_MS = 10_000L
         /** Delay after the 5/MG connect handshake before the first battery read (0x2A19), so it does not
          *  race the clock writes on a slow stack while still populating the ring within a couple of seconds
          *  of connect. */
@@ -3331,7 +3333,31 @@ class WhoopBleClient(
      */
     private val rawHistoryArchive = RawHistoryArchive(context)
 
+    /** When the current link came up, for the Today warning: a new link gets time to offload (iOS `LiveState.connectedAt`). */
+    @Volatile private var connectedSinceSec: Long? = null
+
+    /** What the link knows for the Today warning (`strap.syncHealth`); the core reads the rest from the store. */
+    fun strapLinkFactsJson(): String {
+        val address = lastDeviceAddress
+        val facts = org.json.JSONObject()
+            .put("hasStrap", address != null)
+            .put("connected", _state.value.connected)
+            .put("handshakeOff", runCatching { com.noop.ui.NoopPrefs.helloSuppressed(context, address) }.getOrDefault(false))
+            .put("pairingRefused", autoReconnectPausedForBondLoop)
+        connectedSinceSec?.let { facts.put("connectedSinceSec", it) }
+        return facts.toString()
+    }
+
     init {
+        ioScope.launch {
+            var wasConnected = false
+            _state.collect { s ->
+                if (s.connected != wasConnected) {
+                    wasConnected = s.connected
+                    connectedSinceSec = if (s.connected) System.currentTimeMillis() / 1000 else null
+                }
+            }
+        }
         seedLastSyncFromActiveStrap()
         // The shared core's daily pass writes into the same strap log as this client (Apple: `AppModel` wires
         // `AppAnalysisHost.diagnosticSink` to `live.append(log:)`).
@@ -9898,6 +9924,19 @@ class WhoopBleClient(
     private fun noteLiveHr() {
         lastLiveHrAtMs = System.currentTimeMillis()
         realtimeReArmedSinceHr = false
+        handler.removeCallbacks(liveHrSilenceRunnable)
+        handler.postDelayed(liveHrSilenceRunnable, LIVE_HR_SILENCE_MS)
+    }
+
+    // A strap that simply goes quiet (off the wrist with the link up, or a stream that stopped) sends no 0 bpm and no
+    // WRIST_OFF, and nothing else would ever clear the last number: Today read "Now 144 bpm" hours after a workout
+    // (tester report, 2026-12-13). As iOS `LiveState.heartRateSilenceSeconds`, the live pulse and the latest R-R are
+    // blanked after ten seconds without a live sample; the link, rrRecent and the stall clock are left alone, and the
+    // next sample sets the pulse again. Normal gaps between samples are at most two seconds.
+    private val liveHrSilenceRunnable = Runnable {
+        if (_state.value.heartRate != null || _state.value.rr.isNotEmpty()) {
+            _state.update { it.copy(heartRate = null, rr = emptyList()) }
+        }
     }
 
     /**
@@ -11500,11 +11539,20 @@ class WhoopBleClient(
                 // restart the loop the suppression exists to end.
                 val userAsked = helloRetryRequested
                 helloRetryRequested = false
-                if (shouldSendClientHello(suppressed, userInitiated = userAsked, overrideSuppression = helloOverride)) {
+                // The switch-off expires (`strap.helloRetryDue`): one handshake on this connect, charged before
+                // it is written, exactly as an explicit Connect sends it. Twin of the iOS retry (2026-12-09).
+                val retryDue = suppressed && !userAsked && runCatching {
+                    com.noop.ui.NoopPrefs.helloRetryDue(context, g.device.address)
+                }.getOrDefault(false)
+                if (retryDue) {
+                    val retry = com.noop.ui.NoopPrefs.chargeHelloRetry(context, g.device.address)
+                    log("WHOOP 5/MG: trying the switched-off CLIENT_HELLO again (retry $retry).")
+                }
+                if (shouldSendClientHello(suppressed, userInitiated = userAsked || retryDue, overrideSuppression = helloOverride)) {
                     // Charge the budget only when the override is what put this hello on the wire: a
                     // strap that is neither suppressed nor deferring would have sent it anyway, and
                     // counting those would retire the experiment without ever having run it.
-                    if (helloOverride && !userAsked && (suppressed || explicitBondRequestedThisLink)) {
+                    if (helloOverride && !userAsked && !retryDue && (suppressed || explicitBondRequestedThisLink)) {
                         helloOverrideAttempts++
                     }
                     if (suppressed && helloOverride && !userAsked) {

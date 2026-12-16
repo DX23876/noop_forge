@@ -117,6 +117,16 @@ enum ForgeToday {
         return max(seven, bedtime.addingTimeInterval(-2 * 3600))
     }
 
+    /// When the evening letter is due (2026-12-12): at the wind-down reminder's time while it is on, which the letter
+    /// replaces, otherwise when the evening begins (`eveningStart`).
+    @MainActor static func eveningLetterStart(now: Date) -> Date {
+        let bedtime = plannedBedtime(now: now)
+        if WindDownNudge.isEnabled, let bedtime {
+            return bedtime.addingTimeInterval(-TimeInterval(WindDownNudge.leadMinutes * 60))
+        }
+        return eveningStart(now: now, bedtime: bedtime)
+    }
+
     /// `bedtime` with the planner's stored wake times and sleep need.
     @MainActor static func plannedBedtime(now: Date) -> Date? {
         bedtime(now: now, wakeMinutes: { WindDownNudge.wakeMinutes(forWeekday: $0) },

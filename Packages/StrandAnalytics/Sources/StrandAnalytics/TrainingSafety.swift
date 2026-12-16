@@ -114,6 +114,14 @@ public enum TrainingSafety {
         }
     }
 
+    /// Low energy (round-2 plan C.P3.4.5, S50): eating too little for the day's need while the training load sits well
+    /// above the wearer's usual. Needs no period, so it reads for every wearer (Mountjoy 2023, IOC REDs consensus,
+    /// BJSM 57:1073, covers all sexes). The morning advice, the Studio's weekly offer and its session nutrition line
+    /// all read this one rule; with an overdue period on top it is the RED-S constraint below.
+    public static func lowEnergy(ateTooLittle: Bool, highTrainingVolume: Bool) -> Bool {
+        ateTooLittle && highTrainingVolume
+    }
+
     /// Why a constraint is on, so every surface names the same reason.
     public enum Reason: String, Codable, CaseIterable, Sendable {
         case warningSigns, pregnant, postpartum, underEighteen, energyAvailability, pulseMedication, knownCondition

@@ -193,12 +193,29 @@ private fun ForgeRail(current: ForgeTab, onSelect: (ForgeTab) -> Unit) {
     }
 }
 
+/** The tab bar's colour for the open tab, as iOS's `ForgeColor.tabTint`: in Colorful each area its own, Training in its
+ *  page's orange (calm-chrome round, 2026-12-14); the calm profiles take the accent. */
+@Composable
+private fun forgeTabTint(tab: ForgeTab): Color {
+    val colors = Forge.colors
+    if (ForgeColorProfile.current != ForgeColorProfile.Colorful) return colors.accent
+    fun dyn(light: Long, dark: Long) = Color(if (colors.dark) dark else light)
+    return when (tab) {
+        ForgeTab.Today -> dyn(0xFF007AFF, 0xFF0A84FF)
+        ForgeTab.Training -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+        ForgeTab.Sleep -> dyn(0xFF5856D6, 0xFF7D7AFF)
+        ForgeTab.Health -> dyn(0xFF13896B, 0xFF3DDC97)
+        ForgeTab.Nutrition -> colors.food
+        else -> dyn(0xFF0071A4, 0xFF64D2FF)
+    }
+}
+
 @Composable
 private fun TabItem(tab: ForgeTab, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val colors = Forge.colors
     // iOS's tab bar: the chosen tab sits in a quiet grey capsule around icon and label with both in the tint, the
     // others in the primary ink.
-    val tint = if (selected) colors.charge else colors.text
+    val tint = if (selected) forgeTabTint(tab) else colors.text
     Column(
         modifier.padding(horizontal = 2.dp).clip(RoundedCornerShape(percent = 50))
             .background(if (selected) colors.text.copy(alpha = 0.07f) else Color.Transparent)

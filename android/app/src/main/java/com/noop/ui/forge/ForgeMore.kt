@@ -106,7 +106,7 @@ fun ForgeMoreScreen(padding: PaddingValues, viewModel: AppViewModel) {
                      color = Forge.sceneInk.secondary)
             }
             // D9: the Android build says it is in testing until three testers have confirmed it.
-            Text(stringResource(R.string.forge_testing).uppercase(), style = Forge.type.overline, color = colors.effort,
+            Text(stringResource(R.string.forge_testing), style = Forge.type.overline, color = colors.effort,
                  modifier = Modifier.background(colors.effort.copy(alpha = 0.16f), CircleShape)
                      .padding(horizontal = 10.dp, vertical = 4.dp))
         }

@@ -399,6 +399,8 @@ final class AppModel: ObservableObject {
         self.ble = BLEManager(state: live, deviceId: deviceId)
         self.repo = Repository(deviceId: deviceId)
         JournalReminder.repository = self.repo
+        // The coach's evening letter and `get_tonight_sleep` read tomorrow's wake time from Alarms.
+        CoachTonightSleep.wakeMinutes = { WindDownNudge.hasSetWakeTime ? WindDownNudge.wakeMinutes(forWeekday: $0) : nil }
         #if DEBUG
         // A demo build's account needs a body as much as it needs a history: the calorie goal, the
         // heart-rate zones, the body composition and AgeLess all start from the profile, and an empty one
@@ -408,6 +410,9 @@ final class AppModel: ObservableObject {
             DemoPerson.applyIfUnset(to: profile)
             // The same three goals the Android core writes, from the same shared list.
             DemoDataset.seedGoalsIfEmpty()
+            // The daily rhythm is a Lab card, off by default; the demo has its readout seeded, so it starts on
+            // there to be seen. A default only: switching it off in the Lab still holds.
+            UserDefaults.standard.register(defaults: [RhythmAgeFeature.defaultsKey: true])
         }
         #endif
         self.coach = AICoachEngine(repo: repo)
@@ -417,6 +422,7 @@ final class AppModel: ObservableObject {
         // app session, so there's no retain-cycle risk worth a weak dance here. (Sleep overhaul §2.5.)
         let analysisHost = AppAnalysisHost()
         analysisHost.diagnosticSink = { [live] line, domain in live.append(log: line, domain: domain) }
+        analysisHost.passFinishedSink = { [repo] in repo.noteAnalysisPassFinished() }
         self.intelligence = IntelligenceEngine(repo: repo, profile: profile, deviceId: deviceId, host: analysisHost)
         // Workouts & GPS test mode (Test Centre): wire the Repository (auto-detect inputs/why + cross-source
         // dedup decisions) and the GPS recorder (fix-progress) tagged sinks to the SAME shareable strap log.
@@ -1285,7 +1291,11 @@ final class AppModel: ObservableObject {
             splitLengthM: activeWorkoutIsGps ? (imperial ? 1609.344 : 1000) : nil,
             zoneUpperBPM: profile.hrZoneSet.zones.map(\.upper),
             zoneLowerBPM: profile.hrZoneSet.zones.map(\.lower))
-        workoutRecording.guidance = WorkoutGuidancePreferences.plan(gpsEnabled: activeWorkoutIsGps)
+        // Intervals run in endurance and HIIT workouts only, and a pick serves one workout: the next start offers
+        // "No intervals" again (owner 2026-12-12).
+        workoutRecording.guidance = IntervalTemplate.offered(forSport: resolved)
+            ? WorkoutGuidancePreferences.plan(gpsEnabled: activeWorkoutIsGps) : nil
+        if workoutRecording.guidance != nil { defaults.set(false, forKey: WorkoutGuidancePreferences.enabledKey) }
         workoutRecording.startUnixSeconds = started.timeIntervalSince1970
         if workoutRecording.guidance == nil {
             workoutRecording.pacer = WorkoutGuidancePreferences.pacer(gpsEnabled: activeWorkoutIsGps)
@@ -1666,6 +1676,18 @@ final class AppModel: ObservableObject {
                 let data = try JSONEncoder().encode([recording])
                 let payload = String(decoding: data, as: UTF8.self)
                 try await store.saveWorkoutRecording(recording.row, deviceId: recording.deviceId, payloadJSON: payload)
+                // The phases of a guided workout as its laps, the one record both phones read (`workoutLap`).
+                if let guidance = recording.timeline.guidance {
+                    await IntervalLibrary.recordLaps(guidance,
+                                                     seconds: max(recording.row.durationS ?? 0,
+                                                                  guidance.phaseStartedSeconds),
+                                                     meters: max(recording.timeline.distanceM,
+                                                                 guidance.phaseStartedMeters),
+                                                     key: WorkoutKey(deviceId: recording.deviceId,
+                                                                     startTs: recording.row.startTs,
+                                                                     sport: recording.row.sport),
+                                                     store: store)
+                }
                 if let elevation = Repository.recordedElevation([recording], row: recording.row,
                                                                  deviceId: recording.deviceId) {
                     try await store.upsertWorkoutElevations([elevation])
@@ -1716,9 +1738,20 @@ final class AppModel: ObservableObject {
         guard let workout = activeWorkout, var guidance = workoutRecording.guidance else { return }
         let fresh = workoutGPSIsFresh(at: now)
         if guidance.update(seconds: workout.elapsed(at: now), meters: workoutRecording.distanceM,
-                           distanceFresh: fresh, paused: workout.isPaused) {
+                           distanceFresh: fresh, paused: workout.isPaused, heartRate: live.connected ? bpm : nil) {
             workoutRecording.guidance = guidance
             workoutPhaseChanged(guidance, at: now)
+        }
+        // The 3-2-1 before a timed phase ends, once per number: the voice says it and the phone taps.
+        if !workout.isPaused,
+           let n = guidance.countdown(seconds: workout.elapsed(at: now), meters: workoutRecording.distanceM) {
+            if n != workoutCountdownSpoken {
+                workoutCountdownSpoken = n
+                voiceCoach.paceCue("\(n)", at: now)
+                StrandHaptic.light.play()
+            }
+        } else {
+            workoutCountdownSpoken = nil
         }
         // Pace targets per phase: the coach waits, rate-limits and stays silent without a fresh speed.
         if !workout.isPaused, let cue = workoutPaceCoach.update(target: guidance.current?.targetPace,
@@ -1730,6 +1763,19 @@ final class AppModel: ObservableObject {
 
     /// The pace coach of the running guided workout (`WorkoutPaceCoach`), reset at every phase change.
     private var workoutPaceCoach = WorkoutPaceCoach()
+    /// The countdown number last said, so each of 3, 2, 1 is said once.
+    private var workoutCountdownSpoken: Int?
+
+    /// "Longer": thirty more seconds (or one hundred metres) for the running phase.
+    func extendWorkoutPhase() {
+        guard let workout = activeWorkout, !workout.isPaused, var guidance = workoutRecording.guidance,
+              guidance.extendCurrent() else { return }
+        workoutRecording.guidance = guidance
+        workoutCountdownSpoken = nil
+        objectWillChange.send()
+        persistActiveWorkout()
+        StrandHaptic.selection.play()
+    }
 
     func skipWorkoutPhase() {
         guard let workout = activeWorkout, !workout.isPaused, var guidance = workoutRecording.guidance else { return }
@@ -1760,9 +1806,10 @@ final class AppModel: ObservableObject {
             ?? GuidedWorkoutText.planComplete
         voiceCoach.phaseChanged(text, at: now)
         StrandHaptic.commit.play()
-        // Q41: the strap marks the change too, under the intervals cue, and the phase's zone becomes the zone
-        // coach's target (back to the workout's own target once the plan is done).
-        buzz(loops: 2, gate: HapticPrefs.intervals)
+        // Q41: the strap marks the change too, under the intervals cue: once at every change, three times when the
+        // plan is done (owner 2026-12-12). The phase's zone becomes the zone coach's target (back to the workout's
+        // own target once the plan is done).
+        buzz(loops: guidance.isComplete ? 3 : 1, gate: HapticPrefs.intervals)
         let zone = guidance.current?.targetZone ?? activeWorkout?.targetZone
         if zone != zoneTrainingTargetZone {
             zoneTrainingTargetZone = zone
@@ -2757,6 +2804,8 @@ final class AppModel: ObservableObject {
         await checkDayStreak(reader: repo.storeReader(store))
         await checkWeekRecap(reader: repo.storeReader(store))
         await checkCoachMessages()
+        checkHelpTip()
+        await checkPatternLetters()
         let window = await SleepWindowProvider.refresh(repo: repo)
         let now = Int(Date().timeIntervalSince1970)
         guard let finding = await MissingNightRead.check(reader: repo.storeReader(store), now: now,
@@ -2785,6 +2834,30 @@ final class AppModel: ObservableObject {
                                  numbers: [:], id: draft.id, now: now, mayNotify: draft.mayNotify, notBefore: morning)
     }
 
+    /// The letters of suggestions and experiments (memory coach package 8): an offer that waits and a result that waits
+    /// for keep or let go, on the page only, while the owner shows hidden patterns. Kotlin twin: `PatternLetterNotifier`.
+    @MainActor
+    private func checkPatternLetters() async {
+        guard UserDefaults.standard.bool(forKey: PatternSuggestionsText.showKey) else { return }
+        // Letters off: suggestions and results wait on the coach's memory page only.
+        guard CoachLetterMode.current() != .off else { return }
+        for letter in await repo.patternLetters() {
+            guard let kind = AppMessageKind(rawValue: letter.kind) else { continue }
+            AppMessageNotifier.raise(kind, words: AppMessageText.Words(title: letter.title, body: letter.body),
+                                     id: letter.id, mayNotify: false)
+        }
+    }
+
+    /// A tip for the inbox (2026-12-12): one a day in the first two weeks, then "Did you know?" once a week
+    /// (`HelpTips.inboxTip`); never a notification. Kotlin twin: `HelpTipNotifier` asking `messages.tip`.
+    @MainActor
+    private func checkHelpTip() {
+        guard let tip = HelpTips.inboxTip(dayKey: Repository.logicalDayKey(Date())) else { return }
+        let m = HelpTips.message(for: tip.topic, kind: tip.kind)
+        AppMessageNotifier.raise(tip.kind, words: AppMessageText.Words(title: m.title, body: m.body), id: m.id,
+                                 mayNotify: false)
+    }
+
     /// The weekly review on the first day of the week (`WeekRecapRead`, messages page plan B5): on the page, and as a
     /// notification at 09:00 only when the wearer switched that on. Kotlin twin: `WeekRecapNotifier`.
     @MainActor
@@ -2798,6 +2871,16 @@ final class AppModel: ObservableObject {
         let morning = Calendar.current.startOfDay(for: now).addingTimeInterval(TimeInterval(WeekRecapRule.morningMinute * 60))
         AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id, now: now,
                                  mayNotify: defaults.bool(forKey: WeekRecapRule.notifyKey), notBefore: morning)
+        // The coach writes the week as a letter in its own words, once (2026-12-12); without a key the letter shows
+        // the app's words.
+        // One attempt per week, kept under `CoachLetterWriting.attemptKey`, so the hourly checks never ask twice.
+        guard CoachLetterMode.current(defaults: defaults) != .off,
+              defaults.string(forKey: CoachLetterWriting.attemptKey)
+                != CoachLetterWriting.attempt(id: m.id, body: words.body),
+              coach.canWriteLetter else { return }
+        defaults.set(CoachLetterWriting.attempt(id: m.id, body: words.body), forKey: CoachLetterWriting.attemptKey)
+        guard let text = await coach.writeLetter(kind: m.kind, id: m.id, body: words.body) else { return }
+        UpdateStore.shared.setLetterText(m.id, text: text)
     }
 
     /// Notes a run of recorded days reaching 7, 14, 30, 60 or 100 on the page (`DayStreakRead`, messages page plan
@@ -2839,16 +2922,25 @@ final class AppModel: ObservableObject {
             Self.cancelSmartAlarmBackupNotification()
             return
         }
-        guard let next = Self.nextSmartAlarmDate(minutes: behavior.smartAlarmMinutes,
-                                                 weekdays: behavior.smartAlarmWeekdays,
-                                                 overrides: overrides) else {
-            // No enabled weekday in the next week (only possible from a corrupted set) , disarm rather
-            // than arm a misleading time the user never asked for.
+        // One resolver for the arm and every screen that states it (`NextStrapAlarm`). `willArm` stays true here:
+        // `armStrapAlarm` makes the 5/MG decision itself and logs it.
+        let resolved = NextStrapAlarm.resolve(enabled: true, willArm: true, minutes: behavior.smartAlarmMinutes,
+                                              weekdays: behavior.smartAlarmWeekdays, overrides: overrides,
+                                              followsPhone: behavior.smartAlarmFollowsPhone,
+                                              phoneAlarmEpoch: behavior.phoneAlarmEpoch, from: Date())
+        guard let next = resolved.fire else {
+            // No enabled weekday in the next week (only possible from a corrupted set), or "use the phone's
+            // alarm" is on and the phone has none: disarm rather than arm a time the user never asked for.
             ble.disableStrapAlarm()
             Self.cancelSmartAlarmBackupNotification()
             return
         }
         ble.armStrapAlarm(at: next)
+        // Following the phone alarm, the phone itself rings at that time; a backup notification would ring twice.
+        if resolved.source == .phone {
+            Self.cancelSmartAlarmBackupNotification()
+            return
+        }
         // Replace (remove + re-add by stable identifier) on every re-arm so the backup never stacks.
         // The log sink hops to the main actor because the auth check completes off-main and LiveState is
         // @MainActor - the same Task hop the importTraceSink uses.

@@ -681,18 +681,69 @@ final class AICoachEngine: ObservableObject {
         )
     }
 
-    /// Entry point for the iOS background task and its 24-hour foreground catch-up.
-    func performSemanticMemoryMaintenance(limit: Int = 240) async {
+    /// Entry point for the nightly task on the charger: works the whole backlog unless `limit` caps it.
+    func performSemanticMemoryMaintenance(limit: Int? = nil,
+                                          context: IndexingConditions.Context = .chargingWindow) async {
         let entries = semanticAllowedScopes.contains(.personalLogs)
             || semanticAllowedScopes.contains(.sensitiveLogs)
             ? await repo.coachJournalEntries()
             : []
+        await refreshSemanticDayPictures(entries: entries)
         await memory.performMaintenance(
             conversations: conversations,
             journalEntries: entries,
             allowedScopes: semanticAllowedScopes,
-            limit: limit
+            limit: limit,
+            context: context
         )
+    }
+
+    /// The days in words, built again under the consents as they stand now. They carry journal answers only where
+    /// the journal itself may be recalled, and a private one only with the sensitive consent, judged by the same rule
+    /// the journal documents use (`isSensitiveJournal`).
+    private func refreshSemanticDayPictures(entries: [JournalEntry]) async {
+        let scopes = semanticAllowedScopes
+        guard scopes.contains(.patterns) else {
+            await memory.dayPicturesChanged([])
+            return
+        }
+        let allowed = entries.filter { entry in
+            CoachSemanticMemory.isSensitiveJournal(entry)
+                ? scopes.contains(.sensitiveLogs)
+                : scopes.contains(.personalLogs)
+        }
+        await memory.dayPicturesChanged(await repo.dayPictures(journal: allowed))
+    }
+
+    /// What the memory recalls for a question, within the wearer's consents (the coach's letters); empty without
+    /// consent or memory.
+    func semanticRecall(_ question: String) async -> String {
+        guard memoryContextAllowed else { return "" }
+        let scopes = semanticAllowedScopes
+        guard !scopes.isEmpty else { return "" }
+        let entries = scopes.contains(.personalLogs) || scopes.contains(.sensitiveLogs)
+            ? await repo.coachJournalEntries() : []
+        return await memory.retrieve(question: question, conversations: conversations, journalEntries: entries,
+                                     allowedScopes: scopes).context
+    }
+
+    /// The app came to the front: reconcile, then let the memory load ("always ready") and work its backlog at the
+    /// daily-use pace while the app stays open.
+    func semanticMemoryAppBecameActive() async {
+        // Marked before the reconcile below awaits: leaving the app meanwhile moves the mark, and nothing starts.
+        let generation = memory.markForeground()
+        guard dataConsent else { return }
+        let entries = semanticAllowedScopes.contains(.personalLogs)
+            || semanticAllowedScopes.contains(.sensitiveLogs)
+            ? await repo.coachJournalEntries()
+            : []
+        await memory.reconcile(conversations: conversations, journalEntries: entries,
+                               allowedScopes: semanticAllowedScopes)
+        memory.appBecameActive(generation: generation)
+    }
+
+    func semanticMemoryAppWentToBackground() async {
+        await memory.appWentToBackground()
     }
 
     /// User-triggered foreground catch-up from Memory settings. Reconcile first so the manual worker
@@ -723,6 +774,9 @@ final class AICoachEngine: ObservableObject {
             || semanticAllowedScopes.contains(.sensitiveLogs)
             ? await repo.coachJournalEntries()
             : []
+        // The days in words carry journal answers: they are built again under the new consents, so a revoked one
+        // takes its answers out now instead of after the next night.
+        await refreshSemanticDayPictures(entries: entries)
         await memory.reconcile(
             conversations: conversations,
             journalEntries: entries,
@@ -810,7 +864,7 @@ final class AICoachEngine: ObservableObject {
     /// `Repository` (Android parity plan, Coach step 1). It is never exposed outside the app module.
     let repo: any CoachDataReading
     /// The long-term memory index (`CoachMemoryIndex`): the semantic memory on Apple, none on Android yet.
-    private let memory: any CoachMemoryIndex
+    let memory: any CoachMemoryIndex
     let session: URLSession
 
     /// Closure `AppModel` wires right after constructing the engine, so the coach can read the LIVE
@@ -1050,7 +1104,9 @@ final class AICoachEngine: ObservableObject {
     /// A tool that only reads: no proposal, no log entry, no memory write. The morning note gets these alone.
     static func isReadOnlyTool(_ tool: CoachTool) -> Bool {
         let name = tool.rawValue
-        return !(name.hasPrefix("propose_") || name.hasPrefix("log_") || name == "remember_fact" || name == "update_fact")
+        let writers: Set<String> = ["remember_fact", "update_fact", "forget_fact", "revise_training_plan",
+                                    "import_training_plan"]
+        return !(name.hasPrefix("propose_") || name.hasPrefix("log_") || writers.contains(name))
     }
 
     /// The default prompt used by app-driven requests that are not narrowed by a user question.
@@ -3319,7 +3375,9 @@ final class AICoachEngine: ObservableObject {
                 // Stamp only on genuine success, so a network failure doesn't burn the day's slot — a
                 // retry (reopening the conversation after a day boundary) can still land one.
                 CoachBriefStamp.stamp(day: LogicalDay.key(Date()))
-                spoken = clean
+                // The words as the chat shows them: placeholders filled and reply chips taken off. The raw reply went
+                // to the notification and the widget with "{charge}" still in it (tester report 2026-12-13).
+                spoken = note.text
             }
         } catch let e as AICoachError {
             setError(e)
@@ -3331,6 +3389,27 @@ final class AICoachEngine: ObservableObject {
             }
         }
         return spoken
+    }
+
+    /// The daily letter's reply (2026-12-13): the chat model, not the cheap one, with the coach's read-only tools when
+    /// the provider takes them, so the coach looks up goals, the plan or a rest day itself; the same model without
+    /// tools otherwise. Returns the words and every tool result read, which the figure guard accepts as sources.
+    func letterReply(system: String, user: String) async -> (text: String, sources: [String])? {
+        guard let key = resolvedKey else { return nil }
+        let wasNoteTurn = noteTurn
+        noteTurn = false
+        defer { noteTurn = wasNoteTurn }
+        noteSources = []
+        await ensureOpenRouterCapabilities()
+        do {
+            let reply = try await callProvider(key: key, messages: [(.user, user)],
+                                               tools: coachTools.filter(Self.isReadOnlyTool), systemPrompt: system)
+            lastBackgroundFailure = nil
+            return (reply.text, noteSources)
+        } catch {
+            noteBackgroundFailure(model: model, error: error)
+            return nil
+        }
     }
 
     /// Whether unprompted notes are written for the new design's Today timeline: short, with device figures
@@ -3611,13 +3690,18 @@ final class AICoachEngine: ObservableObject {
         // Plan days are calendar days, so the activity window keeps using `localDayKey`.
         let recentCutoff = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
         let recentKey = StoreReader.localDayKey(recentCutoff)
-        guard CoachPlanStore.shared.proposals.contains(where: {
+        // A followed Training Studio plan gets the review too, about the plan, while its switch is on (S52).
+        let studio = StudioCoachReview.applies(
+            switchOn: StudioCoachReview.isOn(UserDefaults.standard.object(forKey: StudioCoachReview.settingKey) as? Bool),
+            hasActivePlan: await activeStudioPlan() != nil)
+        guard studio || CoachPlanStore.shared.proposals.contains(where: {
             $0.status.isDecided && $0.day >= recentKey
         }) else { return false }
         // TODO(notifications): also post a `.statusReminder` CoachNotifier item here — same reasoning as
         // the goal-review TODO above, not built in this first pass.
         return await runSeededTurnCancellable(
-            instruction: Self.weeklyReviewInstruction(toolsActive: toolCallingActive),
+            instruction: studio ? StudioCoachReview.instruction(toolsActive: toolCallingActive)
+                                : Self.weeklyReviewInstruction(toolsActive: toolCallingActive),
             prefix: String(localized: "Weekly review"),
             stampKey: Self.lastWeeklyReviewDayKey, origin: .weeklyReview)
     }
@@ -3917,6 +4001,8 @@ final class AICoachEngine: ObservableObject {
         if toolConsent.allows(.recentWorkouts) {
             blocks.append(await recentWorkoutsBlock())
         }
+        // The followed Studio plan in outline (round-2 plan C.P6, S52), with the plan-adherence consent.
+        if toolConsent.allows(.planAdherence), let studio = await studioOutlineBlock() { blocks.append(studio) }
         // Readiness (the SAME verdict Today's synthesis card shows) rides every full-context request —
         // not just the tool path — so a non-tool-calling provider (OpenAI/Gemini/Custom) can't drift from
         // what the user sees on Today either. Includes the health-signal safety note when relevant.
@@ -3971,7 +4057,9 @@ final class AICoachEngine: ObservableObject {
     private func buildNonToolContext(for question: String) async -> PreparedNonToolContext {
         await refreshVO2maxDisplay()
         await refreshCyclePhase()
-        let sections = CoachLocalContextPlanner.sections(for: question)
+        let meaning = await memory.routeVector(for: question).flatMap(CoachRouteClassifier.routing(for:))
+        let sections = CoachLocalContextPlanner.sections(for: question, meaning: meaning,
+                                                         lexiconCovers: CoachQuestionLanguage.lexiconCovers(question))
         var blocks: [String] = []
         var categories: [ChatMessage.LocalContextCategory] = []
         let grantsCore = toolConsent.allows(.biometricSummary)

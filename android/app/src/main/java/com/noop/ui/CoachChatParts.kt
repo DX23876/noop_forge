@@ -97,7 +97,7 @@ internal fun CoachChatHeroAndroid(name: String, line: String, isPrivate: Boolean
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(contentAlignment = Alignment.BottomEnd) {
-            CoachAvatar(size = 132.dp, breathing = breathing)
+            CoachAvatar(size = 176.dp, breathing = breathing)
             if (isPrivate) {
                 Icon(Icons.Filled.VisibilityOff, contentDescription = null, tint = Palette.textPrimary,
                      modifier = Modifier.clip(CircleShape).background(Palette.surfaceInset).padding(6.dp).size(18.dp))
@@ -111,7 +111,7 @@ internal fun CoachChatHeroAndroid(name: String, line: String, isPrivate: Boolean
 
 /** A5: what the coach is doing while a reply is written, the tool it reads by name. */
 @Composable
-internal fun CoachThinkingLineAndroid(text: String) {
+internal fun CoachThinkingLineAndroid(text: String, memoryLine: String? = null) {
     val still = rememberPoseStill()
     val alpha = if (still) 0.8f else androidx.compose.animation.core.rememberInfiniteTransition(label = "think").animateFloat(
         0.45f, 1f, androidx.compose.animation.core.infiniteRepeatable(
@@ -124,6 +124,10 @@ internal fun CoachThinkingLineAndroid(text: String) {
     ) {
         CoachAvatar(size = 40.dp, breathing = true)
         Text(text, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.graphicsLayer { this.alpha = alpha })
+    }
+    // Whether this answer draws on the memory: loading (it waits up to 15 seconds) or still being built.
+    if (memoryLine != null) {
+        Text(memoryLine, style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.padding(start = 50.dp))
     }
 }
 
