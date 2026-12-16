@@ -23,6 +23,18 @@ and the finished Codex and design worktrees removed, eight branches deleted. Kep
 `claude/semantic-memory-audit-ec0d27`, `feature/coach-performance-and-cost`) and
 `feature/training-load-instruments`, for the owner to look at.
 
+Agent bridge (plan 2, branch `feature/agenten-bruecke`, worktree only, unpushed, 2026-12-16): the self-hosted
+push moved into the new package `Packages/StrandPush` (protocol 1.1 with the `food` stream, registry, cursors,
+day hashes, cycle, endpoint rule incl. Tailnet HTTP, agent inbox for food blocks handed only to
+`FoodBlockInbox`'s preview queue). Android drives it through `push.*` JNI ops (`CorePushBridge.kt`); the Kotlin
+protocol, DAO and progress store are gone. The iPhone has the page under Data & Backup (Experimental, off) and runs
+on open, after an offload and from a best-effort refresh. Checked: StrandPush 103 tests, NoopCoreJNI
+`CorePushTests` 7, Tools tests, i18n gate except the new iOS literals (need an Xcode build to enter the catalog).
+Not checked: Android compile and unit tests, iOS and macOS build, any device, any real receiver. Open for the
+owner: the inbox as an exception to #1314's one-way rule, HTTP inside the Tailnet (incl. `*.ts.net`, which iOS's
+ATS also blocks without an exception), whether the nutrition score is pushed. Plan 1 wires
+`FoodBlockInbox.install(_:)` / `takeQueued()` to its preview and fills `portionId`.
+
 Tester fixes on main (Discord, 2026-12-15): sleep times that would not save (two causes reproduced in tests:
 a backup restored without a relaunch, and two lanes with one onset; the log now names the cause, every sleep
 write refuses a replaced store file), the iPhone profile photo, activity detection settings in the backup,
