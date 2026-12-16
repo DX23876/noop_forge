@@ -31,8 +31,8 @@ struct ForgeFoodView: View {
     @State private var knownToday = Repository.localDayKey(.now)
     @Environment(\.scenePhase) private var scenePhase
     @State private var showAdd = false
-    /// A food block the shortcut handed over (`FoodBlockInbox`), opened in the preview.
-    @AppStorage(FoodBlockInbox.key, store: FoodBlockInbox.defaults) private var inboxText = ""
+    /// Food blocks handed over (`FoodBlockInbox`, a queue), opened in the preview one after another.
+    @AppStorage(FoodBlockInbox.revisionKey, store: FoodBlockInbox.defaults) private var inboxRevision = 0
     @State private var inboxBlock: PastedText?
     /// The meal whose plus was tapped; its add sheet puts everything into that meal.
     @State private var addSlot: FoodAddSlot?
@@ -153,14 +153,14 @@ struct ForgeFoodView: View {
         .onChange(of: model.day) { Task { await model.reload(repo: repo) } }
         .sheet(isPresented: $planning) { DietPlannerView(model: model).environmentObject(repo) }
         .sheet(isPresented: $showAdd) { FoodAddSheet(model: model).environmentObject(repo) }
-        .sheet(item: $inboxBlock) { FoodBlockPreviewSheet(model: model, text: $0.text).environmentObject(repo) }
-        .onChange(of: inboxText, initial: true) { _, text in
-            guard !text.isEmpty else { return }
-            inboxBlock = PastedText(text: text)
-            inboxText = ""
+        .sheet(item: $inboxBlock, onDismiss: openNextInboxSoon) {
+            FoodBlockPreviewSheet(model: model, text: $0.text).environmentObject(repo)
         }
+        .onChange(of: inboxRevision, initial: true) { _, _ in openNextInbox() }
         .sheet(item: $addSlot) { FoodAddSheet(model: model, slot: $0).environmentObject(repo) }
-        .sheet(isPresented: $showSettings, onDismiss: settingsClosed) { FoodDataSettingsView(openSetup: askSetup) }
+        .sheet(isPresented: $showSettings, onDismiss: settingsClosed) {
+            FoodDataSettingsView(openSetup: askSetup).environmentObject(repo)
+        }
         .sheet(isPresented: $showSetup, onDismiss: setupClosed) { FoodSetupSheet() }
         .sheet(item: $editing) { FoodEntrySheet(entry: $0, model: model).environmentObject(repo) }
         .sheet(item: $copying) { FoodCopySheet(batch: $0, model: model).environmentObject(repo) }
@@ -370,6 +370,18 @@ struct ForgeFoodView: View {
         openAddOnArrival()
     }
     private func logHabit() { Task { await model.logHabit(repo: repo) } }
+    /// The next handed-over block, when none is open.
+    private func openNextInbox() {
+        guard inboxBlock == nil, let text = FoodBlockInbox.take() else { return }
+        inboxBlock = PastedText(text: text)
+    }
+    /// After a preview closed, the next waiting block once the sheet is gone.
+    private func openNextInboxSoon() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            openNextInbox()
+        }
+    }
     private func reloadGoals() { Task { await model.reloadGoals(repo: repo, profile: Repository.analyticsProfile(profile)) } }
     private func openSettings() { showSettings = true }
 

@@ -137,7 +137,7 @@ struct FoodAddSheet: View {
             .sheet(isPresented: $showDescribe) {
                 FoodDescribeSheet(add: addLines).environmentObject(repo).environmentObject(coach)
             }
-            .sheet(isPresented: $showProductData) { FoodDataSettingsView() }
+            .sheet(isPresented: $showProductData) { FoodDataSettingsView().environmentObject(repo) }
             .sheet(item: $pastedBlock) { pasted in
                 FoodBlockPreviewSheet(model: model, text: pasted.text).environmentObject(repo)
             }

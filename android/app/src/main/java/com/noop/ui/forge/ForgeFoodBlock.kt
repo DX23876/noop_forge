@@ -74,28 +74,48 @@ import java.util.Locale
  * rest of a pot all run in the core (`CoreFoodBlock`); these pages only show it and pass the wearer's choices back.
  */
 
-/** Text shared to NOOP from another app (ACTION_SEND, text/plain), as iOS's "Log Food from Text" shortcut: the shell
- *  shows it in the food block preview, which decides whether anything is logged. */
+/** Texts handed to NOOP: shared from another app (ACTION_SEND, text/plain), as iOS's "Log Food from Text" shortcut,
+ *  and later the push inbox (plan 2) through [put]. They wait in a queue, oldest first; the shell shows each in the
+ *  food block preview in turn, which decides whether anything is logged. */
 object FoodBlockShare {
-    val text = MutableStateFlow<String?>(null)
+    /** One waiting text; the id tells two equal texts apart, so each opens its own page. */
+    data class Waiting(val id: Long, val text: String)
+
+    val queue = MutableStateFlow<List<Waiting>>(emptyList())
+    private var next = 0L
+
+    /** Queues a text for the preview. */
+    @Synchronized
+    fun put(text: String) {
+        if (text.isBlank()) return
+        queue.value = queue.value + Waiting(next++, text)
+    }
+
+    /** Drops a text once its page closed, so the next one opens. */
+    @Synchronized
+    fun done(id: Long) {
+        queue.value = queue.value.filterNot { it.id == id }
+    }
 
     fun accept(intent: Intent?) {
         if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("text/") != true) return
         val shared = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() } ?: return
-        text.value = shared
+        put(shared)
         intent.removeExtra(Intent.EXTRA_TEXT)
     }
 }
 
-/** The preview over the whole app while a shared text waits. */
+/** The preview over the whole app while a handed-over text waits, one after another. */
 @Composable
 internal fun FoodBlockShareHost() {
-    val shared by FoodBlockShare.text.collectAsState()
-    val text = shared ?: return
-    val close = { FoodBlockShare.text.value = null }
+    val waiting by FoodBlockShare.queue.collectAsState()
+    val first = waiting.firstOrNull() ?: return
+    val close = { FoodBlockShare.done(first.id) }
     BackHandler(onBack = close)
-    Box(Modifier.fillMaxSize().background(Forge.colors.canvas)) {
-        ForgeFoodBlockPage(text, onBack = close)
+    androidx.compose.runtime.key(first.id) {
+        Box(Modifier.fillMaxSize().background(Forge.colors.canvas)) {
+            ForgeFoodBlockPage(first.text, onBack = close)
+        }
     }
 }
 
