@@ -22,6 +22,8 @@ public enum PushFailureCode: String, Sendable, CaseIterable {
     case httpClient = "HTTP_CLIENT"
     case capabilitiesInvalid = "CAPABILITIES_INVALID"
     case ackInvalid = "ACK_INVALID"
+    /// An inbox answer that is not the documented document (protocol 1.1).
+    case inboxInvalid = "INBOX_INVALID"
     case localData = "LOCAL_DATA"
     case localDatabase = "LOCAL_DATABASE"
 }
