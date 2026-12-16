@@ -730,7 +730,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                             TodayWidget.Kind.LiveHeart ->
                                 if (w.size == TodayWidget.Size.Wide) HeartCard(viewModel, date, live = date == com.noop.ui.logicalDayNow())
                                 else LiveHeartTile(viewModel, showsCurve = w.size == TodayWidget.Size.Medium, dense = columns > 2,
-                                                   modifier = Modifier.fillMaxSize(), onOpen = { open = CoreRead.Metric.RestingHr })
+                                                   modifier = Modifier.fillMaxSize(), onOpen = { onOpenDest(MoreDest.Live) })
                             TodayWidget.Kind.Momentum -> ForgeTodayMomentum(viewModel)
                             TodayWidget.Kind.LastWorkout -> TodayWorkoutsForge(viewModel, w.compactSize) { onOpenDest(MoreDest.Workouts) }
                             TodayWidget.Kind.Cycle -> TodayCycleForge(viewModel)
