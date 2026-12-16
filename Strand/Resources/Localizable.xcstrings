@@ -835824,6 +835824,180 @@
           }
         }
       }
+    },
+    "Estimate Effort between watch readings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort zwischen Uhrmessungen schätzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimar el esfuerzo entre lecturas del reloj"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimer l’effort entre les mesures de la montre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimare lo sforzo tra le misurazioni dell’orologio"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szacuj wysiłek między pomiarami zegarka"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimar o esforço entre leituras do relógio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценивать нагрузку между измерениями часов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算手表两次测量之间的负荷"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算手錶兩次測量之間的負荷"
+          }
+        }
+      }
+    },
+    "A watch measures your pulse every few minutes, mostly while your wrist is still, so short climbs and walks can fall between two readings. NOOP estimates those minutes from the watch's movement. Effort then counts them as estimated. Never feeds Charge or the illness check." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Uhr misst deinen Puls alle paar Minuten, meist wenn dein Handgelenk ruhig ist. Kurze Treppen und Wege fallen so zwischen zwei Messungen. NOOP schätzt diese Minuten aus der Bewegung der Uhr. Effort zählt sie dann als geschätzt. Fließt nie in Charge oder die Krankheitsprüfung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un reloj mide tu pulso cada pocos minutos, sobre todo con la muñeca quieta, así que subidas y paseos cortos pueden quedar entre dos lecturas. NOOP estima esos minutos a partir del movimiento del reloj. El esfuerzo los cuenta como estimados. Nunca entra en la carga ni en la comprobación de enfermedad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une montre mesure ton pouls toutes les quelques minutes, surtout quand ton poignet est immobile : de courtes montées ou marches peuvent tomber entre deux mesures. NOOP estime ces minutes à partir du mouvement de la montre. L’effort les compte alors comme estimées. N’alimente jamais la charge ni le contrôle de maladie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un orologio misura il polso ogni pochi minuti, soprattutto a polso fermo, quindi brevi salite e camminate possono cadere tra due misurazioni. NOOP stima quei minuti dal movimento dell’orologio. Lo sforzo li conta come stimati. Non entra mai nella carica né nel controllo malattia."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegarek mierzy puls co kilka minut, głównie gdy nadgarstek jest nieruchomy, więc krótkie podejścia i spacery mogą wypaść między dwoma pomiarami. NOOP szacuje te minuty na podstawie ruchu zegarka. Wysiłek liczy je wtedy jako szacowane. Nigdy nie trafia do naładowania ani do kontroli choroby."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um relógio mede o pulso a cada poucos minutos, sobretudo com o pulso parado, por isso subidas e caminhadas curtas podem ficar entre duas leituras. O NOOP estima esses minutos a partir do movimento do relógio. O esforço conta-os como estimados. Nunca entra na carga nem na verificação de doença."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы измеряют пульс раз в несколько минут, в основном когда запястье неподвижно, поэтому короткие подъёмы и прогулки могут выпасть между двумя измерениями. NOOP оценивает эти минуты по движению часов. Нагрузка учитывает их как оценку. Никогда не влияет на заряд и проверку болезни."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手表每隔几分钟测一次脉搏，而且多在手腕静止时测量，所以短暂的爬楼和步行可能落在两次测量之间。NOOP 根据手表记录的活动估算这些分钟。负荷会把它们算作估算值。绝不影响电量或疾病检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手錶每隔幾分鐘測一次脈搏，而且多在手腕靜止時測量，所以短暫的爬樓和步行可能落在兩次測量之間。NOOP 根據手錶記錄的活動估算這些分鐘。負荷會把它們算作估算值。絕不影響電量或疾病檢查。"
+          }
+        }
+      }
+    },
+    "Partly estimated: the minutes between your watch's readings come from its movement." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Teil geschätzt: Die Minuten zwischen den Messungen deiner Uhr kommen aus ihrer Bewegung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En parte estimado: los minutos entre las lecturas de tu reloj salen de su movimiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En partie estimé : les minutes entre les mesures de ta montre viennent de son mouvement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In parte stimato: i minuti tra le misurazioni del tuo orologio vengono dal suo movimento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Częściowo szacowane: minuty między pomiarami zegarka pochodzą z jego ruchu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em parte estimado: os minutos entre as leituras do teu relógio vêm do seu movimento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частично оценка: минуты между измерениями часов рассчитаны по их движению."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分为估算：手表两次测量之间的分钟来自它记录的活动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分為估算：手錶兩次測量之間的分鐘來自它記錄的活動。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

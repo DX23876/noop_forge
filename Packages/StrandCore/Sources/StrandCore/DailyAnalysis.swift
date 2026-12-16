@@ -1195,12 +1195,14 @@ public final class DailyAnalysis {
                                   startingIn: dayStart ..< dayEnd + 1)
             : 0
 
+        let effortActivity = await WatchEffortActivity.read(store: store, owner: owner, from: dayStart, to: dayEnd + 1)
         let activity = await Task.detached(priority: .userInitiated) {
             let strain = Self.dayEffort(hr: hr, gravity: gravity, restingHR: restingHR,
                                         effortRestingHR: effortRestingHR, maxHR: maxHR,
                                         profile: analyticsProfile, workoutSpans: spans,
                                         dismissedBouts: dismissedBouts, strengthLoad: strengthLoad,
-                                        rr: dayRr, hrFamily: ownerFamily, beatsRecorded: dayBeatsRecorded)
+                                        rr: dayRr, hrFamily: ownerFamily, beatsRecorded: dayBeatsRecorded,
+                                        effortActivity: effortActivity)
             let steps: Int? = {
                 guard let ticks = StepsCounter.stepsInWindow(stepSamples, excluding: stepExclusions) else { return nil }
                 let value = Int((Double(ticks) / max(ticksPerStep, 0.5)).rounded())
@@ -1306,12 +1308,15 @@ public final class DailyAnalysis {
                 let dayBeatsRecorded: Bool? = dayRr.isEmpty && HRBeatSupport.applies(to: ownerFamily)
                     ? await StoreReader.recordsBeats(store: store, deviceId: owner, from: dayStart,
                                                      to: dayStart + 86_400 - 1) : nil
+                let effortActivity = await WatchEffortActivity.read(store: store, owner: owner, from: dayStart,
+                                                                     to: dayStart + 86_400)
                 let strain = Self.dayEffort(hr: hr, gravity: gravity, restingHR: row.restingHr,
                                             effortRestingHR: effortRestingHRByDay[row.day]
                                                 ?? StrainScorer.defaultRestingHR, maxHR: maxHR,
                                             profile: analyticsProfile, workoutSpans: spans,
                                             dismissedBouts: dismissedBouts, strengthLoad: 0,
-                                            rr: dayRr, hrFamily: ownerFamily, beatsRecorded: dayBeatsRecorded)
+                                            rr: dayRr, hrFamily: ownerFamily, beatsRecorded: dayBeatsRecorded,
+                                            effortActivity: effortActivity)
                 result.append((row.day, strain))
             }
             return result
@@ -1579,12 +1584,15 @@ public final class DailyAnalysis {
                                       profile: UserProfile, workoutSpans: [Range<Int>],
                                       dismissedBouts: [Range<Int>], strengthLoad: Double,
                                       rr: [RRInterval] = [], hrFamily: DeviceFamily? = nil,
-                                      beatsRecorded: Bool? = nil) -> Double? {
+                                      beatsRecorded: Bool? = nil,
+                                      effortActivity: [SparseHeartRateFill.Activity]? = nil) -> Double? {
         let gated = HRBeatSupport.gate(hr: hr, rr: rr, family: hrFamily, beatsRecorded: beatsRecorded)
         let bouts = AnalyticsEngine.detectDayBouts(hr: gated.hr, gravity: gravity, restingHR: restingHR.map(Double.init),
                                                    effortRestingHR: effortRestingHR,
                                                    maxHR: maxHR, profile: profile, hrBreaks: gated.breaks)
-        return StrainScorer.strain(gated.hr, maxHR: maxHR, restingHR: effortRestingHR,
+        let effortHR = SparseHeartRateFill.effortHeartRate(gated.hr, activity: effortActivity,
+                                                           restingHR: effortRestingHR, maxHR: maxHR)
+        return StrainScorer.strain(effortHR, maxHR: maxHR, restingHR: effortRestingHR,
                                    lowIntensity: .day(workouts: AnalyticsEngine.effortSpans(
                                     workouts: workoutSpans, detected: bouts, dismissed: dismissedBouts)),
                                    strengthLoad: strengthLoad)
@@ -2206,6 +2214,9 @@ public final class DailyAnalysis {
             "hrvEpoch=\(settings.hrvBaselineEpoch)",
             "recoveryEpoch=\(settings.recoveryBaselineEpoch)",
         ].joined(separator: "|")
+            // Lab: a watch day's Effort fills its gaps (`SparseHeartRateFill`). Only while it is on, so every
+            // other install keeps its signature.
+            + (SparseHeartRateFill.isEnabled ? "|watchFill=1" : "")
         // The signature a day is COMPARED against and the one it is WRITTEN with have to come from here,
         // both of them. They already had to agree; now that two fields vary by day, a second copy of this
         // assembly would be a copy that can disagree — and the failure it produces is silent and total:
@@ -2729,6 +2740,8 @@ public final class DailyAnalysis {
                 // fix, and the two answers point opposite ways.
                 //
                 let dayRestInputs = restInputs(day)
+                let effortActivity = await WatchEffortActivity.read(store: store, owner: owner, from: dayStart,
+                                                                     to: dayStart + 86_400)
                 let res = AnalyticsEngine.analyzeDay(day: day, hr: hr, rr: rr, resp: resp,
                                                      vendorResp: vendorResp, gravity: grav,
                                                      steps: steps, dayHr: dayHr,
@@ -2737,6 +2750,7 @@ public final class DailyAnalysis {
                                                      dayRr: dayRr,
                                                      hrFamily: dayFamily,
                                                      dayBeatsRecorded: dayBeatsRecorded,
+                                                     effortActivity: effortActivity,
                                                      daySteps: daySteps,
                                                      stepExclusions: stepExclusionSpans.filter {
                                                          $0.lowerBound < dayStart + 2 * 86_400

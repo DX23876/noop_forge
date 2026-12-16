@@ -18,6 +18,7 @@ struct ForgeEffortDetailView: View {
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
+    @AppStorage(PuffinExperiment.watchEffortFillKey) private var watchEffortFill = false
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     @State private var todayWorkouts: [WorkoutRow] = []
 
@@ -48,6 +49,12 @@ struct ForgeEffortDetailView: View {
                                       })
                     if let line = ForgeToday.summary(effortStored: effortStored, charge: charge, scale: effortScale, target: target) {
                         Text(line).font(.system(.body)).foregroundStyle(ForgeColor.text)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if watchEffortFill && repo.activeDeviceIsAppleWatch {
+                        Text("Partly estimated: the minutes between your watch's readings come from its movement.")
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }

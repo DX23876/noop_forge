@@ -158,6 +158,8 @@ private struct SettingsPageContent: View, Equatable {
     @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var whoop4Spo2CandidateEnabled = false
     /// [PuffinExperiment.watchParallelKey]: score the Apple Watch's own days beside the strap's.
     @AppStorage(PuffinExperiment.watchParallelKey) private var watchParallelEnabled = false
+    /// [PuffinExperiment.watchEffortFillKey]: fill the gaps between a watch's readings for Effort.
+    @AppStorage(PuffinExperiment.watchEffortFillKey) private var watchEffortFillEnabled = false
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
 
     /// Opt-in WHOOP 5/MG protocol experiments (off by default). See [PuffinExperiment].
@@ -4816,6 +4818,16 @@ private struct SettingsPageContent: View, Equatable {
                           blurb: "If you wear an Apple Watch and a strap, NOOP also scores the watch's nights and days on their own, so you can see how close the two come. Today keeps showing the strap.")
                     .onChangeCompat(of: watchParallelEnabled) { on in
                         if on { Task { await model.intelligence.scoreWatchAlongsideNow() } }
+                    }
+                labToggle("waveform.path.ecg", "Estimate Effort between watch readings", isOn: $watchEffortFillEnabled,
+                          blurb: "A watch measures your pulse every few minutes, mostly while your wrist is still, so short climbs and walks can fall between two readings. NOOP estimates those minutes from the watch's movement. Effort then counts them as estimated. Never feeds Charge or the illness check.")
+                    .onChangeCompat(of: watchEffortFillEnabled) { on in
+                        SparseHeartRateFill.setEnabled(on)
+                        Task {
+                            await model.intelligence.reanalyzeHistoryReusingUnchangedDays(triggerLabel: "watch-effort-fill")
+                            if watchParallelEnabled { await model.intelligence.scoreWatchAlongsideNow() }
+                            await model.repo.refresh()
+                        }
                     }
                 #endif
             }

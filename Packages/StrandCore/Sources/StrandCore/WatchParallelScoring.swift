@@ -59,10 +59,13 @@ public enum WatchParallelScoring {
             let restInputs = AnalyticsEngine.Rest.inputs(forDay: day, nights: nights, age: Int(profile.age))
             let baselines = chargeBaselines(day: day, own: own, hrvEpoch: hrvEpoch, recoveryEpoch: recoveryEpoch)
 
+            let effortActivity = await WatchEffortActivity.read(store: store, owner: ownerId, from: dayStart,
+                                                                 to: dayStart + 86_400)
             let res = AnalyticsEngine.analyzeDay(
                 day: day, hr: hr,
                 vendorResp: OuraRespScale.forVendorRate(respRows, deviceId: ownerId),
                 dayHr: dayHr,
+                effortActivity: effortActivity,
                 skinTemp: skin, skinTempFamily: .whoop5,
                 skinTempWornToleranceSec: HealthStreamMapping.wornToleranceSec,
                 profile: profile, baselines: baselines,

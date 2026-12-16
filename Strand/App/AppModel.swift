@@ -480,6 +480,8 @@ final class AppModel: ObservableObject {
                 self?.liveHeartRate.updateStrap(connected: connected, bpm: smoothed ?? raw)
             }
             .store(in: &hrCancellables)
+        // Lab: the watch's Effort fill is a process-wide switch the analysis reads (`SparseHeartRateFill`).
+        SparseHeartRateFill.setEnabled(PuffinExperiment.watchEffortFillEnabled)
         liveHeartRate.$reading
             .map { $0.flatMap { $0.source.isLive ? $0.bpm : nil } }
             .removeDuplicates()

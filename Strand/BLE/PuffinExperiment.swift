@@ -103,6 +103,10 @@ enum PuffinExperiment {
     /// every analysis pass, beside the strap's, so the two can be compared (`WatchParallelScoring`).
     static let watchParallelKey = "noopWatchParallelScoring"
     static var watchParallelEnabled: Bool { UserDefaults.standard.bool(forKey: watchParallelKey) }
+    /// Lab: a watch day's Effort fills the minutes between the watch's readings from its movement
+    /// (`SparseHeartRateFill`). Off by default until paired strap and watch days confirm it.
+    static let watchEffortFillKey = "noopWatchEffortFill"
+    static var watchEffortFillEnabled: Bool { UserDefaults.standard.bool(forKey: watchEffortFillKey) }
 
     static var whoop4Spo2CandidateEnabled: Bool { UserDefaults.standard.bool(forKey: whoop4Spo2CandidateKey) }
 
