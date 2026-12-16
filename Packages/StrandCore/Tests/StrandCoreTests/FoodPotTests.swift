@@ -55,12 +55,20 @@ final class FoodPotTests: XCTestCase {
         XCTAssertEqual(FoodPot.left(after: 1, in: bolognese(left: 0.5)), 0)
     }
 
-    /// The portion that empties the pot takes what is left, so a last half portion is not logged as a whole one.
-    func testTheLastPortionTakesOnlyWhatIsLeft() {
+    /// What the wearer ate is what is logged: a whole portion from a pot with half a portion left is a whole
+    /// portion, and only the count stops at none (review 2026-12-16, finding 5).
+    func testAPortionIsLoggedAsAskedEvenWhenThePotHoldsLess() async throws {
         let pot = bolognese(left: 0.5)
         let last = FoodPot.portion(of: pot, servings: 1, at: now, meal: nil, now: now)
-        XCTAssertEqual(last[0].grams!, 800 / 9, accuracy: 1e-9)
-        XCTAssertEqual(FoodPot.servings(of: last, in: pot), 0.5, accuracy: 1e-9)
+        XCTAssertEqual(last[0].grams!, 800 / 4.5, accuracy: 1e-9)
+        XCTAssertEqual(FoodPot.servings(of: last, in: pot), 1, accuracy: 1e-9)
+
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.saveFoodRecipe(pot)
+        let logged = await FoodPot.log(store: store, recipe: pot, servings: 1, at: now, meal: nil, now: now)
+        XCTAssertEqual(logged?[0].grams ?? 0, 800 / 4.5, accuracy: 1e-9)
+        let left = try await store.foodRecipes().first?.servingsLeft
+        XCTAssertEqual(left, 0)
     }
 
     func testLoggingASavedPotAgainGivesTheSameIngredientEntries() {
@@ -213,6 +221,36 @@ final class FoodPotTests: XCTestCase {
         XCTAssertTrue(lines[0].contains("Bolognese Vollkorn"), String(lines[0]))
         XCTAssertTrue(lines[0].contains("1 of 4.5 portions"), String(lines[0]))
         XCTAssertTrue(lines[0].contains("Rind Hackfleisch, roh 178 g"), String(lines[0]))
+    }
+
+    /// A copied portion is not taken from the pot (owner decision D3): deleting it gives nothing back, the pot does
+    /// not count it among its logged portions, and changing the pot leaves it as it was. It still reads as one dish.
+    func testACopiedPortionIsDetachedFromThePot() async throws {
+        let store = try await WhoopStore.inMemory()
+        var pot = bolognese(servings: 5)
+        pot.servingsLeft = 5
+        _ = try await store.saveFoodRecipe(pot)
+        let loggedPortion = await FoodPot.log(store: store, recipe: pot, servings: 1, at: now, meal: .lunch, now: now)
+        let portion = try XCTUnwrap(loggedPortion)
+        let copies = FoodLog.copies(of: portion, toDays: ["2026-12-20"], now: now)
+        let savedCopies = await FoodLog.save(store: store, copies)
+        XCTAssertTrue(savedCopies)
+        XCTAssertEqual(FoodLog.dishes(copies).count, 1, "a copied portion is still one dish")
+
+        let counted = await FoodPot.loggedPortions(store: store, recipeId: "pot")
+        XCTAssertEqual(counted, 1, "only the portion taken from the pot counts")
+
+        var changed = try await store.foodRecipes().first!
+        changed.items[0].grams = 1_000
+        let change = await FoodPot.change(store: store, from: pot, to: changed, restatingLogged: true, now: now)
+        XCTAssertEqual(change?.portions, 1)
+        let copyAfter = try await store.foodLogEntries(ids: copies.map(\.id))
+        XCTAssertEqual(Set(copyAfter.map(\.grams)), Set(copies.map(\.grams)), "the copy is not restated")
+
+        let removed = await FoodPot.delete(store: store, ids: [copies[0].id], now: now)
+        XCTAssertEqual(removed.count, 3, "the copy goes whole")
+        let left = try await store.foodRecipes().first?.servingsLeft
+        XCTAssertEqual(left, 4, "deleting a copy gives nothing back to the pot")
     }
 
     /// A copied portion (repeat on other days) is a portion of its own, so deleting it never takes the original.

@@ -29,16 +29,14 @@ public enum FoodPot {
     }
 
     /// The entries of `servings` portions of `recipe` eaten at `at`: the share of every ingredient, all under one new
-    /// portion id. The portion that empties the pot takes only what is left, so every portion together is exactly
-    /// the pot. `foods` lends what an ingredient's own food knows beyond the recipe (brand, estimated values, drink).
+    /// portion id. What the wearer says they ate is logged whole, also from a pot that holds less; only the count of
+    /// portions left stops at none (`left(after:in:)`). `foods` lends what an ingredient's own food knows beyond the
+    /// recipe (brand, estimated values, drink).
     public static func portion(of recipe: FoodRecipe, servings: Double, at: Date, meal: FoodLog.MealKind?,
                                foods: [String: FoodItem] = [:], portionId: String = UUID().uuidString,
                                now: Date = Date()) -> [FoodLogEntry] {
         guard recipe.servings > 0, servings > 0, servings.isFinite else { return [] }
-        let available = left(in: recipe)
-        // An empty pot still logs (the wearer ate it); the count simply stays at none.
-        let taken = available > 0 ? min(servings, available) : servings
-        let share = taken / recipe.servings
+        let share = servings / recipe.servings
         return recipe.items.enumerated().map { index, ingredient in
             let id = ingredient.foodId ?? ""
             let known = ingredient.foodId.flatMap { foods[$0] }
@@ -55,6 +53,13 @@ public enum FoodPot {
             entry.portionId = portionId
             return entry
         }
+    }
+
+    /// Whether `entry` was taken from its pot: a portion logged from the pot, not a copy of one on another day.
+    /// Only such entries give back to the pot when deleted, count among its logged portions and follow a change of
+    /// it (owner decision D3). A copy keeps its pot and portion id so it still reads as one dish under the pot's name.
+    public static func takenFromPot(_ entry: FoodLogEntry) -> Bool {
+        entry.portionId != nil && entry.recipeId != nil && entry.origin != .copy
     }
 
     /// The source a stored food id names.
@@ -103,7 +108,7 @@ public enum FoodPot {
         let entries = (try? await store.foodLogEntries(portionId: portionId)) ?? []
         guard !entries.isEmpty else { return [] }
         let removed = await FoodLog.delete(store: store, ids: entries.map(\.id))
-        if let recipeId = entries.first?.recipeId,
+        if let first = entries.first, takenFromPot(first), let recipeId = first.recipeId,
            let recipe = ((try? await store.foodRecipes()) ?? []).first(where: { $0.id == recipeId }) {
             let back = servings(of: entries, in: recipe)
             try? await store.setFoodRecipeServingsLeft(id: recipeId, left(in: recipe) + back,
@@ -224,7 +229,7 @@ public enum FoodPot {
         next.updatedAt = Int(now.timeIntervalSince1970)
         guard (try? await store.saveFoodRecipe(next)) == true else { return nil }
         guard restatingLogged else { return Restatement(saved: [], removed: [], portions: 0) }
-        let logged = ((try? await store.foodLogEntries(recipeId: old.id)) ?? []).filter { $0.portionId != nil }
+        let logged = ((try? await store.foodLogEntries(recipeId: old.id)) ?? []).filter(takenFromPot)
         let change = restate(logged, from: old, to: next, now: now)
         if !change.removed.isEmpty { _ = await FoodLog.delete(store: store, ids: change.removed.map(\.id)) }
         if !change.saved.isEmpty { _ = await FoodLog.save(store: store, change.saved) }
@@ -233,6 +238,6 @@ public enum FoodPot {
 
     /// How many portions have been logged from a pot, for the change question.
     public static func loggedPortions(store: WhoopStore, recipeId: String) async -> Int {
-        Set(((try? await store.foodLogEntries(recipeId: recipeId)) ?? []).compactMap(\.portionId)).count
+        Set(((try? await store.foodLogEntries(recipeId: recipeId)) ?? []).filter(takenFromPot).compactMap(\.portionId)).count
     }
 }

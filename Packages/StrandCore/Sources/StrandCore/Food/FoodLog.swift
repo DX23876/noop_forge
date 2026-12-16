@@ -244,7 +244,8 @@ public enum FoodLog {
         var out: [FoodLogEntry] = []
         for day in days {
             guard let start = WeightSeries.date(forDay: day) else { continue }
-            // A pot portion copied is a portion of its own, so deleting the copy never takes the original (N1).
+            // A pot portion copied is a portion of its own, so deleting the copy never takes the original (N1). As a
+            // copy (origin .copy) it is not taken from the pot: it gives nothing back and is never restated (D3).
             var portions: [String: String] = [:]
             for entry in entries {
                 let eaten = Date(timeIntervalSince1970: TimeInterval(entry.loggedAt))
