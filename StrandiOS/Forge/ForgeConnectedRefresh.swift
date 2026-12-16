@@ -3,28 +3,6 @@ import UIKit
 import StrandCore
 import StrandDesign
 
-/// "Fetch now" on every tab a connected source feeds: pull down, and each of them is asked.
-///
-/// The gesture is not new to this app — the classic Today screen has synced the strap on a pull for a
-/// long time. What the new design lost is not the gesture on this phone but its MEANING: all four Forge
-/// tabs still pull, and all four only re-read the store, so the spinner turned and nothing was fetched.
-/// (That is also why this is wired into each tab's existing `.refreshable` rather than added above it:
-/// an outer one never fires, the inner gesture wins, and five pulls on the owner's iPhone proved it.)
-/// So a pull asks the SOURCES, not the store and not the strap alone, because a wearer does not know
-/// which of them feeds the card they are looking at.
-///
-/// Who may be asked, how often, and what the one line says is `ConnectedSourceRefresh` in the shared
-/// core, so this phone and the other cannot come to different conclusions about the same pull. What is
-/// this side's is the wording and the wiring: the sources are closures, set once by the app scene, for
-/// the same reason `AppModel.healthWriteBack` is one — HealthKit and the strap live in iOS-only types
-/// this view layer should not reach into.
-enum ForgeRefreshTab: String, CaseIterable, Sendable {
-    case today
-    case training
-    case sleep
-    case health
-}
-
 @MainActor
 final class ForgeConnectedRefresh: ObservableObject {
     static let shared = ForgeConnectedRefresh()

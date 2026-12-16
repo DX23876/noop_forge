@@ -27,8 +27,8 @@ final class LiftLiveActivityController {
     private var waitingForForeground = false
     private var lastPush: Date = .distantPast
     private var lastSignature: String?
-    /// The state the banner is showing, so a heart-rate tick can push a copy of it without the app
-    /// building a whole presentation again (`updateHeartRate`).
+    /// The state the banner is showing, so a heart-rate tick can be weighed against it without the app
+    /// building a whole presentation again.
     private var lastState: LiftActivityAttributes.ContentState?
     /// Cached for the controller's lifetime — the same reasoning as `LiveActivityController`: this is
     /// consulted on every push and its value only changes via Settings.
@@ -165,23 +165,6 @@ final class LiftLiveActivityController {
             // A banner requested just now carries no alert: there was nothing on the Lock Screen to light.
             return alert ? .noBanner : nil
         }
-    }
-
-    /// A new live heart rate, straight from the HR stream: the cheap path, called once a second.
-    ///
-    /// It never builds a presentation and never starts a banner — only a banner already on the Lock Screen
-    /// takes a heart-rate push, and only when `LiftBannerPushPolicy` says the number is worth one. Everything
-    /// else the banner shows comes from `update(state:alert:)`.
-    func updateHeartRate(_ bpm: Int?) {
-        guard let activity, let state = lastState, state.bpm != bpm else { return }
-        guard LiftBannerPushPolicy.heartRateDue(shown: state.bpm, latest: bpm,
-                                                sinceLastPush: Date().timeIntervalSince(lastPush)) else { return }
-        var next = state
-        next.bpm = bpm
-        lastState = next
-        lastPush = Date()
-        let content = ActivityContent(state: next, staleDate: Date().addingTimeInterval(Self.staleAfter))
-        Task { await activity.update(content) }
     }
 
     func end() async {

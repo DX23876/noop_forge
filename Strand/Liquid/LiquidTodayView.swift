@@ -17,19 +17,6 @@ import WhoopStore
 import StrandCore
 import StrandAnalytics
 
-/// Size for the Today header's round controls, in one place because the buttons live in several separate
-/// views (`LiquidAddButton`, the profile avatar, and earlier the battery, Arrange, Coach and Updates-bell
-/// buttons) and drifted apart otherwise. One uniform size for the whole cluster.
-///
-/// It is now an ALIAS for the design system's `compactControlSize` rather than this fork's own 30pt: the
-/// charge/sync indicator (#837) sizes its ring and its expanded capsule off that token, and a header
-/// where one control is 6pt smaller than the one beside it reads as a mistake. Kept as a named constant
-/// so the several call sites keep saying what they mean.
-enum LiquidHeaderMetrics {
-    /// Every header control: profile, coach, add, battery, bell, arrange.
-    static let control: CGFloat = NoopMetrics.compactControlSize
-}
-
 /// Pure policy for the Liquid hero's edge treatment. The fill follows the user's card-opacity setting,
 /// while the edge stays independently legible against a plain canvas, sky, or custom photograph.
 /// Analysis migration required: no. This resolves presentation chrome only.
@@ -514,7 +501,6 @@ struct LiquidTodayView: View {
     /// The per-field SpO₂ / skin-temperature carries (see the caches), read O(1). Like `vitalsDay`,
     /// non-nil only at offset 0 — a navigated past day carries nothing.
     private var spo2Day: DailyMetric? { cachedSpo2Day }
-    private var skinTempDay: DailyMetric? { cachedSkinTempDay }
     /// The prior-day RESPIRATORY carry (#1331): staleness-bounded, so a recent missed night reads the last
     /// real value while a weeks-old one honestly shows "No Data". Non-nil only at offset 0.
     private var respDay: DailyMetric? { cachedRespDay }

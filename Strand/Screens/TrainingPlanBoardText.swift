@@ -123,9 +123,6 @@ enum PlanBoardText {
     static var eatingNote: String {
         String(localized: "Your calories and protein are set on the food page from this. Nothing changes until you save.")
     }
-    static var eatingNeedsWeight: String {
-        String(localized: "Add your weight first, then the eating goal can be set.")
-    }
 
     /// A session's name as the plan builder writes it ("Full body A", "Upper B", "Push"), in the wearer's language.
     /// The letter stays; a name the builder does not write (one the wearer typed) is shown as it is.

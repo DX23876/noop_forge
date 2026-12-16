@@ -452,12 +452,6 @@ struct CoachGoal: Codable, Identifiable, Equatable {
         return targetDate.timeIntervalSince(now) / (7 * 24 * 3600)
     }
 
-    /// The signed change still required, in `unit`. nil unless both ends are known.
-    func remainingChange() -> Double? {
-        guard let baseline, let target else { return nil }
-        return target - baseline
-    }
-
     /// A COARSE training-phase label from the weeks left. This is a conventional block shape, not a
     /// prescription and not periodisation science — it exists so the coach knows roughly where in the
     /// runway it is instead of treating week 1 and week 11 identically. Only meaningful for a

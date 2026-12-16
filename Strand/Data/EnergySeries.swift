@@ -264,52 +264,6 @@ extension Repository {
         return await energySummaries(days: 2, profile: profile).last { $0.day == todayKey }
     }
 
-    /// Cumulative v5 output for the current day. Basal accrues continuously from midnight while
-    /// active energy comes only from the persisted, context-qualified five-minute buckets.
-    func todayEnergyTimeline(profile: UserProfile, now: Date = Date()) async
-        -> [EnergyTimelinePoint] {
-        var profile = profile
-        profile.bodyFatPercent = await bodyFatResolver(for: profile.basalFormula)(Self.localDayKey(now))
-        guard let store = await storeHandle(),
-              let bmr = Calories.bmrKcalPerDay(profile: profile) else { return [] }
-        let calendar = Calendar.current
-        let day = Self.localDayKey(now)
-        let start = calendar.startOfDay(for: now)
-        let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
-        let duration = end.timeIntervalSince(start)
-        let rows = (try? await store.whoopEnergyBuckets(deviceId: deviceId, day: day)) ?? []
-        guard !rows.isEmpty else { return [] }
-        let calibration = await energyCalibrationState(store: store)
-        let activeFactor = calibration.status == .active ? (calibration.factor ?? 1) : 1
-        // The day's everyday share as the headline total carries it: the buckets' own share plus the awake
-        // time no bucket represented. The buckets' running share is scaled up to it, so the curve ends on
-        // the same figure the day's total shows instead of a second, smaller one.
-        let counted = rows.filter { $0.bucketStart < Int(now.timeIntervalSince1970) }
-        let bucketEveryday = counted.reduce(0) { $0 + $1.everydayKcal }
-        let dayEveryday = (try? await store.whoopDailyEnergy(deviceId: deviceId, from: day, to: day))?
-            .first { $0.modelVersion == WhoopDailyEnergyEstimate.modelVersion }
-            .map { WhoopEnergyModel.everydayKcal(basalPerSecond: bmr / 86_400, seconds: Double($0.everydaySeconds)) }
-        let everydayScale = bucketEveryday > 0 ? max(1, (dayEveryday ?? bucketEveryday) / bucketEveryday) : 1
-        var active = 0.0
-        var everyday = 0.0
-        var points = [EnergyTimelinePoint(timestamp: start, basalKcal: 0, activeKcal: 0)]
-        for row in counted {
-            active += row.activeKcal * activeFactor
-            everyday += row.everydayKcal * everydayScale
-            let bucketEnd = min(now, Date(timeIntervalSince1970:
-                TimeInterval(row.bucketStart + row.durationSeconds)))
-            let elapsed = min(duration, max(0, bucketEnd.timeIntervalSince(start)))
-            points.append(.init(timestamp: bucketEnd, basalKcal: bmr * elapsed / duration,
-                                activeKcal: active, everydayKcal: everyday))
-        }
-        let elapsed = min(duration, max(0, now.timeIntervalSince(start)))
-        if points.last?.timestamp != now {
-            points.append(.init(timestamp: now, basalKcal: bmr * elapsed / duration,
-                                activeKcal: active, everydayKcal: everyday))
-        }
-        return points
-    }
-
     // MARK: - Burn rate
 
     /// Everything the burn-rate card needs for ONE day, read in one pass.
@@ -703,9 +657,6 @@ extension Repository {
         await refreshWhoopEnergyModelAfterHealthSync(profile: profile)
     }
 
-    /// The shortest refresh window the opt-in Watch calibration refits from: the Health-sync window.
-    static let energyCalibrationFitMinimumDays = EnergyModelRefresh.calibrationFitMinimumDays
-
     /// Whether a Health-sync refresh already ran within the interval. A clock moved backwards does not
     /// count as recent, so a wrong wall clock can never stop the refresh for good.
     nonisolated static func energyHealthRefreshIsRecent(last: Double?, now: Double) -> Bool {
@@ -911,14 +862,6 @@ extension Repository {
         -> (coverage: [String: Int], stride: StepLengthTimeline) {
         guard let store = await storeHandle() else { return ([:], StepLengthTimeline(samplesByDay: [:])) }
         return await EnergySummaryStoreReads.appleReference(reader: storeReader(store), days: days, now: Date())
-    }
-
-    /// Real local-day bounds for the energy engine. Calendar arithmetic is essential here: daylight-
-    /// saving transitions produce 23- and 25-hour days, for which a fixed 86,400 denominator makes both
-    /// basal accrual and the active-energy projection wrong.
-    nonisolated static func energyDayContext(day: String, now: Date = Date(),
-                                             calendar: Calendar = .current) -> EnergyEngine.DayContext {
-        EnergySummaryPreparation.dayContext(day: day, now: now, calendar: calendar)
     }
 
     /// The `UserProfile` the analytics package expects, from the app's `ProfileStore`. One conversion

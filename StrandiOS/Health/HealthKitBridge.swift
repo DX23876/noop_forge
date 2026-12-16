@@ -1812,31 +1812,6 @@ final class HealthKitBridge: ObservableObject {
         _ = try await HealthSampleWriter.save([sample], store: store, db: db)
     }
 
-    /// Writes one waist measurement back to Health, replacing NOOP's own earlier sample for that day.
-    ///
-    /// Same shape as `writeWeight`: keyed by an external UUID so a corrected measurement replaces its
-    /// predecessor instead of stacking a second reading on the same day. Gated on the opt-in above AND
-    /// on the share authorisation, so neither alone is enough.
-    func writeWaist(cm: Double, day: String = HealthKitBridge.dayString(Date())) async throws {
-        guard cm > 20, cm < 250,
-              UserDefaults.standard.bool(forKey: Self.waistWriteEnabledKey), !HealthConnectionPolicy.isDisconnected(),
-              let type = HKQuantityType.quantityType(forIdentifier: .waistCircumference),
-              store.authorizationStatus(for: type) == .sharingAuthorized,
-              let date = HealthKitBridge.date(from: day) else { return }
-        let cal = Calendar.current
-        let at = cal.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
-        let key = "noop:waist:\(day)"
-        let sample = HKQuantitySample(
-            type: type,
-            quantity: .init(unit: .meterUnit(with: .centi), doubleValue: cm),
-            start: at, end: at,
-            metadata: [HKMetadataKeyExternalUUID: key,
-                       Self.originMetadataKey: Self.originMetadataValue]
-        )
-        guard let db = await repo.storeHandle() else { throw CocoaError(.fileReadUnknown) }
-        _ = try await HealthSampleWriter.save([sample], store: store, db: db)
-    }
-
     private func writeBodyMeasurements(kind: String, change: HealthSyncState.Change?, whoopStore: WhoopStore,
                                        fromTs: Int, toTs: Int) async throws -> Int {
         guard (kind != "weight" || change != nil),

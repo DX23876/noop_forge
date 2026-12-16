@@ -74,31 +74,6 @@ struct ForgeCenteredBar: View {
     }
 }
 
-/// Long guidance in the new design: two lines until the reader asks for the rest. The text stays complete.
-struct ForgeExpandableText: View {
-    let text: String
-    @State private var expanded = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(text)
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .lineLimit(expanded ? nil : 2)
-                .fixedSize(horizontal: false, vertical: true)
-            if text.count > 90 {
-                Button(expanded ? "Show less" : "Show all") {
-                    withAnimation(.snappy) { expanded.toggle() }
-                }
-                .font(StrandFont.footnote.weight(.semibold))
-                .foregroundStyle(StrandPalette.accent)
-                .buttonStyle(.plain)
-                .frame(minHeight: 32)
-            }
-        }
-    }
-}
-
 /// A switch row in the new design's grouped cards.
 struct ForgeToggleRow: View {
     let title: LocalizedStringKey

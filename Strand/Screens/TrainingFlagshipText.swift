@@ -124,11 +124,6 @@ enum TrainingFlagshipText {
             : String(localized: "Cardio: getting to know you, day \(day) of \(total)")
     }
 
-    static func enoughSource(ownGoal: Bool) -> String {
-        ownGoal ? String(localized: "Against your own weekly goal")
-                : String(localized: "Against the WHO guideline for your focus")
-    }
-
     // MARK: How was yesterday? (Q72) and the modes
 
     static var yesterdayTitle: String { String(localized: "How was yesterday?") }
@@ -332,11 +327,6 @@ enum TrainingFlagshipText {
     }
     static var unwellRowCaption: String { String(localized: "Chest pain, dizziness or a racing heart") }
 
-    /// "Walking plan · Stage 2 of 12".
-    static func planStage(_ kind: LadderPlan.Kind, _ step: Int, _ count: Int) -> String {
-        "\(planName(kind)) · \(stepOf(step, count))"
-    }
-
     /// "Running plan · 9 weeks to your race" or "Walking plan · Stage 2 of 12".
     static func planLine(_ plan: LadderPlan, step: Int, today: String) -> String {
         "\(planName(plan.kind)) · \(planProgress(plan, step: step, today: today))"
@@ -355,13 +345,7 @@ enum TrainingFlagshipText {
     static var planSettings: String { String(localized: "Plan settings") }
     static var moreToday: String { String(localized: "More for today") }
     static var trainingSettings: String { String(localized: "Training settings") }
-    static var trainingSettingsCaption: String { String(localized: "Focus, view, pulse and health") }
     static var fitnessProgress: String { String(localized: "Fitness & progress") }
-    static var fitnessProgressCaption: String { String(localized: "Your tests, what works and your VO₂max") }
-    static var openWholePlan: String { String(localized: "Open the whole plan") }
-    static var changeDaysCaption: String {
-        String(localized: "Your stage stays. Only the coming days move.")
-    }
 
     /// The strength plan's progress in words, from the one block rule (`TrainingBlockState`): the block's week, a
     /// lighter week or a finished block; a plan without a block says how many days it trains.
