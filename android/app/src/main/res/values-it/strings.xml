@@ -9030,4 +9030,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_sl_graph_hr_desc">Frequenza cardiaca durante il sonno nel corso della notte</string>
     <string name="forge_sl_graph_no_hr">Nessun dettaglio della frequenza cardiaca per questa notte</string>
     <string name="fsp1_vo2_back_to_auto">Torna ad automatico</string>
+    <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Più calmo, con la sveglia del telefono</string>
 </resources>

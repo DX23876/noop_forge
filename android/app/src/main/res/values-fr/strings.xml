@@ -9061,4 +9061,5 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_sl_graph_hr_desc">Fréquence cardiaque pendant le sommeil, sur toute la nuit</string>
     <string name="forge_sl_graph_no_hr">Pas de détail de fréquence cardiaque pour cette nuit</string>
     <string name="fsp1_vo2_back_to_auto">Revenir en automatique</string>
+    <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Plus calme, avec le réveil de votre téléphone</string>
 </resources>

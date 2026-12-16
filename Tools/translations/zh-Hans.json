@@ -6363,5 +6363,10 @@
   "Your coach goes through the night and your values and says what today should be. Comes once the night is scored.": "你的教练会回顾夜间和你的数值，并告诉你今天应该怎样安排。夜间评分完成后发送。",
   "Your coach looks back on the day, says what tonight needs and asks one journal question. Takes the wind-down reminder's place.": "你的教练会回顾这一天，告诉你今晚需要什么，并提出一个日记问题。取代放松提醒。",
   "Your name": "你的名字",
-  "The greeting on Today and your coach's letters use it.": "“今天”页面的问候语和教练的信会使用它。"
+  "The greeting on Today and your coach's letters use it.": "“今天”页面的问候语和教练的信会使用它。",
+  "Calmer, with your phone's alarm": "更安静，跟随手机闹钟",
+  "**Your phone's alarm wakes the strap too.** Turn on “Use the phone's alarm” under Alarms and the strap follows it: on Android directly, on iPhone through a Shortcut.": "**手机闹钟也能唤醒手环。** 在闹钟中打开“使用手机闹钟”，手环就会跟随它：Android 上直接跟随，iPhone 上通过快捷指令。",
+  "**Calmer to look at.** Only the score rings glow. Cards and rows lose their colour washes, and Settings opens on search.": "**看起来更安静。** 只有评分圆环还会发光。卡片和行去掉了彩色底色，设置打开时直接进入搜索。",
+  "**Sleep your way.** The sleep history shows hours, efficiency, resting heart rate, HRV and more, and the night card can switch to the stages graph from the Mac.": "**按你的方式看睡眠。** 睡眠历史显示时长、效率、静息心率、HRV 等，夜间卡片还可以切换到 Mac 上的阶段图。",
+  "**Exercises in your language.** All 1,324 exercises carry the names gyms in your country use.": "**你的语言里的练习。** 全部 1324 个练习都使用你所在国家健身房常用的名称。"
 }

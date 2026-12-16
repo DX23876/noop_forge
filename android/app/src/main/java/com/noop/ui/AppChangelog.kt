@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "13.1.0"
+    const val CURRENT_VERSION = "13.1.1"
 
     data class Release(
         val version: String,
@@ -37,6 +37,17 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "13.1.1",
+            title = uiString(R.string.l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a),
+            date = "December 2026",
+            items = listOf(
+                "**Your phone's alarm wakes the strap too.** Turn on “Use the phone's alarm” under Alarms and the strap follows it: on Android directly, on iPhone through a Shortcut.",
+                "**Calmer to look at.** Only the score rings glow. Cards and rows lose their colour washes, and Settings opens on search.",
+                "**Sleep your way.** The sleep history shows hours, efficiency, resting heart rate, HRV and more, and the night card can switch to the stages graph from the Mac.",
+                "**Exercises in your language.** All 1,324 exercises carry the names gyms in your country use.",
+            ),
+        ),
         Release(
             version = "13.1.0",
             title = uiString(R.string.l10n_app_changelog_training_planned_for_you_22dd0426),
