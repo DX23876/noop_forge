@@ -18,5 +18,7 @@ enum SettingsSubpage: Hashable {
     case dataSources
     /// iOS only (the Shortcuts drop file is an iPhone sideload path).
     case shortcutsExport
+    /// iOS only: the self-hosted push and agent inbox (`docs/AGENT_BRIDGE.md`); macOS has no push.
+    case selfHostedPush
     case noopLimitations
 }
