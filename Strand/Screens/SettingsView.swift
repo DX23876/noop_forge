@@ -581,6 +581,12 @@ private struct SettingsPageContent: View, Equatable {
             #else
             EmptyView()
             #endif
+        case .selfHostedPush:
+            #if os(iOS)
+            SelfHostedPushSettingsView()
+            #else
+            EmptyView()
+            #endif
         case .noopLimitations:
             NoopLimitationsView()
         }
@@ -5084,6 +5090,11 @@ private struct SettingsPageContent: View, Equatable {
                                title: "Shortcuts Export",
                                subtitle: "Apple Health without HealthKit, for sideloaded installs",
                                route: .shortcutsExport)
+                // Experimental, off by default: one-way export to the wearer's own server and the agent inbox.
+                SettingsNavRow(icon: (symbol: "arrow.up.forward.app.fill", id: "selfHostedPush"),
+                               title: "Self-hosted push",
+                               subtitle: "Experimental: your data to your own server, meal suggestions back",
+                               route: .selfHostedPush)
                 #endif
                 // Storage (#590) — on-device space breakdown (database, leftover import Inbox, stranded
                 // temp files) plus a one-tap clean-up. iOS is where "Documents & Data" can balloon after

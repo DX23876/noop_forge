@@ -2287,6 +2287,11 @@
     <string name="push_wifi_only_detail">Usa Wi-Fi não tarifado para testes de ligação e exportações. Desative para permitir redes móveis e outras redes ligadas.</string>
     <string name="push_export_now">Exportar agora</string>
     <string name="push_export_now_detail">Inicia agora uma atualização. A exportação automática tem de estar ativada.</string>
+    <string name="push_inbox_title">Caixa do agente (sugestões de refeições)</string>
+    <string name="push_inbox_detail">Permite que o seu próprio endpoint sugira refeições. A NOOP obtém apenas blocos de comida e mostra-os como pré-visualização para confirmar. Nada é registado sem si e tudo o resto é descartado.</string>
+    <string name="push_inbox_requires_push">Configure e ative primeiro a exportação.</string>
+    <string name="push_error_inbox_invalid">Não foi possível ler a resposta da caixa do recetor.</string>
+    <string name="push_error_local_day_too_large">Um dia contém mais entradas do que um envio consegue transportar.</string>
     <string name="push_config_required">Guarde um endpoint válido e um token antes de ativar.</string>
     <string name="push_status_title">Estado</string>
     <string name="push_status_detail">As credenciais nunca aparecem no estado nem nos metadados do Worker.</string>

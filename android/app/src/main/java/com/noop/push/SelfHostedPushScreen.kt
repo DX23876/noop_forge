@@ -41,7 +41,7 @@ import kotlinx.coroutines.launch
 private sealed interface CapabilityProbeUi {
     data object Idle : CapabilityProbeUi
     data object Testing : CapabilityProbeUi
-    data class Success(val streams: List<String>, val checkedAt: Long) : CapabilityProbeUi
+    data class Success(val streams: List<String>, val offered: Int, val checkedAt: Long) : CapabilityProbeUi
     data class Failure(val failure: PushFailure) : CapabilityProbeUi
 }
 
@@ -177,12 +177,17 @@ fun SelfHostedPushScreen() {
                                         if (persistResult) runCatching {
                                             settings.recordCapabilities(
                                                 valid.endpoint,
-                                                result.capabilities,
+                                                result.capabilities.wireNames,
+                                                result.capabilities.offeredCount,
                                                 checkedAt,
                                             )
                                         }
                                         snapshot = settings.snapshot()
-                                        CapabilityProbeUi.Success(result.capabilities.wireNames, checkedAt)
+                                        CapabilityProbeUi.Success(
+                                            result.capabilities.wireNames,
+                                            result.capabilities.offeredCount,
+                                            checkedAt,
+                                        )
                                     }
                                     is PushCapabilitiesResult.Rejected -> CapabilityProbeUi.Failure(
                                         result.failure ?: PushFailure(PushFailureCode.NETWORK_IO),
@@ -220,7 +225,7 @@ fun SelfHostedPushScreen() {
                         stringResource(
                             R.string.push_capabilities_summary,
                             streams.size,
-                            PushCapabilities.ALL.wireNames.size,
+                            probeSuccess?.offered ?: snapshot.capabilitiesOffered,
                         ),
                         style = NoopType.body,
                         color = if (streams.isEmpty()) Palette.statusWarning else Palette.textPrimary,
@@ -299,6 +304,18 @@ fun SelfHostedPushScreen() {
                     stringResource(R.string.push_export_now_detail),
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
+                )
+                // The agent inbox (docs/AGENT_BRIDGE.md): food blocks only, into the preview only, off by default.
+                SettingsToggleRow(
+                    title = stringResource(R.string.push_inbox_title),
+                    detail = stringResource(R.string.push_inbox_detail),
+                    checked = snapshot.inboxEnabled,
+                    onCheckedChange = { requested ->
+                        if (!settings.setInboxEnabled(requested)) {
+                            validationMessage = context.getString(R.string.push_inbox_requires_push)
+                        }
+                        snapshot = settings.snapshot()
+                    },
                 )
             }
         }

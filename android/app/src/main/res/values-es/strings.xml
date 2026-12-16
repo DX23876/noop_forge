@@ -2295,6 +2295,11 @@
     <string name="push_wifi_only_detail">Usa Wi-Fi sin medición para las pruebas de conexión y las exportaciones. Desactívalo para permitir redes móviles y otras redes conectadas.</string>
     <string name="push_export_now">Exportar ahora</string>
     <string name="push_export_now_detail">Inicia ahora una puesta al día. La exportación automática debe estar activada.</string>
+    <string name="push_inbox_title">Bandeja del agente (sugerencias de comidas)</string>
+    <string name="push_inbox_detail">Permite que tu propio endpoint sugiera comidas. NOOP solo recoge bloques de comida y los muestra como vista previa que tú confirmas. Nada se registra sin ti y todo lo demás se descarta.</string>
+    <string name="push_inbox_requires_push">Primero configura y activa la exportación.</string>
+    <string name="push_error_inbox_invalid">No se pudo leer la respuesta de la bandeja del receptor.</string>
+    <string name="push_error_local_day_too_large">Un día contiene más entradas de las que un envío puede llevar.</string>
     <string name="push_config_required">Guarda un endpoint válido y un token antes de activar.</string>
     <string name="push_status_title">Estado</string>
     <string name="push_status_detail">Las credenciales nunca aparecen en el estado ni en los metadatos del Worker.</string>

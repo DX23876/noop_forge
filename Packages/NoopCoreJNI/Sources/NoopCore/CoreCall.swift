@@ -191,6 +191,10 @@ public enum CoreCall {
             }
             return CoreRead.json(["percent": percent ?? 0])
         }
+        // The self-hosted push and its agent inbox (`StrandPush`); the store only for a run's snapshots.
+        if op.hasPrefix("push."), let answer = await CorePush.run(op, args, store: ShadowSession.storeAndPath?.store) {
+            return answer
+        }
         if op.hasPrefix("storage."), let answer = await CoreStorage.run(op, args) { return answer }
         if op.hasPrefix("strap."), let answer = await CoreStrap.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }

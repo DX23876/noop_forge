@@ -1,6 +1,7 @@
 package com.noop.analytics
 
 import com.noop.data.HrSample
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -369,7 +370,38 @@ class CoreParityTest {
             // labels in suppressedBy carry the same facts, so the reasons are left out of the comparison.
             obj("score" to res.score, "level" to res.level.raw, "fired" to res.firedSignals, "suppressedBy" to res.suppressedBy)
         },
+        // The self-hosted push lives in the core (`PushParityOracleTests.swift`); Android must know every failure
+        // code and endpoint problem it can be handed, and send the core's bytes and headers unchanged.
+        "PushWire.failureCodes" to { i -> com.noop.push.PushFailureCode.valueOf(i.getString("code")).name },
+        "PushWire.endpointProblems" to { i -> com.noop.push.PushEndpointPolicy.Problem.valueOf(i.getString("problem")).name },
+        "PushWire.transport" to { i -> pushTransport(i) },
     )
+
+    /** Sends [i]'s batch through Android's transport and reports what the receiver would see, decompressed. */
+    private fun pushTransport(i: JSONObject): Any? {
+        val coreHeaders = i.getJSONObject("headers").let { h -> h.keys().asSequence().associateWith { h.getString(it) } }
+        var seen: okhttp3.Request? = null
+        var decoded = ByteArray(0)
+        val client = okhttp3.OkHttpClient.Builder().addInterceptor { chain ->
+            seen = chain.request()
+            val wire = okio.Buffer().also { chain.request().body!!.writeTo(it) }
+            decoded = okio.GzipSource(wire).let { source -> okio.Buffer().also { it.writeAll(source) }.readByteArray() }
+            okhttp3.Response.Builder().request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1).code(200)
+                .message("ok").body(ByteArray(0).toResponseBody()).build()
+        }.build()
+        kotlinx.coroutines.runBlocking {
+            com.noop.push.PushHttpTransport(i.getString("token"), client).postBatch(
+                "https://receiver.example/push", coreHeaders, java.util.Base64.getDecoder().decode(i.getString("body")),
+            )
+        }
+        val request = seen ?: return null
+        val headers = (coreHeaders.keys + "Authorization").associateWith { request.header(it) }
+        return obj(
+            "body" to java.util.Base64.getEncoder().encodeToString(decoded),
+            "headers" to headers,
+            "contentEncoding" to request.header("Content-Encoding"),
+        )
+    }
 
     /** A JSON text as plain values, so key order and number spelling cannot differ between encoders. */
     private fun canonical(text: String): Any? = plain(if (text.trimStart().startsWith("[")) JSONArray(text) else JSONObject(text))

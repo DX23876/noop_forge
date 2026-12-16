@@ -17,8 +17,11 @@ own strength training from theirs, an explicit download fetches the optional exe
 exercise definitions from a source the user picks, the update checker reads public GitHub release
 metadata manually or, when enabled, at most once per day, and the in-app Project page (Roadmap, Problems,
 Wishes) reads two public files from this repository while it is open (`docs/roadmap.json`, `docs/app-feed.json`). The Android
-app (released with 13.0) adds the default-off Experimental self-hosted push from #1314; it exists on
-Android only, there is no such export on iPhone, iPad or Mac. These are hard boundaries, not permission to
+app (released with 13.0) adds the default-off Experimental self-hosted push from #1314; since protocol 1.1
+(2026-12-16) the iPhone has it too, from the same shared code, and it can include the food diary. There is
+no such export on iPad or Mac. Its agent inbox (fetching food blocks for the preview from the same
+endpoint, [AGENT_BRIDGE.md](AGENT_BRIDGE.md)) reads data back, the one exception the owner accepted on
+2026-12-16 (`docs/fork/decisions.md`). These are hard boundaries, not permission to
 add general cloud features. The food log adds one more, default off: after the wearer chooses, branded
 products come either from Open Food Facts' public search (search words and barcodes only, no account) or
 from country packs downloaded as public files from this repository's `food-packs` release; with no choice
@@ -37,7 +40,9 @@ Each exception shares one shape, which is what makes it an exception rather than
 user's own account or an explicit action, their own credential, no hosted copy of the user's health data, and default off or not sent until the user acts. The media pack, the project feed
 and the update check need no account, but keep the rest: inbound only, no health data sent. The
 self-hosted push is the one continuous outbound stream, one way to an endpoint the user owns and
-configures, Android only and Experimental. The Hevy lane adds an outbound write in the app, a training
+configures, Android and iPhone, Experimental. Its optional agent inbox (accepted by the owner on 2026-12-16) is
+the one way back, and only this narrow: food blocks only, only into the preview the wearer confirms, only
+from that same endpoint, off by default and only while push is set up; everything else is discarded. The Hevy lane adds an outbound write in the app, a training
 routine the coach drafted, and it is gated the same way every irreversible action here is: a review screen
 showing exactly what would change, and a button the person has to press.
 
