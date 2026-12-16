@@ -8932,4 +8932,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_sl_graph_no_hr">此夜暂无心率详情</string>
     <string name="fsp1_vo2_back_to_auto">恢复自动</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">更安静，跟随手机闹钟</string>
+    <string name="wearable_source_title">穿戴设备</string>
+    <string name="wearable_source_blurb">NOOP 只从 Health Connect 读取一个穿戴设备，两个设备的数据绝不混在一起。“自动”保留测量夜晚最多的那个。更换后会重新读取该设备最近几个月的数据。</string>
 </resources>

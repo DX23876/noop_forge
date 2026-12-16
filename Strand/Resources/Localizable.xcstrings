@@ -835708,6 +835708,122 @@
           }
         }
       }
+    },
+    "Wearable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracker"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo vestible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objet connecté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo indossabile"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenie noszone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo vestível"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Носимое устройство"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "穿戴设备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "穿戴裝置"
+          }
+        }
+      }
+    },
+    "NOOP reads one wearable from Apple Health so two never mix. Automatic keeps the one that measured the most nights. A change reads that wearable's history again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP liest ein Wearable aus Apple Health, damit sich zwei nie vermischen. Automatisch behält das, das die meisten Nächte gemessen hat. Ein Wechsel liest den Verlauf dieses Wearables neu ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lee un solo dispositivo de Apple Health para que dos nunca se mezclen. Automático conserva el que midió más noches. Un cambio vuelve a leer el historial de ese dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lit un seul objet connecté dans Apple Health pour que deux ne se mélangent jamais. Automatique garde celui qui a mesuré le plus de nuits. Un changement relit l’historique de cet objet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP legge un solo dispositivo da Apple Health, così due non si mescolano mai. Automatico tiene quello che ha misurato più notti. Un cambio rilegge la cronologia di quel dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP czyta jedno urządzenie z Apple Health, aby dwa nigdy się nie mieszały. Automatycznie zostaje to, które zmierzyło najwięcej nocy. Zmiana wczytuje historię tego urządzenia od nowa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP lê um só dispositivo do Apple Health para que dois nunca se misturem. Automático mantém o que mediu mais noites. Uma mudança volta a ler o histórico desse dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP читает одно носимое устройство из Apple Health, чтобы данные двух никогда не смешивались. «Автоматически» оставляет то, что измерило больше всего ночей. При смене история этого устройства читается заново."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 只从 Apple 健康读取一个穿戴设备，两个设备的数据绝不混在一起。“自动”保留测量夜晚最多的那个。更换后会重新读取该设备的历史。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 只從 Apple 健康讀取一個穿戴裝置，兩個裝置的資料絕不混在一起。「自動」保留測量夜晚最多的那個。更換後會重新讀取該裝置的歷史。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

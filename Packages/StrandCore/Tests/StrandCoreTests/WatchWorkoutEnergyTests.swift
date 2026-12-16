@@ -154,10 +154,34 @@ final class WatchWorkoutEnergyTests: XCTestCase {
         return (inside.reduce(0) { $0 + $1.activeKcal }, day)
     }
 
-    func testTheAppleWatchsRunIsPricedWithItsOwnEnergy() async throws {
-        let result = try await refresh(activeDeviceId: HealthPlatformDevice.appleWatch,
-                                       hrDevice: HealthPlatformDevice.appleWatch)
-        XCTAssertEqual(result.inside, 400, accuracy: 1e-6, "the run's training share is Apple's own figure")
+    /// AI-41: a day only the watch measured is left to the watch's own calories (owner decision 2026-12-09), so
+    /// the model writes nothing for it and removes what it stored before; Apple's day carries the run's 400 kcal.
+    func testADayOnlyTheAppleWatchMeasuredIsLeftToTheWatchsOwnCalories() async throws {
+        let store = try await WhoopStore.inMemory()
+        let midnight = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_795_219_200))
+        let dayStart = Int(midnight.timeIntervalSince1970)
+        let watch = HealthPlatformDevice.appleWatch
+        let samples = stride(from: dayStart + 8 * 3_600, to: dayStart + 20 * 3_600, by: 300).map {
+            HRSample(ts: $0, bpm: 70)
+        }
+        try await store.insert(Streams(hr: samples), deviceId: watch)
+        let day = StoreReader.localDayKey(midnight)
+        // A model row a build before AI-41 stored for the day.
+        _ = try await store.upsertWhoopDailyEnergy([.init(day: day, rawTotalKcal: 2_500,
+            modelVersion: WhoopDailyEnergyEstimate.modelVersion, observedSeconds: 3_600, inferredSeconds: 0,
+            modeledSeconds: 0, uncertaintyFraction: 0.2, weightKg: 80, weightSource: .profile)], deviceId: watch)
+        let reader = StoreReader(store: store, activeDeviceId: watch, registeredWhoopIds: [])
+        let inputs = EnergyModelRefresh.Inputs(dailyRows: [], manualVO2: nil, activityLevelOverride: nil,
+                                               calibrationEnabled: false, refreshMaxDays: 2,
+                                               dismissedDetectedSpans: [], latestPeakMET: nil)
+        let outcome = await EnergyModelRefresh.perform(
+            reader: reader, days: 2, profile: profile, now: Date(timeIntervalSince1970: TimeInterval(dayStart + 22 * 3_600)),
+            inputs: inputs, stepCache: EnergyStepMovementCache())
+        XCTAssertTrue(outcome.ok)
+        let buckets = try await store.whoopEnergyBuckets(deviceId: watch, day: day)
+        let daily = try await store.whoopDailyEnergy(deviceId: watch, from: day, to: day)
+        XCTAssertTrue(buckets.isEmpty)
+        XCTAssertTrue(daily.isEmpty, "the model row stored before is removed")
     }
 
     func testAStrapWearersRunKeepsTheModelsPrice() async throws {

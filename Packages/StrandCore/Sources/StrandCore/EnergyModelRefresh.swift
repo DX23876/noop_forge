@@ -91,6 +91,12 @@ public enum EnergyModelRefresh {
         public let wroteWindow: Bool
     }
 
+    /// The local days with heart rate on which no strap measured anything: only the watch did.
+    static func watchOnlyDays(allBuckets: [Int], strapBuckets: [Int]) -> Set<String> {
+        func day(_ ts: Int) -> String { StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(ts))) }
+        return Set(allBuckets.map(day)).subtracting(strapBuckets.map(day))
+    }
+
     typealias EnergyWorkoutInterval = (start: Int, end: Int, kind: EnergyWorkoutKind,
                                        onFoot: Bool, tableMET: Double, recordedActiveKcal: Double?)
 
@@ -166,6 +172,20 @@ public enum EnergyModelRefresh {
                                                         measuredBucketStarts: measured, windowEnd: to)
             pricedSessions = Self.recordedSessionsPriced(intervals: workoutIntervals, shares: recordedShares)
         }
+        // A day only the wearer's watch measured takes the watch's own calories from Apple Health or Health
+        // Connect (owner decision 2026-12-09): the model is not run for it and a figure stored before is removed,
+        // so every energy reader falls to the platform's day as for any day without strap data. A day a strap
+        // measured, also before a device change, keeps the model.
+        var watchOnly: Set<String> = []
+        if HealthPlatformDevice.isHealthPlatform(deviceId) {
+            let strapIds = reader.rawPhysiologyReadIds.filter { !HealthPlatformDevice.isHealthPlatform($0) }
+            let strapBuckets = await reader.hrBuckets(deviceIds: strapIds, from: from, to: to, bucketSeconds: 300)
+                .filter { $0.bpm.isFinite && $0.conf >= 0.5 }.map(\.ts)
+            watchOnly = Self.watchOnlyDays(allBuckets: hr.map(\.ts), strapBuckets: strapBuckets)
+            if !watchOnly.isEmpty {
+                _ = try? await store.deleteWhoopEnergyDays(deviceId: deviceId, days: watchOnly.sorted())
+            }
+        }
         let bodyFatOn = await bodyFatResolver(reader: reader, for: profile.basalFormula)
 
         // The wearer's own step length, from Apple's iPhone-measured walking-step-length reading.
@@ -215,7 +235,7 @@ public enum EnergyModelRefresh {
         var evidence: [DailyActivityEvidence] = []
         let hrByDay = Dictionary(grouping: hr, by: { StoreReader.localDayKey(
             Date(timeIntervalSince1970: TimeInterval($0.ts))) })
-        for (day, rows) in hrByDay.sorted(by: { $0.key < $1.key }) {
+        for (day, rows) in hrByDay.sorted(by: { $0.key < $1.key }) where !watchOnly.contains(day) {
             var dayProfile = profile
             dayProfile.bodyFatPercent = bodyFatOn(day)
             let noon = WeightSeries.date(forDay: day)

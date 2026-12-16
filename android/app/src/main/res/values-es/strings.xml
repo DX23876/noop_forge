@@ -9126,4 +9126,6 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_sl_graph_no_hr">No hay detalle de frecuencia cardíaca para esta noche</string>
     <string name="fsp1_vo2_back_to_auto">Volver a automático</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Más sereno, con la alarma de tu teléfono</string>
+    <string name="wearable_source_title">Dispositivo vestible</string>
+    <string name="wearable_source_blurb">NOOP lee un solo dispositivo de Health Connect para que dos nunca se mezclen. Automático conserva el que midió más noches. Un cambio vuelve a leer los últimos meses de ese dispositivo.</string>
 </resources>

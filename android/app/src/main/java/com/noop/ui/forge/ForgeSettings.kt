@@ -737,7 +737,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.Devices -> DevicesSettingsPage(viewModel, onBack, stringResource(sub.titleRes))
         ForgeSettingsSub.DevicesSources -> SettingsColumn {
             PageTitle(stringResource(sub.titleRes), onBack)
-            DevicesSourcesSettings(viewModel.watchActive(), onOpen)
+            DevicesSourcesSettings(viewModel.watchActive(), onOpen, viewModel::pickWearable)
         }
         ForgeSettingsSub.FusedRecord -> ValuesBySourcePage(viewModel, onBack, stringResource(sub.titleRes))
         ForgeSettingsSub.HowNoopWorks -> Hosted(stringResource(sub.titleRes), onBack) { HowNoopWorksScreen(onClose = onBack) }

@@ -23,6 +23,21 @@ public enum HealthPlatformIngest {
         public var sleep: [SleepStage]? = nil
         public var windowStart: Int
         public var windowEnd: Int
+        /// The writers the readings came from. A reading names its writer by index into this list: the third
+        /// element of `hr` and `resp`, the fourth of `hrv`, `src` on a sleep stage or skin-temperature record.
+        /// Absent (an older host) means one writer for everything, read as before.
+        public var sources: [Source]? = nil
+        /// The wearer's pick (`HealthWearableSource.automatic` or a source key); absent is automatic.
+        public var preferredSource: String? = nil
+        /// The source the last ingest read (`Result.source`), which the automatic choice keeps while it delivers.
+        public var previousSource: String? = nil
+    }
+
+    /// One writer in Health Connect: the app's package as the key, its label and what Health Connect says it is.
+    public struct Source: Decodable, Sendable {
+        public var key: String
+        public var name: String
+        public var kind: String
     }
 
     /// One `SkinTemperatureRecord`: `deltas` are `[ts, °C change]`, `baseline` is absent when the writer gave
@@ -33,6 +48,7 @@ public enum HealthPlatformIngest {
         public var baseline: Double? = nil
         public var location: Int? = nil
         public var deltas: [[Double]] = []
+        public var src: Int? = nil
     }
 
     public struct SleepStage: Decodable, Sendable {
@@ -41,14 +57,75 @@ public enum HealthPlatformIngest {
         /// "light", "deep", "rem", "awake", "sleeping" (asleep without a stage), "inBed".
         public var stage: String
         public var source: String
+        public var src: Int? = nil
     }
 
     public struct Result: Equatable, Sendable {
         public let heartRate: Int
         public let nights: Int
+        /// The source that was read, nil when none measured anything (or the host named no sources).
+        public var source: HealthWearableSource.Candidate? = nil
+        /// Every source found in the window, for the wearer's picker.
+        public var candidates: [HealthWearableSource.Candidate] = []
+        /// The wearer's pick replaced the source read before: this window's readings were cleared and stored
+        /// from the pick, and the host should read the pick's older history too.
+        public var switched = false
+
+        public init(heartRate: Int, nights: Int, source: HealthWearableSource.Candidate? = nil,
+                    candidates: [HealthWearableSource.Candidate] = [], switched: Bool = false) {
+            self.heartRate = heartRate; self.nights = nights; self.source = source; self.candidates = candidates
+            self.switched = switched
+        }
     }
 
-    public static func ingest(_ input: Input, deviceId: String, store: WhoopStore) async throws -> Result {
+    /// Keeps only the readings of the one source `HealthWearableSource.choose` picks, so two wearables never
+    /// mix into one device. Without a source list everything is kept, as an older host sent it.
+    public static func selectingSource(_ input: Input, calendar: Calendar = .current)
+        -> (Input, HealthWearableSource.Candidate?, [HealthWearableSource.Candidate]) {
+        guard let sources = input.sources, !sources.isEmpty else { return (input, nil, []) }
+        func key(_ index: Double?) -> String? {
+            guard let index, index >= 0, Int(index) < sources.count else { return nil }
+            return sources[Int(index)].key
+        }
+        func key(_ index: Int?) -> String? { key(index.map(Double.init)) }
+        var info: [String: (name: String, kind: HealthWearableSource.Kind)] = [:]
+        for s in sources { info[s.key] = (s.name, HealthWearableSource.Kind(rawValue: s.kind) ?? .other) }
+        let hrTagged = input.hr.compactMap { r -> (source: String, ts: Int)? in
+            guard r.count >= 3, let k = key(r[2]) else { return nil }
+            return (k, Int(r[0]))
+        }
+        let sleepTagged = (input.sleep ?? []).compactMap { s -> (source: String, end: Int)? in
+            guard let k = key(s.src) else { return nil }
+            return (k, Int(s.end))
+        }
+        let candidates = HealthWearableSource.candidates(hr: hrTagged, sleep: sleepTagged, info: info,
+                                                         calendar: calendar)
+        guard let chosen = HealthWearableSource.choose(candidates, preferred: input.preferredSource,
+                                                       previous: input.previousSource) else {
+            var empty = input
+            empty.hr = []; empty.resp = []; empty.hrv = []; empty.sleep = []; empty.skinTemp = []; empty.skinTempDeltas = []
+            return (empty, nil, candidates)
+        }
+        var out = input
+        out.hr = input.hr.filter { $0.count >= 3 && key($0[2]) == chosen.key }
+        out.resp = input.resp?.filter { $0.count >= 3 && key($0[2]) == chosen.key }
+        out.hrv = input.hrv?.filter { $0.count >= 4 && key($0[3]) == chosen.key }
+        out.sleep = input.sleep?.filter { key($0.src) == chosen.key }
+        out.skinTemp = input.skinTemp?.filter { $0.count >= 4 && key($0[3]) == chosen.key }
+        out.skinTempDeltas = input.skinTempDeltas?.filter { key($0.src) == chosen.key }
+        return (out, chosen, candidates)
+    }
+
+    public static func ingest(_ given: Input, deviceId: String, store: WhoopStore) async throws -> Result {
+        let (input, chosen, candidates) = selectingSource(given)
+        // The wearer picked another wearable: what the last one wrote in this window goes, so its nights never
+        // hold two sensors. Readings outside the window stay.
+        let switched = HealthWearableSource.switched(from: given.previousSource, to: chosen?.key,
+                                                     preferred: given.preferredSource)
+        if switched {
+            try await store.clearHealthPlatformStreams(deviceId: deviceId, from: input.windowStart - 86_400,
+                                                       to: input.windowEnd)
+        }
         let hr = input.hr.compactMap { $0.count >= 2 ? HealthStreamMapping.Reading(ts: Int($0[0]), value: $0[1]) : nil }
         let resp = (input.resp ?? []).compactMap { $0.count >= 2 ? HealthStreamMapping.Reading(ts: Int($0[0]), value: $0[1]) : nil }
         let temp = (input.skinTemp ?? []).compactMap {
@@ -77,7 +154,8 @@ public enum HealthPlatformIngest {
         let sessions = HealthStreamMapping.sessions(nights: nights, heartRate: hr, hrv: hrv)
         try await store.replaceHealthPlatformSleepSessions(sessions, deviceId: deviceId,
                                                            from: input.windowStart - 86_400, to: input.windowEnd)
-        return Result(heartRate: streams.hr.count, nights: sessions.count)
+        return Result(heartRate: streams.hr.count, nights: sessions.count, source: chosen, candidates: candidates,
+                      switched: switched)
     }
 
     /// Registers the watch once it has delivered something, and makes it the active device only where no real
@@ -93,7 +171,9 @@ public enum HealthPlatformIngest {
         if result.nights > 0 { caps.insert(.sleep) }
         if hasHrv { caps.insert(.hrv) }
         let ts = Int(now.timeIntervalSince1970)
-        try registry.add(PairedDevice(id: deviceId, brand: "Health Connect", model: "Watch",
+        // The row names the wearable read ("Oura", "Galaxy Watch"), the platform's label until one was read.
+        try registry.add(PairedDevice(id: deviceId, brand: "Health Connect",
+                                      model: result.source?.name ?? existing?.model ?? "Watch",
                                       nickname: existing?.nickname, peripheralId: nil,
                                       sourceKind: .healthConnectWatch, capabilities: caps,
                                       status: existing?.status ?? .paired,

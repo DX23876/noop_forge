@@ -9195,4 +9195,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_sl_graph_no_hr">Brak szczegółów tętna dla tej nocy</string>
     <string name="fsp1_vo2_back_to_auto">Przywróć automatycznie</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Spokojniej, z budzikiem z telefonu</string>
+    <string name="wearable_source_title">Urządzenie noszone</string>
+    <string name="wearable_source_blurb">NOOP czyta jedno urządzenie z Health Connect, aby dwa nigdy się nie mieszały. Automatycznie zostaje to, które zmierzyło najwięcej nocy. Zmiana wczytuje ostatnie miesiące tego urządzenia od nowa.</string>
 </resources>

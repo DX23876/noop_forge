@@ -48,6 +48,9 @@ struct ForgeDevicesSourcesView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var intelligence: IntelligenceEngine
     @AppStorage(StepsSource.defaultsKey) private var stepsSourceRaw = StepsSource.automatic.rawValue
+    @AppStorage(HealthWearableSourceSettings.preferredKey) private var wearableRaw = HealthWearableSource.automatic
+    @EnvironmentObject private var health: HealthKitBridge
+    @EnvironmentObject private var model: AppModel
 
     var body: some View {
         ScrollView {
@@ -62,6 +65,7 @@ struct ForgeDevicesSourcesView: View {
                     link(.miBand, "figure.walk.motion", .orange, Text(verbatim: "Mi Band"))
                     link(.fusedRecord, "square.stack.3d.up.fill", .purple, Text("Values by source"))
                 }
+                wearablePicker
                 stepsSourcePicker
                 SettingsView(embedded: [.steps])
             }
@@ -80,6 +84,33 @@ struct ForgeDevicesSourcesView: View {
             SettingsLinkLabel(icon: SettingsIcon(symbol, tint: tint), title: title, info: info)
         }
         .buttonStyle(.plain)
+    }
+
+    /// Which wearable NOOP reads from Apple Health in place of a strap (`HealthWearableSource`): automatic or one
+    /// the last sync found. Shown only when more than one wrote to Health. A pick reads that wearable's history
+    /// again. The Android twin is `WearableFromCard`.
+    @ViewBuilder private var wearablePicker: some View {
+        let found = HealthWearableSourceSettings.candidates().filter { $0.kind != .phone }
+        if found.count > 1 {
+            SettingsListGroup(title: "Wearable",
+                              info: Text("NOOP reads one wearable from Apple Health so two never mix. Automatic keeps the one that measured the most nights. A change reads that wearable's history again.")) {
+                Picker(selection: $wearableRaw) {
+                    Text("Automatic").tag(HealthWearableSource.automatic)
+                    ForEach(found, id: \.key) { source in Text(verbatim: source.name).tag(source.key) }
+                } label: {
+                    Text("Wearable")
+                }
+                .pickerStyle(.menu)
+                .padding(.vertical, NoopMetrics.space1)
+            }
+            .onChange(of: wearableRaw) { _, _ in
+                Task {
+                    await HealthSyncRefreshCoordinator.run(
+                        sync: { await health.sync() },
+                        refresh: { await model.refreshAfterAppleHealthSync(authorized: health.auth == .authorized) })
+                }
+            }
+        }
     }
 
     /// The steps choices on offer. No strap, no strap count: that choice is left out while the Apple Watch is the

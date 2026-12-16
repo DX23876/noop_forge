@@ -1264,8 +1264,29 @@ final class HealthKitBridge: ObservableObject {
             // rate and wrist temperature as streams under "apple-watch", so its days score like a strap's.
             // Best-effort and bounded: a failed read leaves the stored window as it was, and one sync reads
             // at most `HealthWatchStreams.maxWindowDays` (enough for the Charge baselines).
-            let watchStart = max(start, end.addingTimeInterval(-Double(HealthWatchStreams.maxWindowDays) * 86_400))
-            if let watch = await HealthWatchStreams.collect(store: self.store, start: watchStart, end: end) {
+            var watchStart = max(start, end.addingTimeInterval(-Double(HealthWatchStreams.maxWindowDays) * 86_400))
+            let previousSource = HealthWearableSourceSettings.previous()
+            var collected = await HealthWatchStreams.collect(store: self.store, start: watchStart, end: end,
+                                                             preferred: HealthWearableSourceSettings.preferred(),
+                                                             previous: previousSource)
+            // The wearer picked another wearable: the whole read window is cleared and read again from it, so its
+            // nights never hold two sensors and it starts with its own history. Older readings stay.
+            if let first = collected,
+               HealthWearableSource.switched(from: previousSource, to: first.source?.key,
+                                             preferred: HealthWearableSourceSettings.preferred()) {
+                let full = end.addingTimeInterval(-Double(HealthWatchStreams.maxWindowDays) * 86_400)
+                _ = try? await store.clearHealthPlatformStreams(
+                    deviceId: HealthPlatformDevice.appleWatch,
+                    from: Int(full.addingTimeInterval(-86_400).timeIntervalSince1970), to: Int(end.timeIntervalSince1970))
+                if full < watchStart {
+                    watchStart = full
+                    collected = await HealthWatchStreams.collect(store: self.store, start: watchStart, end: end,
+                                                                 preferred: first.source?.key,
+                                                                 previous: first.source?.key)
+                }
+            }
+            if let watch = collected {
+                HealthWearableSourceSettings.remember(read: watch.source, candidates: watch.candidates)
                 if !watch.streams.hr.isEmpty || !watch.streams.resp.isEmpty || !watch.streams.skinTemp.isEmpty {
                     _ = try? await store.insert(watch.streams, deviceId: HealthPlatformDevice.appleWatch)
                 }

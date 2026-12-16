@@ -228,7 +228,15 @@ public enum CoreCall {
                 let r = try await HealthPlatformIngest.ingest(input, deviceId: id, store: store)
                 try await HealthPlatformIngest.register(r, deviceId: id, hasHrv: !(input.hrv ?? []).isEmpty,
                                                         store: store)
-                return CoreRead.json(["heartRate": r.heartRate, "nights": r.nights])
+                // What was read and what was found beside it, for Android's picker and its next read.
+                struct Answer: Encodable {
+                    let heartRate: Int, nights: Int, switched: Bool
+                    let source: String?, sourceName: String?
+                    let candidates: [HealthWearableSource.Candidate]
+                }
+                return CoreRead.json(Answer(heartRate: r.heartRate, nights: r.nights, switched: r.switched,
+                                            source: r.source?.key, sourceName: r.source?.name,
+                                            candidates: r.candidates))
             } catch { return #"{"error":"writeFailed"}"# }
         case "device.deleteData":
             // "Delete this device's data" and "Forget": the core's copy goes first, as `DeviceRegistry.forget`

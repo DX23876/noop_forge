@@ -67,8 +67,11 @@ enum AppleWatchDevice {
     /// Returns nil when HealthKit isn't authorized, or when no recent apple-health row carries a
     /// single usable metric (a fresh / unused watch). The capability set is the honest trim above.
     /// `now` and `addedAt` are injectable so the logic is deterministic in tests.
+    /// `sourceName` is the wearable read from Health when it is not an Apple Watch ("Oura"): the row then names
+    /// it, read through Apple Health, instead of claiming a watch (`HealthWearableSourceSettings.readName`).
     static func device(daily: [DailyMetric], apple: [AppleDaily], authorized: Bool,
-                       existing: PairedDevice? = nil, now: Date = Date()) -> PairedDevice? {
+                       existing: PairedDevice? = nil, sourceName: String? = nil,
+                       now: Date = Date()) -> PairedDevice? {
         guard authorized else { return nil }
         let caps = capabilities(daily: daily, apple: apple)
         // No usable metric from the watch yet → don't register a device that captures nothing.
@@ -77,8 +80,8 @@ enum AppleWatchDevice {
         let ts = Int(now.timeIntervalSince1970)
         return PairedDevice(
             id: deviceId,
-            brand: "Apple",
-            model: "Apple Watch",
+            brand: otherSource(sourceName) ? "Apple Health" : "Apple",
+            model: otherSource(sourceName) ? (sourceName ?? "Apple Watch") : "Apple Watch",
             // Preserve a user-set nickname + an existing pairing date across refreshes; only the
             // capability set, status and last-seen move with the freshest data.
             nickname: existing?.nickname,
@@ -89,6 +92,12 @@ enum AppleWatchDevice {
             status: existing?.status ?? .paired,
             addedAt: existing?.addedAt ?? ts,
             lastSeenAt: ts)
+    }
+
+    /// True when the wearable read from Health is named and is not an Apple Watch.
+    static func otherSource(_ name: String?) -> Bool {
+        guard let name, !name.isEmpty else { return false }
+        return name != "Apple Watch"
     }
 
     /// Apple Health starts feeding Today only when the active source is the seeded WHOOP row
@@ -124,8 +133,8 @@ enum AppleWatchDevice {
         let apple = (try? await store.appleDaily(deviceId: healthSource, from: range.from, to: range.to)) ?? []
 
         let existing = registry.devices.first(where: { $0.id == deviceId })
-        guard let device = device(daily: daily, apple: apple, authorized: authorized,
-                                  existing: existing, now: now) else { return }
+        guard let device = device(daily: daily, apple: apple, authorized: authorized, existing: existing,
+                                  sourceName: HealthWearableSourceSettings.readName(), now: now) else { return }
         registry.add(device)
     }
 

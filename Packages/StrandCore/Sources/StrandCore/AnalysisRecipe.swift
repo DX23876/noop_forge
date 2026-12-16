@@ -426,7 +426,16 @@ public enum AnalysisRecipe {
     // instead of heart rate, pace or the sport's table (`EnergyModelRefresh.recordedWorkoutShares`), so the
     // day's training share equals the session's own figure. The existing `energyHistory` step rebuilds it; a
     // strap wearer's buckets, and a strap's history read under the watch, are priced as before.
-    public static let currentVersion = 40
+    // AI-41 (2026-12-16, fork, NOOP without a strap): its own number because 13.1.0 and 13.1.1 shipped AI-40 and
+    // the watch's analysis changes above were merged after them, so a store that ran AI-40 never derived them.
+    // It carries them, and three more of the same branch: only one wearable read from Apple Health or Health
+    // Connect stands in for a strap (`HealthWearableSource`: the wearer's pick, else the one read last, else the
+    // most measured), so a ring's and a watch's readings never mix into one night or baseline; a day only the
+    // watch measured takes the platform's own calories instead of the energy model's price
+    // (`EnergyModelRefresh.watchOnlyDays`, the owner's decision of 2026-12-09), and the summaries skip the
+    // retired whole-day estimate stored beside it. The full rebuild scores every day again (a strap wearer's
+    // days do not move) and its `energyHistory` step removes a watch-only day's model rows.
+    public static let currentVersion = 41
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
     /// repairs of older recipes, which fix stored inputs rather than derive anything (`LegacyRepair`).

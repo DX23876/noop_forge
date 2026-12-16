@@ -6318,5 +6318,7 @@
   "**Your phone's alarm wakes the strap too.** Turn on “Use the phone's alarm” under Alarms and the strap follows it: on Android directly, on iPhone through a Shortcut.": "**Der Handywecker weckt auch den Strap.** Schalte unter Wecker „Wecker des Handys nutzen“ ein, dann folgt ihm der Strap: auf Android direkt, auf dem iPhone über einen Kurzbefehl.",
   "**Calmer to look at.** Only the score rings glow. Cards and rows lose their colour washes, and Settings opens on search.": "**Ruhiger fürs Auge.** Nur die Ringe leuchten noch. Karten und Zeilen verlieren ihre Farbflächen, und die Einstellungen öffnen mit der Suche.",
   "**Sleep your way.** The sleep history shows hours, efficiency, resting heart rate, HRV and more, and the night card can switch to the stages graph from the Mac.": "**Schlaf, wie du ihn sehen willst.** Der Schlafverlauf zeigt Stunden, Effizienz, Ruhepuls, HRV und mehr, und die Nachtkarte kann zum Phasen-Diagramm vom Mac wechseln.",
-  "**Exercises in your language.** All 1,324 exercises carry the names gyms in your country use.": "**Übungen in deiner Sprache.** Alle 1.324 Übungen tragen die Namen, die Studios in deinem Land benutzen."
+  "**Exercises in your language.** All 1,324 exercises carry the names gyms in your country use.": "**Übungen in deiner Sprache.** Alle 1.324 Übungen tragen die Namen, die Studios in deinem Land benutzen.",
+  "Wearable": "Tracker",
+  "NOOP reads one wearable from Apple Health so two never mix. Automatic keeps the one that measured the most nights. A change reads that wearable's history again.": "NOOP liest ein Wearable aus Apple Health, damit sich zwei nie vermischen. Automatisch behält das, das die meisten Nächte gemessen hat. Ein Wechsel liest den Verlauf dieses Wearables neu ein."
 }

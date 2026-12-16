@@ -9108,4 +9108,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_sl_graph_no_hr">No heart-rate detail for this night</string>
     <string name="fsp1_vo2_back_to_auto">Back to Auto</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Calmer, with your phone\'s alarm</string>
+    <string name="wearable_source_title">Wearable</string>
+    <string name="wearable_source_blurb">NOOP reads one wearable from Health Connect so two never mix. Automatic keeps the one that measured the most nights. A change reads that wearable\'s last months again.</string>
 </resources>

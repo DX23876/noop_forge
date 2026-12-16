@@ -24,4 +24,26 @@ extension WhoopStore {
         }
         return try await upsertSleepSessions(sessions, deviceId: deviceId)
     }
+
+    /// Removes a health-platform device's heart rate, respiratory rate and skin temperature in `[from, to)`, for
+    /// a wearer who picked another wearable: that window is read again from the new one, so its nights never
+    /// hold two sensors, and older readings outside it stay. Refuses any device that is not a health platform,
+    /// so a strap's raw samples can never go this way. Returns the rows removed.
+    @discardableResult
+    public func clearHealthPlatformStreams(deviceId: String, from: Int, to: Int) async throws -> Int {
+        guard HealthPlatformDevice.isHealthPlatform(deviceId), from < to else { return 0 }
+        return try syncWrite { db in
+            var removed = 0
+            var touched: [Int] = []
+            for table in ["hrSample", "respSample", "skinTempSample"] {
+                touched += try Int.fetchAll(db, sql: "SELECT DISTINCT ts / 86400 * 86400 FROM \(table) WHERE deviceId = ? AND ts >= ? AND ts < ?",
+                                            arguments: [deviceId, from, to])
+                try db.execute(sql: "DELETE FROM \(table) WHERE deviceId = ? AND ts >= ? AND ts < ?",
+                               arguments: [deviceId, from, to])
+                removed += db.changesCount
+            }
+            if removed > 0 { try WhoopStore.markAnalysisInputsChanged(db, deviceId: deviceId, timestamps: touched) }
+            return removed
+        }
+    }
 }

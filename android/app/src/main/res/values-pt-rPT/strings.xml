@@ -9118,4 +9118,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_sl_graph_no_hr">Sem detalhe de frequência cardíaca para esta noite</string>
     <string name="fsp1_vo2_back_to_auto">Voltar a automático</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Mais calmo, com o alarme do telemóvel</string>
+    <string name="wearable_source_title">Dispositivo vestível</string>
+    <string name="wearable_source_blurb">O NOOP lê um só dispositivo do Health Connect para que dois nunca se misturem. Automático mantém o que mediu mais noites. Uma mudança volta a ler os últimos meses desse dispositivo.</string>
 </resources>

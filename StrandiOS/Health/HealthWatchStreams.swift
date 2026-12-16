@@ -6,13 +6,14 @@ import WhoopStore
 import StrandImport
 import StrandCore
 
-/// Reads an Apple Watch's single readings out of Apple Health and hands them to the core's
-/// `HealthStreamMapping`, so the watch's days score like a strap's under the "apple-watch" device.
+/// Reads one wearable's single readings out of Apple Health and hands them to the core's
+/// `HealthStreamMapping`, so its days score like a strap's under the "apple-watch" device.
 ///
-/// Only samples the watch itself wrote are taken (heart rate, sleep stages, HRV, respiratory rate, wrist
-/// temperature): an iPhone's or a third-party app's readings stay in Health's daily totals under
-/// "apple-health", as before. Nothing NOOP wrote is read back (`HealthKitBridge.notNoopAuthored`, which in a
-/// DEBUG build lets the simulator seed through as the stand-in for a real watch).
+/// The wearable is an Apple Watch or any app that writes a ring's or band's readings (Oura, Garmin Connect,
+/// Polar Flow...). Only ONE source is read (`HealthWearableSource.choose`: the wearer's pick, else the one read
+/// last, else the most measured), so two wearables never mix into one baseline; the iPhone's own readings are
+/// never taken. Nothing NOOP wrote is read back (`HealthKitBridge.notNoopAuthored`, which in a DEBUG build lets
+/// the simulator seed through as the stand-in for a real watch).
 enum HealthWatchStreams {
     /// The window one sync reads: enough history for the Charge baselines (90 nights) with room to spare.
     static let maxWindowDays = 120
@@ -24,11 +25,15 @@ enum HealthWatchStreams {
         let nightCount: Int
         /// Test Centre "Health probe" (Sources domain): what the watch delivered, counted, never judged.
         let probeLine: String
+        /// The source read, nil when no wearable measured anything in the window.
+        let source: HealthWearableSource.Candidate?
+        let candidates: [HealthWearableSource.Candidate]
     }
 
     /// The readings of `[start, end)` as streams and nights, or nil when a read failed (the sync then
     /// leaves what is stored untouched rather than replacing it with a partial window).
-    static func collect(store: HKHealthStore, start: Date, end: Date) async -> Result? {
+    static func collect(store: HKHealthStore, start: Date, end: Date, preferred: String?,
+                        previous: String?) async -> Result? {
         // Nights that end in the window began the evening before it.
         let readStart = start.addingTimeInterval(-86_400)
         guard let hr = await quantities(.heartRate, unit: .count().unitDivided(by: .minute()),
@@ -42,26 +47,44 @@ enum HealthWatchStreams {
               let sleep = await sleepSamples(store: store, start: readStart, end: end)
         else { return nil }
 
-        let hrReadings = hr.map { HealthStreamMapping.Reading(ts: Int($0.startDate.timeIntervalSince1970), value: $0.value) }
-        let respReadings = resp.map { HealthStreamMapping.Reading(ts: Int($0.startDate.timeIntervalSince1970), value: $0.value) }
-        let tempSpans = temp.map {
+        // Which wearable to read: counted over heart rate at night and sleep, decided by the core.
+        var info: [String: (name: String, kind: HealthWearableSource.Kind)] = [:]
+        for v in hr { info[v.source] = (v.sourceName, v.kind) }
+        for v in sleep { info[v.sample.source] = (v.sourceName, v.kind) }
+        let candidates = HealthWearableSource.candidates(
+            hr: hr.map { ($0.source, Int($0.startDate.timeIntervalSince1970)) },
+            sleep: sleep.map { ($0.sample.source, Int($0.sample.end.timeIntervalSince1970)) }, info: info)
+        let chosen = HealthWearableSource.choose(candidates, preferred: preferred, previous: previous)
+        let key = chosen?.key
+        let hrOwn = hr.filter { $0.source == key }
+        let respOwn = resp.filter { $0.source == key }
+        let sdnnOwn = sdnn.filter { $0.source == key }
+        let tempOwn = temp.filter { $0.source == key }
+        let sleepOwn = sleep.filter { $0.sample.source == key }.map(\.sample)
+
+        let hrReadings = hrOwn.map { HealthStreamMapping.Reading(ts: Int($0.startDate.timeIntervalSince1970), value: $0.value) }
+        let respReadings = respOwn.map { HealthStreamMapping.Reading(ts: Int($0.startDate.timeIntervalSince1970), value: $0.value) }
+        let tempSpans = tempOwn.map {
             HealthStreamMapping.SpanReading(start: Int($0.startDate.timeIntervalSince1970),
                                             end: Int($0.endDate.timeIntervalSince1970), value: $0.value)
         }
         // The watch's beat-to-beat series give the strap's own measure (RMSSD); a night that has them uses only
         // them (`nightHRV`), and Apple's SDNN stands in only where there are none.
-        let beats = await beatSeriesRMSSD(store: store, start: readStart, end: end)
-        let hrv = beats + sdnn.map {
+        let beats = key == HealthWearableSource.appleWatchKey
+            ? await beatSeriesRMSSD(store: store, start: readStart, end: end) : []
+        let hrv = beats + sdnnOwn.map {
             HealthStreamMapping.HRVReading(ts: Int($0.startDate.timeIntervalSince1970), ms: $0.value, kind: .sdnn)
         }
-        let nights = HealthSleepResolver.resolve(sleep).filter { $0.end >= start && $0.end < end }
+        let nights = HealthSleepResolver.resolve(sleepOwn).filter { $0.end >= start && $0.end < end }
         return Result(
             streams: HealthStreamMapping.streams(heartRate: hrReadings, respiratoryRate: respReadings,
                                                  wristTemperatureC: tempSpans),
             sessions: HealthStreamMapping.sessions(nights: nights, heartRate: hrReadings, hrv: hrv),
             heartRateCount: hrReadings.count, nightCount: nights.count,
             probeLine: probeLine(nights: nights, hr: hrReadings, hrv: hrv, temp: tempSpans, resp: respReadings,
-                                 writers: Set(sleep.map(\.source)), start: start, end: end))
+                                 writers: Set(sleepOwn.map(\.source)), start: start, end: end)
+                + " source=\(key ?? "none") candidates=\(candidates.count)",
+            source: chosen, candidates: candidates)
     }
 
     /// Readings per hour by day and by night, HRV readings and wrist temperatures per night, and the sleep
@@ -97,6 +120,26 @@ enum HealthWatchStreams {
         let startDate: Date
         let endDate: Date
         let value: Double
+        /// `HealthWearableSource.appleSource`'s key, name and kind for the writer.
+        let source: String
+        let sourceName: String
+        let kind: HealthWearableSource.Kind
+    }
+
+    private struct SleepValue {
+        let sample: HealthSleepResolver.Sample
+        let sourceName: String
+        let kind: HealthWearableSource.Kind
+    }
+
+    /// The writer of a sample as the core names it. A seeded DEBUG sample stands in for an Apple Watch.
+    private static func source(of sample: HKSample) -> (key: String, name: String, kind: HealthWearableSource.Kind) {
+        if isFromSeed(sample) { return (HealthWearableSource.appleWatchKey, "Apple Watch", .watch) }
+        let src = sample.sourceRevision.source
+        let found = HealthWearableSource.appleSource(bundleId: src.bundleIdentifier, name: src.name,
+                                                     productType: sample.sourceRevision.productType,
+                                                     deviceModel: sample.device?.model)
+        return (found.key, found.key == HealthWearableSource.appleWatchKey ? "Apple Watch" : src.name, found.kind)
     }
 
     private static var predicateNotNoop: NSPredicate { HealthKitBridge.notNoopAuthored }
@@ -126,9 +169,12 @@ enum HealthWatchStreams {
         do {
             let samples = try await HealthSampleWriter.query(type: type, predicate: predicate, store: store)
             return samples.compactMap { object -> Value? in
-                guard let q = object as? HKQuantitySample, isWatch(q),
+                guard let q = object as? HKQuantitySample, !HealthKitBridge.isNoopAuthored(q),
                       q.quantity.is(compatibleWith: unit) else { return nil }
-                return Value(startDate: q.startDate, endDate: q.endDate, value: q.quantity.doubleValue(for: unit))
+                let from = source(of: q)
+                guard from.kind != .phone else { return nil }
+                return Value(startDate: q.startDate, endDate: q.endDate, value: q.quantity.doubleValue(for: unit),
+                             source: from.key, sourceName: from.name, kind: from.kind)
             }
         } catch {
             // A type the wearer has not shared reads as empty, not as a failure; anything else is one.
@@ -202,14 +248,16 @@ enum HealthWatchStreams {
         func set(_ id: UUID, _ value: Double?) { values[id] = value }
     }
 
-    private static func sleepSamples(store: HKHealthStore, start: Date, end: Date) async -> [HealthSleepResolver.Sample]? {
+    private static func sleepSamples(store: HKHealthStore, start: Date, end: Date) async -> [SleepValue]? {
         guard let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [] }
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForSamples(withStart: start, end: end, options: []), predicateNotNoop])
         do {
             let samples = try await HealthSampleWriter.query(type: type, predicate: predicate, store: store)
-            return samples.compactMap { object -> HealthSleepResolver.Sample? in
-                guard let s = object as? HKCategorySample, isWatch(s) else { return nil }
+            return samples.compactMap { object -> SleepValue? in
+                guard let s = object as? HKCategorySample, !HealthKitBridge.isNoopAuthored(s) else { return nil }
+                let from = source(of: s)
+                guard from.kind != .phone else { return nil }
                 let stage: HealthSleepResolver.Stage
                 switch s.value {
                 case HKCategoryValueSleepAnalysis.asleepDeep.rawValue: stage = .deep
@@ -219,9 +267,10 @@ enum HealthWatchStreams {
                 case HKCategoryValueSleepAnalysis.awake.rawValue: stage = .awake
                 default: return nil
                 }
-                let source = s.sourceRevision.source
-                return .init(start: s.startDate, end: s.endDate,
-                             source: source.bundleIdentifier + "|" + source.name, isWatch: true, stage: stage)
+                // The resolver groups by writer; only one source is kept, so its key is the writer.
+                return SleepValue(sample: .init(start: s.startDate, end: s.endDate, source: from.key,
+                                                isWatch: from.kind == .watch, stage: stage),
+                                  sourceName: from.name, kind: from.kind)
             }
         } catch {
             if (error as? HKError)?.code == .errorAuthorizationNotDetermined

@@ -9048,4 +9048,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_sl_graph_no_hr">Keine Herzfrequenzdetails für diese Nacht</string>
     <string name="fsp1_vo2_back_to_auto">Zurück auf Auto</string>
     <string name="l10n_app_changelog_calmer_with_your_phone_s_alarm_4314197a">Ruhiger, mit dem Wecker deines Handys</string>
+    <string name="wearable_source_title">Tracker</string>
+    <string name="wearable_source_blurb">NOOP liest ein Wearable aus Health Connect, damit sich zwei nie vermischen. Automatisch behält das, das die meisten Nächte gemessen hat. Ein Wechsel liest die letzten Monate dieses Wearables neu ein.</string>
 </resources>

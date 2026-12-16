@@ -50,7 +50,8 @@ import kotlinx.coroutines.withContext
  * of their own here; Apple Health shows the history imported from a phone's health store.
  */
 @Composable
-internal fun DevicesSourcesSettings(watch: Boolean, onOpen: (ForgeSettingsSub) -> Unit) {
+internal fun DevicesSourcesSettings(watch: Boolean, onOpen: (ForgeSettingsSub) -> Unit,
+                                    onPickWearable: (String) -> Unit = {}) {
     val indigo = ForgeTokens.Color.systemIndigo.resolve()
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
         HubRow(Icons.Rounded.DeviceHub, indigo, stringResource(R.string.nav_devices),
@@ -68,9 +69,45 @@ internal fun DevicesSourcesSettings(watch: Boolean, onOpen: (ForgeSettingsSub) -
         HubRow(Icons.Rounded.Layers, ForgeTokens.Color.systemPurple.resolve(), stringResource(R.string.fsp2_values_title),
                stringResource(R.string.fsp2_values_detail)) { onOpen(ForgeSettingsSub.FusedRecord) }
     }
+    WearableFromCard(onPickWearable)
     StepsFromCard(watch)
     // Step correction and the estimate under the source, as iOS's data sources page (`SettingsView(embedded: [.steps])`).
     StepsCard(onOpen)
+}
+
+/**
+ * Which wearable NOOP reads from Health Connect in place of a strap (`HealthWearableSource` in the core): automatic
+ * or one the last import found. Shown only when more than one wrote there. A pick reads that wearable's last months
+ * again ([AppViewModel.pickWearable]). The iPhone twin is `ForgeDevicesSourcesView.wearablePicker`.
+ */
+@Composable
+private fun WearableFromCard(onPick: (String) -> Unit) {
+    val context = LocalContext.current
+    var found by remember { mutableStateOf(emptyList<com.noop.core.WearableSourcePrefs.Candidate>()) }
+    var chosen by remember { mutableStateOf(com.noop.core.WearableSourcePrefs.AUTOMATIC) }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            found = com.noop.core.WearableSourcePrefs.candidates(context)
+            chosen = com.noop.core.WearableSourcePrefs.preferred(context)
+        }
+    }
+    if (found.size < 2) return
+    SettingsCard(title = stringResource(R.string.wearable_source_title),
+                 blurb = stringResource(R.string.wearable_source_blurb)) {
+        val options = listOf(com.noop.core.WearableSourcePrefs.AUTOMATIC to stringResource(R.string.forge_steps_auto)) +
+            found.map { it.key to it.name }
+        options.forEach { (key, label) ->
+            Row(Modifier.fillMaxWidth()
+                    .selectable(selected = key == chosen, role = Role.RadioButton) {
+                        if (chosen != key) { chosen = key; onPick(key) }
+                    }
+                    .padding(vertical = ForgeMetrics.space1),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(label, Modifier.weight(1f), color = Palette.textPrimary)
+                if (key == chosen) Icon(Icons.Rounded.Check, null, tint = Palette.accent)
+            }
+        }
+    }
 }
 
 /**

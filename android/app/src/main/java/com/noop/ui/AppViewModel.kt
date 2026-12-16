@@ -3415,6 +3415,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * The wearer picked another wearable in Health Connect ([com.noop.core.WearableSourcePrefs]): its last four
+     * months are read again, the window the core clears from the wearable read before (`HealthWearableSource`).
+     * The iPhone twin re-reads 120 days on the same pick.
+     */
+    fun pickWearable(key: String) {
+        com.noop.core.WearableSourcePrefs.setPreferred(appContext, key)
+        viewModelScope.launch { runHealthConnectImport(months = 4) }
+    }
+
     // MARK: - "Fetch now" from every connected source (the pull gesture)
 
     /** When each source was last asked, so the core's floor can hold off a drumbeat of pulls. In memory:

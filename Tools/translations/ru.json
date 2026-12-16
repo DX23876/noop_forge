@@ -6294,5 +6294,7 @@
   "**Your phone's alarm wakes the strap too.** Turn on “Use the phone's alarm” under Alarms and the strap follows it: on Android directly, on iPhone through a Shortcut.": "**Будильник телефона будит и браслет.** Включите «Использовать будильник телефона» в разделе «Будильники», и браслет будет следовать ему: на Android напрямую, на iPhone через быструю команду.",
   "**Calmer to look at.** Only the score rings glow. Cards and rows lose their colour washes, and Settings opens on search.": "**Спокойнее для глаз.** Светятся только кольца оценок. Карточки и строки теряют цветную заливку, а Настройки открываются с поиска.",
   "**Sleep your way.** The sleep history shows hours, efficiency, resting heart rate, HRV and more, and the night card can switch to the stages graph from the Mac.": "**Сон по-вашему.** История сна показывает часы, эффективность, пульс в покое, ВСР и другое, а карточка ночи может переключиться на график стадий с Mac.",
-  "**Exercises in your language.** All 1,324 exercises carry the names gyms in your country use.": "**Упражнения на вашем языке.** Все 1324 упражнения носят названия, принятые в залах вашей страны."
+  "**Exercises in your language.** All 1,324 exercises carry the names gyms in your country use.": "**Упражнения на вашем языке.** Все 1324 упражнения носят названия, принятые в залах вашей страны.",
+  "Wearable": "Носимое устройство",
+  "NOOP reads one wearable from Apple Health so two never mix. Automatic keeps the one that measured the most nights. A change reads that wearable's history again.": "NOOP читает одно носимое устройство из Apple Health, чтобы данные двух никогда не смешивались. «Автоматически» оставляет то, что измерило больше всего ночей. При смене история этого устройства читается заново."
 }
