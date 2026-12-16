@@ -70,28 +70,27 @@ public enum FoodBlockMatch {
     /// Protein, fat and carbohydrate agree within 40 % of the larger value or 5 g.
     public static let macroShare = 0.40, macroFloorG = 5.0
 
+    /// A difference that changes the line by at most this much energy is not worth a question: 8 g of garlic at
+    /// 140 or at 97 kcal per 100 g.
+    public static let kcalImmaterial = 15.0
+
     /// Whether the chat's values per 100 g agree with `food`. A value the chat did not state, or the food does
-    /// not carry, is not held against it.
-    public static func agrees(_ check: FoodBlock.Check, with food: FoodItem) -> Bool {
+    /// not carry, is not held against it. With `grams`, an energy difference too small to matter at that amount
+    /// passes as well.
+    public static func agrees(_ check: FoodBlock.Check, with food: FoodItem, grams: Double? = nil) -> Bool {
         func close(_ a: Double?, _ b: Double?, share: Double, floor: Double) -> Bool {
             guard let a, let b else { return true }
             return abs(a - b) <= max(floor, share * max(a, b))
         }
-        return close(check.kcal, food.per100g[.energyKcal], share: kcalShare, floor: kcalFloor)
+        let kcalClose = close(check.kcal, food.per100g[.energyKcal], share: kcalShare, floor: kcalFloor)
+            || (grams.map { g in
+                guard let a = check.kcal, let b = food.per100g[.energyKcal] else { return false }
+                return abs(a - b) * g / 100 <= kcalImmaterial
+            } ?? false)
+        return kcalClose
             && close(check.proteinG, food.per100g[.proteinG], share: macroShare, floor: macroFloorG)
             && close(check.fatG, food.per100g[.fatG], share: macroShare, floor: macroFloorG)
             && close(check.carbsG, food.per100g[.carbsG], share: macroShare, floor: macroFloorG)
-    }
-
-    /// How far the chat's values are from `food`, each nutrient as a share of the larger value, to pick the
-    /// closest among foods of one name.
-    static func distance(_ check: FoodBlock.Check, _ food: FoodItem) -> Double {
-        func part(_ a: Double?, _ b: Double?) -> Double {
-            guard let a, let b, max(a, b) > 0 else { return 0 }
-            return abs(a - b) / max(a, b)
-        }
-        return part(check.kcal, food.per100g[.energyKcal]) * 2 + part(check.proteinG, food.per100g[.proteinG])
-            + part(check.fatG, food.per100g[.fatG]) + part(check.carbsG, food.per100g[.carbsG])
     }
 
     // MARK: Search words
@@ -320,11 +319,13 @@ public enum FoodBlockMatch {
         var chosen = ranked[0].0
         var sure = !loose
         if let check = line.check, !check.isEmpty {
-            // Among foods that fit about as well as the best one, the closest to the chat's values: beef mince
-            // over a mince of pork and beef. Then the check decides the colour.
+            // Among foods that fit about as well as the best one, the best named one the chat's values agree with:
+            // beef mince over a mince of pork and beef. The values only pick between names; they never let a worse
+            // name win over a better one that agrees too (egg pasta over egg-free pasta for 3 kcal). Then the check
+            // decides the colour.
             let best = ranked[0].1
             let near = ranked.filter { $0.1 <= best + 1 }.map(\.0)
-            if let agreeing = near.filter({ agrees(check, with: $0) }).min(by: { distance(check, $0) < distance(check, $1) }) {
+            if let agreeing = near.first(where: { agrees(check, with: $0, grams: line.grams) }) {
                 chosen = agreeing
                 reasons.append(.checked)
                 sure = true
