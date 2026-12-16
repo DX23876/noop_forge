@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 6,
+    "reported": 7,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Android: App permanently hangs after enabling weigh-in reminder"
     }
   ],
-  "generated": "2026-12-16T16:16:22Z",
+  "generated": "2026-12-16T17:48:00Z",
   "issues": [
+    {
+      "n": 133,
+      "opened": "2026-12-16",
+      "status": "reported",
+      "title": "iOS: Editing sleep times fails with \"syncing the time failed\" (13.1)"
+    },
     {
       "n": 132,
       "opened": "2026-12-16",
