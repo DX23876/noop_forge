@@ -1,5 +1,6 @@
 import Foundation
 @preconcurrency import UserNotifications
+import StrandCore
 
 /// A heads-up before and on the first likely fertile day of the cycle (tester request, 2026-11).
 ///

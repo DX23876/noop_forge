@@ -1,5 +1,6 @@
 import Foundation
 import UserNotifications
+import StrandCore
 #if os(iOS)
 import UIKit
 #endif

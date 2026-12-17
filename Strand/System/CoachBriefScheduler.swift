@@ -1,5 +1,6 @@
 import Foundation
 @preconcurrency import UserNotifications
+import StrandCore
 #if os(iOS)
 import BackgroundTasks
 import WidgetKit
