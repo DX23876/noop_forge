@@ -119,7 +119,7 @@ struct CoachLetterView: View {
             } label: {
                 Label(misfit ? CoachLetterFeedback.markedTitle : CoachLetterFeedback.askTitle,
                       systemImage: misfit ? "checkmark.circle" : "hand.thumbsdown")
-                    .font(StrandFont.subheadline)
+                    .font(StrandFont.subhead)
             }
             .buttonStyle(.plain)
             .foregroundStyle(misfit ? StrandPalette.textSecondary : StrandPalette.accent)
