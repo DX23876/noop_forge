@@ -1262,7 +1262,7 @@
     <string name="l10n_settings_screen_diagnostics_3af2279f">Diagnósticos</string>
     <string name="l10n_settings_screen_disconnect_ed28e068">Desconectar</string>
     <string name="l10n_settings_screen_download_a479c9c3">Descargar</string>
-    <string name="l10n_settings_screen_effort_scale_81afa9ef">Escala de esfuerzo</string>
+    <string name="l10n_settings_screen_effort_scale_81afa9ef">Escala de Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Exportar crudo + tronco (palabra empaquetada)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Exportar datos en bruto del sensor (CSV)</string>
     <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Siente el tiempo actual como una secuencia de zumbidos (#460). No hace nada a menos que su correa esté conectada.</string>
@@ -2495,7 +2495,7 @@
     <string name="coach_key_rejected_hint">Pega la clave corregida. Tu conversación se conserva.</string>
     <string name="coach_key_rejected_placeholder">Pega tu clave de %1$s</string>
     <string name="coach_key_rejected_action">Actualizar clave</string>
-    <string name="coach_consent_on">Activado: tu carga, descanso, HRV y entrenamientos se envían al proveedor, cada entrenamiento con su deporte, duración, distancia y frecuencia cardíaca.</string>
+    <string name="coach_consent_on">Activado: tu Recovery, tu Sleep, tu VFC y tus entrenamientos se envían al proveedor, cada entrenamiento con su deporte, duración, distancia y frecuencia cardíaca.</string>
     <string name="coach_consent_off">Desactivado: el coach responde en general y no envía ninguna de tus métricas.</string>
     <string name="l10n_app_changelog_a_today_screen_you_arrange_yourself_6194ccd0">Una pantalla de Hoy que organizas tú, el estrés en la pantalla de inicio y copias de seguridad que se comprueban solas</string>
     <string name="l10n_stress_screen_scored_through_1_s_later_hours_fbb7d6c7">Puntuado hasta las %1$s. Las horas posteriores necesitan más muestras de frecuencia cardiaca.</string>

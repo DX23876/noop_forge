@@ -1516,7 +1516,7 @@
     <string name="l10n_settings_screen_diagnostics_3af2279f">Diagnostica</string>
     <string name="l10n_settings_screen_disconnect_ed28e068">Disconnetti</string>
     <string name="l10n_settings_screen_download_a479c9c3">Scarica</string>
-    <string name="l10n_settings_screen_effort_scale_81afa9ef">Scala dello sforzo</string>
+    <string name="l10n_settings_screen_effort_scale_81afa9ef">Scala dello Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Esporta dati grezzi + registro (coppia abbinata)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Esporta i dati grezzi del sensore (CSV)</string>
     <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Senti l\'ora attuale come una sequenza di vibrazioni (#460). Non fa nulla se la fascia non è collegata.</string>
@@ -2463,7 +2463,7 @@
     <string name="coach_key_rejected_hint">Incolla la chiave corretta. La tua conversazione viene mantenuta.</string>
     <string name="coach_key_rejected_placeholder">Incolla la tua chiave %1$s</string>
     <string name="coach_key_rejected_action">Aggiorna chiave</string>
-    <string name="coach_consent_on">Attivo: carica, riposo, HRV e allenamenti vengono inviati al provider, ogni allenamento con sport, durata, distanza e frequenza cardiaca.</string>
+    <string name="coach_consent_on">Attivo: Recovery, Sleep, HRV e allenamenti vengono inviati al fornitore, ogni allenamento con sport, durata, distanza e frequenza cardiaca.</string>
     <string name="coach_consent_off">Off, il coach risponde in modo generico e non invia nessuna delle tue metriche.</string>
     <string name="l10n_app_changelog_a_today_screen_you_arrange_yourself_6194ccd0">Una schermata Oggi che organizzi tu, lo stress nella schermata Home e backup che si verificano da soli</string>
     <string name="l10n_stress_screen_scored_through_1_s_later_hours_fbb7d6c7">Calcolato fino alle %1$s. Le ore successive richiedono più campioni di frequenza cardiaca.</string>

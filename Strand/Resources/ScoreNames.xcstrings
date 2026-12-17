@@ -123,6 +123,17 @@
       },
       "extractionState" : "manual"
     },
+    "A lower resting heart rate usually means a higher charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein niedrigerer Ruhepuls bedeutet meist eine höhere Erholung."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "A new max heart rate normally counts from today. This recalculates Effort, zones and workouts of the last 21 days with %lld bpm. Raw data and your corrections stay unchanged." : {
       "localizations" : {
         "de" : {
@@ -261,6 +272,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gilt ab jetzt; bereits berechnete Belastungswerte bleiben, wie sie sind."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Ask about your charge, effort, rest and workouts, grounded in your own numbers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frag nach deiner Erholung, deiner Belastung, deinem Schlaf und deinen Workouts, gestützt auf deine eigenen Zahlen."
           }
         }
       },
@@ -739,6 +761,39 @@
       },
       "extractionState" : "manual"
     },
+    "Charge was measured the next morning." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung wurde am nächsten Morgen gemessen."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Charge was measured the same day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung wurde am selben Tag gemessen."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Charge was measured two days later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung wurde zwei Tage später gemessen."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Charge weighs your HRV against your personal baseline (~55%%), resting heart rate (~20%%), rest quality (~15%%), respiration (~5%%) and skin-temperature deviation (~5%%). Effort is a 0-%@ cardiovascular load from time in heart-rate zones. Rest is staged from movement and heart rate. Everything is computed here from the strap's raw data. It works for any day NOOP collected raw streams." : {
       "localizations" : {
         "de" : {
@@ -981,6 +1036,28 @@
       },
       "extractionState" : "manual"
     },
+    "Charge: %lld on average, %@ against the week before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholung: im Schnitt %1$lld, %2$@ gegenüber der Woche davor."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Charge: %lld on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholung: im Schnitt %lld."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Charge: how recovered are you?" : {
       "localizations" : {
         "de" : {
@@ -1020,6 +1097,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tag %lld deiner ersten Woche. NOOP lernt deine üblichen Werte aus deinen Nächten. Erholung erscheint nach vier davon."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Days with “%1$@” in the journal: Charge %2$@ on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage mit „%1$@“ im Journal: Erholung im Schnitt %2$@."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Days without it: Charge %@ on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage ohne: Erholung im Schnitt %@."
           }
         }
       },
@@ -1201,6 +1300,17 @@
       },
       "extractionState" : "manual"
     },
+    "Effort scale" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastungsskala"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Effort so far" : {
       "localizations" : {
         "de" : {
@@ -1366,6 +1476,17 @@
       },
       "extractionState" : "manual"
     },
+    "Heart-rate variability as the engine behind your charge score." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenzvariabilität als Motor hinter deinem Erholungswert."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "How Charge is calculated" : {
       "localizations" : {
         "de" : {
@@ -1454,6 +1575,17 @@
       },
       "extractionState" : "manual"
     },
+    "How closely a good night tracks next-morning charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie eng eine gute Nacht mit der Erholung am nächsten Morgen zusammenhängt."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "How much cardiovascular work the last 7 days asked of you, against your own level over the last 28 days. It is a percentage, not a score: +18 % means the recent week ran about a fifth above your usual.\n\nThe underlying signal is Effort, derived from heart rate and time in intensity zones using TRIMP. Moving time stays separate because sixty easy minutes and sixty threshold minutes are equal duration but very different cardiovascular loads.\n\nRest days count as zeros. Neither direction is good or bad on its own: a higher week can be a planned build or too much, and the load alone cannot tell those apart. Charge and your own session rating add that context. It stays blank until there are two weeks of history." : {
       "localizations" : {
         "de" : {
@@ -1493,6 +1625,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wie viel Krafttraining diese Woche im Vergleich zu deinem eigenen Niveau der letzten vier Wochen verlangt hat. Es ist ein Prozentsatz, kein Score: +18 % bedeutet etwa ein Fünftel über deinem üblichen Niveau.\n\nGrundlage sind ARBEITSSÄTZE, gewichtet nach Nähe zum Muskelversagen – dieselbe Gewichtung wie in der Muskelkarte. Zehn lockere Sätze sind nicht zehn harte.\n\nBewusst keine Tonnage: Sätze × Wiederholungen × Kilo bewertet 4 × 10 mit 100 kg höher als 5 × 3 mit 180 kg, obwohl die Dreier schwerer, näher am Limit und erholungsintensiver sein können. Tonnage bleibt daher eine Statistik.\n\nKeine Richtung ist allein gut oder schlecht. Mehr als üblich kann Aufbau oder Überlastung sein; die Last allein unterscheidet das nicht. Erholung liefert den Kontext."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "How much one day's charge carries into the next." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viel der Erholung eines Tages in den nächsten hinüberreicht."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "How's my charge trending?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie entwickelt sich meine Erholung?"
           }
         }
       },
@@ -1570,6 +1724,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live-Gerätedaten über Bluetooth FTMS. Kein Schlaf, keine Erholung, keine Hauttemperatur, kein SpO₂. Belastung braucht die Herzfrequenz des Geräts; ohne sie protokolliert die Sitzung nur die Gerätemetriken."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Log behaviours above. After a few days of answers, NOOP ranks how each one moves your charge, HRV and rest. Importing a WHOOP export (which includes its journal) backfills history instantly." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag oben Verhaltensweisen ein. Nach ein paar Tagen mit Antworten zeigt NOOP, wie jede davon deine Erholung, HRV und deinen Schlaf bewegt. Ein importierter WHOOP-Export (mit seinem Journal) füllt den Verlauf sofort."
           }
         }
       },
@@ -1691,6 +1856,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOOP lernt deine üblichen Werte aus deinen eigenen Nächten. Nach vier Nächten hat die Erholung einen ersten Normalwert, nach zwei Wochen ist sie ganz eingespielt."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "NOOP scores your charge, effort and rest itself: on-device, no cloud." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP berechnet deine Erholung, deine Belastung und deinen Schlaf selbst: auf dem Gerät, ohne Cloud."
           }
         }
       },
@@ -1834,6 +2010,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nichts, was der Zyklus erklärt, bremst dich jetzt. Plane harte Einheiten nach deiner Erholung, nicht nach dem Kalender."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Of your %lld most similar nights, Charge the next morning was %lld on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach deinen %lld ähnlichsten Nächten lag die Erholung am Morgen im Schnitt bei %lld."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "On: your charge, rest, HRV and workouts are shared with the provider for tailored coaching." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An: Deine Erholung, dein Schlaf, deine HRV und deine Workouts werden für passendes Coaching mit dem Anbieter geteilt."
           }
         }
       },
@@ -2950,6 +3148,17 @@
       },
       "extractionState" : "manual"
     },
+    "Your live heart rate is working from the strap, and charge, effort and rest build from it over your next few nights of wear, sharpening as it learns your baseline. Want your full history instantly? Import your WHOOP export in Data Sources and it backfills in about a minute." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Live-Herzfrequenz kommt bereits vom Strap, und Erholung, Belastung und Schlaf bauen sich daraus über die nächsten Nächte am Handgelenk auf und werden genauer, während er deinen Normalwert lernt. Willst du deinen vollen Verlauf sofort? Importiere deinen WHOOP-Export unter „Datenquellen“, und er füllt sich in etwa einer Minute rückwirkend."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
     "Your pulse during the day is often much higher than at night, and some medicines raise or lower it. If you take one, Effort is counted from how hard it feels and from your steps. The answer stays on this phone." : {
       "localizations" : {
         "de" : {
@@ -3022,6 +3231,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ziel-Belastung etwa %@"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "target effort %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel-Belastung %@"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "until your Charge is back to usual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis deine Erholung wieder normal ist"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "your Charge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deine Erholung"
           }
         }
       },

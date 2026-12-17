@@ -1405,7 +1405,7 @@
     <string name="l10n_settings_screen_diagnostics_3af2279f">Diagnóstico</string>
     <string name="l10n_settings_screen_disconnect_ed28e068">Desconectar</string>
     <string name="l10n_settings_screen_download_a479c9c3">Transferir</string>
-    <string name="l10n_settings_screen_effort_scale_81afa9ef">Escala de esforço</string>
+    <string name="l10n_settings_screen_effort_scale_81afa9ef">Escala do Strain</string>
     <string name="l10n_settings_screen_export_raw_log_matched_pair_d65390bf">Exportar dados brutos + registo (par correspondente)</string>
     <string name="l10n_settings_screen_export_raw_sensor_data_csv_a171b81e">Exportar dados brutos do sensor (CSV)</string>
     <string name="l10n_settings_screen_feel_the_current_time_as_a_8ca41db1">Sinta a hora atual como uma sequência de zumbidos (#460). Não faz nada a menos que a tua bracelete esteja ligada.</string>
@@ -2487,7 +2487,7 @@
     <string name="coach_key_rejected_hint">Cola a chave corrigida. A tua conversa é mantida.</string>
     <string name="coach_key_rejected_placeholder">Cola a tua chave %1$s</string>
     <string name="coach_key_rejected_action">Atualizar chave</string>
-    <string name="coach_consent_on">Ligado: a tua carga, descanso, VFC e treinos são enviados ao fornecedor, cada treino com o desporto, duração, distância e frequência cardíaca.</string>
+    <string name="coach_consent_on">Ligado: a tua Recovery, o teu Sleep, a tua VFC e os teus treinos são enviados ao fornecedor, cada treino com o desporto, duração, distância e frequência cardíaca.</string>
     <string name="coach_consent_off">Desligado: o coach responde de forma geral e não envia nenhuma das tuas métricas.</string>
     <string name="l10n_app_changelog_a_today_screen_you_arrange_yourself_6194ccd0">Um ecrã Hoje que organiza a seu gosto, o stress no ecrã principal e cópias de segurança que se verificam a si próprias</string>
     <string name="l10n_stress_screen_scored_through_1_s_later_hours_fbb7d6c7">Avaliado até às %1$s. As horas seguintes precisam de mais amostras de frequência cardíaca.</string>

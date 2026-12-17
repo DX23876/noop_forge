@@ -55338,61 +55338,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ziel-Effort %@"
+            "value" : "Ziel-Strain %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "target effort %@"
+            "value" : "target Strain %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "esfuerzo objetivo %@"
+            "value" : "Strain objetivo %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "effort visé %@"
+            "value" : "Strain visé %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sforzo obiettivo %@"
+            "value" : "Strain obiettivo %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "docelowy wysiłek %@"
+            "value" : "docelowy Strain %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "esforço alvo %@"
+            "value" : "Strain alvo %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "целевое усилие %@"
+            "value" : "целевой Strain %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目标消耗 %@"
+            "value" : "目标 Strain %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目標消耗 %@"
+            "value" : "目標 Strain %@"
           }
         }
       }
@@ -70890,49 +70890,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fuerza en el esfuerzo"
+            "value" : "Fuerza en el Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Force dans l’effort"
+            "value" : "La force dans le Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forza nello sforzo"
+            "value" : "La forza nello Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siła w wysiłku"
+            "value" : "Siła w Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Força no esforço"
+            "value" : "Força no Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сила в усилии"
+            "value" : "Сила в Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "力量计入Strain"
+            "value" : "Strain 中的力量训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "力量計入Strain"
+            "value" : "Strain 中的力量訓練"
           }
         },
         "en" : {
@@ -94680,7 +94680,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: %@ de Recovery"
+            "value" : "%1$@: %2$@ de Recovery"
           }
         },
         "fr" : {
@@ -94692,13 +94692,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ di carica"
+            "value" : "%1$@: %2$@ di Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ z Recovery"
+            "value" : "%1$@: %2$@ Recovery"
           }
         },
         "pt-PT" : {
@@ -94710,7 +94710,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ заряда"
+            "value" : "%1$@: %2$@ Recovery"
           }
         },
         "zh-Hans" : {
@@ -129651,52 +129651,58 @@
             "value" : "Ein niedrigerer Ruhepuls bedeutet meist eine höhere Recovery."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lower resting heart rate usually means a higher Recovery."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una frecuencia cardíaca en reposo más baja suele significar una carga más alta."
+            "value" : "Una frecuencia cardíaca en reposo más baja suele significar una Recovery más alta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une fréquence cardiaque au repos plus basse signifie généralement une charge plus élevée."
+            "value" : "Une fréquence cardiaque au repos plus basse signifie généralement une Recovery plus élevée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una frequenza cardiaca a riposo più bassa di solito significa una carica più alta."
+            "value" : "Una frequenza cardiaca a riposo più bassa di solito significa una Recovery più alta."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niższe tętno spoczynkowe zwykle oznacza większe obciążenie."
+            "value" : "Niższe tętno spoczynkowe zwykle oznacza wyższe Recovery."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma frequência cardíaca em repouso mais baixa significa, geralmente, uma carga mais elevada."
+            "value" : "Uma frequência cardíaca em repouso mais baixa significa, em geral, uma Recovery mais alta."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Более низкий пульс в покое обычно означает более высокий заряд."
+            "value" : "Более низкий пульс в покое обычно означает более высокое Recovery."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静息心率越低，能量通常越高。"
+            "value" : "静息心率越低，Recovery 通常越高。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "靜息心率越低，通常能量越高。"
+            "value" : "靜息心率越低，Recovery 通常越高。"
           }
         }
       }
@@ -155125,55 +155131,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frage nach deiner Charge, Belastung, Erholung und deinen Workouts, basierend auf deinen eigenen Zahlen."
+            "value" : "Frag nach deiner Recovery, deinem Strain, deinem Sleep und deinen Workouts, gestützt auf deine eigenen Zahlen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask about your Recovery, Strain, Sleep and workouts, grounded in your own numbers."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pregunta sobre tu carga, esfuerzo, descanso y entrenamientos, basados en tus propios números."
+            "value" : "Pregunta por tu Recovery, tu Strain, tu Sleep y tus entrenamientos, con tus propios números."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posez des questions sur votre charge, votre effort, votre repos et vos entraînements, basées sur vos propres chiffres."
+            "value" : "Pose des questions sur ta Recovery, ton Strain, ton Sleep et tes entraînements, à partir de tes propres chiffres."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiedi della tua carica, dello sforzo, del riposo e degli allenamenti, basandoti sui tuoi numeri."
+            "value" : "Chiedi della tua Recovery, del tuo Strain, del tuo Sleep e dei tuoi allenamenti, partendo dai tuoi numeri."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj o obciążenie, wysiłek, odpoczynek i treningi na podstawie własnych liczb."
+            "value" : "Pytaj o swoje Recovery, Strain, Sleep i treningi, na podstawie własnych liczb."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pergunte sobre a tua carga, esforço, descanso e treinos, com base nos teus próprios números."
+            "value" : "Pergunta pela tua Recovery, o teu Strain, o teu Sleep e os teus treinos, com base nos teus próprios números."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спрашивайте о вашем заряде, усилии, отдыхе и тренировках — на основе ваших собственных данных."
+            "value" : "Спрашивай про свои Recovery, Strain, Sleep и тренировки, по твоим собственным данным."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "询问你的能量、消耗、休息和锻炼，一切都基于你自己的数据。"
+            "value" : "询问你的 Recovery、Strain、Sleep 和锻炼，一切都基于你自己的数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "詢問你的能量、消耗、休息和鍛鍊，一切都基於你自己的數據。"
+            "value" : "詢問你的 Recovery、Strain、Sleep 和鍛鍊，一切都基於你自己的數據。"
           }
         }
       }
@@ -168449,6 +168461,12 @@
             "value" : "unter deinem Normalwert, bremst die Recovery; dein niedriger Ruhepuls spricht aber eher für tiefe Ruhe als für Erschöpfung"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "below your baseline, limiting Recovery, though your low resting heart rate points to deep rest rather than fatigue"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -168495,12 +168513,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "低於你的基線，拉低 Recovery；不過你較低的靜息心率更像是深度休息，而不是疲勞"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "below your baseline, limiting Recovery, though your low resting heart rate points to deep rest rather than fatigue"
           }
         }
       }
@@ -186097,7 +186109,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery · sforzo · riposo"
+            "value" : "Recovery · Strain · Sleep"
           }
         },
         "pl" : {
@@ -186301,7 +186313,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poziom energii / Strain / Sleep"
+            "value" : "Recovery / Strain / Sleep"
           }
         },
         "pt-PT" : {
@@ -186319,13 +186331,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery / 努力 / Sleep"
+            "value" : "Recovery / Strain / Sleep"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery / 努力 / Sleep"
+            "value" : "Recovery / Strain / Sleep"
           }
         }
       }
@@ -186735,19 +186747,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Línea base de Recovery calibrándose. %@, %@. %@."
+            "value" : "Calibrando la línea base de Recovery. %1$@, %2$@. %3$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Référence de charge en cours de calibration. %1$@, %2$@. %3$@."
+            "value" : "Référence de Recovery en calibration. %1$@, %2$@. %3$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calibrazione della linea di base della carica. %1$@, %2$@. %3$@."
+            "value" : "Linea di base della Recovery in calibrazione. %1$@, %2$@. %3$@."
           }
         },
         "pl" : {
@@ -186759,25 +186771,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calibração da linha de base de carga. %1$@, %2$@. %3$@."
+            "value" : "A calibrar a linha de base da Recovery. %1$@, %2$@. %3$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Калибровка нормы заряда. %1$@, %2$@. %3$@."
+            "value" : "Калибровка нормы Recovery. %1$@, %2$@. %3$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery基线校准中。%1$@，%2$@。%3$@。"
+            "value" : "Recovery 基线校准中。%1$@，%2$@。%3$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery基線校準中。%1$@，%2$@。%3$@。"
+            "value" : "Recovery 基線校準中。%1$@，%2$@。%3$@。"
           }
         }
       }
@@ -186799,13 +186811,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recalibration de la référence de charge"
+            "value" : "Référence de Recovery en recalibration"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricalibrazione della linea di base della carica"
+            "value" : "Ricalibrazione della linea di base della Recovery"
           }
         },
         "pl" : {
@@ -186817,25 +186829,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recalibração da linha de base de carga"
+            "value" : "A recalibrar a linha de base da Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Повторная калибровка нормы заряда"
+            "value" : "Повторная калибровка нормы Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery基线重新校准中"
+            "value" : "Recovery 基线重新校准中"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery基線重新校準中"
+            "value" : "Recovery 基線重新校準中"
           }
         },
         "en" : {
@@ -186993,7 +187005,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desglose de la Recovery"
+            "value" : "Desglose de Recovery"
           }
         },
         "fr" : {
@@ -187005,37 +187017,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery ripartizione"
+            "value" : "Dettaglio della Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozkład Poziomu energii"
+            "value" : "Składniki Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery detalhamento"
+            "value" : "Detalhe da Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery поломка"
+            "value" : "Разбор Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery 故障"
+            "value" : "Recovery 构成"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery 故障"
+            "value" : "Recovery 構成"
           }
         }
       }
@@ -187058,13 +187070,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calibración de carga"
+            "value" : "Recovery en calibración"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étalonnage des charges"
+            "value" : "Recovery en calibration"
           }
         },
         "it" : {
@@ -187076,13 +187088,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalibracja Recovery"
+            "value" : "Recovery w kalibracji"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calibração de carga"
+            "value" : "Recovery em calibração"
           }
         },
         "ru" : {
@@ -187094,13 +187106,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "电荷校准"
+            "value" : "Recovery 校准中"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "電荷校準"
+            "value" : "Recovery 校準中"
           }
         }
       }
@@ -187123,13 +187135,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calibración de carga, necesita más datos"
+            "value" : "Recovery en calibración, faltan datos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étalonnage de charge, besoin de plus de données"
+            "value" : "Recovery en calibration, il faut plus de données"
           }
         },
         "it" : {
@@ -187141,13 +187153,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalibracja Recovery, wymaga więcej danych"
+            "value" : "Recovery w kalibracji, potrzeba więcej danych"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calibração de carga, necessita de mais dados"
+            "value" : "Recovery em calibração, faltam dados"
           }
         },
         "ru" : {
@@ -187159,13 +187171,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "电荷校准, 需要更多数据"
+            "value" : "Recovery 校准中，需要更多数据"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "電荷校準, 需要更多資料"
+            "value" : "Recovery 校準中，需要更多資料"
           }
         }
       }
@@ -187181,49 +187193,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Recovery está baja y el sueño fue consistente."
+            "value" : "La Recovery está baja y el sueño fue regular."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est faible et le sommeil a été régulier."
+            "value" : "La Recovery est basse et le sommeil a été régulier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carica è bassa e il sonno è stato regolare."
+            "value" : "La Recovery è bassa e il sonno è stato regolare."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery jest niski, a sen był spójny."
+            "value" : "Recovery jest niskie, a sen był regularny."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga é baixa e o sono foi consistente."
+            "value" : "A Recovery está baixa e o sono foi regular."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery низкий, при этом сон был стабильным."
+            "value" : "Recovery низкое, а сон был регулярным."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery偏低，睡眠规律。"
+            "value" : "Recovery 偏低，睡眠规律。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery偏低，睡眠規律。"
+            "value" : "Recovery 偏低，睡眠規律。"
           }
         },
         "en" : {
@@ -187245,49 +187257,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Recovery está baja y el sueño se quedó corto."
+            "value" : "La Recovery está baja y el sueño fue corto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est faible et le sommeil a été insuffisant."
+            "value" : "La Recovery est basse et le sommeil a été trop court."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carica è bassa e il sonno è stato scarso."
+            "value" : "La Recovery è bassa e il sonno è stato breve."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery jest niski, ale sen był krótki."
+            "value" : "Recovery jest niskie, a snu było za mało."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga é baixa, mas o sono foi curto."
+            "value" : "A Recovery está baixa e o sono foi curto."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery низкий, а сон был коротким."
+            "value" : "Recovery низкое, и сна было мало."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery偏低，且睡眠不足。"
+            "value" : "Recovery 偏低，睡眠不足。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery偏低，且睡眠不足。"
+            "value" : "Recovery 偏低，睡眠不足。"
           }
         },
         "en" : {
@@ -187315,43 +187327,43 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est faible."
+            "value" : "La Recovery est basse."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carica è bassa."
+            "value" : "La Recovery è bassa."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poziom Recovery jest niski."
+            "value" : "Recovery jest niskie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga está baixa."
+            "value" : "A Recovery está baixa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery низкий."
+            "value" : "Recovery низкое."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery偏低。"
+            "value" : "Recovery 偏低。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery偏低。"
+            "value" : "Recovery 偏低。"
           }
         },
         "en" : {
@@ -187373,49 +187385,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Recovery está estable y el sueño fue consistente."
+            "value" : "La Recovery es estable y el sueño fue regular."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est stable et le sommeil a été régulier."
+            "value" : "La Recovery est stable et le sommeil a été régulier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carica è stabile e il sonno è stato regolare."
+            "value" : "La Recovery è stabile e il sonno è stato regolare."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery jest stabilny, a sen spójny."
+            "value" : "Recovery jest stabilne, a sen był regularny."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga está estável e o sono foi consistente."
+            "value" : "A Recovery está estável e o sono foi regular."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery стабильный, сон был стабильным."
+            "value" : "Recovery стабильное, а сон был регулярным."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery平稳，睡眠规律。"
+            "value" : "Recovery 稳定，睡眠规律。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery平穩，睡眠規律。"
+            "value" : "Recovery 穩定，睡眠規律。"
           }
         },
         "en" : {
@@ -187437,49 +187449,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Recovery está estable pero el sueño se quedó corto."
+            "value" : "La Recovery es estable, pero el sueño fue corto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est stable mais le sommeil a été insuffisant."
+            "value" : "La Recovery est stable, mais le sommeil a été trop court."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carica è stabile ma il sonno è stato scarso."
+            "value" : "La Recovery è stabile, ma il sonno è stato breve."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery jest stabilny, ale sen jest krótki."
+            "value" : "Recovery jest stabilne, ale snu było za mało."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga está estável, mas o sono foi curto."
+            "value" : "A Recovery está estável, mas o sono foi curto."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery стабильный, но сон был коротким."
+            "value" : "Recovery стабильное, но сна было мало."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery平稳，但睡眠不足。"
+            "value" : "Recovery 稳定，但睡眠不足。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery平穩，但睡眠不足。"
+            "value" : "Recovery 穩定，但睡眠不足。"
           }
         },
         "en" : {
@@ -187501,49 +187513,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Recovery está estable."
+            "value" : "La Recovery es estable."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est stable."
+            "value" : "La Recovery est stable."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carica è stabile."
+            "value" : "La Recovery è stabile."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery jest stabilny."
+            "value" : "Recovery jest stabilne."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga está estável."
+            "value" : "A Recovery está estável."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery стабильный."
+            "value" : "Recovery стабильное."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery平稳。"
+            "value" : "Recovery 稳定。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery平穩。"
+            "value" : "Recovery 穩定。"
           }
         },
         "en" : {
@@ -187565,49 +187577,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Recovery está fuerte y el sueño fue consistente."
+            "value" : "La Recovery es alta y el sueño fue regular."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est élevée et le sommeil a été régulier."
+            "value" : "La Recovery est élevée et le sommeil a été régulier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carica è alta e il sonno è stato regolare."
+            "value" : "La Recovery è alta e il sonno è stato regolare."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery jest silny, a sen był spójny."
+            "value" : "Recovery jest wysokie, a sen był regularny."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga é forte e o sono foi consistente."
+            "value" : "A Recovery está alta e o sono foi regular."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery высокий, сон был стабильным."
+            "value" : "Recovery высокое, а сон был регулярным."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery充足，睡眠规律。"
+            "value" : "Recovery 很高，睡眠规律。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery充沛，睡眠規律。"
+            "value" : "Recovery 很高，睡眠規律。"
           }
         },
         "en" : {
@@ -187629,49 +187641,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Recovery está fuerte pero el sueño se quedó corto."
+            "value" : "La Recovery es alta, pero el sueño fue corto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est élevée mais le sommeil a été insuffisant."
+            "value" : "La Recovery est élevée, mais le sommeil a été trop court."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carica è alta ma il sonno è stato scarso."
+            "value" : "La Recovery è alta, ma il sonno è stato breve."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery jest silny, ale sen jest krótki."
+            "value" : "Recovery jest wysokie, ale snu było za mało."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga é forte, mas o sono foi curto."
+            "value" : "A Recovery está alta, mas o sono foi curto."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery высокий, но сон был коротким."
+            "value" : "Recovery высокое, но сна было мало."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery充足，但睡眠不足。"
+            "value" : "Recovery 很高，但睡眠不足。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery充沛，但睡眠不足。"
+            "value" : "Recovery 很高，但睡眠不足。"
           }
         },
         "en" : {
@@ -187693,49 +187705,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Recovery está fuerte."
+            "value" : "La Recovery es alta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La charge est élevée."
+            "value" : "La Recovery est élevée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carica è alta."
+            "value" : "La Recovery è alta."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery jest mocny."
+            "value" : "Recovery jest wysokie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A carga é forte."
+            "value" : "A Recovery está alta."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery высокий."
+            "value" : "Recovery высокое."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery充足。"
+            "value" : "Recovery 很高。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery充沛。"
+            "value" : "Recovery 很高。"
           }
         },
         "en" : {
@@ -187763,13 +187775,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modèle de charge"
+            "value" : "Modèle de Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modello di carica"
+            "value" : "Modello della Recovery"
           }
         },
         "pl" : {
@@ -187781,25 +187793,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelo de carga"
+            "value" : "Modelo da Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Модель заряда"
+            "value" : "Модель Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery模型"
+            "value" : "Recovery 模型"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery模型"
+            "value" : "Recovery 模型"
           }
         },
         "en" : {
@@ -187886,49 +187898,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escala de carga, de agotado a su punto máximo"
+            "value" : "Escala de Recovery, de agotada a máxima"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échelle de charge, du niveau épuisé au sommet"
+            "value" : "Échelle de Recovery, d’épuisée à maximale"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scala della carica, da esaurito al picco"
+            "value" : "Scala della Recovery, da esaurita al massimo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skala Recovery, wyczerpana do wartości szczytowej"
+            "value" : "Skala Recovery, od wyczerpania do szczytu"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escala de carga, de esgotado até ao máximo"
+            "value" : "Escala da Recovery, de esgotada a máxima"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Шкала заряда: от истощения до пика"
+            "value" : "Шкала Recovery: от истощения до пика"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery刻度，从已耗尽到已达峰值"
+            "value" : "Recovery 刻度，从耗尽到巅峰"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery刻度，從已耗盡到已達峰值"
+            "value" : "Recovery 刻度，從耗盡到巔峰"
           }
         },
         "en" : {
@@ -187957,13 +187969,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estabilización de carga · %1$@"
+            "value" : "Recovery desactualizada · %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intervalle de charge · %1$@"
+            "value" : "Recovery pas à jour · %@"
           }
         },
         "it" : {
@@ -187981,25 +187993,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery obsoleta · %@"
+            "value" : "Recovery desatualizada · %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery устарел · %@"
+            "value" : "Recovery устарело · %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery已过期 · %@"
+            "value" : "Recovery 已过时 · %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery已過期 · %@"
+            "value" : "Recovery 已過時 · %@"
           }
         }
       }
@@ -188079,13 +188091,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tendance de la charge"
+            "value" : "Tendance de la Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Andamento della carica"
+            "value" : "Andamento della Recovery"
           }
         },
         "pl" : {
@@ -188097,25 +188109,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tendência de Recovery"
+            "value" : "Tendência da Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Динамика заряда"
+            "value" : "Динамика Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery趋势"
+            "value" : "Recovery 趋势"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery趨勢"
+            "value" : "Recovery 趨勢"
           }
         },
         "en" : {
@@ -209771,7 +209783,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktuelle Charge"
+            "value" : "Aktueller Ladestand"
           }
         },
         "es" : {
@@ -209795,7 +209807,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualna opłata"
+            "value" : "Aktualne naładowanie"
           }
         },
         "pt-PT" : {
@@ -209813,13 +209825,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当前能量"
+            "value" : "当前电量"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前能量"
+            "value" : "目前電量"
           }
         }
       }
@@ -235325,13 +235337,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "努力%@"
+            "value" : "Strain %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "努力%@"
+            "value" : "Strain %@"
           }
         }
       }
@@ -235353,49 +235365,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain %@ %@"
+            "value" : "Strain %1$@ %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain %@ %@"
+            "value" : "Strain %1$@ %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain %@ %@"
+            "value" : "Strain %1$@ %2$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain %@ %@"
+            "value" : "Strain %1$@ %2$@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain %@ %@"
+            "value" : "Strain %1$@ %2$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain %@ %@"
+            "value" : "Strain %1$@ %2$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "努力 %@ %@"
+            "value" : "Strain %1$@ %2$@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "努力 %@ %@"
+            "value" : "Strain %1$@ %2$@"
           }
         }
       }
@@ -235418,7 +235430,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niveau d'effort %@."
+            "value" : "Strain %@."
           }
         },
         "it" : {
@@ -235535,55 +235547,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort-Skala"
+            "value" : "Strain-Skala"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain scale"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escala de esfuerzo"
+            "value" : "Escala de Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échelle d'effort"
+            "value" : "Échelle du Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scala dello sforzo"
+            "value" : "Scala dello Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skala wysiłku"
+            "value" : "Skala Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escala de esforço"
+            "value" : "Escala do Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Шкала усилия"
+            "value" : "Шкала Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用力程度"
+            "value" : "Strain 刻度"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用力程度"
+            "value" : "Strain 刻度"
           }
         }
       }
@@ -235599,31 +235617,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain este %@"
+            "value" : "Strain · %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain ce %@"
+            "value" : "Strain · %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain in questo %@"
+            "value" : "Strain · %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain to %@"
+            "value" : "Strain · %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esforce-se %@"
+            "value" : "Strain · %@"
           }
         },
         "ru" : {
@@ -235635,13 +235653,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本 %@ 的Strain"
+            "value" : "本%@ Strain"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本 %@ 的Strain"
+            "value" : "本%@ Strain"
           }
         },
         "en" : {
@@ -267875,49 +267893,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escucha tu puntuación de Recovery (recuperación) de hoy."
+            "value" : "Escucha tu Recovery de hoy."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écoutez votre score Recovery (récupération) du jour."
+            "value" : "Écoute ta Recovery du jour."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ascolta il punteggio Recovery (recupero) di oggi."
+            "value" : "Ascolta la tua Recovery di oggi."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posłuchaj dzisiejszego wyniku Poziomu energii (regeneracji)."
+            "value" : "Posłuchaj dzisiejszego Recovery."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouça a pontuação Recovery (recuperação) de hoje."
+            "value" : "Ouve a tua Recovery de hoje."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Послушайте сегодняшний результат Recovery (восстановление)."
+            "value" : "Послушай сегодняшнее Recovery."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "听听今天的 Recovery（恢复）得分。"
+            "value" : "收听今天的 Recovery。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聽聽今天的 Recovery（恢復）分數。"
+            "value" : "收聽今天的 Recovery。"
           }
         }
       }
@@ -270343,55 +270361,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herzfrequenzvariabilität als Motor hinter deinem Charge-Wert."
+            "value" : "Herzfrequenzvariabilität als Motor hinter deinem Recovery-Wert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart-rate variability as the engine behind your Recovery score."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La variabilidad de la frecuencia cardíaca como motor de tu puntuación de carga."
+            "value" : "La variabilidad de la frecuencia cardíaca como motor de tu puntuación de Recovery."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La variabilité de la fréquence cardiaque, moteur de votre score de charge."
+            "value" : "La variabilité de la fréquence cardiaque, moteur de ton score de Recovery."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La variabilità della frequenza cardiaca come motore del tuo punteggio di carica."
+            "value" : "La variabilità della frequenza cardiaca come motore del tuo punteggio di Recovery."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmienność rytmu serca jako główny czynnik wyniku Energii."
+            "value" : "Zmienność rytmu serca jako główny czynnik wyniku Recovery."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Variabilidade da frequência cardíaca como motor por trás da tua pontuação de carga."
+            "value" : "A variabilidade da frequência cardíaca como motor da tua pontuação de Recovery."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вариабельность сердечного ритма как основа вашего показателя Заряда."
+            "value" : "Вариабельность сердечного ритма как основа твоей оценки Recovery."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "心率变异性是驱动你能量分数的核心。"
+            "value" : "心率变异性是驱动你 Recovery 分数的核心。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "心率變異性是你能量分數背後的引擎。"
+            "value" : "心率變異性是驅動你 Recovery 分數的核心。"
           }
         }
       }
@@ -276542,49 +276566,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo se calcula Recovery"
+            "value" : "Cómo se calcula la Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment la charge est calculée"
+            "value" : "Comment la Recovery est calculée"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come viene calcolata la carica"
+            "value" : "Come si calcola la Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak obliczana jest Recovery"
+            "value" : "Jak liczone jest Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como a Recovery é calculada"
+            "value" : "Como é calculada a Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как рассчитывается Recovery"
+            "value" : "Как считается Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery如何计算"
+            "value" : "Recovery 如何计算"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery如何計算"
+            "value" : "Recovery 如何計算"
           }
         }
       }
@@ -276612,37 +276636,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come si calcola la carica. Il metodo dietro il punteggio."
+            "value" : "Come si calcola la Recovery. Il metodo dietro il punteggio."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak obliczana jest Recovery. Metoda stojąca za wynikiem."
+            "value" : "Jak liczone jest Recovery. Metoda stojąca za wynikiem."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como é calculada a Recovery. O método por detrás da pontuação."
+            "value" : "Como é calculada a Recovery. O método por trás da pontuação."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как рассчитывается Recovery. Метод, лежащий в основе показателя."
+            "value" : "Как считается Recovery. Метод, на котором стоит оценка."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery如何计算。评分背后的方法。"
+            "value" : "Recovery 如何计算。分数背后的方法。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery如何計算。評分背後的方法。"
+            "value" : "Recovery 如何計算。分數背後的方法。"
           }
         },
         "en" : {
@@ -276658,55 +276682,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie eng eine gute Nacht der Charge am nächsten Morgen folgt."
+            "value" : "Wie eng eine gute Nacht mit der Recovery am nächsten Morgen zusammenhängt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How closely a good night tracks next-morning Recovery."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué tanto una buena noche se refleja en la carga de la mañana siguiente."
+            "value" : "Cuánto se refleja una buena noche en la Recovery de la mañana siguiente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À quel point une bonne nuit suit la charge du lendemain matin."
+            "value" : "À quel point une bonne nuit se retrouve dans la Recovery du lendemain matin."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quanto una buona notte si riflette sulla carica del mattino dopo."
+            "value" : "Quanto una buona notte si riflette sulla Recovery del mattino dopo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jak blisko dobrej nocy jest ładowanie następnego poranka."
+            "value" : "Jak mocno dobra noc przekłada się na Recovery następnego ranka."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com que precisão uma boa noite acompanha a carga da manhã seguinte."
+            "value" : "Quanto uma boa noite se reflete na Recovery da manhã seguinte."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Насколько точно хорошая ночь предсказывает утренний Заряд."
+            "value" : "Насколько хорошая ночь отражается на Recovery следующим утром."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一夜好眠与次日早晨能量的关联程度。"
+            "value" : "一夜好眠与次日早晨 Recovery 的关联程度。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一夜好眠與隔天早晨能量的關聯程度。"
+            "value" : "一夜好眠與隔天早晨 Recovery 的關聯程度。"
           }
         }
       }
@@ -277170,49 +277200,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo se calcula Strain"
+            "value" : "Cómo se calcula el Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment l'effort est calculé"
+            "value" : "Comment le Strain est calculé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come viene calcolato lo sforzo"
+            "value" : "Come si calcola lo Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposób obliczania Strain"
+            "value" : "Jak liczony jest Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como o esforço é calculado"
+            "value" : "Como é calculado o Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как рассчитывается Strain"
+            "value" : "Как считается Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain如何计算"
+            "value" : "Strain 如何计算"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain如何計算"
+            "value" : "Strain 如何計算"
           }
         }
       }
@@ -278094,55 +278124,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie viel der Charge eines Tages in den nächsten hinüberträgt."
+            "value" : "Wie viel der Recovery eines Tages in den nächsten hinüberreicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much one day's Recovery carries into the next."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuánto de la carga de un día se traslada al siguiente."
+            "value" : "Cuánto de la Recovery de un día se traslada al siguiente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Combien de la charge d'un jour se reporte sur le suivant."
+            "value" : "Quelle part de la Recovery d'un jour se reporte sur le suivant."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quanto la carica di un giorno si trascina in quello successivo."
+            "value" : "Quanto la Recovery di un giorno si porta nel giorno dopo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ile opłata za jeden dzień przenosi się na następny."
+            "value" : "Ile Recovery z jednego dnia przechodzi na następny."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quanto à carga de um dia é transportada para o seguinte."
+            "value" : "Quanto da Recovery de um dia passa para o seguinte."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Насколько Заряд одного дня переносится на следующий."
+            "value" : "Насколько Recovery одного дня переходит на следующий."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一天的能量会有多少延续到第二天。"
+            "value" : "一天的 Recovery 会有多少延续到第二天。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一天的能量會延續到隔天的程度。"
+            "value" : "一天的 Recovery 會有多少延續到隔天。"
           }
         }
       }
@@ -278880,49 +278916,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo se calcula Sleep"
+            "value" : "Cómo se calcula el Sleep"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment le repos est calculé"
+            "value" : "Comment le Sleep est calculé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come viene calcolato il riposo"
+            "value" : "Come si calcola lo Sleep"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposób obliczania Sleep"
+            "value" : "Jak liczony jest Sleep"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como o descanso é calculado"
+            "value" : "Como é calculado o Sleep"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как рассчитывается Sleep"
+            "value" : "Как считается Sleep"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep如何计算"
+            "value" : "Sleep 如何计算"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep如何計算"
+            "value" : "Sleep 如何計算"
           }
         }
       }
@@ -281145,52 +281181,58 @@
             "value" : "Wie entwickelt sich meine Recovery?"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How's my Recovery trending?"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Cómo va la tendencia de mi carga?"
+            "value" : "¿Cómo evoluciona mi Recovery?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment évolue ma charge ?"
+            "value" : "Comment évolue ma Recovery ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come sta andando la mia carica?"
+            "value" : "Come sta andando la mia Recovery?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jakie są trendy w zakresie moich opłat?"
+            "value" : "Jak zmienia się moje Recovery?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qual é a tendência da minha Carga?"
+            "value" : "Como está a evoluir a minha Recovery?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Как меняется мой заряд?"
+            "value" : "Как меняется моё Recovery?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我的能量趋势如何？"
+            "value" : "我的 Recovery 趋势如何？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我的能量趨勢如何？"
+            "value" : "我的 Recovery 趨勢如何？"
           }
         }
       }
@@ -299427,49 +299469,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desglose de la última Recovery"
+            "value" : "Último desglose de Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Répartition de la dernière charge"
+            "value" : "Dernier détail de la Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dettaglio dell'ultima Recovery"
+            "value" : "Ultimo dettaglio della Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostatnie składowe Recovery"
+            "value" : "Ostatnie składniki Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detalhamento da última Recovery"
+            "value" : "Último detalhe da Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разбивка последнего заряда"
+            "value" : "Последний разбор Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "上次Recovery明细"
+            "value" : "最近一次 Recovery 构成"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近一次Recovery分解"
+            "value" : "最近一次 Recovery 構成"
           }
         },
         "en" : {
@@ -312645,55 +312687,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erfasse oben Verhaltensweisen. Nach ein paar Tagen mit Antworten stuft NOOP ein, wie jedes davon deine Charge, HRV und Erholung bewegt. Der Import eines WHOOP-Exports (der sein Tagebuch enthält) füllt den Verlauf sofort rückwirkend."
+            "value" : "Trag oben Verhaltensweisen ein. Nach ein paar Tagen mit Antworten zeigt NOOP, wie jede davon deine Recovery, HRV und deinen Sleep bewegt. Ein importierter WHOOP-Export (mit seinem Journal) füllt den Verlauf sofort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log behaviours above. After a few days of answers, NOOP ranks how each one moves your Recovery, HRV and Sleep. Importing a WHOOP export (which includes its journal) fills in the history at once."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registra comportamientos arriba. Tras unos días de respuestas, NOOP clasifica cómo cada uno mueve tu carga, tu VFC y tu descanso. Importar una exportación de WHOOP (que incluye su diario) rellena el historial al instante."
+            "value" : "Registra hábitos arriba. Tras unos días de respuestas, NOOP ordena cómo mueve cada uno tu Recovery, tu VFC y tu Sleep. Importar una exportación de WHOOP (que incluye su diario) rellena el historial al instante."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrez des comportements ci-dessus. Après quelques jours de réponses, NOOP classe l'influence de chacun sur votre charge, votre VFC et votre repos. Importer un export WHOOP (qui inclut son journal) remplit l'historique instantanément."
+            "value" : "Note tes habitudes ci-dessus. Après quelques jours de réponses, NOOP classe la façon dont chacune fait bouger ta Recovery, ta VFC et ton Sleep. Importer un export WHOOP (avec son journal) remplit l’historique tout de suite."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registra i comportamenti qui sopra, dopo alcuni giorni di risposte, NOOP classifica come ciascuno influisce sulla tua carica, HRV e riposo. Importare un'esportazione WHOOP (che include il suo diario) riempie istantaneamente la cronologia."
+            "value" : "Registra le abitudini qui sopra. Dopo alcuni giorni di risposte, NOOP mostra come ciascuna muove la tua Recovery, l’HRV e il tuo Sleep. Importare un’esportazione WHOOP (con il suo diario) riempie subito la cronologia."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejestruj zachowania powyżej. Po kilku dniach odpowiedzi NOOP ocenia, w jaki sposób każdy porusza się twoim ładunkiem, HRV i odpoczynkiem. Importowanie eksportu WHOOP (który zawiera jego dziennik) powoduje natychmiastowe uzupełnienie historii."
+            "value" : "Zapisuj nawyki powyżej. Po kilku dniach odpowiedzi NOOP pokaże, jak każdy z nich wpływa na Twoje Recovery, HRV i Sleep. Import eksportu WHOOP (z jego dziennikiem) od razu uzupełnia historię."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registe os comportamentos acima. Após alguns dias de respostas, o NOOP classifica a forma como cada um movimenta a tua carga, VFC e descanso. A importação de uma exportação WHOOP (que inclui o teu diário) preenche o histórico instantaneamente."
+            "value" : "Regista hábitos acima. Após alguns dias de respostas, o NOOP ordena como cada um mexe com a tua Recovery, a tua VFC e o teu Sleep. Importar uma exportação do WHOOP (que inclui o diário) preenche o histórico de imediato."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записывайте поведения выше. После нескольких дней ответов NOOP ранжирует, как каждое из них влияет на ваш заряд, ВСР и отдых. Импорт экспорта WHOOP (который включает его журнал) мгновенно заполнит историю."
+            "value" : "Отмечай привычки выше. Через несколько дней ответов NOOP покажет, как каждая влияет на твои Recovery, ВСР и Sleep. Импорт экспорта WHOOP (вместе с его дневником) сразу заполнит историю."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在上方记录各项行为，在积累几天的回答后，NOOP 会排列出每一项如何影响你的能量、HRV 和休息。导入一份 WHOOP 导出文件（其中包含日志）可立即回填历史。"
+            "value" : "在上方记录行为。回答几天后，NOOP 会排出每一项如何影响你的 Recovery、HRV 和 Sleep。导入 WHOOP 导出文件（包含其日志）会立即补齐历史。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在上方記錄各項行為，在積累幾天的回答後，NOOP 會排列出每一項如何影響你的能量、HRV 和休息。匯入一份 WHOOP 匯出檔案（其中包含日誌）可立即回填歷史。"
+            "value" : "在上方記錄行為。回答幾天後，NOOP 會排出每一項如何影響你的 Recovery、HRV 和 Sleep。匯入 WHOOP 匯出檔（包含其日誌）會立即補齊歷史。"
           }
         }
       }
@@ -374466,43 +374514,43 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore de répartition de la Recovery"
+            "value" : "Pas encore de détail de la Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ancora nessun dettaglio della carica"
+            "value" : "Ancora nessun dettaglio della Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak składowych Recovery"
+            "value" : "Brak jeszcze składników Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda não há detalhe de Recovery"
+            "value" : "Ainda não há detalhe da Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разбивка заряда пока недоступна"
+            "value" : "Разбора Recovery пока нет"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尚无Recovery明细"
+            "value" : "还没有 Recovery 构成"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尚無Recovery明細"
+            "value" : "還沒有 Recovery 構成"
           }
         },
         "en" : {
@@ -376233,19 +376281,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "no se registró ningún esfuerzo"
+            "value" : "sin Strain registrado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "aucun effort enregistré"
+            "value" : "aucun Strain enregistré"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nessuno sforzo registrato"
+            "value" : "nessuno Strain registrato"
           }
         },
         "pl" : {
@@ -376257,25 +376305,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nenhum esforço registrado"
+            "value" : "sem Strain registado"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "никаких усилий не зарегистрировано"
+            "value" : "Strain не записан"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有记录任何努力"
+            "value" : "未记录 Strain"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有記錄任何努力"
+            "value" : "未記錄 Strain"
           }
         }
       }
@@ -389110,55 +389158,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP berechnet deine Charge, Belastung und Erholung selbst: auf dem Gerät, keine Cloud."
+            "value" : "NOOP berechnet deine Recovery, deinen Strain und deinen Sleep selbst: auf dem Gerät, ohne Cloud."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP scores your Recovery, Strain and Sleep itself: on-device, no cloud."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP calcula tu carga, esfuerzo y descanso por sí mismo: en el dispositivo, sin nube."
+            "value" : "NOOP calcula por sí mismo tu Recovery, tu Strain y tu Sleep: en el dispositivo, sin nube."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP calcule lui-même votre charge, votre effort et votre repos : sur l'appareil, sans cloud."
+            "value" : "NOOP calcule lui-même ta Recovery, ton Strain et ton Sleep : sur l’appareil, sans cloud."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP calcola da sé la tua carica, lo sforzo e il riposo, sul dispositivo, niente cloud."
+            "value" : "NOOP calcola da sé la tua Recovery, il tuo Strain e il tuo Sleep: sul dispositivo, senza cloud."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP sam ocenia Twój poziom naładowania, wysiłku i odpoczynku: na urządzeniu, bez chmury."
+            "value" : "NOOP sam liczy Twoje Recovery, Strain i Sleep: na urządzeniu, bez chmury."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O NOOP avalia a tua carga, esforço e descanso: no dispositivo, sem cloud."
+            "value" : "O NOOP calcula ele próprio a tua Recovery, o teu Strain e o teu Sleep: no dispositivo, sem nuvem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP сам рассчитывает ваш заряд, усилие и отдых: на устройстве, без облака."
+            "value" : "NOOP сам рассчитывает твои Recovery, Strain и Sleep: на устройстве, без облака."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 自行计算你的能量、消耗和休息评分，在设备本地，无需云端。"
+            "value" : "NOOP 自行计算你的 Recovery、Strain 和 Sleep：在设备本地，无需云端。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 自行計算你的能量、消耗和休息評分，在裝置本地，無需雲端。"
+            "value" : "NOOP 自行計算你的 Recovery、Strain 和 Sleep：在裝置本地，無需雲端。"
           }
         }
       }
@@ -405356,55 +405410,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An: Deine Charge, Erholung, HRV und Workouts werden für maßgeschneidertes Coaching mit dem Anbieter geteilt."
+            "value" : "An: Deine Recovery, dein Sleep, deine HRV und deine Workouts werden für passendes Coaching mit dem Anbieter geteilt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On: your Recovery, Sleep, HRV and workouts are shared with the provider for tailored coaching."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activado: tu carga, descanso, VFC y entrenamientos se comparten con el proveedor para un coaching personalizado."
+            "value" : "Activado: tu Recovery, tu Sleep, tu VFC y tus entrenamientos se comparten con el proveedor para un coaching a tu medida."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activé : votre charge, votre repos, votre VFC et vos entraînements sont partagés avec le fournisseur pour un coaching personnalisé."
+            "value" : "Activé : ta Recovery, ton Sleep, ta VFC et tes entraînements sont partagés avec le fournisseur pour un coaching sur mesure."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On, la tua carica, il riposo, l'HRV e gli Allenamenti vengono condivisi con il provider per un coaching su misura."
+            "value" : "Attivo: la tua Recovery, il tuo Sleep, l’HRV e gli allenamenti vengono condivisi con il fornitore per un coaching su misura."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wł.: Twoje ładowanie, odpoczynek, HRV i treningi są udostępniane dostawcy w celu uzyskania dostosowanego coachingu."
+            "value" : "Wł.: Twoje Recovery, Sleep, HRV i treningi trafiają do dostawcy, by coaching był dopasowany do Ciebie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligado: a tua carga, descanso, VFC e treinos são partilhados com o fornecedor para treino personalizado."
+            "value" : "Ligado: a tua Recovery, o teu Sleep, a tua VFC e os teus treinos são partilhados com o fornecedor para um coaching à tua medida."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вкл.: ваш заряд, отдых, ВСР и тренировки передаются провайдеру для персонализированных тренерских рекомендаций."
+            "value" : "Вкл.: твои Recovery, Sleep, ВСР и тренировки передаются провайдеру для советов под тебя."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启，你的能量、休息、HRV 和锻炼会分享给服务商，以获得量身定制的指导。"
+            "value" : "开启：你的 Recovery、Sleep、HRV 和锻炼会分享给服务商，以获得量身定制的指导。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟，你的能量、休息、HRV 和鍛鍊會分享給服務供應商，以獲得量身定制的指導。"
+            "value" : "開啟：你的 Recovery、Sleep、HRV 和鍛鍊會分享給服務供應商，以獲得量身定制的指導。"
           }
         }
       }
@@ -410193,49 +410253,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre el detalle de Recovery"
+            "value" : "Abre el detalle de tu Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir le détail de la charge"
+            "value" : "Ouvre le détail de ta Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri il dettaglio della carica"
+            "value" : "Apri il dettaglio della tua Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz szczegóły Ładunku"
+            "value" : "Otwórz szczegóły Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir o detalhe da carga"
+            "value" : "Abre o detalhe da tua Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть подробности заряда"
+            "value" : "Открыть подробности Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开充能详情"
+            "value" : "打开 Recovery 详情"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟充能詳情"
+            "value" : "開啟 Recovery 詳情"
           }
         }
       }
@@ -410257,19 +410317,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre el detalle de Strain"
+            "value" : "Abre el detalle de tu Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir le détail de l'effort"
+            "value" : "Ouvre le détail de ton Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri il dettaglio dello sforzo"
+            "value" : "Apri il dettaglio del tuo Strain"
           }
         },
         "pl" : {
@@ -410281,25 +410341,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir o detalhe do esforço"
+            "value" : "Abre o detalhe do teu Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть подробности усилия"
+            "value" : "Открыть подробности Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开Strain详情"
+            "value" : "打开 Strain 详情"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟Strain詳情"
+            "value" : "開啟 Strain 詳情"
           }
         }
       }
@@ -410379,19 +410439,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre el detalle de Sleep"
+            "value" : "Abre el detalle de tu Sleep"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir le détail du repos"
+            "value" : "Ouvre le détail de ton Sleep"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri il dettaglio del riposo"
+            "value" : "Apri il dettaglio del tuo Sleep"
           }
         },
         "pl" : {
@@ -410403,25 +410463,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir o detalhe do descanso"
+            "value" : "Abre o detalhe do teu Sleep"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть подробности отдыха"
+            "value" : "Открыть подробности Sleep"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开Sleep详情"
+            "value" : "打开 Sleep 详情"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟Sleep詳情"
+            "value" : "開啟 Sleep 詳情"
           }
         }
       }
@@ -411245,49 +411305,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre la métrica Recovery completa."
+            "value" : "Abre la Recovery completa."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvre la métrique Recovery complète."
+            "value" : "Ouvre la Recovery en entier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apre la metrica Recovery completa."
+            "value" : "Apre la Recovery completa."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwiera pełny wskaźnik Poziomu energii."
+            "value" : "Otwiera pełne Recovery."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre a métrica Recovery completa."
+            "value" : "Abre a Recovery completa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открывает полную метрику Recovery."
+            "value" : "Открывает Recovery полностью."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开完整的 Recovery 指标。"
+            "value" : "打开完整的 Recovery。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟完整的 Recovery 指標。"
+            "value" : "開啟完整的 Recovery。"
           }
         }
       }
@@ -432365,49 +432425,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrenamiento silencioso con correa contra el Recovery de hoy"
+            "value" : "Indicaciones discretas de la pulsera según tu Recovery de hoy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching de sangle silencieux contre le Recovery d'aujourd'hui"
+            "value" : "Coaching discret du bracelet selon ta Recovery du jour"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allenamento silenzioso con le cinghie contro Recovery di oggi"
+            "value" : "Coaching discreto della fascia in base alla Recovery di oggi"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciche prowadzenie przez opaskę względem dzisiejszego Poziomu energii"
+            "value" : "Ciche wskazówki paska według dzisiejszego Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Treinamento silencioso contra o Recovery de hoje"
+            "value" : "Orientação discreta da pulseira segundo a Recovery de hoje"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тихая тренировка на ремнях против сегодняшнего Recovery"
+            "value" : "Тихие подсказки браслета по сегодняшнему Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "针对今天的 Recovery 的安静带训练"
+            "value" : "根据今天的 Recovery，手环安静提示"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "針對今天的 Recovery 的安靜帶訓練"
+            "value" : "根據今天的 Recovery，手環安靜提示"
           }
         }
       }
@@ -439955,25 +440015,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recalibrer la référence de la Recovery"
+            "value" : "Recalibrer la référence de Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricalibra la linea di base della carica"
+            "value" : "Ricalibra la linea di base della Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ponownie skalibruj linię bazową Recovery"
+            "value" : "Skalibruj ponownie linię bazową Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recalibrar linha de base de carga"
+            "value" : "Recalibrar a linha de base da Recovery"
           }
         },
         "ru" : {
@@ -439985,13 +440045,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新校准Recovery基线"
+            "value" : "重新校准 Recovery 基线"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新校準Recovery基線"
+            "value" : "重新校準 Recovery 基線"
           }
         },
         "en" : {
@@ -440019,43 +440079,43 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recalibrer votre référence de Recovery ?"
+            "value" : "Recalibrer ta référence de Recovery ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricalibrare la linea di base della tua carica?"
+            "value" : "Ricalibrare la linea di base della tua Recovery?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czy ponownie skalibrować linię bazową Recovery?"
+            "value" : "Skalibrować ponownie linię bazową Recovery?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recalibrar a tua linha de base de faturação?"
+            "value" : "Recalibrar a tua linha de base da Recovery?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перекалибровать норму Recovery?"
+            "value" : "Перекалибровать твою норму Recovery?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新校准你的Recovery基线？"
+            "value" : "重新校准你的 Recovery 基线？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新校準你的Recovery基線？"
+            "value" : "重新校準你的 Recovery 基線？"
           }
         },
         "en" : {
@@ -453159,7 +453219,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linea di base del riposo"
+            "value" : "Linea di base dello Sleep"
           }
         },
         "pl" : {
@@ -453171,7 +453231,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linha de base de descanso"
+            "value" : "Linha de base do Sleep"
           }
         },
         "ru" : {
@@ -453183,13 +453243,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep基线"
+            "value" : "Sleep 基线"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep基線"
+            "value" : "Sleep 基線"
           }
         },
         "en" : {
@@ -453776,7 +453836,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualità del riposo"
+            "value" : "Qualità dello Sleep"
           }
         },
         "pl" : {
@@ -453788,7 +453848,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualidade de descanso"
+            "value" : "Qualidade do Sleep"
           }
         },
         "ru" : {
@@ -453800,13 +453860,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep质量"
+            "value" : "Sleep 质量"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep品質"
+            "value" : "Sleep 品質"
           }
         },
         "en" : {
@@ -468924,49 +468984,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mira qué influyó en tu Recovery"
+            "value" : "Mira qué formó tu Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir ce qui a façonné votre Recovery"
+            "value" : "Vois ce qui a fait ta Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scopri cosa ha plasmato la tua carica"
+            "value" : "Guarda cosa ha determinato la tua Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobacz, co ukształtowało Twój Recovery"
+            "value" : "Zobacz, co wpłynęło na Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veja o que moldou o teu Recovery"
+            "value" : "Vê o que formou a tua Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Узнайте, что повлияло на ваш Recovery"
+            "value" : "Посмотри, что сложило твоё Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看是什么塑造了你的Recovery"
+            "value" : "看看是什么影响了你的 Recovery"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看是什麼塑造了你的Recovery"
+            "value" : "看看是什麼影響了你的 Recovery"
           }
         },
         "en" : {
@@ -485435,49 +485495,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estabilidad del sueño: Sleep varió ±%@ pts de noche a noche."
+            "value" : "Regularidad del sueño: el Sleep varió ±%@ pts de una noche a otra."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stabilité du sommeil : le repos a varié de ±%@ pts d'une nuit à l'autre."
+            "value" : "Régularité du sommeil : le Sleep a varié de ±%@ pts d’une nuit à l’autre."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stabilità del sonno: il riposo è variato di ±%@ pti da una notte all'altra."
+            "value" : "Regolarità del sonno: lo Sleep è variato di ±%@ pt da una notte all’altra."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stabilność snu: Sleep zmieniała się ±%@ pkt. z nocy na noc."
+            "value" : "Regularność snu: Sleep zmieniał się o ±%@ pkt z nocy na noc."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estabilidade do sono: Sleep variado ±%@ pts de noite para noite."
+            "value" : "Regularidade do sono: o Sleep variou ±%@ pts de noite para noite."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стабильность сна: отдых менялся на ±%@ балла от ночи к ночи."
+            "value" : "Стабильность сна: Sleep менялся на ±%@ балла от ночи к ночи."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡眠稳定性：Sleep在各晚之间波动 ±%@ 分。"
+            "value" : "睡眠稳定性：Sleep 每晚波动 ±%@ 分。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡眠穩定性：Sleep在各晚之間波動 ±%@ 分。"
+            "value" : "睡眠穩定性：Sleep 每晚波動 ±%@ 分。"
           }
         },
         "en" : {
@@ -541338,49 +541398,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimación de Recovery de mañana %lld más o menos %lld"
+            "value" : "Recovery estimada para mañana: %1$lld, más o menos %2$lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimation de la charge de demain %1$lld plus ou moins %2$lld"
+            "value" : "Recovery estimée pour demain : %1$lld, à plus ou moins %2$lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stima della carica di domani %1$lld più o meno %2$lld"
+            "value" : "Recovery stimata per domani: %1$lld, più o meno %2$lld"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jutro oszacowanie Recovery %1$lld plus lub minus %2$lld"
+            "value" : "Szacowane jutrzejsze Recovery: %1$lld, plus minus %2$lld"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimativa de Recovery de amanhã %1$lld mais ou menos %2$lld"
+            "value" : "Recovery estimada para amanhã: %1$lld, mais ou menos %2$lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оценка завтрашнего Recovery %1$lld плюс-минус %2$lld"
+            "value" : "Оценка Recovery на завтра: %1$lld, плюс-минус %2$lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "明天的Recovery估算 %1$lld 加减 %2$lld"
+            "value" : "明天的 Recovery 估计为 %1$lld，上下浮动 %2$lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "明天的Recovery估算 %1$lld 加減 %2$lld"
+            "value" : "明天的 Recovery 估計為 %1$lld，上下浮動 %2$lld"
           }
         }
       }
@@ -541402,49 +541462,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu Recovery de mañana con un plan"
+            "value" : "La Recovery de mañana con un plan"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre Recovery de demain selon un plan"
+            "value" : "La Recovery de demain selon un plan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domani è Recovery secondo un piano"
+            "value" : "La Recovery di domani con un piano"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jutrzejszy Poziom energii przy danym planie"
+            "value" : "Jutrzejsze Recovery przy planie"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery de amanhã sob um plano"
+            "value" : "A Recovery de amanhã com um plano"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завтрашний Recovery по плану"
+            "value" : "Recovery на завтра по плану"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "计划中的明天 Recovery"
+            "value" : "按计划的明天 Recovery"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計劃中的明天 Recovery"
+            "value" : "按計畫的明天 Recovery"
           }
         }
       }
@@ -570743,43 +570803,43 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qui a fait monter ou descendre votre Recovery"
+            "value" : "Ce qui a fait monter ou baisser ta Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa ha spostato il tuo Recovery su o giù"
+            "value" : "Cosa ha alzato o abbassato la tua Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co podniosło lub obniżyło Twój Poziom energii"
+            "value" : "Co podniosło lub obniżyło Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que moveu seu Recovery para cima ou para baixo"
+            "value" : "O que fez subir ou descer a tua Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что переместило ваш Recovery вверх или вниз?"
+            "value" : "Что подняло или опустило твоё Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "是什么让您的 Recovery 上升或下降"
+            "value" : "是什么让你的 Recovery 上升或下降"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "是什麼讓您的 Recovery 上升或下降"
+            "value" : "是什麼讓你的 Recovery 上升或下降"
           }
         }
       }
@@ -571271,49 +571331,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué determinó tu Recovery"
+            "value" : "Qué formó tu Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qui a façonné votre charge"
+            "value" : "Ce qui a fait ta Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa ha plasmato la tua carica"
+            "value" : "Cosa ha determinato la tua Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co ukształtowało Twój Recovery"
+            "value" : "Co wpłynęło na Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que moldou a tua carga"
+            "value" : "O que formou a tua Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что повлияло на ваш Recovery"
+            "value" : "Что сложило твоё Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "是什么塑造了你的Recovery"
+            "value" : "是什么影响了你的 Recovery"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "是什麼塑造了你的Recovery"
+            "value" : "是什麼影響了你的 Recovery"
           }
         },
         "en" : {
@@ -589469,43 +589529,43 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre Recovery est de %lld pour cent."
+            "value" : "Ta Recovery est de %lld pour cent."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo Recovery è il %lld percento."
+            "value" : "La tua Recovery è al %lld percento."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój Poziom energii wynosi %lld procent."
+            "value" : "Twoje Recovery wynosi %lld procent."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu Recovery é %lld por cento."
+            "value" : "A tua Recovery está nos %lld por cento."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш Recovery составляет %lld процентов."
+            "value" : "Твоё Recovery составляет %lld процентов."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的 Recovery 为 %lld%。"
+            "value" : "你的 Recovery 为百分之 %lld。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的 Recovery 為 %lld%。"
+            "value" : "你的 Recovery 為百分之 %lld。"
           }
         }
       }
@@ -592312,52 +592372,58 @@
             "value" : "Deine Live-Herzfrequenz funktioniert bereits vom Strap, und Recovery, Strain und Sleep bauen sich daraus über die nächsten Nächte am Handgelenk auf und werden genauer, während er deinen Normalwert lernt. Willst du deinen vollen Verlauf sofort? Importiere deinen WHOOP-Export unter „Datenquellen“, und er füllt sich in etwa einer Minute rückwirkend."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your live heart rate is working from the strap, and Recovery, Strain and Sleep build from it over your next few nights of wear, sharpening as it learns your baseline. Want your full history at once? Import your WHOOP export in Data Sources and it fills in about a minute."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu frecuencia cardíaca en vivo ya funciona desde la pulsera, y carga, esfuerzo y descanso se construyen a partir de ella durante tus próximas noches de uso, afinándose mientras aprende tu línea base. ¿Quieres tu historial completo al instante? Importa tu exportación de WHOOP en Fuentes de datos y se rellena en aproximadamente un minuto."
+            "value" : "Tu frecuencia cardíaca en directo ya llega desde la pulsera, y Recovery, Strain y Sleep se forman a partir de ella en tus próximas noches de uso, afinándose mientras aprende tu línea base. ¿Quieres todo tu historial ya? Importa tu exportación de WHOOP en Fuentes de datos y se rellena en un minuto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre fréquence cardiaque en direct fonctionne déjà depuis le bracelet, et la charge, l'effort et le repos s'en construisent au fil de vos prochaines nuits de port, s'affinant à mesure qu'ils apprennent votre référence. Vous voulez tout votre historique instantanément ? Importez votre export WHOOP dans Sources de données et il se remplit rétroactivement en environ une minute."
+            "value" : "Ta fréquence cardiaque en direct arrive déjà du bracelet, et Recovery, Strain et Sleep s’en construisent au fil de tes prochaines nuits, plus précis à mesure qu’il apprend ta référence. Tu veux tout ton historique tout de suite ? Importe ton export WHOOP dans Sources de données, il se remplit en une minute environ."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua frequenza cardiaca in diretta funziona dalla fascia, e carica, sforzo e riposo si costruiscono a partire da essa nelle prossime notti di utilizzo, affinandosi man mano che impara la tua linea di base. Vuoi tutta la tua cronologia all'istante? Importa la tua esportazione WHOOP nelle Sorgenti dati e la completerà in circa un minuto."
+            "value" : "La tua frequenza cardiaca in diretta arriva già dalla fascia, e Recovery, Strain e Sleep si costruiscono da essa nelle prossime notti, sempre più precisi man mano che impara la tua linea di base. Vuoi subito tutta la cronologia? Importa la tua esportazione WHOOP in Origini dati e si riempie in circa un minuto."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje tętno na żywo obliczane jest na podstawie paska, a ładowanie, wysiłek i odpoczynek są na tej podstawie obliczane przez kilka kolejnych nocy noszenia i wyostrzają się w miarę uczenia się linii bazowej. Chcesz natychmiast uzyskać pełną historię? Zaimportuj eksport WHOOP do źródeł danych, a jego uzupełnienie zajmie około minuty."
+            "value" : "Tętno na żywo już płynie z paska, a Recovery, Strain i Sleep budują się z niego przez kilka kolejnych nocy, coraz dokładniej, w miarę jak poznaje Twoją linię bazową. Chcesz od razu całą historię? Zaimportuj eksport WHOOP w Źródłach danych, a uzupełni się w około minutę."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tua frequência cardíaca em direto está a trabalhar a partir da bracelete, e a carga, o esforço e o descanso aumentam a partir dela durante as próximas noites de utilização, aumentando à medida que aprende a tua linha de base. Quer o teu histórico completo instantaneamente? Importe a tua exportação WHOOP em fontes de dados e esta será preenchida em cerca de um minuto."
+            "value" : "A tua frequência cardíaca em direto já chega da pulseira, e Recovery, Strain e Sleep formam-se a partir dela nas próximas noites, cada vez mais precisos à medida que aprende a tua linha de base. Queres já todo o histórico? Importa a tua exportação do WHOOP em Fontes de dados e fica preenchido em cerca de um minuto."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пульс в реальном времени уже работает от браслета, а заряд, усилие и отдых будут формироваться на его основе в течение следующих нескольких ночей ношения, становясь точнее по мере изучения вашей нормы. Хотите всю историю сразу? Импортируйте экспорт WHOOP в разделе «Источники данных» — он заполнится примерно за минуту."
+            "value" : "Пульс в реальном времени уже идёт с браслета, а Recovery, Strain и Sleep строятся из него за следующие ночи и становятся точнее, пока он изучает твою норму. Хочешь всю историю сразу? Импортируй экспорт WHOOP в «Источниках данных», и она заполнится примерно за минуту."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的实时心率正通过手环工作，而能量、消耗和休息会在你接下来几晚的佩戴中逐步建立，并随着它学习你的基线而愈发精准。想立即获得完整历史？请在「数据来源」中导入你的 WHOOP 导出文件，约一分钟即可回填。"
+            "value" : "实时心率已从手环传来，Recovery、Strain 和 Sleep 会在接下来几晚的佩戴中由此建立，并随着学习你的基线而更准确。想立即看到完整历史？在“数据来源”中导入你的 WHOOP 导出文件，约一分钟即可补齐。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的即時心率正透過手環工作，而能量、消耗和休息會在你接下來幾晚的佩戴中逐步建立，並隨著它學習你的基線而愈發精準。想立即獲得完整歷史？請在「資料來源」中匯入你的 WHOOP 匯出檔案，約一分鐘即可回填。"
+            "value" : "即時心率已從手環傳來，Recovery、Strain 和 Sleep 會在接下來幾晚的佩戴中由此建立，並隨著學習你的基線而更準確。想立即看到完整歷史？在「資料來源」中匯入你的 WHOOP 匯出檔，約一分鐘即可補齊。"
           }
         }
       }
@@ -619164,49 +619230,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelo de esfuerzo"
+            "value" : "Modelo de Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modèle d'effort"
+            "value" : "Modèle de Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modello di sforzo"
+            "value" : "Modello dello Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Model wysiłku"
+            "value" : "Model Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelo de esforço"
+            "value" : "Modelo do Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Модель усилия"
+            "value" : "Модель Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain模型"
+            "value" : "Strain 模型"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strain模型"
+            "value" : "Strain 模型"
           }
         },
         "en" : {
@@ -622042,19 +622108,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сбросить норму заряда"
+            "value" : "Сбросить норму Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重置Recovery基线"
+            "value" : "重置 Recovery 基线"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重設Recovery基線"
+            "value" : "重設 Recovery 基線"
           }
         },
         "en" : {
@@ -769530,6 +769596,12 @@
             "value" : "Recovery: im Schnitt %1$lld, %2$@ gegenüber der Woche davor."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery: %lld on average, %@ against the week before."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -769586,6 +769658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recovery: im Schnitt %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery: %lld on average."
           }
         },
         "es" : {
@@ -769878,6 +769956,12 @@
             "value" : "Recovery wurde am selben Tag gemessen."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery was measured the same day."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -769934,6 +770018,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recovery wurde am nächsten Morgen gemessen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery was measured the next morning."
           }
         },
         "es" : {
@@ -769994,6 +770084,12 @@
             "value" : "Recovery wurde zwei Tage später gemessen."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery was measured two days later."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -770052,6 +770148,12 @@
             "value" : "Tage mit „%1$@“ im Journal: Recovery im Schnitt %2$@."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days with “%1$@” in the journal: Recovery %2$@ on average."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -770108,6 +770210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tage ohne: Recovery im Schnitt %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days without it: Recovery %@ on average."
           }
         },
         "es" : {
@@ -787549,55 +787657,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bis deine Charge wieder normal ist"
+            "value" : "bis deine Recovery wieder normal ist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until your Recovery is back to usual"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hasta que tu Charge vuelva a lo habitual"
+            "value" : "hasta que tu Recovery vuelva a lo habitual"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "jusqu'à ce que ta Charge redevienne normale"
+            "value" : "jusqu’à ce que ta Recovery redevienne normale"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "finché la tua Charge torna normale"
+            "value" : "finché la tua Recovery non torna normale"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "aż Twoja Charge wróci do normy"
+            "value" : "aż Twoje Recovery wróci do normy"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "até a tua Charge voltar ao normal"
+            "value" : "até a tua Recovery voltar ao normal"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "пока ваш Charge не вернётся к обычному"
+            "value" : "пока твоё Recovery не вернётся к обычному"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直到你的 Charge 恢复正常"
+            "value" : "直到你的 Recovery 恢复正常"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直到你的 Charge 恢復正常"
+            "value" : "直到你的 Recovery 恢復正常"
           }
         }
       }
@@ -817611,61 +817725,61 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Of your %lld most similar nights, Charge the next morning was %lld on average."
+            "value" : "Of your %lld most similar nights, Recovery the next morning was %lld on average."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach deinen %lld ähnlichsten Nächten lag die Charge am Morgen im Schnitt bei %lld."
+            "value" : "Nach deinen %lld ähnlichsten Nächten lag die Recovery am Morgen im Schnitt bei %lld."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tras tus %lld noches más parecidas, tu Charge por la mañana fue de %lld de media."
+            "value" : "Tras tus %lld noches más parecidas, tu Recovery por la mañana fue de %lld de media."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après tes %lld nuits les plus proches, ta Charge du matin était en moyenne de %lld."
+            "value" : "Après tes %lld nuits les plus proches, ta Recovery du matin était en moyenne de %lld."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depois das tuas %lld noites mais parecidas, a Charge da manhã foi em média %lld."
+            "value" : "Depois das tuas %lld noites mais parecidas, a Recovery da manhã foi em média %lld."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po Twoich %lld najbardziej podobnych nocach Charge rano wynosił średnio %lld."
+            "value" : "Po Twoich %lld najbardziej podobnych nocach Recovery rano wynosiło średnio %lld."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopo le tue %lld notti più simili, la Charge del mattino era in media %lld."
+            "value" : "Dopo le tue %lld notti più simili, la Recovery del mattino era in media %lld."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После твоих %lld самых похожих ночей Charge утром в среднем был %lld."
+            "value" : "После твоих %lld самых похожих ночей Recovery утром в среднем было %lld."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你最相似的 %lld 个夜晚之后，第二天早上的 Charge 平均为 %lld。"
+            "value" : "在你最相似的 %lld 个夜晚之后，第二天早上的 Recovery 平均为 %lld。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你最相似的 %lld 個夜晚之後，隔天早上的 Charge 平均為 %lld。"
+            "value" : "在你最相似的 %lld 個夜晚之後，隔天早上的 Recovery 平均為 %lld。"
           }
         }
       }
@@ -821003,61 +821117,61 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "your Charge"
+            "value" : "your Recovery"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "deine Charge"
+            "value" : "deine Recovery"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tu Charge"
+            "value" : "tu Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ta Charge"
+            "value" : "ta Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "a tua Charge"
+            "value" : "a tua Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój Charge"
+            "value" : "Twoje Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la tua Charge"
+            "value" : "la tua Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "твой Charge"
+            "value" : "твоё Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Charge"
+            "value" : "你的 Recovery"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Charge"
+            "value" : "你的 Recovery"
           }
         }
       }
