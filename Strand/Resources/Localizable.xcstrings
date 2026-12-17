@@ -843552,63 +843552,195 @@
     "%lld nights, from %@ to %@ %@" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld nights, from %@ to %@ %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld night, from %@ to %@ %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nights, from %@ to %@ %@"
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Nächte, von %@ bis %@ %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Nacht, von %@ bis %@ %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Nächte, von %@ bis %@ %@"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld noches, de %@ a %@ %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noche, de %@ a %@ %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noches, de %@ a %@ %@"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld nuits, de %@ à %@ %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nuit, de %@ à %@ %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nuits, de %@ à %@ %@"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld noites, de %@ a %@ %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noite, de %@ a %@ %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld noites, de %@ a %@ %@"
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noce: %lld, od %@ do %@ %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Noc: %lld, od %@ do %@ %@"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Noce: %lld, od %@ do %@ %@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Noce: %lld, od %@ do %@ %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Noce: %lld, od %@ do %@ %@"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld notti, da %@ a %@ %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notte, da %@ a %@ %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notti, da %@ a %@ %@"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ночей: %lld, от %@ до %@ %@"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ночей: %lld, от %@ до %@ %@"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ночей: %lld, от %@ до %@ %@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ночей: %lld, от %@ до %@ %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ночей: %lld, от %@ до %@ %@"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 晚，从 %@ 到 %@ %@"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 晚，从 %@ 到 %@ %@"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 晚，從 %@ 到 %@ %@"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 晚，從 %@ 到 %@ %@"
+                }
+              }
+            }
           }
         }
       }
@@ -845856,63 +845988,195 @@
     "Based on %lld nights, Charge carried over from %@." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Based on %lld nights, Charge carried over from %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Based on %lld night, Charge carried over from %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Based on %lld nights, Charge carried over from %@."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basiert auf %lld Nächten, Recovery vom %@ übernommen."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basiert auf %lld Nacht, Recovery vom %@ übernommen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basiert auf %lld Nächten, Recovery vom %@ übernommen."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basado en %lld noches, con la Charge de %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basado en %lld noche, con la Charge de %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basado en %lld noches, con la Charge de %@."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basé sur %lld nuits, avec la Charge reprise de %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basé sur %lld nuit, avec la Charge reprise de %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basé sur %lld nuits, avec la Charge reprise de %@."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com base em %lld noites, Recovery transportada de %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Com base em %lld noite, Recovery transportada de %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Com base em %lld noites, Recovery transportada de %@."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na podstawie nocy: %lld, Recovery przeniesiona z dnia %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld, Recovery przeniesiona z dnia %@."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld, Recovery przeniesiona z dnia %@."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld, Recovery przeniesiona z dnia %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld, Recovery przeniesiona z dnia %@."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basato su %lld notti, con la Charge ripresa da %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basato su %lld notte, con la Charge ripresa da %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basato su %lld notti, con la Charge ripresa da %@."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На основе ночей: %lld, Recovery перенесён с %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld, Recovery перенесён с %@."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld, Recovery перенесён с %@."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld, Recovery перенесён с %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld, Recovery перенесён с %@."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依据 %lld 晚，Charge 沿用自%@。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "依据 %lld 晚，Charge 沿用自%@。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依據 %lld 晚，Charge 沿用自%@。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "依據 %lld 晚，Charge 沿用自%@。"
+                }
+              }
+            }
           }
         }
       }
@@ -845920,63 +846184,195 @@
     "Based on %lld nights, last night measured." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Based on %lld nights, last night measured."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Based on %lld night, last night measured."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Based on %lld nights, last night measured."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basiert auf %lld Nächten, letzte Nacht gemessen."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basiert auf %lld Nacht, letzte Nacht gemessen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basiert auf %lld Nächten, letzte Nacht gemessen."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basado en %lld noches, con la última noche medida."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basado en %lld noche, con la última noche medida."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basado en %lld noches, con la última noche medida."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basé sur %lld nuits, dernière nuit mesurée."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basé sur %lld nuit, dernière nuit mesurée."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basé sur %lld nuits, dernière nuit mesurée."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com base em %lld noites, a última noite medida."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Com base em %lld noite, a última noite medida."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Com base em %lld noites, a última noite medida."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na podstawie nocy: %lld, ostatnia noc zmierzona."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld, ostatnia noc zmierzona."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld, ostatnia noc zmierzona."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld, ostatnia noc zmierzona."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld, ostatnia noc zmierzona."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basato su %lld notti, ultima notte misurata."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basato su %lld notte, ultima notte misurata."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basato su %lld notti, ultima notte misurata."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На основе ночей: %lld, прошлая ночь измерена."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld, прошлая ночь измерена."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld, прошлая ночь измерена."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld, прошлая ночь измерена."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld, прошлая ночь измерена."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依据 %lld 晚，昨晚已测量。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "依据 %lld 晚，昨晚已测量。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依據 %lld 晚，昨晚已測量。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "依據 %lld 晚，昨晚已測量。"
+                }
+              }
+            }
           }
         }
       }
@@ -845984,63 +846380,195 @@
     "Based on %lld nights." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Based on %lld nights."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Based on %lld night."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Based on %lld nights."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basiert auf %lld Nächten."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basiert auf %lld Nacht."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basiert auf %lld Nächten."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basado en %lld noches."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basado en %lld noche."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basado en %lld noches."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basé sur %lld nuits."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basé sur %lld nuit."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basé sur %lld nuits."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Com base em %lld noites."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Com base em %lld noite."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Com base em %lld noites."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na podstawie nocy: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Na podstawie nocy: %lld."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basato su %lld notti."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basato su %lld notte."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Basato su %lld notti."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На основе ночей: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "На основе ночей: %lld."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依据 %lld 晚。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "依据 %lld 晚。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依據 %lld 晚。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "依據 %lld 晚。"
+                }
+              }
+            }
           }
         }
       }
@@ -847712,63 +848240,195 @@
     "Delete %lld workouts?" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete %lld workouts?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld workout?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %lld workouts?"
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Workouts löschen?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Workout löschen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Workouts löschen?"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Borrar %lld entrenos?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Borrar %lld entreno?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Borrar %lld entrenos?"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer %lld séances ?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Supprimer %lld séance ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Supprimer %lld séances ?"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apagar %lld treinos?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apagar %lld treino?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Apagar %lld treinos?"
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usunąć treningi (%lld)?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usunąć trening (%lld)?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usunąć treningi (%lld)?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usunąć treningi (%lld)?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Usunąć treningi (%lld)?"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminare %lld allenamenti?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eliminare %lld allenamento?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Eliminare %lld allenamenti?"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить тренировки (%lld)?"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить тренировки (%lld)?"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить тренировки (%lld)?"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить тренировки (%lld)?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Удалить тренировки (%lld)?"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除 %lld 次训练？"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "删除 %lld 次训练？"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "刪除 %lld 次訓練？"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "刪除 %lld 次訓練？"
+                }
+              }
+            }
           }
         }
       }
@@ -849952,63 +850612,195 @@
     "From %lld days." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From %lld days."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "From %lld days."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus %lld Tagen."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aus %lld Tag."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Aus %lld Tagen."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %lld días."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "De %lld día."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "De %lld días."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %lld jours."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "De %lld jour."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "De %lld jours."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De %lld dias."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "De %lld dia."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "De %lld dias."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z dni: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Z dni: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Z dni: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Z dni: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Z dni: %lld."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da %lld giorni."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Da %lld giorno."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Da %lld giorni."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "По дням: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "По дням: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "По дням: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "По дням: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "По дням: %lld."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "来自 %lld 天。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "来自 %lld 天。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "來自 %lld 天。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "來自 %lld 天。"
+                }
+              }
+            }
           }
         }
       }
@@ -851104,63 +851896,195 @@
     "If you sleep about %@ tonight, as on your last %lld nights." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you sleep about %@ tonight, as on your last %lld nights."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "If you sleep about %@ tonight, as on your last %lld night."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "If you sleep about %@ tonight, as on your last %lld nights."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn du heute Nacht etwa %@ schläfst, wie in deinen letzten %lld Nächten."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wenn du heute Nacht etwa %@ schläfst, wie in deiner letzten %lld Nacht."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wenn du heute Nacht etwa %@ schläfst, wie in deinen letzten %lld Nächten."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si esta noche duermes unas %@, como en tus últimas %lld noches."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Si esta noche duermes unas %@, como en tu última %lld noche."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Si esta noche duermes unas %@, como en tus últimas %lld noches."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si tu dors environ %@ cette nuit, comme lors de tes %lld dernières nuits."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Si tu dors environ %@ cette nuit, comme lors de ta %lld dernière nuit."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Si tu dors environ %@ cette nuit, comme lors de tes %lld dernières nuits."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se dormires cerca de %@ esta noite, como nas tuas últimas %lld noites."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se dormires cerca de %@ esta noite, como na tua última %lld noite."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se dormires cerca de %@ esta noite, como nas tuas últimas %lld noites."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeśli prześpisz dziś około %@, tak jak w ostatnich nocach (%lld)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeśli prześpisz dziś około %@, tak jak w ostatniej nocy (%lld)."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeśli prześpisz dziś około %@, tak jak w ostatnich nocach (%lld)."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeśli prześpisz dziś około %@, tak jak w ostatnich nocach (%lld)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jeśli prześpisz dziś około %@, tak jak w ostatnich nocach (%lld)."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se stanotte dormi circa %@, come nelle tue ultime %lld notti."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se stanotte dormi circa %@, come nella tua ultima %lld notte."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Se stanotte dormi circa %@, come nelle tue ultime %lld notti."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Если сегодня поспишь около %@, как в последние ночи (%lld)."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Если сегодня поспишь около %@, как в последнюю ночь (%lld)."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Если сегодня поспишь около %@, как в последние ночи (%lld)."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Если сегодня поспишь около %@, как в последние ночи (%lld)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Если сегодня поспишь около %@, как в последние ночи (%lld)."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果你今晚睡约%@，和最近 %lld 晚一样。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "如果你今晚睡约%@，和最近 %lld 晚一样。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果你今晚睡約%@，和最近 %lld 晚一樣。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "如果你今晚睡約%@，和最近 %lld 晚一樣。"
+                }
+              }
+            }
           }
         }
       }
@@ -851296,63 +852220,195 @@
     "Import done. NOOP now has Apple Health data for %lld days of that time." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import done. NOOP now has Apple Health data for %lld days of that time."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import done. NOOP now has Apple Health data for %lld day of that time."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import done. NOOP now has Apple Health data for %lld days of that time."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import fertig. NOOP hat jetzt Apple-Health-Daten für %lld Tage dieses Zeitraums."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import fertig. NOOP hat jetzt Apple-Health-Daten für %lld Tag dieses Zeitraums."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import fertig. NOOP hat jetzt Apple-Health-Daten für %lld Tage dieses Zeitraums."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importación terminada. NOOP ya tiene datos de Apple Health de %lld días de ese periodo."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importación terminada. NOOP ya tiene datos de Apple Health de %lld día de ese periodo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importación terminada. NOOP ya tiene datos de Apple Health de %lld días de ese periodo."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import terminé. NOOP dispose maintenant des données d'Apple Health pour %lld jours de cette période."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import terminé. NOOP dispose maintenant des données d'Apple Health pour %lld jour de cette période."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import terminé. NOOP dispose maintenant des données d'Apple Health pour %lld jours de cette période."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importação concluída. O NOOP tem agora dados do Apple Health de %lld dias desse período."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importação concluída. O NOOP tem agora dados do Apple Health de %lld dia desse período."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importação concluída. O NOOP tem agora dados do Apple Health de %lld dias desse período."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import zakończony. NOOP ma teraz dane z Apple Health z dni: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import zakończony. NOOP ma teraz dane z Apple Health z dni: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import zakończony. NOOP ma teraz dane z Apple Health z dni: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import zakończony. NOOP ma teraz dane z Apple Health z dni: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import zakończony. NOOP ma teraz dane z Apple Health z dni: %lld."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importazione completata. NOOP ora ha dati di Apple Health per %lld giorni di quel periodo."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importazione completata. NOOP ora ha dati di Apple Health per %lld giorno di quel periodo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importazione completata. NOOP ora ha dati di Apple Health per %lld giorni di quel periodo."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импорт завершён. Теперь у NOOP есть данные Apple Health за дни: %lld."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импорт завершён. Теперь у NOOP есть данные Apple Health за дни: %lld."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импорт завершён. Теперь у NOOP есть данные Apple Health за дни: %lld."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импорт завершён. Теперь у NOOP есть данные Apple Health за дни: %lld."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импорт завершён. Теперь у NOOP есть данные Apple Health за дни: %lld."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入完成。NOOP 现在有这段时间内 %lld 天的 Apple 健康数据。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "导入完成。NOOP 现在有这段时间内 %lld 天的 Apple 健康数据。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匯入完成。NOOP 現在有這段時間內 %lld 天的 Apple 健康資料。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "匯入完成。NOOP 現在有這段時間內 %lld 天的 Apple 健康資料。"
+                }
+              }
+            }
           }
         }
       }
@@ -851424,63 +852480,195 @@
     "Import stopped. The days read until then are kept: NOOP has Apple Health data for %lld days of that time. Start it again to read the rest; nothing is read twice." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import stopped. The days read until then are kept: NOOP has Apple Health data for %lld days of that time. Start it again to read the rest; nothing is read twice."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import stopped. The day read until then are kept: NOOP has Apple Health data for %lld day of that time. Start it again to read the rest; nothing is read twice."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import stopped. The days read until then are kept: NOOP has Apple Health data for %lld days of that time. Start it again to read the rest; nothing is read twice."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import gestoppt. Die bis dahin gelesenen Tage bleiben: NOOP hat Apple-Health-Daten für %lld Tage dieses Zeitraums. Starte ihn erneut, um den Rest zu lesen. Nichts wird doppelt gelesen."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import gestoppt. Die bis dahin gelesenen Tag bleiben: NOOP hat Apple-Health-Daten für %lld Tag dieses Zeitraums. Starte ihn erneut, um den Rest zu lesen. Nichts wird doppelt gelesen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import gestoppt. Die bis dahin gelesenen Tage bleiben: NOOP hat Apple-Health-Daten für %lld Tage dieses Zeitraums. Starte ihn erneut, um den Rest zu lesen. Nichts wird doppelt gelesen."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importación detenida. Los días leídos hasta entonces se conservan: NOOP tiene datos de Apple Health de %lld días de ese periodo. Vuelve a iniciarla para leer el resto; nada se lee dos veces."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importación detenida. Los día leídos hasta entonces se conservan: NOOP tiene datos de Apple Health de %lld día de ese periodo. Vuelve a iniciarla para leer el resto; nada se lee dos veces."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importación detenida. Los días leídos hasta entonces se conservan: NOOP tiene datos de Apple Health de %lld días de ese periodo. Vuelve a iniciarla para leer el resto; nada se lee dos veces."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import arrêté. Les jours lus jusque-là sont conservés : NOOP dispose des données d'Apple Health pour %lld jours de cette période. Relance-le pour lire le reste ; rien n'est lu deux fois."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import arrêté. Les jour lus jusque-là sont conservés : NOOP dispose des données d'Apple Health pour %lld jour de cette période. Relance-le pour lire le reste ; rien n'est lu deux fois."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import arrêté. Les jours lus jusque-là sont conservés : NOOP dispose des données d'Apple Health pour %lld jours de cette période. Relance-le pour lire le reste ; rien n'est lu deux fois."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importação interrompida. Os dias lidos até então ficam guardados: o NOOP tem dados do Apple Health de %lld dias desse período. Inicia de novo para ler o resto; nada é lido duas vezes."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importação interrompida. Os dia lidos até então ficam guardados: o NOOP tem dados do Apple Health de %lld dia desse período. Inicia de novo para ler o resto; nada é lido duas vezes."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importação interrompida. Os dias lidos até então ficam guardados: o NOOP tem dados do Apple Health de %lld dias desse período. Inicia de novo para ler o resto; nada é lido duas vezes."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import zatrzymany. Dni wczytane do tej pory zostają: NOOP ma dane z Apple Health z dni: %lld. Uruchom go ponownie, by wczytać resztę; nic nie jest wczytywane dwa razy."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import zatrzymany. Dni wczytane do tej pory zostają: NOOP ma dane z Apple Health z dni: %lld. Uruchom go ponownie, by wczytać resztę; nic nie jest wczytywane dwa razy."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import zatrzymany. Dni wczytane do tej pory zostają: NOOP ma dane z Apple Health z dni: %lld. Uruchom go ponownie, by wczytać resztę; nic nie jest wczytywane dwa razy."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import zatrzymany. Dni wczytane do tej pory zostają: NOOP ma dane z Apple Health z dni: %lld. Uruchom go ponownie, by wczytać resztę; nic nie jest wczytywane dwa razy."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Import zatrzymany. Dni wczytane do tej pory zostają: NOOP ma dane z Apple Health z dni: %lld. Uruchom go ponownie, by wczytać resztę; nic nie jest wczytywane dwa razy."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importazione interrotta. I giorni letti fino a quel momento sono conservati: NOOP ha dati di Apple Health per %lld giorni di quel periodo. Riavviala per leggere il resto; nulla viene letto due volte."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importazione interrotta. I giorno letti fino a quel momento sono conservati: NOOP ha dati di Apple Health per %lld giorno di quel periodo. Riavviala per leggere il resto; nulla viene letto due volte."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Importazione interrotta. I giorni letti fino a quel momento sono conservati: NOOP ha dati di Apple Health per %lld giorni di quel periodo. Riavviala per leggere il resto; nulla viene letto due volte."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импорт остановлен. Уже прочитанные дни сохранены: у NOOP есть данные Apple Health за дни: %lld. Запусти его снова, чтобы прочитать остальное; ничего не читается дважды."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импорт остановлен. Уже прочитанные дни сохранены: у NOOP есть данные Apple Health за дни: %lld. Запусти его снова, чтобы прочитать остальное; ничего не читается дважды."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импорт остановлен. Уже прочитанные дни сохранены: у NOOP есть данные Apple Health за дни: %lld. Запусти его снова, чтобы прочитать остальное; ничего не читается дважды."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импорт остановлен. Уже прочитанные дни сохранены: у NOOP есть данные Apple Health за дни: %lld. Запусти его снова, чтобы прочитать остальное; ничего не читается дважды."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Импорт остановлен. Уже прочитанные дни сохранены: у NOOP есть данные Apple Health за дни: %lld. Запусти его снова, чтобы прочитать остальное; ничего не читается дважды."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入已停止。此前已读取的天数会保留：NOOP 有这段时间内 %lld 天的 Apple 健康数据。重新开始即可读取其余部分；不会重复读取。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "导入已停止。此前已读取的天数会保留：NOOP 有这段时间内 %lld 天的 Apple 健康数据。重新开始即可读取其余部分；不会重复读取。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匯入已停止。此前已讀取的天數會保留：NOOP 有這段時間內 %lld 天的 Apple 健康資料。重新開始即可讀取其餘部分；不會重複讀取。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "匯入已停止。此前已讀取的天數會保留：NOOP 有這段時間內 %lld 天的 Apple 健康資料。重新開始即可讀取其餘部分；不會重複讀取。"
+                }
+              }
+            }
           }
         }
       }
@@ -855264,63 +856452,195 @@
     "Not suggested: %@. You turned it down, skipped it or felt worse after it %lld times lately, so the coach waits until %@." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not suggested: %@. You turned it down, skipped it or felt worse after it %lld times lately, so the coach waits until %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not suggested: %@. You turned it down, skipped it or felt worse after it %lld time lately, so the coach waits until %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Not suggested: %@. You turned it down, skipped it or felt worse after it %lld times lately, so the coach waits until %@."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht vorgeschlagen: %@. Du hast es zuletzt %lld-mal abgelehnt, ausgelassen oder dich danach schlechter gefühlt, daher wartet der Coach bis %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht vorgeschlagen: %@. Du hast es zuletzt %lld-mal abgelehnt, ausgelassen oder dich danach schlechter gefühlt, daher wartet der Coach bis %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nicht vorgeschlagen: %@. Du hast es zuletzt %lld-mal abgelehnt, ausgelassen oder dich danach schlechter gefühlt, daher wartet der Coach bis %@."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se sugirió: %@. Lo rechazaste, lo omitiste o te sentiste peor después %lld veces últimamente, así que el coach espera hasta %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se sugirió: %@. Lo rechazaste, lo omitiste o te sentiste peor después %lld vez últimamente, así que el coach espera hasta %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No se sugirió: %@. Lo rechazaste, lo omitiste o te sentiste peor después %lld veces últimamente, así que el coach espera hasta %@."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non suggéré : %@. Tu l'as refusé, ignoré ou t'es senti moins bien après %lld fois récemment : le coach attend donc jusqu'au %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non suggéré : %@. Tu l'as refusé, ignoré ou t'es senti moins bien après %lld fois récemment : le coach attend donc jusqu'au %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non suggéré : %@. Tu l'as refusé, ignoré ou t'es senti moins bien après %lld fois récemment : le coach attend donc jusqu'au %@."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não sugerido: %@. Recusaste, saltaste ou sentiste-te pior depois disso %lld vezes recentemente, por isso o coach espera até %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não sugerido: %@. Recusaste, saltaste ou sentiste-te pior depois disso %lld vez recentemente, por isso o coach espera até %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não sugerido: %@. Recusaste, saltaste ou sentiste-te pior depois disso %lld vezes recentemente, por isso o coach espera até %@."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie zaproponowano: %@. Ostatnio %lld razy to odrzucono, pominięto lub po tym było gorzej, więc coach czeka do %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie zaproponowano: %@. Ostatnio %lld raz to odrzucono, pominięto lub po tym było gorzej, więc coach czeka do %@."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie zaproponowano: %@. Ostatnio %lld razy to odrzucono, pominięto lub po tym było gorzej, więc coach czeka do %@."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie zaproponowano: %@. Ostatnio %lld razy to odrzucono, pominięto lub po tym było gorzej, więc coach czeka do %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nie zaproponowano: %@. Ostatnio %lld razy to odrzucono, pominięto lub po tym było gorzej, więc coach czeka do %@."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non suggerito: %@. Di recente l'hai rifiutato, saltato o ti sei sentito peggio dopo %lld volte, quindi il coach aspetta fino a %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non suggerito: %@. Di recente l'hai rifiutato, saltato o ti sei sentito peggio dopo %lld volta, quindi il coach aspetta fino a %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non suggerito: %@. Di recente l'hai rifiutato, saltato o ti sei sentito peggio dopo %lld volte, quindi il coach aspetta fino a %@."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не предложено: %@. Недавно ты отказывался, пропускал или чувствовал себя хуже после этого раз: %lld, поэтому коуч ждёт до %@."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не предложено: %@. Недавно ты отказывался, пропускал или чувствовал себя хуже после этого раз: %lld, поэтому коуч ждёт до %@."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не предложено: %@. Недавно ты отказывался, пропускал или чувствовал себя хуже после этого раз: %lld, поэтому коуч ждёт до %@."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не предложено: %@. Недавно ты отказывался, пропускал или чувствовал себя хуже после этого раз: %lld, поэтому коуч ждёт до %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Не предложено: %@. Недавно ты отказывался, пропускал или чувствовал себя хуже после этого раз: %lld, поэтому коуч ждёт до %@."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不建议：%@。你最近有 %lld 次拒绝它、跳过它或做完后感觉更差，所以教练会等到%@。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "不建议：%@。你最近有 %lld 次拒绝它、跳过它或做完后感觉更差，所以教练会等到%@。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不建議：%@。你最近有 %lld 次拒絕它、跳過它或做完後感覺更差，所以教練會等到%@。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "不建議：%@。你最近有 %lld 次拒絕它、跳過它或做完後感覺更差，所以教練會等到%@。"
+                }
+              }
+            }
           }
         }
       }
@@ -859360,63 +860680,195 @@
     "This copy of NOOP needs signing again in %lld days. Make a backup before you install it again, in case the new install starts empty." : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This copy of NOOP needs signing again in %lld days. Make a backup before you install it again, in case the new install starts empty."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This copy of NOOP needs signing again in %lld day. Make a backup before you install it again, in case the new install starts empty."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This copy of NOOP needs signing again in %lld days. Make a backup before you install it again, in case the new install starts empty."
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese NOOP-Installation muss in %lld Tagen neu signiert werden. Leg eine Sicherung an, bevor du sie neu installierst, falls die neue Installation leer startet."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Diese NOOP-Installation muss in %lld Tag neu signiert werden. Leg eine Sicherung an, bevor du sie neu installierst, falls die neue Installation leer startet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Diese NOOP-Installation muss in %lld Tagen neu signiert werden. Leg eine Sicherung an, bevor du sie neu installierst, falls die neue Installation leer startet."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta copia de NOOP necesita firmarse de nuevo dentro de %lld días. Haz una copia de seguridad antes de volver a instalarla, por si la nueva instalación empieza vacía."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Esta copia de NOOP necesita firmarse de nuevo dentro de %lld día. Haz una copia de seguridad antes de volver a instalarla, por si la nueva instalación empieza vacía."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Esta copia de NOOP necesita firmarse de nuevo dentro de %lld días. Haz una copia de seguridad antes de volver a instalarla, por si la nueva instalación empieza vacía."
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette copie de NOOP doit être signée de nouveau dans %lld jours. Fais une sauvegarde avant de la réinstaller, au cas où la nouvelle installation démarrerait vide."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cette copie de NOOP doit être signée de nouveau dans %lld jour. Fais une sauvegarde avant de la réinstaller, au cas où la nouvelle installation démarrerait vide."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cette copie de NOOP doit être signée de nouveau dans %lld jours. Fais une sauvegarde avant de la réinstaller, au cas où la nouvelle installation démarrerait vide."
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta cópia do NOOP tem de ser assinada de novo dentro de %lld dias. Faz uma cópia de segurança antes de a instalares outra vez, caso a nova instalação comece vazia."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Esta cópia do NOOP tem de ser assinada de novo dentro de %lld dia. Faz uma cópia de segurança antes de a instalares outra vez, caso a nova instalação comece vazia."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Esta cópia do NOOP tem de ser assinada de novo dentro de %lld dias. Faz uma cópia de segurança antes de a instalares outra vez, caso a nova instalação comece vazia."
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta kopia NOOP musi zostać ponownie podpisana za %lld dni. Zrób kopię zapasową przed ponowną instalacją, na wypadek gdyby nowa instalacja zaczynała od zera."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ta kopia NOOP musi zostać ponownie podpisana za %lld dzień. Zrób kopię zapasową przed ponowną instalacją, na wypadek gdyby nowa instalacja zaczynała od zera."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ta kopia NOOP musi zostać ponownie podpisana za %lld dni. Zrób kopię zapasową przed ponowną instalacją, na wypadek gdyby nowa instalacja zaczynała od zera."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ta kopia NOOP musi zostać ponownie podpisana za %lld dni. Zrób kopię zapasową przed ponowną instalacją, na wypadek gdyby nowa instalacja zaczynała od zera."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ta kopia NOOP musi zostać ponownie podpisana za %lld dni. Zrób kopię zapasową przed ponowną instalacją, na wypadek gdyby nowa instalacja zaczynała od zera."
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa copia di NOOP deve essere firmata di nuovo tra %lld giorni. Fai un backup prima di reinstallarla, nel caso la nuova installazione parta vuota."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Questa copia di NOOP deve essere firmata di nuovo tra %lld giorno. Fai un backup prima di reinstallarla, nel caso la nuova installazione parta vuota."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Questa copia di NOOP deve essere firmata di nuovo tra %lld giorni. Fai un backup prima di reinstallarla, nel caso la nuova installazione parta vuota."
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эту копию NOOP нужно подписать заново через %lld дн. Сделай резервную копию перед повторной установкой на случай, если новая установка начнётся с пустого места."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Эту копию NOOP нужно подписать заново через %lld дн. Сделай резервную копию перед повторной установкой на случай, если новая установка начнётся с пустого места."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Эту копию NOOP нужно подписать заново через %lld дн. Сделай резервную копию перед повторной установкой на случай, если новая установка начнётся с пустого места."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Эту копию NOOP нужно подписать заново через %lld дн. Сделай резервную копию перед повторной установкой на случай, если новая установка начнётся с пустого места."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Эту копию NOOP нужно подписать заново через %lld дн. Сделай резервную копию перед повторной установкой на случай, если новая установка начнётся с пустого места."
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这份 NOOP 需要在 %lld 天后重新签名。重新安装之前请先做备份，以免新安装的应用是空的。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "这份 NOOP 需要在 %lld 天后重新签名。重新安装之前请先做备份，以免新安装的应用是空的。"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這份 NOOP 需要在 %lld 天后重新簽名。重新安裝之前請先做備份，以免新安裝的應用是空的。"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "這份 NOOP 需要在 %lld 天后重新簽名。重新安裝之前請先做備份，以免新安裝的應用是空的。"
+                }
+              }
+            }
           }
         }
       }
@@ -864992,63 +866444,195 @@
     "the highest of the last %lld nights" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the highest of the last %lld nights"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of the last %lld night"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the highest of the last %lld nights"
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "der höchste Wert der letzten %lld Nächte"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "der höchste Wert der letzten %lld Nacht"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "der höchste Wert der letzten %lld Nächte"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "el más alto de las últimas %lld noches"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "el más alto de la última %lld noche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "el más alto de las últimas %lld noches"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "la plus haute des %lld dernières nuits"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "la plus haute de la %lld dernière nuit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "la plus haute des %lld dernières nuits"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "o mais alto das últimas %lld noites"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "o mais alto da última %lld noite"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "o mais alto das últimas %lld noites"
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "najwyższe z ostatnich nocy (%lld)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "najwyższe z ostatniej nocy (%lld)"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "najwyższe z ostatnich nocy (%lld)"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "najwyższe z ostatnich nocy (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "najwyższe z ostatnich nocy (%lld)"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "il più alto delle ultime %lld notti"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "il più alto dell'ultima %lld notte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "il più alto delle ultime %lld notti"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "самое высокое за последние ночи (%lld)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "самое высокое за последнюю ночь (%lld)"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "самое высокое за последние ночи (%lld)"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "самое высокое за последние ночи (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "самое высокое за последние ночи (%lld)"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 %lld 晚中的最高值"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "最近 %lld 晚中的最高值"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 %lld 晚中的最高值"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "最近 %lld 晚中的最高值"
+                }
+              }
+            }
           }
         }
       }
@@ -865056,63 +866640,195 @@
     "the lowest of the last %lld nights" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the lowest of the last %lld nights"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of the last %lld night"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "the lowest of the last %lld nights"
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "der niedrigste Wert der letzten %lld Nächte"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "der niedrigste Wert der letzten %lld Nacht"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "der niedrigste Wert der letzten %lld Nächte"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "el más bajo de las últimas %lld noches"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "el más bajo de la última %lld noche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "el más bajo de las últimas %lld noches"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "la plus basse des %lld dernières nuits"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "la plus basse de la %lld dernière nuit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "la plus basse des %lld dernières nuits"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "o mais baixo das últimas %lld noites"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "o mais baixo da última %lld noite"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "o mais baixo das últimas %lld noites"
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "najniższe z ostatnich nocy (%lld)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "najniższe z ostatniej nocy (%lld)"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "najniższe z ostatnich nocy (%lld)"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "najniższe z ostatnich nocy (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "najniższe z ostatnich nocy (%lld)"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "il più basso delle ultime %lld notti"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "il più basso dell'ultima %lld notte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "il più basso delle ultime %lld notti"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "самое низкое за последние ночи (%lld)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "самое низкое за последнюю ночь (%lld)"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "самое низкое за последние ночи (%lld)"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "самое низкое за последние ночи (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "самое низкое за последние ночи (%lld)"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 %lld 晚中的最低值"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "最近 %lld 晚中的最低值"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 %lld 晚中的最低值"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "最近 %lld 晚中的最低值"
+                }
+              }
+            }
           }
         }
       }
@@ -865184,63 +866900,195 @@
     "usually %@, from %lld nights" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "usually %@, from %lld nights"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "usually %@, from %lld night"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "usually %@, from %lld nights"
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "üblich %@, aus %lld Nächten"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "üblich %@, aus %lld Nacht"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "üblich %@, aus %lld Nächten"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "normalmente %@, según %lld noches"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "normalmente %@, según %lld noche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "normalmente %@, según %lld noches"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "en général %@, sur %lld nuits"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "en général %@, sur %lld nuit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "en général %@, sur %lld nuits"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "habitualmente %@, com base em %lld noites"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "habitualmente %@, com base em %lld noite"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "habitualmente %@, com base em %lld noites"
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "zwykle %@, z nocy: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zwykle %@, z nocy: %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zwykle %@, z nocy: %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zwykle %@, z nocy: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zwykle %@, z nocy: %lld"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "di solito %@, su %lld notti"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "di solito %@, su %lld notte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "di solito %@, su %lld notti"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "обычно %@, по ночам: %lld"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "обычно %@, по ночам: %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "обычно %@, по ночам: %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "обычно %@, по ночам: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "обычно %@, по ночам: %lld"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通常为%@，依据 %lld 晚"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "通常为%@，依据 %lld 晚"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通常為%@，依據 %lld 晚"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "通常為%@，依據 %lld 晚"
+                }
+              }
+            }
           }
         }
       }
@@ -865312,63 +867160,195 @@
     "within the last %lld nights" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "within the last %lld nights"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "within the last %lld night"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "within the last %lld nights"
+                }
+              }
+            }
           }
         },
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "im Bereich der letzten %lld Nächte"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "im Bereich der letzten %lld Nacht"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "im Bereich der letzten %lld Nächte"
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dentro de las últimas %lld noches"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "dentro de la última %lld noche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "dentro de las últimas %lld noches"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "au cours des %lld dernières nuits"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au cours de la %lld dernière nuit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au cours des %lld dernières nuits"
+                }
+              }
+            }
           }
         },
         "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nas últimas %lld noites"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "na última %lld noite"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "nas últimas %lld noites"
+                }
+              }
+            }
           }
         },
         "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "w ostatnich nocach (%lld)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "w ostatniej nocy (%lld)"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "w ostatnich nocach (%lld)"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "w ostatnich nocach (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "w ostatnich nocach (%lld)"
+                }
+              }
+            }
           }
         },
         "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nelle ultime %lld notti"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "nell'ultima %lld notte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "nelle ultime %lld notti"
+                }
+              }
+            }
           }
         },
         "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "за последние ночи (%lld)"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "за последнюю ночь (%lld)"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "за последние ночи (%lld)"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "за последние ночи (%lld)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "за последние ночи (%lld)"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 %lld 晚之内"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "最近 %lld 晚之内"
+                }
+              }
+            }
           }
         },
         "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 %lld 晚之內"
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "最近 %lld 晚之內"
+                }
+              }
+            }
           }
         }
       }
