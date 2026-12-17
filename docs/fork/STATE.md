@@ -184,6 +184,19 @@ Android resource compilation and the i18n gate passed.
 Live provider requests and the reported APK install on the affected phone remain unverified.
 Analysis migration required: no.
 
+## Checkpoint 2026-12-17 evening (branch `feature/lebendig`, local only, not pushed)
+
+Forge as one counterpart (concept artifact "Forge als Gegenüber", decisions in `decisions.md` 2026-12-17, plan and
+progress in `docs/fork/lebendig/PLAN.md`). Commits `2a7f119dc` to `3cf724ac4` on `origin/main` 5d1edc787:
+conversation ledger (WhoopStore v125), calm morning (letter carried by the morning talk, journal sheet off by default),
+voice dial, learned page, today state line, life events (back on your feet, caught up, first Charge), all texts in
+nine languages.
+Checked: StrandCore 1409, StrandAnalytics 3916, WhoopStore 1130 tests green; NoopCoreJNI filtered suites green;
+Tools tests green; i18n gate PASS; macOS Strand and NOOPiOS simulator builds succeed under the local
+Xcode (not the pinned one); Android Kotlin and the Swift core for Android compile. Not run: `Tools/local-tests.sh`,
+Android unit tests, the photo round. Open for the owner: two after-workout questions (card feel versus 1 to 10 rating),
+step 5 needs the iPhone database for the real-data count, receipts after a sleep edit deferred.
+
 ## Checkpoint 2026-12-17 morning (tester report and owner's list, local only, not pushed)
 
 Branch `feature/forge-polish`, 44 commits over `origin/main` (which carries 3 roadmap-feed bot commits on top,
