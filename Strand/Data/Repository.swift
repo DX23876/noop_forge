@@ -657,11 +657,7 @@ final class Repository: ObservableObject {
     /// (`totalSleepMin != nil`); otherwise the logical-day row (preserving the #144 anti-blank guard).
     /// `localKey == logicalKey` (the common daytime case) collapses to the plain logical-day lookup.
     nonisolated static func resolveToday(days: [DailyMetric], logicalKey: String, localKey: String) -> DailyMetric? {
-        if localKey != logicalKey,
-           let localRow = days.last(where: { $0.day == localKey && $0.totalSleepMin != nil }) {
-            return localRow
-        }
-        return days.last(where: { $0.day == logicalKey })
+        TodaySnapshot.resolveTodayRow(days: days, logicalKey: logicalKey, localKey: localKey)
     }
 
     /// #911: the SINGLE anchor every off-dashboard surface (Home/Lock widget, the watch snapshot AND the
@@ -688,15 +684,8 @@ final class Repository: ObservableObject {
     nonisolated static func widgetRows(
         days: [DailyMetric], logicalKey: String, localKey: String
     ) -> (recoveryRow: DailyMetric?, metricRow: DailyMetric?) {
-        let todayRow = resolveToday(days: days, logicalKey: logicalKey, localKey: localKey)
-        let recoveryRow: DailyMetric?
-        if todayRow?.recovery != nil {
-            recoveryRow = todayRow
-        } else {
-            let carriedKey = todayRow?.day ?? logicalKey
-            recoveryRow = days.last(where: { $0.recovery != nil && $0.day < carriedKey })
-        }
-        return (recoveryRow, todayRow ?? recoveryRow)
+        let rows = TodaySnapshot.resolveRows(days: days, logicalKey: logicalKey, localKey: localKey)
+        return (rows.recoveryRow, rows.metricRow)
     }
 
     /// Live-clock convenience over the pure `widgetAnchor`: resolves the anchor for `now` (defaults to the
