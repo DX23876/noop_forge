@@ -1047,6 +1047,26 @@ internal class WorkoutsController(
         }
     }
 
+    /**
+     * The undo bar's commit (decision 7, 2026-12-17; iOS `WorkoutsView.deleteWithUndo`): deletes the sessions now, one
+     * as [deleteWorkout] does (Health Connect write-back included), several as [bulkDeleteWorkouts] does, and answers
+     * whether the write went through. The list reloads either way, so a failed delete shows its sessions again.
+     */
+    suspend fun deleteWorkoutsNow(rows: List<WorkoutRow>): Boolean {
+        if (rows.isEmpty()) return true
+        val single = rows.singleOrNull()
+        val deleted = withContext(Dispatchers.IO) {
+            runCatching {
+                if (single != null) repository.deleteWorkout(single) else repository.bulkDeleteWorkouts(rows)
+            }.isSuccess
+        }
+        loadWorkouts()
+        if (deleted && single != null && hcWriteback()) {
+            runCatching { HealthConnectWriter.deleteExercise(appContext, single.startTs) }
+        }
+        return deleted
+    }
+
     private companion object {
         /** The best split note's notification (the messages notifiers use 4218 to 4222). */
         const val PERSONAL_BEST_NOTIF_ID = 4223

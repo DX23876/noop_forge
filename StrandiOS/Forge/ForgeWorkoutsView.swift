@@ -19,6 +19,11 @@ struct ForgeWorkoutsView: View {
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
     @State private var rows: [WorkoutRow] = []
     @State private var scrolledPast = false
+    @EnvironmentObject private var intelligence: IntelligenceEngine
+    /// The shared undo bar (decision 7, 2026-12-17): a deleted session leaves the page at once and is deleted when
+    /// the bar goes. `hidden` holds the natural keys waiting on it.
+    @StateObject private var undo = ForgeUndoQueue()
+    @State private var hidden: Set<String> = []
 
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     private var distanceSystem: UnitSystem {
@@ -66,10 +71,45 @@ struct ForgeWorkoutsView: View {
         }
         .background(ForgeBackground(tab: .training))
         .forgeDetailBar(title: String(localized: "Workouts"), showsTitle: scrolledPast)
-        .task(id: repo.refreshSeq) {
-            rows = (await repo.workoutRows(days: 91, reconcileHrCap: 0)).sorted { $0.startTs > $1.startTs }
-        }
+        .environment(\.forgeWorkoutDelete, { deleteWithUndo($0) })
+        .forgeUndoBar(undo)
+        .task(id: repo.refreshSeq) { await load() }
         .sheet(item: $editor) { ForgeWorkoutEditor(target: $0) }
+    }
+
+    private static func key(_ row: WorkoutRow) -> String { "\(row.startTs)|\(row.sport)" }
+
+    private func load() async {
+        rows = (await repo.workoutRows(days: 91, reconcileHrCap: 0))
+            .filter { !hidden.contains(Self.key($0)) }
+            .sorted { $0.startTs > $1.startTs }
+    }
+
+    /// The session leaves the page at once and is deleted when the undo bar goes; its GPS route only after the row
+    /// is gone, so a failed delete keeps it.
+    private func deleteWithUndo(_ row: WorkoutRow) {
+        let key = Self.key(row)
+        hidden.insert(key)
+        rows.removeAll { Self.key($0) == key }
+        let day = Date(timeIntervalSince1970: TimeInterval(row.startTs))
+            .formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale))
+        undo.offer(String(localized: "Deleted: \(WorkoutSource.displaySport(row.sport)), \(day)"),
+                   failure: String(localized: "Not deleted. Your workout is still there."),
+                   undo: {
+                       hidden.remove(key)
+                       Task { await load() }
+                   },
+                   commit: {
+                       let deleted = await repo.deleteWorkout(row)
+                       if deleted {
+                           RouteStore.remove(startTs: row.startTs, sport: row.sport)
+                           await intelligence.analyzeRecent(allowDayReuse: false)
+                       }
+                       hidden.remove(key)
+                       await repo.refresh()
+                       await load()
+                       return deleted
+                   })
     }
 
     // MARK: Actions

@@ -1719,6 +1719,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         workoutsController.replaceImportedWorkout(edited, original)
     fun mergeWorkouts(rows: List<WorkoutRow>, sport: String? = null) = workoutsController.mergeWorkouts(rows, sport)
     fun bulkDeleteWorkouts(rows: List<WorkoutRow>) = workoutsController.bulkDeleteWorkouts(rows)
+    /** The undo bar's commit for workouts: deletes now and answers whether it was written. */
+    suspend fun deleteWorkoutsNow(rows: List<WorkoutRow>): Boolean = workoutsController.deleteWorkoutsNow(rows)
 
     // MARK: - Sleep edits (bed and wake times · delete · undo · naps)
 
