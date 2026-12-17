@@ -47,8 +47,8 @@ internal object ConversationGate {
               priority: Int? = null, fireAtSeconds: Long? = null, message: String? = null): Answer {
         if (!com.noop.core.SwiftCore.available) return fallback
         val args = JSONObject().put("voice", voice).put("id", id).put("mode", mode)
-        message?.let { args.put("message", it) }
             .put("today", java.time.LocalDate.now().toString())
+        message?.let { args.put("message", it) }
         momentKey?.let { args.put("momentKey", it) }
         moment?.let { args.put("moment", it) }
         priority?.let { args.put("priority", it) }
@@ -66,12 +66,25 @@ internal object ConversationGate {
     }
 
     /** Notes the wearer's reaction to a saying [id]: `answered`, `acted`, `seen` or `putAway` (which rests a topic). */
-    fun mark(id: String, what: String) {
+    fun mark(id: String, what: String, answer: String = what) {
         if (!com.noop.core.SwiftCore.available) return
         runCatching {
             com.noop.core.SwiftCore.call("conversation.mark", JSONObject().put("id", id).put("what", what)
-                .put("answer", what).toString())
+                .put("answer", answer).toString())
         }
+    }
+
+    /** One answer button of the workout rating notification (`NotificationVoice.ratingAnswers`). */
+    data class RatingAnswer(val key: String, val rpe: Int)
+
+    /** The grouped answers of the workout rating, from the core; empty without it. */
+    fun ratingAnswers(): List<RatingAnswer> {
+        if (!com.noop.core.SwiftCore.available) return emptyList()
+        val json = com.noop.core.SwiftCore.call("conversation.ratingAnswers", "{}") ?: return emptyList()
+        return runCatching {
+            val rows = org.json.JSONArray(json)
+            (0 until rows.length()).map { rows.getJSONObject(it).let { o -> RatingAnswer(o.getString("key"), o.getInt("rpe")) } }
+        }.getOrDefault(emptyList())
     }
 
     /** One message from the app's one list ([kind] e.g. "battery-low"): its voice and priority are the core's. */

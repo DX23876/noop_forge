@@ -73,7 +73,8 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
         case .coachNote: return P(topic: "coach", moment: .day, priority: .progress, sort: .glance)
         case .coachMessage: return P(topic: "coach", moment: .day, priority: .progress, sort: .news)
         case .morningReport: return P(topic: "night", moment: .morning, priority: .progress, sort: .glance)
-        case .workoutSummary: return P(topic: "training", moment: .afterWorkout, priority: .info, sort: .glance)
+        // A glance in the day, not the after-workout moment: that moment belongs to the rating question.
+        case .workoutSummary: return P(topic: "training", moment: .day, priority: .info, sort: .glance)
         // A reminder the wearer set to a time is a task: it passes "important only" and no other voice takes its
         // moment, but "quiet", a pause and its own switch still hold it.
         case .windDown: return P(topic: "sleep", moment: .evening, priority: .important, sort: .task)
@@ -178,11 +179,46 @@ public enum NotificationVoice: String, CaseIterable, Codable, Sendable {
     /// day. The ledger's own `admit` with the planned day, so a scheduled reminder and an immediate notification
     /// follow one set of rules. Nothing is recorded: a planned notification counts once it arrives
     /// (`ConversationLedger.Book.recordArrived`).
+    /// `momentKey` is the session start of a notification after a workout, so a session the app already spoke about
+    /// inside (the moment's card) is not asked about outside again.
     public func mayPlan(id: String, fireDay: String, fireAt: Int, entries: [ConversationEntryRow],
-                        preferences: ConversationLedger.Preferences) -> Bool {
-        ConversationLedger.admit(candidate(id: id), entries: entries.filter { $0.id != id }, preferences: preferences,
-                                 today: fireDay, now: fireAt).speaks
+                        preferences: ConversationLedger.Preferences, momentKey: String? = nil) -> Bool {
+        ConversationLedger.admit(candidate(id: id, momentKey: momentKey), entries: entries.filter { $0.id != id },
+                                 preferences: preferences, today: fireDay, now: fireAt).speaks
     }
+
+    // MARK: - The workout rating's answers
+
+    /// One answer button of the workout rating notification: a group of the 1 to 10 session scale, written as the
+    /// rating the card writes (`rpe`). The card stays the place for an exact rating.
+    public struct RatingAnswer: Equatable, Codable, Sendable {
+        /// Stable key, for the host's label and the action's identifier.
+        public let key: String
+        public let rpe: Int
+    }
+
+    /// The grouped answers, on the session scale's own anchors: easy (2), moderate (3), hard (5), very hard (7) and
+    /// all you had (10). Five, so they fit a notification on the phone and on the watch.
+    public static let ratingAnswers: [RatingAnswer] = [
+        RatingAnswer(key: "easy", rpe: 2), RatingAnswer(key: "moderate", rpe: 3), RatingAnswer(key: "hard", rpe: 5),
+        RatingAnswer(key: "very-hard", rpe: 7), RatingAnswer(key: "max", rpe: 10),
+    ]
+
+    /// The action identifier prefix of the answer buttons; the rest is the rating (`noop.rating.5`).
+    public static let ratingActionPrefix = "noop.rating."
+
+    public static func ratingAction(_ answer: RatingAnswer) -> String { "\(ratingActionPrefix)\(answer.rpe)" }
+
+    /// The rating an answer button stands for, nil for any other action (a tap, "Rate exactly", a dismissal).
+    public static func rating(action: String) -> Int? {
+        guard action.hasPrefix(ratingActionPrefix), let value = Int(action.dropFirst(ratingActionPrefix.count)),
+              ratingAnswers.contains(where: { $0.rpe == value }) else { return nil }
+        return value
+    }
+
+    /// The ledger id of one session's rating notification; after the last dot the session start, which the ledger
+    /// reads as the moment's key (`ConversationLedger.momentKey(of:)`).
+    public static func ratingEntryID(startTs: Int) -> String { "\(NotificationVoice.workoutRating.rawValue).\(startTs)" }
 
     // MARK: - App messages
 
@@ -249,10 +285,12 @@ extension ConversationLedger.Book {
     }
 
     /// Whether a notification of `voice` planned for `fireAt` would be let through (`NotificationVoice.mayPlan`).
-    public func mayPlan(_ voice: NotificationVoice, id: String, fireDay: String, fireAt: Int) async -> Bool {
+    public func mayPlan(_ voice: NotificationVoice, id: String, fireDay: String, fireAt: Int,
+                        momentKey: String? = nil) async -> Bool {
         let entries = (try? await store.conversationEntries(fromDay: ConversationLedger.day(fireDay,
                                                                                            minus: ConversationLedger.windowDays))) ?? []
         let prefs = await preferences()
-        return voice.mayPlan(id: id, fireDay: fireDay, fireAt: fireAt, entries: entries, preferences: prefs)
+        return voice.mayPlan(id: id, fireDay: fireDay, fireAt: fireAt, entries: entries, preferences: prefs,
+                             momentKey: momentKey)
     }
 }

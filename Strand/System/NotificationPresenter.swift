@@ -98,11 +98,14 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
                     NotificationCenter.default.post(name: .noopOpenCoachCheckIn, object: nil)
                 }
             }
-        } else if request.identifier.hasPrefix("session-rpe-reminder-") {
-            // The rating reminder opens "How was yesterday?" (`YesterdayCheckSheetHost`).
-            if response.actionIdentifier != UNNotificationDismissActionIdentifier {
-                Task { @MainActor in YesterdayCheckCenter.shared.open() }
-            }
+        } else if request.identifier.hasPrefix(SessionRPEReminder.idPrefix) {
+            // A grouped answer is stored as the session's rating without opening the app; a tap or "Rate exactly"
+            // opens this session's rating (`SessionRatingSheet`), not "How was yesterday?".
+            let action = response.actionIdentifier
+            let info = request.content.userInfo
+            let delivered = response.notification.date
+            Task { @MainActor in await SessionRPEReminder.handle(actionIdentifier: action, userInfo: info,
+                                                                 deliveredAt: delivered) }
         } else if request.identifier.hasPrefix(JournalReminder.requestPrefix) {
             let action = response.actionIdentifier
             let info = request.content.userInfo

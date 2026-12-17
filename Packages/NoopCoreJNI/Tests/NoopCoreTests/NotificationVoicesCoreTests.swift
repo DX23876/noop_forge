@@ -56,5 +56,9 @@ final class NotificationVoicesCoreTests: XCTestCase {
         let rows = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]])
         XCTAssertEqual(rows.map { $0["id"] as? String }, ["forge_voice_quiet", "forge_voice_normal", "forge_voice_urgent"])
         XCTAssertEqual(rows.map { $0["importance"] as? Int }, [2, 3, 4])
+        let answersJSON = try XCTUnwrap(await CoreConversation.run("conversation.ratingAnswers", args: [:], store: store))
+        let answers = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(answersJSON.utf8)) as? [[String: Any]])
+        XCTAssertEqual(answers.map { $0["rpe"] as? Int }, [2, 3, 5, 7, 10])
+        XCTAssertEqual(answers.first?["key"] as? String, "easy")
     }
 }

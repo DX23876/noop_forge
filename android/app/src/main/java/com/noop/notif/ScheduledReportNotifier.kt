@@ -194,9 +194,8 @@ object ScheduledReportNotifier {
         ) return
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
-            // After a workout one voice speaks (decision 3): the rating question or this summary.
-            val key = newestWorkoutTs?.toString()
-            val answer = ConversationGate.voice("workout-summary", "workout-summary.${key ?: "x"}", momentKey = key)
+            // A glance under the day's budget (decision 3); the after-workout moment stays the rating question's.
+            val answer = ConversationGate.voice("workout-summary", "workout-summary.${newestWorkoutTs ?: 0}")
             if (!answer.speak) {
                 newestWorkoutTs?.let { NoopPrefs.setReportLastWorkoutTs(context, it) }
                 return

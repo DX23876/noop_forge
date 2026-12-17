@@ -124,6 +124,10 @@ enum VoiceGate {
             await replanAll()
         }
         await recordArrived(book: book)
+        #if canImport(UserNotifications)
+        // A workout rated inside the app (the card, its moment, the yesterday check) takes its reminder back.
+        await SessionRPEReminder.dropAnswered(store: book.store)
+        #endif
     }
 
     /// Plans every reminder that is planned ahead again under the wearer's current choices.
@@ -134,6 +138,7 @@ enum VoiceGate {
         JournalReminder.refresh()
         BodyMeasurementReminder.refresh()
         FertileReminder.replan()
+        if let model = AppModel.shared { await model.repo.refreshSessionRatingReminders() }
         #if os(iOS)
         if let model = AppModel.shared {
             model.rearmSyncReminder()

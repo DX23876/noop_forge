@@ -86,6 +86,35 @@ final class NotificationVoicesTests: XCTestCase {
         XCTAssertEqual(L.admit(other, entries: [card], preferences: .init(), today: today, now: 0), .speak)
     }
 
+    func testAPlannedRatingYieldsToTheCardOfItsOwnSession() {
+        let start = 1_700_000_000
+        let card = ConversationEntryRow(id: "workoutMoment.\(start)", kind: "workoutMoment", topic: "training",
+                                        moment: "afterWorkout", channel: "card", day: today, saidAt: 0)
+        let id = N.ratingEntryID(startTs: start)
+        XCTAssertEqual(id, "workout-rating.1700000000")
+        XCTAssertFalse(N.workoutRating.mayPlan(id: id, fireDay: today, fireAt: 0, entries: [card], preferences: .init(),
+                                               momentKey: String(start)))
+        XCTAssertTrue(N.workoutRating.mayPlan(id: N.ratingEntryID(startTs: start + 1), fireDay: today, fireAt: 0,
+                                              entries: [card], preferences: .init(), momentKey: String(start + 1)))
+        // Android's summary after a workout is a glance of the day and never takes the question's moment.
+        let summary = ConversationEntryRow(id: "workout-summary.\(start)", kind: N.workoutSummary.rawValue, topic: "training",
+                                           moment: N.workoutSummary.profile.moment.rawValue, channel: "push", day: today,
+                                           saidAt: 0)
+        XCTAssertTrue(N.workoutRating.mayPlan(id: id, fireDay: today, fireAt: 0, entries: [summary],
+                                              preferences: .init(), momentKey: String(start)))
+    }
+
+    func testTheRatingButtonsAreGroupsOfTheSessionScale() {
+        XCTAssertEqual(N.ratingAnswers.map(\.rpe), [2, 3, 5, 7, 10])
+        XCTAssertEqual(Set(N.ratingAnswers.map(\.key)).count, N.ratingAnswers.count)
+        for answer in N.ratingAnswers {
+            XCTAssertEqual(N.rating(action: N.ratingAction(answer)), answer.rpe)
+            XCTAssertTrue((1...10).contains(answer.rpe))
+        }
+        XCTAssertNil(N.rating(action: "noop.rating.4"), "only the offered groups")
+        XCTAssertNil(N.rating(action: "com.apple.UNNotificationDefaultActionIdentifier"))
+    }
+
     func testStagesMapToLoudness() {
         XCTAssertEqual(N.delivery(.info), .init(interruption: .passive, sound: false, channel: "forge_voice_quiet"))
         XCTAssertEqual(N.delivery(.progress).interruption, .active)

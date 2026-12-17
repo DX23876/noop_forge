@@ -50,7 +50,8 @@ enum CoreConversation {
                 speak = v.speaks; silence = verdict(v).silence
             case "plan":
                 let fireDay = args["fireDay"] as? String ?? today
-                speak = await book.mayPlan(voice, id: id, fireDay: fireDay, fireAt: (args["fireAt"] as? Int) ?? now)
+                speak = await book.mayPlan(voice, id: id, fireDay: fireDay, fireAt: (args["fireAt"] as? Int) ?? now,
+                                           momentKey: args["momentKey"] as? String)
             case "arrived":
                 await book.recordArrived(c, day: today, at: now)
                 speak = true
@@ -68,6 +69,9 @@ enum CoreConversation {
             guard let voice = (args["voice"] as? String).flatMap(NotificationVoice.init(rawValue:)) else { return "{}" }
             let enabled = Set(((args["enabled"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(NotificationVoice.init(rawValue:)) })
             return CoreRead.json(MorningOwner(owner: NotificationVoice.morningOwner(over: voice, enabled: enabled)?.rawValue))
+        case "conversation.ratingAnswers":
+            // The workout rating notification's answer buttons (`NotificationVoice.ratingAnswers`); labels are the host's.
+            return CoreRead.json(NotificationVoice.ratingAnswers)
         case "conversation.channels":
             // Android's channels, one per stage, with their importance; the names are the host's.
             return CoreRead.json(NotificationVoice.Channel.allCases.map {
