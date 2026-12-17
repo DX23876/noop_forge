@@ -178,6 +178,9 @@ struct ForgeTodayView: View {
             case "g": ProtoTodayForgeList(input: input)
             case "h": ProtoTodayForgeList(input: input, pal: .sand)
             case "i": ProtoTodayForgeList(input: input, pal: .white)
+            case "j": ProtoTodayForgeList(input: input, pal: .onBlack)
+            case "k": ProtoTodayForgeList(input: input, pal: .onNavy)
+            case "l": ProtoTodayForgeList(input: input, pal: .onSand)
             default: ProtoTodayTheme(input: input)
             }
         }

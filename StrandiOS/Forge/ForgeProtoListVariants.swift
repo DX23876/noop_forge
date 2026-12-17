@@ -309,6 +309,7 @@ struct ProtoPalette {
     var rest: Color
     var glow: Bool
     var dot: (Color) -> Color
+    var scheme: ColorScheme = .dark
 
     static let forge = ProtoPalette(
         background: AnyView(LinearGradient(colors: [Color(red: 0.11, green: 0.12, blue: 0.19), Color(red: 0.05, green: 0.06, blue: 0.09)],
@@ -322,6 +323,23 @@ struct ProtoPalette {
                      label: tone, alert: tone, charge: { _ in tone }, effort: tone, rest: tone, glow: false,
                      dot: { _ in Color(white: 0.35) })
     }
+
+    /// Forge's colours kept, only the ground changed.
+    static func ground(_ background: AnyView, card: Color, scheme: ColorScheme) -> ProtoPalette {
+        var p = forge
+        p.background = background
+        p.card = card
+        p.scheme = scheme
+        return p
+    }
+
+    static let onBlack = ground(AnyView(Color.black), card: Color(white: 0.085), scheme: .dark)
+    static let onNavy = ground(AnyView(LinearGradient(colors: [Color(red: 0.06, green: 0.13, blue: 0.27), Color(red: 0.03, green: 0.07, blue: 0.15)],
+                                                      startPoint: .top, endPoint: .bottom)),
+                               card: Color.white.opacity(0.08), scheme: .dark)
+    static let onSand = ground(AnyView(LinearGradient(colors: [Color(red: 0.95, green: 0.91, blue: 0.84), Color(red: 0.91, green: 0.86, blue: 0.77)],
+                                                      startPoint: .top, endPoint: .bottom)),
+                               card: Color.white.opacity(0.6), scheme: .light)
 
     static let sand = oled(Color(red: 0.89, green: 0.83, blue: 0.71))
     static let white = oled(Color(white: 0.94))
@@ -348,7 +366,7 @@ struct ProtoTodayForgeList: View {
         .scrollIndicators(.hidden)
         .forgeDemoScrollAnchor()
         .background(pal.background.ignoresSafeArea())
-        .environment(\.colorScheme, .dark)
+        .environment(\.colorScheme, pal.scheme)
         .task(id: repo.refreshSeq) { await vitals.resolve(repo: repo) }
     }
 
@@ -366,7 +384,7 @@ struct ProtoTodayForgeList: View {
             }
             Spacer()
             input.add
-            Button(action: input.onProfile) { ProtoGlassIcon(symbol: "gearshape", light: true) }.buttonStyle(.plain)
+            Button(action: input.onProfile) { ProtoGlassIcon(symbol: "gearshape", light: pal.scheme == .dark) }.buttonStyle(.plain)
         }
         .padding(.top, 6)
     }
@@ -440,7 +458,7 @@ struct ProtoTodayForgeList: View {
                              title: String(localized: "Night"), start: s.start, end: s.end)
                 }
                 ForEach(input.workouts.suffix(3), id: \.id) { w in
-                    Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.5).padding(.leading, 52)
+                    Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5).padding(.leading, 52)
                     activity(symbol: "figure.run", tint: pal.effort, tag: w.effort.map { String(format: "%.0f", $0) } ?? "–",
                              title: w.sport, start: w.start, end: w.end)
                 }
@@ -483,7 +501,7 @@ struct ProtoTodayForgeList: View {
             title(String(localized: "Your values"), trailing: String(localized: "usual, 30 days"))
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.key) { i, r in
-                    if i > 0 { Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.5) }
+                    if i > 0 { Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5) }
                     NavigationLink(value: TabRoute.metric(r.key)) {
                         figure(r.label, color: r.metricColor, value: r.value.map(r.format) ?? "–", unit: r.unit,
                                trend: ProtoTrend(value: r.value, history: r.sparkline), format: r.format,
@@ -492,7 +510,7 @@ struct ProtoTodayForgeList: View {
                     .buttonStyle(.plain)
                 }
                 if let steps {
-                    Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.5)
+                    Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5)
                     figure(String(localized: "Steps"), color: pal.effort, value: count(steps), unit: "",
                            trend: ProtoTrend(value: steps, history: stepsHistory), format: count, sentence: nil)
                 }
