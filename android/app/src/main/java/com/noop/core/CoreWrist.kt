@@ -47,10 +47,6 @@ object CoreWrist {
         val onlyAlertOnce: Boolean = false,
     )
 
-    /**
-     * `WristAlertPolicy.decide`: "buzz", "keep" (leave what runs, start nothing) or a reason for silence ("off",
-     * "notReady", "channelOff", "hidden", "notWorn", "quiet").
-     */
     /** The facts the host knows about one alert (`WristAlertPolicy.Facts`). */
     data class Facts(
         val master: Boolean, val channelEnabled: Boolean, val strapReady: Boolean, val worn: Boolean,
@@ -58,6 +54,10 @@ object CoreWrist {
         val hidden: Boolean = false, val post: Post? = null,
     )
 
+    /**
+     * `WristAlertPolicy.decide`: "buzz", "keep" (leave what runs, start nothing) or a reason for silence ("off",
+     * "notReady", "channelOff", "hidden", "notWorn", "quiet").
+     */
     fun decide(f: Facts): String? {
         val args = JSONObject().put("master", f.master).put("channelEnabled", f.channelEnabled)
             .put("strapReady", f.strapReady).put("worn", f.worn).put("onlyWhenWorn", f.onlyWhenWorn)
