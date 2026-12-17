@@ -1,6 +1,5 @@
 package com.noop.ui.forge
 
-import com.noop.core.StudioText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -275,9 +274,9 @@ internal fun NightFigures(night: CoreRead.Night, days: List<DailyMetric>, isOura
     Spacer(Modifier.height(ForgeMetrics.space3))
     Row(Modifier.fillMaxWidth()) {
         NightFigure(stringResource(R.string.forge_sl_time_asleep), facts.asleepMin,
-                    facts.typicalAsleepMin, colors.text, Modifier.weight(1f))
+                    facts.typicalAsleepMin, facts.typicalAsleepNights, colors.text, Modifier.weight(1f))
         NightFigure(stringResource(R.string.forge_sl_restorative), facts.restorativeMin,
-                    facts.typicalRestorativeMin, colors.sleepRem, Modifier.weight(1f))
+                    facts.typicalRestorativeMin, facts.typicalRestorativeNights, colors.sleepRem, Modifier.weight(1f))
     }
     if (trailingGap) Spacer(Modifier.height(ForgeMetrics.space3))
 }
@@ -287,15 +286,16 @@ internal fun NightFigures(night: CoreRead.Night, days: List<DailyMetric>, isOura
 internal fun hoursText(minutes: Double): String = stringResource(R.string.forge_sl_hours, TodayTimeline.hoursMinutes(minutes))
 
 @Composable
-private fun NightFigure(label: String, minutes: Double, typical: Double?, tint: Color, modifier: Modifier) {
+private fun NightFigure(label: String, minutes: Double, typical: Double?, typicalNights: Int, tint: Color,
+                        modifier: Modifier) {
     val colors = Forge.colors
     Column(modifier.semantics(mergeDescendants = true) { }) {
         Text(hoursText(minutes), style = Forge.type.title1, color = tint, maxLines = 1)
         Text(label, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
              maxLines = 2)
         if (typical != null) {
-            Text(StudioText.t("usually %@", hoursText(typical)),
-                 style = Forge.type.caption, color = colors.textSecondary, maxLines = 1)
+            Text(usualText(hoursText(typical), typicalNights),
+                 style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
         }
     }
 }

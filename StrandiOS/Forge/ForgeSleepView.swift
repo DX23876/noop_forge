@@ -75,6 +75,7 @@ struct ForgeSleepView: View {
                             ForgeSleepHead(night: night, overline: headOverline(night),
                                            rest: restValue(model), gap: ForgeNightNeed.gap(night, repo: repo),
                                            typicalAsleepMin: summaryFacts(night).typicalAsleepMin,
+                                           typicalNights: summaryFacts(night).typicalAsleepNights,
                                            latestWakeTs: model.night.session.endTs, showsStatus: loaded)
                             // The week right under the night, then the night itself in lanes with its pulse.
                             if let wakeKey {
@@ -344,21 +345,23 @@ struct ForgeSleepView: View {
                 .foregroundStyle(ForgeColor.secondary)
             HStack(alignment: .top, spacing: 16) {
                 figure(String(localized: "Restorative sleep"), minutes: facts.restorativeMin,
-                       typical: facts.typicalRestorativeMin,
+                       typical: facts.typicalRestorativeMin, typicalNights: facts.typicalRestorativeNights,
                        tint: StrandPalette.sleepStageColor(.rem))
                 Spacer(minLength: 0)
             }
         }
     }
 
-    private func figure(_ label: String, minutes: Double, typical: Double?, tint: Color) -> some View {
+    private func figure(_ label: String, minutes: Double, typical: Double?, typicalNights: Int,
+                        tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(Self.durationText(minutes)).font(ForgeFont.figure(26)).foregroundStyle(tint)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.system(.caption, weight: .semibold)).foregroundStyle(ForgeColor.text)
             if let typical {
-                Text("usually \(Self.durationText(typical))")
+                Text(Self.usualText(typical, nights: typicalNights))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
@@ -369,6 +372,13 @@ struct ForgeSleepView: View {
     static func durationText(_ minutes: Double) -> String {
         // Through the catalogue's "%@ h", so Russian reads "ч" and Chinese "小时", as the old "7ч 47м" did.
         String(localized: "\(ForgeTodayView.hoursMinutes(minutes)) h")
+    }
+
+    /// "usually 7:40 h, from 12 nights": a usual says how many nights it stands on, so one of five nights is not
+    /// stated as firmly as one of thirty (`NightSummaryFacts` counts them with the same floor as the mean).
+    static func usualText(_ minutes: Double, nights: Int) -> String {
+        guard nights > 0 else { return String(localized: "usually \(durationText(minutes))") }
+        return String(localized: "usually \(durationText(minutes)), from \(nights) nights")
     }
 
     static func percentText(_ value: Double?) -> String {

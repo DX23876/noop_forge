@@ -100,11 +100,15 @@ extension CoreCall {
             struct Wire: Encodable {
                 let inBedMin: Double, asleepMin: Double, restorativeMin: Double
                 let efficiencyPct: Double?, typicalAsleepMin: Double?, typicalRestorativeMin: Double?
+                // The nights each usual stands on ("usually 7:40 h, from 12 nights").
+                let typicalAsleepNights: Int, typicalRestorativeNights: Int
             }
             return CoreRead.json(Wire(inBedMin: facts.inBedMin, asleepMin: facts.asleepMin,
                                       restorativeMin: facts.restorativeMin, efficiencyPct: facts.efficiencyPct,
                                       typicalAsleepMin: facts.typicalAsleepMin,
-                                      typicalRestorativeMin: facts.typicalRestorativeMin))
+                                      typicalRestorativeMin: facts.typicalRestorativeMin,
+                                      typicalAsleepNights: facts.typicalAsleepNights,
+                                      typicalRestorativeNights: facts.typicalRestorativeNights))
         case "sleep.stageTypical":
             // The stages graph's answer to a tapped stage: the wearer's usual range for each stage over the
             // thirty stored nights before it and where this night's minutes fall against it (`StageTypicalRange`, the

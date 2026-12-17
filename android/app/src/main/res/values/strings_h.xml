@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Package H (2026-12-17): sleep, health detail and access. English only; translations follow in a later pass. -->
+<resources>
+    <!-- A usual and the nights it stands on: "usually 7:40 h, from 12 nights". -->
+    <plurals name="forge_h_usual_from_nights">
+        <item quantity="one">usually %1$s, from %2$d night</item>
+        <item quantity="other">usually %1$s, from %2$d nights</item>
+    </plurals>
+</resources>

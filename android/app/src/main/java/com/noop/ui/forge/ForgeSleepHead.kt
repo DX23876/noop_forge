@@ -1,6 +1,5 @@
 package com.noop.ui.forge
 
-import com.noop.core.StudioText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,7 +58,8 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
     val gap by produceState<Int?>(null, asleep, needMin) {
         value = withContext(Dispatchers.IO) { com.noop.core.CoreForgeDisplay.needGap(asleep, needMin) }
     }
-    val typical = rememberNightFacts(night, days)?.typicalAsleepMin
+    val facts = rememberNightFacts(night, days)
+    val typical = facts?.typicalAsleepMin
     // "Asleep last night" only for the night that woke today; an older night is named by its two weekdays.
     val weekday = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
     val overline = if (com.noop.ui.isLastNight(night.endTs, java.time.ZonedDateTime.now(zone)))
@@ -94,7 +94,7 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                                      .padding(horizontal = 12.dp, vertical = 6.dp))
                         }
                         typical?.let {
-                            Text(StudioText.t("usually %@", TodayTimeline.hoursMinutes(it) + " h"),
+                            Text(usualText(TodayTimeline.hoursMinutes(it) + " h", facts?.typicalAsleepNights ?: 0),
                                  style = Forge.type.caption, color = colors.textSecondary)
                         }
                     } else {
