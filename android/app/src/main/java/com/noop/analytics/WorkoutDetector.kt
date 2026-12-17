@@ -66,6 +66,9 @@ object WorkoutDetector {
 
     // ---- Helpers ----
 
+    /** Values at or above this print as "nil", as the Swift twin does. */
+    internal const val PRINTABLE_MAGNITUDE_LIMIT = 1e15
+
     internal fun round0(v: Double?): String {
         if (v == null || !v.isFinite() || abs(v) >= PRINTABLE_MAGNITUDE_LIMIT) return "nil"
         return (if (v < 0) "-" else "") + Math.round(abs(v)).toString()
