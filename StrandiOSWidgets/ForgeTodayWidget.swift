@@ -98,19 +98,31 @@ struct ForgeTodayWidgetView: View {
         switch family {
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text("Today").font(.system(size: 12, weight: .semibold)).widgetAccentable()
+                // The day the scores are about: "Today", or their age by the watch's rule (`ScoreFreshness`).
+                Text(snap.scoresAge(now: entry.date) ?? String(localized: "Today"))
+                    .font(.system(size: 12, weight: .semibold)).widgetAccentable()
                 Text("\(snap.recovery.map(String.init) ?? "–") · \(snap.effortDisplay ?? snap.effort.map(String.init) ?? "–") · \(snap.rest.map(String.init) ?? "–")")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
-                Text("Charge · Effort · Rest").font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(verbatim: [DomainTheme.charge.productName, DomainTheme.effort.productName,
+                                DomainTheme.rest.productName].joined(separator: " · "))
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
             }
         case .systemLarge, .systemMedium:
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 0) {
-                    ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName).frame(maxWidth: .infinity)
-                    ForgeWidgetRing(value: snap.effort, tint: ForgeWidgetColor.effort, label: DomainTheme.effort.productName,
-                                    shown: snap.effort == nil ? nil : snap.effortDisplay).frame(maxWidth: .infinity)
-                    ForgeWidgetRing(value: snap.rest, tint: ForgeWidgetColor.rest, label: DomainTheme.rest.productName).frame(maxWidth: .infinity)
+                    // Each ring opens its own score's page.
+                    Link(destination: WidgetScoreLink.charge) {
+                        ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName)
+                    }.frame(maxWidth: .infinity)
+                    Link(destination: WidgetScoreLink.effort) {
+                        ForgeWidgetRing(value: snap.effort, tint: ForgeWidgetColor.effort, label: DomainTheme.effort.productName,
+                                        shown: snap.effort == nil ? nil : snap.effortDisplay)
+                    }.frame(maxWidth: .infinity)
+                    Link(destination: WidgetScoreLink.rest) {
+                        ForgeWidgetRing(value: snap.rest, tint: ForgeWidgetColor.rest, label: DomainTheme.rest.productName)
+                    }.frame(maxWidth: .infinity)
                 }
+                WidgetScoreAge(snapshot: snap, now: entry.date)
                 if let brief = entry.brief {
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "sparkles").font(.system(size: 12, weight: .semibold))
@@ -122,7 +134,13 @@ struct ForgeTodayWidgetView: View {
             }
             .padding(4)
         default:
-            ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName, size: 86)
+            VStack(spacing: 2) {
+                ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName, size: 86)
+                if let age = snap.chargeAge(now: entry.date) {
+                    Text(age).font(.system(size: 10, weight: .semibold)).foregroundStyle(ForgeWidgetColor.secondary)
+                }
+            }
+            .widgetURL(WidgetScoreLink.charge)
         }
     }
 }

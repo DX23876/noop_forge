@@ -65,6 +65,8 @@ final class NavRouter: ObservableObject {
         case morningLetter
         /// Yesterday's journal page, from the morning talk card once its question is answered.
         case journalYesterday
+        /// The Health tab, from the vitals widget (2026-12-17: the Health Monitor it opened is gone).
+        case healthTab
 
         var id: String { rawValue }
 

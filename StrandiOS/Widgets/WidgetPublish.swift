@@ -122,7 +122,12 @@ extension WidgetSnapshot {
             // nil when the curve could not be scored at all, which must not blank a widget that already
             // has one: carry the stored values forward instead of publishing an absence.
             stressSeries: stressPoints ?? storedStress?.stressSeries,
-            stressDay: stress?.day ?? storedStress?.stressDay
+            stressDay: stress?.day ?? storedStress?.stressDay,
+            // The days the rings describe, so a widget names a score's age the way the watch does (`ScoreFreshness`):
+            // the day of the rings as the watch's `scoreDay`, a carried night's, and Rest's when today has no row.
+            scoreDay: rings.metricRow != nil ? (rings.todayRow?.day ?? rings.logicalKey) : nil,
+            chargeDay: { if case .carried(_, let day, _) = rings.charge { return day } else { return nil } }(),
+            restDay: rings.todayRow == nil ? rings.recoveryRow?.day : nil
         )
         saveAndReloadIfChanged(snap)
         // The ten fitness widgets read their own payload, built from the same moment's data.

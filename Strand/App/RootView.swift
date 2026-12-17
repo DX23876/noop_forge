@@ -417,6 +417,8 @@ struct RootView: View {
             // The morning letter and yesterday's journal open as sheets on the iPhone; the Mac lists both on its pages.
             case .morningLetter: selection = .today
             case .journalYesterday: selection = .insights
+            // The vitals widget is iOS-only; a forwarded URL lands on Health.
+            case .healthTab: selection = .health
             case nil: break
             }
             if dest != nil { router.requestedDestination = nil }

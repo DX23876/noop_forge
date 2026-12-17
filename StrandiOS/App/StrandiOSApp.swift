@@ -542,6 +542,7 @@ struct StrandiOSApp: App {
                         switch link {
                         case .sleep: router.openSleep()
                         case .detail(let route): router.openTodayDetail(route)
+                        case .healthTab: router.requestedDestination = .healthTab
                         }
                     }
                 }

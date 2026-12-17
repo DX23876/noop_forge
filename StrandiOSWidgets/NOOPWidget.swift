@@ -44,7 +44,7 @@ struct NOOPWidgetView: View {
     var body: some View {
         switch family {
         case .accessoryCircular:
-            recoveryGauge
+            recoveryGauge.widgetURL(WidgetScoreLink.charge)
         case .accessoryInline:
             Text(inlineText)
         case .accessoryRectangular:
@@ -86,7 +86,11 @@ struct NOOPWidgetView: View {
 
     private var inlineText: String {
         var parts: [String] = []
-        if let r = snap.recovery { parts.append("Charge \(r)%") }
+        if let r = snap.recovery {
+            // The wearer's own name for the score, and its day when it is not today's.
+            let age = snap.chargeAge(now: entry.date).map { " (\($0))" } ?? ""
+            parts.append("\(DomainTheme.charge.productName) \(r)%\(age)")
+        }
         if let b = snap.bpm { parts.append("\(b) bpm") }
         return parts.isEmpty ? "NOOP" : parts.joined(separator: " · ")
     }
@@ -238,6 +242,7 @@ struct NOOPWidgetView: View {
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer()
+            WidgetScoreAge(snapshot: snap, now: entry.date)
             Circle()
                 .fill(snap.bonded ? StrandPalette.statusPositive : StrandPalette.statusCritical)
                 .frame(width: 8, height: 8)
@@ -249,7 +254,8 @@ struct NOOPWidgetView: View {
     /// Order matches TodayView: Charge · Effort · Rest. Each cell is honest-null ("–") until scored.
     private func scoreRings(diameter: CGFloat, lineWidth: CGFloat, labelFont: Font) -> some View {
         HStack(alignment: .top, spacing: 0) {
-            WidgetScoreRing(
+            // Each ring opens its own score's page (a Link is honoured on medium and large; small opens the app).
+            Link(destination: WidgetScoreLink.charge) { WidgetScoreRing(
                 text: snap.recovery.map(String.init),
                 fraction: snap.recovery.map { Double($0) / 100 },
                 label: DomainTheme.charge.productName,
@@ -258,8 +264,8 @@ struct NOOPWidgetView: View {
                 lineWidth: lineWidth,
                 labelFont: labelFont,
                 accessibilityOutOf: 100
-            )
-            WidgetScoreRing(
+            ) }
+            Link(destination: WidgetScoreLink.effort) { WidgetScoreRing(
                 text: effortText,
                 // Fill is always the stored 0–100 axis so WHOOP 0–21 and native 0–100 agree on arc length.
                 fraction: snap.effort.map { Double($0) / 100 },
@@ -269,8 +275,8 @@ struct NOOPWidgetView: View {
                 lineWidth: lineWidth,
                 labelFont: labelFont,
                 accessibilityOutOf: (snap.effortWhoop == true) ? 21 : 100
-            )
-            WidgetScoreRing(
+            ) }
+            Link(destination: WidgetScoreLink.rest) { WidgetScoreRing(
                 text: snap.rest.map(String.init),
                 fraction: snap.rest.map { Double($0) / 100 },
                 label: DomainTheme.rest.productName,
@@ -279,7 +285,7 @@ struct NOOPWidgetView: View {
                 lineWidth: lineWidth,
                 labelFont: labelFont,
                 accessibilityOutOf: 100
-            )
+            ) }
         }
         .frame(maxWidth: .infinity)
     }
