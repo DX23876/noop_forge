@@ -1924,8 +1924,8 @@ struct TrainingLoadView: View {
     }
 
     private func effortText(_ lane: TrainingLoadModel.Lane) -> String {
-        let total = Int(lane.sevenDayTotal.rounded())
-        return String(localized: "\(total) TRIMP")
+        let total = Int(lane.sevenDayTotal.rounded()).formatted()
+        return String(localized: "\(total) cardio points")
     }
 
     private func sessionText(_ lane: TrainingLoadModel.Lane?) -> String {

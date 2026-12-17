@@ -378,11 +378,11 @@
     <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a bonded connection.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Connect your strap for haptic guidance. You\'ll feel one pulse on the inhale, two on the exhale, so you can breathe with your eyes closed.</string>
     <string name="l10n_breathe_screen_estimate_from_ppg_derived_r_r_9c92fbae">Estimate from PPG-derived R-R: relaxation guidance, not a clinical reading. Your pace drifts, so we date it and you can re-measure anytime.</string>
-    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Estimate only: a higher RMSSD while paced usually means your parasympathetic "rest" branch is engaging. It is not a clinical reading; trends over a session matter more than any single number.</string>
+    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Estimate only: a higher HRV while you breathe slowly usually means your body is switching to rest. It is not a clinical reading; the trend over a session matters more than any single number.</string>
     <string name="l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4">Everyone has a breathing pace (usually between 4.5 and 7 breaths a minute) where the heart\'s rhythm swings the most with each breath. We pace you through a few candidate paces, measure how your HRV responds, and lock the one that resonates best for you.</string>
     <string name="l10n_breathe_screen_full_sweep_13_min_08e01d2c">Full sweep · ~13 min</string>
     <string name="l10n_breathe_screen_heart_rate_410aa15c">Heart rate</string>
-    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">HRV (RMSSD)</string>
+    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">HRV</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_paces_drift_re_8ebec15b">Locked %1$s · paces drift, re-measure anytime.</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_switch_to_breathe_3efc52c6">Locked %1$s. Switch to Breathe to use it, or re-measure above.</string>
     <string name="l10n_breathe_screen_not_enough_clean_beat_data_to_865a1260">Not enough clean beat data to lock a pace today. Try again rested, sitting still with the strap snug. For now we\'ll pace you at 5.5 br/min (coherence).</string>
@@ -645,7 +645,7 @@
     <string name="l10n_hrv_snapshot_screen_hrvdial_4c244c45" translatable="false">hrvDial</string>
     <string name="l10n_hrv_snapshot_screen_mean_hr_6c9272dd">Mean HR</string>
     <string name="l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2">Not enough clean beats - sit still and try again. %1$s of %2$s beats survived filtering (need %3$s).</string>
-    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_hr_glance_widget_min_lo_max_hi_ef900e49">Min %1$d • Max %2$d</string>
     <string name="l10n_hr_glance_widget_updated_time_1b5feedb">Updated %1$s</string>
@@ -764,7 +764,7 @@
     <string name="l10n_lab_book_screen_what_lab_book_is_and_isn_f28686df">What Lab Book is (and isn\'t)</string>
     <string name="l10n_live_screen_manage_devices_e5c277ff">Manage devices</string>
     <string name="l10n_live_screen_max_hr_6acd9e07">Max HR</string>
-    <string name="l10n_live_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_live_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_live_screen_rmssd_roundtoint_ms_9e6c0887">%1$s ms</string>
     <string name="l10n_live_screen_scan_and_connect_to_start_a_3e27b47b">Scan and connect to start a live stream.</string>
     <string name="l10n_live_screen_signal_trust_4a91fe00">Signal Trust</string>
@@ -1685,17 +1685,20 @@
     <string name="l10n_sleep_screen_stage_breakdown_e9b714f9">Stage breakdown</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">This moves the night to a time with no recorded data. Stages can\'t be derived there, so it may show as empty until data covers it.</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">Your night data is in. Logging how you felt helps NOOP learn what drives your best recovery.</string>
-    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Autonomic balance (LF/HF)</string>
+    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Alert or at rest</string>
+    <string name="stress_caption_alert_or_rest">Whether your body leans to alert or to rest, read from your heart rhythm. Higher leans to alert. Exact method: LF/HF ratio.</string>
     <string name="l10n_stress_screen_avg_a178769d">avg</string>
-    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Baevsky Stress Index</string>
+    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Rhythm tension</string>
+    <string name="stress_caption_rhythm_tension">How rigid your heart rhythm is. Higher means a tenser, more stressed rhythm. Exact method: Baevsky stress index.</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">Daily 0-3 proxy</string>
-    <string name="l10n_stress_screen_hf_power_3a9fd8c9">HF power</string>
+    <string name="l10n_stress_screen_hf_power_3a9fd8c9">Rest signal</string>
+    <string name="stress_caption_rest_signal">The part of your heart rhythm that grows when your body rests. Exact method: HF power.</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Not enough recent days to chart a trend yet. Keep wearing your strap to populate it.</string>
     <string name="l10n_stress_screen_of_3_46203495">of 3</string>
-    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">on demand · today\'s R-R</string>
+    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">on demand · today\'s heartbeats</string>
     <string name="l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107">on the 0-3 autonomic-load scale</string>
     <string name="l10n_stress_screen_the_line_traces_your_autonomic_load_804f4028">The line traces your autonomic load across the waking day, scored against your own calm hours today (the same 0-3 proxy as the score above, read hour by hour). Hours without enough data are skipped.</string>
-    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">These are extra, on-demand HRV lenses computed from today\'s R-R intervals. They are informational and do not change the stress score above.</string>
+    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">These extra readings come from the timing of today\'s heartbeats. They are for information and do not change the stress score above.</string>
     <string name="l10n_stress_screen_we_compare_today_s_resting_heart_a9cd0955">We compare today\'s resting heart rate and HRV to your own 30-day baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0-3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.</string>
     <string name="l10n_test_centre_screen_bug_report_5a7ee5ac">Bug report</string>
     <string name="l10n_today_screen_arrange_cfdd099c">Arrange</string>
@@ -1755,7 +1758,7 @@
     <string name="today_load_ratio">load %1$s</string>
     <!-- #453 data-driven metric labels that do not appear directly in Compose calls. -->
     <string name="timeline_metric_heart_rate">Heart Rate</string>
-    <string name="timeline_metric_rmssd">rMSSD (5 min)</string>
+    <string name="timeline_metric_rmssd">HRV (5 min)</string>
     <string name="timeline_metric_spo2">SpO₂</string>
     <string name="timeline_metric_skin_temp">Skin Temp</string>
     <string name="timeline_metric_respiration">Respiration</string>
@@ -3098,7 +3101,7 @@
     <string name="forge_tl_too_few_in_window">Fewer than 3 sessions in the comparison window yet</string>
     <string name="forge_tl_too_few_sessions">Too few sessions</string>
     <string name="forge_tl_transparent">Transparent by design</string>
-    <string name="forge_tl_trimp">%d TRIMP</string>
+    <string name="forge_tl_trimp">%d cardio points</string>
     <string name="forge_tl_unclear">Unclear</string>
     <string name="forge_tl_unproductive">No visible progress</string>
     <string name="forge_tl_very_high">Very high</string>

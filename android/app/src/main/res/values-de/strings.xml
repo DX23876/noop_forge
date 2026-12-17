@@ -274,11 +274,11 @@
     <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Verbinde deinen Strap. „Beruhige mich“ ist ein spürbarer Rhythmus am Handgelenk und braucht daher eine gekoppelte Verbindung.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Verbinde deinen Strap für haptische Führung. Du spürst einen Impuls beim Einatmen, zwei beim Ausatmen, sodass du mit geschlossenen Augen atmen kannst.</string>
     <string name="l10n_breathe_screen_estimate_from_ppg_derived_r_r_9c92fbae">Schätzung aus PPG-abgeleiteten R-R: Entspannungsführung, keine klinische Messung. Dein Tempo driftet, daher datieren wir es, und du kannst jederzeit neu messen.</string>
-    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Nur eine Schätzung: Ein höherer RMSSD während des Taktens bedeutet meist, dass dein parasympathischer „Ruhe“-Zweig anspringt. Es ist keine klinische Messung; Trends über eine Sitzung zählen mehr als jede einzelne Zahl.</string>
+    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Nur eine Schätzung: Eine höhere HRV beim langsamen Atmen heißt meist, dass dein Körper auf Ruhe umschaltet. Das ist kein medizinischer Wert; der Verlauf über eine Sitzung zählt mehr als eine einzelne Zahl.</string>
     <string name="l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4">Jeder Mensch hat ein Atemtempo (meist zwischen 4,5 und 7 Atemzügen pro Minute), bei dem der Herzrhythmus mit jedem Atemzug am stärksten schwingt. Wir takten dich durch ein paar Kandidaten-Tempi, messen, wie deine HRV reagiert, und fixieren das, das bei dir am besten resoniert.</string>
     <string name="l10n_breathe_screen_full_sweep_13_min_08e01d2c">Voller Durchlauf · ~13 Min.</string>
     <string name="l10n_breathe_screen_heart_rate_410aa15c">Herzfrequenz</string>
-    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">HRV (RMSSD)</string>
+    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">HRV</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_paces_drift_re_8ebec15b">Gesperrtes %1$s · Tempos driften, jederzeit neu messen.</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_switch_to_breathe_3efc52c6">Gesperrt %1$s. Wechsle zu Atmen, um es zu verwenden, oder miss oben erneut.</string>
     <string name="l10n_breathe_screen_not_enough_clean_beat_data_to_865a1260">Nicht genug saubere Schlagdaten, um heute ein Tempo zu fixieren. Versuch es ausgeruht erneut, still sitzend mit eng anliegendem Strap. Vorerst takten wir dich mit 5,5 AZ/min (Kohärenz).</string>
@@ -545,7 +545,7 @@
     <string name="l10n_hrv_snapshot_screen_beats_12aafda0">Schläge</string>
     <string name="l10n_hrv_snapshot_screen_mean_hr_6c9272dd">Mittlere HF</string>
     <string name="l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2">Nicht genug saubere Schläge. Sitz still und versuch es noch einmal. %1$s von %2$s Schlägen haben die Filterung überstanden (nötig sind %3$s).</string>
-    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">Ein einfaches Ziel, das sich deiner Anstrengung anpasst. Allgemeine Wellness-Orientierung, kein medizinischer Rat.</string>
     <string name="l10n_hydration_screen_bottle_3b8ac6c7">Flasche</string>
@@ -661,7 +661,7 @@
     <string name="l10n_lab_book_screen_what_lab_book_is_and_isn_f28686df">Was das Laborbuch ist (und was nicht)</string>
     <string name="l10n_live_screen_manage_devices_e5c277ff">Geräte verwalten</string>
     <string name="l10n_live_screen_max_hr_6acd9e07">Max. HF</string>
-    <string name="l10n_live_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_live_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_live_screen_rmssd_roundtoint_ms_9e6c0887">%1$s ms</string>
     <string name="l10n_live_screen_scan_and_connect_to_start_a_3e27b47b">Scannen und verbinden, um einen live-stream zu starten.</string>
     <string name="l10n_live_screen_signal_trust_4a91fe00">Signalvertrauen</string>
@@ -1551,17 +1551,20 @@
     <string name="l10n_sleep_screen_stage_breakdown_e9b714f9">Phasen-Aufschlüsselung</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Dies bewegt die Nacht zu einer Zeit ohne aufgezeichnete Daten. Stufen können dort nicht abgeleitet werden, so dass sie als leer angezeigt werden können, bis die Daten sie abdecken.</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">Deine nachtdaten sind in. Protokolliere, wie du dich gefühlt hast, hilft NOOP zu lernen, was deine beste Genesung antreibt.</string>
-    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Autonome Balance (LF/HF)</string>
+    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Wach oder in Ruhe</string>
+    <string name="stress_caption_alert_or_rest">Ob dein Körper eher auf Anspannung oder auf Ruhe steht, gelesen aus deinem Herzrhythmus. Höher heißt eher Anspannung. Genaue Methode: LF/HF-Verhältnis.</string>
     <string name="l10n_stress_screen_avg_a178769d">Ø</string>
-    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Baevsky-Stressindex</string>
+    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Rhythmus-Anspannung</string>
+    <string name="stress_caption_rhythm_tension">Wie starr dein Herzrhythmus ist. Höher heißt angespannter, gestresster. Genaue Methode: Baevsky-Stressindex.</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">Täglich 0-3 Proxy</string>
-    <string name="l10n_stress_screen_hf_power_3a9fd8c9">HF-Leistung</string>
+    <string name="l10n_stress_screen_hf_power_3a9fd8c9">Ruhesignal</string>
+    <string name="stress_caption_rest_signal">Der Teil deines Herzrhythmus, der wächst, wenn dein Körper ruht. Genaue Methode: HF-Leistung.</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Noch nicht genug Tage für einen Verlauf. Trag deinen Strap weiter, dann füllt er sich.</string>
     <string name="l10n_stress_screen_of_3_46203495">von 3</string>
-    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">auf Abruf · heutige R-R</string>
+    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">auf Abruf · heutige Herzschläge</string>
     <string name="l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107">auf der Skala 0-3 autonome Last</string>
     <string name="l10n_stress_screen_the_line_traces_your_autonomic_load_804f4028">Die Linie zeichnet deine vegetative Belastung über den wachen Tag, gemessen an deinen eigenen ruhigen Stunden von heute (derselbe Wert von 0 bis 3 wie oben, Stunde für Stunde gelesen). Stunden ohne genug Daten bleiben aus.</string>
-    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Das sind zusätzliche HRV-Blickwinkel auf Abruf, berechnet aus den heutigen R-R-Intervallen. Sie sind informativ und ändern den Stresswert oben nicht.</string>
+    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Diese zusätzlichen Werte stammen aus dem Takt deiner heutigen Herzschläge. Sie dienen nur zur Information und ändern den Stresswert oben nicht.</string>
     <string name="l10n_stress_screen_we_compare_today_s_resting_heart_a9cd0955">Wir vergleichen deinen heutigen Ruhepuls und deine HRV mit deinem eigenen Normalwert aus 30 Tagen. Ein höherer Ruhepuls als sonst und eine niedrigere HRV als sonst schieben den Wert beide nach oben, klassische Zeichen dafür, dass der Körper auf Anspannung steht. Die Verschiebung zusammen landet auf einer Skala von 0 bis 3: 0 ist ruhig, 1,5 liegt auf deinem Normalwert, 3 ist stark angespannt.</string>
     <string name="l10n_test_centre_screen_bug_report_5a7ee5ac">Fehlerbericht</string>
     <string name="l10n_today_screen_arrange_cfdd099c">Anordnung</string>
@@ -1619,7 +1622,7 @@
     <string name="today_load_ratio">Belastung %1$s</string>
     <!-- #453 data-driven metric labels that do not appear directly in Compose calls. -->
     <string name="timeline_metric_heart_rate">Herzfrequenz</string>
-    <string name="timeline_metric_rmssd">rMSSD (5 Min.)</string>
+    <string name="timeline_metric_rmssd">HRV (5 min)</string>
     <string name="timeline_metric_spo2">SpO₂</string>
     <string name="timeline_metric_skin_temp">Hauttemperatur</string>
     <string name="timeline_metric_respiration">Atmung</string>
@@ -3039,7 +3042,7 @@
     <string name="forge_tl_too_few_in_window">Noch weniger als 3 Einheiten im Vergleichszeitraum</string>
     <string name="forge_tl_too_few_sessions">Zu wenige Einheiten</string>
     <string name="forge_tl_transparent">Bewusst transparent</string>
-    <string name="forge_tl_trimp">%d TRIMP</string>
+    <string name="forge_tl_trimp">%d Cardio-Punkte</string>
     <string name="forge_tl_unclear">Unklar</string>
     <string name="forge_tl_unproductive">Kein Fortschritt sichtbar</string>
     <string name="forge_tl_very_high">Sehr hoch</string>

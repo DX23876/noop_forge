@@ -171,7 +171,7 @@ private fun HistoryLane(o: CoreTrainingHistory.Output, id: String, periods: List
         ReportHeading(historyLaneName(id))
         val unit = when (id) {
             "strength" -> stringResource(R.string.forge_history_weighted_sets)
-            "cardio" -> "TRIMP"
+            "cardio" -> stringResource(R.string.forge_load_cardio_unit)
             else -> stringResource(R.string.forge_history_session_unit)
         }
         ReportNote(unit)

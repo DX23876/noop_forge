@@ -112,11 +112,11 @@
     <string name="l10n_breathe_screen_connect_your_strap_calm_me_is_71314744">Conecta tu pulsera. Cálmame es un ritmo que se siente en la muñeca, así que necesita una conexión vinculada.</string>
     <string name="l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684">Conecta tu pulsera para recibir guía háptica. Sentirás un pulso al inhalar y dos al exhalar, para que puedas respirar con los ojos cerrados.</string>
     <string name="l10n_breathe_screen_estimate_from_ppg_derived_r_r_9c92fbae">Estimación a partir de R-R derivado de PPG: es una guía de relajación, no una lectura clínica. Tu ritmo cambia con el tiempo, así que lo fechamos y puedes volver a medirlo cuando quieras.</string>
-    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Solo una estimación: un RMSSD más alto durante la respiración pausada suele indicar que tu rama parasimpática de «descanso» se está activando. No es una lectura clínica; las tendencias a lo largo de una sesión importan más que cualquier número aislado.</string>
+    <string name="l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8">Solo una estimación: una VFC más alta mientras respiras despacio suele significar que tu cuerpo pasa al reposo. No es una lectura clínica; la tendencia de la sesión importa más que un solo número.</string>
     <string name="l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4">Todo el mundo tiene un ritmo de respiración (normalmente entre 4.5 y 7 respiraciones por minuto) en el que el ritmo del corazón oscila más con cada respiración. Te guiamos por varios ritmos candidatos, medimos cómo responde tu VFC y fijamos el que mejor resuena contigo.</string>
     <string name="l10n_breathe_screen_full_sweep_13_min_08e01d2c">Barrido completo · ~13 min</string>
     <string name="l10n_breathe_screen_heart_rate_410aa15c">Frecuencia cardíaca</string>
-    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">VFC (RMSSD)</string>
+    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">VFC</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_paces_drift_re_8ebec15b">Cierre %1$s · velocidades deriva, re-medida en cualquier momento.</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_switch_to_breathe_3efc52c6">Cerrado %1$s. Cambia a Respirar para usarlo, o re-medir arriba.</string>
     <string name="l10n_breathe_screen_not_enough_clean_beat_data_to_865a1260">No hay suficientes latidos limpios para fijar un ritmo hoy. Vuelve a intentarlo descansado, sentado y quieto con la pulsera bien ajustada. Por ahora te marcaremos un ritmo de 5.5 resp/min (coherencia).</string>
@@ -365,7 +365,7 @@
     <string name="l10n_hrv_snapshot_screen_beats_12aafda0">Latidos</string>
     <string name="l10n_hrv_snapshot_screen_mean_hr_6c9272dd">FC media</string>
     <string name="l10n_hrv_snapshot_screen_not_enough_clean_beats_sit_still_0893e6c2">No hay suficientes golpes limpios - siéntese y vuelva a intentarlo. %1$s of %2$s beats survived filtering (need %3$s).</string>
-    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_hrv_snapshot_screen_rmssd_e240fd3c">VFC</string>
     <string name="l10n_hrv_snapshot_screen_sdnn_9ab9ee2a">SDNN</string>
     <string name="l10n_hydration_screen_a_simple_goal_that_adjusts_to_723dc08a">Una meta simple que se ajusta a tu esfuerzo. Orientación general de bienestar, no consejo médico.</string>
     <string name="l10n_hydration_screen_bottle_3b8ac6c7">Botella</string>
@@ -481,7 +481,7 @@
     <string name="l10n_lab_book_screen_what_lab_book_is_and_isn_f28686df">Qué es Lab Book (y qué no)</string>
     <string name="l10n_live_screen_manage_devices_e5c277ff">Gestionar dispositivos</string>
     <string name="l10n_live_screen_max_hr_6acd9e07">FC máx</string>
-    <string name="l10n_live_screen_rmssd_e240fd3c">RMSSD</string>
+    <string name="l10n_live_screen_rmssd_e240fd3c">VFC</string>
     <string name="l10n_live_screen_rmssd_roundtoint_ms_9e6c0887">%1$s ms</string>
     <string name="l10n_live_screen_scan_and_connect_to_start_a_3e27b47b">Escane y conéctese para iniciar un flujo en vivo.</string>
     <string name="l10n_live_screen_signal_trust_4a91fe00">Confianza de la señal</string>
@@ -1371,17 +1371,20 @@
     <string name="l10n_sleep_screen_stage_breakdown_e9b714f9">Desglose de fases</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Esto mueve la noche a un tiempo sin datos registrados. Las etapas no se pueden derivar allí, por lo que puede mostrar como vacía hasta que los datos lo cubren.</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">Tus datos nocturnos están dentro. Logging how you felt helps NOOP learn what drives your best recovery.</string>
-    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Balance autonómico (LF/HF)</string>
+    <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Alerta o en reposo</string>
+    <string name="stress_caption_alert_or_rest">Si tu cuerpo se inclina hacia la alerta o hacia el reposo, según tu ritmo cardíaco. Más alto se inclina a la alerta. Método exacto: cociente LF/HF.</string>
     <string name="l10n_stress_screen_avg_a178769d">prom.</string>
-    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Índice de estrés de Baevsky</string>
+    <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Tensión del ritmo</string>
+    <string name="stress_caption_rhythm_tension">Lo rígido que es tu ritmo cardíaco. Más alto significa un ritmo más tenso y estresado. Método exacto: índice de estrés de Baevsky.</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">Proxy diario 0-3</string>
-    <string name="l10n_stress_screen_hf_power_3a9fd8c9">Potencia HF</string>
+    <string name="l10n_stress_screen_hf_power_3a9fd8c9">Señal de reposo</string>
+    <string name="stress_caption_rest_signal">La parte de tu ritmo cardíaco que crece cuando tu cuerpo descansa. Método exacto: potencia HF.</string>
     <string name="l10n_stress_screen_not_enough_recent_days_to_chart_c072bade">Aún no hay suficientes días recientes para trazar una tendencia. Sigue usando tu correa para poblarla.</string>
     <string name="l10n_stress_screen_of_3_46203495">de 3</string>
-    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">bajo demanda · R-R de hoy</string>
+    <string name="l10n_stress_screen_on_demand_today_s_r_r_17d716e1">a demanda · latidos de hoy</string>
     <string name="l10n_stress_screen_on_the_0_3_autonomic_load_8a0d5107">en la escala de carga autonómica 0-3</string>
     <string name="l10n_stress_screen_the_line_traces_your_autonomic_load_804f4028">La línea traza su carga autonómica a lo largo del día de despertar, marcado against your own calm hours today (the same 0-3 proxy as the score above, read hour by hour). Hours without enough data are skipped.</string>
-    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Son lentes de VFC adicionales, bajo demanda, calculadas a partir de los intervalos R-R de hoy. Son informativas y no cambian la puntuación de estrés de arriba.</string>
+    <string name="l10n_stress_screen_these_are_extra_on_demand_hrv_9303f1de">Estas lecturas extra salen del ritmo de tus latidos de hoy. Son informativas y no cambian la puntuación de estrés de arriba.</string>
     <string name="l10n_stress_screen_we_compare_today_s_resting_heart_a9cd0955">Comparamos la frecuencia cardíaca de reposo de hoy y el HRV a tus propios 30 días baseline. A higher-than-usual resting HR and a lower-than-usual HRV both push the score up, classic signs the body is activated. The combined shift is mapped onto a 0-3 scale: 0 is calm, 1.5 sits at your baseline, 3 is highly activated.</string>
     <string name="l10n_test_centre_screen_bug_report_5a7ee5ac">Informe de error</string>
     <string name="l10n_today_screen_arrange_cfdd099c">Arreglar</string>
@@ -1589,7 +1592,7 @@
     <string name="power_saving_hrv_pause_desc">Mientras que la batería de tu correa\ es baja, detén el flujo de HRV de fondo siempre en el fondo, el mayor drenaje continuo en la correa. Una pantalla en vivo todavía muestra la frecuencia cardíaca, y re-armas automáticamente una vez que se carga la correa.</string>
     <!-- #453 data-driven metric labels that do not appear directly in Compose calls. -->
     <string name="timeline_metric_heart_rate">Frecuencia cardíaca</string>
-    <string name="timeline_metric_rmssd">rMSSD (5 min)</string>
+    <string name="timeline_metric_rmssd">VFC (5 min)</string>
     <string name="timeline_metric_spo2">SpO₂</string>
     <string name="timeline_metric_skin_temp">Temp. de la piel</string>
     <string name="timeline_metric_respiration">Respiración</string>
@@ -3045,7 +3048,7 @@
     <string name="forge_tl_too_few_in_window">Aún hay menos de 3 sesiones en el periodo de comparación</string>
     <string name="forge_tl_too_few_sessions">Muy pocas sesiones</string>
     <string name="forge_tl_transparent">Transparente por diseño</string>
-    <string name="forge_tl_trimp">%d TRIMP</string>
+    <string name="forge_tl_trimp">%d puntos de cardio</string>
     <string name="forge_tl_unclear">Incierto</string>
     <string name="forge_tl_unproductive">Sin progreso visible</string>
     <string name="forge_tl_very_high">Muy alto</string>

@@ -663,7 +663,7 @@ private fun RoomCard(o: CoreTrainingLoad.Output) {
         Text(stringResource(R.string.forge_tl_room_today), style = Forge.type.headline, color = Forge.colors.text)
         Spacer(Modifier.height(ForgeMetrics.space2))
         RoomRow(TrainingLane.Strength, o.strengthRoom, o.strengthSettles, stringResource(R.string.forge_tl_weighted_sets_unit))
-        RoomRow(TrainingLane.Cardio, o.cardioRoom, o.cardioSettles, "TRIMP")
+        RoomRow(TrainingLane.Cardio, o.cardioRoom, o.cardioSettles, stringResource(R.string.forge_load_cardio_unit))
         Spacer(Modifier.height(ForgeMetrics.space2))
         Text(stringResource(R.string.forge_tl_room_caption), style = Forge.type.caption, color = Forge.colors.textTertiary)
     }

@@ -135,8 +135,8 @@ struct CardioView: View {
         TrainingReadingGuide(
             symbol: "waveform.path.ecg",
             tint: TrainingLane.cardio.color,
-            title: "What ‘TRIMP’ means",
-            text: "TRIMP combines workout time and heart-rate intensity into one cardio-load total. It is compared only with your own recent cardio."
+            title: "What cardio load means",
+            text: "Cardio load adds up workout time and how hard your heart worked into one total. It is compared only with your own recent cardio."
         )
     }
 

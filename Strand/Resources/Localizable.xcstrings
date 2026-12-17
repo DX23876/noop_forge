@@ -111032,70 +111032,6 @@
         }
       }
     },
-    "%lld TRIMP" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Cardio-Punkte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld cardio points"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld TRIMP"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld TRIMP"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld TRIMP"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld TRIMP"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld TRIMP"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld TRIMP"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld TRIMP"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld TRIMP"
-          }
-        }
-      }
-    },
     "%lld type-0x2F historical-offload frames seen outside our sync. These are history (e.g. another app pulling the strap's backlog), not a live R22 stream (#494)." : {
       "localizations" : {
         "de" : {
@@ -159262,60 +159198,60 @@
         }
       }
     },
-    "Autonomic balance (LF/HF)" : {
+    "Alert or at rest" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autonome Balance (LF/HF)"
+            "value" : "Wach oder in Ruhe"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balance autonómico (LF/HF)"
+            "value" : "Alerta o en reposo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Équilibre autonome (LF/HF)"
+            "value" : "En alerte ou au repos"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Equilibrio autonomico (LF/HF)"
+            "value" : "In allerta o a riposo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Równowaga autonomiczna (LF/HF)"
+            "value" : "Czujność czy spoczynek"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Equilíbrio autónomo (LF/HF)"
+            "value" : "Alerta ou em repouso"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Баланс автономной нервной системы (LF/HF)"
+            "value" : "Тревога или покой"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自主神经平衡（LF/HF）"
+            "value" : "警觉还是放松"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自主神經平衡（LF/HF）"
+            "value" : "警覺還是放鬆"
           }
         }
       }
@@ -159628,60 +159564,60 @@
         }
       }
     },
-    "Autonomic rigidity from your heart-rate rhythm. Higher means a more rigid, stressed rhythm." : {
+    "How rigid your heart rhythm is. Higher means a tenser, more stressed rhythm. Exact method: Baevsky stress index." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autonome Rigidität aus deinem Herzrhythmus. Höher bedeutet einen starreren, gestressteren Rhythmus."
+            "value" : "Wie starr dein Herzrhythmus ist. Höher heißt angespannter, gestresster. Genaue Methode: Baevsky-Stressindex."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rigidez autonómica según el ritmo de tu frecuencia cardíaca. Cuanto más alto, más rígido y estresado es el ritmo."
+            "value" : "Lo rígido que es tu ritmo cardíaco. Más alto significa un ritmo más tenso y estresado. Método exacto: índice de estrés de Baevsky."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rigidité autonome déduite du rythme de votre fréquence cardiaque. Plus élevé signifie un rythme plus rigide et plus stressé."
+            "value" : "La rigidité de ton rythme cardiaque. Plus haut signifie un rythme plus tendu, plus stressé. Méthode exacte : indice de stress de Baevsky."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rigidità autonomica dal ritmo della tua frequenza cardiaca. Più alto significa un ritmo più rigido e stressato."
+            "value" : "Quanto è rigido il tuo ritmo cardiaco. Più alto significa un ritmo più teso e stressato. Metodo esatto: indice di stress di Baevsky."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sztywność autonomiczna wynikająca z rytmu tętna. Wyższy oznacza bardziej sztywny, akcentowany rytm."
+            "value" : "Jak sztywny jest Twój rytm serca. Wyżej oznacza bardziej napięty, zestresowany rytm. Dokładna metoda: indeks stresu Baevsky’ego."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rigidez autónoma devido ao frequência cardíaca. Mais alto significa um ritmo mais rígido e stressado."
+            "value" : "Quão rígido é o teu ritmo cardíaco. Mais alto significa um ritmo mais tenso e stressado. Método exato: índice de stress de Baevsky."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ригидность автономной нервной системы по ритму сердца. Чем выше значение, тем более ригидный, напряжённый ритм."
+            "value" : "Насколько жёсткий у тебя сердечный ритм. Выше значит более напряжённый, стрессовый ритм. Точный метод: стресс-индекс Баевского."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由心率节律得出的自主神经僵硬度。数值越高，节律越僵硬、越紧张。"
+            "value" : "你的心律有多僵硬。越高表示心律越紧张、压力越大。具体方法：Baevsky 压力指数。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從你的心率節律得出的自律神經僵硬度。數值越高，代表節律越僵硬、越有壓力。"
+            "value" : "你的心律有多僵硬。越高表示心律越緊張、壓力越大。具體方法：Baevsky 壓力指數。"
           }
         }
       }
@@ -163924,60 +163860,60 @@
         }
       }
     },
-    "Baevsky Stress Index" : {
+    "Rhythm tension" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baevsky-Stressindex"
+            "value" : "Rhythmus-Anspannung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Índice de estrés de Baevsky"
+            "value" : "Tensión del ritmo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indice de stress de Baevsky"
+            "value" : "Tension du rythme"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indice di stress di Baevsky"
+            "value" : "Tensione del ritmo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indeks stresu Baevsky'ego"
+            "value" : "Napięcie rytmu"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Índice de Stress Baevsky"
+            "value" : "Tensão do ritmo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Индекс напряжения Баевского"
+            "value" : "Напряжение ритма"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "巴耶夫斯基压力指数"
+            "value" : "心律紧张度"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "巴耶夫斯基壓力指數"
+            "value" : "心律緊張度"
           }
         }
       }
@@ -240111,60 +240047,60 @@
         }
       }
     },
-    "Estimate only: a higher RMSSD while paced usually means your parasympathetic \"rest\" branch is engaging. It is not a clinical reading; trends over a session matter more than any single number." : {
+    "Estimate only: a higher HRV while you breathe slowly usually means your body is switching to rest. It is not a clinical reading; the trend over a session matters more than any single number." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur eine Schätzung: Ein höherer RMSSD während des Taktens bedeutet meist, dass dein parasympathischer „Ruhe“-Zweig anspringt. Es ist keine klinische Messung; Trends über eine Sitzung zählen mehr als jede einzelne Zahl."
+            "value" : "Nur eine Schätzung: Eine höhere HRV beim langsamen Atmen heißt meist, dass dein Körper auf Ruhe umschaltet. Das ist kein medizinischer Wert; der Verlauf über eine Sitzung zählt mehr als eine einzelne Zahl."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo una estimación: un RMSSD más alto durante la respiración pausada suele indicar que tu rama parasimpática de «descanso» se está activando. No es una lectura clínica; las tendencias a lo largo de una sesión importan más que cualquier número aislado."
+            "value" : "Solo una estimación: una VFC más alta mientras respiras despacio suele significar que tu cuerpo pasa al reposo. No es una lectura clínica; la tendencia de la sesión importa más que un solo número."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simple estimation : un RMSSD plus élevé pendant la respiration guidée signifie généralement que votre branche parasympathique « repos » s'active. Ce n'est pas une mesure clinique ; les tendances sur une séance comptent plus qu'un chiffre isolé."
+            "value" : "Estimation seulement : une VFC plus élevée quand tu respires lentement signifie souvent que ton corps passe au repos. Ce n’est pas une mesure clinique ; la tendance sur la séance compte plus qu’un seul chiffre."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo una stima, un RMSSD più alto durante il ritmo guidato di solito significa che il tuo ramo parasimpatico di \"riposo\" si sta attivando. Non è una lettura clinica; gli andamenti durante una sessione contano più di qualsiasi singolo numero."
+            "value" : "Solo una stima: una HRV più alta mentre respiri lentamente di solito significa che il corpo sta passando al riposo. Non è una lettura clinica; l’andamento della sessione conta più di un singolo numero."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tylko szacunkowo: wyższa wartość RMSSD podczas stymulacji zwykle oznacza, że ​​przywspółczulna gałąź „spoczynkowa” jest zaangażowana. To nie jest odczyt kliniczny; trendy w sesji mają większe znaczenie niż jakakolwiek pojedyncza liczba."
+            "value" : "Tylko szacunek: wyższe HRV podczas powolnego oddychania zwykle oznacza, że organizm przełącza się na odpoczynek. To nie jest odczyt kliniczny; trend w trakcie sesji znaczy więcej niż pojedyncza liczba."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apenas estimativa: um RMSSD mais elevado enquanto estimulado significa, geralmente, que o teu ramo parassimpático de “repouso” está ativado. Não é uma leitura clínica; as tendências numa sessão são mais importantes do que qualquer número."
+            "value" : "Apenas uma estimativa: uma VFC mais alta enquanto respiras devagar costuma significar que o corpo está a passar para repouso. Não é uma leitura clínica; a tendência ao longo da sessão conta mais do que um número isolado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Только оценка: более высокий RMSSD при заданном темпе обычно означает включение парасимпатической ветви «отдыха». Это не клиническое измерение; динамика на протяжении сессии важнее любого отдельного числа."
+            "value" : "Только оценка: более высокая ВСР при медленном дыхании обычно значит, что тело переключается на отдых. Это не клинический показатель; важнее динамика за сессию, чем одно число."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "仅为估计，节律呼吸时较高的 RMSSD 通常意味着你副交感神经的「休息」分支正在发挥作用。这不是临床读数；一次会话内的趋势比任何单一数值都更重要。"
+            "value" : "仅为估算：慢慢呼吸时 HRV 升高，通常说明身体正在转入放松。这不是临床读数；整个练习的趋势比单个数字更重要。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "僅為估計，節律呼吸時較高的 RMSSD 通常意味著你副交感神經的「休息」分支正在發揮作用。這不是臨床讀數；一次工作階段內的趨勢比任何單一數值都更重要。"
+            "value" : "僅為估算：慢慢呼吸時 HRV 升高，通常說明身體正在轉入放鬆。這不是臨床讀數；整個練習的趨勢比單個數字更重要。"
           }
         }
       }
@@ -271888,60 +271824,60 @@
         }
       }
     },
-    "HF power" : {
+    "Rest signal" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HF-Leistung"
+            "value" : "Ruhesignal"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potencia HF"
+            "value" : "Señal de reposo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puissance HF"
+            "value" : "Signal de repos"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potenza HF"
+            "value" : "Segnale di riposo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moc wysokiej częstotliwości"
+            "value" : "Sygnał odpoczynku"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potência de alta frequência"
+            "value" : "Sinal de repouso"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мощность HF"
+            "value" : "Сигнал покоя"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HF 功率"
+            "value" : "放松信号"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HF 功率"
+            "value" : "放鬆訊號"
           }
         }
       }
@@ -282239,70 +282175,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HRV (rMSSD)"
-          }
-        }
-      }
-    },
-    "HRV (RMSSD)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HRV (RMSSD)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HRV (RMSSD)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VFC (RMSSD)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VFC (RMSSD)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HRV (RMSSD)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HRV (RMSSD)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "VFC (RMSSD)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ВСР (RMSSD)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HRV (RMSSD)"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HRV (RMSD) (中文(簡體) )."
           }
         }
       }
@@ -381488,60 +381360,60 @@
         }
       }
     },
-    "No RMSSD · not enough R-R data" : {
+    "No HRV · not enough heartbeat data" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein RMSSD · nicht genug R-R-Daten"
+            "value" : "Keine HRV · zu wenige Herzschlagdaten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin RMSSD · datos R-R insuficientes"
+            "value" : "Sin VFC · faltan datos de latidos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun RMSSD · données R-R insuffisantes"
+            "value" : "Pas de VFC · pas assez de battements"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessun RMSSD · dati R-R insufficienti"
+            "value" : "Nessuna HRV · dati sui battiti insufficienti"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak RMSSD · za mało danych R-R"
+            "value" : "Brak HRV · za mało danych o uderzeniach serca"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem RMSSD · dados RR insuficientes"
+            "value" : "Sem VFC · dados de batimentos insuficientes"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет RMSSD · недостаточно данных R-R"
+            "value" : "Нет ВСР · мало данных о сердцебиении"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无 RMSSD · R-R 数据不足"
+            "value" : "无 HRV · 心跳数据不足"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無 RMSSD · R-R 資料不足"
+            "value" : "無 HRV · 心跳資料不足"
           }
         }
       }
@@ -403695,60 +403567,60 @@
         }
       }
     },
-    "on demand · today's R-R" : {
+    "on demand · today's heartbeats" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "auf Abruf · heutige R-R"
+            "value" : "auf Abruf · heutige Herzschläge"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bajo demanda · R-R de hoy"
+            "value" : "a demanda · latidos de hoy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à la demande · R-R du jour"
+            "value" : "à la demande · battements du jour"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "su richiesta · R-R di oggi"
+            "value" : "su richiesta · battiti di oggi"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "na zamówienie · dzisiejszy R-R"
+            "value" : "na żądanie · dzisiejsze uderzenia serca"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "on demand · R-R de hoje"
+            "value" : "a pedido · batimentos de hoje"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "по запросу · R-R за сегодня"
+            "value" : "по запросу · сегодняшние удары сердца"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按需 · 今天的 R-R"
+            "value" : "按需 · 今天的心跳"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按需 · 今天的 R-R"
+            "value" : "按需 · 今天的心跳"
           }
         }
       }
@@ -417059,60 +416931,60 @@
         }
       }
     },
-    "Parasympathetic (rest) band of your HRV." : {
+    "The part of your heart rhythm that grows when your body rests. Exact method: HF power." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parasympathisches (Ruhe-)Band deiner HRV."
+            "value" : "Der Teil deines Herzrhythmus, der wächst, wenn dein Körper ruht. Genaue Methode: HF-Leistung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Banda parasimpática (de reposo) de tu VFC."
+            "value" : "La parte de tu ritmo cardíaco que crece cuando tu cuerpo descansa. Método exacto: potencia HF."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bande parasympathique (repos) de votre VFC."
+            "value" : "La part de ton rythme cardiaque qui augmente quand ton corps se repose. Méthode exacte : puissance HF."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Banda parasimpatica (riposo) della tua HRV."
+            "value" : "La parte del ritmo cardiaco che cresce quando il corpo riposa. Metodo esatto: potenza HF."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pasmo przywspółczulne (spoczynkowe) Twojego HRV."
+            "value" : "Część rytmu serca, która rośnie, gdy organizm odpoczywa. Dokładna metoda: moc HF."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Banda parassimpática (repouso) do teu HRV."
+            "value" : "A parte do teu ritmo cardíaco que cresce quando o corpo descansa. Método exato: potência HF."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Парасимпатический (отдых) диапазон вашей ВСР."
+            "value" : "Часть сердечного ритма, которая растёт, когда тело отдыхает. Точный метод: мощность HF."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你 HRV 的副交感（休息）频段。"
+            "value" : "身体休息时会增强的那部分心律。具体方法：HF 功率。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你 HRV 的副交感（休息）頻段。"
+            "value" : "身體休息時會增強的那部分心律。具體方法：HF 功率。"
           }
         }
       }
@@ -459344,191 +459216,191 @@
         }
       }
     },
-    "RMSSD %.0f ms now vs your ~%.0f ms baseline (estimate from PPG-derived R-R)." : {
+    "Your HRV is %.0f ms now, against your usual of about %.0f ms (an estimate)." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD jetzt %1$.0f ms vs. deine ~%2$.0f ms Basislinie (Schätzung aus PPG-abgeleiteten R-R)."
+            "value" : "Deine HRV liegt jetzt bei %1$.0f ms, dein Normalwert bei etwa %2$.0f ms (geschätzt)."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "RMSSD %1$.0f ms now vs your ~%2$.0f ms baseline (estimate from PPG-derived R-R)."
+            "state" : "translated",
+            "value" : "Your HRV is %1$.0f ms now, against your usual of about %2$.0f ms (an estimate)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD de %.0f ms ahora frente a tu línea base de ~%.0f ms (estimación a partir de R-R derivados de PPG)."
+            "value" : "Tu VFC está ahora en %1$.0f ms, frente a tu línea base de unos %2$.0f ms (una estimación)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %1$.0f ms maintenant contre votre ligne de base d'environ %2$.0f ms (estimation à partir des R-R dérivés du PPG)."
+            "value" : "Ta VFC est à %1$.0f ms maintenant, contre ta référence d’environ %2$.0f ms (une estimation)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %.0f ms ora contro la tua linea di base di ~%.0f ms (stima da R-R derivati dal PPG)."
+            "value" : "La tua HRV ora è %1$.0f ms, contro la tua linea di base di circa %2$.0f ms (una stima)."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %1$.0f ms teraz w porównaniu do wartości bazowej ~%2$.0f ms (oszacowanie na podstawie R-R pochodzącego z PPG)."
+            "value" : "Twoje HRV wynosi teraz %1$.0f ms, a Twoja linia bazowa około %2$.0f ms (szacunek)."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %1$.0f ms agora versus a tua linha de base de ~%2$.0f ms (estimativa de R-R derivado de PPG)."
+            "value" : "A tua VFC está agora em %1$.0f ms, face à tua linha de base de cerca de %2$.0f ms (uma estimativa)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD сейчас %1$.0f мс против нормы ~%2$.0f мс (оценка на основе R-R по данным ФПГ)."
+            "value" : "Твоя ВСР сейчас %1$.0f мс, твоя норма около %2$.0f мс (оценка)."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当前 RMSSD %.0f 毫秒，对比你约 %.0f 毫秒的基线（由 PPG 推导的 R-R 估算）。"
+            "value" : "你现在的 HRV 是 %1$.0f 毫秒，你的基线约为 %2$.0f 毫秒（估算值）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前 RMSSD %.0f 毫秒，你的基線約為 %.0f 毫秒（根據 PPG 推導的 R-R 估算）。"
+            "value" : "你現在的 HRV 是 %1$.0f 毫秒，你的基線約為 %2$.0f 毫秒（估算值）。"
           }
         }
       }
     },
-    "RMSSD %@" : {
+    "HRV %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %@"
+            "value" : "HRV %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %@"
+            "value" : "VFC %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %@"
+            "value" : "VFC %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %@"
+            "value" : "HRV %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %@"
+            "value" : "HRV %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD%@"
+            "value" : "VFC %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %@"
+            "value" : "ВСР %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %@"
+            "value" : "HRV %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %@"
+            "value" : "HRV %@"
           }
         }
       }
     },
-    "RMSSD %lld milliseconds" : {
+    "HRV %lld milliseconds" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %lld Millisekunden"
+            "value" : "HRV %lld Millisekunden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %lld milisegundos"
+            "value" : "VFC %lld milisegundos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %lld millisecondes"
+            "value" : "VFC %lld millisecondes"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %lld millisecondi"
+            "value" : "HRV %lld millisecondi"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %lld milisekundy"
+            "value" : "HRV %lld milisekund"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %lld milissegundos"
+            "value" : "VFC %lld milissegundos"
           }
         },
         "ru" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ВСР %lld миллисекунда"
+                }
+              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "RMSSD %lld миллисекунды"
+                  "value" : "ВСР %lld миллисекунды"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "RMSSD %lld миллисекунд"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "RMSSD %lld миллисекунда"
+                  "value" : "ВСР %lld миллисекунд"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "RMSSD %lld миллисекунды"
+                  "value" : "ВСР %lld миллисекунды"
                 }
               }
             }
@@ -459537,13 +459409,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %lld 毫秒"
+            "value" : "HRV %lld 毫秒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD %lld 毫秒"
+            "value" : "HRV %lld 毫秒"
           }
         }
       }
@@ -459729,69 +459601,69 @@
         }
       }
     },
-    "Rolling RMSSD %lld milliseconds" : {
+    "Rolling HRV %lld milliseconds" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gleitender RMSSD %lld Millisekunden"
+            "value" : "Gleitende HRV %lld Millisekunden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD móvil %lld milisegundos"
+            "value" : "VFC móvil %lld milisegundos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD glissant %lld millisecondes"
+            "value" : "VFC glissante %lld millisecondes"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RMSSD mobile %lld millisecondi"
+            "value" : "HRV mobile %lld millisecondi"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kroczące RMSSD %lld w milisekundach"
+            "value" : "Bieżące HRV %lld milisekund"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rolando RMSSD %lld milissegundos"
+            "value" : "VFC móvel %lld milissegundos"
           }
         },
         "ru" : {
           "variations" : {
             "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скользящая ВСР %lld миллисекунда"
+                }
+              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Скользящее RMSSD %lld миллисекунды"
+                  "value" : "Скользящая ВСР %lld миллисекунды"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Скользящее RMSSD %lld миллисекунд"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Скользящее RMSSD %lld миллисекунда"
+                  "value" : "Скользящая ВСР %lld миллисекунд"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Скользящее RMSSD %lld миллисекунды"
+                  "value" : "Скользящая ВСР %lld миллисекунды"
                 }
               }
             }
@@ -459800,13 +459672,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "滚动 RMSSD %lld 毫秒"
+            "value" : "滚动 HRV %lld 毫秒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "滾動 RMSSD %lld 毫秒"
+            "value" : "滾動 HRV %lld 毫秒"
           }
         }
       }
@@ -511992,60 +511864,60 @@
         }
       }
     },
-    "Sympathetic vs parasympathetic tone from frequency-domain HRV. Higher leans sympathetic (stress-ward)." : {
+    "Whether your body leans to alert or to rest, read from your heart rhythm. Higher leans to alert. Exact method: LF/HF ratio." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sympathischer vs. parasympathischer Tonus aus der Frequenzbereichs-HRV. Höher tendiert sympathisch (Richtung Stress)."
+            "value" : "Ob dein Körper eher auf Anspannung oder auf Ruhe steht, gelesen aus deinem Herzrhythmus. Höher heißt eher Anspannung. Genaue Methode: LF/HF-Verhältnis."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tono simpático frente a parasimpático a partir de la VFC en el dominio de la frecuencia. Un valor más alto tiende al simpático (hacia el estrés)."
+            "value" : "Si tu cuerpo se inclina hacia la alerta o hacia el reposo, según tu ritmo cardíaco. Más alto se inclina a la alerta. Método exacto: cociente LF/HF."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tonus sympathique contre parasympathique d'après la VFC dans le domaine fréquentiel. Plus élevé penche vers le sympathique (côté stress)."
+            "value" : "Si ton corps penche vers l’alerte ou vers le repos, d’après ton rythme cardiaque. Plus haut penche vers l’alerte. Méthode exacte : rapport LF/HF."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tono simpatico contro parasimpatico dall'HRV nel dominio delle frequenze. Valori più alti pendono verso il simpatico (lato stress)."
+            "value" : "Se il tuo corpo tende all’allerta o al riposo, letto dal ritmo cardiaco. Più alto tende all’allerta. Metodo esatto: rapporto LF/HF."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton współczulny i przywspółczulny z domeny częstotliwości HRV. Wyższe skłania się do współczucia (oddziału stresu)."
+            "value" : "Czy Twój organizm skłania się ku czujności, czy ku odpoczynkowi, odczytane z rytmu serca. Wyżej oznacza czujność. Dokładna metoda: stosunek LF/HF."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tônus simpático versus parassimpático da VFC no domínio da frequência. Superior inclina-se para a simpatia (proteção contra o stress)."
+            "value" : "Se o teu corpo pende para o alerta ou para o repouso, lido no teu ritmo cardíaco. Mais alto pende para o alerta. Método exato: razão LF/HF."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Симпатический и парасимпатический тонус по частотным показателям ВСР. Чем выше значение, тем сильнее склонность к симпатической активации (в сторону стресса)."
+            "value" : "Куда склоняется твоё тело, к напряжению или к покою, по ритму сердца. Выше значит ближе к напряжению. Точный метод: соотношение LF/HF."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "基于频域 HRV 的交感与副交感神经张力。数值越高越偏向交感（压力方向）。"
+            "value" : "从心律看你的身体偏向警觉还是放松。越高越偏向警觉。具体方法：LF/HF 比值。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由頻域 HRV 得出的交感與副交感神經張力。數值越高越偏向交感神經（壓力方向）。"
+            "value" : "從心律看你的身體偏向警覺還是放鬆。越高越偏向警覺。具體方法：LF/HF 比值。"
           }
         }
       }
@@ -528026,60 +527898,60 @@
         }
       }
     },
-    "These are extra, on-demand HRV lenses computed from today's R-R intervals. They are informational and do not change the stress score above." : {
+    "These extra readings come from the timing of today's heartbeats. They are for information and do not change the stress score above." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das sind zusätzliche HRV-Blickwinkel auf Abruf, berechnet aus den heutigen R-R-Intervallen. Sie sind informativ und ändern den Stresswert oben nicht."
+            "value" : "Diese zusätzlichen Werte stammen aus dem Takt deiner heutigen Herzschläge. Sie dienen nur zur Information und ändern den Stresswert oben nicht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son lentes de VFC adicionales, bajo demanda, calculadas a partir de los intervalos R-R de hoy. Son informativas y no cambian la puntuación de estrés de arriba."
+            "value" : "Estas lecturas extra salen del ritmo de tus latidos de hoy. Son informativas y no cambian la puntuación de estrés de arriba."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce sont des angles d'analyse VFC supplémentaires, à la demande, calculés à partir des intervalles R-R d'aujourd'hui. Ils sont informatifs et ne modifient pas le score de stress ci-dessus."
+            "value" : "Ces mesures supplémentaires viennent du rythme de tes battements d’aujourd’hui. Elles sont informatives et ne changent pas le score de stress ci-dessus."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queste sono lenti HRV aggiuntive, su richiesta, calcolate dagli intervalli R-R di oggi. Sono informative e non modificano il punteggio dello stress qui sopra."
+            "value" : "Queste letture extra derivano dal ritmo dei battiti di oggi. Sono informative e non cambiano il punteggio di stress sopra."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Są to dodatkowe obiektywy HRV dostępne na żądanie, obliczane na podstawie dzisiejszych odstępów R-R. Mają one charakter informacyjny i nie zmieniają powyższego wyniku stresu."
+            "value" : "Te dodatkowe odczyty pochodzą z odstępów między dzisiejszymi uderzeniami serca. Mają charakter informacyjny i nie zmieniają wyniku stresu powyżej."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estas são lentes HRV extra a pedido, calculadas a partir dos intervalos RR atuais. São informativos e não alteram a pontuação de stress acima."
+            "value" : "Estas leituras extra vêm do ritmo dos teus batimentos de hoje. São informativas e não mudam a pontuação de stress acima."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это дополнительные ракурсы ВСР по запросу, рассчитанные по сегодняшним R-R интервалам. Они носят информационный характер и не влияют на показатель стресса выше."
+            "value" : "Эти дополнительные показатели взяты из ритма сегодняшних ударов сердца. Они только для информации и не меняют оценку стресса выше."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这些是根据今天的 R-R 间期计算的额外、按需的 HRV 视角。它们仅供参考，不会改变上方的压力评分。"
+            "value" : "这些额外读数来自你今天心跳的间隔。仅供参考，不会改变上方的压力分数。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這些是根據今天的 R-R 間期計算的額外、按需的 HRV 視角。它們僅供參考，不會改變上方的壓力評分。"
+            "value" : "這些額外讀數來自你今天心跳的間隔。僅供參考，不會改變上方的壓力分數。"
           }
         }
       }
@@ -547244,61 +547116,61 @@
         }
       }
     },
-    "TRIMP combines workout time and heart-rate intensity into one cardio-load total. It is compared only with your own recent cardio." : {
+    "Cardio load adds up workout time and how hard your heart worked into one total. It is compared only with your own recent cardio." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TRIMP verbindet Trainingszeit und Herzfrequenzintensität zu einer Cardio-Last. Verglichen wird nur mit deinem eigenen Cardio der letzten Zeit."
+            "value" : "Die Cardio-Last fasst Trainingszeit und wie hart dein Herz gearbeitet hat zu einer Summe zusammen. Verglichen wird nur mit deinem eigenen Cardio der letzten Zeit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TRIMP combina el tiempo de entrenamiento y la intensidad cardíaca en un total de carga de cardio. Solo se compara con tu propio cardio reciente."
+            "value" : "La carga cardio suma el tiempo de entrenamiento y lo duro que trabajó tu corazón en un solo total. Solo se compara con tu propio cardio reciente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le TRIMP combine la durée de l'entraînement et l'intensité cardiaque en un total de charge cardio. Il n'est comparé qu'à votre propre cardio récent."
+            "value" : "La charge cardio additionne le temps d’entraînement et l’effort de ton cœur en un seul total. Elle n’est comparée qu’à ton propre cardio récent."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il TRIMP combina tempo di allenamento e intensità cardiaca in un unico totale di carico cardio. Viene confrontato solo con il tuo cardio recente."
+            "value" : "Il carico cardio somma il tempo di allenamento e quanto ha lavorato il tuo cuore in un unico totale. Si confronta solo con il tuo cardio recente."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TRIMP łączy czas treningu i intensywność tętna w jedną sumę obciążenia cardio. Jest porównywany tylko z twoim niedawnym cardio."
+            "value" : "Obciążenie cardio sumuje czas treningu i to, jak ciężko pracowało Twoje serce. Porównujemy je tylko z Twoim własnym niedawnym cardio."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O TRIMP combina o tempo de treino e a intensidade cardíaca num total de carga de cardio. É comparado apenas com o seu próprio cardio recente."
+            "value" : "A carga de cardio soma o tempo de treino e o esforço do teu coração num só total. Só é comparada com o teu próprio cardio recente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TRIMP объединяет время тренировки и интенсивность пульса в общую кардионагрузку. Сравнение идёт только с вашим недавним кардио."
+            "value" : "Кардионагрузка складывает время тренировки и то, насколько тяжело работало сердце, в одно число. Она сравнивается только с твоим собственным недавним кардио."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TRIMP 把训练时间和心率强度合并为一个有氧负荷总量，只与你自己近期的有氧训练比较。"
+            "value" : "有氧负荷把训练时长和心脏的用力程度合成一个总数。它只和你自己近期的有氧训练比较。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TRIMP 把訓練時間和心率強度合併為一個有氧負荷總量，只與你自己近期的有氧訓練比較。"
+            "value" : "有氧負荷把訓練時長和心臟的用力程度合成一個總數。它只和你自己近期的有氧訓練比較。"
           }
         }
       }
@@ -568666,61 +568538,61 @@
         }
       }
     },
-    "What ‘TRIMP’ means" : {
+    "What cardio load means" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was „TRIMP“ bedeutet"
+            "value" : "Was Cardio-Last bedeutet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qué significa «TRIMP»"
+            "value" : "Qué significa la carga cardio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que signifie « TRIMP »"
+            "value" : "Ce que veut dire la charge cardio"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa significa «TRIMP»"
+            "value" : "Cosa significa carico cardio"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co oznacza „TRIMP”"
+            "value" : "Co oznacza obciążenie cardio"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que significa «TRIMP»"
+            "value" : "O que significa a carga de cardio"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что значит «TRIMP»"
+            "value" : "Что значит кардионагрузка"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“TRIMP”是什么意思"
+            "value" : "有氧负荷是什么意思"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「TRIMP」是什麼意思"
+            "value" : "有氧負荷是什麼意思"
           }
         }
       }

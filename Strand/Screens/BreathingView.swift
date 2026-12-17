@@ -657,8 +657,8 @@ private struct BreathingContent: View {
     private var outcomeLine: String? {
         if running { return nil }
         if let endedOutcome {
-            return endedOutcome == "—" ? String(localized: "No RMSSD · not enough R-R data")
-                                       : String(localized: "RMSSD \(endedOutcome)")
+            return endedOutcome == "—" ? String(localized: "No HRV · not enough heartbeat data")
+                                       : String(localized: "HRV \(endedOutcome)")
         }
         if !lastStoredOutcome.isEmpty { return String(localized: "Last session: \(lastStoredOutcome)") }
         return nil
@@ -712,7 +712,7 @@ private struct BreathingContent: View {
                         caption: live.worn ? String(localized: "Live") : String(localized: "Strap not worn"))
 
             // The new design names the measure as every other screen does, without the method.
-            readoutTile(label: NoopVisualStyle.skin == .forge ? "HRV" : String(localized: "HRV (RMSSD)"),
+            readoutTile(label: String(localized: "HRV"),
                         value: rmssd.map { String(format: "%.0f", $0) } ?? "—",
                         unit: "ms",
                         accent: StrandPalette.metricPurple,
@@ -785,7 +785,7 @@ private struct BreathingContent: View {
                     .accessibilityLabel("Coherence estimate")
                     .accessibilityValue("\(Int(coherenceFraction * 100)) percent")
 
-                Text("Estimate only: a higher RMSSD while paced usually means your parasympathetic \"rest\" branch is engaging. It is not a clinical reading; trends over a session matter more than any single number.")
+                Text("Estimate only: a higher HRV while you breathe slowly usually means your body is switching to rest. It is not a clinical reading; the trend over a session matters more than any single number.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
