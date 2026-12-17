@@ -362,7 +362,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                 text = { Text(text, style = Forge.type.body, color = Forge.colors.text) },
                 confirmButton = {
                     androidx.compose.material3.TextButton(onClick = { shippedProblem = null }) {
-                        Text(stringResource(android.R.string.ok), color = Forge.colors.rest)
+                        Text(stringResource(com.noop.R.string.forge_library_ok), color = Forge.colors.rest)
                     }
                 })
         }
@@ -870,7 +870,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
             text = { Text(text, style = Forge.type.body, color = Forge.colors.text) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { changes.problem = null }) {
-                    Text(stringResource(android.R.string.ok), color = Forge.colors.rest)
+                    Text(stringResource(com.noop.R.string.forge_library_ok), color = Forge.colors.rest)
                 }
             })
     }

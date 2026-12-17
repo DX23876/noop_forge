@@ -3910,14 +3910,14 @@
     <string name="forge_energy_rmr_use">Usar</string>
     <string name="forge_energy_rmr_check">Verificar</string>
     <string name="energy_scale_title">A tua balança</string>
-    <string name="energy_scale_proposal">A tua balança indica %1$s kcal por dia, o strap %2$s. Ajustar o strap à tua balança?</string>
+    <string name="energy_scale_proposal">As tuas pesagens indicam %1$s kcal por dia, a pulseira %2$s. Ajustar a pulseira às tuas pesagens?</string>
     <string name="energy_scale_accept">Ajustar</string>
     <string name="energy_scale_decline">Agora não</string>
-    <string name="energy_scale_active">Ajustado à tua balança desde %1$s: %2$s.</string>
+    <string name="energy_scale_active">Ajustado às tuas pesagens desde %1$s: %2$s.</string>
     <string name="energy_scale_off">Desligar</string>
     <string name="energy_scale_on">Ligar de novo</string>
     <string name="energy_scale_offstate">Desligado. Os dias mostram o que o strap mediu.</string>
-    <string name="energy_scale_missing">A tua balança pode verificar o strap após seis semanas: %1$d de 21 dias registados por completo, %2$d de 10 pesagens.</string>
+    <string name="energy_scale_missing">As tuas pesagens poderão verificar as calorias da pulseira após seis semanas: %1$d de 21 dias registados por completo, %2$d de 10 pesagens.</string>
     <string name="energy_scale_uncertain">As tuas pesagens ainda variam demasiado para um valor fiável.</string>
     <string name="energy_scale_holding">Em pausa algumas semanas: algo acabou de mudar o teu equilíbrio de água.</string>
     <string name="energy_scale_bell_title">A tua balança pode ajustar o teu gasto</string>

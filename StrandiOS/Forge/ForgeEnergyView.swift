@@ -752,7 +752,7 @@ struct ForgeScaleCard: View {
                 switch snapshot.status {
                 case "proposed":
                     if let scaleKcal = snapshot.scaleKcal, let strapKcal = snapshot.strapKcal {
-                        Text("Your scale says \(kcal(scaleKcal)) kcal a day, the strap \(kcal(strapKcal)). Adjust the strap to your scale?")
+                        Text("Your weigh-ins say \(kcal(scaleKcal)) kcal a day, the strap \(kcal(strapKcal)). Adjust the strap to your weigh-ins?")
                             .font(.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
                     }
                     HStack {
@@ -762,7 +762,7 @@ struct ForgeScaleCard: View {
                 case "active":
                     let since = snapshot.sinceDay.flatMap(WeightSeries.date(forDay:))?
                         .formatted(date: .abbreviated, time: .omitted) ?? ""
-                    Text("Adjusted to your scale since \(since): \(percent).")
+                    Text("Adjusted to your weigh-ins since \(since): \(percent).")
                         .font(.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
                     if snapshot.holding {
                         Text("Paused for a few weeks: something just changed your water balance.")
@@ -780,7 +780,8 @@ struct ForgeScaleCard: View {
                         } else if snapshot.tooUncertain {
                             Text("Your weigh-ins still swing too much for a reliable figure.")
                         } else {
-                            Text("Your scale can check the strap after six weeks: \(snapshot.completeDays) of 21 fully logged days, \(snapshot.weighIns) of 10 weigh-ins.")
+                            // Counters stop at their target: "28 of 21" read as a mistake.
+                            Text("Your weigh-ins can check the strap's calorie figure after six weeks: \(min(snapshot.completeDays, 21)) of 21 fully logged days, \(min(snapshot.weighIns, 10)) of 10 weigh-ins.")
                         }
                     }
                     .font(.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)

@@ -3917,14 +3917,14 @@
     <string name="forge_energy_rmr_use">L\'utiliser</string>
     <string name="forge_energy_rmr_check">Vérifier</string>
     <string name="energy_scale_title">Ta balance</string>
-    <string name="energy_scale_proposal">Ta balance indique %1$s kcal par jour, le strap %2$s. Ajuster le strap à ta balance ?</string>
+    <string name="energy_scale_proposal">Tes pesées indiquent %1$s kcal par jour, le bracelet %2$s. Ajuster le bracelet à tes pesées ?</string>
     <string name="energy_scale_accept">Ajuster</string>
     <string name="energy_scale_decline">Pas maintenant</string>
-    <string name="energy_scale_active">Ajusté à ta balance depuis le %1$s : %2$s.</string>
+    <string name="energy_scale_active">Ajusté à tes pesées depuis le %1$s : %2$s.</string>
     <string name="energy_scale_off">Désactiver</string>
     <string name="energy_scale_on">Réactiver</string>
     <string name="energy_scale_offstate">Désactivé. Les jours montrent ce que le strap a mesuré.</string>
-    <string name="energy_scale_missing">Ta balance peut vérifier le strap après six semaines : %1$d sur 21 jours entièrement saisis, %2$d sur 10 pesées.</string>
+    <string name="energy_scale_missing">Tes pesées pourront vérifier le chiffre de calories du bracelet après six semaines : %1$d sur 21 jours entièrement saisis, %2$d sur 10 pesées.</string>
     <string name="energy_scale_uncertain">Tes pesées varient encore trop pour un chiffre fiable.</string>
     <string name="energy_scale_holding">En pause quelques semaines : quelque chose vient de changer ton équilibre hydrique.</string>
     <string name="energy_scale_bell_title">Ta balance peut ajuster ta dépense</string>

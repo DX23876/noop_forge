@@ -3886,14 +3886,14 @@
     <string name="forge_energy_rmr_use">Usalo</string>
     <string name="forge_energy_rmr_check">Controlla</string>
     <string name="energy_scale_title">La tua bilancia</string>
-    <string name="energy_scale_proposal">La tua bilancia dice %1$s kcal al giorno, lo strap %2$s. Adattare lo strap alla tua bilancia?</string>
+    <string name="energy_scale_proposal">Le tue pesate dicono %1$s kcal al giorno, la fascia %2$s. Adattare la fascia alle tue pesate?</string>
     <string name="energy_scale_accept">Adatta</string>
     <string name="energy_scale_decline">Non ora</string>
-    <string name="energy_scale_active">Adattato alla tua bilancia dal %1$s: %2$s.</string>
+    <string name="energy_scale_active">Adattato alle tue pesate dal %1$s: %2$s.</string>
     <string name="energy_scale_off">Disattiva</string>
     <string name="energy_scale_on">Riattiva</string>
     <string name="energy_scale_offstate">Disattivato. I giorni mostrano ciò che lo strap ha misurato.</string>
-    <string name="energy_scale_missing">La tua bilancia può controllare lo strap dopo sei settimane: %1$d di 21 giorni registrati per intero, %2$d di 10 pesate.</string>
+    <string name="energy_scale_missing">Le tue pesate potranno verificare le calorie della fascia dopo sei settimane: %1$d di 21 giorni registrati per intero, %2$d di 10 pesate.</string>
     <string name="energy_scale_uncertain">Le tue pesate oscillano ancora troppo per un valore affidabile.</string>
     <string name="energy_scale_holding">In pausa per qualche settimana: qualcosa ha appena cambiato il tuo bilancio idrico.</string>
     <string name="energy_scale_bell_title">La tua bilancia può adattare il tuo consumo</string>

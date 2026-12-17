@@ -3961,14 +3961,14 @@
     <string name="forge_energy_rmr_use">Use it</string>
     <string name="forge_energy_rmr_check">Check again</string>
     <string name="energy_scale_title">Your scale</string>
-    <string name="energy_scale_proposal">Your scale says %1$s kcal a day, the strap %2$s. Adjust the strap to your scale?</string>
+    <string name="energy_scale_proposal">Your weigh-ins say %1$s kcal a day, the strap %2$s. Adjust the strap to your weigh-ins?</string>
     <string name="energy_scale_accept">Adjust</string>
     <string name="energy_scale_decline">Not now</string>
-    <string name="energy_scale_active">Adjusted to your scale since %1$s: %2$s.</string>
+    <string name="energy_scale_active">Adjusted to your weigh-ins since %1$s: %2$s.</string>
     <string name="energy_scale_off">Switch off</string>
     <string name="energy_scale_on">Switch on again</string>
     <string name="energy_scale_offstate">Off. Days show what the strap measured.</string>
-    <string name="energy_scale_missing">Your scale can check the strap after six weeks: %1$d of 21 fully logged days, %2$d of 10 weigh-ins.</string>
+    <string name="energy_scale_missing">Your weigh-ins can check the strap\'s calorie figure after six weeks: %1$d of 21 fully logged days, %2$d of 10 weigh-ins.</string>
     <string name="energy_scale_uncertain">Your weigh-ins still swing too much for a reliable figure.</string>
     <string name="energy_scale_holding">Paused for a few weeks: something just changed your water balance.</string>
     <string name="energy_scale_bell_title">Your scale can adjust your burn</string>

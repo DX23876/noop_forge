@@ -3847,14 +3847,14 @@
     <string name="forge_energy_rmr_use">使用</string>
     <string name="forge_energy_rmr_check">再检查</string>
     <string name="energy_scale_title">你的体重秤</string>
-    <string name="energy_scale_proposal">体重秤显示每天 %1$s 千卡，strap 显示 %2$s。按体重秤校准 strap？</string>
+    <string name="energy_scale_proposal">按你的称重记录是每天 %1$s 千卡，手环是 %2$s。要按称重记录校准手环吗？</string>
     <string name="energy_scale_accept">校准</string>
     <string name="energy_scale_decline">暂不</string>
-    <string name="energy_scale_active">自 %1$s 起按体重秤校准：%2$s。</string>
+    <string name="energy_scale_active">自 %1$s 起按称重记录校准：%2$s。</string>
     <string name="energy_scale_off">关闭</string>
     <string name="energy_scale_on">重新开启</string>
     <string name="energy_scale_offstate">已关闭。每天显示 strap 测得的数值。</string>
-    <string name="energy_scale_missing">六周后体重秤可以校验 strap：已有 21 个完整记录日中的 %1$d 个，10 次称重中的 %2$d 次。</string>
+    <string name="energy_scale_missing">六周后，你的称重记录就能校验手环的热量数字：完整记录日 %1$d/21，称重 %2$d/10。</string>
     <string name="energy_scale_uncertain">你的称重波动仍然太大，无法得出可靠数值。</string>
     <string name="energy_scale_holding">暂停几周：你的水分平衡刚刚发生了变化。</string>
     <string name="energy_scale_bell_title">体重秤可以校准你的消耗</string>

@@ -3901,14 +3901,14 @@
     <string name="forge_energy_rmr_use">Übernehmen</string>
     <string name="forge_energy_rmr_check">Nochmal prüfen</string>
     <string name="energy_scale_title">Deine Waage</string>
-    <string name="energy_scale_proposal">Deine Waage sagt %1$s kcal am Tag, der Strap %2$s. Den Strap an deine Waage anpassen?</string>
+    <string name="energy_scale_proposal">Deine Wiegungen sagen %1$s kcal am Tag, der Strap %2$s. Den Strap an deine Wiegungen anpassen?</string>
     <string name="energy_scale_accept">Anpassen</string>
     <string name="energy_scale_decline">Nicht jetzt</string>
-    <string name="energy_scale_active">An deine Waage angepasst seit %1$s: %2$s.</string>
+    <string name="energy_scale_active">An deine Wiegungen angepasst seit %1$s: %2$s.</string>
     <string name="energy_scale_off">Ausschalten</string>
     <string name="energy_scale_on">Wieder einschalten</string>
     <string name="energy_scale_offstate">Aus. Die Tage zeigen, was der Strap gemessen hat.</string>
-    <string name="energy_scale_missing">Deine Waage kann den Strap nach sechs Wochen prüfen: %1$d von 21 komplett geloggten Tagen, %2$d von 10 Wiegungen.</string>
+    <string name="energy_scale_missing">Deine Wiegungen können die Kalorienzahl des Straps nach sechs Wochen prüfen: %1$d von 21 komplett eingetragenen Tagen, %2$d von 10 Wiegungen.</string>
     <string name="energy_scale_uncertain">Deine Wiegungen schwanken noch zu stark für einen verlässlichen Wert.</string>
     <string name="energy_scale_holding">Ein paar Wochen Pause: Gerade hat sich etwas an deinem Wasserhaushalt geändert.</string>
     <string name="energy_scale_bell_title">Deine Waage kann deinen Verbrauch anpassen</string>

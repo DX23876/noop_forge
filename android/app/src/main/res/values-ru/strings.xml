@@ -3858,14 +3858,14 @@
     <string name="forge_energy_rmr_use">Использовать</string>
     <string name="forge_energy_rmr_check">Проверить</string>
     <string name="energy_scale_title">Весы</string>
-    <string name="energy_scale_proposal">Весы показывают %1$s ккал в день, strap — %2$s. Подстроить strap под весы?</string>
+    <string name="energy_scale_proposal">По взвешиваниям выходит %1$s ккал в день, по браслету %2$s. Подстроить браслет под взвешивания?</string>
     <string name="energy_scale_accept">Подстроить</string>
     <string name="energy_scale_decline">Не сейчас</string>
-    <string name="energy_scale_active">Подстроено под весы с %1$s: %2$s.</string>
+    <string name="energy_scale_active">Подстроено под взвешивания с %1$s: %2$s.</string>
     <string name="energy_scale_off">Выключить</string>
     <string name="energy_scale_on">Включить снова</string>
     <string name="energy_scale_offstate">Выключено. Дни показывают то, что измерил strap.</string>
-    <string name="energy_scale_missing">Весы смогут проверить strap через шесть недель: %1$d из 21 полностью записанных дней, %2$d из 10 взвешиваний.</string>
+    <string name="energy_scale_missing">Твои взвешивания смогут проверить калории браслета через шесть недель: %1$d из 21 полностью записанного дня, %2$d из 10 взвешиваний.</string>
     <string name="energy_scale_uncertain">Взвешивания пока слишком скачут для надёжной оценки.</string>
     <string name="energy_scale_holding">Пауза на несколько недель: что-то только что изменило водный баланс.</string>
     <string name="energy_scale_bell_title">Весы могут подстроить расход</string>

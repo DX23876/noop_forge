@@ -748,7 +748,7 @@ private fun FoodDayJump(day: LocalDate, onDay: (LocalDate) -> Unit) {
             TextButton(onClick = {
                 state.selectedDateMillis?.let { onDay(LocalDate.ofEpochDay(it / 86_400_000)) }
                 choosing = false
-            }) { Text(stringResource(android.R.string.ok)) }
+            }) { Text(stringResource(com.noop.R.string.forge_library_ok)) }
         }, dismissButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.food_cancel)) } }) {
             androidx.compose.material3.DatePicker(state)
         }

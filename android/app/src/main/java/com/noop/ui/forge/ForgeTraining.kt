@@ -827,7 +827,7 @@ private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onImported
                     }
                 })
             },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { summary = null }) { Text("OK") } },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { summary = null }) { Text(stringResource(R.string.forge_library_ok)) } },
         )
     }
 }
@@ -1655,7 +1655,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         CoreTraining.Finish.NO_DRAFT -> R.string.forge_training_finish_gone
                         else -> R.string.forge_training_finish_failed
                     })) },
-                    confirmButton = { TextButton(onClick = { finishProblem = null }) { Text(stringResource(android.R.string.ok)) } })
+                    confirmButton = { TextButton(onClick = { finishProblem = null }) { Text(stringResource(com.noop.R.string.forge_library_ok)) } })
     }
     if (finishing) {
         // iOS's `LiftSessionView.finishSheet`, not a bare dialog with a number in it: the question, what

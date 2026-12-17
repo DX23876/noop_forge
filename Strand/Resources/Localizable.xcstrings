@@ -97322,37 +97322,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@h"
+            "value" : "%@ h"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@h"
+            "value" : "%@ h"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@h"
+            "value" : "%@ h"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@h"
+            "value" : "%@ h"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@h"
+            "value" : "%@ h"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@h"
+            "value" : "%@ h"
           }
         },
         "ru" : {
@@ -524734,6 +524734,64 @@
         }
       }
     },
+    "No scored nights yet. Wear the strap overnight while it is connected to this phone, and your three daily scores are worked out here, without any cloud." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine bewertete Nacht. Trag den Strap nachts, während er mit diesem Telefon verbunden ist, dann werden deine drei Tageswerte hier berechnet, ganz ohne Cloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay noches puntuadas. Lleva la pulsera por la noche mientras está conectada a este teléfono y tus tres puntuaciones diarias se calcularán aquí, sin nube."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de nuit notée. Porte le bracelet la nuit pendant qu’il est connecté à ce téléphone, et tes trois scores du jour seront calculés ici, sans cloud."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuna notte valutata. Indossa la fascia di notte mentre è collegata a questo telefono e i tuoi tre punteggi giornalieri verranno calcolati qui, senza cloud."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma jeszcze ocenionej nocy. Noś pasek w nocy, gdy jest połączony z tym telefonem, a Twoje trzy dzienne wyniki zostaną obliczone tutaj, bez chmury."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há noites pontuadas. Usa a pulseira durante a noite enquanto estiver ligada a este telemóvel e as tuas três pontuações diárias são calculadas aqui, sem nuvem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока нет оценённых ночей. Носи браслет ночью, пока он подключён к этому телефону, и три твои дневные оценки будут рассчитаны здесь, без облака."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有已评分的夜晚。夜里佩戴手环并保持与这部手机连接，你的三项每日分数就会在这里算出，无需任何云端。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有已評分的夜晚。夜裡佩戴手環並保持與這部手機連接，你的三項每日分數就會在這裡算出，無需任何雲端。"
+          }
+        }
+      }
+    },
     "The routine" : {
       "localizations" : {
         "de" : {
@@ -696155,130 +696213,130 @@
         }
       }
     },
-    "Your scale says %@ kcal a day, the strap %@. Adjust the strap to your scale?" : {
+    "Your weigh-ins say %@ kcal a day, the strap %@. Adjust the strap to your weigh-ins?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Waage sagt %@ kcal am Tag, der Strap %@. Den Strap an deine Waage anpassen?"
+            "value" : "Deine Wiegungen sagen %@ kcal am Tag, der Strap %@. Den Strap an deine Wiegungen anpassen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your scale says %@ kcal a day, the strap %@. Adjust the strap to your scale?"
+            "value" : "Your weigh-ins say %@ kcal a day, the strap %@. Adjust the strap to your weigh-ins?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu báscula dice %@ kcal al día, el strap %@. ¿Ajustar el strap a tu báscula?"
+            "value" : "Tus pesajes dicen %@ kcal al día, la pulsera %@. ¿Ajustar la pulsera a tus pesajes?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta balance indique %@ kcal par jour, le strap %@. Ajuster le strap à ta balance ?"
+            "value" : "Tes pesées indiquent %@ kcal par jour, le bracelet %@. Ajuster le bracelet à tes pesées ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua bilancia dice %@ kcal al giorno, lo strap %@. Adattare lo strap alla tua bilancia?"
+            "value" : "Le tue pesate dicono %@ kcal al giorno, la fascia %@. Adattare la fascia alle tue pesate?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waga podaje %@ kcal dziennie, strap %@. Dopasować strap do wagi?"
+            "value" : "Twoje ważenia wskazują %@ kcal dziennie, pasek %@. Dopasować pasek do ważeń?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tua balança indica %@ kcal por dia, o strap %@. Ajustar o strap à tua balança?"
+            "value" : "As tuas pesagens indicam %@ kcal por dia, a pulseira %@. Ajustar a pulseira às tuas pesagens?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Весы показывают %@ ккал в день, strap — %@. Подстроить strap под весы?"
+            "value" : "По взвешиваниям выходит %@ ккал в день, по браслету %@. Подстроить браслет под взвешивания?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "体重秤显示每天 %@ 千卡，strap 显示 %@。按体重秤校准 strap？"
+            "value" : "按你的称重记录是每天 %@ 千卡，手环是 %@。要按称重记录校准手环吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "體重秤顯示每天 %@ 千卡，strap 顯示 %@。按體重秤校準 strap？"
+            "value" : "按你的稱重記錄是每天 %@ 千卡，手環是 %@。要按稱重記錄校準手環嗎？"
           }
         }
       }
     },
-    "Adjusted to your scale since %@: %@." : {
+    "Adjusted to your weigh-ins since %@: %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An deine Waage angepasst seit %@: %@."
+            "value" : "An deine Wiegungen angepasst seit %@: %@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adjusted to your scale since %@: %@."
+            "value" : "Adjusted to your weigh-ins since %@: %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustado a tu báscula desde el %@: %@."
+            "value" : "Ajustado a tus pesajes desde el %@: %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajusté à ta balance depuis le %@ : %@."
+            "value" : "Ajusté à tes pesées depuis le %@ : %@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adattato alla tua bilancia dal %@: %@."
+            "value" : "Adattato alle tue pesate dal %@: %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopasowano do wagi od %@: %@."
+            "value" : "Dopasowano do ważeń od %@: %@."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustado à tua balança desde %@: %@."
+            "value" : "Ajustado às tuas pesagens desde %@: %@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подстроено под весы с %@: %@."
+            "value" : "Подстроено под взвешивания с %@: %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自 %@ 起按体重秤校准：%@。"
+            "value" : "自 %@ 起按称重记录校准：%@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自 %@ 起按體重秤校準：%@。"
+            "value" : "自 %@ 起按稱重記錄校準：%@。"
           }
         }
       }
@@ -696603,66 +696661,66 @@
         }
       }
     },
-    "Your scale can check the strap after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins." : {
+    "Your weigh-ins can check the strap's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Waage kann den Strap nach sechs Wochen prüfen: %lld von 21 komplett geloggten Tagen, %lld von 10 Wiegungen."
+            "value" : "Deine Wiegungen können die Kalorienzahl des Straps nach sechs Wochen prüfen: %lld von 21 komplett eingetragenen Tagen, %lld von 10 Wiegungen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your scale can check the strap after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins."
+            "value" : "Your weigh-ins can check the strap's calorie figure after six weeks: %lld of 21 fully logged days, %lld of 10 weigh-ins."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu báscula puede revisar el strap tras seis semanas: %lld de 21 días registrados por completo, %lld de 10 pesajes."
+            "value" : "Tus pesajes podrán comprobar la cifra de calorías de la pulsera tras seis semanas: %lld de 21 días registrados por completo, %lld de 10 pesajes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta balance peut vérifier le strap après six semaines : %lld sur 21 jours entièrement saisis, %lld sur 10 pesées."
+            "value" : "Tes pesées pourront vérifier le chiffre de calories du bracelet après six semaines : %lld sur 21 jours entièrement saisis, %lld sur 10 pesées."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua bilancia può controllare lo strap dopo sei settimane: %lld di 21 giorni registrati per intero, %lld di 10 pesate."
+            "value" : "Le tue pesate potranno verificare le calorie della fascia dopo sei settimane: %lld di 21 giorni registrati per intero, %lld di 10 pesate."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waga może sprawdzić strap po sześciu tygodniach: %lld z 21 w pełni zapisanych dni, %lld z 10 ważeń."
+            "value" : "Twoje ważenia sprawdzą liczbę kalorii z paska po sześciu tygodniach: %lld z 21 w pełni zapisanych dni, %lld z 10 ważeń."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tua balança pode verificar o strap após seis semanas: %lld de 21 dias registados por completo, %lld de 10 pesagens."
+            "value" : "As tuas pesagens poderão verificar as calorias da pulseira após seis semanas: %lld de 21 dias registados por completo, %lld de 10 pesagens."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Весы смогут проверить strap через шесть недель: %lld из 21 полностью записанных дней, %lld из 10 взвешиваний."
+            "value" : "Твои взвешивания смогут проверить калории браслета через шесть недель: %lld из 21 полностью записанного дня, %lld из 10 взвешиваний."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "六周后体重秤可以校验 strap：已有 21 个完整记录日中的 %lld 个，10 次称重中的 %lld 次。"
+            "value" : "六周后，你的称重记录就能校验手环的热量数字：完整记录日 %lld/21，称重 %lld/10。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "六週後體重秤可以校驗 strap：已有 21 個完整記錄日中的 %lld 個，10 次稱重中的 %lld 次。"
+            "value" : "六週後，你的稱重記錄就能校驗手環的熱量數字：完整記錄日 %lld/21，稱重 %lld/10。"
           }
         }
       }

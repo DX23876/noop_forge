@@ -3923,14 +3923,14 @@
     <string name="forge_energy_rmr_use">Użyj</string>
     <string name="forge_energy_rmr_check">Sprawdź ponownie</string>
     <string name="energy_scale_title">Twoja waga</string>
-    <string name="energy_scale_proposal">Waga podaje %1$s kcal dziennie, strap %2$s. Dopasować strap do wagi?</string>
+    <string name="energy_scale_proposal">Twoje ważenia wskazują %1$s kcal dziennie, pasek %2$s. Dopasować pasek do ważeń?</string>
     <string name="energy_scale_accept">Dopasuj</string>
     <string name="energy_scale_decline">Nie teraz</string>
-    <string name="energy_scale_active">Dopasowano do wagi od %1$s: %2$s.</string>
+    <string name="energy_scale_active">Dopasowano do ważeń od %1$s: %2$s.</string>
     <string name="energy_scale_off">Wyłącz</string>
     <string name="energy_scale_on">Włącz ponownie</string>
     <string name="energy_scale_offstate">Wyłączone. Dni pokazują, co zmierzył strap.</string>
-    <string name="energy_scale_missing">Waga może sprawdzić strap po sześciu tygodniach: %1$d z 21 w pełni zapisanych dni, %2$d z 10 ważeń.</string>
+    <string name="energy_scale_missing">Twoje ważenia sprawdzą liczbę kalorii z paska po sześciu tygodniach: %1$d z 21 w pełni zapisanych dni, %2$d z 10 ważeń.</string>
     <string name="energy_scale_uncertain">Ważenia wciąż wahają się za mocno, by dać pewny wynik.</string>
     <string name="energy_scale_holding">Przerwa na kilka tygodni: coś właśnie zmieniło gospodarkę wodną.</string>
     <string name="energy_scale_bell_title">Waga może dopasować spalanie</string>

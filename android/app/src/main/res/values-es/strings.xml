@@ -3918,14 +3918,14 @@
     <string name="forge_energy_rmr_use">Usarlo</string>
     <string name="forge_energy_rmr_check">Revisar</string>
     <string name="energy_scale_title">Tu báscula</string>
-    <string name="energy_scale_proposal">Tu báscula dice %1$s kcal al día, el strap %2$s. ¿Ajustar el strap a tu báscula?</string>
+    <string name="energy_scale_proposal">Tus pesajes dicen %1$s kcal al día, la pulsera %2$s. ¿Ajustar la pulsera a tus pesajes?</string>
     <string name="energy_scale_accept">Ajustar</string>
     <string name="energy_scale_decline">Ahora no</string>
-    <string name="energy_scale_active">Ajustado a tu báscula desde el %1$s: %2$s.</string>
+    <string name="energy_scale_active">Ajustado a tus pesajes desde el %1$s: %2$s.</string>
     <string name="energy_scale_off">Desactivar</string>
     <string name="energy_scale_on">Activar de nuevo</string>
     <string name="energy_scale_offstate">Desactivado. Los días muestran lo que midió el strap.</string>
-    <string name="energy_scale_missing">Tu báscula puede revisar el strap tras seis semanas: %1$d de 21 días registrados por completo, %2$d de 10 pesajes.</string>
+    <string name="energy_scale_missing">Tus pesajes podrán comprobar la cifra de calorías de la pulsera tras seis semanas: %1$d de 21 días registrados por completo, %2$d de 10 pesajes.</string>
     <string name="energy_scale_uncertain">Tus pesajes aún varían demasiado para una cifra fiable.</string>
     <string name="energy_scale_holding">En pausa unas semanas: algo acaba de cambiar tu balance de agua.</string>
     <string name="energy_scale_bell_title">Tu báscula puede ajustar tu gasto</string>

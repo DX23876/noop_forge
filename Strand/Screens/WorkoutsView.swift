@@ -1602,7 +1602,7 @@ struct WorkoutsView: View {
         return UnitFormatter.distanceFromMeters(m, system: distanceUnitSystem)
     }
 
-    private func oneDecimal(_ v: Double) -> String { String(format: "%.1f", v) }
+    private func oneDecimal(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(1))) }
 
     /// This row's energy: what it recorded, else what its average heart rate implies, else what the
     /// activity usually costs. Shared with the detail screen so one session cannot read two figures.
