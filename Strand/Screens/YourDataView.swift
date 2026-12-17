@@ -184,6 +184,15 @@ struct YourDataView: View {
                                   info: Text("Every kind of record as a file you can open, in one ZIP."))
             }
             .buttonStyle(.plain)
+            #if os(iOS)
+            NavigationLink(destination: DeleteEverythingView()) {
+                SettingsLinkLabel(icon: SettingsIcon("trash"),
+                                  title: Text("Delete everything on \(Platform.deviceNounPhrase)")
+                                      .foregroundColor(StrandPalette.statusCritical),
+                                  info: Text("Strap data, logs, coach and settings. NOOP starts again with setup."))
+            }
+            .buttonStyle(.plain)
+            #endif
         }
     }
 

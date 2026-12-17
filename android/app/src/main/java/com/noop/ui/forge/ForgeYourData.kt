@@ -36,10 +36,13 @@ import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -128,6 +131,9 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
     // "Export everything" opens over this page, as a pushed page does on the iPhone.
     var exportOpen by rememberSaveable { mutableStateOf(false) }
     if (exportOpen) { ExportEverythingPage(onBack = { exportOpen = false }); return }
+    // "Delete everything on this phone" (iOS `DeleteEverythingView`): what goes and what stays first, then a
+    // confirmation that it cannot be undone.
+    var deleteStep by rememberSaveable { mutableIntStateOf(0) }
     val page by produceState<CoreYourData.Page?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { CoreYourData.read(context) }.getOrNull() }
     }
@@ -167,9 +173,67 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
                     LinkRow(stringResource(R.string.e_export_title), stringResource(R.string.e_export_row_detail)) {
                         exportOpen = true
                     }
+                    RowDivider()
+                    ActionRow(null, stringResource(R.string.e_delete_title), destructive = true) { deleteStep = 1 }
                 }
             }
         }
+    }
+    DeleteEverythingDialogs(deleteStep, onStep = { deleteStep = it }, onExportFirst = { exportOpen = true })
+}
+
+/**
+ * The two steps of "Delete everything on this phone": what goes and what stays, with the export first on offer, then
+ * the confirmation. Android clears the app's data itself (`ActivityManager.clearApplicationUserData`), which ends the
+ * app; the next start shows setup.
+ */
+@Composable
+private fun DeleteEverythingDialogs(step: Int, onStep: (Int) -> Unit, onExportFirst: () -> Unit) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    val critical = ForgeTokens.StrandPalette.statusCritical.resolve()
+    when (step) {
+        1 -> AlertDialog(
+            onDismissRequest = { onStep(0) },
+            containerColor = colors.surface,
+            title = { Text(stringResource(R.string.e_delete_title), style = Forge.type.title2, color = colors.text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    Text(stringResource(R.string.e_delete_goes), style = Forge.type.subhead, color = colors.textSecondary)
+                    Text(stringResource(R.string.e_delete_stays), style = Forge.type.subhead, color = colors.textSecondary)
+                    Text(stringResource(R.string.e_delete_export_first), style = Forge.type.body, color = colors.accent,
+                         modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                             .clickable(role = Role.Button) { onStep(0); onExportFirst() }
+                             .padding(vertical = ForgeMetrics.space2))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { onStep(2) }) { Text(stringResource(R.string.e_delete_continue), color = critical) }
+            },
+            dismissButton = {
+                TextButton(onClick = { onStep(0) }) { Text(stringResource(R.string.forge_cancel), color = colors.textSecondary) }
+            },
+        )
+        2 -> AlertDialog(
+            onDismissRequest = { onStep(0) },
+            containerColor = colors.surface,
+            title = { Text(stringResource(R.string.e_delete_confirm_title), style = Forge.type.title2, color = colors.text) },
+            text = { Text(stringResource(R.string.e_delete_confirm_text), style = Forge.type.subhead, color = colors.textSecondary) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onStep(0)
+                    val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+                    if (am?.clearApplicationUserData() != true) {
+                        android.widget.Toast.makeText(context, context.getString(R.string.e_delete_failed),
+                                                      android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(stringResource(R.string.e_delete_now), color = critical) }
+            },
+            dismissButton = {
+                TextButton(onClick = { onStep(0) }) { Text(stringResource(R.string.forge_cancel), color = colors.textSecondary) }
+            },
+        )
+        else -> {}
     }
 }
 

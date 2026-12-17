@@ -61,6 +61,8 @@ struct StrandiOSApp: App {
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
 
     init() {
+        // "Delete everything" (package E) erases here, before anything below opens a file or reads a setting.
+        FullErase.runPendingIfPresent()
         // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).
         ScoreNamesBundle.installIfChosen()
         #if os(iOS)

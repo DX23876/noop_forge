@@ -107,7 +107,7 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRoadmap.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRawDonation.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeProject*.kt"]
     },
     "your-data": {
-      "ios": ["Strand/Screens/YourDataView.swift", "Strand/Screens/ExportEverythingView.swift"],
+      "ios": ["Strand/Screens/YourDataView.swift", "Strand/Screens/ExportEverythingView.swift", "Strand/Screens/DeleteEverythingView.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeYourData.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeExportEverything.kt"]
     },
     "onboarding": {

@@ -35,4 +35,15 @@
     <string name="e_undo_keep_title">Keep the restored data?</string>
     <string name="e_undo_keep_text">The copy from before the restore is removed, and the restore can no longer be undone.</string>
     <string name="e_undo_remove_copy">Remove the copy</string>
+
+    <!-- Delete everything (iOS DeleteEverythingView) -->
+    <string name="e_delete_title">Delete everything on this phone</string>
+    <string name="e_delete_goes">What goes: all strap data, everything you logged (journal, food, weight, lab values, goals, imports), the coach with its conversations and keys, and every setting.</string>
+    <string name="e_delete_stays">What stays: backups in the folder you chose, and what NOOP wrote into Health Connect. Delete those there if you want them gone too.</string>
+    <string name="e_delete_export_first">Export everything first</string>
+    <string name="e_delete_continue">Continue</string>
+    <string name="e_delete_confirm_title">Delete everything on this phone?</string>
+    <string name="e_delete_confirm_text">All strap data, logs, the coach and your settings are deleted. This cannot be undone. NOOP closes; when you open it again, it starts with setup.</string>
+    <string name="e_delete_now">Delete everything</string>
+    <string name="e_delete_failed">Nothing was deleted. Try again.</string>
 </resources>
