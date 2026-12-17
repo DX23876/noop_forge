@@ -174,4 +174,31 @@ final class ConversationFeedbackTests: XCTestCase {
                                                         now: now, unitFactor: lb))
         XCTAssertEqual(try XCTUnwrap(p.alternativeKg) * lb, 180, accuracy: 0.001)
     }
+
+    // MARK: - Corrections other readers obey
+
+    func testNotTrueOnConfirmedActivitiesDropsTheSessionsBeforeItFromTheHints() {
+        func row(_ start: Int) -> WorkoutRow {
+            WorkoutRow(startTs: start, endTs: start + 3_600, sport: "Cycling",
+                       source: WorkoutSource.confirmedSuggestionSource, durationS: 3_600, energyKcal: nil, avgHr: 130,
+                       maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+        }
+        let history = [row(1_000), row(5_000), row(9_000)]
+        XCTAssertEqual(ActivityLikeBefore.trusted(history, preferences: [:]).count, 3)
+        let key = LearnedAboutYou.keyPrefix + ActivityLikeBefore.learnedLineId
+        let marked = [key: LearnedAboutYou.Mark.notTrue.rawValue, key + ".at": "6000"]
+        XCTAssertEqual(ActivityLikeBefore.trusted(history, preferences: marked).map(\.startTs), [9_000])
+        // A mark from before marks carried a time discards all of it.
+        XCTAssertTrue(ActivityLikeBefore.trusted(history, preferences: [key: LearnedAboutYou.Mark.forgotten.rawValue])
+            .isEmpty)
+    }
+
+    func testAFindMarkedOnTheLearnedPageIsDisowned() {
+        let marks: [String: LearnedAboutYou.Mark] = [
+            LearnedAboutYou.patternId("p1", .knew): .notTrue,
+            LearnedAboutYou.patternId("p2", .new): .forgotten,
+            "sleep.felt": .notTrue,
+        ]
+        XCTAssertEqual(HiddenPatternsPass.disownedIds(marks), ["p1", "p2"])
+    }
 }

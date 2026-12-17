@@ -170,6 +170,20 @@ public enum HiddenPatternsPass {
 
     static func reactionCursor(_ id: String) -> String { "hidden.reaction." + id }
 
+    /// The finds the wearer has not disowned. "Not true" or "Forget" on a find's line on the learned page
+    /// (`LearnedAboutYou`, forge rounds 2026-12-17 item 4) takes it out of the pattern cards and out of the
+    /// suggestions built on finds; before, the mark only hid that one line. A running experiment keeps being judged.
+    public static func trusted(store: WhoopStore) async throws -> [HiddenPatternRow] {
+        let rows = try await store.hiddenPatterns()
+        let disowned = disownedIds(await LearnedAboutYou.marks(store: store))
+        return disowned.isEmpty ? rows : rows.filter { !disowned.contains($0.id) }
+    }
+
+    /// The finds a learned mark disowns.
+    static func disownedIds(_ marks: [String: LearnedAboutYou.Mark]) -> Set<String> {
+        Set(marks.keys.compactMap { LearnedAboutYou.patternReaction(fromId: $0)?.0 })
+    }
+
     /// The owner's answers to `ids`, by id; a find without one is absent.
     public static func reactions(store: WhoopStore, ids: [String]) async -> [String: Reaction] {
         var out: [String: Reaction] = [:]

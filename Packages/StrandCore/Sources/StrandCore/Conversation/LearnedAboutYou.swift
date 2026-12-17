@@ -204,7 +204,7 @@ public enum LearnedAboutYou {
         // Detected activities.
         let confirmed = i.activityAnswers.filter { $0.answer == .sport || $0.answer == .walk }.count
         if confirmed > 0 {
-            out.append(Item(id: "activity.confirmed", source: .activity,
+            out.append(Item(id: ActivityLikeBefore.learnedLineId, source: .activity,
                             fact: .activityConfirmed(count: confirmed, hints: confirmed >= ActivityLikeBefore.minimumExamples)))
         }
         let everyday = i.activityAnswers.filter { $0.answer == .everyday || $0.answer == .housework }.count

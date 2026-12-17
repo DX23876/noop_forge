@@ -219,7 +219,10 @@ public enum PatternSuggestions {
             try? await store.setCursor(progressCursor, dayNumber)
         }
         for c in changed { experiments.removeAll { $0.id == c.id }; experiments.append(c) }
-        if let offer = nextOffer(patterns: patterns, experiments: experiments, today: today,
+        // A find the wearer called not true on the learned page is offered no more (forge rounds 2026-12-17).
+        let disowned = HiddenPatternsPass.disownedIds(await LearnedAboutYou.marks(store: store))
+        if let offer = nextOffer(patterns: patterns.filter { !disowned.contains($0.id) }, experiments: experiments,
+                                 today: today,
                                  settings: await HiddenPatternsPass.behaviourSettings(store)) {
             changed.append(offer)
         }
