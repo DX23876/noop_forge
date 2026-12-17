@@ -3,6 +3,7 @@ import SwiftUI
 import StrandDesign
 import StrandAnalytics
 import StrandCore
+import WhoopStore
 
 /// Design prototypes E and F (feature/nav-prototype), not for release.
 /// E (`--proto-today e`): the page built in the structure of WHOOP's 2025 home screen, with Forge's own data and no
@@ -348,8 +349,7 @@ struct ProtoPalette {
 struct ProtoTodayForgeList: View {
     /// The figure list's column widths, shared by its header and its rows.
     private enum Col {
-        static let arrow: CGFloat = 16
-        static let value: CGFloat = 62
+        static let value: CGFloat = 80
         static let unit: CGFloat = 40
         static let usual: CGFloat = 44
     }
@@ -357,81 +357,149 @@ struct ProtoTodayForgeList: View {
     var pal: ProtoPalette = .forge
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var vitals = ForgeVitalsReadout.shared
+    /// 0 is today, −1 yesterday, back to a week.
+    @State private var dayOffset = 0
+
+    private var isToday: Bool { dayOffset == 0 }
+    private var dayDate: Date { Date().addingTimeInterval(Double(dayOffset) * 86_400) }
+    private var dayKey: String { Repository.logicalDayKey(dayDate) }
+    private var row: DailyMetric? { repo.days.first { $0.day == dayKey } }
+    private var effortMax: Double { input.effortScale == .whoop ? 21 : 100 }
+
+    private var charge: Double? { isToday ? input.charge : row?.recovery }
+    private var effort: Double? { isToday ? input.effort : row?.strain.map { UnitFormatter.effortValue($0, scale: input.effortScale) } }
+    private var rest: Double? { isToday ? input.rest : nil }
+    private var night: ForgeTimeline.Sleep? {
+        input.allSleeps.filter { Repository.logicalDayKey($0.end) == dayKey }.max { $0.end < $1.end }
+    }
+    private var sleepMinutes: Double? { night?.minutesAsleep ?? row?.totalSleepMin }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 header
                 rings
-                if let t = input.adviceTitle { day(t) }
+                if isToday, let t = input.adviceTitle { day(t) }
                 activities
                 figures
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 120)
+            .animation(.snappy, value: dayOffset)
         }
         .scrollIndicators(.hidden)
         .forgeDemoScrollAnchor()
         .background(pal.background.ignoresSafeArea())
         .environment(\.colorScheme, pal.scheme)
+        // The tab bar and the status bar follow the page's ground.
+        .preferredColorScheme(pal.scheme)
         .task(id: repo.refreshSeq) { await vitals.resolve(repo: repo) }
+    }
+
+    // MARK: Head
+
+    private var title: String {
+        switch dayOffset {
+        case 0: return String(localized: "Today")
+        case -1: return String(localized: "Yesterday")
+        default: return dayDate.formatted(.dateTime.weekday(.wide).locale(AppLanguage.activeLocale))
+        }
     }
 
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Today").font(.system(size: 28, weight: .bold, design: .rounded)).foregroundStyle(pal.text)
-                HStack(spacing: 10) {
-                    Image(systemName: "chevron.left").font(.system(size: 12, weight: .semibold))
-                    Text(Date().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))
-                        .font(.system(.subheadline, design: .rounded, weight: .medium))
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).opacity(0.35)
+                Text(verbatim: title).font(.system(size: 28, weight: .bold, design: .rounded)).foregroundStyle(pal.text)
+                    .contentTransition(.opacity)
+                HStack(spacing: 2) {
+                    pageButton("chevron.left", enabled: dayOffset > -6, label: "Previous day") { dayOffset -= 1 }
+                    Text(Repository.logicalDay(dayDate).formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)
+                        .locale(AppLanguage.activeLocale)))
+                        .font(.system(.subheadline, design: .rounded, weight: .medium)).foregroundStyle(pal.secondary)
+                    pageButton("chevron.right", enabled: dayOffset < 0, label: "Next day") { dayOffset += 1 }
                 }
-                .foregroundStyle(pal.secondary)
+                .padding(.leading, -10)
             }
             Spacer()
-            input.add
-            Button(action: input.onProfile) { ProtoGlassIcon(symbol: "gearshape", light: pal.scheme == .dark) }.buttonStyle(.plain)
+            Button(action: input.onAdd) { ProtoGlassIcon(symbol: "plus", light: pal.scheme == .dark, tint: pal.label) }
+                .buttonStyle(.plain).accessibilityLabel(Text("Add entry"))
+            Button(action: input.onProfile) { ProtoGlassIcon(symbol: "gearshape", light: pal.scheme == .dark) }
+                .buttonStyle(.plain).accessibilityLabel(Text("Profile and settings"))
         }
         .padding(.top, 6)
     }
 
+    private func pageButton(_ symbol: String, enabled: Bool, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(pal.secondary.opacity(enabled ? 1 : 0.3))
+                .frame(width: 32, height: 32).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(Text(label))
+    }
+
+    // MARK: Rings
+
     private var rings: some View {
-        HStack(spacing: 0) {
-            ring(String(localized: "Charge"), value: input.charge, text: input.charge.map { "\(Int($0.rounded()))" },
-                 tint: pal.charge(input.charge))
-            ring(String(localized: "Effort"), value: input.effort, text: input.effort.map { String(format: "%.0f", $0) },
-                 tint: pal.effort)
-            ring(String(localized: "Rest"), value: input.rest, text: input.rest.map { "\(Int($0.rounded()))" },
-                 tint: pal.rest)
+        let target = input.effortTarget.map { UnitFormatter.effortValue($0.lowerBound, scale: input.effortScale)...UnitFormatter.effortValue($0.upperBound, scale: input.effortScale) }
+        let digits: (Double) -> String = { input.effortScale == .whoop ? String(format: "%.1f", $0) : String(format: "%.0f", $0) }
+        return HStack(alignment: .top, spacing: 0) {
+            ring(DomainTheme.charge.productName, fraction: charge.map { $0 / 100 }, text: charge.map { "\(Int($0.rounded()))" },
+                 word: charge.map { ChargeBand.of(score: $0).word }, tint: pal.charge(charge), band: nil,
+                 route: isToday ? ForgeRoute.charge : nil)
+            ring(DomainTheme.effort.productName, fraction: effort.map { $0 / effortMax }, text: effort.map(digits),
+                 word: isToday ? target.map { String(localized: "Target \(digits($0.lowerBound))–\(digits($0.upperBound))") } : nil,
+                 tint: pal.effort, band: isToday ? target.map { ($0.lowerBound / effortMax)...($0.upperBound / effortMax) } : nil,
+                 route: isToday ? ForgeRoute.effort(stored: input.effortStored, charge: input.charge) : nil)
+            ring(DomainTheme.rest.productName, fraction: rest.map { $0 / 100 }, text: rest.map { "\(Int($0.rounded()))" },
+                 word: sleepMinutes.map(Self.hm), tint: pal.rest, band: nil,
+                 route: isToday ? ForgeRoute.rest(input.rest) : nil)
         }
     }
 
-    private func ring(_ label: String, value: Double?, text: String?, tint: Color) -> some View {
-        Group {
-            VStack(spacing: 10) {
-                ZStack {
-                    Circle().stroke(tint.opacity(0.16), lineWidth: 8)
-                    Circle().trim(from: 0, to: CGFloat((value ?? 0) / 100))
-                        .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+    @ViewBuilder
+    private func ring(_ label: String, fraction: Double?, text: String?, word: String?, tint: Color,
+                      band: ClosedRange<Double>?, route: ForgeRoute?) -> some View {
+        let face = VStack(spacing: 4) {
+            ZStack {
+                Circle().stroke(tint.opacity(0.16), lineWidth: 8)
+                // Today's Effort target, faint, so an empty ring still says how far the day should go.
+                if let band {
+                    Circle().trim(from: CGFloat(band.lowerBound), to: CGFloat(min(band.upperBound, 1)))
+                        .stroke(tint.opacity(0.4), style: StrokeStyle(lineWidth: 8, lineCap: .butt))
                         .rotationEffect(.degrees(-90))
-                        .shadow(color: tint.opacity(pal.glow ? 0.7 : 0), radius: 8)
-                    Text(text ?? "–").font(.system(size: 28, weight: .semibold, design: .rounded)).monospacedDigit()
-                        .foregroundStyle(pal.text)
                 }
-                .frame(width: 92, height: 92)
-                Text(label).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(pal.secondary)
+                Circle().trim(from: 0, to: CGFloat(min(fraction ?? 0, 1)))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .shadow(color: tint.opacity(pal.glow ? 0.7 : 0), radius: 8)
+                Text(text ?? "–").font(.system(size: 28, weight: .semibold, design: .rounded)).monospacedDigit()
+                    .foregroundStyle(pal.text).contentTransition(.numericText())
             }
-            .frame(maxWidth: .infinity)
+            .frame(width: 92, height: 92)
+            .padding(.bottom, 6)
+            HStack(spacing: 3) {
+                Text(label).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(pal.text)
+                if route != nil { Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(pal.secondary) }
+            }
+            Text(verbatim: word ?? " ").font(.system(.footnote, design: .rounded)).foregroundStyle(pal.secondary)
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        if let route {
+            NavigationLink(value: route) { face }.buttonStyle(.plain)
+        } else {
+            face
         }
     }
 
-    private func title(_ text: String, trailing: String? = nil) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(text).font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(pal.text)
-            Spacer()
-            if let trailing { Text(trailing).font(.system(.footnote, design: .rounded)).foregroundStyle(pal.secondary) }
-        }
+    // MARK: Sections
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(verbatim: text).font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(pal.text)
     }
 
     private func day(_ advice: String) -> some View {
@@ -457,20 +525,28 @@ struct ProtoTodayForgeList: View {
     }
 
     private var activities: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            title(String(localized: "Today"))
+        let workouts = input.allWorkouts.filter { Repository.logicalDayKey($0.end) == dayKey }.sorted { $0.start < $1.start }
+        return VStack(alignment: .leading, spacing: 10) {
+            sectionTitle(isToday ? String(localized: "So far today") : String(localized: "That day"))
             VStack(spacing: 0) {
-                if let s = input.sleeps.last {
-                    activity(symbol: "moon.fill", tint: pal.rest, tag: s.minutesAsleep.map { Self.hm($0) } ?? "–",
-                             title: String(localized: "Night"), start: s.start, end: s.end)
+                if let n = night {
+                    activity(symbol: "moon.fill", tint: pal.rest, tag: n.minutesAsleep.map(Self.hm) ?? "–",
+                             title: String(localized: "Night"), times: Self.span(n.start, n.end))
+                } else if let m = row?.totalSleepMin {
+                    activity(symbol: "moon.fill", tint: pal.rest, tag: Self.hm(m), title: String(localized: "Night"), times: nil)
                 }
-                ForEach(input.workouts.suffix(3), id: \.id) { w in
-                    Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5).padding(.leading, 52)
-                    activity(symbol: "figure.run", tint: pal.effort, tag: w.effort.map { String(format: "%.0f", $0) } ?? "–",
-                             title: w.sport, start: w.start, end: w.end)
+                ForEach(Array(workouts.enumerated()), id: \.element.id) { i, w in
+                    if i > 0 || night != nil || row?.totalSleepMin != nil {
+                        Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5).padding(.leading, 52)
+                    }
+                    activity(symbol: "figure.run", tint: pal.effort,
+                             tag: w.effort.map { UnitFormatter.effortValue($0, scale: input.effortScale) }
+                                .map { input.effortScale == .whoop ? String(format: "%.1f", $0) : String(format: "%.0f", $0) } ?? "–",
+                             title: w.sport, times: Self.span(w.start, w.end))
                 }
-                if input.sleeps.isEmpty && input.workouts.isEmpty {
-                    Text("Nothing yet today").font(.system(.subheadline, design: .rounded)).foregroundStyle(pal.secondary)
+                if night == nil && row?.totalSleepMin == nil && workouts.isEmpty {
+                    Text(isToday ? "Nothing yet today" : "Nothing recorded").font(.system(.subheadline, design: .rounded))
+                        .foregroundStyle(pal.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14)
                 }
             }
@@ -479,56 +555,97 @@ struct ProtoTodayForgeList: View {
         }
     }
 
-    private func activity(symbol: String, tint: Color, tag: String, title: String, start: Date, end: Date) -> some View {
+    private func activity(symbol: String, tint: Color, tag: String, title: String, times: String?) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint).frame(width: 40, height: 40)
                 .background(tint.opacity(0.16), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(pal.text).lineLimit(1)
-                Text("\(start.formatted(date: .omitted, time: .shortened)) – \(end.formatted(date: .omitted, time: .shortened))")
-                    .font(.system(.footnote, design: .rounded)).foregroundStyle(pal.secondary)
+                Text(verbatim: title).font(.system(.body, design: .rounded, weight: .semibold)).foregroundStyle(pal.text).lineLimit(1)
+                if let times { Text(verbatim: times).font(.system(.footnote, design: .rounded)).foregroundStyle(pal.secondary) }
             }
             Spacer()
-            Text(tag).font(.system(size: 20, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(tint)
+            Text(verbatim: tag).font(.system(size: 20, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(tint)
         }
         .padding(.vertical, 12)
     }
 
+    private static func span(_ a: Date, _ b: Date) -> String {
+        "\(a.formatted(date: .omitted, time: .shortened)) – \(b.formatted(date: .omitted, time: .shortened))"
+    }
+
     private static func hm(_ minutes: Double) -> String {
         let m = Int(minutes.rounded())
-        return "\(m / 60) h \(m % 60)"
+        return "\(m / 60) h \(String(format: "%02d", m % 60))"
+    }
+
+    // MARK: Figures
+
+    private struct Figure: Identifiable {
+        let id: String
+        let label: String
+        let color: Color
+        let value: Double?
+        let unit: String
+        let format: (Double) -> String
+        let history: [Double]
+        let sentence: String?
+        let route: TabRoute?
+    }
+
+    /// Today: the vitals as the Health tab reads them. An earlier day: the same figures from that day's stored row,
+    /// against the 30 days before it.
+    private var figureRows: [Figure] {
+        let readings = ProtoTodayData.readings(vitals)
+        let count: (Double) -> String = { $0.formatted(.number.precision(.fractionLength(0))) }
+        var rows: [Figure]
+        if isToday {
+            rows = readings.filter { $0.value != nil }.map { r in
+                Figure(id: r.key, label: r.label, color: r.metricColor, value: r.value, unit: r.unit, format: r.format,
+                       history: r.sparkline ?? [], sentence: r.banding.band == .outOfRange ? ProtoCardValues.sentence(r) : nil,
+                       route: .metric(r.key))
+            }
+        } else {
+            let before = repo.days.filter { $0.day < dayKey }.suffix(30)
+            let fields: [(String, (DailyMetric) -> Double?)] = [
+                ("hrv", { $0.avgHrv }), ("rhr", { $0.restingHr.map(Double.init) }),
+                ("spo2", { $0.spo2Pct }), ("resp", { $0.respRateBpm }),
+            ]
+            rows = fields.compactMap { key, read in
+                guard let r = readings.first(where: { $0.key == key }), let v = row.flatMap(read) else { return nil }
+                return Figure(id: key, label: r.label, color: r.metricColor, value: v, unit: r.unit, format: r.format,
+                              history: before.compactMap(read), sentence: nil, route: nil)
+            }
+        }
+        if let steps = row?.steps {
+            let before = repo.days.filter { $0.day < dayKey }.suffix(30).compactMap { $0.steps.map(Double.init) }
+            rows.append(Figure(id: "steps", label: String(localized: "Steps"), color: pal.effort, value: Double(steps), unit: "",
+                               format: count, history: Array(before), sentence: nil, route: nil))
+        }
+        return rows
     }
 
     private var figures: some View {
-        let rows = ProtoTodayData.readings(vitals).filter { $0.value != nil }
-        let steps = repo.days.last?.steps.map(Double.init)
-        let stepsHistory = Array(repo.days.suffix(31).dropLast().compactMap { $0.steps.map(Double.init) })
-        let count: (Double) -> String = { $0.formatted(.number.precision(.fractionLength(0))) }
+        let rows = figureRows
         return VStack(alignment: .leading, spacing: 10) {
-            title(String(localized: "Your values"))
+            sectionTitle(String(localized: "Your values"))
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     Spacer()
-                    Text("Today").frame(width: Col.arrow + Col.value, alignment: .trailing)
+                    Text(verbatim: isToday ? String(localized: "Today") : String(localized: "That day"))
+                        .frame(width: Col.value, alignment: .trailing)
                     Color.clear.frame(width: Col.unit, height: 1)
                     Text(verbatim: "Ø").frame(width: Col.usual, alignment: .trailing)
                 }
                 .font(.system(.caption, design: .rounded, weight: .medium))
                 .foregroundStyle(pal.secondary)
                 .padding(.top, 12)
-                ForEach(Array(rows.enumerated()), id: \.element.key) { i, r in
+                ForEach(Array(rows.enumerated()), id: \.element.id) { i, f in
                     if i > 0 { Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5) }
-                    NavigationLink(value: TabRoute.metric(r.key)) {
-                        figure(r.label, color: r.metricColor, value: r.value.map(r.format) ?? "–", unit: r.unit,
-                               trend: ProtoTrend(value: r.value, history: r.sparkline), format: r.format,
-                               sentence: r.banding.band == .outOfRange ? ProtoCardValues.sentence(r) : nil)
+                    if let route = f.route {
+                        NavigationLink(value: route) { figure(f) }.buttonStyle(.plain)
+                    } else {
+                        figure(f)
                     }
-                    .buttonStyle(.plain)
-                }
-                if let steps {
-                    Rectangle().fill(pal.text.opacity(0.1)).frame(height: 0.5)
-                    figure(String(localized: "Steps"), color: pal.effort, value: count(steps), unit: "",
-                           trend: ProtoTrend(value: steps, history: stepsHistory), format: count, sentence: nil)
                 }
             }
             .padding(.horizontal, 16)
@@ -536,32 +653,32 @@ struct ProtoTodayForgeList: View {
         }
     }
 
-    private func figure(_ label: String, color: Color, value: String, unit: String, trend: ProtoTrend,
-                        format: (Double) -> String, sentence: String?) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func figure(_ f: Figure) -> some View {
+        let trend = ProtoTrend(value: f.value, history: f.history)
+        return VStack(alignment: .leading, spacing: 4) {
             // Fixed columns, so every figure, unit and usual value stands on one line down the list whatever the
-            // unit's width or whether an arrow shows.
+            // unit's width; the arrow sits against its own figure inside the figure's column.
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 HStack(spacing: 10) {
-                    Circle().fill(pal.dot(color)).frame(width: 8, height: 8).accessibilityHidden(true)
-                    Text(label).font(.system(.body, design: .rounded, weight: .medium)).foregroundStyle(pal.text).lineLimit(1)
+                    Circle().fill(pal.dot(f.color)).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Text(verbatim: f.label).font(.system(.body, design: .rounded, weight: .medium)).foregroundStyle(pal.text).lineLimit(1)
                 }
                 Spacer(minLength: 6)
-                Group {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
                     if let a = trend.arrow {
-                        Image(systemName: a).font(.system(size: 8)).foregroundStyle(sentence == nil ? pal.secondary : pal.alert)
-                    } else { Color.clear.frame(height: 1) }
+                        Image(systemName: a).font(.system(size: 8)).foregroundStyle(f.sentence == nil ? pal.secondary : pal.alert)
+                    }
+                    Text(verbatim: f.value.map(f.format) ?? "–").font(.system(size: 22, weight: .semibold, design: .rounded))
+                        .monospacedDigit().foregroundStyle(pal.text)
                 }
-                .frame(width: Col.arrow)
-                Text(value).font(.system(size: 22, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(pal.text)
-                    .frame(width: Col.value, alignment: .trailing)
-                Text(unit).font(.system(.caption, design: .rounded)).foregroundStyle(pal.secondary)
+                .frame(width: Col.value, alignment: .trailing)
+                Text(verbatim: f.unit).font(.system(.caption, design: .rounded)).foregroundStyle(pal.secondary)
                     .padding(.leading, 4).frame(width: Col.unit, alignment: .leading)
-                Text(trend.average.map(format) ?? "–").font(.system(.subheadline, design: .rounded)).monospacedDigit()
+                Text(verbatim: trend.average.map(f.format) ?? "–").font(.system(.subheadline, design: .rounded)).monospacedDigit()
                     .foregroundStyle(pal.secondary).frame(width: Col.usual, alignment: .trailing)
             }
-            if let sentence {
-                Text(sentence).font(.system(.footnote, design: .rounded)).foregroundStyle(pal.alert)
+            if let sentence = f.sentence {
+                Text(verbatim: sentence).font(.system(.footnote, design: .rounded)).foregroundStyle(pal.alert)
                     .padding(.leading, 18).fixedSize(horizontal: false, vertical: true)
             }
         }

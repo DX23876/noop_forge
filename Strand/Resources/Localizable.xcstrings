@@ -841636,6 +841636,226 @@
           }
         }
       }
+    },
+    "A normal day is fine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein normaler Tag passt"
+          }
+        }
+      }
+    },
+    "Below your usual. Your body is still under load." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter deinem Üblichen. Dein Körper ist noch belastet."
+          }
+        }
+      }
+    },
+    "Breathing faster than usual. An early sign of illness for some." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellerer Atem als üblich. Bei manchen ein frühes Zeichen für Krankheit."
+          }
+        }
+      }
+    },
+    "Breathing steady, as on most nights." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhiger Atem wie in den meisten Nächten."
+          }
+        }
+      }
+    },
+    "Calm and in your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhig und in deinem üblichen Bereich."
+          }
+        }
+      }
+    },
+    "Higher than usual. Often after hard days, alcohol or a cold." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höher als üblich. Oft nach harten Tagen, Alkohol oder einer Erkältung."
+          }
+        }
+      }
+    },
+    "In your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinem üblichen Bereich."
+          }
+        }
+      }
+    },
+    "In your usual range. Your body has recovered." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinem üblichen Bereich. Dein Körper hat sich erholt."
+          }
+        }
+      }
+    },
+    "Lower than usual tonight. Worth watching if it stays." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute Nacht niedriger als üblich. Im Blick behalten, falls es so bleibt."
+          }
+        }
+      }
+    },
+    "Nothing recorded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts aufgezeichnet"
+          }
+        }
+      }
+    },
+    "Outside your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Außerhalb deines üblichen Bereichs."
+          }
+        }
+      }
+    },
+    "Ready for a hard day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit für einen harten Tag"
+          }
+        }
+      }
+    },
+    "Recovered enough for your usual training." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholt genug für dein übliches Training."
+          }
+        }
+      }
+    },
+    "Skin temperature as usual." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur wie üblich."
+          }
+        }
+      }
+    },
+    "So far today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute bisher"
+          }
+        }
+      }
+    },
+    "Target %@–%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel %1$@–%2$@"
+          }
+        }
+      }
+    },
+    "That day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An dem Tag"
+          }
+        }
+      }
+    },
+    "Warmer or cooler than usual. Watch it with the others." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wärmer oder kühler als üblich. Zusammen mit den anderen Werten beobachten."
+          }
+        }
+      }
+    },
+    "Well recovered. A good day to push." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut erholt. Ein guter Tag, um Gas zu geben."
+          }
+        }
+      }
+    },
+    "Your blood carried oxygen as usual." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Blut hat Sauerstoff wie üblich getragen."
+          }
+        }
+      }
+    },
+    "Your body is still recovering. Move gently and sleep early." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Körper erholt sich noch. Beweg dich sanft und geh früh schlafen."
+          }
+        }
+      }
+    },
+    "Your night is still being scored." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Nacht wird noch ausgewertet."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -23,6 +23,13 @@ struct ProtoTodayInput {
     let onCoach: () -> Void
     var workouts: [ForgeTimeline.Workout] = []
     var sleeps: [ForgeTimeline.Sleep] = []
+    var effortTarget: ClosedRange<Double>? = nil
+    /// Every workout and night the last read holds (two days), for a page that turns back a day.
+    var allWorkouts: [ForgeTimeline.Workout] = []
+    var allSleeps: [ForgeTimeline.Sleep] = []
+    var effortStored: Double? = nil
+    var effortScale: EffortScale = .hundred
+    var onAdd: () -> Void = {}
 }
 
 // MARK: - Shared pieces
@@ -90,10 +97,11 @@ enum ProtoMood {
 struct ProtoGlassIcon: View {
     let symbol: String
     var light = false
+    var tint: Color? = nil
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(light ? Color.white : ForgeColor.text)
+            .foregroundStyle(tint ?? (light ? Color.white : ForgeColor.text))
             .frame(width: 44, height: 44)
             .background(.ultraThinMaterial, in: Circle())
             .overlay(Circle().strokeBorder(.white.opacity(light ? 0.18 : 0.5), lineWidth: 0.5))

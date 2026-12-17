@@ -169,7 +169,11 @@ struct ForgeTodayView: View {
                                     adviceReason: guidance.map { TrainingGuidanceText.reason($0.advice) },
                                     add: AnyView(addMenu), onProfile: onProfile, onCoach: onCoach,
                                     workouts: (lastRead.read?.input.workouts ?? []).filter { Repository.logicalDayKey($0.end) == todayKey },
-                                    sleeps: (lastRead.read?.input.sleeps ?? []).sorted { $0.end < $1.end }.suffix(1).map { $0 })
+                                    sleeps: (lastRead.read?.input.sleeps ?? []).sorted { $0.end < $1.end }.suffix(1).map { $0 },
+                                    effortTarget: effortTarget,
+                                    allWorkouts: lastRead.read?.input.workouts ?? [], allSleeps: lastRead.read?.input.sleeps ?? [],
+                                    effortStored: snapshot.effortStored, effortScale: effortScale,
+                                    onAdd: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onLog() })
         return Group {
             switch ForgeProto.variant {
             case "a": ProtoTodayMood(input: input)
