@@ -801,6 +801,10 @@ struct RootTabView: View {
                 case .backupSync: BackupSyncView()
                 // .howItWorks is pushed onto the More tab's own stack (handled above); exhaustive fallback.
                 case .howItWorks: ForgeHelpView()
+                // The morning talk's ways on open as the letter cover and the journal sheet (handled above);
+                // exhaustive fallbacks.
+                case .morningLetter: LiquidTodayView()
+                case .journalYesterday: if NoopVisualStyle.skin == .forge { ForgeJournalView() } else { InsightsView() }
                 }
             }
             // The Trends/Today fallbacks above emit TabRoute value pushes (#198), which need a
