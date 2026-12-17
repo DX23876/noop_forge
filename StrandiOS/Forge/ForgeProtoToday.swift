@@ -7,7 +7,14 @@ import StrandCore
 /// Design prototype (feature/nav-prototype): a calmer Today with a hierarchy, switched on by the launch argument
 /// `--proto-today` so the shipped page and the proposal can be photographed side by side. Not for release.
 enum ForgeProto {
-    static let today = CommandLine.arguments.contains("--proto-today")
+    /// `--proto-today list|a|b|c`: which trial Today shows; none without the argument.
+    static let variant: String? = {
+        let args = CommandLine.arguments
+        guard let i = args.firstIndex(of: "--proto-today"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }()
+    static let today = variant == "list"
+    static var fullPage: Bool { ["a", "b", "c", "e"].contains(variant ?? "") }
 }
 
 /// The day's verdict in one sentence above the rings: what the Charge means for today, in plain words.
@@ -203,6 +210,69 @@ struct ForgeProtoLine: View {
             path.closeSubpath()
         }
         return path
+    }
+}
+#endif
+
+#if os(iOS)
+/// Design prototype D (`--proto-today d`): the shipped Today without the tile grid. The measures stand on the ring
+/// card under the rings, each with one plain sentence on what it means today.
+struct ProtoCardValues: View {
+    @EnvironmentObject private var repo: Repository
+    @ObservedObject private var vitals = ForgeVitalsReadout.shared
+
+    var body: some View {
+        let rows = ProtoTodayData.readings(vitals).filter { $0.value != nil }
+        VStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.element.key) { i, r in
+                Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
+                    .padding(.leading, i == 0 ? 0 : 18)
+                NavigationLink(value: TabRoute.metric(r.key)) { row(r) }.buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 6)
+        .task(id: vitals.key(repo: repo, now: Date())) { await vitals.resolve(repo: repo) }
+    }
+
+    private func row(_ r: BodyVitalReading) -> some View {
+        let off = r.banding.band == .outOfRange
+        return HStack(alignment: .center, spacing: 12) {
+            Circle().fill(r.metricColor).frame(width: 8, height: 8).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(r.label).font(.system(.subheadline, design: .rounded, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(Self.sentence(r)).font(.system(.footnote, design: .rounded))
+                    .foregroundStyle(off ? ForgeColor.effortInk : ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(r.value.map(r.format) ?? "–").font(.system(size: 24, weight: .semibold, design: .rounded))
+                    .monospacedDigit().foregroundStyle(ForgeColor.text)
+                Text(r.unit).font(.system(.caption, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+            }
+        }
+        .padding(.vertical, 11)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    /// One plain sentence per measure: what today's figure means, not how it is computed.
+    static func sentence(_ r: BodyVitalReading) -> String {
+        let off = r.banding.band == .outOfRange
+        switch (r.key, off) {
+        case ("hrv", true): return String(localized: "Below your usual. Your body is still under load.")
+        case ("hrv", false): return String(localized: "In your usual range. Your body has recovered.")
+        case ("rhr", true): return String(localized: "Higher than usual. Often after hard days, alcohol or a cold.")
+        case ("rhr", false): return String(localized: "Calm and in your usual range.")
+        case ("spo2", true): return String(localized: "Lower than usual tonight. Worth watching if it stays.")
+        case ("spo2", false): return String(localized: "Your blood carried oxygen as usual.")
+        case ("resp", true): return String(localized: "Breathing faster than usual. An early sign of illness for some.")
+        case ("resp", false): return String(localized: "Breathing steady, as on most nights.")
+        case ("skin", true): return String(localized: "Warmer or cooler than usual. Watch it with the others.")
+        case ("skin", false): return String(localized: "Skin temperature as usual.")
+        default: return off ? String(localized: "Outside your usual range.") : String(localized: "In your usual range.")
+        }
     }
 }
 #endif

@@ -155,7 +155,33 @@ struct ForgeTodayView: View {
         var stateLine: String?
     }
 
-    var body: some View {
+    @ViewBuilder var body: some View {
+        if ForgeProto.fullPage { protoPage } else { shippedBody }
+    }
+
+    /// Design prototypes A, B and C: a whole page of their own, fed the same rings and day as the shipped one.
+    private var protoPage: some View {
+        let guidance = repo.trainingGuidance
+        let todayKey = Repository.logicalDayKey(Date())
+        let input = ProtoTodayInput(rings: AnyView(hero), charge: chargeScore, effort: effortScore,
+                                    rest: snapshot.loaded ? snapshot.rest : nil, loaded: snapshot.loaded,
+                                    adviceTitle: guidance.map { TrainingGuidanceText.headline($0.advice) },
+                                    adviceReason: guidance.map { TrainingGuidanceText.reason($0.advice) },
+                                    add: AnyView(addMenu), onProfile: onProfile, onCoach: onCoach,
+                                    workouts: (lastRead.read?.input.workouts ?? []).filter { Repository.logicalDayKey($0.end) == todayKey },
+                                    sleeps: (lastRead.read?.input.sleeps ?? []).sorted { $0.end < $1.end }.suffix(1).map { $0 })
+        return Group {
+            switch ForgeProto.variant {
+            case "a": ProtoTodayMood(input: input)
+            case "b": ProtoTodayData2(input: input)
+            case "e": ProtoTodayWhoopLike(input: input)
+            default: ProtoTodayTheme(input: input)
+            }
+        }
+        .task(id: reloadKey) { await load() }
+    }
+
+    private var shippedBody: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -237,6 +263,9 @@ struct ForgeTodayView: View {
                                         withAnimation(.easeOut(duration: 0.2)) { heroHidden = hidden }
                                     }
                                 dayAnswer
+                                // Design prototype D: the measures on the ring card, each with a sentence.
+                                if ForgeProto.variant == "d" { ProtoCardValues() }
+                                if ForgeProto.variant == "f" { ProtoCardValuesMixed() }
                             }
                             .padding(.vertical, 20)
                             .padding(.horizontal, 8)
@@ -260,6 +289,9 @@ struct ForgeTodayView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         if ForgeProto.today {
                             ForgeProtoMeasures()
+                        } else if ForgeProto.variant == "d" || ForgeProto.variant == "f" {
+                            // Design prototype D: no tile grid; the measures stand on the ring card above.
+                            EmptyView()
                         } else if !tilesBelowTimeline || !showsTimeline || editingWidgets {
                             ForgeTodayWidgetArea(editing: $editingWidgets)
                         }
