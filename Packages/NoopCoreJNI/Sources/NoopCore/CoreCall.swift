@@ -17,6 +17,12 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreCatalogText.run(args)
         }
+        // The wrist alerts ask while a notification arrives or a repeat ticks, often on the main thread: pure, so they
+        // skip the defaults snapshot as well (`CoreWrist`).
+        if op.hasPrefix("wrist.") {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreWrist.run(op, args) ?? #"{"error":"unknownOp"}"#
+        }
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
         return await perform(op, argsJSON)
