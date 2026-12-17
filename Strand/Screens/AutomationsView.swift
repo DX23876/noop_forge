@@ -59,6 +59,15 @@ struct AutomationsView: View {
     /// posting read — has no UI to flip and is stuck at its default OFF. Bind the SAME raw key here so
     /// iPhone users can actually turn wrist alerts on. Default OFF, matching the store's default.
     @AppStorage("notif.masterEnabled") private var wristAlertsMaster = false
+    /// The quiet hours (PR #124), on the keys `QuietHoursReader` and the core read. The Mac edits the switch and
+    /// the times in its Notifications screen.
+    @AppStorage(QuietHours.enabledKey) private var quietEnabled = false
+    @AppStorage(QuietHours.timesKey) private var quietTimesRaw = ""
+    @AppStorage(QuietHours.startKey) private var quietStartMinutes = QuietHours.defaultStartMinute
+    @AppStorage(QuietHours.endKey) private var quietEndMinutes = QuietHours.defaultEndMinute
+    @AppStorage(QuietHours.leadKey) private var quietLeadMinutes = 0
+    @AppStorage(QuietHours.endWhenAwakeKey) private var quietEndWhenAwake = false
+    @AppStorage(QuietHours.wakeExtensionKey) private var quietWakeExtensionMinutes = QuietHours.defaultWakeExtensionMinutes
     #endif
 
     // #haptics (#1115): per-event toggles for NOOP's IN-SESSION strap buzzes. Default ON (opt-out) — these
@@ -103,6 +112,7 @@ struct AutomationsView: View {
                 #if os(iOS)
                 LiveNotificationSettingsCard()
                 wristAlertsCard
+                quietHoursCard
                 #endif
             }
             if scope != .notifications {
@@ -170,6 +180,106 @@ struct AutomationsView: View {
                           isOn: $wristAlertsMaster)
             }
         }
+    }
+
+    // MARK: - Quiet hours (iOS only — PR #124)
+
+    /// The quiet hours the wrist alerts and NOOP's own notices keep, with the settings Android has on its Quiet
+    /// Hours page (less Do Not Disturb, which the iPhone does not let an app follow). The window line is the core's
+    /// (`QuietHoursReader.window`, `QuietHours.alertWindow`), never worked out here.
+    private var quietHoursCard: some View {
+        Section2(icon: "moon.zzz.fill", title: String(localized: "Quiet hours"), active: quietEnabled) {
+            SettingsRowStack {
+                ToggleRow(symbol: "moon.zzz.fill", label: String(localized: "Enable quiet hours"),
+                          help: String(localized: "Mute wrist alerts overnight."),
+                          isOn: $quietEnabled)
+                if quietEnabled {
+                    rowDivider
+                    ToggleRow(symbol: "bed.double.fill", label: String(localized: "Follow my sleep window"),
+                              help: String(localized: "Quiet from your usual bedtime to your usual wake time, as your nights show them."),
+                              isOn: quietFollowsSleepBinding)
+                    rowDivider
+                    if quietFollowsSleep {
+                        stepperRow(label: String(localized: "Start before bedtime"), help: nil,
+                                   value: quietLeadBinding, suffix: String(localized: "min"),
+                                   range: 0...QuietHours.maxLeadMinutes, step: QuietHours.stepMinutes)
+                        rowDivider
+                        ToggleRow(symbol: "sunrise.fill", label: String(localized: "End when awake"),
+                                  help: String(localized: "End quiet hours after synced strap data confirms the end of your main sleep. This can take 10 minutes or more. If no wake is detected, the time limit still applies."),
+                                  isOn: $quietEndWhenAwake)
+                        if quietEndWhenAwake {
+                            rowDivider
+                            stepperRow(label: String(localized: "Max. time past usual wake-up"), help: nil,
+                                       value: quietWakeExtensionBinding, suffix: String(localized: "min"),
+                                       range: 0...QuietHours.maxWakeExtensionMinutes, step: QuietHours.stepMinutes)
+                        }
+                        if let line = quietWindowLine {
+                            rowDivider
+                            Text(line)
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 4)
+                        }
+                    } else {
+                        HStack(spacing: 12) {
+                            Text("From").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                            DatePicker("", selection: quietStartBinding, displayedComponents: .hourAndMinute)
+                                .labelsHidden().datePickerStyle(.compact)
+                                .accessibilityLabel("Quiet hours start")
+                            Text("to").font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
+                            DatePicker("", selection: quietEndBinding, displayedComponents: .hourAndMinute)
+                                .labelsHidden().datePickerStyle(.compact)
+                                .accessibilityLabel("Quiet hours end")
+                            Spacer(minLength: 0)
+                        }
+                        .frame(minHeight: 42).padding(.vertical, 4)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Whether the quiet hours follow the sleep window (`QuietHours.times`, the one resolver the readers use).
+    private var quietFollowsSleep: Bool {
+        QuietHours.times(stored: quietTimesRaw.isEmpty ? nil : quietTimesRaw,
+                         customTimesSet: UserDefaults.standard.object(forKey: QuietHours.startKey) != nil
+                             || UserDefaults.standard.object(forKey: QuietHours.endKey) != nil) == .sleep
+    }
+
+    private var quietFollowsSleepBinding: Binding<Bool> {
+        Binding(get: { quietFollowsSleep },
+                set: { quietTimesRaw = $0 ? QuietHours.Times.sleep.rawValue : QuietHours.Times.custom.rawValue })
+    }
+
+    /// The lead and the wake limit as the core keeps them (`QuietHours.steps`), so a stepper never shows a value
+    /// the reader would round away.
+    private var quietLeadBinding: Binding<Int> {
+        Binding(get: { QuietHours.steps(quietLeadMinutes, max: QuietHours.maxLeadMinutes) },
+                set: { quietLeadMinutes = QuietHours.steps($0, max: QuietHours.maxLeadMinutes) })
+    }
+    private var quietWakeExtensionBinding: Binding<Int> {
+        Binding(get: { QuietHours.steps(quietWakeExtensionMinutes, max: QuietHours.maxWakeExtensionMinutes) },
+                set: { quietWakeExtensionMinutes = QuietHours.steps($0, max: QuietHours.maxWakeExtensionMinutes) })
+    }
+
+    private var quietStartBinding: Binding<Date> {
+        Binding(get: { Self.date(fromMinutes: quietStartMinutes) },
+                set: { quietStartMinutes = Self.minutes(from: $0) })
+    }
+    private var quietEndBinding: Binding<Date> {
+        Binding(get: { Self.date(fromMinutes: quietEndMinutes) },
+                set: { quietEndMinutes = Self.minutes(from: $0) })
+    }
+
+    /// The window the alerts keep tonight, from the stored settings and the current sleep window: the lead and,
+    /// with "End when awake", the latest end included. Read in the body, so every switch and stepper above
+    /// redraws it.
+    private var quietWindowLine: String? {
+        guard let window = QuietHoursReader.window() else { return nil }
+        let start = AppClock.hourMinute(Self.date(fromMinutes: window.start))
+        let end = AppClock.hourMinute(Self.date(fromMinutes: window.end))
+        return quietEndWhenAwake ? String(localized: "Starts at \(start) · Ends by \(end)") : "\(start) – \(end)"
     }
     #endif
 
@@ -599,13 +709,15 @@ struct AutomationsView: View {
     }
 
     /// A label/help row with a native −[value]+ stepper, clamped to `range` and moved by `step`.
-    private func stepperRow(label: String, help: String, value: Binding<Int>,
+    private func stepperRow(label: String, help: String?, value: Binding<Int>,
                             suffix: String, range: ClosedRange<Int>, step: Int) -> some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let help {
+                    Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer()
             Text("\(value.wrappedValue) \(suffix)")
