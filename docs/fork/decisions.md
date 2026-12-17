@@ -3536,3 +3536,18 @@ everything on one branch (`feature/lebendig`), agents allowed.
 | Proactive statements only from the confirmed or clear stage of the newer engines, on a trusted baseline, worded as "went together with" | Scientific integrity; the older engines' normal approximations flatter small samples |
 
 **Analysis migration required: no** — presentation, new logs and a ledger; no derived value changes meaning.
+
+## 2026-12-17 — The app-wide review: all fourteen recommendations accepted
+
+The owner accepted every recommendation of the app-wide UX review and the navigation map. The list and
+the packages are in [`design/forge-rounds-2026-12-17.md`](design/forge-rounds-2026-12-17.md).
+
+| Decision | Why |
+|---|---|
+| One undo bar for every delete, a confirmation only for a whole meal or several workouts | Nothing is lost silently, without a dialog in every flow |
+| Every notification through the conversation ledger | The dial must govern everything Forge says, mornings may not repeat themselves |
+| Readable export of everything and "delete everything" | The wearer's data are theirs from the first to the last day |
+| Each function has one home and one page; the Health Monitor and the old duplicates go | Nothing has to be searched for, and nothing exists twice in two designs |
+| The coach thumb acts through the ledger | A button without effect deceives |
+
+**Analysis migration required: no** — presentation, routing, notifications and export.
