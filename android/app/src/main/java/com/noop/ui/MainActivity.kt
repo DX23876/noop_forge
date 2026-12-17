@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
         com.noop.widget.WeightNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
+        com.noop.notif.StressCheckInNotifier.accept(intent)
         com.noop.notif.TrainingNotificationOpen.accept(this, intent)
     }
 
@@ -130,6 +131,7 @@ class MainActivity : ComponentActivity() {
         com.noop.widget.WeightNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
+        com.noop.notif.StressCheckInNotifier.accept(intent)
         com.noop.notif.TrainingNotificationOpen.accept(this, intent)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // NOTE: `crash` stays RAW here on purpose. acknowledge() fingerprints what it is given, and

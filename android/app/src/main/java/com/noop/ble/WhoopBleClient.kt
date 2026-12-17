@@ -1,5 +1,7 @@
 package com.noop.ble
 
+import com.noop.notif.WristAlertPolicy
+import com.noop.notif.BuzzPattern
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -85,11 +87,14 @@ import com.noop.analytics.WorkoutDetector
 import com.noop.data.NapStore
 import com.noop.ingest.HealthConnectWriter
 import com.noop.notif.InactivityNotifier
+import com.noop.notif.StressCheckInNotifier
+import com.noop.notif.WristAlertRepeater
+import com.noop.notif.AlertKey
+import com.noop.notif.AlertSource
 import com.noop.ui.BiofeedbackPrefs
 import com.noop.ui.HrvWindow
 import com.noop.ui.InactivityPrefs
 import com.noop.ui.NoopPrefs
-import com.noop.ui.NotifPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.StressNudgeCenter
 import com.noop.ui.StressStateStore
@@ -650,7 +655,7 @@ class WhoopBleClient(
          * falls back to a single pulse rather than indexing out of bounds.
          */
         internal fun maverickHapticBody(payload: ByteArray): ByteArray {
-            val loops = if (payload.size >= 2) (payload[1].toInt() and 0xFF).coerceIn(1, 8) else 1
+            val loops = if (payload.size >= 2) (payload[1].toInt() and 0xFF).coerceIn(1, BuzzPattern.MAX_PULSES) else 1
             return byteArrayOf(
                 0x01,                                   // [0]     REVISION_1
                 47, 152.toByte(), 0, 0, 0, 0, 0, 0,     // [1..8]  effects x8 ("notify" preset)
@@ -2176,7 +2181,7 @@ class WhoopBleClient(
 
         // #927: Continuous HRV "overnight only" window (pure, unit-tested in ContinuousHrvWindowTest).
         //
-        // The window reuses the app's quiet-hours convention byte-for-byte (NotifPrefs.inQuietHours /
+        // The window reuses the app's quiet-hours convention byte-for-byte (WristAlertPolicy.inQuietHours /
         // SedentaryDetector.windowContains): minutes since LOCAL midnight, inclusive start, exclusive
         // end, and the window may wrap midnight (22:00 → 07:00 by default). Local wall time keeps it
         // DST-agnostic the same way quiet hours are: a DST jump moves the wall clock, the window
@@ -3202,6 +3207,9 @@ class WhoopBleClient(
 
     /** All BLE work hops onto the main looper, matching CBCentralManager(queue: .main). */
     private val handler = Handler(Looper.getMainLooper())
+    internal val wristAlerts = WristAlertRepeater(handler, ::buzzWristAlert, watch = { invalidate ->
+        WristAlertPolicy.observeEligibility(context, invalidate)
+    })
 
     /**
      * Mirror the strap log to logcat (`Log.d`). Default OFF — a normal user has no reason to write the
@@ -4369,6 +4377,7 @@ class WhoopBleClient(
      */
     @SuppressLint("MissingPermission")
     fun disconnect() {
+        wristAlerts.clear()
         noteLocalTeardown("userDisconnect")   // #1020
         intentionalDisconnect = true
         handler.removeCallbacks(scanTimeoutRunnable)
@@ -5040,16 +5049,46 @@ class WhoopBleClient(
 
     /**
      * Fire a preset haptic buzz on the strap.
-     * Port of the Swift contract's `buzz(loops:)`:
-     * RUN_HAPTICS_PATTERN(79) with payload `[patternId=2, loops, 0, 0, 0]`.
+     * Port of the Swift contract's `buzz(loops:)`.
+     * On WHOOP 4.0, [send] transmits RUN_HAPTICS_PATTERN (79) with the five-byte payload
+     * `[patternId=2, repeats, 0, 0, 0]`. On WHOOP 5.0/MG, [send] translates the same request
+     * into command 19 (`0x13`) with a 12-byte Maverick payload.
      * patternId=2 is the graduated alarm buzz the official WHOOP app uses.
+     * On the tested WHOOP 4.0, one execution of preset 2 produces two short vibrations.
+     * [loops] counts complete patterns, including the first. The payload comes from the core
+     * (`StrapBuzz.presetPayload`, PR #124), which subtracts one on WHOOP 4.0, while
+     * [maverickHapticBody] handles that conversion on 5/MG.
      * Used by scheduled cues (intervals, Breathe, notification mirrors); for a user-facing
      * "buzz the strap now" action use [buzzStrapOnce] instead (#921).
      */
     fun buzz(loops: Int = 2) {
-        val n = loops.coerceIn(0, 255)
-        send(CommandNumber.RUN_HAPTICS_PATTERN, byteArrayOf(2, n.toByte(), 0, 0, 0))
-        log("Buzz: patternId=2 loops=$n")
+        val payload = com.noop.core.CoreWrist.buzzPayload(loops, connectedFamily == DeviceFamily.WHOOP5)
+        if (payload == null) {
+            log("Buzz: skipped, the shared core gave no payload")
+            return
+        }
+        send(CommandNumber.RUN_HAPTICS_PATTERN, payload)
+        log("Buzz: patternId=2 patterns=$loops count=${payload[1]}")
+    }
+
+    internal fun playChannelAlert(
+        appId: String, channelId: String, test: Boolean = false,
+        key: AlertKey = AlertKey(if (test) AlertSource.Test else AlertSource.Direct, channelId, appId),
+        fresh: Boolean = false,
+        present: () -> Boolean = { true },
+        dismiss: (() -> Unit)? = null,
+    ) {
+        wristAlerts.play(key, channelId, fresh, present, dismiss) {
+            WristAlertPolicy.playablePattern(context, appId, channelId, _state.value, test)
+        }
+    }
+
+    internal fun buzzCue(loops: Int, gate: String? = null) {
+        if (WristAlertPolicy.canBuzz(context, _state.value.worn, gate = gate)) buzz(loops)
+    }
+
+    fun buzzWristAlert(pulses: Int) {
+        buzz(pulses.coerceIn(1, BuzzPattern.MAX_PULSES))
     }
 
     /**
@@ -5132,19 +5171,10 @@ class WhoopBleClient(
     }
 
     /**
-     * Inactivity reminder (#419): on each natural offload completion, run the shipped, unit-tested
-     * [SedentaryDetector] over the freshly-arrived gravity window and buzz the wrist if the user has
-     * been seated too long. NO offload-timer change — a read-only hook on an event that already happens,
-     * so the nudge lags the stillness by the offload cadence (~7-15 min). Best-effort.
-     *
-     * All gating + de-dup lives in the engine: we only supply honest inputs (recent gravity, the live
-     * worn flag, the prefs→[SedentaryConfig]/[SedentaryState]) and persist the engine's `nextState`. The
-     * engine acts only when this offload advanced the newest gravity ts (a replayed / no-new-rows sync
-     * can't re-buzz), only for a bout whose end is still current, only through its mayBuzz gate (master /
-     * quiet hours / worn / active-hours-by-bout-end-time), and either re-nudges a continuing bout on the
-     * user's cadence or alerts a distinct new bout separated by movement.
+     * Check fresh motion samples after each history sync. Only the notification listener
+     * can turn the resulting phone reminder into a wrist alert.
      */
-    private fun maybeBuzzInactivity() {
+    private fun maybeNotifyInactivity() {
         if (!InactivityPrefs.enabled(context)) return
         ioScope.launch {
             try {
@@ -5162,15 +5192,12 @@ class WhoopBleClient(
                     tzOffsetSec = InactivityPrefs.tzOffsetSec(nowSec),
                 )
                 // Persist the advanced de-dup state every run (the engine always advances
-                // lastProcessedGravityTs when a window arrived), so a replayed window can't re-buzz.
+                // lastProcessedGravityTs when a window arrived), so a replayed window cannot repeat the reminder.
                 InactivityPrefs.saveState(context, decision.nextState)
 
                 if (decision.shouldBuzz) {
-                    handler.post { buzz(decision.buzzLoops) }
                     val mins = ((decision.bout?.durationS ?: 0.0) / 60).toInt()
-                    log("Inactivity: nudged after a $mins-min sedentary stretch.")
-                    // #577 — also surface the wrist buzz as a local notification (a pocketed phone can't
-                    // show it on screen the way the Mac does). Self-gated on the wrist-alerts master.
+                    log("Inactivity: reminder due after a $mins-min sedentary stretch.")
                     InactivityNotifier.onNudged(context, mins)
                 }
             } catch (t: Throwable) {
@@ -5179,17 +5206,7 @@ class WhoopBleClient(
         }
     }
 
-    /**
-     * L3 closed-loop stress check-in (v5 haptic-biofeedback). On the same natural offload completion that
-     * drives [maybeBuzzInactivity], run the shipped, unit-tested [StressOnsetDetector] over the live R-R
-     * buffer: a FRESH, non-metabolic HRV dip while still fires a single confirming buzz + a passive in-app
-     * card via [StressNudgeCenter.present]. NEVER a push, NEVER a diagnosis — "stress" is an autonomic
-     * proxy vs the user's OWN baseline. All gating + de-dup is in the engine; we only supply honest inputs
-     * (the rolling R-R, the live HR, recent motion, the worn flag) and persist the engine's [nextState] so
-     * a replayed window can't re-fire. Master/sub toggles + quiet hours come from [BiofeedbackPrefs].
-     *
-     * See docs/superpowers/specs/2026-06-19-v5-haptic-biofeedback-design.md (L3).
-     */
+    /** Offer a breathing break on the phone after a fresh dip, once per eligible episode. */
     private fun maybeNudgeStress() {
         val config = BiofeedbackPrefs.stressConfig(context)
         // Cheap master gate before any DB work — inert when the feature/auto-nudge is off.
@@ -5221,13 +5238,13 @@ class WhoopBleClient(
                 // this run nudged (so a replayed window can't re-fire), and when the app leaves the foreground.
                 StressStateStore.advance(context, decision.nextState)
 
-                if (decision.shouldNudge) {
-                    handler.post { buzz(decision.buzzLoops) }
+                if (decision.shouldNudge && BiofeedbackPrefs.automaticCheckIns(context)) {
                     StressNudgeCenter.present(
                         fastRMSSD = decision.fastRMSSD,
                         baselineRMSSD = decision.baselineRMSSD,
                     )
-                    log("Stress check-in: nudged on a fresh non-metabolic HRV dip.")
+                    StressCheckInNotifier.post(context)
+                    log("Stress check-in: offered a breathing break.")
                 }
             } catch (t: Throwable) {
                 log("Stress check-in: check failed (${t.message})")
@@ -5239,7 +5256,7 @@ class WhoopBleClient(
      * On-device SHORT-NAP detection (reimplemented from @cbarrado's PR #569 under NoopApp identity).
      *
      * Read-only hook on the natural offload completion — the SAME instant [maybeNudgeStress] /
-     * [maybeBuzzInactivity] run, so it adds NO cadence of its own. Over the freshly-offloaded daytime
+     * [maybeNotifyInactivity] run, so it adds NO cadence of its own. Over the freshly-offloaded daytime
      * window it runs the pure, unit-tested [NapDetector] (dense-gravity eligibility gate → tri-state
      * NAP / NONE / INCONCLUSIVE) and, ONLY on a confident NAP, queues the candidate for review via
      * [NapStore]. It NEVER auto-writes a sleep session: a confirmed nap goes through the user's review
@@ -9730,13 +9747,12 @@ class WhoopBleClient(
                         val fresh = !backfilling || (ts != null && ts > 0 &&
                             kotlin.math.abs(nowSec - ts) <= LIVE_GESTURE_WINDOW_SECONDS)
                         if (fresh) {
-                            _state.update { it.copy(lastEvent = ev) }
+                            // Consume a dismissal before publishing the gesture to workout and shortcut handlers.
+                            val handledTap = if (ev.startsWith("DOUBLE_TAP")) {
+                                wristAlerts.onDoubleTap()
+                            } else false
+                            if (!handledTap) _state.update { it.copy(lastEvent = ev) }
                             when {
-                                ev.startsWith("DOUBLE_TAP") -> {
-                                    // Surfaced via lastEvent only — the decode is unchanged. AppViewModel's
-                                    // LiveState collector (dispatchDoubleTap) debounces on the event identity
-                                    // and runs the user's chosen DoubleTapAction (parity since 4.2.8).
-                                }
                                 ev.startsWith("WRIST_ON") -> {
                                     wristEventThisLink = true
                                     if (!_state.value.worn || _state.value.wristThisLink != true) {
@@ -9747,6 +9763,7 @@ class WhoopBleClient(
                                     wristEventThisLink = false
                                     if (_state.value.worn || _state.value.wristThisLink != false) {
                                         _state.update { it.copy(worn = false, wristThisLink = false) }
+                                        wristAlerts.revalidate()
                                     }
                                 }
                             }
@@ -10266,9 +10283,9 @@ class WhoopBleClient(
         }
         val cal = java.util.Calendar.getInstance()
         val minuteOfDay = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
-        // The night as every reader resolves it (`QuietHours` in the core, through `NotifPrefs.quietWindow`): the
+        // The night as every reader resolves it (`QuietHours` in the core, through `WristAlertPolicy.quietWindow`): the
         // sleep window's unless the wearer set their own times, as the iPhone's `QuietHoursReader.times()`.
-        val (quietStart, quietEnd) = NotifPrefs.quietWindow(context)
+        val (quietStart, quietEnd) = WristAlertPolicy.quietWindow(context)
         return continuousHrvStreamWanted(
             continuousHrv = true,
             overnightOnly = NoopPrefs.continuousHrvOvernight(context),
@@ -12526,7 +12543,7 @@ class WhoopBleClient(
         }
         // Existing inactivity/stress/nap hooks retain their stricter HISTORY_COMPLETE semantics.
         if (reason == "HISTORY_COMPLETE") {
-            maybeBuzzInactivity()
+            maybeNotifyInactivity()
             // L3 stress check-in (v5): same read-only hook — fire the StressOnsetDetector over the live
             // R-R buffer. Self-gates on the BiofeedbackPrefs master/auto toggles (inert when off).
             maybeNudgeStress()
@@ -12845,6 +12862,7 @@ class WhoopBleClient(
 
     @SuppressLint("MissingPermission")
     private fun handleDisconnect(status: Int) {
+        wristAlerts.clear()
         ecgReading.disconnected()
         // ALWAYS-ON, and deliberately before every guard below. A link ending is rare-event evidence,
         // which the house rule keeps out of the Test Centre gate precisely because it is what is missing

@@ -165,6 +165,10 @@ class WhoopConnectionService : Service() {
     // The early warning from the core's one illness reading (`CoreIllness.alertMessage`), as the app reads it.
     private val notifyDayStateCache = NotifyDayStateCache { days -> com.noop.core.CoreIllness.alertMessage(this, days) }
 
+    /** Activity detection after each strap sync, so a background sync tells of a detected activity as the iPhone
+     *  does after its refresh (`ActivitySuggestionCenter`). Re-`start`s cancel and relaunch it. */
+    private var activityJob: Job? = null
+
     /** Watches [GpsSession] and runs the platform location stream while a GPS workout is active. This
      *  is what makes route tracking survive the screen turning off (#215): the collection lives on the
      *  always-on service, not the Activity-scoped ViewModel that Android cancels when it's cleared. */
@@ -588,6 +592,22 @@ class WhoopConnectionService : Service() {
             }
         }
 
+        // A finished sync (a new lastSyncAt) re-reads the activity suggestions and notifies a new one. The app
+        // does the same after its own refresh; the notifier remembers what it sent, so both paths post it once.
+        // The suggestions, the budget and the night hold are the core's (`CoreActivity`, `CoreRhythm.decide`).
+        activityJob?.cancel()
+        activityJob = scope.launch {
+            ble.state
+                .map { it.lastSyncAt }
+                .distinctUntilChanged()
+                .collect { syncedAt ->
+                    if (syncedAt == null) return@collect
+                    withContext(Dispatchers.IO) {
+                        runCatching { com.noop.ui.forge.ActivitySuggestionState.reload(this@WhoopConnectionService) }
+                    }
+                }
+        }
+
         // Drive GPS route tracking from here so it OUTLIVES the UI (#215). While a GPS workout is
         // active we collect the platform location stream into the process-level [GpsSession]; the
         // ViewModel only observes that shared route. Gated on the active flag so the location radio is
@@ -737,6 +757,7 @@ class WhoopConnectionService : Service() {
                 0
             }
         ServiceCompat.startForeground(this, NOTIF_ID, notification, type)
+        com.noop.notif.WristNotifications.posted(this, NOTIF_ID, notification)
     }.isSuccess
 
     /** Signature of the fields the notification actually renders (#216). The live HR stream emits ~1 Hz
@@ -761,8 +782,7 @@ class WhoopConnectionService : Service() {
         // Defensive: a notify() throw (OEM quirk, revoked POST_NOTIFICATIONS on some ROMs) must not
         // crash the collector and tear down the connection we exist to keep alive.
         runCatching {
-            val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            mgr.notify(NOTIF_ID, buildNotification(state, recoveryPct))
+            com.noop.notif.WristNotifications.post(this, NOTIF_ID, buildNotification(state, recoveryPct))
         }
     }
 
@@ -886,7 +906,7 @@ class WhoopConnectionService : Service() {
          *  drives the collector it sits in. */
         private val STRESS_RESCORE_INTERVAL_MS = StressWidgetProducer.RESCORE_INTERVAL_MS
 
-        private const val CHANNEL_ID = "noop_strap_connection"
+        internal const val CHANNEL_ID = "noop_strap_connection"
         private const val NOTIF_ID = 4201
         const val ACTION_STOP = "com.noop.ble.action.STOP_CONNECTION"
 

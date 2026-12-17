@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.ui.WristChannelShortcut
+import com.noop.notif.MorningAdviceNotifier
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -380,6 +382,7 @@ internal fun ForgeGuidanceSettings(onChanged: () -> Unit, afterFocus: @Composabl
             SettingSwitch(stringResource(R.string.forge_tg_morning_title), stringResource(R.string.forge_tg_morning_caption), morning) {
                 morning = it; prefs.edit().putBoolean(TrainingGuidancePrefs.MORNING_ADVICE, it).apply()
             }
+            if (morning && !com.noop.ui.CoachBriefSettings.from(LocalContext.current).enabled) WristChannelShortcut(MorningAdviceNotifier.CHANNEL)
             SettingSwitch(stringResource(R.string.forge_tg_lab_title), stringResource(R.string.forge_tg_lab_caption), lab) {
                 lab = it; prefs.edit().putBoolean(TrainingGuidancePrefs.LAB_INSTRUMENTS, it).apply(); onChanged()
             }

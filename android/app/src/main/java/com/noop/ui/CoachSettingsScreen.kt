@@ -406,6 +406,7 @@ private fun MorningBriefCard(vm: CoachViewModel) {
                 )
             }
             if (enabled) {
+                if (NoopPrefs.coachEnabled(context)) WristChannelShortcut(CoachBriefScheduler.CHANNEL_ID)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.coach_morning_brief_time), style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                     TimeChip(
@@ -633,6 +634,7 @@ private fun CoachRemindersCard() {
                 })
             }
             if (planOn && notificationsOff) Text(l["planDenied"].orEmpty(), style = NoopType.footnote, color = Palette.statusCritical)
+            if ((planOn || checkIn.enabled) && NoopPrefs.coachEnabled(context)) WristChannelShortcut(CoachReminders.CHANNEL_ID)
         }
     }
 }

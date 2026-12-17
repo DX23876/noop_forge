@@ -82,7 +82,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreJournal
-import com.noop.ui.forge.TimeChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -577,7 +576,7 @@ private fun TimeBlock(tint: Color, hasTime: Boolean, minute: Int, onHasTime: (Bo
     val label = stringResource(R.string.jb_time)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         JournalOverline(label, modifier = Modifier.weight(1f))
-        if (hasTime) TimeChip(minute, label, onMinute)
+        if (hasTime) TimeChip(minute, label, onPicked = onMinute)
         Switch(checked = hasTime, onCheckedChange = onHasTime,
             colors = SwitchDefaults.colors(checkedTrackColor = tint, checkedThumbColor = Palette.surfaceBase))
     }

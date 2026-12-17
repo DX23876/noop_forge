@@ -10,7 +10,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.noop.R
 import com.noop.core.SwiftCore
-import com.noop.ui.NotifPrefs
 import com.noop.ui.appLaunchIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,9 +29,9 @@ import org.json.JSONObject
  * forward, at most every six hours, and a device that has reported nothing never calls at all.
  */
 object ReportAnswerNotifier {
-    private const val CHANNEL_ID = "noop_report_answer"
+    internal const val CHANNEL_ID = "noop_report_answer"
     private const val NOTIF_BASE = 4210
-    private const val PREF_ENABLED = "noop.projectReportNotices"
+    internal const val PREF_ENABLED = "noop.projectReportNotices"
     private const val PREF_LAST = "noop.projectReportLastCheck"
     private const val INTERVAL_MS = 6L * 60 * 60 * 1000
 
@@ -107,7 +106,7 @@ object ReportAnswerNotifier {
                     .setAutoCancel(true)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .build()
-                NotificationManagerCompat.from(context).notify(NOTIF_BASE + index, n)
+                WristNotifications.post(context, CHANNEL_ID, NOTIF_BASE + index, n)
             }
         }
     }

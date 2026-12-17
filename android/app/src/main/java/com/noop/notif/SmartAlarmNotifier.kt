@@ -9,7 +9,6 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.noop.R
-import com.noop.ui.NotifPrefs
 import com.noop.ui.appLaunchIntent
 
 /**
@@ -27,6 +26,7 @@ object SmartAlarmNotifier {
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
     fun onFired(context: Context) {
+        QuietWakeFacts.onSmartAlarm(context)
         // On the messages page as on the iPhone (`AlertInbox`), whatever the notification settings say.
         runCatching {
             com.noop.ui.UpdateStore.from(context).postMessage("smart-alarm", title = context.getString(R.string.smart_alarm_title),
@@ -50,7 +50,7 @@ object SmartAlarmNotifier {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()
-            NotificationManagerCompat.from(context).notify(NOTIF_ID, n)
+            WristNotifications.post(context, NOTIF_ID, n)
         }
     }
 

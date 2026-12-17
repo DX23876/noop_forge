@@ -2,6 +2,7 @@
 
 package com.noop.ui
 
+import com.noop.notif.AppMessageNotifier
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -570,6 +571,7 @@ private fun MessageTopicSwitches() {
                     modifier = Modifier.semantics { contentDescription = weekLabel },
                 )
             }
+            if (weekRecap || off.values.any { !it }) WristChannelShortcut(AppMessageNotifier.MESSAGES_CHANNEL)
             // How the coach's letters arrive (2026-12-12), as the iPhone's picker: by themselves, inbox only, off.
             var letterMode by remember {
                 androidx.compose.runtime.mutableStateOf(prefs.getString(com.noop.core.CoreMessages.LETTER_MODE_KEY, "popup") ?: "popup")

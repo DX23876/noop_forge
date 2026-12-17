@@ -209,10 +209,12 @@ object CoreGoals {
     /**
      * What to tell now: the kinds the wearer switched on, whether it is quiet hours, the minute the evening
      * reminder may go from, whether a workout runs or the app is open, and the state the last run returned.
+     * [quietWindow]: whether quiet hours are on and the window (`QuietHours.alertWindow`) no weekly notice may fall in.
      */
     fun notices(context: Context, dismissedWorkouts: List<String>, kinds: List<String>, quiet: Boolean,
                 eveningMinute: Int, workoutInProgress: Boolean, appIsActive: Boolean, state: String?,
-                periodKinds: List<String> = emptyList(), firstWeekday: Int = 2, quietWindow: Triple<Boolean, Int, Int>? = null): Notices? {
+                periodKinds: List<String> = emptyList(), firstWeekday: Int = 2,
+                quietWindow: Triple<Boolean, Int, Int>? = null): Notices? {
         if (!SwiftCore.available) return null
         if (!CoreUserInputs.ensure(context)) return null
         val args = JSONObject(settings(context, dismissedWorkouts)).put("kinds", JSONArray(kinds)).put("quiet", quiet)

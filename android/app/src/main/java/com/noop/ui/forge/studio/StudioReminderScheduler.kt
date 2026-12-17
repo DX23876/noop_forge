@@ -124,7 +124,7 @@ class StudioReminderWorker(context: Context, parameters: WorkerParameters) : Cor
             val pending = PendingIntent.getActivity(context, REQUEST, appLaunchIntent(context),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val body = inputData.getString(BODY).orEmpty()
-            notifications.notify(inputData.getString(ID) ?: "studio-remind", 0, NotificationCompat.Builder(context, CHANNEL)
+            com.noop.notif.WristNotifications.post(context, inputData.getString(ID) ?: "studio-remind", 0, NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(inputData.getString(TITLE).orEmpty())
                 .setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -136,7 +136,7 @@ class StudioReminderWorker(context: Context, parameters: WorkerParameters) : Cor
         const val ID = "id"
         const val TITLE = "title"
         const val BODY = "body"
-        private const val CHANNEL = "noop_studio_reminders"
+        internal const val CHANNEL = "noop_studio_reminders"
         private const val REQUEST = 4320
     }
 }

@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.analytics.Sport
+import com.noop.ui.forge.NotificationShortcut
+import com.noop.ui.forge.NotificationTarget
 import com.noop.analytics.WorkoutSport
 import kotlinx.coroutines.delay
 
@@ -200,6 +202,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 // Intervals for endurance sports and HIIT, picked for this one workout (owner 2026-12-12), as iOS.
                 val offersIntervals = remember(selected) { IntervalCore.offered(selected.name) }
                 if (offersIntervals) IntervalStartPicker(gpsOn)
+                NotificationShortcut(NotificationTarget.TargetZone, R.string.target_zone_wrist_alerts)
                 androidx.compose.material3.TextButton(onClick = { feedbackOpen = true }) {
                     Text(androidx.compose.ui.res.stringResource(R.string.wv_voice), color = Palette.accent)
                 }

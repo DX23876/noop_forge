@@ -383,7 +383,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
 
         // Max HR + the top-zone entry threshold (read-only; manage coaching in Automations).
         item {
-        MaxHrZoneCard(hrMax = profile.hrMax, zone5Bpm = zone5Bpm, coachingOn = zoneCoaching)
+        MaxHrZoneCard(hrMax = profile.hrMax, zone5Bpm = zone5Bpm, coachingOn = zoneCoaching && rememberWristAlertsEnabled())
         }
 
         // (The Start-workout sheet + HRV-snapshot Dialog were hoisted to the body above — they're overlays

@@ -7572,5 +7572,7 @@
   "Last complete push": "Ostatnie pełne wysłanie",
   "Receiver accepts": "Odbiornik przyjmuje",
   "Remove token": "Usuń token",
-  "Testing…": "Testowanie…"
+  "Testing…": "Testowanie…",
+  "Buzz until tapped": "Wibruj do dwukrotnego stuknięcia",
+  "Repeats the buzz until you double-tap the strap, for half a minute at most.": "Powtarza wibrację, aż dwukrotnie stukniesz w opaskę, najdłużej przez pół minuty."
 }

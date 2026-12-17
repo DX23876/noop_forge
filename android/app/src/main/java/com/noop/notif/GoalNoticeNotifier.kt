@@ -13,7 +13,6 @@ import com.noop.R
 import com.noop.core.CoreGoals
 import com.noop.core.CoreRead
 import com.noop.ui.NoopPrefs
-import com.noop.ui.NotifPrefs
 import com.noop.ui.appLaunchIntent
 
 /**
@@ -31,7 +30,7 @@ object GoalNoticeNotifier {
         Review("review", "goals.notify.review"),
     }
 
-    private const val CHANNEL_ID = "noop_goals"
+    internal const val CHANNEL_ID = "noop_goals"
     private const val STATE_KEY = "goals.notify.state"
     private const val NOTICE_ID_BASE = 4230
 
@@ -58,14 +57,15 @@ object GoalNoticeNotifier {
         serializedPass(
             read = { prefs.getString(STATE_KEY, null) },
             compute = { state ->
+                // The quiet hours as the wrist alerts keep them (`QuietHours.isAlertQuiet`, `alertWindow`), as on the
+                // iPhone (`GoalNotifier.isQuiet`): with the lead before bedtime and the end at waking.
+                val window = WristAlertPolicy.alertWindow(context)
                 CoreGoals.notices(
-                    context, dismissedWorkouts, kinds, quiet = NotifPrefs.inQuietHours(context),
+                    context, dismissedWorkouts, kinds, quiet = WristAlertPolicy.inQuietHours(context),
                     eveningMinute = eveningMinute(context), workoutInProgress = workoutInProgress,
                     appIsActive = appIsActive(), state = state, periodKinds = periodKinds.map { it.key },
                     firstWeekday = if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2,
-                    quietWindow = NotifPrefs.quietWindow(context).let {
-                        Triple(NotifPrefs.getBool(context, NotifPrefs.QUIET, false), it.first, it.second)
-                    },
+                    quietWindow = window?.let { Triple(NotifPrefs.getBool(context, NotifPrefs.QUIET, false), it.first, it.second) },
                 )?.let { planned = it.periodNotices; it.state to it.messages }
             },
             // With no event kind on, nothing is told and the count is left alone: only the weekly notices are planned.
@@ -198,7 +198,7 @@ object GoalNoticeNotifier {
                 }
                 builder.addAction(0, context.getString(R.string.forge_gn_snooze), actionIntent(context, id, ACTION_SNOOZE, message))
             }
-            NotificationManagerCompat.from(context).notify(id, builder.build())
+            WristNotifications.post(context, id, builder.build())
         }.onFailure { android.util.Log.w("GoalNotice", "post failed: ${it.javaClass.simpleName} ${it.message}") }
     }
 
@@ -221,14 +221,14 @@ object GoalNoticeNotifier {
                 val day = intent.getStringExtra("day") ?: return
                 if (!CoreRead.isOpen) CoreRead.open(context)
                 CoreGoals.toggleAction(goal, day)
-                NotificationManagerCompat.from(context).cancel(id)
+                WristNotifications.cancel(context, id)
             }
             ACTION_SNOOZE -> {
-                NotificationManagerCompat.from(context).cancel(id)
+                WristNotifications.cancel(context, id)
                 val fire = java.util.Calendar.getInstance().apply { add(java.util.Calendar.HOUR_OF_DAY, 1) }
                 val minute = fire.get(java.util.Calendar.HOUR_OF_DAY) * 60 + fire.get(java.util.Calendar.MINUTE)
                 // As iOS (`isQuiet(fire)`): not past 21:00, not in the quiet hours when it would fire.
-                if (!snoozeMayFire(minute, NotifPrefs.inQuietHours(context, fire))) return
+                if (!snoozeMayFire(minute, WristAlertPolicy.inQuietHours(context, fire))) return
                 val again = CoreGoals.Notice(intent.getStringExtra("noticeId").orEmpty(), intent.getStringExtra("title").orEmpty(),
                     intent.getStringExtra("body").orEmpty(), evening = true,
                     tickGoalId = intent.getStringExtra("goalId"), tickDay = intent.getStringExtra("day"))

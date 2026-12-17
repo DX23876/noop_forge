@@ -1,6 +1,9 @@
 package com.noop.ui.forge
 
+import com.noop.ui.WristChannelShortcut
+import com.noop.notif.ActivitySuggestionNotifier
 import android.content.Context
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,12 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CorePrefs
-import com.noop.core.CoreTrainingReminders
-import com.noop.notif.SessionRatingReminderWorker
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -42,7 +42,7 @@ import java.util.Locale
  * shared core's settings ([CorePrefs]), where goals and Momentum read them, as Apple's UserDefaults do.
  */
 @Composable
-internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel) {
+internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel, scroll: ScrollState, target: NotificationTarget?) {
     val context = LocalContext.current
     val stored = remember { CorePrefs.read(context) }
     var longTerm by remember { mutableStateOf(stored.optInt(CorePrefs.LONG_TERM_LIMIT, 5)) }
@@ -77,7 +77,7 @@ internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel) {
                     onPlus = { val v = (stepGoal + 500).coerceAtMost(30_000); if (save(CorePrefs.STEP_GOAL, v)) stepGoal = v })
         }
     }
-    GoalNotificationsCard(inSettings = true)
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Goals) { GoalNotificationsCard() }
     val longestText = if (streaks.longest == 1) stringResource(R.string.forge_sg_longest_one)
                       else stringResource(R.string.forge_sg_longest_n, streaks.longest)
     SettingsCard(stringResource(R.string.forge_sg_motivation), longestText) {
@@ -127,16 +127,23 @@ private fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<
 
 /**
  * Fork (DX23876), Android parity plan 2.3: Settings › Training as iOS has it (`trainingCard`, `guidedTrainingCard`),
- * limited to what Android's training uses: the session rating reminder, the weight unit, a new exercise's sets and
+ * limited to what Android's training uses: the weight unit, a new exercise's sets and
  * rest, per-set effort, the rest timer, the exercise media and workout suggestions.
  */
 @Composable
-internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: () -> Unit, onOpenDonation: () -> Unit) {
+internal fun TrainingSettingsSection(
+    viewModel: com.noop.ui.AppViewModel,
+    scroll: ScrollState,
+    target: NotificationTarget?,
+    fromStrapActions: Boolean,
+    onOpenMedia: () -> Unit,
+    onOpenEquipment: () -> Unit,
+    onOpenDonation: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { NoopPrefs.of(context) }
     val stored = remember { CorePrefs.read(context) }
-    var rating by remember { mutableStateOf(CoreTrainingReminders.prompt(context)) }
     var effort by remember { mutableStateOf(prefs.getString(CorePrefs.EFFORT_SCALE, null) ?: stored.optString(CorePrefs.EFFORT_SCALE, "rpe")) }
     var unit by remember { mutableStateOf(prefs.getString(CorePrefs.WEIGHT_UNIT, null) ?: stored.optString(CorePrefs.WEIGHT_UNIT, "kilograms")) }
     var sets by remember { mutableStateOf(stored.optInt(CorePrefs.NEW_EXERCISE_SETS, 3)) }
@@ -146,10 +153,9 @@ internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: (
     var weightStepKg by remember(unit) { mutableStateOf(TrainingStepPrefs.weightIncrementKg(context)) }
     var guidedTraining by remember { mutableStateOf(com.noop.ui.LiveSessionPrefs.enabled(context)) }
     var feedback by remember { mutableStateOf(RestTimerPrefs.feedback(context)) }
-    var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
     var sound by remember { mutableStateOf(RestTimerPrefs.sound(context)) }
     var vibration by remember { mutableStateOf(RestTimerPrefs.haptics(context)) }
-    var strapBuzz by remember { mutableStateOf(RestTimerPrefs.strapBuzz(context)) }
+    var early by remember { mutableStateOf(RestTimerPrefs.early(context)) }
     var keepOn by remember { mutableStateOf(RestTimerPrefs.keepScreenOn(context)) }
     var workoutView by remember { mutableStateOf(prefs.getString(WORKOUT_LAYOUT, "list") ?: "list") }
     var media by remember { mutableStateOf(prefs.getString("training.mediaPresentation", "large") ?: "large") }
@@ -169,18 +175,6 @@ internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: (
         SettingRow(stringResource(R.string.forge_st_set_effort)) {
             MenuPicker(effortLabels[effortIds.indexOf(effort).coerceAtLeast(0)], effortLabels.indices.toList(), label = { effortLabels[it] }) { i ->
                 if (CorePrefs.write(context, CorePrefs.EFFORT_SCALE, effortIds[i])) effort = effortIds[i]
-            }
-        }
-    }
-    val ratingIds = listOf("off", "whenUseful", "always")
-    val ratingLabels = listOf(stringResource(R.string.forge_rating_reminder_off),
-        stringResource(R.string.forge_rating_reminder_useful), stringResource(R.string.forge_rating_reminder_always))
-    SettingsCard(null, stringResource(R.string.forge_st_rating_note)) {
-        SettingRow(stringResource(R.string.forge_st_rating)) {
-            MenuPicker(ratingLabels[ratingIds.indexOf(rating).coerceAtLeast(0)], ratingLabels.indices.toList(), label = { ratingLabels[it] }) { i ->
-                rating = ratingIds[i]
-                prefs.edit().putString(CoreTrainingReminders.PREFERENCE, rating).apply()
-                scope.launch { withContext(Dispatchers.IO) { SessionRatingReminderWorker.synchronize(context) } }
             }
         }
     }
@@ -238,11 +232,21 @@ internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: (
             sound = it; prefs.edit().putBoolean(RestTimerPrefs.SOUND, it).apply()
         }
         ToggleRow(stringResource(R.string.forge_st_vibration), null, vibration) { vibration = it; prefs.edit().putBoolean(RestTimerPrefs.HAPTICS, it).apply() }
-        ToggleRow(stringResource(R.string.forge_st_strap_buzz), null, strapBuzz) { strapBuzz = it; RestTimerPrefs.setStrapBuzz(context, it) }
+        ToggleRow(stringResource(R.string.forge_st_notify_early), null, early) {
+            early = it
+            prefs.edit().putBoolean(RestTimerPrefs.EARLY, it).apply()
+        }
+        if (feedback) WristChannelShortcut(RestNotification.channelId(sound, vibration))
     }
-    SettingsCard(stringResource(R.string.forge_st_strap), stringResource(R.string.forge_tap_setting_note)) {
-        ToggleRow(stringResource(R.string.forge_tap_setting), null, doubleTap) {
-            doubleTap = it; prefs.edit().putBoolean(RestTimerPrefs.STRAP_DOUBLE_TAP, it).apply()
+    SettingsShortcutTarget(scroll, target == NotificationTarget.Training) { TrainingAlertsCard(viewModel) }
+    SettingsShortcutTarget(scroll, target == NotificationTarget.TargetZone) { TrainingWristCard() }
+    SettingsShortcutTarget(scroll, fromStrapActions) {
+        var doubleTap by remember { mutableStateOf(RestTimerPrefs.strapDoubleTap(context)) }
+        SettingsCard(null, stringResource(R.string.forge_tap_setting_note)) {
+            ToggleRow(stringResource(R.string.forge_tap_setting), null, doubleTap) {
+                doubleTap = it
+                prefs.edit().putBoolean(RestTimerPrefs.STRAP_DOUBLE_TAP, it).apply()
+            }
         }
     }
     val viewIds = listOf("focus", "list", "compact")
@@ -324,6 +328,7 @@ internal fun TrainingSettingsSection(onOpenMedia: () -> Unit, onOpenEquipment: (
                 notify = on
                 activityPrefs.edit().putBoolean(com.noop.core.CoreActivity.KEY_NOTIFY, on).apply()
             }
+            if (notify) WristChannelShortcut(ActivitySuggestionNotifier.CHANNEL_ID)
         }
     }
 }

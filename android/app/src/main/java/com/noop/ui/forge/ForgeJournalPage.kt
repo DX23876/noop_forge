@@ -54,7 +54,13 @@ import com.noop.ui.rememberJournalBookState
 // Analysis migration required: no.
 
 @Composable
-internal fun ForgeJournalPage(viewModel: AppViewModel, title: String, onBack: () -> Unit, onWhatWorks: () -> Unit) {
+internal fun ForgeJournalPage(
+    viewModel: AppViewModel,
+    title: String,
+    onBack: () -> Unit,
+    onWhatWorks: () -> Unit,
+    showNotifications: Boolean = false,
+) {
     val journal = rememberJournalBookState()
     var offset by remember { mutableIntStateOf(0) }
     // #656: honour a day the Today journal widget deep-linked to, within the days the page can still edit.
@@ -82,13 +88,14 @@ internal fun ForgeJournalPage(viewModel: AppViewModel, title: String, onBack: ()
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
             0f to Palette.metricCyan.copy(alpha = 0.16f), 0.45f to Palette.restColor.copy(alpha = 0.10f),
             0.85f to Color.Transparent)))
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
+        val scroll = rememberScrollState()
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp)
                 .padding(bottom = 48.dp).widthIn(max = ForgeMetrics.maxContentWidth),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PageTitle(title, onBack)
             JournalDayCard(journal, offset, onDayOffset = { offset = it }, dayAnchor = dayKey)
             JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onWhatWorks)) { WhatWentTogether(journal) }
-            JournalCard { JournalReminderRows() }
+            SettingsShortcutTarget(scroll, showNotifications) { JournalNotificationsCard() }
         }
     }
 }

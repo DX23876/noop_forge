@@ -103,6 +103,13 @@ enum CoreRhythm {
             return CoreRead.json(Wire(enabled: quiet().enabled, start: times.start, end: times.end,
                                       quiet: minute.map { QuietHours.isQuiet(minute: $0, settings: quiet(), sleep: w) },
                                       times: quiet().times.rawValue))
+        case "notify.confirmedWake":
+            // The wake the strap's data confirms for the quiet window that began at `windowStart` (`QuietWakeRead`,
+            // PR #124); `wake` null until the data shows the wearer awake.
+            struct Wire: Encodable { let wake: Int? }
+            guard let start = int("windowStart") else { return #"{"error":"windowStart"}"# }
+            return CoreRead.json(Wire(wake: await QuietWakeRead.confirmedWake(reader: reader, windowStart: start,
+                                                                               now: now())))
         case "notify.decide":
             // The decision for one notification and, with `record`, the ledger with it noted when it goes out or
             // is held.

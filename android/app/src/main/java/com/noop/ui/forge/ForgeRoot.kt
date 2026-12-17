@@ -63,18 +63,28 @@ fun ForgeRoot(viewModel: AppViewModel) {
         ForgeShell { tab, padding, width ->
             // A weight widget's tap: Today pushes the weight page, so the shell moves there first.
             val openWeight by com.noop.widget.WeightNavigation.open.collectAsState()
-            val selectForWeight = LocalForgeTabSelect.current
+            val selectTab = LocalForgeTabSelect.current
             androidx.compose.runtime.LaunchedEffect(openWeight, tab) {
-                if (openWeight && tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
+                if (openWeight && tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
-            // The journal reminder's tap, the same way; whatever covers Today closes first.
-            val openJournal by com.noop.notif.JournalNavigation.open.collectAsState()
-            androidx.compose.runtime.LaunchedEffect(openJournal, tab) {
-                if (!openJournal) return@LaunchedEffect
+            // The Wind-down shortcut can be opened over Sleep itself or over another tab.
+            val windDown = SleepArrival.windDown
+            androidx.compose.runtime.LaunchedEffect(windDown) {
+                if (!windDown) return@LaunchedEffect
                 moreOpen = false
                 settingsOpen = false
                 coachOpen = false
-                if (tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
+                selectTab(ForgeTab.Sleep)
+            }
+            // Notification taps open destinations through Today. Close covering screens first.
+            val openJournal by com.noop.notif.JournalNavigation.open.collectAsState()
+            val openBreathe by com.noop.notif.StressCheckInNotifier.openBreathe.collectAsState()
+            androidx.compose.runtime.LaunchedEffect(openJournal, openBreathe, tab) {
+                if (!openJournal && !openBreathe) return@LaunchedEffect
+                moreOpen = false
+                settingsOpen = false
+                coachOpen = false
+                if (tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
             // A help topic's "Show me" (guide page, coach, tips): what covers Today closes and Today opens the place.
             val helpTarget = ForgeHelpRequest.target
@@ -83,7 +93,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 moreOpen = false
                 settingsOpen = false
                 coachOpen = false
-                if (tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
+                if (tab != ForgeTab.Today) selectTab(ForgeTab.Today)
             }
             ForgeDemoStart.SelectTab()
             when (tab) {

@@ -196,6 +196,13 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             more.push(MoreRoute.Dest(MoreDest.Weight))
         }
     }
+    val openBreathe by com.noop.notif.StressCheckInNotifier.openBreathe.collectAsState()
+    LaunchedEffect(openBreathe) {
+        if (openBreathe) {
+            com.noop.notif.StressCheckInNotifier.openBreathe.value = false
+            more.push(MoreRoute.Dest(MoreDest.Breathe))
+        }
+    }
     val openJournal by com.noop.notif.JournalNavigation.open.collectAsState()
     LaunchedEffect(openJournal) {
         if (openJournal) {

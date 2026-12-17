@@ -6433,6 +6433,69 @@ public final class BLEManager: NSObject, ObservableObject {
         log("Buzz: one-shot fired (patternId=2 loops=3 + runAlarm, acked)")
     }
 
+    /// A preset buzz of `pulses` whole patterns, the first included, as the connected strap reads its count
+    /// (`StrapBuzz.presetPayload`, PR #124): a WHOOP 4.0 counts the repeats after the first pattern, so writing the
+    /// total there gave one buzz too many. On a 5/MG `send` rebuilds the body through `MaverickHaptics`.
+    func buzz(pulses: Int) {
+        send(.runHapticsPattern, payload: StrapBuzz.presetPayload(pulses: pulses, family: selectedModel.deviceFamily))
+    }
+
+    /// The one repeating wrist alert of NOOP's own ("until tapped", PR #124): its course and the task driving it.
+    private var wristRepeat: (plan: WristAlertRepeat.Plan, task: Task<Void, Never>)?
+
+    /// A wrist alert of NOOP's own: `pulses` patterns now and, with `untilTapped`, again on the core's rhythm
+    /// (`WristAlertRepeat`) until a strap double tap stops it, the strap leaves the wrist or drops, or the core's
+    /// timeout ends it. The rhythm, the timeout and what a tap does are the core's, as on Android.
+    func buzzWristAlert(pulses: Int, untilTapped: Bool) {
+        stopWristRepeat()
+        let plan = WristAlertRepeat.plan(kind: untilTapped ? .untilTapped : .once, loops: pulses,
+                                         delaySeconds: WristAlertRepeat.defaultDelaySeconds,
+                                         timeoutSeconds: WristAlertRepeat.defaultTimeoutSeconds,
+                                         dismiss: false, source: .own)
+        buzz(pulses: plan.pulses)
+        guard plan.repeats else { return }
+        let start = Self.monotonicMs()
+        let deadline = start + plan.timeoutMs
+        guard case .buzz(let first) = WristAlertRepeat.step(dueMs: start, nowMs: start, remainingMs: plan.timeoutMs,
+                                                              intervalMs: plan.intervalMs, valid: true) else { return }
+        let task = Task { @MainActor [weak self] in
+            var due = first
+            while !Task.isCancelled {
+                let wait = max(due - Self.monotonicMs(), 0)
+                try? await Task.sleep(nanoseconds: UInt64(wait) * 1_000_000)
+                guard !Task.isCancelled, let self else { return }
+                let now = Self.monotonicMs()
+                let remaining = deadline - now
+                let valid = remaining > 0 && self.state.connected && self.state.worn
+                switch WristAlertRepeat.step(dueMs: due, nowMs: now, remainingMs: remaining,
+                                             intervalMs: plan.intervalMs, valid: valid) {
+                case .buzz(let next):
+                    self.buzz(pulses: plan.pulses)
+                    due = next
+                case .timedOut, .gone:
+                    self.wristRepeat = nil
+                    return
+                }
+            }
+        }
+        wristRepeat = (plan, task)
+    }
+
+    /// A strap double tap: stops a running "until tapped" alert and says whether it did, so the tap does not also
+    /// run the wearer's double-tap action (`WristAlertRepeat.tap`).
+    func tapStopsWristRepeat() -> Bool {
+        guard let running = wristRepeat, WristAlertRepeat.tap(running.plan).stop else { return false }
+        stopWristRepeat()
+        return true
+    }
+
+    private func stopWristRepeat() {
+        wristRepeat?.task.cancel()
+        wristRepeat = nil
+    }
+
+    private static func monotonicMs() -> Int { Int(DispatchTime.now().uptimeNanoseconds / 1_000_000) }
+
     /// Haptic Clock (#460): buzz the current wall-clock time out on the strap so the user can read it
     /// off their wrist without a screen. The pure, unit-tested `HapticClock` encoder turns now into an
     /// ordered pulse list (long = a "ten", short = a "unit", in HH-tens / HH-units / MM-tens / MM-units
@@ -6463,9 +6526,9 @@ public final class BLEManager: NSObject, ObservableObject {
         for pulse in pulses {
             let loops = pulse.isLong ? 2 : 1
             DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(offsetMs)) { [weak self] in
-                // patternId/loops payload — send() remaps this to the 5/MG maverick notify buzz; on a
+                // The preset buzz (`buzz(pulses:)`): send() remaps it to the 5/MG maverick notify buzz; on a
                 // WHOOP 4.0 it's the native runHapticsPattern. Same call the inactivity nudge uses.
-                self?.send(.runHapticsPattern, payload: [2, UInt8(clamping: loops), 0, 0, 0])
+                self?.buzz(pulses: loops)
             }
             offsetMs += pulse.durationMs + pulse.gapMs
         }
@@ -6539,7 +6602,7 @@ public final class BLEManager: NSObject, ObservableObject {
             InactivityPrefs.saveState(decision.nextState)
 
             if decision.shouldBuzz {
-                send(.runHapticsPattern, payload: [2, UInt8(clamping: decision.buzzLoops), 0, 0, 0])
+                buzzWristAlert(pulses: decision.buzzLoops, untilTapped: InactivityPrefs.buzzesUntilTapped())
                 let mins = Int((decision.bout?.durationS ?? 0) / 60)
                 log("Inactivity: nudged after a \(mins)-min sedentary stretch.")
                 AppModel.postInactivity(minutes: mins)   // #577 — local notification (iOS-only, self-gated on notif.masterEnabled)
