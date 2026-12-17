@@ -4,6 +4,7 @@ import WhoopStore
 import ZIPFoundation
 
 // Analysis migration required: no. Reads stored rows into files; no stored or derived value changes.
+// i18n: data. The README written into the export explains English CSV column names and is never shown on a screen.
 
 /// "Export everything" (decision 4 of 2026-12-17): the wearer's whole store as files a person can open, one CSV
 /// per family of tables, the goals and the coach's conversations as JSON, and a README that says what each file
