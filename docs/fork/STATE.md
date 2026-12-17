@@ -164,8 +164,8 @@ after the screen-map fix (762), the i18n audit and the doc comment lint pass.
   stay (shared into the core) and are now unused: the owner decides whether they go.
 - #87: the schema notes say @79 carries the optical saturation bits and @86 does not; a reply to magnetarQ is
   drafted in the backlog, not posted.
-- Open: the iPhone time-asleep tile takes last night from `ForgeRecentSleep`, its page the daily series; the
-  two can differ for the newest night.
+- The iPhone time-asleep page takes the newest night from `ForgeRecentSleep.withLatestNight` as its tile does
+  (66807d736). `Tools/local-tests.sh` passed again on 66807d736 (stamped tree 243229dc3).
 - A Debug build of 7d80ec913's tree plus the #87 notes is on the owner's iPhone (06:41).
 
 ## Checkpoint 2026-12-17 night (night shift, second round, local only, not pushed)
