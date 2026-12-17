@@ -166,7 +166,15 @@ tests for StudioCoachReader and fixes StudioDay, which rolled "2026-13-01" or "2
 `9ff4a4893` applies the same rule to the coach's goal target date. `Tools/local-tests.sh` passed on `769cb3af8`
 (stamped tree `07c5df6b4`). Merging `feature/strapless-devices` meets one conflict in `CoreCall.swift` (its
 three new ops belong in `CoreCall.swift` beside `device.deleteData` and in `CoreCall+Read.swift` beside
-`read.tileHistory`); the other open branches merge cleanly. Left for the owner: the unreachable Android files that still
+`read.tileHistory`); the other open branches merge cleanly.
+
+Fourth round, same night: `86c57d7d4` splits WorkoutsView.swift (2,411 to 1,707 lines), `7f4615506` moves
+TrainingLoadModel into its own file, `0135f72ee` adds the code-health report for 2026-12-17 (measured on this
+branch), `d9b32a8b3` takes two more groups out of SettingsView.swift (now 3,910 lines; Calculations and Lab stay
+because `feature/strapless-devices` changes them), `25603a3c0` removes the private helpers that report found
+unused and `74b3ba5aa` corrects the Lift Log note. `Tools/local-tests.sh` passed on `74b3ba5aa` (stamped tree
+`2fd2f2b2a`). Open for the owner: whether the dormant Lift Log (decision 2026-09-17) goes entirely, now that
+its list screen and session bar are gone. Left for the owner: the unreachable Android files that still
 carry unit tests (some are parity oracles), and splitting the coach's deep-data tools out of AICoach.swift
 while another session works on the coach.
 
