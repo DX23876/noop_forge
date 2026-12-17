@@ -1,6 +1,5 @@
 package com.noop.analytics
 
-import com.noop.data.DailyMetric
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

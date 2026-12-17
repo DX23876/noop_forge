@@ -1,6 +1,5 @@
 package com.noop.data
 
-import com.noop.protocol.Whoop5RR
 import com.noop.protocol.RrSourceChannel
 import com.noop.ingest.RawSensorExport
 import java.io.StringWriter

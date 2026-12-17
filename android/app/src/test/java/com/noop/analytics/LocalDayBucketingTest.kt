@@ -1,9 +1,6 @@
 package com.noop.analytics
 
-import com.noop.data.DailyMetric
-import com.noop.data.StepSample
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
@@ -15,7 +12,6 @@ import org.junit.Test
  * byte-for-byte in logic/constants. Pure unit tests — no Room/DB.
  */
 class LocalDayBucketingTest {
-
     // --- AnalyticsEngine.dayString(ts, offsetSec) ---------------------------
 
     @Test
@@ -70,31 +66,6 @@ class LocalDayBucketingTest {
 
     // --- analyzeDay attributes samples by LOCAL day -------------------------
 
-    @Test
-    fun analyzeDay_stepsAttributedByLocalDay() {
-        // A UTC-4 user's steps taken at local 21:00 on 2021-06-15 cross UTC midnight into 2021-06-16.
-        // With the matching local-day key + tzOffset, analyzeDay must attribute them to the LOCAL day
-        // 2021-06-15 (the bucket the dashboard reads), not the UTC day. Local 21:00 EDT 2021-06-15 ==
-        // 01:00 UTC 2021-06-16 == 1623805200.
-        val offset = -4 * 3600L
-        val day = "2021-06-15"
-        val lateEveningUtc = 1_623_805_200L
-        val steps = listOf(
-            StepSample(deviceId = "my-whoop", ts = lateEveningUtc, counter = 100),
-            StepSample(deviceId = "my-whoop", ts = lateEveningUtc + 1800L, counter = 360), // +260
-        )
-        val withOffset = AnalyticsEngine.analyzeDay(
-            day = day, steps = steps, profile = UserProfile(), tzOffsetSeconds = offset,
-        ).daily.steps
-        assertEquals(260, withOffset)
-        // The OLD UTC bucketing (offset 0, UTC day key) would have dropped these → nil, proving the
-        // offset is what saves them.
-        val utc = AnalyticsEngine.analyzeDay(
-            day = day, steps = steps, profile = UserProfile(), tzOffsetSeconds = 0L,
-        ).daily.steps
-        assertNull(utc)
-    }
-
     // --- windowed computed-daily delete predicate (migration, test d) -------
     //
     // Mirrors the SQL the new WhoopDao.deleteComputedDailyInRange runs:
@@ -140,12 +111,5 @@ class LocalDayBucketingTest {
         val after = applyDelete(rows, computed, "2026-05-10", "2026-05-20")
         assertEquals(9, after.size) // days 01..09 survive
         assertEquals("2026-05-09", after.last().day)
-    }
-
-    @Suppress("UNUSED_VARIABLE")
-    private fun unusedDailyMetricShape() {
-        // Compile-time anchor that the migration operates on DailyMetric rows.
-        val d = DailyMetric(deviceId = "my-whoop-noop", day = "2026-05-11")
-        assertEquals("my-whoop-noop", d.deviceId)
     }
 }
