@@ -1611,7 +1611,7 @@
 
     <!-- The remaining notifier titles/bodies, surfaced by extending i18n_audit.py to the
          notification builders. Same defect as the block above: user-visible, never localised. -->
-    <string name="illness_alert_title">早期预警：放轻松</string>
+    <string name="illness_alert_title">早期预警：今天放轻松</string>
     <string name="illness_alert_disclaimer">设备端估算（近似值），不是诊断。</string>
     <string name="illness_alert_window">夜晚：%1$s、%2$s</string>
     <string name="inactivity_title">活动提醒</string>
@@ -4652,7 +4652,7 @@
     <string name="forge_db_no_score">尚无分数</string>
     <string name="forge_db_recovered">恢复并准备好训练。</string>
     <string name="forge_db_moderate_training">今天适度的训练。</string>
-    <string name="forge_db_easy_day">选择轻松的一天</string>
+    <string name="forge_db_easy_day">今天放轻松。</string>
     <string name="forge_db_w_light">浅睡</string>
     <string name="forge_db_w_moderate">中等</string>
     <string name="forge_db_w_high">高</string>

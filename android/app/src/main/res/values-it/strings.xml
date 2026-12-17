@@ -1782,7 +1782,7 @@
     <string name="fgs_action_disconnect">Disconnetti</string>
     <string name="fgs_channel_name">Connessione della fascia</string>
     <string name="fgs_channel_desc">Visualizzata mentre NOOP mantiene il tuo WHOOP collegato in background.</string>
-    <string name="illness_alert_title">Avviso precoce: vacci piano</string>
+    <string name="illness_alert_title">Avviso precoce: oggi con calma</string>
     <string name="illness_alert_disclaimer">Stima sul dispositivo (approssimativa), non una diagnosi.</string>
     <string name="illness_alert_window">Notti: %1$s, %2$s</string>
     <string name="inactivity_title">Promemoria movimento</string>
@@ -4699,7 +4699,7 @@
     <string name="forge_db_no_score">Nessun punteggio ancora</string>
     <string name="forge_db_recovered">Ripristinato e pronto per l\'attività.</string>
     <string name="forge_db_moderate_training">Allenamento moderato è adatto oggi.</string>
-    <string name="forge_db_easy_day">Preferisci una giornata facile.</string>
+    <string name="forge_db_easy_day">Oggi con calma.</string>
     <string name="forge_db_w_light">Leggero</string>
     <string name="forge_db_w_moderate">Moderato</string>
     <string name="forge_db_w_high">Alto</string>
@@ -7896,7 +7896,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_tg_push">Spingi oggi</string>
     <string name="forge_tg_steady">Normale oggi</string>
     <string name="forge_tg_easy">Leggero oggi</string>
-    <string name="forge_tg_rest">Riposo oggi</string>
+    <string name="forge_tg_rest">Oggi riposo</string>
     <string name="forge_tg_reason_waiting">In attesa della notte. Il consiglio arriva appena c’è la tua Recovery.</string>
     <string name="forge_tg_reason_illness">Non stai bene o c’è un segnale di salute attivo. Oggi riposa e recupera.</string>
     <string name="forge_tg_reason_strained">Il recupero è sotto pressione e l’allenamento è molto sopra il solito. Oggi riposa.</string>

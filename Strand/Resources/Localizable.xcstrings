@@ -43982,55 +43982,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heute erholen"
+            "value" : "Heute ausruhen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoy toca recuperarte"
+            "value" : "Hoy toca descansar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aujourd’hui, récupère"
+            "value" : "Aujourd’hui, repos"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oggi recupera"
+            "value" : "Oggi riposo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dziś się zregeneruj"
+            "value" : "Dziś odpoczynek"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoje, recupera"
+            "value" : "Hoje, descanso"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сегодня восстанавливайся"
+            "value" : "Сегодня отдых"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天好好恢复"
+            "value" : "今天休息"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今天好好恢復"
+            "value" : "今天休息"
           }
         }
       }
@@ -44046,7 +44046,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heute ruhig angehen"
+            "value" : "Heute locker"
           }
         },
         "es" : {
@@ -44058,13 +44058,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aujourd’hui, vas-y doucement"
+            "value" : "Aujourd’hui, en douceur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oggi prenditela con calma"
+            "value" : "Oggi con calma"
           }
         },
         "pl" : {
@@ -44558,7 +44558,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Körper zeigt, dass er gerade mit etwas kämpft. Ruhe hilft dir jetzt mehr als jedes Training."
+            "value" : "Dein Körper kämpft gerade gegen etwas. Ausruhen hilft dir jetzt mehr als jedes Training."
           }
         },
         "es" : {
@@ -232566,55 +232566,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frühwarnung: Nimm es locker"
+            "value" : "Frühwarnung: Heute locker"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aviso temprano: tómatelo con calma"
+            "value" : "Aviso temprano: hoy, con calma"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alerte précoce : allez-y doucement"
+            "value" : "Alerte précoce : aujourd’hui, en douceur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avviso precoce: vacci piano"
+            "value" : "Avviso precoce: oggi con calma"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wczesne ostrzeżenie: uspokój się"
+            "value" : "Wczesne ostrzeżenie: dziś na spokojnie"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aviso prévio: vá com calma"
+            "value" : "Aviso precoce: hoje, com calma"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Раннее предупреждение: не перенапрягайтесь"
+            "value" : "Раннее предупреждение: сегодня полегче"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早期预警：放轻松"
+            "value" : "早期预警：今天放轻松"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早期警訊：放輕鬆"
+            "value" : "早期警訊：今天放輕鬆"
           }
         }
       }
@@ -250475,55 +250475,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle einen einfachen Tag."
+            "value" : "Mach heute locker."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Favorece un día fácil."
+            "value" : "Hoy, con calma."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privilégiez une journée facile."
+            "value" : "Aujourd’hui, en douceur."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferisci una giornata facile."
+            "value" : "Oggi con calma."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz prostą chwilę."
+            "value" : "Dziś na spokojnie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prefira um dia fácil."
+            "value" : "Hoje, com calma."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Предпочтительный режим «легкий день»."
+            "value" : "Сегодня полегче."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择轻松的一天"
+            "value" : "今天放轻松。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇輕鬆的一天。"
+            "value" : "今天放輕鬆。"
           }
         }
       }
@@ -250533,7 +250533,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gönn dir heute Ruhe und sieh jeden Plan als freiwillig."
+            "value" : "Ruh dich heute aus und sieh jeden Plan als freiwillig."
           }
         },
         "es" : {
@@ -282428,7 +282428,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die HRV ist deutlich unter deine Basislinie gefallen, was auf erhöhten Stress oder Müdigkeit hindeutet. Tritt kürzer und gib deinem Körper Zeit zum Erholen."
+            "value" : "Deine HRV ist deutlich unter deinen Normalwert gefallen, ein Hinweis auf Stress oder Müdigkeit. Mach heute locker und gib deinem Körper Zeit."
           }
         },
         "es" : {
@@ -399261,7 +399261,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nichts schlägt Alarm. Trainiere nach Gefühl - dein Körper hält stabil."
+            "value" : "Nichts ist auffällig. Trainiere nach Gefühl, dein Körper ist stabil."
           }
         },
         "es" : {
@@ -406320,7 +406320,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einer deiner Werte schlägt Alarm. Du kannst trainieren, aber halte es kontrolliert und sichere dir die Erholung."
+            "value" : "Einer deiner Werte ist auffällig. Training geht, aber mach locker."
           }
         },
         "es" : {
@@ -454914,7 +454914,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Ruheherzfrequenz läuft hoch gegenüber deiner Norm. Dein Körper steht heute unter Last. Halte die Belastung leicht."
+            "value" : "Dein Ruhepuls liegt über deinem Normalwert. Dein Körper steht heute unter Last. Mach heute locker."
           }
         },
         "es" : {
@@ -455158,7 +455158,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Ruhe-HF ist erhöht und die HRV liegt unter deiner Basislinie, beides klassische Zeichen hoher Aktivierung. Priorisiere Ruhe, Flüssigkeit und einen lockeren Tag."
+            "value" : "Dein Ruhepuls ist erhöht und deine HRV liegt unter deinem Normalwert, beides typische Zeichen hoher Anspannung. Mach heute locker und trink genug."
           }
         },
         "es" : {
@@ -476074,7 +476074,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mehrere Erholungswerte sind gesunken. Priorisiere heute Ruhe."
+            "value" : "Mehrere deiner Werte sind gesunken. Ruh dich heute aus."
           }
         },
         "es" : {
@@ -476132,7 +476132,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mehrere Werte sind gleichzeitig gesunken. Behandle heute als Erholungstag - leichte Bewegung, heute Nacht echter Schlaf."
+            "value" : "Mehrere Werte sind gleichzeitig gesunken. Ruh dich heute aus: leichte Bewegung, heute Nacht genug Schlaf."
           }
         },
         "es" : {
@@ -585346,7 +585346,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast angegeben, dass du dich unwohl fühlst, und deine Signale passen dazu. Geh es heute ruhig an. Schätzung auf dem Gerät, keine Diagnose."
+            "value" : "Du hast eingetragen, dass du dich unwohl fühlst, und deine Werte passen dazu. Mach heute locker. Schätzung auf dem Gerät, keine Diagnose."
           }
         },
         "en" : {
@@ -585410,7 +585410,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast angegeben, dass du dich unwohl fühlst. Geh es heute ruhig an. Schätzung auf dem Gerät, keine Diagnose."
+            "value" : "Du hast eingetragen, dass du dich unwohl fühlst. Mach heute locker. Schätzung auf dem Gerät, keine Diagnose."
           }
         },
         "en" : {
@@ -595197,7 +595197,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Werte stimmen überein und deine Belastung ist gedeckt. Eine härtere Einheit ist heute gut abgesichert."
+            "value" : "Deine Werte passen zusammen und deine Belastung ist gedeckt. Eine härtere Einheit passt heute."
           }
         },
         "es" : {
@@ -667888,7 +667888,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was morgen am meisten hilft: ein leichter Tag nach der heutigen Belastung."
+            "value" : "Was morgen am meisten hilft: ein lockerer Tag nach der heutigen Belastung."
           }
         },
         "es" : {
@@ -702938,7 +702938,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schonen"
+            "value" : "Heute ausruhen"
           }
         },
         "en" : {
@@ -702950,19 +702950,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descanso hoy"
+            "value" : "Hoy toca descansar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repos aujourd’hui"
+            "value" : "Aujourd’hui, repos"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riposo oggi"
+            "value" : "Oggi riposo"
           }
         },
         "pl" : {
@@ -702974,7 +702974,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoje descanso"
+            "value" : "Hoje, descanso"
           }
         },
         "ru" : {
@@ -703066,7 +703066,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist krank oder ein Gesundheitssignal ist aktiv. Schone dich heute."
+            "value" : "Du bist krank oder ein Gesundheitssignal ist auffällig. Ruh dich heute aus."
           }
         },
         "en" : {
@@ -703130,7 +703130,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Erholung ist angespannt, dein Training liegt deutlich über üblich. Schone dich heute."
+            "value" : "Dein Körper ist angeschlagen und dein Training liegt deutlich über dem Üblichen. Ruh dich heute aus."
           }
         },
         "en" : {
@@ -785297,7 +785297,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Körper kämpft gegen etwas. Heute Ruhe, dann eine sanfte Woche zum Wiedereinstieg."
+            "value" : "Dein Körper kämpft gegen etwas. Ruh dich heute aus, dann folgt eine sanfte Woche zum Wiedereinstieg."
           }
         },
         "es" : {
@@ -785761,7 +785761,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Morgenrat sagt, ruhig angehen. Gleiche Art Einheit, sanfter und kürzer."
+            "value" : "Dein Morgenrat sagt: heute locker. Gleiche Art Einheit, sanfter und kürzer."
           }
         },
         "es" : {

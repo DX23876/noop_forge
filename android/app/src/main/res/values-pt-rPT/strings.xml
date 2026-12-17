@@ -1686,7 +1686,7 @@
 
     <!-- The remaining notifier titles/bodies, surfaced by extending i18n_audit.py to the
          notification builders. Same defect as the block above: user-visible, never localised. -->
-    <string name="illness_alert_title">Aviso prévio: vá com calma</string>
+    <string name="illness_alert_title">Aviso precoce: hoje, com calma</string>
     <string name="illness_alert_disclaimer">Estimativa no dispositivo (aproximada), não um diagnóstico.</string>
     <string name="illness_alert_window">Noites: %1$s, %2$s</string>
     <string name="inactivity_title">Mover lembrete</string>
@@ -4723,7 +4723,7 @@
     <string name="forge_db_no_score">Sem pontuação ainda.</string>
     <string name="forge_db_recovered">Recuperado e pronto para treinar.</string>
     <string name="forge_db_moderate_training">O treino moderado combina bem hoje.</string>
-    <string name="forge_db_easy_day">Prefira um dia fácil.</string>
+    <string name="forge_db_easy_day">Hoje, com calma.</string>
     <string name="forge_db_w_light">Luz</string>
     <string name="forge_db_w_moderate">Moderado</string>
     <string name="forge_db_w_high">Alto</string>
@@ -7920,7 +7920,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_tg_push">Hoje a fundo</string>
     <string name="forge_tg_steady">Hoje normal</string>
     <string name="forge_tg_easy">Hoje leve</string>
-    <string name="forge_tg_rest">Hoje descanso</string>
+    <string name="forge_tg_rest">Hoje, descanso</string>
     <string name="forge_tg_reason_waiting">À espera da noite. O conselho chega quando o teu Recovery estiver disponível.</string>
     <string name="forge_tg_reason_illness">Estás doente ou há um sinal de saúde ativo. Hoje descansa e recupera.</string>
     <string name="forge_tg_reason_strained">A tua recuperação está sob pressão e o treino está muito acima do habitual. Hoje descansa.</string>

@@ -1672,7 +1672,7 @@
     <string name="fgs_action_disconnect">Odłączyć</string>
     <string name="fgs_channel_name">Połączenie paska</string>
     <string name="fgs_channel_desc">Wyświetlany, gdy NOOP utrzymuje połączenie WHOOP w tle.</string>
-    <string name="illness_alert_title">Wczesne ostrzeżenie: uspokój się</string>
+    <string name="illness_alert_title">Wczesne ostrzeżenie: dziś na spokojnie</string>
     <string name="illness_alert_disclaimer">Ocena na urządzeniu (przybliżona), a nie diagnoza.</string>
     <string name="illness_alert_window">Noce: %1$s, %2$s</string>
     <string name="inactivity_title">Przenieś przypomnienie</string>
@@ -4740,7 +4740,7 @@
     <string name="forge_db_no_score">Brak wyniku</string>
     <string name="forge_db_recovered">Odzyskanego i gotowego do działania.</string>
     <string name="forge_db_moderate_training">Średnia intensywność dopasowana do dzisiejszego dnia.</string>
-    <string name="forge_db_easy_day">Wybierz prostą chwilę.</string>
+    <string name="forge_db_easy_day">Dziś na spokojnie.</string>
     <string name="forge_db_w_light">Światło</string>
     <string name="forge_db_w_moderate">Umiarkowany</string>
     <string name="forge_db_w_high">Wysoki</string>

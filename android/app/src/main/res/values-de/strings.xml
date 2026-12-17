@@ -1717,7 +1717,7 @@
 
     <!-- The remaining notifier titles/bodies, surfaced by extending i18n_audit.py to the
          notification builders. Same defect as the block above: user-visible, never localised. -->
-    <string name="illness_alert_title">Frühwarnung: Nimm es locker</string>
+    <string name="illness_alert_title">Frühwarnung: Heute locker</string>
     <string name="illness_alert_disclaimer">Schätzung auf dem Gerät (ungefähr), keine Diagnose.</string>
     <string name="illness_alert_window">Nächte: %1$s, %2$s</string>
     <string name="inactivity_title">Bewegungserinnerung</string>
@@ -2108,13 +2108,13 @@
     <string name="today_readiness_load_spiking">Spitze (akut:chronisch %1$s) - höheres Verletzungsrisiko</string>
     <string name="today_readiness_more_nights">Mit einigen weiteren Datennächten wird deine Bereitschaftseinschätzung genauer.</string>
     <string name="today_readiness_run_down">Erschöpft</string>
-    <string name="today_readiness_run_down_summary">Mehrere Signale sind gleichzeitig schwach. Nutze den Tag zur Erholung: leichte Bewegung und heute Nacht richtig schlafen.</string>
+    <string name="today_readiness_run_down_summary">Mehrere Werte sind gleichzeitig gesunken. Ruh dich heute aus: leichte Bewegung, heute Nacht genug Schlaf.</string>
     <string name="today_readiness_strained">Beansprucht</string>
-    <string name="today_readiness_strained_summary">Eines deiner Signale fällt auf. Du kannst trainieren, aber halte es kontrolliert und sichere dir Erholung.</string>
+    <string name="today_readiness_strained_summary">Einer deiner Werte ist auffällig. Training geht, aber mach locker.</string>
     <string name="today_readiness_primed">Bereit</string>
-    <string name="today_readiness_primed_summary">Deine Signale sind im Einklang und deine Last ist gut gestützt. Eine härtere Einheit ist heute gut abgesichert.</string>
+    <string name="today_readiness_primed_summary">Deine Werte passen zusammen und deine Belastung ist gedeckt. Eine härtere Einheit passt heute.</string>
     <string name="today_readiness_balanced">Ausgeglichen</string>
-    <string name="today_readiness_balanced_summary">Kein Signal fällt auf. Trainiere nach Gefühl - dein Körper bleibt stabil.</string>
+    <string name="today_readiness_balanced_summary">Nichts ist auffällig. Trainiere nach Gefühl, dein Körper ist stabil.</string>
     <string name="today_action_how_charge">So wird Recovery berechnet</string>
     <string name="today_action_show_workout">Workout-Details anzeigen</string>
     <string name="today_contributors">Einflussfaktoren</string>
@@ -4710,7 +4710,7 @@
     <string name="forge_db_no_score">Keine Punktzahl noch</string>
     <string name="forge_db_recovered">Erholt und bereit zum Training.</string>
     <string name="forge_db_moderate_training">Moderates Training passt heute gut.</string>
-    <string name="forge_db_easy_day">Wähle einen einfachen Tag.</string>
+    <string name="forge_db_easy_day">Mach heute locker.</string>
     <string name="forge_db_w_light">Leicht</string>
     <string name="forge_db_w_moderate">Moderat</string>
     <string name="forge_db_w_high">Hoch</string>
@@ -7884,7 +7884,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_tg_push">Gas geben</string>
     <string name="forge_tg_steady">Normal</string>
     <string name="forge_tg_easy">Locker</string>
-    <string name="forge_tg_rest">Schonen</string>
+    <string name="forge_tg_rest">Heute ausruhen</string>
     <string name="forge_tg_reason_waiting">Wartet auf die Nacht. Der Rat folgt, sobald deine Recovery da ist.</string>
     <string name="forge_tg_reason_illness">Du bist krank oder ein Gesundheitssignal ist aktiv. Schone dich heute.</string>
     <string name="forge_tg_reason_strained">Deine Erholung ist angespannt, dein Training liegt deutlich über üblich. Schone dich heute.</string>
