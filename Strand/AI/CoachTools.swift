@@ -609,6 +609,10 @@ enum CoachTool: String, CaseIterable {
                     "day": [
                         "type": "string",
                         "description": "The day it was measured, yyyy-MM-dd. Defaults to today."
+                    ],
+                    "confirmed": [
+                        "type": "boolean",
+                        "description": "True only after the user confirmed a value this tool asked back about."
                     ]
                 ],
                 "required": ["weight_kg"]
@@ -1476,7 +1480,8 @@ extension AICoachEngine {
             return await energyBalanceTool()
         case .logWeight:
             let kg = (input["weight_kg"] as? Double) ?? (input["weight_kg"] as? Int).map(Double.init)
-            return await logWeightTool(kg: kg, day: input["day"] as? String)
+            return await logWeightTool(kg: kg, day: input["day"] as? String,
+                                       confirmed: (input["confirmed"] as? Bool) ?? false)
         case .sleepDetail:
             let nights = Self.intArg(input["nights"]) ?? 7
             return await sleepDetailTool(nights: nights)

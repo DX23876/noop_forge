@@ -12,27 +12,37 @@ import WhoopStore
 /// - how the wearer said workouts felt (`moment.feel.<start>` cursors);
 /// - the answers to detected activities (`activitySuggestionAnswer`);
 /// - the wearer's answer to a hidden pattern, "I knew" or "New to me" (`hidden.reaction.<id>` cursors);
-/// - suggestions the wearer called "not for me" (while they rest) or kept as a habit (`patternExperiment`).
+/// - suggestions the wearer called "not for me" (while they rest) or kept as a habit (`patternExperiment`);
+/// - the wearer's verdicts on what the coach said (`ConversationFeedback`): a topic called not helpful more often
+///   than helpful ("Less of this") and the letters that did not fit;
+/// - the answers that acted yesterday, and where (`AnswerEffects`).
 ///
 /// Two more sources live in app files that both platforms compile (`Strand/AI`, linked into the Android core): the
 /// plan adaptations of `CoachRecommendationAdaptation` and the coach's memory facts. Their lines are made by
 /// `LearnedAboutYouText` with the ids `plan.*` and `memory.*`; their marks use the same keys as these.
 ///
-/// A mark is `conversationPreference` `learned.<id>` = `notTrue` or `forgotten`. A marked line is not listed again.
+/// A mark is `conversationPreference` `learned.<id>` = `notTrue` or `forgotten`, with the epoch second it was set in
+/// `learned.<id>.at` (marks from before 2026-12-17 carry none). A marked line is not listed again, except where the
+/// mark only discards the evidence before it (a plan rule, "Less of this"): those readers count what came after.
 /// Where the source has an undo of its own that loses nothing, marking runs it and unmarking restores it (a pattern
 /// answer is cleared and set back). Everything else is honoured by its reader through `mark(of:store:)`.
 ///
 /// Analysis migration required: no. Presentation and wearer marks; no derived value changes meaning.
 public enum LearnedAboutYou {
     public enum Source: String, Codable, Sendable, CaseIterable {
-        case plan, activity, sleep, workouts, patterns, suggestions, memory
+        case plan, activity, sleep, workouts, patterns, suggestions, memory, feedback, effects
     }
 
     /// What the wearer may say about a line.
     public enum Action: String, Codable, Sendable, CaseIterable {
         case notTrue, forget
+        /// Takes back what the wearer's own verdict set ("Less of this", a letter that did not fit).
+        case undo
 
         public var mark: Mark { self == .notTrue ? .notTrue : .forgotten }
+
+        /// The two corrections of a learned line.
+        public static let corrections: [Action] = [.notTrue, .forget]
     }
 
     /// What the wearer said, as stored.
@@ -44,6 +54,9 @@ public enum LearnedAboutYou {
 
     public static let keyPrefix = "learned."
     public static func key(_ id: String) -> String { keyPrefix + id }
+    /// When the mark on `id` was set.
+    public static func timeKey(_ id: String) -> String { key(id) + timeSuffix }
+    static let timeSuffix = ".at"
 
     /// The marks among the stored preferences, by line id.
     public static func marks(_ preferences: [String: String]) -> [String: Mark] {
@@ -58,6 +71,24 @@ public enum LearnedAboutYou {
         marks((try? await store.conversationPreferences()) ?? [:])
     }
 
+    /// When each mark that carries a time was set (epoch seconds), by line id.
+    public static func markTimes(_ preferences: [String: String]) -> [String: Int] {
+        var out: [String: Int] = [:]
+        for (key, value) in preferences where key.hasPrefix(keyPrefix) && key.hasSuffix(timeSuffix) {
+            let id = String(key.dropFirst(keyPrefix.count).dropLast(timeSuffix.count))
+            guard let at = Int(value), preferences[Self.key(id)].flatMap(Mark.init(rawValue:)) != nil else { continue }
+            out[id] = at
+        }
+        return out
+    }
+
+    /// The evidence cut of a mark: only what happened after it still counts. A mark without a time (set before
+    /// marks carried one) discards everything, `Int.max`.
+    public static func cut(_ id: String, marks: [String: Mark], times: [String: Int]) -> Int? {
+        guard marks[id] != nil else { return nil }
+        return times[id] ?? Int.max
+    }
+
     /// The mark on one line, for a reader that has to honour it (an adaptation, a hint, an offer).
     public static func mark(of id: String, store: WhoopStore) async -> Mark? {
         await marks(store: store)[id]
@@ -65,8 +96,10 @@ public enum LearnedAboutYou {
 
     /// Marks a line (`nil` takes the mark back, the five-second undo). Where the source has a lossless undo of its
     /// own it runs here too, and taking the mark back restores the source.
-    public static func setMark(_ mark: Mark?, id: String, store: WhoopStore) async throws {
+    public static func setMark(_ mark: Mark?, id: String, store: WhoopStore,
+                               now: Int = Int(Date().timeIntervalSince1970)) async throws {
         try await store.setConversationPreference(key(id), mark?.rawValue)
+        try await store.setConversationPreference(timeKey(id), mark == nil ? nil : String(now))
         if let (patternId, reaction) = patternReaction(fromId: id), mark != .notTrue {
             // "Forget" clears the answer, so the find is asked about again; undo sets it back. "Not true" is about
             // the find itself, so the answer stays and the readers of the find honour the mark.
@@ -98,6 +131,12 @@ public enum LearnedAboutYou {
         case suggestionDeclined(PatternExperimentRow, until: String)
         /// A suggestion the wearer kept as a habit after trying it.
         case suggestionKept(PatternExperimentRow)
+        /// A topic the wearer called not helpful more often than helpful.
+        case lessOfThis(ConversationFeedback.LessOfThis)
+        /// A letter the wearer said did not fit.
+        case letterMisfit(ConversationFeedback.Misfit)
+        /// An answer from yesterday that acts somewhere today.
+        case answerEffect(AnswerEffects.Effect)
     }
 
     public struct Item: Equatable, Sendable {
@@ -107,7 +146,7 @@ public enum LearnedAboutYou {
         public let fact: Fact
         public let actions: [Action]
 
-        public init(id: String, source: Source, fact: Fact, actions: [Action] = Action.allCases) {
+        public init(id: String, source: Source, fact: Fact, actions: [Action] = Action.corrections) {
             self.id = id; self.source = source; self.fact = fact; self.actions = actions
         }
     }
@@ -121,15 +160,22 @@ public enum LearnedAboutYou {
         public var patterns: [HiddenPatternRow]
         public var reactions: [String: HiddenPatternsPass.Reaction]
         public var experiments: [PatternExperimentRow]
+        /// The wearer's verdicts, already with their take-backs applied (`ConversationLedger.Book.lessOfThis`).
+        public var lessOfThis: [ConversationFeedback.LessOfThis]
+        public var misfits: [ConversationFeedback.Misfit]
+        /// Yesterday's answers that act today (`ConversationLedger.Book.answerEffects`).
+        public var effects: [AnswerEffects.Effect]
         /// The logical day the lines are read on.
         public var today: String
 
         public init(feltSleep: LivelyMoments.FeltSleep? = nil, feels: [Int] = [],
                     activityAnswers: [ActivitySuggestionAnswer] = [], patterns: [HiddenPatternRow] = [],
                     reactions: [String: HiddenPatternsPass.Reaction] = [:], experiments: [PatternExperimentRow] = [],
-                    today: String) {
+                    lessOfThis: [ConversationFeedback.LessOfThis] = [], misfits: [ConversationFeedback.Misfit] = [],
+                    effects: [AnswerEffects.Effect] = [], today: String) {
             self.feltSleep = feltSleep; self.feels = feels; self.activityAnswers = activityAnswers
-            self.patterns = patterns; self.reactions = reactions; self.experiments = experiments; self.today = today
+            self.patterns = patterns; self.reactions = reactions; self.experiments = experiments
+            self.lessOfThis = lessOfThis; self.misfits = misfits; self.effects = effects; self.today = today
         }
     }
 
@@ -145,7 +191,7 @@ public enum LearnedAboutYou {
             let stands = felt.poorMinutes != nil && felt.restedMinutes != nil
             // Until it stands it is a promise, not something learned: nothing to call untrue or forget yet.
             out.append(Item(id: "sleep.felt", source: .sleep, fact: .feltSleep(felt),
-                            actions: stands ? Action.allCases : []))
+                            actions: stands ? Action.corrections : []))
         }
 
         // How workouts felt.
@@ -158,7 +204,7 @@ public enum LearnedAboutYou {
         // Detected activities.
         let confirmed = i.activityAnswers.filter { $0.answer == .sport || $0.answer == .walk }.count
         if confirmed > 0 {
-            out.append(Item(id: "activity.confirmed", source: .activity,
+            out.append(Item(id: ActivityLikeBefore.learnedLineId, source: .activity,
                             fact: .activityConfirmed(count: confirmed, hints: confirmed >= ActivityLikeBefore.minimumExamples)))
         }
         let everyday = i.activityAnswers.filter { $0.answer == .everyday || $0.answer == .housework }.count
@@ -188,12 +234,31 @@ public enum LearnedAboutYou {
                 continue
             }
         }
+
+        // The wearer's verdicts on the coach: each can be taken back, which is all there is to do with them.
+        for less in i.lessOfThis {
+            out.append(Item(id: ConversationFeedback.lessLineId(less.topic), source: .feedback, fact: .lessOfThis(less),
+                            actions: [.undo]))
+        }
+        for misfit in i.misfits {
+            out.append(Item(id: ConversationFeedback.misfitLineId(misfit.subject), source: .feedback,
+                            fact: .letterMisfit(misfit), actions: [.undo]))
+        }
+
+        // What yesterday's answers changed: a report, nothing to correct here (the sources above have their own).
+        for effect in i.effects {
+            out.append(Item(id: "effects.\(effect.id)", source: .effects, fact: .answerEffect(effect), actions: []))
+        }
         return out
     }
 
-    /// The lines still to show: none the wearer marked.
+    /// The lines still to show: none the wearer marked. A "Less of this" line was read with its take-back already
+    /// applied, so a newer verdict after the take-back shows it again.
     public static func visible(_ items: [Item], marks: [String: Mark]) -> [Item] {
-        items.filter { marks[$0.id] == nil }
+        items.filter { item in
+            if case .lessOfThis = item.fact { return true }
+            return marks[item.id] == nil
+        }
     }
 
     /// The lines as they stand now, read from the store, without the ones the wearer marked.
@@ -224,8 +289,12 @@ public enum LearnedAboutYou {
         let patterns = (try? await store.hiddenPatterns()) ?? []
         let reactions = await HiddenPatternsPass.reactions(store: store, ids: patterns.map(\.id))
         let experiments = (try? await store.patternExperiments()) ?? []
+        let today = StoreReader.localDayKey(now)
+        let book = ConversationLedger.Book(store: store)
         return Inputs(feltSleep: felt, feels: feels, activityAnswers: answers, patterns: patterns, reactions: reactions,
-                      experiments: experiments, today: StoreReader.localDayKey(now))
+                      experiments: experiments, lessOfThis: await book.lessOfThis(today: today),
+                      misfits: await book.misfits(today: today), effects: await book.answerEffects(today: today),
+                      today: today)
     }
 
     // MARK: - Ids

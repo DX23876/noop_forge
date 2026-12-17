@@ -18,8 +18,11 @@ struct ConversationDialView: View {
         ScreenScaffold(title: "How much should Forge say?") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 if let page {
+                    // While paused the pause comes first: it is what holds now, and Resume is the one thing to do
+                    // (forge rounds 2026-12-17, item 6).
+                    if page.pausedUntil != nil { pauseGroup(page) }
                     levelGroup(page)
-                    pauseGroup(page)
+                    if page.pausedUntil == nil { pauseGroup(page) }
                     voicesGroup(page.rows.filter { $0.state != .alwaysOn })
                     alwaysOnGroup(page.rows.filter { $0.state == .alwaysOn })
                 } else {
@@ -91,7 +94,12 @@ struct ConversationDialView: View {
     private func pauseGroup(_ page: ConversationVoices.Page) -> some View {
         if let until = page.pausedUntil {
             SettingsSubGroup(title: "A break", footer: Text("Only things that cannot wait come through until then.")) {
-                SettingsSubAction(title: "Resume", hint: Text(ConversationVoicesText.pausedUntil(until))) {
+                Text(ConversationVoicesText.pausedUntil(until))
+                    .font(StrandFont.body.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, NoopMetrics.space2)
+                SettingsSubAction(title: "Resume") {
                     Task { await change { await $0.pause(until: nil) } }
                 }
             }

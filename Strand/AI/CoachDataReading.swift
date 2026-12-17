@@ -80,6 +80,9 @@ protocol CoachDataReading: AnyObject {
     /// The journal's entries as the wearer has them, named in the app's language.
     func journalBookEntries() async -> [JournalBook.Entry]
     func logWeight(kg: Double, at: Date, note: String?, source: WeightSource) async -> BodyWeightRow?
+    /// Removes a weigh-in NOOP owns; false for an unknown id. The undo of a weigh-in the coach logged.
+    @discardableResult
+    func deleteWeight(id: String) async -> Bool
 
     /// The wearer's profile as the coach reads it (Apple's `ProfileStore`, Android's preferences).
     func coachProfile() -> CoachProfile

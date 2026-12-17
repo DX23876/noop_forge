@@ -92,6 +92,13 @@ extension WhoopStore {
         }
     }
 
+    /// Removes one entry: the wearer took a rating back. A missing id is a no-op.
+    public func removeConversation(id: String) async throws {
+        try syncWrite { db in
+            try db.execute(sql: "DELETE FROM conversationEntry WHERE id = ?", arguments: [id])
+        }
+    }
+
     /// Drops entries said before `day`, keeping the ledger to the window its rules read.
     public func pruneConversation(beforeDay day: String) async throws {
         try syncWrite { db in

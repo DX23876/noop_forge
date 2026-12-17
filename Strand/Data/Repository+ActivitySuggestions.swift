@@ -20,7 +20,9 @@ extension Repository {
         let dataThrough = await ActivitySuggestions.dataThrough(store: store, deviceId: deviceId)
         let sessions = (try? await store.loggedSessionSpans(from: from, to: now + 1)) ?? []
         // The wearer's own sessions of the last half year teach which kind a span most likely is (`ActivityLikeBefore`).
-        let history = await workoutRows(days: ActivityLikeBefore.historyDays)
+        // Without what "Not true" on the learned page discarded.
+        let history = ActivityLikeBefore.trusted(await workoutRows(days: ActivityLikeBefore.historyDays),
+                                                 preferences: (try? await store.conversationPreferences()) ?? [:])
         return ActivitySuggestions.resolve(candidates: candidates, answers: answers, workouts: workouts,
                                            sessions: sessions, legacyDismissed: legacyAutoDetectDismissedWindows,
                                            settings: settings, dataThrough: dataThrough, history: history)
@@ -46,7 +48,8 @@ extension Repository {
         let workouts = await workoutRows(days: max(2, Int(Date().timeIntervalSince(day) / 86_400) + 2))
         let sessions = (try? await store.loggedSessionSpans(from: dayStart, to: dayEnd)) ?? []
         // The same history as the inbox, so both name a span's kind alike (review B9).
-        let history = await workoutRows(days: ActivityLikeBefore.historyDays)
+        let history = ActivityLikeBefore.trusted(await workoutRows(days: ActivityLikeBefore.historyDays),
+                                                 preferences: (try? await store.conversationPreferences()) ?? [:])
         let all = ActivitySuggestions.resolve(candidates: rows, answers: answers, workouts: workouts,
                                               sessions: sessions, settings: .init(level: .more, walks: true),
                                               history: history)

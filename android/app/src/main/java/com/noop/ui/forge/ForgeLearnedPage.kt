@@ -49,7 +49,7 @@ import kotlinx.coroutines.withContext
 private const val UNDO_MILLIS = 5_000L
 
 /** A line the wearer just marked, hidden at once, with its undo still open. */
-private data class LearnedPending(val id: String, val mark: String)
+private data class LearnedPending(val id: String, val mark: String, val takenBack: Boolean = false)
 
 /**
  * The page's store writes, one after another so a quick "Undo" never lands before its mark, and outside the page's
@@ -83,10 +83,10 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
         pending = null
         LearnedWrites.run { CoreLearned.commit() }
     }
-    fun act(id: String, mark: String) {
+    fun act(id: String, mark: String, takenBack: Boolean = false) {
         if (pending != null) finishWindow()
         hidden = hidden + id
-        val next = LearnedPending(id, mark)
+        val next = LearnedPending(id, mark, takenBack)
         pending = next
         LearnedWrites.run { CoreLearned.mark(id, mark) }
         timer = scope.launch {
@@ -135,7 +135,8 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
                         SectionHeader(section.title)
                         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                             section.lines.forEachIndexed { i, line ->
-                                LearnedRow(line, onMark = { act(line.id, it) })
+                                LearnedRow(line, onMark = { act(line.id, it) },
+                                           onTakeBack = { act(line.id, CoreLearned.FORGOTTEN, takenBack = true) })
                                 if (i < section.lines.lastIndex) HubDivider(inset = ForgeMetrics.space4)
                             }
                         }
@@ -156,7 +157,7 @@ internal fun ForgeLearnedPage(onBack: () -> Unit) {
 }
 
 @Composable
-private fun LearnedRow(line: CoreLearned.Line, onMark: (String) -> Unit) {
+private fun LearnedRow(line: CoreLearned.Line, onMark: (String) -> Unit, onTakeBack: () -> Unit) {
     val colors = Forge.colors
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(start = ForgeMetrics.space4, end = ForgeMetrics.space1,
@@ -166,7 +167,13 @@ private fun LearnedRow(line: CoreLearned.Line, onMark: (String) -> Unit) {
             Text(line.text, style = Forge.type.body, color = colors.text)
             line.note?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
         }
-        if (line.actions.isNotEmpty()) {
+        if (line.actions == listOf(CoreLearned.UNDO)) {
+            // The wearer's own verdict ("Less of this", a letter that did not fit): one plain "Undo", in sight.
+            TextButton(onClick = onTakeBack) {
+                Text(stringResource(R.string.learned_undo),
+                     style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+            }
+        } else if (line.actions.isNotEmpty()) {
             Box {
                 IconButton(onClick = { menu = true }) {
                     Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.learned_correct),
@@ -196,7 +203,11 @@ private fun UndoBar(p: LearnedPending, onUndo: () -> Unit, modifier: Modifier = 
               contentPadding = 0.dp) {
         Row(Modifier.fillMaxWidth().padding(start = ForgeMetrics.space4, end = ForgeMetrics.space1),
             verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(if (p.mark == CoreLearned.NOT_TRUE) R.string.learned_marked_not_true else R.string.learned_forgotten),
+            Text(stringResource(when {
+                     p.takenBack -> R.string.d_learned_taken_back
+                     p.mark == CoreLearned.NOT_TRUE -> R.string.learned_marked_not_true
+                     else -> R.string.learned_forgotten
+                 }),
                  style = Forge.type.footnote, color = colors.text, modifier = Modifier.weight(1f))
             TextButton(onClick = onUndo) {
                 Text(stringResource(R.string.learned_undo),

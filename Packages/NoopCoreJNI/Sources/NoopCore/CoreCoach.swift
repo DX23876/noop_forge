@@ -194,6 +194,27 @@ enum CoreCoach {
         case "coach.rate":
             if let id { coach.rate(id, (args["value"] as? NSNumber)?.intValue) }
             return CoreRead.json(State(coach))
+        case "coach.receipt.act":
+            // Undo of what a reply wrote, or "Not true" on a suggestion it held back (`CoachWriteReceipt`).
+            if let id, let receipt = (args["receipt"] as? String).flatMap(UUID.init(uuidString:)) {
+                _ = await coach.actOnReceipt(receipt, in: id)
+            }
+            return CoreRead.json(State(coach))
+        case "coach.letter.misfit":
+            // "Doesn't fit" on a letter (`CoachLetterFeedback`): "set" true or false records or takes it back; without
+            // "set" it only reads. Answers {"misfit": Bool, "shown": Bool, "words": {...}}; "shown" is false while the
+            // coach is off, since nothing else reads the verdict.
+            struct Misfit: Encodable { var misfit: Bool, shown: Bool, words: [String: String] }
+            let words = ["ask": CoachLetterFeedback.askTitle, "marked": CoachLetterFeedback.markedTitle,
+                         "note": CoachLetterFeedback.markedNote]
+            guard let letter = args["id"] as? String, !letter.isEmpty, CoachFeaturePrefs.isEnabled else {
+                return CoreRead.json(Misfit(misfit: false, shown: false, words: words))
+            }
+            if let on = args["set"] as? Bool, let kind = AppMessageKind(rawValue: args["kind"] as? String ?? "") {
+                await CoachLetterFeedback.setDoesNotFit(on, messageId: letter, kind: kind, store: reader.store)
+            }
+            return CoreRead.json(Misfit(misfit: await CoachLetterFeedback.doesNotFit(messageId: letter, store: reader.store),
+                                        shown: true, words: words))
         case "coach.version":
             if let id { coach.showVersion((args["index"] as? NSNumber)?.intValue ?? 0, of: id) }
             return CoreRead.json(State(coach))
@@ -698,8 +719,18 @@ enum CoreCoach {
             var photoPath: String?
             var voicePath: String?
             var voiceOnDevice = false
+            /// What the reply wrote or held back, each with its one control (`CoachWriteReceipt`).
+            var receipts: [Receipt] = []
         }
         struct Saved: Encodable { var id: String, line: String, text: String, confirmed: Bool }
+        /// One write receipt: its line, its control's title, and once acted on the line that says so.
+        struct Receipt: Encodable {
+            var id: String, line: String, action: String, undone: Bool, undoneLine: String
+            /// A suggestion held back rather than a write: drawn with a pause sign.
+            var held: Bool
+        }
+        /// What leaves the device, said in the composer while it is about to leave (`CoachSendingText`).
+        var sendingHints: [String: String] = [:]
         /// The receipt's controls, worded by the iOS catalogue: confirm, edit, forget and the edit dialog's title.
         var receiptLabels = ["confirm": "That's right".localizedCatalogValue, "edit": "Edit".localizedCatalogValue,
                              "forget": "Forget".localizedCatalogValue, "editTitle": "Edit fact".localizedCatalogValue,
@@ -747,6 +778,10 @@ enum CoreCoach {
                     out.evidenceHeader = String(localized: "Grounded in \(tools.count) of your data sources")
                     out.evidence = tools.map { $0.evidenceTitle.localizedCatalogValue }
                 }
+                out.receipts = m.receipts.map { r in
+                    Receipt(id: r.id.uuidString, line: CoachReceiptText.line(r), action: CoachReceiptText.actionTitle(r),
+                            undone: r.isUndone, undoneLine: CoachReceiptText.undoneLine(r), held: r.kind == .heldBack)
+                }
                 out.saved = m.memoryWrites.compactMap { id in CoachMemory.shared.facts.first(where: { $0.id == id }) }.map { f in
                     Saved(id: f.id.uuidString,
                           line: f.verification == .pendingConfirmation
@@ -772,6 +807,9 @@ enum CoreCoach {
                 case AICoachError.Recovery.none: recovery = "none"
                 }
             }
+            sendingHints = ["photo": CoachSendingText.photo(coach.provider),
+                            "voiceMessage": CoachSendingText.voiceMessage(coach.provider),
+                            "dictation": CoachSendingText.dictation]
             canDeepen = coach.hasDeepAnalysisModel
             planWaiting = CoachPlanStore.shared.pending.count
             planLabel = planWaiting == 0 ? "Your plan".localizedCatalogValue

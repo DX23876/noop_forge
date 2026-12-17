@@ -16,6 +16,8 @@ struct CoachLetterView: View {
     @ObservedObject private var updates = UpdateStore.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var opened = false
+    /// "Doesn't fit", as the conversation ledger holds it for this letter (forge rounds 2026-12-17, item 3).
+    @State private var misfit = false
 
     /// The letter as the inbox holds it now: the coach's words written after the page opened replace the app's.
     private var live: AppMessage { updates.messageInbox.messages.first { $0.id == message.id } ?? message }
@@ -36,6 +38,7 @@ struct CoachLetterView: View {
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
         }
+        .task { misfit = await Self.readMisfit(message.id) }
         .onAppear {
             if reduceMotion { opened = true; return }
             withAnimation(StrandMotion.interactive.delay(0.35)) { opened = true }
@@ -104,6 +107,45 @@ struct CoachLetterView: View {
         }
     }
 
+    /// "Doesn't fit": the letter read the night or the week wrong. Recorded in the conversation ledger, read by the
+    /// next letters' prompts and listed on the learned page, where it can be taken back. Only while the coach is on:
+    /// nothing else reads it.
+    private var misfitRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                let next = !misfit
+                misfit = next
+                Task { await Self.writeMisfit(next, message: message) }
+            } label: {
+                Label(misfit ? CoachLetterFeedback.markedTitle : CoachLetterFeedback.askTitle,
+                      systemImage: misfit ? "checkmark.circle" : "hand.thumbsdown")
+                    .font(StrandFont.subheadline)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(misfit ? StrandPalette.textSecondary : StrandPalette.accent)
+            .frame(minHeight: 44)
+            .accessibilityHint(misfit ? Text("Takes it back.")
+                               : Text("Tells \(identity.identity.name) this letter did not match how it was for you."))
+            if misfit {
+                Text(CoachLetterFeedback.markedNote)
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private static func readMisfit(_ id: String) async -> Bool {
+        guard CoachFeaturePrefs.isEnabled, let repo = JournalReminder.repository,
+              let store = await repo.storeHandle() else { return false }
+        return await CoachLetterFeedback.doesNotFit(messageId: id, store: store)
+    }
+
+    private static func writeMisfit(_ on: Bool, message: AppMessage) async {
+        guard let repo = JournalReminder.repository, let store = await repo.storeHandle() else { return }
+        await CoachLetterFeedback.setDoesNotFit(on, messageId: message.id, kind: message.kind, store: store)
+    }
+
     private var paper: some View {
         VStack(alignment: .leading, spacing: 18) {
             // The coach large at the top, as someone writing in person (owner 2026-12-13).
@@ -134,6 +176,7 @@ struct CoachLetterView: View {
             Text(content.signature)
                 .font(StrandFont.headline.italic())
                 .foregroundStyle(StrandPalette.textSecondary)
+            if CoachFeaturePrefs.isEnabled { misfitRow }
             HStack(spacing: 10) {
                 if let onTalk {
                     Button(action: onTalk) {

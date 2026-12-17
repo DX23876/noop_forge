@@ -3147,7 +3147,7 @@ final class Repository: ObservableObject {
 
     func hiddenPatternWords() async -> HiddenPatternsText.Words? {
         guard let store = await ensureStore() else { return nil }
-        let rows = (try? await store.hiddenPatterns()) ?? []
+        let rows = (try? await HiddenPatternsPass.trusted(store: store)) ?? []
         let reactions = await HiddenPatternsPass.reactions(store: store, ids: rows.map(\.id))
         let settings = Dictionary(((try? await store.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
                                   uniquingKeysWith: { _, b in b })

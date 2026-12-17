@@ -14,6 +14,8 @@ object CoreLearned {
 
     const val NOT_TRUE = "notTrue"
     const val FORGOTTEN = "forgotten"
+    /** The action of a line holding the wearer's own verdict: taking it back (stored as [FORGOTTEN]). */
+    const val UNDO = "undo"
 
     /** The page's sections, marked lines left out; null when the core could not answer. */
     fun lines(context: Context): List<Section>? =

@@ -71,8 +71,13 @@ internal fun ForgeConversationDialPage(onBack: () -> Unit) {
         PageTitle(stringResource(R.string.conv_dial_title), onBack)
         val current = page
         if (current != null) {
+            // While paused the pause comes first: it is what holds now, and Resume is the one thing to do (iOS).
+            if (current.paused != null) {
+                PauseCard(current.paused, onPause = { change { CoreConversation.pause(true) } },
+                          onResume = { change { CoreConversation.pause(false) } })
+            }
             LevelCard(current.level) { level -> change { CoreConversation.setLevel(level) } }
-            PauseCard(current.paused, onPause = { change { CoreConversation.pause(true) } },
+            if (current.paused == null) PauseCard(current.paused, onPause = { change { CoreConversation.pause(true) } },
                       onResume = { change { CoreConversation.pause(false) } })
             val switchable = current.voices.filter { it.state != "alwaysOn" }
             val urgent = current.voices.filter { it.state == "alwaysOn" }
@@ -137,7 +142,10 @@ private fun PauseCard(paused: String?, onPause: () -> Unit, onResume: () -> Unit
     if (paused != null) {
         SettingsCard(title = stringResource(R.string.conv_dial_break_header),
                      blurb = stringResource(R.string.conv_dial_paused_footer)) {
-            LinkRow(stringResource(R.string.conv_dial_resume), paused, onClick = onResume)
+            // "Paused until Wed 24 Dec" as the card's own line, then Resume (iOS `pauseGroup`).
+            Text(paused, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                 color = Forge.colors.text, modifier = Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2))
+            LinkRow(stringResource(R.string.conv_dial_resume), null, onClick = onResume)
         }
     } else {
         SettingsCard(title = stringResource(R.string.conv_dial_break_header),
