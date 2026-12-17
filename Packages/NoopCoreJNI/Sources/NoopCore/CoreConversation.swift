@@ -23,6 +23,45 @@ enum CoreConversation {
             let v = op == "conversation.ask" ? await book.ask(c, today: today, now: now)
                 : await book.peek(c, today: today, now: now)
             return CoreRead.json(verdict(v))
+        case "conversation.voice":
+            // One notification of a voice (`NotificationVoice`): `mode` `ask` records it when it may speak, `peek`
+            // only answers, `plan` answers for a notification planned for `fireDay`/`fireAt` and `arrived` records
+            // one that was planned and has arrived. The answer carries the delivery (channel, sound) of its stage.
+            guard let voice = (args["voice"] as? String).flatMap(NotificationVoice.init(rawValue:)),
+                  let id = args["id"] as? String else { return #"{"speak":false,"silence":"invalid"}"# }
+            let c = voice.candidate(id: id, momentKey: args["momentKey"] as? String,
+                                    moment: (args["moment"] as? String).flatMap(ConversationLedger.Moment.init(rawValue:)),
+                                    priority: (args["priority"] as? Int).flatMap(ConversationLedger.Priority.init(rawValue:)),
+                                    factKey: args["factKey"] as? String)
+            let delivery = NotificationVoice.delivery(c.priority)
+            let speak: Bool
+            var silence: String?
+            switch args["mode"] as? String ?? "ask" {
+            case "peek":
+                let v = await book.peek(c, today: today, now: now)
+                speak = v.speaks; silence = verdict(v).silence
+            case "plan":
+                let fireDay = args["fireDay"] as? String ?? today
+                speak = await book.mayPlan(voice, id: id, fireDay: fireDay, fireAt: (args["fireAt"] as? Int) ?? now)
+            case "arrived":
+                await book.recordArrived(c, day: today, at: now)
+                speak = true
+            default:
+                let v = await book.ask(c, today: today, now: now)
+                speak = v.speaks; silence = verdict(v).silence
+            }
+            return CoreRead.json(VoiceVerdict(speak: speak, silence: silence, channel: delivery.channel,
+                                              sound: delivery.sound, interruption: delivery.interruption.rawValue))
+        case "conversation.morningOwner":
+            // Which switched-on morning voice holds the morning over `voice` (`NotificationVoice.morningOwner`).
+            guard let voice = (args["voice"] as? String).flatMap(NotificationVoice.init(rawValue:)) else { return "{}" }
+            let enabled = Set(((args["enabled"] as? [Any]) ?? []).compactMap { ($0 as? String).flatMap(NotificationVoice.init(rawValue:)) })
+            return CoreRead.json(MorningOwner(owner: NotificationVoice.morningOwner(over: voice, enabled: enabled)?.rawValue))
+        case "conversation.channels":
+            // Android's channels, one per stage, with their importance; the names are the host's.
+            return CoreRead.json(NotificationVoice.Channel.allCases.map {
+                ChannelRow(id: $0.id, stage: $0.rawValue, importance: $0.importance, sound: $0 != .quiet)
+            })
         case "conversation.mark":
             guard let id = args["id"] as? String, let what = args["what"] as? String else { return #"{"ok":false}"# }
             switch what {
@@ -63,6 +102,21 @@ enum CoreConversation {
         default:
             return nil
         }
+    }
+
+    struct VoiceVerdict: Encodable {
+        let speak: Bool
+        let silence: String?
+        let channel: String
+        let sound: Bool
+        let interruption: String
+    }
+    struct MorningOwner: Encodable { let owner: String? }
+    struct ChannelRow: Encodable {
+        let id: String
+        let stage: String
+        let importance: Int
+        let sound: Bool
     }
 
     struct VoiceRow: Encodable {
