@@ -184,6 +184,25 @@ Android resource compilation and the i18n gate passed.
 Live provider requests and the reported APK install on the affected phone remain unverified.
 Analysis migration required: no.
 
+## Checkpoint 2026-12-17 night (branch `feature/nav-prototype`, not pushed)
+
+Wave 1 of docs/fork/design/forge-rounds-2026-12-17.md is built: packages A (Today), B (undo and logging),
+C (one voice), D (coach), E (your data), F (navigation), G (language), H (sleep and access), each merged
+with --no-ff, plus the translation round (356 new and 22 older catalog keys in nine languages, 133 Android
+strings in eight, 15 count sentences with plural forms).
+
+Checked on this tree: StrandCore 1460, StrandAnalytics 3916, WhoopStore 1130, StrandDesign 271, NoopCoreJNI 815
+tests green; Tools Python green except nothing; i18n gate PASS; iPhone simulator build succeeded under the local
+Xcode (not the pinned one); Android compileFullDebugKotlin and testFullDebugUnitTest green; a German photo
+round of 15 screens on the simulator (artifacts/round1, not committed).
+
+Not checked: Tools/local-tests.sh full run, the Mac build, a real strap, the Android emulator, the watch.
+Open Android follow-ups: first-sync line, Health Connect import end, widget ages and ring links, water and
+rating shortcuts, Lab notes, inbox in search, missed-goals block. Open iOS: food and cycle pages on the
+logical day, water on the logical day (needs the write side), D's effect note on the training and sleep pages.
+Wave 2 (strength coaching, jet lag, Control Center, fasting, year letter, speed, accuracy page, HRR history,
+patterns after the real-data count) is not started. The Today prototypes A to L stay behind --proto-today.
+
 ## Checkpoint 2026-12-17 evening (branch `feature/lebendig`, local only, not pushed)
 
 Forge as one counterpart (concept artifact "Forge als Gegenüber", decisions in `decisions.md` 2026-12-17, plan and
