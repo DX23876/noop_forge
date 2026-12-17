@@ -174,7 +174,8 @@ branch), `d9b32a8b3` takes two more groups out of SettingsView.swift (now 3,910 
 because `feature/strapless-devices` changes them), `25603a3c0` removes the private helpers that report found
 unused and `74b3ba5aa` corrects the Lift Log note. `Tools/local-tests.sh` passed on `74b3ba5aa` (stamped tree
 `2fd2f2b2a`). Open for the owner: whether the dormant Lift Log (decision 2026-09-17) goes entirely, now that
-its list screen and session bar are gone. Left for the owner: the unreachable Android files that still
+its list screen and session bar are gone. Later `50fae0c18` moved the strap and diagnostics cards into SettingsView+Device.swift
+(SettingsView.swift now 3,280 lines); `Tools/local-tests.sh` passed on it (stamped tree `e7337cc40`). Left for the owner: the unreachable Android files that still
 carry unit tests (some are parity oracles), and splitting the coach's deep-data tools out of AICoach.swift
 while another session works on the coach.
 
