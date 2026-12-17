@@ -45,7 +45,7 @@ enum SettingsSectionID: String, CaseIterable, Hashable, Sendable {
 ///
 /// Six pages are complete screens of their own (`isStandaloneScreen`); the rest are built from cards
 /// inside `SettingsView`.
-enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable {
+enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codable {
     case roadmap
     case profile, goals
     case strap, batteryRecording, strapActions
@@ -367,7 +367,7 @@ enum SettingsSearchCatalog {
             id: .calculation,
             title: "Calculations",
             keywords: ["day start", "day cycle", "midnight",
-                       "HRV window", "deep sleep", "sleep stage method", "wake check", "scoring", "nap", "naps"]
+                       "HRV window", "deep sleep", "wake check", "scoring", "nap", "naps"]
         ),
         SettingsSearchEntry(
             id: .scoreRepair,
@@ -408,7 +408,8 @@ enum SettingsSearchCatalog {
             title: "Lab",
             keywords: ["experimental", "beta", "stress baseline", "training-based VO2max",
                        "daily rhythm", "rhythm age", "rhythm visualization", "CosinorAge", "blood oxygen",
-                       "SpO₂ estimate", "Oura"]
+                       "SpO₂ estimate", "Oura", "sleep stage method", "sleep start", "sleep stages",
+                       "self-hosted push", "server", "push", "experimental devices", "Garmin", "Amazfit"]
         ),
         SettingsSearchEntry(
             id: .labWhoop5,

@@ -975,7 +975,6 @@ enum DemoScreens {
         case "bodysite": return AnyView(BodySiteDemoHost())
         case "strengthsession": return AnyView(StrengthSessionDemoHost())
         case "energyplan": return AnyView(EnergyPlanView())
-        case "health":   return AnyView(HealthView())
         case "insights": return AnyView(InsightsView())
         case "explore":  return AnyView(MetricExplorerView())
         // One metric's detail page on its own: "metric-<key>", e.g. metric-sleep_total_min. The explorer

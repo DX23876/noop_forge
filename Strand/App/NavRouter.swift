@@ -95,6 +95,10 @@ final class NavRouter: ObservableObject {
     /// Consumed by Today's bell: open the notifications page, for a help topic's "Show me".
     @Published var presentUpdatesInbox = false
 
+    /// One-shot, consumed by the Sleep tab: open its "Add a sleep" sheet (Plus › Sleep and the tab's own list). The
+    /// shell selects the Sleep tab first, so adding a sleep never goes through the old sleep page.
+    @Published var presentSleepAdd = false
+
     func open(help target: HelpTarget) { requestedHelpTarget = target }
 
     /// One-shot: `LiveView` reads this on appear to present the in-exercise screen for an already-running

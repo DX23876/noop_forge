@@ -75,6 +75,11 @@ struct RootTabView: View {
     /// Selected tab — bound so tab switches can crossfade (README §Motion: ~240ms opacity swap
     /// between tab roots, calm easing). Defaults to Today.
     @State private var selectedTab: Int = 0
+    /// The open tab and each tab's pages, kept across a restart (`ForgeShellMemory`). -1: nothing kept yet.
+    @SceneStorage("forge.shell.tab") private var storedTab = -1
+    @SceneStorage("forge.shell.paths") private var storedPaths = Data()
+    /// Set once the kept tab and pages are back, so the first writes below do not overwrite them with the defaults.
+    @State private var shellRestored = false
     /// The open area of the new design's tab bar.
     private var forgeOpenTab: ForgeTab? {
         [0: ForgeTab.today, 1: .health, 2: .training, 3: .sleep, Self.forgeNutritionTag: .nutrition][selectedTab]
@@ -170,8 +175,8 @@ struct RootTabView: View {
                 paths[4].append(ForgeYouRoute.settings)
                 _tabPaths = State(initialValue: paths)
                 _showAllFeatures = State(initialValue: true)
-            case "settings-strap", "settings-devices", "settings-scores", "allfeatures":
-                let sub: [String: ForgeSettingsRoute] = ["settings-strap": .strap, "settings-devices": .devicesSources, "settings-scores": .scoringGuide, "allfeatures": .allFeatures]
+            case "settings-strap", "settings-devices", "settings-scores":
+                let sub: [String: ForgeSettingsRoute] = ["settings-strap": .strap, "settings-devices": .devicesSources, "settings-scores": .scoringGuide]
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 if let route = sub[args[i + 1].lowercased()] { paths[4].append(route) }
                 _tabPaths = State(initialValue: paths)
@@ -182,7 +187,7 @@ struct RootTabView: View {
             case let key where key.hasPrefix("sub-"):
                 // A Settings subpage by its name ("sub-storage"), opened over the page that links to it.
                 let subs: [String: (SettingsPage, SettingsSubpage)] = [
-                    "sub-backupsync": (.dataBackup, .backupSync), "sub-selfhostedpush": (.dataBackup, .selfHostedPush), "sub-storage": (.dataBackup, .storage),
+                    "sub-backupsync": (.dataBackup, .backupSync), "sub-selfhostedpush": (.lab, .selfHostedPush), "sub-storage": (.dataBackup, .storage),
                     "sub-applehealth": (.dataBackup, .appleHealth), "sub-datasources": (.dataBackup, .dataSources),
                     "sub-testcentre": (.help, .testCentre), "sub-limitations": (.help, .noopLimitations),
                     "sub-equipment": (.training, .equipment), "sub-exercisemedia": (.training, .exerciseMedia),
@@ -222,9 +227,8 @@ struct RootTabView: View {
                     "ecg": (1, { $0.append(MoreDestination.ecg) }), "body": (1, { $0.append(MoreDestination.body) }), "ageless": (1, { $0.append(MoreDestination.ageless) }),
                     "labbook": (1, { $0.append(MoreDestination.labBook) }), "breathe": (1, { $0.append(MoreDestination.breathe) }), "explore": (1, { $0.append(MoreDestination.explore) }),
                     "compare": (1, { $0.append(MoreDestination.compare) }), "trends": (1, { $0.append(TabRoute.trends) }), "metric-hrv": (1, { $0.append(TabRoute.metric("hrv")) }),
-                    "focus-fitness": (1, { $0.append(ForgeRoute.focus(.fitness)) }), "focus-sleep": (1, { $0.append(ForgeRoute.focus(.sleep)) }),
-                    "focus-vitals": (1, { $0.append(ForgeRoute.focus(.vitals)) }), "focus-body": (1, { $0.append(ForgeRoute.focus(.body)) }),
-                    "focus-mind": (1, { $0.append(ForgeRoute.focus(.mind)) }), "focus-more": (1, { $0.append(ForgeRoute.focus(.more)) }), "fullday": (1, { $0.append(TabRoute.fullDayChart) }), "food": (1, { $0.append(ForgeRoute.food) }),
+                    "vitalbands": (1, { $0.append(ForgeRoute.vitalBands) }), "inbox": (0, { $0.append(ForgeRoute.inbox) }),
+                    "fullday": (1, { $0.append(TabRoute.fullDayChart) }), "food": (1, { $0.append(ForgeRoute.food) }),
                     "alarms": (3, { $0.append(MoreDestination.alarms) }), "devices": (0, { $0.append(MoreDestination.devices) }), "backup": (0, { $0.append(MoreDestination.backupSync) }),
                     "datasources": (0, { $0.append(MoreDestination.dataSources) }), "automations": (0, { $0.append(MoreDestination.automations) }),
                     "howitworks": (0, { $0.append(MoreDestination.howItWorks) })]
@@ -378,7 +382,21 @@ struct RootTabView: View {
             }
         }
         .coachCover(isPresented: $showCoach, coach: coach, halfSheet: forgeDesign)
+        // Tab and page survive a restart (navigation round 2026-12-17). A launch that names its own tab or page (the
+        // screenshot harness) keeps it.
+        .onAppear {
+            guard !shellRestored else { return }
+            shellRestored = true
+            let args = CommandLine.arguments
+            guard forgeDesign, !args.contains("--demo-tab"), !args.contains("--demo-route") else { return }
+            if [0, 1, 2, 3, Self.forgeNutritionTag].contains(storedTab) { selectedTab = storedTab }
+            tabPaths = ForgeShellMemory.decode(storedPaths, into: tabPaths)
+        }
+        .onChange(of: selectedTab) { _, tab in if shellRestored, tab != 4 { storedTab = tab } }
+        .onChange(of: tabPaths) { _, paths in if shellRestored { storedPaths = ForgeShellMemory.encode(paths) } }
         .environment(\.forgeOpenCoach, pageCoachOpener)
+        // The plus in every tab's header (decision 11) opens the same Add entry sheet as Today's.
+        .environment(\.forgeOpenLog, ForgeLogOpener { withAnimation(Self.sheetEase) { quickAction = .forgeLog } })
         .confirmationDialog("Let the coach use your data for this?",
                             isPresented: Binding(get: { pendingAsk != nil }, set: { if !$0 { pendingAsk = nil } }),
                             titleVisibility: .visible) {
@@ -476,6 +494,8 @@ struct RootTabView: View {
                         switch route {
                         case .settings: ForgeSettingsView(closes: false) { MoreDeviceRow(model: model) }
                         case .badges: GoalBadgesView()
+                        case .learned: LearnedAboutYouView()
+                        case .yourData: YourDataView()
                         }
                     }
                     .navigationDestination(for: MoreDestination.self) { route in
@@ -485,10 +505,6 @@ struct RootTabView: View {
                     }
                     .navigationDestination(for: ForgeSettingsRoute.self) { route in
                         switch route {
-                        case .allFeatures:
-                            moreIndexContent
-                                .noopCardKind(.navigation)
-                                .navigationBarTitleDisplayMode(.inline)
                         case .scoringGuide:
                             ForgeHowScoresView(onClose: {
                                 if !tabPaths[4].isEmpty { tabPaths[4].removeLast() }
@@ -1131,10 +1147,11 @@ struct RootTabView: View {
             // Straight to adding, as the Health card's button; the page itself is one tap back.
             case .energy: pushOnToday(ForgeRoute.foodAdd)
             case .sleep:
-                // The full Sleep screen with the add sheet open. It used to open the tab and stop there,
-                // so "Add entry, Sleep" promised something that did not exist (reported 2026-11-20).
+                // The Sleep tab with its own add sheet open (navigation round 2026-12-17): the old sleep page is
+                // no longer the way in. Before 2026-11-20 this opened the tab and stopped there.
                 withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 }
-                tabPaths[3] = NavigationPath([TabRoute.sleepAdd])
+                tabPaths[3] = NavigationPath()
+                router.presentSleepAdd = true
             case .labMarkers: routedPillar = .labBook
             }
         }
@@ -1346,12 +1363,12 @@ struct RootTabView: View {
 /// (#198): a closure-destination push would bypass the path and be un-poppable on tab re-tap. The
 /// per-screen chrome the old inline links applied lives at the single `navigationDestination(for:)`
 /// registration in `moreTab`.
-enum MoreDestination: Hashable {
+enum MoreDestination: Hashable, Codable {
     case category(MoreCategory)
     case profile, devices, training
     case momentum
     case insightsHub, intelligence, coach, coachSettings, goalJourney, insights, explore, compare
-    case live, workouts, health, labBook, stress, breathe, rhythm, ecg, strength, cardio, trainingLoad
+    case live, workouts, labBook, stress, breathe, rhythm, ecg, strength, cardio, trainingLoad
     case body, energyPlan
     case ageless, rhythmAge
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, selfHostedPush, noopLimitations
@@ -1379,7 +1396,9 @@ enum MoreDestination: Hashable {
         // path update, not a nested NavigationAuthority update that poisons every later More-row tap.
         case .coachSettings:   CoachSettingsView(usesHostNavigation: true)
         case .goalJourney:     CoachGoalJourneyScreen()
-        case .insights:        InsightsView()
+        // One journal (navigation round 2026-12-17): the old Insights page with its experiments and activity costs
+        // is part of the new journal page now.
+        case .insights:        ForgeJournalView()
         case .explore:         MetricExplorerView()
         case .compare:         CompareView()
         case .live:            LiveView()
@@ -1389,8 +1408,8 @@ enum MoreDestination: Hashable {
         case .trainingLoad:    TrainingLoadView()
         case .body:            BodyView()
         case .energyPlan:      EnergyPlanView()
-        case .health:          HealthView()
-        case .ageless:         AgeLessScreen()
+        // Every route to AgeLess opens the new page.
+        case .ageless:         ForgeAgeLessView()
         case .rhythmAge:       RhythmAgeDetailView()
         case .labBook:         LabBookView()
         case .stress:          StressView()
@@ -1409,11 +1428,18 @@ enum MoreDestination: Hashable {
         case .automations:     AutomationsView()
         case .testCentre:      TestCentreView()
         case .siriShortcuts:   SiriShortcutsSettingsView()
-        case .powerSaving:     PowerSavingView()
+        // One "Strap" entry: battery and recording live on the strap page.
+        case .powerSaving:     ForgeStrapSettingsView { EmptyView() }
         case .settings:        SettingsView()
         case .howItWorks:      ForgeHelpView()
         case .settingsSearch(let query): SettingsView(searchSeed: query)
-        case .settingsPage(let page): SettingsPageDestination(page: page)
+        case .settingsPage(let page):
+            // The strap's settings, battery and recording are one page, whichever way search reaches them.
+            if page == .strap || page == .batteryRecording {
+                ForgeStrapSettingsView { EmptyView() }
+            } else {
+                SettingsPageDestination(page: page)
+            }
         }
     }
 }
@@ -1838,7 +1864,7 @@ extension RootTabView {
             "profile": .profile, "devices": .devices, "training": .training, "momentum": .momentum,
             "insightshub": .insightsHub, "intelligence": .intelligence, "coach": .coach, "coachsettings": .coachSettings,
             "goaljourney": .goalJourney, "insights": .insights, "explore": .explore, "compare": .compare, "live": .live,
-            "workouts": .workouts, "health": .health, "labbook": .labBook, "stress": .stress, "breathe": .breathe,
+            "workouts": .workouts, "labbook": .labBook, "stress": .stress, "breathe": .breathe,
             "rhythm": .rhythm, "ecg": .ecg, "strength": .strength, "cardio": .cardio,
             "trainingload": .trainingLoad, "body": .body, "energyplan": .energyPlan, "ageless": .ageless,
             "rhythmage": .rhythmAge, "fusedrecord": .fusedRecord, "applehealth": .appleHealth, "miband": .miBand,
@@ -1848,7 +1874,7 @@ extension RootTabView {
             "settings": .settings, "settingssearch": .settingsSearch("")]
         let tab: [String: TabRoute] = [
             "fulldaychart": .fullDayChart, "battery": .battery, "metricexplorer": .metricExplorer, "workouts": .workouts,
-            "datasources": .dataSources, "stress": .stress, "sleep": .sleep, "health": .health, "hydration": .hydration,
+            "datasources": .dataSources, "stress": .stress, "sleep": .sleep, "hydration": .hydration,
             "coupled": .coupled, "weight": .weight, "energy": .energy, "strength": .strength, "cardio": .cardio,
             "trainingload": .trainingLoad, "coach": .coach, "goals": .goals, "trends": .trends]
         if key.hasPrefix("more-"), let d = more[String(key.dropFirst(5))] { return (1, { $0.append(d) }) }

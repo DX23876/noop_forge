@@ -80,19 +80,10 @@ struct ForgeTrainingView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    // The same header as every tab (decision 11); the training settings moved from a sliders button
+                    // here into "All in Training" at the foot of the page.
                     ForgeLargeHeader(title: "Training", onProfile: onProfile) {
-                        ForgeCoachButton(page: .training, day: Repository.logicalDayKey(Date()))
-                        ForgeSearchButton()
-                        // Sliders, not a second gear: the header's own gear opens the app settings (photo round
-                        // 2026-12-08 showed two gears side by side).
-                        Button { settingsOpen = true } label: {
-                            Image(systemName: "slider.horizontal.3")
-                                .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                                .frame(width: 36, height: 36).forgeGlassCapsule()
-                                .frame(width: 44, height: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text(TrainingFlagshipText.trainingSettings))
+                        ForgeTabActions(tab: .training, page: .training, day: Repository.logicalDayKey(Date()))
                     }.id("forge-training-top")
                     // The tab is for acting (design round 2026-12-02): start, today's advice, every plan, the week,
                     // routines and recent sessions. Understanding lives one tap away, on Training Load and on
@@ -129,6 +120,7 @@ struct ForgeTrainingView: View {
                         case .history:
                             history
                         }
+                        ForgeAllInFooter(tab: .training, groups: ForgeAllIn.training(openSettings: { settingsOpen = true }))
                     }
                     .padding(.horizontal, 16)
                 }

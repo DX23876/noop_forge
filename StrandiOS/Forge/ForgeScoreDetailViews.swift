@@ -53,6 +53,8 @@ struct ForgeEffortDetailView: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
+                // A Lab switch adds rated strength sessions to Effort (decision 13): say so, with the way to it.
+                ForgeEffortLabNote()
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(effortStored.map { value -> LocalizedStringKey in

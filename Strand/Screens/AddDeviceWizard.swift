@@ -86,6 +86,8 @@ struct AddDeviceWizard: View {
     enum OuraStep { case gate, prep, pick, confirm, adopting, failed }
 
     @State private var step: Step = .type
+    /// The experimental brands are offered only with their Lab switch (decision 13).
+    @AppStorage(PuffinExperiment.experimentalDevicesKey) private var experimentalDevicesEnabled = false
     @State private var type: DeviceType?
     /// The Oura sub-flow step (only meaningful while `type == .oura`). Reset to `.gate` on each Oura entry.
     @State private var ouraStep: OuraStep = .gate
@@ -398,21 +400,23 @@ struct AddDeviceWizard: View {
                     subtitle: String(localized: "Treadmill, indoor bike, rower or cross-trainer (Bluetooth FTMS)"))
 
             // EXPERIMENTAL tier — clearly labelled, opt-in, best-effort. Each is honest about what it can
-            // actually read; none fabricates data.
-            Text("Experimental").strandOverline().padding(.top, 8)
-            experimentalTierNote
-            typeRow(.oura, icon: "circle.circle",
-                    title: String(localized: "Oura ring"),
-                    subtitle: String(localized: "Take over your ring locally. Beta. This replaces the Oura app."))
-            typeRow(.amazfit, icon: "waveform.path.ecg.rectangle",
-                    title: "Amazfit / Zepp",
-                    subtitle: String(localized: "Incl. Helio. Live heart rate where the band exposes it. Help us test."))
-            typeRow(.miBand, icon: "waveform.path.ecg",
-                    title: "Xiaomi Mi Band",
-                    subtitle: String(localized: "Live heart rate on bands that don't need pairing. Help us test."))
-            typeRow(.garmin, icon: "applewatch",
-                    title: String(localized: "Garmin watch"),
-                    subtitle: String(localized: "Uses the watch's Broadcast Heart Rate. We'll show you how."))
+            // actually read; none fabricates data. Offered only while the Lab switch is on (decision 13).
+            if experimentalDevicesEnabled {
+                Text("Experimental").strandOverline().padding(.top, 8)
+                experimentalTierNote
+                typeRow(.oura, icon: "circle.circle",
+                        title: String(localized: "Oura ring"),
+                        subtitle: String(localized: "Take over your ring locally. Beta. This replaces the Oura app."))
+                typeRow(.amazfit, icon: "waveform.path.ecg.rectangle",
+                        title: "Amazfit / Zepp",
+                        subtitle: String(localized: "Incl. Helio. Live heart rate where the band exposes it. Help us test."))
+                typeRow(.miBand, icon: "waveform.path.ecg",
+                        title: "Xiaomi Mi Band",
+                        subtitle: String(localized: "Live heart rate on bands that don't need pairing. Help us test."))
+                typeRow(.garmin, icon: "applewatch",
+                        title: String(localized: "Garmin watch"),
+                        subtitle: String(localized: "Uses the watch's Broadcast Heart Rate. We'll show you how."))
+            }
 
             whoopFirstNote
         }

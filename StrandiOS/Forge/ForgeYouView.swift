@@ -7,12 +7,16 @@ import StrandDesign
 enum ForgeYouRoute: Hashable {
     case settings
     case badges
+    /// "What Forge learned": what the answers taught the app, and how to correct it.
+    case learned
+    /// "Your data": export, backup and delete in one place.
+    case yourData
 }
 
-/// The page behind the profile photo (owner, 2026-12-05): the personal things that had no place in the
-/// five tabs, each as a large illustrated tile, and Settings as one quiet row at the foot. A feature that
-/// already lives in a tab (Live, alarms, AgeLess, stress, ECG, cycle, food) is not repeated here, so no
-/// screen has two homes. Every tile opens a page that already exists.
+/// The page behind the profile photo: only "me" (decision 10, 2026-12-17). The profile, journal and goals as the
+/// head, then what the app learned, the wearer's data, achievements, Settings and help as quiet rows. The tools that
+/// stood here as eight coloured tiles (breathing, compare, body, what works, momentum, explore, records) moved to the
+/// "All in" list of their tab, so no screen has two homes. Every row opens a page that already exists.
 struct ForgeYouView: View {
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.dismiss) private var dismiss
@@ -29,30 +33,22 @@ struct ForgeYouView: View {
                     ForgeYouFeatureTile(item: .journal, tall: true)
                     ForgeYouFeatureTile(item: .goals, tall: true)
                 }
-                // Everything else in one quiet grid, so the whole page fits one screen: progress first,
-                // then the records, then the tools.
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: NoopMetrics.space2), count: 4),
-                          spacing: NoopMetrics.space2) {
-                    ForEach(ForgeYouItem.grid) { ForgeYouFeatureTile(item: $0) }
+                ForgeGroup {
+                    row(ForgeYouRoute.learned, symbol: "lightbulb", title: String(localized: "What Forge learned"),
+                        subtitle: String(localized: "What your answers taught the app"))
+                    ForgeRowDivider()
+                    row(ForgeYouRoute.yourData, symbol: "externaldrive", title: String(localized: "Your data"),
+                        subtitle: String(localized: "Export, backup and delete"))
+                    ForgeRowDivider()
+                    row(ForgeYouRoute.badges, symbol: "medal", title: String(localized: "Achievements"),
+                        subtitle: String(localized: "Badges and records"))
                 }
-                NavigationLink(value: ForgeYouRoute.settings) {
-                    HStack(spacing: NoopMetrics.space3) {
-                        Image(systemName: "gearshape")
-                            .font(.system(size: 17, weight: .regular))
-                            .foregroundStyle(ForgeColor.secondary)
-                        Text("Settings").font(.system(.body)).foregroundStyle(ForgeColor.text)
-                        Spacer(minLength: NoopMetrics.space2)
-                        Image(systemName: "chevron.right")
-                            .font(.system(.footnote, weight: .semibold))
-                            .foregroundStyle(ForgeColor.tertiary)
-                    }
-                    .padding(.horizontal, NoopMetrics.space4)
-                    .padding(.vertical, 14)
-                    // Follows Card transparency and Reduce Transparency, as every card.
-                    .background(ForgeCardSurface(radius: 20, tone: StrandPalette.surfaceRaised))
-                    .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                ForgeGroup {
+                    row(ForgeYouRoute.settings, symbol: "gearshape", title: String(localized: "Settings"), subtitle: nil)
+                    ForgeRowDivider()
+                    row(MoreDestination.settingsPage(.help), symbol: "questionmark.circle", title: String(localized: "Help"),
+                        subtitle: String(localized: "Guides, tips and reporting a problem"))
                 }
-                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.top, NoopMetrics.space2)
@@ -68,6 +64,15 @@ struct ForgeYouView: View {
             .ignoresSafeArea()
         }
         .settingsHeader("You") { dismiss() }
+    }
+
+    /// One quiet row: the symbol in the page's one colour, so the page carries no rainbow (decision 10).
+    private func row<Route: Hashable>(_ route: Route, symbol: String, title: String, subtitle: String?) -> some View {
+        NavigationLink(value: route) {
+            ForgeRow(systemImage: symbol, tint: ForgeColor.secondary, title: title, subtitle: subtitle,
+                     compact: true, plainMark: true)
+        }
+        .buttonStyle(.plain)
     }
 
     /// The photo large, so the page reads as the person's own; a tap opens the profile. Beside it the strap's
@@ -173,27 +178,16 @@ private struct ForgeYouGroundFacts: View {
     }
 }
 
-/// One entry on the "You" page: its words, its colour, its picture and where it leads.
+/// One of the two large tiles on the "You" page: its words, its picture and where it leads.
 enum ForgeYouItem: String, Identifiable, CaseIterable {
-    case journal, goals, whatWorks, momentum, badges, records, body, breathe, explore, compare
+    case journal, goals
 
     var id: String { rawValue }
-
-    /// The small tiles, in reading order: progress, records, tools.
-    static let grid: [ForgeYouItem] = [.whatWorks, .momentum, .badges, .explore, .records, .body, .breathe, .compare]
 
     var title: String {
         switch self {
         case .journal: String(localized: "Journal")
         case .goals: String(localized: "My goals")
-        case .whatWorks: String(localized: "What works")
-        case .momentum: String(localized: "Momentum")
-        case .badges: String(localized: "Achievements")
-        case .records: String(localized: "Health records")
-        case .body: String(localized: "Body")
-        case .breathe: String(localized: "Breathe")
-        case .explore: String(localized: "Explore")
-        case .compare: String(localized: "Compare")
         }
     }
 
@@ -201,36 +195,11 @@ enum ForgeYouItem: String, Identifiable, CaseIterable {
         switch self {
         case .journal: String(localized: "Habits and experiments")
         case .goals: String(localized: "Week, month and long term")
-        // The small tiles carry these under their names, so each says in a few words what the page behind
-        // it holds: the habits that go with Charge, the ranked list of what to do next, badges with personal
-        // records, every measure's history, the lab values the wearer keeps, dated body measurements, the
-        // paced-breathing trainer, and two to four measures on one chart.
-        case .whatWorks: String(localized: "What goes with your scores")
-        case .momentum: String(localized: "What is next")
-        case .badges: String(localized: "Badges and records")
-        case .records: String(localized: "Your lab values")
-        case .body: String(localized: "Weight and measurements")
-        case .breathe: String(localized: "Paced breathing")
-        case .explore: String(localized: "Every measure")
-        case .compare: String(localized: "Measures side by side")
         }
     }
 
-    /// Each entry's own colour, the one its illustration is drawn in, so tile and picture belong together.
-    var tint: Color {
-        switch self {
-        case .journal: ForgeColor.effort
-        case .goals: ForgeColor.charge
-        case .whatWorks: ForgeColor.fat
-        case .momentum: ForgeColor.trainingAccent
-        case .badges: StrandPalette.metricAmber
-        case .records: ForgeColor.protein
-        case .body: ForgeColor.cycleFollicular
-        case .breathe: ForgeColor.nutrientSea
-        case .explore: ForgeColor.carbs
-        case .compare: ForgeColor.rest
-        }
-    }
+    /// One colour for both, the accent: the page is the person's, not a set of coloured tools.
+    var tint: Color { ForgeColor.accent }
 
     /// The illustration in the asset catalogue. Until it is there the tile shows `symbol` instead.
     var artName: String { "youArt_\(rawValue)" }
@@ -239,14 +208,6 @@ enum ForgeYouItem: String, Identifiable, CaseIterable {
         switch self {
         case .journal: "book.closed.fill"
         case .goals: "flag.fill"
-        case .whatWorks: "lightbulb.fill"
-        case .momentum: "bolt.horizontal.fill"
-        case .badges: "medal.fill"
-        case .records: "testtube.2"
-        case .body: "figure.stand"
-        case .breathe: "wind"
-        case .explore: "safari.fill"
-        case .compare: "scalemass.fill"
         }
     }
 }
@@ -266,14 +227,6 @@ struct ForgeYouFeatureTile: View {
             switch item {
             case .journal: link(MoreDestination.insights)
             case .goals: link(TabRoute.goals)
-            case .whatWorks: link(MoreDestination.insightsHub)
-            case .momentum: link(MoreDestination.momentum)
-            case .badges: link(ForgeYouRoute.badges)
-            case .records: link(MoreDestination.labBook)
-            case .body: link(MoreDestination.body)
-            case .breathe: link(MoreDestination.breathe)
-            case .explore: link(MoreDestination.explore)
-            case .compare: link(MoreDestination.compare)
             }
         }
         .accessibilityElement(children: .ignore)

@@ -72,19 +72,9 @@ struct ForgeFoodView: View {
                 if let onProfile {
                     // No day beside the title: the day row right below already names it, and two readouts of one
                     // fact must not be able to disagree.
+                    // The same header as every tab (decision 11); Food data is listed under "All in Nutrition".
                     ForgeLargeHeader(title: "Nutrition", subtitle: "", onProfile: onProfile) {
-                        ForgeCoachButton(page: .nutrition, day: model.day)
-                        ForgeSearchButton()
-                        // The page's own settings in the header, as on Training: Food data was reachable only from the
-                        // bottom of the day or from the add sheet (photo round 2026-12-08).
-                        Button(action: openSettings) {
-                            Image(systemName: "slider.horizontal.3")
-                                .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                                .frame(width: 36, height: 36).forgeGlassCapsule()
-                                .frame(width: 44, height: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text("Food data"))
+                        ForgeTabActions(tab: .nutrition, page: .nutrition, day: model.day)
                     }
                     .padding(.horizontal, -16)
                     // Once the page scrolls, the status bar gets the tabs' backdrop; at rest the picture keeps the
@@ -106,6 +96,10 @@ struct ForgeFoodView: View {
                 switch section {
                 case .day: daySection
                 case .history: historySection
+                }
+                // As the tab's root only: pushed from elsewhere the page is one day's food, not the tab.
+                if onProfile != nil {
+                    ForgeAllInFooter(tab: .nutrition, groups: ForgeAllIn.nutrition(openSettings: openSettings))
                 }
             }
             .padding(.horizontal, 16)

@@ -7,14 +7,16 @@ import StrandCore
 // several. Each row opens the page that already holds those controls, so no setting moves or disappears;
 // only the index gets shorter.
 
-/// Strap: the connection, recording and battery and heart-rate sharing on one page, with what the strap
-/// does on a double-tap one tap further. Before, these were three top-level Settings rows.
+/// Strap: the one entry for the strap (navigation round 2026-12-17): syncing its history, the connection,
+/// recording and battery, what it does on a double-tap, the devices and heart-rate sharing. Before, these were
+/// four rows in Settings, and "Sync now" stood only on the Health Monitor.
 struct ForgeStrapSettingsView<DeviceRow: View>: View {
     @ViewBuilder var deviceRow: () -> DeviceRow
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                SyncStatusSection()
                 SettingsView(embedded: [.strap])
                 PowerSavingView(embedded: true)
                 SettingsList {
@@ -43,7 +45,8 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
     }
 }
 
-/// Devices and data sources: everything that feeds NOOP and where the steps come from.
+/// Data sources: the imports and readers that feed NOOP and where the steps come from. The devices themselves are
+/// under Strap.
 struct ForgeDevicesSourcesView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var intelligence: IntelligenceEngine
@@ -52,10 +55,7 @@ struct ForgeDevicesSourcesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                SettingsList {
-                    link(.devices, "sensor.tag.radiowaves.forward.fill", .blue, Text("Devices"),
-                         info: Text("Strap, chest strap, ring, Apple Watch"))
-                }
+                // Devices are one tap from Strap, their one home (navigation round 2026-12-17).
                 SettingsListGroup(title: "Bring in history") {
                     link(.dataSources, "square.and.arrow.down.fill", .indigo, Text("Imports"))
                     link(.appleHealth, "heart.fill", .red, Text(verbatim: "Apple Health"))

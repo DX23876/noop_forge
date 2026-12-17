@@ -144,7 +144,15 @@ struct InsightsView: View {
 
     /// The journal page's state (journal plan 2026-12-07): the day it shows, the entries and the stored
     /// effects. Every rule behind it lives in the core.
-    @StateObject private var journal = JournalBookModel()
+    @StateObject private var ownJournal = JournalBookModel()
+    /// Set when the page is part of the journal page (`ForgeJournalView`, navigation round 2026-12-17): the day card
+    /// and the reminder are the host's, and this view adds the experiments, the effects, the activity costs, the
+    /// relationships and the caffeine card under them, reading the host's journal.
+    var hostJournal: JournalBookModel? = nil
+    /// The host journal's revision, so a write on the host's day card reloads the sections here.
+    var hostRevision: Int = 0
+    private var journal: JournalBookModel { hostJournal ?? ownJournal }
+    private var embedded: Bool { hostJournal != nil }
 
     // MARK: Loaded state
 
@@ -214,6 +222,16 @@ struct InsightsView: View {
     private var sectionGap: CGFloat { max(0, NoopMetrics.sectionSpacing - 20) }
 
     var body: some View {
+        withLoadHooks(Group {
+            if embedded {
+                LazyVStack(alignment: .leading, spacing: 20) { sections }
+            } else {
+                scaffold
+            }
+        })
+    }
+
+    private var scaffold: some View {
         ScreenScaffold(title: NoopVisualStyle.skin == .forge ? "What works" : "Insights",
                        subtitle: NoopVisualStyle.skin == .forge ? "Patterns in your own data: association, not cause." : "Interrogate what affects what.",
                        // PERF (scroll): the sections below are DIRECT children of the scaffold's
@@ -226,6 +244,12 @@ struct InsightsView: View {
                        // tabs carry, so Insights sits in one atmosphere ("the options change, not the page").
                        // Static + non-interactive; the cards below sit on the opaque canvas and stay legible.
                        topBackground: liquidScaffoldSky()) {
+            sections
+        }
+    }
+
+    /// The page's sections; the journal day card and its reminder only when the page stands alone.
+    @ViewBuilder private var sections: some View {
             // v5: a single row into the "What moves you" hub, the lag-aware ranked-effect feed
             // + alcohol/caffeine dose-response. Reachable as its own destination too; this is the
             // honest in-Insights entry point.
@@ -233,17 +257,19 @@ struct InsightsView: View {
                 whatMovesYouLink
                     .padding(.bottom, sectionGap)
             }
-            if NoopVisualStyle.skin == .forge {
+            if NoopVisualStyle.skin == .forge && !embedded {
                 ForgeSectionHeading("Journal")
                     .padding(.bottom, NoopMetrics.space2)
             }
             // Native logging, always reachable and deliberately OUTSIDE the `loaded` gate: the day card reads
             // the one day it shows by itself (with the day check that used to be the separate mood card), so it
             // is usable while the history read behind the sections below is still running.
-            JournalDayCard(model: journal, dayOffset: $journalDayOffset, dayAnchor: currentDayKey)
-                .padding(.bottom, NoopMetrics.gap)
-            NoopCard { JournalReminderRow() }
-                .padding(.bottom, sectionGap)
+            if !embedded {
+                JournalDayCard(model: journal, dayOffset: $journalDayOffset, dayAnchor: currentDayKey)
+                    .padding(.bottom, NoopMetrics.gap)
+                NoopCard { JournalReminderRow() }
+                    .padding(.bottom, sectionGap)
+            }
             // Caffeine window (#526), log an intake + a rough on-device "still active" hint.
             // Self-contained (owns its own UserDefaults-backed store); sits in the same
             // "log today" block. Opt-in: shows nothing until the user logs an intake.
@@ -277,13 +303,18 @@ struct InsightsView: View {
                         .padding(.top, sectionGap)
                 }
             }
-        }
+    }
+
+    /// The loading and refresh hooks, the same for the page alone and inside the journal page.
+    private func withLoadHooks<V: View>(_ content: V) -> some View {
+        content
         // #860 item 4: key on the data-refresh seq AND today's day-key, so the journal re-loads both on a
         // data change and the moment the calendar day rolls over (driven by the foreground/appear refresh
         // of `currentDayKey` below), so yesterday's answers leave "Today" and the new day starts fresh.
         .task(id: InsightsLoadKey(seq: repo.refreshSeq, dayKey: currentDayKey)) { await load(allowCache: true) }
         // The journal page wrote something: the derived half below catches up (debounced).
         .onChangeCompat(of: journal.revision) { _ in journalChanged() }
+        .onChangeCompat(of: hostRevision) { _ in journalChanged() }
         // The experiment memo's other inputs are its own controls: the picked behaviour and outcome, the
         // start day, and the two window lengths. (behaviours / outcomeByKey change only at load, which
         // recomputes it directly.)
@@ -302,7 +333,7 @@ struct InsightsView: View {
             // #656: honour a day the Today journal widget deep-linked to (tapping a bar opens the journal
             // at THAT day). Consumed once on arrival, then cleared. The offset change is what reloads that
             // day's answers (the `.onChangeCompat` above); the `.task` keys on the day-key, not the offset.
-            if let day = router.pendingJournalDayOffset {
+            if !embedded, let day = router.pendingJournalDayOffset {
                 journalDayOffset = day
                 router.pendingJournalDayOffset = nil
             }

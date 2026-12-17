@@ -6,8 +6,9 @@ import StrandAnalytics
 import WhoopStore
 import StrandCore
 
-/// Routes that only exist in the redesign. Registered on the redesign's tab stacks next to `TabRoute`.
-enum ForgeRoute: Hashable {
+/// Routes that only exist in the redesign. Registered on the redesign's tab stacks next to `TabRoute`. `Codable` so a
+/// tab's open page survives a restart (`ForgeShellMemory`).
+enum ForgeRoute: Hashable, Codable {
     case charge
     /// Effort as the Today ring shows it, with the Charge its target comes from.
     case effort(stored: Double?, charge: Double?)
@@ -21,8 +22,12 @@ enum ForgeRoute: Hashable {
     case search
     /// The redesigned AgeLess page. Routing this case to `AgeLessScreen()` restores the shipped page.
     case ageless
-    /// One of the Health tab's focus areas.
-    case focus(ForgeFocusArea)
+    /// Each vital on its band against the wearer's usual (it was the Health tab's "Heart and vitals" area page).
+    case vitalBands
+    /// One logged strength session, opened from the Strength page's recent list.
+    case strengthSession(workoutId: String)
+    /// Letters from the coach and app messages, one inbox (the bell's sheet, as a page for search).
+    case inbox
     /// One workout's detail page, straight from a list (the shipped route goes through the old list first).
     case workout(startTs: Int, sport: String)
     /// The cycle page: dial, logging, phase cards, nightly temperature and calendar.
@@ -49,7 +54,9 @@ extension View {
             case .weekPlan: ForgeWeekPlanView(onAsk: onAsk)
             case .search: ForgeSearchView()
             case .ageless: ForgeAgeLessView()
-            case .focus(let area): ForgeFocusView(area: area)
+            case .vitalBands: ForgeVitalBandsPage()
+            case .strengthSession(let id): ForgeStrengthSessionHost(workoutId: id)
+            case .inbox: ForgeInboxPage()
             case .workout(let startTs, let sport): ForgeWorkoutDetailHost(startTs: startTs, sport: sport)
             case .cycle: ForgeCycleView()
             case .food: ForgeFoodView(onAsk: onAsk)

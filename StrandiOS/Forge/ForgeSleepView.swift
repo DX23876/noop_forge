@@ -60,8 +60,7 @@ struct ForgeSleepView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     ForgeLargeHeader(title: "Sleep", onProfile: onProfile) {
-                        ForgeCoachButton(page: .sleep, day: wakeKey)
-                        ForgeSearchButton()
+                        ForgeTabActions(tab: .sleep, page: .sleep, day: wakeKey)
                     }.id("forge-sleep-top")
                     VStack(alignment: .leading, spacing: 14) {
                         // The page as one story (owner, 2026-11-28): last night, the night in detail, tonight, the
@@ -120,6 +119,7 @@ struct ForgeSleepView: View {
                         if !repo.dismissedSleepManagementWindows().isEmpty {
                             ForgeSleepPeriodsLink(appModel: appModel)
                         }
+                        ForgeSleepAllIn()
                     }
                     .padding(.horizontal, 16)
                 }
@@ -137,6 +137,7 @@ struct ForgeSleepView: View {
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .sleepNightEditing(editor)
+        .forgeSleepAddRequest(editor)
         // An add refused for lying on top of a stored sleep offers that sleep. This page browses one night
         // at a time, so it moves to the night that holds the onset and opens the editor there.
         .onChange(of: editor.jumpToSleepStart) { target in
