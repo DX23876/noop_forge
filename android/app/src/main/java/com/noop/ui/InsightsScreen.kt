@@ -251,6 +251,8 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
 
         // --- The journal page: the day check, the entries by category, sets and the two taps a day needs ---
         item { JournalDayCard(journal, dayOffset, onDayOffset = { dayOffset = it }, dayAnchor = currentDayKey) }
+        // The journal's undo bar (decision 7, 2026-12-17), under the day it acts on: a removed intake waits on it.
+        item { com.noop.ui.forge.ForgeUndoBarHost(journal.undo) }
 
         item { com.noop.ui.forge.JournalNotificationsCard() }
 

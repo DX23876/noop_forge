@@ -97,6 +97,7 @@ internal fun ForgeJournalPage(
             JournalCard(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onWhatWorks)) { WhatWentTogether(journal) }
             SettingsShortcutTarget(scroll, showNotifications) { JournalNotificationsCard() }
         }
+        ForgeUndoBarHost(journal.undo, Modifier.align(Alignment.BottomCenter))
     }
 }
 

@@ -144,10 +144,11 @@ fun rememberForgeUndoState(): ForgeUndoState {
 
 /**
  * The bar at the bottom of a screen: what was deleted and Undo, or a failed delete's notice. Writes a waiting delete
- * when the screen goes away or the app stops. Calm chrome: a raised surface, no glow.
+ * when the screen goes away or the app stops. Calm chrome: a raised surface, no glow. A sheet over a screen that hosts
+ * the same state passes `commitsOnLeave = false`: closing the sheet leaves the bar to the screen below (iOS likewise).
  */
 @Composable
-fun ForgeUndoBarHost(state: ForgeUndoState, modifier: Modifier = Modifier) {
+fun ForgeUndoBarHost(state: ForgeUndoState, modifier: Modifier = Modifier, commitsOnLeave: Boolean = true) {
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(state, lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -156,7 +157,7 @@ fun ForgeUndoBarHost(state: ForgeUndoState, modifier: Modifier = Modifier) {
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            state.commitNow()
+            if (commitsOnLeave) state.commitNow()
         }
     }
     // The last notice stays drawn while the bar slides away.

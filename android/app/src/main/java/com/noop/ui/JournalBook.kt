@@ -190,6 +190,12 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
     var unsorted by mutableStateOf<List<CoreJournal.Unsorted>>(emptyList()); private set
     /** The day's intakes by entry id, one chip each under a yes. */
     var intakes by mutableStateOf<Map<String, List<CoreJournal.Intake>>>(emptyMap()); private set
+    /** The intakes as stored, before those waiting on the undo bar are left out of [intakes]. */
+    private var storedIntakes: Map<String, List<CoreJournal.Intake>> = emptyMap()
+    /** Intakes whose removal waits on the shared undo bar (decision 7, 2026-12-17). */
+    private var hiddenIntakes: Set<String> = emptySet()
+    /** The undo bar of every journal screen that shows this state (`ForgeUndoBarHost(journal.undo)`). */
+    val undo = com.noop.ui.forge.ForgeUndoState(context.applicationContext)
     /** Every entry's question wordings (after merges), for "Asked as" and the wordings list. */
     var askedAs by mutableStateOf<Map<String, List<CoreJournal.AskedAs>>>(emptyMap()); private set
     /** The asked entries that tell least, first. */
@@ -244,7 +250,8 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
             Triple(CoreJournal.page(c, d), CoreJournal.stacks(c), CoreJournal.intakes(c, d))
         }
         if (this.day != d) return false
-        this.page = page; this.stacks = stacks; this.intakes = intakes
+        this.page = page; this.stacks = stacks; this.storedIntakes = intakes
+        publishIntakes()
         val active = page?.entries?.filter { it.active }?.map { it.id }?.toSet() ?: emptySet()
         suggestions = storedSuggestions().filter { it.behaviourId !in active }
         return true
@@ -323,6 +330,31 @@ class JournalBookState(private val context: Context, private val scope: Coroutin
         writeNow { CoreJournal.updateIntake(it, id, amount, unit, minute, duration) }
 
     suspend fun removeIntakeNow(id: String) = writeNow { CoreJournal.removeIntake(it, id) }
+
+    private fun publishIntakes() {
+        intakes = if (hiddenIntakes.isEmpty()) storedIntakes
+                  else storedIntakes.mapValues { (_, list) -> list.filter { it.id !in hiddenIntakes } }.filterValues { it.isNotEmpty() }
+    }
+
+    /**
+     * The intake leaves the page at once and is removed when the undo bar goes (decision 7, 2026-12-17; iOS
+     * `JournalBookModel.removeIntakeWithUndo`). Undo shows it again as it was; a removal that fails shows it again and
+     * says so.
+     */
+    fun removeIntakeWithUndo(id: String, label: String) {
+        hiddenIntakes = hiddenIntakes + id
+        publishIntakes()
+        undo.offer(context.getString(R.string.forge_b_removed, label),
+                   failure = context.getString(R.string.forge_b_not_removed_intake),
+                   undo = { hiddenIntakes = hiddenIntakes - id; publishIntakes() },
+                   commit = {
+                       var removed = false
+                       writeNow { removed = CoreJournal.removeIntake(it, id) }
+                       hiddenIntakes = hiddenIntakes - id
+                       publishIntakes()
+                       removed
+                   })
+    }
 
     fun clear(id: String) { val d = day; write { CoreJournal.clear(it, d, id) } }
     fun confirmAll() { val d = day; write { CoreJournal.confirmAll(it, d) } }
@@ -1328,6 +1360,7 @@ fun JournalMorningSheet(onDismiss: () -> Unit) {
                 JournalDayCard(state, dayOffset = 1, onDayOffset = {}, fixedDay = true,
                     title = stringResource(R.string.jb_how_was_yesterday), subtitle = stringResource(R.string.jb_morning_lead))
             }
+            com.noop.ui.forge.ForgeUndoBarHost(state.undo)
         }
     }
 }

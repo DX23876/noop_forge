@@ -157,16 +157,18 @@ struct ForgeUndoBar: View {
 }
 
 /// Hosts the bar at the bottom of a screen and writes a waiting delete when the screen goes away or the app leaves
-/// the foreground.
+/// the foreground. A sheet over a screen that hosts the same queue passes `commitsOnLeave: false`: closing the sheet
+/// then leaves the bar standing on the screen below instead of writing the delete.
 struct ForgeUndoBarHost: ViewModifier {
     @ObservedObject var queue: ForgeUndoQueue
+    var commitsOnLeave = true
     @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .bottom) { ForgeUndoBar(queue: queue) }
             .animation(.easeOut(duration: 0.2), value: queue.notice)
-            .onDisappear { queue.commitNow() }
+            .onDisappear { if commitsOnLeave { queue.commitNow() } }
             .onChange(of: scenePhase) { phase in
                 if phase == .background { queue.commitNow() }
             }
@@ -175,5 +177,7 @@ struct ForgeUndoBarHost: ViewModifier {
 
 extension View {
     /// The shared undo bar of `queue` at the bottom of this screen (see `ForgeUndoQueue`).
-    func forgeUndoBar(_ queue: ForgeUndoQueue) -> some View { modifier(ForgeUndoBarHost(queue: queue)) }
+    func forgeUndoBar(_ queue: ForgeUndoQueue, commitsOnLeave: Bool = true) -> some View {
+        modifier(ForgeUndoBarHost(queue: queue, commitsOnLeave: commitsOnLeave))
+    }
 }
