@@ -54,8 +54,10 @@ object MorningAdviceNotifier {
             // sent advice or one the budget or the mode ruled out is done for the day; one the sleep window, the
             // wind-down or the quiet hours held back is asked again on the next pass (`Decision.settles`).
             val id = "morningAdvice-${g.today}"
-            // One voice outside the app each morning, none once the app spoke inside (`ConversationGate`).
-            if (!ConversationGate.peek(id, "morningAdvice", "training", "morning")) {
+            // One voice outside the app each morning, none once the app spoke inside, and none while a morning voice
+            // before it is on (`ConversationGate`, decision 3).
+            if (!ConversationGate.holdsTheMorning(context, "morningAdvice") ||
+                !ConversationGate.voice("morningAdvice", id, mode = "peek").speak) {
                 prefs.edit().putString(TrainingGuidancePrefs.MORNING_ADVICE_DAY, g.today).apply()
                 return@runCatching
             }
@@ -63,13 +65,14 @@ object MorningAdviceNotifier {
             if (decision != null && !decision.settles) return@runCatching
             prefs.edit().putString(TrainingGuidancePrefs.MORNING_ADVICE_DAY, g.today).apply()
             if (decision != null && !decision.sends) return@runCatching
-            ConversationGate.ask(id, "morningAdvice", "training", "morning")
-            post(context, g.advice, id)
+            val answer = ConversationGate.voice("morningAdvice", id)
+            if (!answer.speak) return@runCatching
+            post(context, g.advice, id, answer)
         }
     }
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
-    private fun post(context: Context, a: CoreTrainingGuidance.Advice, id: String) {
+    private fun post(context: Context, a: CoreTrainingGuidance.Advice, id: String, answer: ConversationGate.Answer) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         ensureChannel(context)
         // The core's sentences where it gave them (the same as iOS and the Today card), the old resources otherwise.
@@ -99,7 +102,7 @@ object MorningAdviceNotifier {
             .setContentTitle(stance).setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(open).setAutoCancel(true)
-            .setCategory(NotificationCompat.CATEGORY_STATUS).setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_STATUS).stage(answer)
             .build()
         WristNotifications.post(context, CHANNEL, ID, n)
     }
@@ -110,7 +113,7 @@ object MorningAdviceNotifier {
             val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (mgr.getNotificationChannel(CHANNEL) != null) return
             mgr.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.forge_tg_morning_title),
-                NotificationManager.IMPORTANCE_LOW))
+                ConversationGate.importance("morningAdvice")))
         }
     }
 }

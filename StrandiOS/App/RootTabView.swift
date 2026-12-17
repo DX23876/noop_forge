@@ -686,6 +686,11 @@ struct RootTabView: View {
             case .journalYesterday:
                 showMorningJournal = true
                 router.requestedDestination = nil
+            case .healthTab:
+                // The vitals widget: the Health tab at its root under the new design, else the vitals on Today.
+                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = forgeDesign ? 1 : 0 }
+                if forgeDesign { tabPaths[1] = NavigationPath() } else { tabPaths[0] = NavigationPath([TabRoute.health]) }
+                router.requestedDestination = nil
             case nil:
                 break
             }
@@ -813,6 +818,8 @@ struct RootTabView: View {
                 case .todayDetail: LiquidTodayView()
                 // .lab is pushed onto the More tab's own stack (handled above); exhaustive fallback.
                 case .lab: SettingsView(initialPage: .lab)
+                // .healthTab switches to the Health tab (handled above); exhaustive fallback.
+                case .healthTab: TrendsView()
                 // .backupSync is pushed onto the More tab's own stack (handled above); exhaustive fallback.
                 case .backupSync: BackupSyncView()
                 // .howItWorks is pushed onto the More tab's own stack (handled above); exhaustive fallback.

@@ -51,6 +51,10 @@ object AppMessageNotifier {
             decision.holds && decision.until != null -> decision.until
             else -> null
         } ?: return true
+        // The dial, a pause, the voice's switch and the day's one budget (decision 3), asked for the day it goes out.
+        if (!ConversationGate.message(kind, "message.${posted.id}", fireAtSeconds = sendAt.takeIf { it > 0 }).speak) {
+            return true
+        }
         if (sendAt * 1000 <= now) {
             deliver(context, kind, posted.title, posted.body, notifId)
         } else {
@@ -105,6 +109,8 @@ object AppMessageNotifier {
             val urgent = kind == "battery-critical" || kind == "battery-bedtime" || kind == "night-missing" ||
                 kind == "illness"
             val bigText = if (kind == "illness") "$body\n${context.getString(R.string.illness_alert_disclaimer)}" else body
+            // The stage's loudness (decision 3): information arrives without a sound.
+            val stage = ConversationGate.voice("", "message.$kind", mode = "profile", message = kind)
             val n = NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(title)
@@ -115,6 +121,7 @@ object AppMessageNotifier {
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                 // The channel is IMPORTANCE_HIGH; an urgent message keeps the heads-up, the rest stay quieter.
                 .setPriority(if (urgent) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
+                .setSilent(!stage.sound)
                 .build()
             WristNotifications.post(context, notifId, n)
         }
@@ -331,8 +338,7 @@ object DailyLetterNotifier {
             // The letter is on the page either way; its notification asks the ledger, so a morning the app already
             // spoke inside gets no push (iOS `AppMessageNotifier.letterMayPush`).
             val morning = letter.kind == "morning-letter"
-            if (!ConversationGate.ask("letter.${letter.id}", letter.kind, if (morning) "night" else "day",
-                                      if (morning) "morning" else "evening", "news")) return
+            if (!ConversationGate.voice(if (morning) "morning-letter" else "evening-letter", "letter.${letter.id}").speak) return
             AppMessageNotifier.deliver(context, letter.kind, letter.title, letter.headline, NOTIF_ID)
         }
     }

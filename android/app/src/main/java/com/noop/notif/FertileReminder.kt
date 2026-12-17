@@ -97,6 +97,10 @@ class FertileReminderWorker(context: Context, parameters: WorkerParameters) : Co
             runCatching {
                 val notifications = NotificationManagerCompat.from(context)
                 if (!notifications.areNotificationsEnabled()) return
+                // The dial, a pause and its own switch govern it (decision 3, `ConversationGate`), asked when it fires.
+                val answer = ConversationGate.voice("cycle",
+                    "cycle.${if (eve) "eve" else "start"}.${java.time.LocalDate.now()}")
+                if (!answer.speak) return
                 val localized = AppLanguagePrefs.wrap(context)
                 val quiet = CyclePagePrefs.discreet(context)
                 context.getSystemService(NotificationManager::class.java).createNotificationChannel(
@@ -114,7 +118,7 @@ class FertileReminderWorker(context: Context, parameters: WorkerParameters) : Co
                     .setContentTitle(localized.getString(title)).setContentText(localized.getString(body))
                     .setVisibility(if (quiet) NotificationCompat.VISIBILITY_PRIVATE else NotificationCompat.VISIBILITY_PUBLIC)
                     .setContentIntent(pending).setAutoCancel(true)
-                    .setCategory(NotificationCompat.CATEGORY_REMINDER).build()
+                    .setCategory(NotificationCompat.CATEGORY_REMINDER).stage(answer).build()
                 WristNotifications.post(context, if (eve) EVE else START, 0, notification)
             }
         }

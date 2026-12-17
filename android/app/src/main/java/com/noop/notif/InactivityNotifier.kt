@@ -28,8 +28,11 @@ object InactivityNotifier {
             com.noop.ui.UpdateStore.from(context).postMessage("inactivity", title = context.getString(R.string.inactivity_title),
                                                             body = body)
         }
-        // Defensive: never let a notify() throw (revoked POST_NOTIFICATIONS, OEM quirk) crash the offload.
-        runCatching {
+        // One voice among the others (decision 3, `ConversationGate`), asked off the caller's thread since the ledger
+        // reads the store. Defensive: never let a notify() throw (revoked POST_NOTIFICATIONS, OEM quirk) crash it.
+        kotlin.concurrent.thread(name = "noop-inactivity-voice") { runCatching {
+            val answer = ConversationGate.voice("inactivity", "inactivity-nudge.${System.currentTimeMillis() / 60_000}")
+            if (!answer.speak) return@runCatching
             ensureChannel(context)
             val openApp = PendingIntent.getActivity(
                 context, 5,
@@ -43,10 +46,10 @@ object InactivityNotifier {
                 .setContentIntent(openApp)
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .stage(answer)
                 .build()
             WristNotifications.nudge(context, NOTIF_ID, n)
-        }
+        } }
     }
 
     private fun ensureChannel(context: Context) {

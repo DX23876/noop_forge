@@ -50,12 +50,13 @@ enum GoalNotifier {
 
     #if canImport(UserNotifications)
     private static func schedule(_ id: String, title: String, body: String, at date: Date) {
-        guard !isQuiet(date), !body.isEmpty else { return }
+        // The dial, a pause running then and the goals' own switch (decision 3, `VoiceGate`).
+        guard !isQuiet(date), !body.isEmpty, VoiceGate.mayPlan(.goals, at: date) else { return }
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.sound = .default
         content.threadIdentifier = "goals"
+        VoiceGate.dress(content, .goals, id: "goal.\(id)", planned: true)
         let comps = Calendar.autoupdatingCurrent.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))

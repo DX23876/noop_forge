@@ -118,6 +118,9 @@ class BodyReminderWorker(context: Context, parameters: WorkerParameters) : Corou
         runCatching {
             val notifications = NotificationManagerCompat.from(context)
             if (!notifications.areNotificationsEnabled()) return
+            // The dial, a pause and its own switch govern it (decision 3, `ConversationGate`), asked when it fires.
+            val answer = ConversationGate.voice("weight", "weight.${java.time.LocalDate.now()}${if (daily) "" else ".week"}")
+            if (!answer.speak) return
             val localized = AppLanguagePrefs.wrap(context)
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, localized.getString(R.string.forge_body_title), NotificationManager.IMPORTANCE_DEFAULT))
@@ -129,7 +132,8 @@ class BodyReminderWorker(context: Context, parameters: WorkerParameters) : Corou
                 .setContentText(localized.getString(if (daily) R.string.body_reminder_weigh_body else R.string.body_reminder_measure_body))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(localized.getString(
                     if (daily) R.string.body_reminder_weigh_body else R.string.body_reminder_measure_body)))
-                .setContentIntent(pending).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER).build()
+                .setContentIntent(pending).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .stage(answer).build()
             WristNotifications.post(context, if (daily) BodyMeasurementReminder.DAILY_ID else BodyMeasurementReminder.WEEKLY_ID, 0, notification)
         }
     }

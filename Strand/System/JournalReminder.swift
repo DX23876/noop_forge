@@ -78,16 +78,19 @@ enum JournalReminder {
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Journal")
-        content.sound = .default
         content.categoryIdentifier = category
         let logged = UserDefaults.standard.string(forKey: K.savedOn).map { Set([$0]) } ?? []
         let times = WeightTracker.reminderTimes(after: Date(), minutes: minutes, weekdays: [],
                                                 weighedInDays: logged, count: ahead)
         for (i, time) in times.enumerated() {
+            // The dial, a pause running at that time and the reminder's own switch (decision 3).
+            guard VoiceGate.mayPlan(.journal, at: time) else { continue }
             let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: time)
             let content = content.mutableCopy() as? UNMutableNotificationContent ?? content
             let day = day(askedAt: time)
             content.userInfo = [dayInfoKey: day]
+            VoiceGate.dress(content, .journal, id: "\(NotificationVoice.journal.rawValue).\(Repository.localDayKey(time))",
+                            planned: true)
             content.body = day == Repository.localDayKey(time)
                 ? String(localized: "How was today? Tap a face or open the journal.")
                 : String(localized: "How was yesterday? Tap a face or open the journal.")

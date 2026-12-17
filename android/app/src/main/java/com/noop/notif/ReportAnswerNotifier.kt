@@ -98,13 +98,17 @@ object ReportAnswerNotifier {
                 } else {
                     context.getString(statusRes(change.status))
                 }
+                // One voice among the others (decision 3): the dial, a pause and its own switch decide.
+                val answer = ConversationGate.voice("report-answers",
+                    "report.${change.code}.${if (change.answered) "answer" else change.status}")
+                if (!answer.speak) return@forEachIndexed
                 val n = NotificationCompat.Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_stat_heart)
                     .setContentTitle(context.getString(R.string.report_notice_title))
                     .setContentText(body)
                     .setContentIntent(open)
                     .setAutoCancel(true)
-                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .stage(answer)
                     .build()
                 WristNotifications.post(context, CHANNEL_ID, NOTIF_BASE + index, n)
             }

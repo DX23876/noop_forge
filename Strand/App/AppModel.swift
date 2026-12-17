@@ -2530,7 +2530,8 @@ final class AppModel: ObservableObject {
         let body = GoalReminderLines.steps.map { "\(base) \($0)" } ?? base
         AlertInbox.post(.inactivity, title: String(localized: "Move reminder"), message: body)
         #if os(iOS)
-        postWristAlert(identifier: "inactivity-nudge", title: String(localized: "Move reminder"), body: body)
+        postWristAlert(identifier: "inactivity-nudge", title: String(localized: "Move reminder"), body: body,
+                       voice: .inactivity)
         #endif
     }
 
@@ -2558,18 +2559,22 @@ final class AppModel: ObservableObject {
         let identifier = stressCheckInNotificationId
         let title = String(localized: "Stress check-ins")
         let body = String(localized: "Your HRV dipped while you were still. Want a minute to breathe?")
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            // Quiet (provisional) permission delivers too, as NOOP's other reminders do.
-            switch settings.authorizationStatus {
-            case .authorized, .provisional, .ephemeral: break
-            default: return
+        Task { @MainActor in
+            // One voice among the others (decision 3): the dial, a pause, its switch and the day's budget.
+            guard await VoiceGate.ask(.stress, id: "stress.\(Int(date.timeIntervalSince1970))", at: date) else { return }
+            let center = UNUserNotificationCenter.current()
+            center.getNotificationSettings { settings in
+                // Quiet (provisional) permission delivers too, as NOOP's other reminders do.
+                switch settings.authorizationStatus {
+                case .authorized, .provisional, .ephemeral: break
+                default: return
+                }
+                let content = UNMutableNotificationContent()
+                content.title = title
+                content.body = body
+                VoiceGate.dress(content, .stress)
+                center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
             }
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            content.sound = .default
-            center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
         }
         #endif
     }
@@ -2585,16 +2590,25 @@ final class AppModel: ObservableObject {
     /// Shared post path: gate on the wrist-alerts master, then deliver only if the OS already authorized
     /// notifications (no second system prompt , BatteryNotifier-style status-only check). A fresh
     /// identifier per category means a new alert replaces the old one rather than stacking.
-    private static func postWristAlert(identifier: String, title: String, body: String) {
+    /// `voice`: the ledger voice it speaks for (the move reminder), nil for the smart alarm's confirmation, which is an
+    /// alarm the wearer set and no voice the dial may silence (`NotificationExemption.smartAlarm`).
+    private static func postWristAlert(identifier: String, title: String, body: String,
+                                       voice: NotificationVoice? = nil) {
         guard UserDefaults.standard.bool(forKey: wristAlertsMasterKey) else { return }
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized else { return }
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            content.sound = .default
-            center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+        Task { @MainActor in
+            if let voice, !(await VoiceGate.ask(voice, id: "\(identifier).\(Int(Date().timeIntervalSince1970) / 60)")) {
+                return
+            }
+            let center = UNUserNotificationCenter.current()
+            center.getNotificationSettings { settings in
+                guard settings.authorizationStatus == .authorized else { return }
+                let content = UNMutableNotificationContent()
+                content.title = title
+                content.body = body
+                content.sound = .default
+                if let voice { VoiceGate.dress(content, voice) }
+                center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
+            }
         }
     }
     #endif

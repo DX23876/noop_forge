@@ -178,6 +178,9 @@ object GoalNoticeNotifier {
     private fun post(context: Context, id: Int, message: CoreGoals.Notice) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+            // One voice among the others (decision 3): the dial, a pause, the goals' own switch and the day's budget.
+            val answer = ConversationGate.voice("goals", "goal.$id.${java.time.LocalDate.now()}.${message.title.hashCode()}")
+            if (!answer.speak) return
             ensureChannel(context)
             val open = PendingIntent.getActivity(context, 7, appLaunchIntent(context),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -189,7 +192,7 @@ object GoalNoticeNotifier {
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .stage(answer)
             // The evening reminder: "Remind me in 1 hour", and "Tick off" when exactly one box is open.
             if (message.evening) {
                 if (message.tickGoalId != null && message.tickDay != null) {

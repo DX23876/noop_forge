@@ -1,4 +1,5 @@
 import XCTest
+import StrandDesign
 
 final class WidgetSnapshotTests: XCTestCase {
     func testAltStoreProvisionedGroupWinsOverBuildTimeIdentifier() {
@@ -192,5 +193,30 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertNil(morning.effortDisplay)
         XCTAssertEqual(morning.recovery, 65)
         XCTAssertEqual(morning.rest, 95)
+    }
+
+    /// A widget names a score's age by the watch's rule (`ScoreFreshness`): a carried night reads "Yesterday", and a
+    /// snapshot the app has not refreshed for a day and a half states no score at all.
+    func testAWidgetNamesTheAgeOfACarriedChargeAndHidesStaleScores() {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        let now = f.date(from: "2026-12-17 09:00")!
+        let today = WidgetSnapshot(recovery: 70, bpm: nil, batteryPct: nil, bonded: true, updated: now,
+                                   rest: 88, scoreDay: "2026-12-17")
+        XCTAssertNil(today.chargeAge(now: now))
+        XCTAssertNil(today.scoresAge(now: now))
+        let carried = WidgetSnapshot(recovery: 64, bpm: nil, batteryPct: nil, bonded: true, updated: now,
+                                     rest: 80, scoreDay: "2026-12-17", chargeDay: "2026-12-16", restDay: "2026-12-16")
+        XCTAssertEqual(carried.chargeAge(now: now), ScoreFreshness.text(scoreDay: "2026-12-16", asOf: now, now: now))
+        XCTAssertEqual(carried.forDisplay(now: now).recovery, 64, "a carried night is shown, with its age")
+        let later = now.addingTimeInterval(40 * 3600)
+        let stale = today.forDisplay(now: later)
+        XCTAssertNil(stale.recovery)
+        XCTAssertNil(stale.rest)
+        XCTAssertNotNil(today.chargeAge(now: later), "a stale score names its age")
+        // An older snapshot without its day claims no age while it is fresh.
+        let old = WidgetSnapshot(recovery: 70, bpm: nil, batteryPct: nil, bonded: true, updated: now)
+        XCTAssertNil(old.chargeAge(now: now))
     }
 }

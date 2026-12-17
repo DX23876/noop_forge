@@ -5,8 +5,9 @@ import StrandCore
 import WhoopStore
 
 /// The morning advice as one notification (Training Load plan, phase 2, Q16 and Q25): only when the wearer
-/// switched it on, once a day, as soon as last night is scored, and never while the coach's morning brief is
-/// on, which opens with the same advice. Default off, like every notification in the project.
+/// switched it on, once a day, as soon as last night is scored, and never while a morning voice before it (the
+/// coach's letter, its brief or its check-in, `NotificationVoice.morningOrder`) is on, which says the same morning.
+/// Default off, like every notification in the project.
 @MainActor
 enum MorningAdviceNotifier {
     static let identifier = "noop.morningAdvice"
@@ -14,7 +15,7 @@ enum MorningAdviceNotifier {
     /// Posts today's advice when it is ready and has not gone out today. The text is the one Today shows.
     static func postIfDue(_ guidance: TrainingGuidanceReader.Snapshot, store: WhoopStore,
                           defaults: UserDefaults = .standard) async {
-        guard defaults.bool(forKey: TrainingGuidancePrefs.morningAdviceKey), !CoachBriefScheduler.isEnabled,
+        guard defaults.bool(forKey: TrainingGuidancePrefs.morningAdviceKey), VoiceGate.morningOwner(over: .morningAdvice) == nil,
               guidance.advice.state == .ready,
               defaults.string(forKey: TrainingGuidancePrefs.morningAdviceDayKey) != guidance.today else { return }
         let hour = Calendar.current.component(.hour, from: Date())
@@ -26,8 +27,7 @@ enum MorningAdviceNotifier {
         // One voice outside the app each morning, none once the app spoke inside (plan "lebendig",
         // `ConversationLedger`): a morning the letter or the morning talk already holds needs no advice push.
         let book = ConversationLedger.Book(store: store)
-        let candidate = ConversationLedger.Candidate(id: id, kind: "morningAdvice", topic: "training", moment: .morning,
-                                                     channel: .push, priority: .progress, sort: .glance)
+        let candidate = NotificationVoice.morningAdvice.candidate(id: id)
         guard await book.peek(candidate, today: guidance.today).speaks else {
             defaults.set(guidance.today, forKey: TrainingGuidancePrefs.morningAdviceDayKey)
             return
@@ -41,8 +41,8 @@ enum MorningAdviceNotifier {
         let content = UNMutableNotificationContent()
         content.title = TrainingGuidanceText.headline(guidance.advice)
         content.body = TrainingGuidanceText.reason(guidance.advice)
-        content.sound = nil
         content.userInfo = [TrainingNotificationGate.userInfoKey: id]
+        VoiceGate.dress(content, .morningAdvice)
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: identifier, content: content,
                                                                                trigger: nil))
     }

@@ -40,6 +40,8 @@ enum StaleBatteryBackgroundScheduler {
                 // periodic wake keeps that window full while the app stays closed.
                 BodyMeasurementReminder.refresh()
                 JournalReminder.refresh()
+                // The dial's pause may have ended while the app stayed closed: its reminders come back.
+                await VoiceGate.refresh()
                 await operation()
                 guard !Task.isCancelled else { return }
                 completion.finish(success: true)

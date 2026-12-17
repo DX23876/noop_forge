@@ -68,8 +68,13 @@ enum FoodReminders {
             var when = calendar.dateComponents([.year, .month, .day], from: tomorrow)
             when.hour = minutes / 60
             when.minute = minutes % 60
-            center.add(UNNotificationRequest(identifier: morningId, content: content,
-                                             trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+            // The dial, a pause running then and the meal reminders' own switch (decision 3, `VoiceGate`).
+            let fire = calendar.date(from: when) ?? tomorrow
+            VoiceGate.dress(content, .food, id: "food.morning.\(Repository.localDayKey(fire))", planned: true)
+            if VoiceGate.mayPlan(.food, at: fire) {
+                center.add(UNNotificationRequest(identifier: morningId, content: content,
+                                                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+            }
         }
 
         if eveningOn, let gap = model.eveningGap(today: today) {
@@ -81,8 +86,11 @@ enum FoodReminders {
             // Never in the two hours before bed nor in quiet hours (`TrainingNotificationPolicy`): what one meal
             // could still do tonight is said in tomorrow morning's look back instead.
             if let fire = calendar.date(from: when), fire > now,
-               TrainingNotificationGate.decide(.foodReminder, id: "\(eveningId)-\(today)", at: fire).sends {
-                center.add(UNNotificationRequest(identifier: eveningId, content: eveningContent(gap),
+               TrainingNotificationGate.decide(.foodReminder, id: "\(eveningId)-\(today)", at: fire).sends,
+               VoiceGate.mayPlan(.food, at: fire) {
+                let content = eveningContent(gap)
+                VoiceGate.dress(content, .food, id: "food.evening.\(today)", planned: true)
+                center.add(UNNotificationRequest(identifier: eveningId, content: content,
                                                  trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
             }
         }

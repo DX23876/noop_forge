@@ -542,6 +542,7 @@ struct StrandiOSApp: App {
                         switch link {
                         case .sleep: router.openSleep()
                         case .detail(let route): router.openTodayDetail(route)
+                        case .healthTab: router.requestedDestination = .healthTab
                         }
                     }
                 }
@@ -638,6 +639,9 @@ struct StrandiOSApp: App {
                 // the check-in is on and set to .afterWake; keeps the repeating trigger in step with the
                 // user's actual wake time rather than a clock time that drifts out of sync.
                 Task { await CoachCheckIn.refreshDynamicScheduleIfNeeded(repo: model.repo) }
+                // The dial "How much should Forge say?" governs every notification (decision 3): read it, plan the
+                // reminders again when it changed, and count the planned ones that arrived while the app was away.
+                Task { await VoiceGate.refresh() }
                 // The food reminders are single notifications planned with their words; plan them again from
                 // the log as it now stands, so they keep coming without the Nutrition tab being opened.
                 Task { await FoodReminders.replan(repo: model.repo, profile: Repository.analyticsProfile(model.profile)) }
@@ -692,6 +696,8 @@ struct StrandiOSApp: App {
                 // Leaving the screen is the last moment NOOP is sure to be running: a swipe away ends it from
                 // here. Three hours on, with no sync since, the reminder shows.
                 model.rearmSyncReminder()
+                // A dial changed on the way out (a pause, "quiet") reaches the reminders planned ahead now.
+                Task { await VoiceGate.refresh() }
                 // Re-submit on every transition because iOS may discard an old best-effort request.
                 Task {
                     HealthWritebackBackgroundScheduler.updateSchedule(

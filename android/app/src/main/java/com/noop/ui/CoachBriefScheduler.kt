@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.notif.stage
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -191,6 +192,8 @@ object CoachBriefScheduler {
     private fun postBrief(context: Context, text: String) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+            // One voice says the morning, and the dial governs it (decision 3, `ConversationGate`).
+            val answer = briefVoice(context) ?: return
             ensureChannel(context)
             val body = oneLineSummary(text)
             val n = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -206,16 +209,24 @@ object CoachBriefScheduler {
                 )
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .stage(answer)
                 .build()
             com.noop.notif.WristNotifications.post(context, CHANNEL_ID, NOTIF_ID, n)
         }
+    }
+
+    /** The ledger's answer for today's brief, null when another morning voice holds the morning or the dial is quiet. */
+    private fun briefVoice(context: Context): com.noop.notif.ConversationGate.Answer? {
+        if (!com.noop.notif.ConversationGate.holdsTheMorning(context, "coach-brief")) return null
+        // A retry is the same saying of the day, so the ledger lets it replace the first.
+        return com.noop.notif.ConversationGate.voice("coach-brief", "coach-brief.${dayKey()}").takeIf { it.speak }
     }
 
     @SuppressLint("MissingPermission")
     private fun postUnavailable(context: Context) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+            val answer = briefVoice(context) ?: return
             ensureChannel(context)
             val n = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_heart)
@@ -229,7 +240,7 @@ object CoachBriefScheduler {
                 )
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .stage(answer)
                 .build()
             com.noop.notif.WristNotifications.post(context, CHANNEL_ID, NOTIF_ID_UNAVAILABLE, n)
         }

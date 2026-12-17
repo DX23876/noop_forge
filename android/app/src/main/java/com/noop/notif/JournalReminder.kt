@@ -111,6 +111,9 @@ class JournalReminderWorker(context: Context, parameters: WorkerParameters) : Co
         runCatching {
             val notifications = NotificationManagerCompat.from(context)
             if (!notifications.areNotificationsEnabled()) return
+            // The dial, a pause and its own switch govern it (decision 3, `ConversationGate`), asked when it fires.
+            val answer = ConversationGate.voice("journal", "journal.${java.time.LocalDate.now()}")
+            if (!answer.speak) return
             val localized = AppLanguagePrefs.wrap(context)
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, localized.getString(R.string.journal_reminder_title), NotificationManager.IMPORTANCE_DEFAULT))
@@ -120,7 +123,8 @@ class JournalReminderWorker(context: Context, parameters: WorkerParameters) : Co
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(localized.getString(R.string.journal_reminder_title))
                 .setContentText(localized.getString(R.string.journal_reminder_body))
-                .setContentIntent(pending).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER).build())
+                .setContentIntent(pending).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .stage(answer).build())
         }
     }
 
