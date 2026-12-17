@@ -838,10 +838,6 @@ extension SettingsPageContent {
         }
     }
 
-    /// One preference for leading identity icons and primary controls. Data visualisations, functional
-    /// glyphs, warnings, and destructive actions retain their own semantic colours.
-    @AppStorage(AppleInspiredColorsPrefs.enabledKey) var appleInspiredColors = AppleInspiredColorsPrefs.defaultEnabled
-
     var appIconColorToggle: some View {
         Toggle(isOn: $appleInspiredColors) {
             Text("Coloured icons")

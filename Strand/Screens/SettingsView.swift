@@ -128,6 +128,9 @@ struct SettingsPageContent: View, Equatable {
     @State var oversizeRestoreMessage = ""
 
     @AppStorage(AppModel.ouraAllDayLiveHRKey) var ouraAllDayLiveHREnabled = false   // item 27
+    /// One preference for leading identity icons and primary controls. Data visualisations, functional
+    /// glyphs, warnings, and destructive actions retain their own semantic colours.
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) var appleInspiredColors = AppleInspiredColorsPrefs.defaultEnabled
 
     /// #463 opt-in: score the intraday stress timeline against a PERSONAL cross-day baseline
     /// (`.baselineRelative`) instead of the day's own calm hours. Default off — the r≈0.6 margin is
