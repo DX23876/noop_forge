@@ -46,4 +46,9 @@
     <string name="e_delete_confirm_text">All strap data, logs, the coach and your settings are deleted. This cannot be undone. NOOP closes; when you open it again, it starts with setup.</string>
     <string name="e_delete_now">Delete everything</string>
     <string name="e_delete_failed">Nothing was deleted. Try again.</string>
+
+    <!-- Setup (iOS OnboardingWizard) -->
+    <string name="e_onboarding_restore">Restore from a backup</string>
+    <string name="e_onboarding_restore_note">Moving to a new device? Pick the backup file you made on the old one.</string>
+    <string name="e_onboarding_backup_warning">Deleting NOOP deletes everything it holds. Without a backup, a lost phone or a removed app means your history is gone.</string>
 </resources>
