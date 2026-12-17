@@ -2560,7 +2560,11 @@ final class AppModel: ObservableObject {
         let body = String(localized: "Your HRV dipped while you were still. Want a minute to breathe?")
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized else { return }
+            // Quiet (provisional) permission delivers too, as NOOP's other reminders do.
+            switch settings.authorizationStatus {
+            case .authorized, .provisional, .ephemeral: break
+            default: return
+            }
             let content = UNMutableNotificationContent()
             content.title = title
             content.body = body

@@ -38,6 +38,11 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
             completionHandler([.list])
             return
         }
+        // A stress check-in with NOOP open is already on screen as its card: into the list, no second banner.
+        if notification.request.identifier == AppModel.stressCheckInNotificationId {
+            completionHandler([.list])
+            return
+        }
         if let options = TrainingRestNotification.foregroundOptions(
             identifier: notification.request.identifier, loggerOnScreen: TrainingRestNotification.loggerOnScreen) {
             completionHandler(options)
