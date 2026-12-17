@@ -934,7 +934,7 @@
     <string name="l10n_updates_inbox_screen_new_6403f2b7">Novo</string>
     <string name="l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576">Novas notas de lançamento e novos dados chegarão aqui.</string>
     <string name="l10n_updates_inbox_screen_restore_to_today_77c7c8e5">Restaurar para hoje</string>
-    <string name="l10n_updates_inbox_screen_updates_c76d1807">Atualizações</string>
+    <string name="l10n_updates_inbox_screen_updates_c76d1807">Caixa de entrada</string>
     <string name="l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469">Está todo atualizado.</string>
     <string name="l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df">Ainda não há leitura esta semana</string>
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">Semana em revisão</string>
@@ -2401,7 +2401,7 @@
     <string name="raw_diag_export_log">Exportar registo passivo e registo da bracelete</string>
     <string name="ground_truth_marker_times">Marcador %1$s · Agora %2$s</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Verificar automaticamente</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Uma vez por dia, o NOOP pergunta ao GitHub o número da versão mais recente e deixa uma nota em Atualizações se existir uma mais recente. Não é enviado nada sobre si e nunca instala nada.</string>
+    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Uma vez por dia, o NOOP pergunta ao GitHub o número da versão mais recente e deixa uma nota na tua caixa de entrada se existir uma mais recente. Não é enviado nada sobre ti e nunca instala nada.</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">O NOOP %1$s está disponível</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">Tem a versão %1$s. Abra as Definições e use Procurar atualizações para ver as novidades e transferir a %2$s.</string>
     <string name="crash_recovery_title">O NOOP terminou inesperadamente</string>
@@ -4794,7 +4794,7 @@
     <string name="forge_gn_tick">Marcar</string>
     <string name="forge_gn_snooze">Lembrar daqui a 1 hora</string>
     <string name="forge_db_swipe">Desliza para mudar de dia</string>
-    <string name="forge_db_updates">Atualizações</string>
+    <string name="forge_db_updates">Caixa de entrada</string>
     <string name="forge_profile_edit">Editar</string>
     <string name="forge_profile_done">Concluído</string>
     <string name="forge_profile_birthday">Data de nascimento</string>
@@ -8623,6 +8623,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
         <item quantity="other">%1$d respostas</item>
     </plurals>
     <string name="messages_section_title">Mensagens</string>
+    <string name="letters_section_title">Cartas do coach</string>
     <string name="messages_put_away">Ocultar</string>
     <string name="messages_group_new">Novo</string>
     <string name="messages_group_week">Esta semana</string>
@@ -8761,7 +8762,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="chatgpt_welcome_title">Estás a usar o teu plano ChatGPT</string>
     <string name="chatgpt_welcome_message">O coach funciona agora com o teu plano ChatGPT. As respostas contam para os limites do plano e podes definir um teto para o NOOP em Gerir utilização.</string>
     <string name="chatgpt_welcome_ok">Percebi</string>
-    <string name="inbox_overline">CAIXA DE ENTRADA</string>
     <string name="inbox_unread">%1$d não lido</string>
     <string name="inbox_all_caught_up">Todos apanhados</string>
     <string name="inbox_empty_subtitle">O que há de novo na aplicação e nos teus dados</string>

@@ -1083,7 +1083,7 @@
     <string name="l10n_updates_inbox_screen_new_6403f2b7">New</string>
     <string name="l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576">New release notes and fresh data will land here.</string>
     <string name="l10n_updates_inbox_screen_restore_to_today_77c7c8e5">Restore to Today</string>
-    <string name="l10n_updates_inbox_screen_updates_c76d1807">Updates</string>
+    <string name="l10n_updates_inbox_screen_updates_c76d1807">Inbox</string>
     <string name="l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469">You\'re all caught up.</string>
     <string name="l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df">No readings this week yet</string>
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">Week in review</string>
@@ -2461,7 +2461,7 @@
     <string name="raw_diag_share">Share passive raw trace</string>
     <string name="raw_diag_export_log">Export passive trace + strap log</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Check automatically</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Once a day, NOOP asks GitHub for the latest version number and puts a note in Updates if there’s a newer one. Nothing about you is sent, and it never installs anything.</string>
+    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Once a day, NOOP asks GitHub for the latest version number and puts a note in your Inbox if there’s a newer one. Nothing about you is sent, and it never installs anything.</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">NOOP %1$s is available</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">You\'re on %1$s. Open Settings and use Check for updates to see what\'s new and download %2$s.</string>
     <string name="crash_recovery_title">NOOP stopped unexpectedly</string>
@@ -4861,7 +4861,7 @@
     <string name="forge_gn_tick">Tick off</string>
     <string name="forge_gn_snooze">Remind me in 1 hour</string>
     <string name="forge_db_swipe">Swipe to change day</string>
-    <string name="forge_db_updates">Updates</string>
+    <string name="forge_db_updates">Inbox</string>
     <string name="forge_profile_edit">Edit</string>
     <string name="forge_profile_done">Done</string>
     <string name="forge_profile_birthday">Date of birth</string>
@@ -8634,6 +8634,7 @@ Plotting each series as change from its own first reading puts them on one scale
         <item quantity="other">%1$d answers</item>
     </plurals>
     <string name="messages_section_title">Messages</string>
+    <string name="letters_section_title">Letters from the coach</string>
     <string name="messages_put_away">Put away</string>
     <string name="messages_group_new">New</string>
     <string name="messages_group_week">This week</string>
@@ -8762,7 +8763,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="chatgpt_welcome_title">You\'re using your ChatGPT plan</string>
     <string name="chatgpt_welcome_message">The coach now runs on your ChatGPT plan. Its replies count toward your plan\'s limits, and you can set a cap for NOOP under Manage usage.</string>
     <string name="chatgpt_welcome_ok">Got it</string>
-    <string name="inbox_overline">INBOX</string>
     <string name="inbox_unread">%1$d unread</string>
     <string name="inbox_all_caught_up">All caught up</string>
     <string name="inbox_empty_subtitle">What\'s new in the app and your data</string>

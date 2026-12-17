@@ -41283,7 +41283,7 @@
         }
       }
     },
-    "The bell and your notifications" : {
+    "The bell and your Inbox" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -41294,55 +41294,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Glocke und deine Mitteilungen"
+            "value" : "Die Glocke und dein Postfach"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La campana y tus notificaciones"
+            "value" : "La campana y tu buzón"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La cloche et tes notifications"
+            "value" : "La cloche et ta boîte de réception"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La campanella e le tue notifiche"
+            "value" : "La campanella e la tua posta in arrivo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzwonek i twoje powiadomienia"
+            "value" : "Dzwonek i Twoja skrzynka"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O sino e as tuas notificações"
+            "value" : "O sino e a tua caixa de entrada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Колокольчик и ваши уведомления"
+            "value" : "Колокольчик и «Входящие»"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "铃铛和你的通知"
+            "value" : "铃铛和你的收件箱"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "鈴鐺和你的通知"
+            "value" : "鈴鐺和你的收件匣"
           }
         }
       }
@@ -42435,7 +42435,7 @@
         }
       }
     },
-    "The bell at the top of Today glows orange when something new is waiting. Tap it to read your notifications." : {
+    "The bell at the top of Today glows orange when something new is waiting. Tap it to open your Inbox." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -42446,55 +42446,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Glocke oben auf Heute leuchtet orange, wenn etwas Neues wartet. Tippe darauf, um deine Mitteilungen zu lesen."
+            "value" : "Die Glocke oben auf Heute leuchtet orange, wenn etwas Neues wartet. Tippe darauf, um dein Postfach zu öffnen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La campana de la parte superior de Hoy se ilumina en naranja cuando hay algo nuevo. Tócala para leer tus notificaciones."
+            "value" : "La campana de la parte superior de Hoy se ilumina en naranja cuando hay algo nuevo. Tócala para abrir tu buzón."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La cloche en haut d'Aujourd'hui s'allume en orange quand quelque chose de nouveau t'attend. Touche-la pour lire tes notifications."
+            "value" : "La cloche en haut d'Aujourd'hui s'allume en orange quand quelque chose de nouveau t'attend. Touche-la pour ouvrir ta boîte de réception."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La campanella in alto in Oggi si illumina di arancione quando c'è qualcosa di nuovo. Toccala per leggere le notifiche."
+            "value" : "La campanella in alto in Oggi si illumina di arancione quando c'è qualcosa di nuovo. Toccala per aprire la posta in arrivo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzwonek u góry ekranu Dzisiaj świeci na pomarańczowo, gdy czeka coś nowego. Dotknij go, aby przeczytać powiadomienia."
+            "value" : "Dzwonek u góry ekranu Dzisiaj świeci na pomarańczowo, gdy czeka coś nowego. Dotknij go, aby otworzyć skrzynkę."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O sino no topo de Hoje fica laranja quando há algo novo à tua espera. Toca nele para ler as notificações."
+            "value" : "O sino no topo de Hoje fica laranja quando há algo novo à tua espera. Toca nele para abrir a caixa de entrada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Колокольчик вверху экрана «Сегодня» светится оранжевым, когда есть что-то новое. Коснитесь его, чтобы прочитать уведомления."
+            "value" : "Колокольчик вверху экрана «Сегодня» светится оранжевым, когда есть что-то новое. Коснись его, чтобы открыть «Входящие»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有新内容时，“今天”顶部的铃铛会亮起橙色。点它即可查看通知。"
+            "value" : "有新内容时，“今天”顶部的铃铛会亮起橙色。点它即可打开收件箱。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有新內容時，「今天」頂部的鈴鐺會亮起橙色。點它即可查看通知。"
+            "value" : "有新內容時，「今天」頂部的鈴鐺會亮起橙色。點它即可打開收件匣。"
           }
         }
       }
@@ -224208,60 +224208,60 @@
         }
       }
     },
-    "Dismiss to Updates" : {
+    "Move to Inbox" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In „Updates“ ablegen"
+            "value" : "Ins Postfach legen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descartar a Novedades"
+            "value" : "Mover al buzón"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignorer vers Nouveautés"
+            "value" : "Déplacer vers la boîte de réception"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ignora e vai agli aggiornamenti"
+            "value" : "Sposta nella posta in arrivo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zamknij, aby przejść do aktualizacji"
+            "value" : "Przenieś do skrzynki"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dispensar para atualizações"
+            "value" : "Mover para a caixa de entrada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отклонить в «Обновления»"
+            "value" : "Переместить во «Входящие»"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "忽略并转到「更新」"
+            "value" : "移到收件箱"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "忽略並轉到「更新」"
+            "value" : "移到收件匣"
           }
         }
       }
@@ -289993,64 +289993,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "InBody"
-          }
-        }
-      }
-    },
-    "INBOX" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "EINGANG"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BANDEJA"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BOÎTE DE RÉCEPTION"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "POSTA IN ARRIVO"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skrzynka odbiorcza"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CAIXA DE ENTRADA"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ВХОДЯЩИЕ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "收件箱"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "收件匣"
           }
         }
       }
@@ -405589,12 +405531,12 @@
         }
       }
     },
-    "Once a day, NOOP asks GitHub for the latest version number and puts a note in Updates if there's a newer one. Nothing about you is sent, and it never installs anything." : {
+    "Once a day, NOOP asks GitHub for the latest version number and puts a note in your Inbox if there's a newer one. Nothing about you is sent, and it never installs anything." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einmal täglich fragt NOOP bei GitHub die neueste Versionsnummer ab und legt einen Hinweis in Updates ab, wenn es eine neuere gibt. Es werden keine Daten über dich gesendet, und es wird nie etwas installiert."
+            "value" : "Einmal täglich fragt NOOP bei GitHub die neueste Versionsnummer ab und legt einen Hinweis in dein Postfach, wenn es eine neuere gibt. Es werden keine Daten über dich gesendet, und es wird nie etwas installiert."
           }
         },
         "en" : {
@@ -405606,49 +405548,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una vez al día, NOOP consulta a GitHub el número de la última versión y deja un aviso en Novedades si hay una más reciente. No se envía nada sobre ti y nunca instala nada."
+            "value" : "Una vez al día, NOOP consulta a GitHub el número de la última versión y deja un aviso en tu buzón si hay una más reciente. No se envía nada sobre ti y nunca instala nada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une fois par jour, NOOP demande à GitHub le numéro de la dernière version et dépose une note dans Mises à jour s'il en existe une plus récente. Aucune donnée vous concernant n'est envoyée, et rien n'est jamais installé."
+            "value" : "Une fois par jour, NOOP demande à GitHub le numéro de la dernière version et dépose une note dans ta boîte de réception s'il en existe une plus récente. Rien sur toi n'est envoyé, et rien n'est jamais installé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una volta al giorno, NOOP chiede a GitHub il numero dell'ultima versione e lascia una nota in Aggiornamenti se ne esiste una più recente. Non viene inviato nulla su di te e non installa mai nulla."
+            "value" : "Una volta al giorno, NOOP chiede a GitHub il numero dell'ultima versione e lascia una nota nella tua posta in arrivo se ne esiste una più recente. Non viene inviato nulla su di te e non installa mai nulla."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raz dziennie NOOP pyta GitHub o numer najnowszej wersji i dodaje notatkę w Aktualizacjach, jeśli jest nowsza. Nic o tobie nie jest wysyłane i nic nigdy nie jest instalowane."
+            "value" : "Raz dziennie NOOP pyta GitHub o numer najnowszej wersji i zostawia notatkę w Twojej skrzynce, jeśli jest nowsza. Nic o Tobie nie jest wysyłane i nic nigdy nie jest instalowane."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma vez por dia, o NOOP pergunta ao GitHub o número da versão mais recente e deixa uma nota em Atualizações se existir uma mais recente. Não é enviado nada sobre si e nunca instala nada."
+            "value" : "Uma vez por dia, o NOOP pergunta ao GitHub o número da versão mais recente e deixa uma nota na tua caixa de entrada se existir uma mais recente. Não é enviado nada sobre ti e nunca instala nada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Раз в день NOOP запрашивает у GitHub номер последней версии и оставляет заметку в «Обновлениях», если появилась более новая. Ничего о вас не отправляется, и ничего никогда не устанавливается."
+            "value" : "Раз в день NOOP запрашивает у GitHub номер последней версии и оставляет заметку во «Входящих», если появилась более новая. Ничего о тебе не отправляется, и ничего никогда не устанавливается."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 每天向 GitHub 查询一次最新版本号，如果有更新版本，就在「更新」中留下提示。不会发送任何与你有关的信息，也绝不会安装任何东西。"
+            "value" : "NOOP 每天向 GitHub 查询一次最新版本号，如果有更新版本，就在你的收件箱中留下提示。不会发送任何与你有关的信息，也绝不会安装任何东西。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 每天向 GitHub 查詢一次最新版本號，如果有更新版本，就在「更新」中留下提示。不會傳送任何與你有關的資訊，也絕不會安裝任何東西。"
+            "value" : "NOOP 每天向 GitHub 查詢一次最新版本號，如果有更新版本，就在你的收件匣中留下提示。不會傳送任何與你有關的資訊，也絕不會安裝任何東西。"
           }
         }
       }
@@ -553750,118 +553692,118 @@
         }
       }
     },
-    "Updates" : {
+    "Inbox" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updates"
+            "value" : "Postfach"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novedades"
+            "value" : "Buzón"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouveautés"
+            "value" : "Boîte de réception"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiornamenti"
+            "value" : "Posta in arrivo"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualizacje"
+            "value" : "Skrzynka"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualizações"
+            "value" : "Caixa de entrada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновления"
+            "value" : "Входящие"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新"
+            "value" : "收件箱"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新"
+            "value" : "收件匣"
           }
         }
       }
     },
-    "Updates, %lld unread" : {
+    "Inbox, %lld unread" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updates, %lld ungelesen"
+            "value" : "Postfach, %lld ungelesen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novedades, %lld sin leer"
+            "value" : "Buzón, %lld sin leer"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouveautés, %lld non lues"
+            "value" : "Boîte de réception, %lld non lus"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiornamenti, %lld non letti"
+            "value" : "Posta in arrivo, %lld non letti"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualizacje, %lld nieprzeczytane"
+            "value" : "Skrzynka, nieprzeczytane: %lld"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualizações, %lld não lidas"
+            "value" : "Caixa de entrada, %lld por ler"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновления, непрочитано: %lld"
+            "value" : "Входящие, непрочитано: %lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新，%lld 条未读"
+            "value" : "收件箱，%lld 条未读"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新，%lld 則未讀"
+            "value" : "收件匣，%lld 則未讀"
           }
         }
       }
@@ -768373,7 +768315,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MELDUNGEN"
+            "value" : "NACHRICHTEN"
           }
         },
         "es" : {
@@ -768422,6 +768364,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "訊息"
+          }
+        }
+      }
+    },
+    "LETTERS FROM THE COACH" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BRIEFE VOM COACH"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CARTAS DEL COACH"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LETTRES DU COACH"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LETTERE DAL COACH"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LISTY OD COACHA"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CARTAS DO COACH"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ПИСЬМА ОТ КОУЧА"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教练的来信"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教練的來信"
           }
         }
       }
@@ -817455,7 +817455,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo nella posta"
+            "value" : "Solo nella posta in arrivo"
           }
         },
         "ru" : {

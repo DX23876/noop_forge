@@ -985,7 +985,7 @@
     <string name="l10n_updates_inbox_screen_new_6403f2b7">НОВОЕ</string>
     <string name="l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576">Здесь появятся заметки о новых версиях и свежие данные.</string>
     <string name="l10n_updates_inbox_screen_restore_to_today_77c7c8e5">Вернуться к «Сегодня»</string>
-    <string name="l10n_updates_inbox_screen_updates_c76d1807">Обновления</string>
+    <string name="l10n_updates_inbox_screen_updates_c76d1807">Входящие</string>
     <string name="l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469">Вы всё просмотрели.</string>
     <string name="l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df">На этой неделе показаний пока нет</string>
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">Итоги недели</string>
@@ -2288,7 +2288,7 @@
     <string name="raw_diag_share">Поделиться пассивной сырой трассировкой</string>
     <string name="raw_diag_export_log">Экспорт пассивной трассировки + журнала браслета</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Проверять автоматически</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Раз в день NOOP запрашивает у GitHub номер последней версии и оставляет заметку в «Обновлениях», если появилась более новая. Ничего о вас не отправляется, и ничего никогда не устанавливается.</string>
+    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Раз в день NOOP запрашивает у GitHub номер последней версии и оставляет заметку во «Входящих», если появилась более новая. Ничего о тебе не отправляется, и ничего никогда не устанавливается.</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">Доступен NOOP %1$s</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">У вас %1$s. Откройте Настройки и воспользуйтесь проверкой обновлений, чтобы увидеть, что нового, и скачать %2$s.</string>
     <string name="crash_recovery_title">NOOP неожиданно остановился</string>
@@ -4746,7 +4746,7 @@
     <string name="forge_gn_tick">Отметить</string>
     <string name="forge_gn_snooze">Напомнить через 1 час</string>
     <string name="forge_db_swipe">Смахните, чтобы сменить день</string>
-    <string name="forge_db_updates">Обновления</string>
+    <string name="forge_db_updates">Входящие</string>
     <string name="forge_profile_edit">Изменить</string>
     <string name="forge_profile_done">Готово</string>
     <string name="forge_profile_birthday">Дата рождения</string>
@@ -8673,6 +8673,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="other">%1$d ответа</item>
     </plurals>
     <string name="messages_section_title">Сообщения</string>
+    <string name="letters_section_title">Письма от коуча</string>
     <string name="messages_put_away">Скрыть</string>
     <string name="messages_group_new">Новые</string>
     <string name="messages_group_week">На этой неделе</string>
@@ -8821,7 +8822,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="chatgpt_welcome_title">Вы используете свой план ChatGPT</string>
     <string name="chatgpt_welcome_message">Коуч теперь работает на вашем плане ChatGPT. Его ответы расходуют лимиты плана, а в разделе «Управлять использованием» можно задать предел для NOOP.</string>
     <string name="chatgpt_welcome_ok">Понятно</string>
-    <string name="inbox_overline">ВХОДЯЩИЕ</string>
     <string name="inbox_unread">%1$d непрочитанных</string>
     <string name="inbox_all_caught_up">Всё актуально</string>
     <string name="inbox_empty_subtitle">Что нового в приложении и ваших данных</string>

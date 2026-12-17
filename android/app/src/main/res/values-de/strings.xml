@@ -969,7 +969,7 @@
     <string name="l10n_updates_inbox_screen_new_6403f2b7">Neu</string>
     <string name="l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576">Neue Release Notes und frische Daten landen hier.</string>
     <string name="l10n_updates_inbox_screen_restore_to_today_77c7c8e5">In „Heute“ wiederherstellen</string>
-    <string name="l10n_updates_inbox_screen_updates_c76d1807">Updates</string>
+    <string name="l10n_updates_inbox_screen_updates_c76d1807">Postfach</string>
     <string name="l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469">Du bist auf dem neuesten Stand.</string>
     <string name="l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df">Diese Woche noch keine Messwerte</string>
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">Wochenrückblick</string>
@@ -2406,7 +2406,7 @@
     <string name="raw_diag_share">Passive Rohaufzeichnung teilen</string>
     <string name="raw_diag_export_log">Passive Aufzeichnung und Strap-Protokoll exportieren</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Automatisch prüfen</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Einmal täglich fragt NOOP bei GitHub die neueste Versionsnummer ab und legt einen Hinweis in Updates ab, wenn es eine neuere gibt. Es werden keine Daten über dich gesendet, und es wird nie etwas installiert.</string>
+    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">Einmal täglich fragt NOOP bei GitHub die neueste Versionsnummer ab und legt einen Hinweis in dein Postfach, wenn es eine neuere gibt. Es werden keine Daten über dich gesendet, und es wird nie etwas installiert.</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">NOOP %1$s ist verfügbar</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">Du nutzt %1$s. Öffne die Einstellungen und tippe auf „Nach Updates suchen“, um die Neuerungen zu sehen und %2$s herunterzuladen.</string>
     <string name="crash_recovery_title">NOOP wurde unerwartet beendet</string>
@@ -4781,7 +4781,7 @@
     <string name="forge_gn_tick">Abhaken</string>
     <string name="forge_gn_snooze">In 1 Stunde erinnern</string>
     <string name="forge_db_swipe">Wischen, um den Tag zu wechseln</string>
-    <string name="forge_db_updates">Updates</string>
+    <string name="forge_db_updates">Postfach</string>
     <string name="forge_profile_edit">Bearbeiten</string>
     <string name="forge_profile_done">Fertig</string>
     <string name="forge_profile_birthday">Geburtsdatum</string>
@@ -8573,7 +8573,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
         <item quantity="one">%1$d Antwort</item>
         <item quantity="other">%1$d Antworten</item>
     </plurals>
-    <string name="messages_section_title">Meldungen</string>
+    <string name="messages_section_title">Nachrichten</string>
+    <string name="letters_section_title">Briefe vom Coach</string>
     <string name="messages_put_away">Ausblenden</string>
     <string name="messages_group_new">Neu</string>
     <string name="messages_group_week">Diese Woche</string>
@@ -8702,7 +8703,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="chatgpt_welcome_title">Du nutzt jetzt dein ChatGPT-Abo</string>
     <string name="chatgpt_welcome_message">Der Coach läuft jetzt über dein ChatGPT-Abo. Seine Antworten zählen auf die Limits deines Abos. Unter Nutzung verwalten kannst du NOOP eine Grenze setzen.</string>
     <string name="chatgpt_welcome_ok">Verstanden</string>
-    <string name="inbox_overline">EINGANG</string>
     <string name="inbox_unread">%1$d ungelesen</string>
     <string name="inbox_all_caught_up">Alles erledigt</string>
     <string name="inbox_empty_subtitle">Neues in der App und deinen Daten</string>

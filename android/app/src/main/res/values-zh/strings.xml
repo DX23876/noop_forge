@@ -911,7 +911,7 @@
     <string name="l10n_updates_inbox_screen_new_6403f2b7">最新消息</string>
     <string name="l10n_updates_inbox_screen_new_release_notes_and_fresh_data_1632c576">版本更新说明和最新的数据分析洞察都会出现在这里。</string>
     <string name="l10n_updates_inbox_screen_restore_to_today_77c7c8e5">恢复到“今日”面板</string>
-    <string name="l10n_updates_inbox_screen_updates_c76d1807">消息与更新</string>
+    <string name="l10n_updates_inbox_screen_updates_c76d1807">收件箱</string>
     <string name="l10n_updates_inbox_screen_you_re_all_caught_up_3d39c469">您已看完了所有最新消息。</string>
     <string name="l10n_weekly_digest_card_no_readings_this_week_yet_0745a2df">本周暂无读数</string>
     <string name="l10n_weekly_digest_card_week_in_review_66d95a07">本周回顾</string>
@@ -2303,7 +2303,7 @@
     <string name="raw_diag_export_log">导出被动记录和手环日志</string>
     <string name="ground_truth_marker_times">标记 %1$s · 当前 %2$s</string>
     <string name="l10n_settings_screen_check_automatically_7cd229d2">自动检查</string>
-    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">NOOP 每天向 GitHub 查询一次最新版本号，如果有更新版本，就在「更新」中留下提示。不会发送任何与你有关的信息，也绝不会安装任何东西。</string>
+    <string name="l10n_settings_screen_once_a_day_noop_asks_github_5683aad3">NOOP 每天向 GitHub 查询一次最新版本号，如果有更新版本，就在你的收件箱中留下提示。不会发送任何与你有关的信息，也绝不会安装任何东西。</string>
     <string name="l10n_updates_noop_1s_is_available_05d8ef55">NOOP %1$s 可用</string>
     <string name="l10n_updates_youre_on_1s_open_settings_and_35b9e135">你当前使用 %1$s。打开「设置」并使用「检查更新」查看新增内容并下载 %2$s。</string>
     <string name="crash_recovery_title">NOOP 意外停止</string>
@@ -4723,7 +4723,7 @@
     <string name="forge_gn_tick">勾选</string>
     <string name="forge_gn_snooze">1 小时后提醒我</string>
     <string name="forge_db_swipe">轻扫以切换日期</string>
-    <string name="forge_db_updates">更新</string>
+    <string name="forge_db_updates">收件箱</string>
     <string name="forge_profile_edit">编辑</string>
     <string name="forge_profile_done">完成</string>
     <string name="forge_profile_birthday">出生日期</string>
@@ -8479,6 +8479,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
         <item quantity="other">%1$d 个回答</item>
     </plurals>
     <string name="messages_section_title">消息</string>
+    <string name="letters_section_title">教练的来信</string>
     <string name="messages_put_away">隐藏</string>
     <string name="messages_group_new">新消息</string>
     <string name="messages_group_week">本周</string>
@@ -8597,7 +8598,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="chatgpt_welcome_title">你正在使用 ChatGPT 套餐</string>
     <string name="chatgpt_welcome_message">教练现在使用你的 ChatGPT 套餐运行。它的回复会计入套餐额度，你可以在“管理用量”中为 NOOP 设置上限。</string>
     <string name="chatgpt_welcome_ok">知道了</string>
-    <string name="inbox_overline">收件箱</string>
     <string name="inbox_unread">%1$d 条未读</string>
     <string name="inbox_all_caught_up">已全部同步</string>
     <string name="inbox_empty_subtitle">应用和你的数据的最新动态</string>

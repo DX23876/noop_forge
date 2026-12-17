@@ -132,9 +132,8 @@ fun UpdatesInboxScreen(
             .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
     ) {
-        // Header — "INBOX" overline + "Updates" title + a live subtitle.
+        // Header — the "Inbox" title (one name wherever the page is reached) + a live subtitle.
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Overline(uiString(R.string.inbox_overline), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_updates_inbox_screen_updates_c76d1807), style = NoopType.title1, color = Palette.textPrimary)
             Text(subtitle(store), style = NoopType.caption, color = Palette.textSecondary)
         }
@@ -447,18 +446,36 @@ private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, on
                             onOpenLetter: (String) -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
+    // The coach's letters lead as their own section while letters are on; with letters off a weekly review is an
+    // ordinary message and sits among the others (iOS `messagesSection`).
+    val lettersOn = com.noop.core.CoreMessages.letterMode(context) != "off"
+    val all = store.messages.toList()
+    val letters = if (lettersOn) all.filter { it.letter } else emptyList()
+    val others = if (lettersOn) all.filterNot { it.letter } else all
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        Overline(stringResource(R.string.messages_section_title), color = Palette.textTertiary)
-        val groups = listOf("new", "week", "older").map { g -> g to store.messages.toList().filter { it.group == g } }
-            .filter { it.second.isNotEmpty() }
-        groups.forEach { (group, messages) ->
-            // A heading only where the page holds more than one group.
-            if (groups.size > 1) {
-                Text(stringResource(when (group) {
-                    "new" -> R.string.messages_group_new
-                    "week" -> R.string.messages_group_week
-                    else -> R.string.messages_group_older
-                }), style = NoopType.footnote, color = Palette.textSecondary, modifier = Modifier.padding(top = 4.dp))
+        val groups = buildList {
+            if (letters.isNotEmpty()) add("letters" to letters)
+            listOf("new", "week", "older").map { g -> g to others.filter { it.group == g } }
+                .filter { it.second.isNotEmpty() }
+                .forEach { add(it) }
+        }
+        val timeGroups = groups.count { it.first != "letters" }
+        groups.forEachIndexed { index, (group, messages) ->
+            if (group == "letters") {
+                Overline(stringResource(R.string.letters_section_title), color = Palette.textTertiary)
+            } else {
+                if (index == 0 || groups[index - 1].first == "letters") {
+                    Overline(stringResource(R.string.messages_section_title), color = Palette.textTertiary,
+                        modifier = if (letters.isEmpty()) Modifier else Modifier.padding(top = 4.dp))
+                }
+                // A heading only where the page holds more than one group.
+                if (timeGroups > 1) {
+                    Text(stringResource(when (group) {
+                        "new" -> R.string.messages_group_new
+                        "week" -> R.string.messages_group_week
+                        else -> R.string.messages_group_older
+                    }), style = NoopType.footnote, color = Palette.textSecondary, modifier = Modifier.padding(top = 4.dp))
+                }
             }
             messages.forEach { message ->
                 key(message.id) {

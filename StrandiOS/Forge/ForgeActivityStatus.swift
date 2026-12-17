@@ -82,7 +82,7 @@ struct ForgeBellButton: View {
             ForgeHeaderIcon(symbol: unread > 0 ? "bell.fill" : "bell", glowing: unread > 0)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Updates"))
+        .accessibilityLabel(Text("Inbox"))
         .accessibilityValue(unread > 0 ? Text("\(unread) unread") : Text(""))
         .sheet(isPresented: $open) { UpdatesInboxView(onClose: { open = false }) }
         // A help topic's "Show me" for the bell.

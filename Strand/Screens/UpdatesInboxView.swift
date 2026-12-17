@@ -73,10 +73,8 @@ struct UpdatesInboxView: View {
     private var header: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("INBOX").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
-                    .foregroundStyle(StrandPalette.textTertiary)
-                Text("Updates")
+                // One name for this page wherever it is reached (the bell, search, a notification): Inbox.
+                Text("Inbox")
                     .font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(subtitle).font(StrandFont.caption)
@@ -149,39 +147,55 @@ struct UpdatesInboxView: View {
     }
 
     /// What the app raised by itself (`AppMessages.swift`): a strap running low, an early sign of illness, a goal.
+    /// The coach's letters lead as their own section while letters are on; with letters off a weekly review is an
+    /// ordinary message and sits among the others.
     private var messagesSection: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            Text("MESSAGES").font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
-                .foregroundStyle(StrandPalette.textTertiary)
-            let now = Int(Date().timeIntervalSince1970)
-            let groups = AppMessageGroup.allCases.map { group in
-                (group, updateStore.messages.filter { $0.group(now: now) == group })
-            }.filter { !$0.1.isEmpty }
-            ForEach(groups, id: \.0) { group, messages in
-                // A heading only where the page holds more than one group.
-                if groups.count > 1 {
-                    Text(group.title).font(StrandFont.footnote.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .padding(.top, 4)
-                }
-                ForEach(messages) { message in
-                    AppMessageRow(message: message,
-                                  onTap: { openMessage(message) },
-                                  onDismiss: {
-                                      StrandHaptic.selection.play()
-                                      withAnimation(StrandMotion.interactive) { updateStore.dismissMessage(message.id) }
-                                  },
-                                  onAccept: { openMessage(message, accepted: true) },
-                                  onAnswer: { feedback in
-                                      StrandHaptic.selection.play()
-                                      coach.answerCoachMessage(id: message.id, feedback: feedback)
-                                      withAnimation(StrandMotion.interactive) { updateStore.dismissMessage(message.id) }
-                                  })
+        let lettersOn = CoachLetterMode.current() != .off
+        let letters = lettersOn ? updateStore.messages.filter { $0.kind.isLetter } : []
+        let others = lettersOn ? updateStore.messages.filter { !$0.kind.isLetter } : updateStore.messages
+        return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            if !letters.isEmpty {
+                Text("LETTERS FROM THE COACH").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                ForEach(letters) { message in messageRow(message) }
+            }
+            if !others.isEmpty {
+                Text("MESSAGES").font(StrandFont.overline)
+                    .tracking(StrandFont.overlineTracking)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .padding(.top, letters.isEmpty ? 0 : 4)
+                let now = Int(Date().timeIntervalSince1970)
+                let groups = AppMessageGroup.allCases.map { group in
+                    (group, others.filter { $0.group(now: now) == group })
+                }.filter { !$0.1.isEmpty }
+                ForEach(groups, id: \.0) { group, messages in
+                    // A heading only where the page holds more than one group.
+                    if groups.count > 1 {
+                        Text(group.title).font(StrandFont.footnote.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .padding(.top, 4)
+                    }
+                    ForEach(messages) { message in messageRow(message) }
                 }
             }
             MessageTopicSwitches()
         }
+    }
+
+    private func messageRow(_ message: AppMessage) -> some View {
+        AppMessageRow(message: message,
+                      onTap: { openMessage(message) },
+                      onDismiss: {
+                          StrandHaptic.selection.play()
+                          withAnimation(StrandMotion.interactive) { updateStore.dismissMessage(message.id) }
+                      },
+                      onAccept: { openMessage(message, accepted: true) },
+                      onAnswer: { feedback in
+                          StrandHaptic.selection.play()
+                          coach.answerCoachMessage(id: message.id, feedback: feedback)
+                          withAnimation(StrandMotion.interactive) { updateStore.dismissMessage(message.id) }
+                      })
     }
 
     /// Marks it read and goes where it leads, if anywhere. A coach message opens a chat that starts with it.

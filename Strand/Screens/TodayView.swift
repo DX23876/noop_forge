@@ -1381,7 +1381,7 @@ struct TodayView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Updates")
+                .accessibilityLabel("Inbox")
                 // One entry point for section order/visibility and both nested card editors — same sheet,
                 // same persisted layout, as Liquid Today's own customization button.
                 Button { customizationDestination = .today } label: {
@@ -1485,8 +1485,8 @@ struct TodayView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(updateStore.unreadCount > 0
-                            ? "Updates, \(updateStore.unreadCount) unread"
-                            : "Updates")
+                            ? "Inbox, \(updateStore.unreadCount) unread"
+                            : "Inbox")
     }
 
     /// The local hour driving the day-cycle scene. DEBUG promo harness: a pinned `--demo-hour` frame
@@ -1665,7 +1665,7 @@ struct TodayView: View {
             // The Updates "ringer" on the TRAILING (top-right) edge of the window toolbar
             // (iOS hosts it in the compact top bar instead).
             ToolbarItem(placement: .primaryAction) {
-                updateBell.help("Updates")
+                updateBell.help("Inbox")
             }
             // The customization button, macOS toolbar twin of the iOS top-bar icon.
             ToolbarItem(placement: .primaryAction) {
@@ -1823,7 +1823,7 @@ struct TodayView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Dismiss to Updates")
+        .accessibilityLabel("Move to Inbox")
     }
 
     // MARK: First-run scoring-guide card (one-time, dismissible)
