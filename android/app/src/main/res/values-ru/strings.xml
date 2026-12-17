@@ -9235,7 +9235,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="conv_dial_level_header">По своей инициативе Forge говорит</string>
     <string name="conv_dial_level_footer">То, что не может ждать, например признак начинающейся болезни или Strap, который вот-вот потеряет твои данные, доходит всегда.</string>
     <string name="conv_dial_quiet">Тихо</string>
-    <string name="conv_dial_quiet_line">Только важное: твой Strap, твоё здоровье, то, о чём ты просил</string>
+    <string name="conv_dial_quiet_line">Только то, что не может ждать: твой браслет, твоё здоровье, то, о чём ты просил</string>
     <string name="conv_dial_important">Важное</string>
     <string name="conv_dial_important_line">Плюс то, что двигает твои цели и тренировки</string>
     <string name="conv_dial_companion">Спутник</string>
@@ -9254,7 +9254,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="conv_dial_off">Выключено</string>
     <string name="conv_dial_entry_sub">Тихо, только важное или как спутник. Каждый голос отдельно.</string>
     <string name="learned_title">Чему научился Forge</string>
-    <string name="learned_intro">Чему твои ответы научили приложение. Что-то не так? Скажи ему.</string>
+    <string name="learned_intro">Чему твои ответы научили приложение. Что-то не так? Исправь здесь.</string>
     <string name="learned_empty_title">Пока ничему не научился</string>
     <string name="learned_empty_body">Когда ты отвечаешь на вопросы приложения, как ты спал, как прошла тренировка, была ли замеченная активность тренировкой, то, чему оно научилось, появится здесь.</string>
     <string name="learned_footnote">Здесь только то, на что ты ответил. Строка говорит, что случилось вместе, но не что было причиной.</string>

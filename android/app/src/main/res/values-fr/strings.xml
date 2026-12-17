@@ -9162,7 +9162,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="conv_dial_level_header">De lui-même, Forge dit</string>
     <string name="conv_dial_level_footer">Ce qui ne peut pas attendre, comme un signe que tu tombes malade ou un Strap sur le point de perdre tes données, passe toujours.</string>
     <string name="conv_dial_quiet">Discret</string>
-    <string name="conv_dial_quiet_line">Seulement ce qui compte : ton Strap, ta santé, ce que tu as demandé</string>
+    <string name="conv_dial_quiet_line">Seulement ce qui ne peut pas attendre : ton bracelet, ta santé, ce que tu as demandé</string>
     <string name="conv_dial_important">Important</string>
     <string name="conv_dial_important_line">Plus ce qui fait avancer tes objectifs et ton entraînement</string>
     <string name="conv_dial_companion">Compagnon</string>
@@ -9181,7 +9181,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="conv_dial_off">Désactivé</string>
     <string name="conv_dial_entry_sub">Discret, seulement l\'important ou en compagnon. Chaque voix séparément.</string>
     <string name="learned_title">Ce que Forge a appris</string>
-    <string name="learned_intro">Ce que tes réponses ont appris à l\'app. Quelque chose est faux ? Dis-le-lui.</string>
+    <string name="learned_intro">Ce que tes réponses ont appris à l\'app. Quelque chose ne va pas ? Corrige-le ici.</string>
     <string name="learned_empty_title">Rien d\'appris pour l\'instant</string>
     <string name="learned_empty_body">Quand tu réponds aux questions de l\'app, comment tu as dormi, comment une séance s\'est passée, si une activité détectée était un entraînement, ce qu\'elle a appris apparaît ici.</string>
     <string name="learned_footnote">Seul ce que tu as répondu est listé. Une ligne dit ce qui allait ensemble, jamais ce qui l\'a causé.</string>

@@ -57,18 +57,25 @@ final class LivelyMomentsCoreTests: XCTestCase {
         XCTAssertEqual(LivelyMomentsText.workoutHeadlines(far)[0], "Cycling: your farthest in three months, \(distance) km.")
     }
 
-    func testTheWorkoutAsksHowItFeltAndThenKeepsIt() {
+    /// One question after a workout (owner 2026-12-17): the card asks the session rating 1 to 10, the value the
+    /// rating reminder and Training Load use; with rating switched off it only says what was special.
+    func testTheWorkoutAsksForTheSessionRatingAndThenKeepsIt() {
         let calmer = LivelyMoments.Workout(start: 42, sport: "running", minutes: 40, highlight: .calmer(bpm: 6, similar: 3),
                                            feel: nil)
         let m = LivelyMomentsText.message(calmer, headline: "x")
         XCTAssertEqual(m.kind, .workoutMoment)
         XCTAssertEqual(m.tone, .positive)
-        XCTAssertEqual(m.answerKey, "42")
-        XCTAssertEqual(m.answers.map(\.title), ["Easy", "Just right", "Hard"])
+        XCTAssertEqual(m.answerKey, "42:running")
+        XCTAssertEqual(m.answers.map(\.value), Array(1...10))
         XCTAssertTrue(m.detail.contains("6 beats a minute"), m.detail)
-        XCTAssertTrue(m.detail.hasSuffix("How did it feel?"), m.detail)
-        let felt = LivelyMoments.Workout(start: 42, sport: "running", minutes: 40, highlight: .longest(previous: 3), feel: 2)
-        XCTAssertEqual(LivelyMomentsText.workoutDetail(felt), "Noted. It stays with this session.")
+        XCTAssertTrue(m.detail.hasSuffix("10 is all you had."), m.detail)
+        let rated = LivelyMomentsText.message(calmer, headline: "x", rated: 7)
+        XCTAssertEqual(rated.answered, 7)
+        XCTAssertEqual(rated.detail, "Noted. It counts toward your training load.")
+        let silent = LivelyMomentsText.message(calmer, headline: "x", asks: false)
+        XCTAssertTrue(silent.answers.isEmpty)
+        XCTAssertFalse(silent.detail.contains("How hard"), silent.detail)
+        XCTAssertEqual(LivelyMomentsText.ledgerID(kind: .workoutMoment, key: "42:running"), "workoutMoment.42")
     }
 
     func testAnsweringMarksTheRowAndSaysWhatHappens() {

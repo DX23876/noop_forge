@@ -37,7 +37,7 @@ public enum CoreMomentum {
                             healthAlertCopy: String? = nil, strapHoursRemaining: Double? = nil,
                             cyclePhase: String? = nil, cycleDayLow: Int? = nil, cycleDayHigh: Int? = nil,
                             dismissedWorkouts: [String] = [], patternsShown: Bool? = nil,
-                            distanceSystem: String? = nil, inbox: String? = nil,
+                            distanceSystem: String? = nil, inbox: String? = nil, ratingPrompt: String? = nil,
                             now: Date = Date()) async throws -> Output {
         let todayKey = LogicalDay.key(now)
         let from = StoreReader.localDayKey(now.addingTimeInterval(-60 * 86_400))
@@ -62,7 +62,8 @@ public enum CoreMomentum {
         c.moments = await LivelyMomentsText.messages(reader: reader, now: now, dismissedDetectedSpans: dismissedWorkouts,
                                                      patternsShown: patternsShown,
                                                      distance: distanceSystem.flatMap(UnitSystem.init(rawValue:)),
-                                                     inbox: AppMessageInbox.decode(inbox))
+                                                     inbox: AppMessageInbox.decode(inbox),
+                                                     ratingPrompt: ratingPrompt.flatMap(SessionRatingPrompt.init(rawValue:)))
         c.displayDay = display
         c.allDays = days
         c.hrvBaseline = baselines.hrv

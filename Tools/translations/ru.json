@@ -6345,7 +6345,6 @@
   "Add to yesterday": "Добавить ко вчера",
   "After a workout": "После тренировки",
   "Always on": "Всегда включено",
-  "Asks how a workout felt and what it did for you": "Спрашивает, как прошла тренировка и что она тебе дала",
   "Asks how you slept and says what the night was": "Спрашивает про твой сон и говорит, какой это была ночь",
   "Back on your feet?": "Снова на ногах?",
   "Caught up: %lld nights saved.": "Наверстано. Сохранено ночей: %lld.",
@@ -6379,7 +6378,6 @@
   "On nights you called poor you slept %@ more on average than on rested ones.": "В ночи, названные тобой плохими, сон в среднем был на %@ длиннее, чем в бодрые.",
   "On nights you called poor you slept about as long as on rested ones, %@ on average.": "В ночи, названные тобой плохими, сон длился примерно столько же, сколько в бодрые, в среднем %@.",
   "Only things that cannot wait come through until then.": "До тех пор доходит только то, что не может ждать.",
-  "Only what matters: your strap, your health, what you asked for": "Только важное: твой страп, твоё здоровье, то, о чём ты просишь",
   "Only what you answered is listed. A line says what went together, never what caused it.": "Показано только то, что есть в твоих ответах. Строка говорит, что шло вместе, а не что было причиной.",
   "Patterns you answered": "Закономерности из твоих ответов",
   "Pause for 7 days": "Пауза на 7 дней",
@@ -6406,7 +6404,6 @@
   "What Forge learned": "Что узнал Forge",
   "What you told the coach": "Что коуч услышал от тебя",
   "What your answers taught the app, and how to correct it.": "Чему твои ответы научили приложение, и как это исправить.",
-  "What your answers taught the app. Anything wrong? Tell it.": "Чему твои ответы научили приложение. Что-то не так? Скажи ему.",
   "When a night did not reach the app": "Когда ночь не дошла до приложения",
   "When you answer the app's questions, how you slept, how a workout felt, whether a detected activity was training, what it learned shows up here.": "Когда ты отвечаешь на вопросы приложения, о сне, о тренировке, была ли найденная активность тренировкой, здесь появляется то, чему оно научилось.",
   "When your body shows signs of getting ill": "Когда тело показывает признаки начинающейся болезни",
@@ -6423,5 +6420,13 @@
   "Your coach writes a few lines once the night is in": "Твой коуч пишет пару строк, когда ночь сохранена",
   "Your first Charge: %lld.": "Твой первый Charge: %lld.",
   "Your reason: %@": "Твоя причина: %@",
-  "Your strap handed over the nights it was still holding.": "Твой страп передал ночи, которые ещё хранил."
+  "Your strap handed over the nights it was still holding.": "Твой страп передал ночи, которые ещё хранил.",
+  "Only what can't wait: your strap, your health, what you asked for": "Только то, что не может ждать: твой браслет, твоё здоровье, то, о чём ты просил",
+  "Asks after a workout how hard it was, 1 to 10": "Спрашивает после тренировки, насколько тяжело было, от 1 до 10",
+  "What your answers taught the app. Anything wrong? Correct it here.": "Чему твои ответы научили приложение. Что-то не так? Исправь здесь.",
+  "Has not spoken yet": "Пока ничего не сказал",
+  "How hard was it? 1 is very easy, 10 is all you had.": "Насколько тяжело было? 1 значит очень легко, 10 значит всё, что было.",
+  "Noted. It counts toward your training load.": "Записано. Это учитывается в твоей тренировочной нагрузке.",
+  "On average %lld beats a minute lower than in your similar sessions.": "В среднем на %lld ударов в минуту ниже, чем на похожих тренировках.",
+  "Rating %lld of 10": "Оценка %lld из 10"
 }

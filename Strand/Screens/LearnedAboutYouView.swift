@@ -35,9 +35,15 @@ struct LearnedAboutYouView: View {
     }
 
     var body: some View {
+        // Forge pages carry no header subtitle (`classicOnlySubtitle`); the line stands at the top of the content.
         ScreenScaffold(title: "What Forge learned",
-                       subtitle: "What your answers taught the app. Anything wrong? Tell it.") {
+                       subtitle: classicOnlySubtitle("What your answers taught the app. Anything wrong? Correct it here.")) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+                if NoopVisualStyle.skin == .forge {
+                    Text("What your answers taught the app. Anything wrong? Correct it here.")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if words == nil {
                     ProgressView()
                         .frame(maxWidth: .infinity)
@@ -62,6 +68,7 @@ struct LearnedAboutYouView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: pending)
+        .pagePicture("lightbulb.fill", accent: "sparkle", tint: .yellow)
         .task { await load() }
         .onDisappear {
             // Leaving the page ends the undo window: what a mark asks of the coach's memory runs now.

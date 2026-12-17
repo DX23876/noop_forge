@@ -79,7 +79,7 @@ struct ConversationDialView: View {
 
     static func levelLine(_ level: ConversationLedger.Level) -> LocalizedStringKey {
         switch level {
-        case .quiet: return "Only what matters: your strap, your health, what you asked for"
+        case .quiet: return "Only what can't wait: your strap, your health, what you asked for"
         case .important: return "Plus what moves your goals and training"
         case .companion: return "Plus the morning talk, what it noticed and small wins"
         }

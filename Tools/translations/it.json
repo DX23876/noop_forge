@@ -6462,7 +6462,6 @@
   "Add to yesterday": "Aggiungi a ieri",
   "After a workout": "Dopo un allenamento",
   "Always on": "Sempre attivo",
-  "Asks how a workout felt and what it did for you": "Chiede come è andato un allenamento e cosa ti ha dato",
   "Asks how you slept and says what the night was": "Chiede come hai dormito e dice che notte è stata",
   "Back on your feet?": "Di nuovo in piedi?",
   "Caught up: %lld nights saved.": "Recuperato: %lld notti salvate.",
@@ -6496,7 +6495,6 @@
   "On nights you called poor you slept %@ more on average than on rested ones.": "Nelle notti che hai chiamato brutte hai dormito in media %@ in più rispetto a quelle riposate.",
   "On nights you called poor you slept about as long as on rested ones, %@ on average.": "Nelle notti che hai chiamato brutte hai dormito più o meno quanto in quelle riposate, %@ in media.",
   "Only things that cannot wait come through until then.": "Fino ad allora passa solo ciò che non può aspettare.",
-  "Only what matters: your strap, your health, what you asked for": "Solo ciò che conta: il tuo strap, la tua salute, ciò che hai chiesto",
   "Only what you answered is listed. A line says what went together, never what caused it.": "È elencato solo ciò che hai risposto. Una riga dice cosa è andato insieme, mai cosa l'ha causato.",
   "Patterns you answered": "Schemi dalle tue risposte",
   "Pause for 7 days": "Pausa di 7 giorni",
@@ -6523,7 +6521,6 @@
   "What Forge learned": "Cosa ha imparato Forge",
   "What you told the coach": "Cosa hai detto al coach",
   "What your answers taught the app, and how to correct it.": "Cosa hanno insegnato le tue risposte all'app, e come correggerlo.",
-  "What your answers taught the app. Anything wrong? Tell it.": "Cosa hanno insegnato le tue risposte all'app. Qualcosa non va? Diglielo.",
   "When a night did not reach the app": "Quando una notte non è arrivata nell'app",
   "When you answer the app's questions, how you slept, how a workout felt, whether a detected activity was training, what it learned shows up here.": "Quando rispondi alle domande dell'app, come hai dormito, come è andato un allenamento, se un'attività rilevata era un allenamento, ciò che ha imparato compare qui.",
   "When your body shows signs of getting ill": "Quando il tuo corpo mostra segnali di malattia in arrivo",
@@ -6540,5 +6537,13 @@
   "Your coach writes a few lines once the night is in": "Il tuo coach scrive due righe quando la notte è arrivata",
   "Your first Charge: %lld.": "Il tuo primo Charge: %lld.",
   "Your reason: %@": "Il tuo motivo: %@",
-  "Your strap handed over the nights it was still holding.": "Il tuo strap ha consegnato le notti che teneva ancora."
+  "Your strap handed over the nights it was still holding.": "Il tuo strap ha consegnato le notti che teneva ancora.",
+  "Only what can't wait: your strap, your health, what you asked for": "Solo ciò che non può aspettare: la tua fascia, la tua salute, ciò che hai chiesto",
+  "Asks after a workout how hard it was, 1 to 10": "Chiede dopo un allenamento quanto è stato duro, da 1 a 10",
+  "What your answers taught the app. Anything wrong? Correct it here.": "Ciò che le tue risposte hanno insegnato all'app. Qualcosa non va? Correggilo qui.",
+  "Has not spoken yet": "Non ha ancora detto nulla",
+  "How hard was it? 1 is very easy, 10 is all you had.": "Quanto è stato duro? 1 è molto facile, 10 è tutto quello che avevi.",
+  "Noted. It counts toward your training load.": "Annotato. Conta per il tuo carico di allenamento.",
+  "On average %lld beats a minute lower than in your similar sessions.": "In media %lld battiti al minuto in meno rispetto alle tue sessioni simili.",
+  "Rating %lld of 10": "Voto %lld su 10"
 }

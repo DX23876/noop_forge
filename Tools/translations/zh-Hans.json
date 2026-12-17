@@ -6469,7 +6469,6 @@
   "Add to yesterday": "加到昨天",
   "After a workout": "训练之后",
   "Always on": "始终开启",
-  "Asks how a workout felt and what it did for you": "询问一次训练的感受以及它对你有什么帮助",
   "Asks how you slept and says what the night was": "询问你睡得怎么样，并说明这一晚是什么样的",
   "Back on your feet?": "恢复过来了吗？",
   "Caught up: %lld nights saved.": "已补上：保存了%lld个夜晚。",
@@ -6503,7 +6502,6 @@
   "On nights you called poor you slept %@ more on average than on rested ones.": "在你称为糟糕的夜晚，你平均比精神好的夜晚多睡%@。",
   "On nights you called poor you slept about as long as on rested ones, %@ on average.": "在你称为糟糕的夜晚，你睡得和精神好的夜晚差不多长，平均%@。",
   "Only things that cannot wait come through until then.": "在那之前只有不能等的事会通知你。",
-  "Only what matters: your strap, your health, what you asked for": "只说重要的：你的手环、你的健康、你要求的内容",
   "Only what you answered is listed. A line says what went together, never what caused it.": "只列出你回答过的内容。每一行只说什么同时出现，从不说原因。",
   "Patterns you answered": "你回答过的规律",
   "Pause for 7 days": "暂停7天",
@@ -6530,7 +6528,6 @@
   "What Forge learned": "Forge 学到了什么",
   "What you told the coach": "你对教练说过的话",
   "What your answers taught the app, and how to correct it.": "你的回答教给应用的东西，以及怎么更正。",
-  "What your answers taught the app. Anything wrong? Tell it.": "你的回答教给应用的东西。有不对的吗？告诉它。",
   "When a night did not reach the app": "当某一晚没有到达应用时",
   "When you answer the app's questions, how you slept, how a workout felt, whether a detected activity was training, what it learned shows up here.": "当你回答应用的问题，比如睡得怎么样、训练感觉如何、检测到的活动是不是训练，它学到的内容会显示在这里。",
   "When your body shows signs of getting ill": "当你的身体出现快要生病的迹象时",
@@ -6547,5 +6544,13 @@
   "Your coach writes a few lines once the night is in": "你的教练在夜晚数据到达后写几行",
   "Your first Charge: %lld.": "你的第一个 Charge：%lld。",
   "Your reason: %@": "你的原因：%@",
-  "Your strap handed over the nights it was still holding.": "你的手环交出了它还存着的夜晚。"
+  "Your strap handed over the nights it was still holding.": "你的手环交出了它还存着的夜晚。",
+  "Only what can't wait: your strap, your health, what you asked for": "只说不能等的：你的手环、你的健康、你要求的事",
+  "Asks after a workout how hard it was, 1 to 10": "训练后询问有多累，1 到 10",
+  "What your answers taught the app. Anything wrong? Correct it here.": "你的回答教会了应用什么。有不对的？在这里更正。",
+  "Has not spoken yet": "还没说过话",
+  "How hard was it? 1 is very easy, 10 is all you had.": "有多累？1 是很轻松，10 是全力以赴。",
+  "Noted. It counts toward your training load.": "已记下。它会计入你的训练负荷。",
+  "On average %lld beats a minute lower than in your similar sessions.": "平均每分钟比你类似的训练低 %lld 次。",
+  "Rating %lld of 10": "评分 %lld/10"
 }

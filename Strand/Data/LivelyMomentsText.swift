@@ -16,7 +16,8 @@ enum LivelyMomentsText {
     /// over the page: one voice in the morning, plan "lebendig" 2026-12-17).
     static func messages(reader: StoreReader, now: Date = Date(), defaults: UserDefaults = .standard,
                          dismissedDetectedSpans: [String] = [], patternsShown: Bool? = nil,
-                         distance: UnitSystem? = nil, inbox: AppMessageInbox? = nil) async -> [MomentumMessage] {
+                         distance: UnitSystem? = nil, inbox: AppMessageInbox? = nil,
+                         ratingPrompt: SessionRatingPrompt? = nil) async -> [MomentumMessage] {
         let facts = await LivelyMoments.read(reader: reader, now: now, dismissedDetectedSpans: dismissedDetectedSpans)
         let today = StoreReader.localDayKey(now)
         let book = ConversationLedger.Book(store: reader.store)
@@ -45,7 +46,12 @@ enum LivelyMomentsText {
            await book.ask(workoutCandidate(workout), today: today, now: nowTs).speaks {
             log = LivelyMoments.RepeatGuard.logging(headline, kind: MomentumKind.workoutMoment.rawValue,
                                                     moment: "session:\(workout.start)", into: log, today: today)
-            out.append(message(workout, headline: headline))
+            // One question after a workout (owner 2026-12-17): the card asks the session rating itself, 1 to 10, the
+            // same value the rating reminder and the yesterday check store, unless the wearer switched rating off.
+            let prompt = ratingPrompt ?? defaults.string(forKey: ratingPromptKey).flatMap(SessionRatingPrompt.init(rawValue:))
+                ?? .whenUseful
+            let rated = await sessionRating(store: reader.store, start: workout.start)
+            out.append(message(workout, headline: headline, asks: prompt != .off, rated: rated))
         }
         LivelyMoments.RepeatGuard.save(log, defaults)
         // Running experiments (package 8), under the owner's patterns switch like the rest of them.
@@ -200,20 +206,37 @@ enum LivelyMomentsText {
         }
     }
 
-    static func workoutDetail(_ w: LivelyMoments.Workout) -> String {
-        if w.feel != nil { return String(localized: "Noted. It stays with this session.") }
+    static func workoutDetail(_ w: LivelyMoments.Workout, asks: Bool = true, rated: Int? = nil) -> String {
+        if rated != nil { return ratedLine }
+        let calmer: String?
         if case .calmer(let bpm, _) = w.highlight {
-            return String(localized: "On average \(bpm) beats a minute lower than in your similar sessions. How did it feel?")
+            calmer = String(localized: "On average \(bpm) beats a minute lower than in your similar sessions.")
+        } else {
+            calmer = nil
         }
-        return String(localized: "How did it feel?")
+        guard asks else { return calmer ?? "" }
+        let question = String(localized: "How hard was it? 1 is very easy, 10 is all you had.")
+        return calmer.map { "\($0) \(question)" } ?? question
     }
 
-    static func message(_ w: LivelyMoments.Workout, headline: String) -> MomentumMessage {
-        MomentumMessage(kind: .workoutMoment, tone: .positive, headline: headline, detail: workoutDetail(w),
-                        answers: [MomentumAnswer(value: 1, title: String(localized: "Easy")),
-                                  MomentumAnswer(value: 2, title: String(localized: "Just right")),
-                                  MomentumAnswer(value: 3, title: String(localized: "Hard"))],
-                        answerKey: String(w.start), answered: w.feel)
+    /// What an answered rating leads to, said where the question stood.
+    static var ratedLine: String { String(localized: "Noted. It counts toward your training load.") }
+
+    /// The app's key for the session rating switch (`TrainingPreferences.sessionRatingPromptKey`, Android
+    /// `CoreTrainingReminders.PREFERENCE`).
+    static let ratingPromptKey = "training.sessionRatingPrompt"
+
+    static func message(_ w: LivelyMoments.Workout, headline: String, asks: Bool = true, rated: Int? = nil) -> MomentumMessage {
+        MomentumMessage(kind: .workoutMoment, tone: .positive, headline: headline,
+                        detail: workoutDetail(w, asks: asks, rated: rated),
+                        answers: asks ? (1...10).map { MomentumAnswer(value: $0, title: "\($0)") } : [],
+                        answerKey: "\(w.start):\(w.sport)", answered: rated)
+    }
+
+    /// The session's own rating, rounded, once given anywhere (the card, the reminder, the yesterday check).
+    static func sessionRating(store: WhoopStore, start: Int) async -> Int? {
+        let rows = (try? await store.trainingSessionRatings(from: start, to: start)) ?? []
+        return rows.filter { $0.workoutStartTs == start }.max { ($0.ratedAtTs ?? 0) < ($1.ratedAtTs ?? 0) }.map { Int($0.rpe.rounded()) }
     }
 
     // MARK: - Answering
@@ -225,7 +248,7 @@ enum LivelyMomentsText {
         case .morningTalk:
             detail = feltLine(nil)
         case .workoutMoment:
-            detail = String(localized: "Noted. It stays with this session.")
+            detail = ratedLine
         default:
             detail = LifeEventsText.answeredDetail(m, value: value) ?? m.detail
         }
@@ -242,9 +265,15 @@ enum LivelyMomentsText {
             try? await LivelyMoments.answerMorning(store: store, day: key, answer: value)
             await book.answered("morningTalk.\(key)", answer: String(value))
         case .workoutMoment:
-            guard let start = Int(key) else { return }
-            try? await LivelyMoments.answerWorkout(store: store, start: start, feel: value)
-            await book.answered("workoutMoment.\(key)", answer: String(value))
+            // The key is "<start>:<sport>". The answer is the session rating (1 to 10); the coarse feel the learned page
+            // counts follows from it.
+            let parts = key.split(separator: ":", maxSplits: 1).map(String.init)
+            guard let start = parts.first.flatMap(Int.init), (1...10).contains(value) else { return }
+            _ = await SessionRPEEntry.record(store: store, rpe: Double(value), startTs: start,
+                                             sport: parts.count > 1 ? parts[1] : "", sessionId: nil,
+                                             ratedAtTs: Int(Date().timeIntervalSince1970))
+            try? await LivelyMoments.answerWorkout(store: store, start: start, feel: value <= 3 ? 1 : value <= 6 ? 2 : 3)
+            await book.answered("workoutMoment.\(start)", answer: String(value))
         default:
             await LifeEventsText.answer(store: store, kind: kind, key: key, value: value)
         }
@@ -256,7 +285,7 @@ enum LivelyMomentsText {
         guard let key else { return nil }
         switch kind {
         case .morningTalk: return "morningTalk.\(key)"
-        case .workoutMoment: return "workoutMoment.\(key)"
+        case .workoutMoment: return "workoutMoment.\(key.split(separator: ":").first.map(String.init) ?? key)"
         default: return nil
         }
     }

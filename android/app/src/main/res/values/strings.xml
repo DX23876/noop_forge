@@ -9148,7 +9148,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="conv_dial_level_header">On its own, Forge says</string>
     <string name="conv_dial_level_footer">Things that cannot wait, like a sign of getting ill or a strap about to lose your data, always come through.</string>
     <string name="conv_dial_quiet">Quiet</string>
-    <string name="conv_dial_quiet_line">Only what matters: your strap, your health, what you asked for</string>
+    <string name="conv_dial_quiet_line">Only what can\'t wait: your strap, your health, what you asked for</string>
     <string name="conv_dial_important">Important</string>
     <string name="conv_dial_important_line">Plus what moves your goals and training</string>
     <string name="conv_dial_companion">Companion</string>
@@ -9167,7 +9167,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="conv_dial_off">Off</string>
     <string name="conv_dial_entry_sub">Quiet, important only, or a companion. Each voice on its own.</string>
     <string name="learned_title">What Forge learned</string>
-    <string name="learned_intro">What your answers taught the app. Anything wrong? Tell it.</string>
+    <string name="learned_intro">What your answers taught the app. Anything wrong? Correct it here.</string>
     <string name="learned_empty_title">Nothing learned yet</string>
     <string name="learned_empty_body">When you answer the app\'s questions, how you slept, how a workout felt, whether a detected activity was training, what it learned shows up here.</string>
     <string name="learned_footnote">Only what you answered is listed. A line says what went together, never what caused it.</string>

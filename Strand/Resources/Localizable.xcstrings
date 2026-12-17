@@ -835957,70 +835957,6 @@
         }
       }
     },
-    "Asks how a workout felt and what it did for you" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asks how a workout felt and what it did for you"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fragt, wie sich ein Training angefühlt hat und was es dir gebracht hat"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pregunta cómo se sintió un entrenamiento y qué hizo por ti"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demande comment une séance s'est passée et ce qu'elle t'a apporté"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pergunta como correu um treino e o que fez por ti"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pyta, jak minął trening i co ci dał"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiede come è andato un allenamento e cosa ti ha dato"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Спрашивает, как прошла тренировка и что она тебе дала"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "询问一次训练的感受以及它对你有什么帮助"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "詢問一次訓練的感受，以及它對你有什麼幫助"
-          }
-        }
-      }
-    },
     "Asks how you slept and says what the night was" : {
       "localizations" : {
         "en" : {
@@ -838253,70 +838189,6 @@
         }
       }
     },
-    "Only what matters: your strap, your health, what you asked for" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only what matters: your strap, your health, what you asked for"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur das Wichtige: dein Strap, deine Gesundheit, worum du gebeten hast"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo lo que importa: tu strap, tu salud, lo que pediste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seulement l'essentiel : ton strap, ta santé, ce que tu as demandé"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Só o que importa: o teu strap, a tua saúde, o que pediste"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tylko to, co ważne: twój strap, twoje zdrowie, to, o co prosisz"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo ciò che conta: il tuo strap, la tua salute, ciò che hai chiesto"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Только важное: твой страп, твоё здоровье, то, о чём ты просишь"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只说重要的：你的手环、你的健康、你要求的内容"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只說重要的：你的手環、你的健康、你要求的內容"
-          }
-        }
-      }
-    },
     "Only what you answered is listed. A line says what went together, never what caused it." : {
       "localizations" : {
         "en" : {
@@ -840165,70 +840037,6 @@
         }
       }
     },
-    "What your answers taught the app. Anything wrong? Tell it." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What your answers taught the app. Anything wrong? Tell it."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was deine Antworten der App beigebracht haben. Stimmt etwas nicht? Sag es ihr."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que tus respuestas le enseñaron a la app. ¿Algo mal? Díselo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que tes réponses ont appris à l'appli. Quelque chose cloche ? Dis-le-lui."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que as tuas respostas ensinaram à app. Alguma coisa errada? Diz-lho."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czego twoje odpowiedzi nauczyły aplikację. Coś nie tak? Powiedz jej."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa hanno insegnato le tue risposte all'app. Qualcosa non va? Diglielo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чему твои ответы научили приложение. Что-то не так? Скажи ему."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的回答教给应用的东西。有不对的吗？告诉它。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的回答教給應用程式的東西。有不對的嗎？告訴它。"
-          }
-        }
-      }
-    },
     "When a night did not reach the app" : {
       "localizations" : {
         "en" : {
@@ -841313,6 +841121,518 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的手環交出了它還存著的夜晚。"
+          }
+        }
+      }
+    },
+    "Asks after a workout how hard it was, 1 to 10" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks after a workout how hard it was, 1 to 10"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nach einem Training, wie hart es war, 1 bis 10"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta tras un entrenamiento lo duro que fue, del 1 al 10"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande après un entraînement à quel point il était dur, de 1 à 10"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunta depois de um treino quão duro foi, de 1 a 10"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pyta po treningu, jak ciężki był, od 1 do 10"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiede dopo un allenamento quanto è stato duro, da 1 a 10"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спрашивает после тренировки, насколько тяжело было, от 1 до 10"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "训练后询问有多累，1 到 10"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訓練後詢問有多累，1 到 10"
+          }
+        }
+      }
+    },
+    "Has not spoken yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has not spoken yet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat noch nichts gesagt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no ha dicho nada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N'a encore rien dit"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não disse nada"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nic nie powiedział"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ha ancora detto nulla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока ничего не сказал"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没说过话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒說過話"
+          }
+        }
+      }
+    },
+    "How hard was it? 1 is very easy, 10 is all you had." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How hard was it? 1 is very easy, 10 is all you had."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie hart war es? 1 ist ganz leicht, 10 ist alles, was du hattest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué tan duro fue? 1 es muy fácil, 10 es todo lo que tenías."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'était dur à quel point ? 1 c'est très facile, 10 c'est tout ce que tu avais."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quão duro foi? 1 é muito fácil, 10 é tudo o que tinhas."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak ciężko było? 1 to bardzo lekko, 10 to wszystko, co miałeś."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto è stato duro? 1 è molto facile, 10 è tutto quello che avevi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Насколько тяжело было? 1 значит очень легко, 10 значит всё, что было."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有多累？1 是很轻松，10 是全力以赴。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有多累？1 是很輕鬆，10 是全力以赴。"
+          }
+        }
+      }
+    },
+    "Noted. It counts toward your training load." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noted. It counts toward your training load."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiert. Es zählt zu deiner Trainingslast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anotado. Cuenta para tu carga de entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noté. Ça compte dans ta charge d'entraînement."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anotado. Conta para a tua carga de treino."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisano. Wlicza się do twojego obciążenia treningowego."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annotato. Conta per il tuo carico di allenamento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записано. Это учитывается в твоей тренировочной нагрузке."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记下。它会计入你的训练负荷。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已記下。它會計入你的訓練負荷。"
+          }
+        }
+      }
+    },
+    "On average %lld beats a minute lower than in your similar sessions." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On average %lld beats a minute lower than in your similar sessions."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Schnitt %lld Schläge pro Minute niedriger als in deinen ähnlichen Einheiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De media, %lld latidos por minuto menos que en tus sesiones parecidas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En moyenne %lld battements par minute de moins que dans tes séances similaires."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em média, menos %lld batimentos por minuto do que nas tuas sessões semelhantes."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnio o %lld uderzeń na minutę mniej niż w podobnych treningach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In media %lld battiti al minuto in meno rispetto alle tue sessioni simili."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В среднем на %lld ударов в минуту ниже, чем на похожих тренировках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均每分钟比你类似的训练低 %lld 次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均每分鐘比你類似的訓練低 %lld 次。"
+          }
+        }
+      }
+    },
+    "Only what can't wait: your strap, your health, what you asked for" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only what can't wait: your strap, your health, what you asked for"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur was nicht warten kann: dein Strap, deine Gesundheit, worum du gebeten hast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo lo que no puede esperar: tu pulsera, tu salud, lo que pediste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement ce qui ne peut pas attendre : ton bracelet, ta santé, ce que tu as demandé"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só o que não pode esperar: a tua alça, a tua saúde, o que pediste"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko to, co nie może czekać: twój pasek, twoje zdrowie, to, o co prosiłeś"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo ciò che non può aspettare: la tua fascia, la tua salute, ciò che hai chiesto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только то, что не может ждать: твой браслет, твоё здоровье, то, о чём ты просил"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只说不能等的：你的手环、你的健康、你要求的事"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只說不能等的：你的手環、你的健康、你要求的事"
+          }
+        }
+      }
+    },
+    "Rating %lld of 10" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating %lld of 10"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertung %lld von 10"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valoración %lld de 10"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note %lld sur 10"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaliação %lld de 10"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocena %lld z 10"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voto %lld su 10"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка %lld из 10"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评分 %lld/10"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "評分 %lld/10"
+          }
+        }
+      }
+    },
+    "What your answers taught the app. Anything wrong? Correct it here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What your answers taught the app. Anything wrong? Correct it here."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was deine Antworten der App beigebracht haben. Stimmt etwas nicht? Korrigiere es hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que tus respuestas enseñaron a la app. ¿Algo no es correcto? Corrígelo aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que tes réponses ont appris à l'app. Quelque chose ne va pas ? Corrige-le ici."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que as tuas respostas ensinaram à app. Algo não está certo? Corrige aqui."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czego twoje odpowiedzi nauczyły aplikację. Coś się nie zgadza? Popraw to tutaj."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che le tue risposte hanno insegnato all'app. Qualcosa non va? Correggilo qui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чему твои ответы научили приложение. Что-то не так? Исправь здесь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的回答教会了应用什么。有不对的？在这里更正。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的回答教會了應用程式什麼。有不對的？在這裡更正。"
           }
         }
       }

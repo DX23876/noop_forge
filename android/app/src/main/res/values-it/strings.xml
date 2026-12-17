@@ -9131,7 +9131,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="conv_dial_level_header">Di sua iniziativa, Forge dice</string>
     <string name="conv_dial_level_footer">Ciò che non può aspettare, come un segnale che stai per ammalarti o uno Strap che sta per perdere i tuoi dati, arriva sempre.</string>
     <string name="conv_dial_quiet">Silenzioso</string>
-    <string name="conv_dial_quiet_line">Solo ciò che conta: il tuo Strap, la tua salute, ciò che hai chiesto</string>
+    <string name="conv_dial_quiet_line">Solo ciò che non può aspettare: la tua fascia, la tua salute, ciò che hai chiesto</string>
     <string name="conv_dial_important">Importante</string>
     <string name="conv_dial_important_line">In più, ciò che fa avanzare i tuoi obiettivi e il tuo allenamento</string>
     <string name="conv_dial_companion">Compagno</string>
@@ -9150,7 +9150,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="conv_dial_off">Disattivata</string>
     <string name="conv_dial_entry_sub">Silenzioso, solo l\'importante o come compagno. Ogni voce per conto suo.</string>
     <string name="learned_title">Cosa ha imparato Forge</string>
-    <string name="learned_intro">Ciò che le tue risposte hanno insegnato all\'app. Qualcosa non va? Diglielo.</string>
+    <string name="learned_intro">Ciò che le tue risposte hanno insegnato all\'app. Qualcosa non va? Correggilo qui.</string>
     <string name="learned_empty_title">Ancora niente imparato</string>
     <string name="learned_empty_body">Quando rispondi alle domande dell\'app, come hai dormito, come è andato un allenamento, se un\'attività rilevata era allenamento, ciò che ha imparato compare qui.</string>
     <string name="learned_footnote">Compare solo ciò che hai risposto. Una riga dice cosa è andato insieme, mai cosa l\'ha causato.</string>

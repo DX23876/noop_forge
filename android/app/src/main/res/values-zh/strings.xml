@@ -8971,7 +8971,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="conv_dial_level_header">Forge 主动说的内容</string>
     <string name="conv_dial_level_footer">等不得的事，比如快要生病的迹象，或者 Strap 即将丢失你的数据，总会送达。</string>
     <string name="conv_dial_quiet">安静</string>
-    <string name="conv_dial_quiet_line">只说要紧的：你的 Strap、你的健康、你要求的内容</string>
+    <string name="conv_dial_quiet_line">只说不能等的：你的手环、你的健康、你要求的事</string>
     <string name="conv_dial_important">重要</string>
     <string name="conv_dial_important_line">另加推动你目标和训练的内容</string>
     <string name="conv_dial_companion">陪伴</string>
@@ -8990,7 +8990,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="conv_dial_off">关闭</string>
     <string name="conv_dial_entry_sub">安静、只说重要的，或者做你的陪伴。每个声音单独设置。</string>
     <string name="learned_title">Forge 学到了什么</string>
-    <string name="learned_intro">你的回答教给应用的内容。哪里不对？告诉它。</string>
+    <string name="learned_intro">你的回答教会了应用什么。有不对的？在这里更正。</string>
     <string name="learned_empty_title">还没有学到什么</string>
     <string name="learned_empty_body">当你回答应用的问题，比如睡得怎么样、一次训练感觉如何、检测到的活动是不是训练，它学到的内容会显示在这里。</string>
     <string name="learned_footnote">这里只列出你回答过的内容。每一行说明哪些事同时出现，从不说明原因。</string>

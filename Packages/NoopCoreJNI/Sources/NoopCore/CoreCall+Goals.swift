@@ -128,7 +128,8 @@ extension CoreCall {
                     dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
                     patternsShown: args["patternsShown"] as? Bool,
                     distanceSystem: args["distanceSystem"] as? String,
-                    inbox: args["inbox"] as? String))
+                    inbox: args["inbox"] as? String,
+                    ratingPrompt: args["ratingPrompt"] as? String))
             } catch {
                 return #"{"error":"goalState"}"#
             }

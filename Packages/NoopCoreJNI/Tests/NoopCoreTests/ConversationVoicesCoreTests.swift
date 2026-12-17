@@ -30,7 +30,7 @@ final class ConversationVoicesCoreTests: XCTestCase {
         XCTAssertEqual(talk["stateTitle"] as? String, "On")
         XCTAssertEqual(talk["lastDay"] as? String, today)
         XCTAssertEqual(talk["last"] as? String, "Last: today")
-        XCTAssertEqual(voices[1]["last"] as? String, "Not yet")
+        XCTAssertEqual(voices[1]["last"] as? String, "Has not spoken yet")
         let illness = try XCTUnwrap(voices.first { $0["kind"] as? String == "illness" })
         XCTAssertEqual(illness["state"] as? String, "alwaysOn")
         XCTAssertNil(illness["last"] as? String, "an urgent voice never claims it has not spoken")

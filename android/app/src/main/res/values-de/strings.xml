@@ -9088,7 +9088,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="conv_dial_level_header">Von sich aus sagt Forge</string>
     <string name="conv_dial_level_footer">Was nicht warten kann, etwa Anzeichen einer Erkrankung oder ein Strap kurz vor Datenverlust, kommt immer durch.</string>
     <string name="conv_dial_quiet">Ruhig</string>
-    <string name="conv_dial_quiet_line">Nur was zählt: dein Strap, deine Gesundheit, worum du gebeten hast</string>
+    <string name="conv_dial_quiet_line">Nur was nicht warten kann: dein Strap, deine Gesundheit, worum du gebeten hast</string>
     <string name="conv_dial_important">Wichtiges</string>
     <string name="conv_dial_important_line">Dazu, was deine Ziele und dein Training voranbringt</string>
     <string name="conv_dial_companion">Begleiter</string>
@@ -9107,7 +9107,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="conv_dial_off">Aus</string>
     <string name="conv_dial_entry_sub">Ruhig, nur Wichtiges oder als Begleiter. Jede Stimme einzeln.</string>
     <string name="learned_title">Was Forge gelernt hat</string>
-    <string name="learned_intro">Was deine Antworten der App beigebracht haben. Stimmt etwas nicht? Sag es ihr.</string>
+    <string name="learned_intro">Was deine Antworten der App beigebracht haben. Stimmt etwas nicht? Korrigiere es hier.</string>
     <string name="learned_empty_title">Noch nichts gelernt</string>
     <string name="learned_empty_body">Wenn du die Fragen der App beantwortest, wie du geschlafen hast, wie sich ein Training angefühlt hat, ob eine erkannte Aktivität Training war, steht hier, was sie daraus gelernt hat.</string>
     <string name="learned_footnote">Hier steht nur, was du beantwortet hast. Eine Zeile sagt, was zusammen auftrat, nie was es verursacht hat.</string>

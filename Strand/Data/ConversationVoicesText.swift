@@ -24,7 +24,7 @@ enum ConversationVoicesText {
     static func line(_ kind: String) -> String {
         switch kind {
         case "morningTalk": return String(localized: "Asks how you slept and says what the night was")
-        case "workoutMoment": return String(localized: "Asks how a workout felt and what it did for you")
+        case "workoutMoment": return String(localized: "Asks after a workout how hard it was, 1 to 10")
         case ConversationVoices.morningLetterKind:
             return String(localized: "Your coach writes a few lines once the night is in")
         case ConversationVoices.eveningLetterKind:
@@ -50,7 +50,7 @@ enum ConversationVoicesText {
     /// When the voice last spoke: "Last: today", "Last: yesterday", "Last: 12 Dec", "Not yet". Nil for an urgent voice
     /// with no saying in the ledger, since those speak without asking it and "Not yet" could be untrue.
     static func lastSaid(_ row: ConversationVoices.Row, today: String) -> String? {
-        guard let day = row.lastDay else { return row.state == .alwaysOn ? nil : String(localized: "Not yet") }
+        guard let day = row.lastDay else { return row.state == .alwaysOn ? nil : String(localized: "Has not spoken yet") }
         switch ConversationLedger.dayGap(from: day, to: today) {
         case 0: return String(localized: "Last: today")
         case 1: return String(localized: "Last: yesterday")

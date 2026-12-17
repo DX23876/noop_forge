@@ -9234,7 +9234,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="conv_dial_level_header">Sam z siebie Forge mówi</string>
     <string name="conv_dial_level_footer">To, co nie może czekać, jak oznaka zbliżającej się choroby albo Strap tuż przed utratą twoich danych, zawsze do ciebie dotrze.</string>
     <string name="conv_dial_quiet">Cicho</string>
-    <string name="conv_dial_quiet_line">Tylko to, co ważne: twój Strap, twoje zdrowie, to, o co prosisz</string>
+    <string name="conv_dial_quiet_line">Tylko to, co nie może czekać: twój pasek, twoje zdrowie, to, o co prosiłeś</string>
     <string name="conv_dial_important">Ważne</string>
     <string name="conv_dial_important_line">Do tego to, co posuwa naprzód twoje cele i trening</string>
     <string name="conv_dial_companion">Towarzysz</string>
@@ -9253,7 +9253,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="conv_dial_off">Wyłączone</string>
     <string name="conv_dial_entry_sub">Cicho, tylko ważne albo jako towarzysz. Każdy głos osobno.</string>
     <string name="learned_title">Czego nauczył się Forge</string>
-    <string name="learned_intro">Czego aplikacja nauczyła się z twoich odpowiedzi. Coś się nie zgadza? Powiedz jej.</string>
+    <string name="learned_intro">Czego twoje odpowiedzi nauczyły aplikację. Coś się nie zgadza? Popraw to tutaj.</string>
     <string name="learned_empty_title">Jeszcze niczego się nie nauczył</string>
     <string name="learned_empty_body">Gdy odpowiadasz na pytania aplikacji, o sen, o to, jak poszedł trening, czy wykryta aktywność była treningiem, to, czego się nauczyła, pojawi się tutaj.</string>
     <string name="learned_footnote">Na liście jest tylko to, co wynika z twoich odpowiedzi. Wiersz mówi, co wystąpiło razem, nigdy co było przyczyną.</string>

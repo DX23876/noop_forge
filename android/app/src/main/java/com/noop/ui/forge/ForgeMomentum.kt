@@ -380,10 +380,13 @@ private fun MomentumAnswerRow(m: CoreMomentum.Message, tint: androidx.compose.ui
     if (m.answers.isEmpty()) return
     val scope = rememberCoroutineScope()
     var chosen by remember(m.kind, key, m.answered) { mutableStateOf(m.answered) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // A 1 to 10 rating fills the row in equal steps; three words keep their own width (iOS MomentumAnswers).
+    val scale = m.answers.size > 3
+    Row(Modifier.then(if (scale) Modifier.fillMaxWidth() else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(if (scale) 4.dp else 8.dp)) {
         m.answers.forEach { answer ->
             val on = chosen == answer.value
-            Box(Modifier.clip(CircleShape)
+            Box(Modifier.then(if (scale) Modifier.weight(1f) else Modifier).clip(CircleShape)
                     .background(if (on) tint else tint.copy(alpha = 0.12f), CircleShape)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                         chosen = answer.value
@@ -393,7 +396,8 @@ private fun MomentumAnswerRow(m: CoreMomentum.Message, tint: androidx.compose.ui
                         }
                     }
                     .semantics { selected = on }
-                    .padding(horizontal = 12.dp, vertical = 7.dp)) {
+                    .padding(horizontal = if (scale) 0.dp else 12.dp, vertical = 7.dp),
+                contentAlignment = Alignment.Center) {
                 Text(answer.title, style = Forge.type.caption, color = if (on) Forge.colors.surface else tint)
             }
         }
