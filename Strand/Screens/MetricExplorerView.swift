@@ -226,12 +226,11 @@ enum MetricDetailSteps {
     /// of local calendar days. The shared projector then applies the same daily/weekly/monthly fold.
     static func previousPresentation(readings: [(day: String, value: Double)], range: ExploreRange,
                                      currentAnchorDay: String) -> Presentation {
-        let parts = currentAnchorDay.split(separator: "-")
-        guard let dayCount = range.days, parts.count == 3,
-              let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]) else {
+        let parts = DayKeyNumbers.of(currentAnchorDay)
+        guard let dayCount = range.days, parts.count == 3 else {
             return Presentation(buckets: [], resolution: resolution(for: range))
         }
-        let previousAnchor = LocalCalendarDate(year: year, month: month, day: day)
+        let previousAnchor = LocalCalendarDate(year: parts[0], month: parts[1], day: parts[2])
             .adding(days: -dayCount).key
         return presentation(readings: readings, range: range,
                             anchorDay: previousAnchor)

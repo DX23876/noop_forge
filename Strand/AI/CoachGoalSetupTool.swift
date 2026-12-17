@@ -362,7 +362,7 @@ extension AICoachEngine {
     /// Noon of a `yyyy-MM-dd` day, or nil unless it is a real calendar day: the calendar would otherwise roll a
     /// coach's "2026-02-30" into 2 March and set the goal on a day nobody named.
     nonisolated static func parseSetupDay(_ text: String) -> Date? {
-        let parts = text.split(separator: "-").compactMap { Int($0) }
+        let parts = DayKeyNumbers.of(text)
         guard parts.count == 3 else { return nil }
         let calendar = Calendar.autoupdatingCurrent.gregorianForDayKeys
         guard let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))

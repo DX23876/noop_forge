@@ -1,4 +1,5 @@
 import Foundation
+import WhoopStore
 
 // Baselines.swift — personal rolling baselines per nightly metric.
 //
@@ -326,11 +327,13 @@ public enum Baselines {
         return d >= 0 ? d : nil
     }
 
-    /// Days from civil epoch (proleptic Gregorian) for an ISO `yyyy-MM-dd`, or nil if unparseable. TZ-free
-    /// (Howard Hinnant's algorithm), so Swift and Kotlin agree bit-for-bit on the day difference.
+    /// Days from civil epoch (proleptic Gregorian) for an ISO `yyyy-MM-dd`, or nil unless it names a real day
+    /// (`DayKeyNumbers`). TZ-free (Howard Hinnant's algorithm), so Swift and Kotlin agree bit-for-bit on the day
+    /// difference of every real day; Kotlin's twin still counts an impossible "2026-02-30" as 2 March.
     static func isoEpochDay(_ iso: String) -> Int? {
-        let p = iso.split(separator: "-")
-        guard p.count == 3, let y = Int(p[0]), let m = Int(p[1]), let d = Int(p[2]), m >= 1, m <= 12 else { return nil }
+        let p = DayKeyNumbers.of(iso)
+        guard p.count == 3 else { return nil }
+        let (y, m, d) = (p[0], p[1], p[2])
         let yy = m <= 2 ? y - 1 : y
         let era = (yy >= 0 ? yy : yy - 399) / 400
         let yoe = yy - era * 400

@@ -201,14 +201,11 @@ enum ShortcutHealthImport {
         return w
     }
 
-    /// A strict `yyyy-MM-dd` shape check (the store keys on the day string; a garbage key would
-    /// scatter rows). Calendar-validity is not enforced — the importer never date-maths the key.
+    /// A strict `yyyy-MM-dd` check (the store keys on the day string; a garbage key would scatter rows):
+    /// zero-padded, and a real calendar day, so "2026-02-30" is refused rather than stored under a day
+    /// no other reader can place.
     static func isValidDay(_ s: String) -> Bool {
-        let parts = s.split(separator: "-")
-        guard parts.count == 3,
-              parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
-              parts.allSatisfy({ $0.allSatisfy(\.isNumber) }) else { return false }
-        return true
+        s.count == 10 && DayKeyNumbers.of(s).count == 3
     }
 
     // MARK: - Parsed → store rows

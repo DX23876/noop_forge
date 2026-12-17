@@ -1,4 +1,5 @@
 import Foundation
+import WhoopStore
 
 /// One append record: its delivery position (consecutive from the previous end cursor), natural key without
 /// `deviceId`, and the registry's data members.
@@ -98,10 +99,9 @@ public enum PushDay {
     }
 
     static func components(_ day: String) -> DateComponents? {
-        let parts = day.split(separator: "-")
-        guard day.count == 10, parts.count == 3, let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]),
-              (1...12).contains(m), (1...31).contains(d) else { return nil }
-        return DateComponents(year: y, month: m, day: d)
+        let parts = DayKeyNumbers.of(day)
+        guard day.count == 10, parts.count == 3 else { return nil }
+        return DateComponents(year: parts[0], month: parts[1], day: parts[2])
     }
 
     public static func isValid(_ day: String) -> Bool {
