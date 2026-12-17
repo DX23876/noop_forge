@@ -89,7 +89,8 @@ enum GoalBackupBundle {
             return array.map(readable)
         case let dictionary as [String: Any]:
             return dictionary.mapValues(readable)
-        case is String, is NSNumber:
+        // Plain Swift numbers first: on Android a property list decodes to them, not to NSNumber.
+        case is String, is Bool, is Int, is Double, is NSNumber:
             return value
         default:
             return String(describing: value)
