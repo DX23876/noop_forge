@@ -27,8 +27,10 @@ object DataBackup {
         /** The new database is in place; tell the user to relaunch NOOP. */
         data object NeedsRestart : ImportResult
 
-        /** Import failed and the original database is untouched. */
-        /** [safetyStop]: nothing ran because the copy of the current data could not be written (package E). */
+        /**
+         * Import failed and the original database is untouched. [safetyStop]: nothing ran because the copy of the
+         * current data could not be written (package E).
+         */
         data class Failed(val message: String, val safetyStop: Boolean = false) : ImportResult
 
         /** The restore stopped ONLY because the database exceeds the ceiling; the caller can offer to go ahead. */
