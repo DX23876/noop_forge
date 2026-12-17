@@ -2,7 +2,10 @@ import pathlib
 import re
 import unittest
 
-SRC = pathlib.Path(__file__).resolve().parent.parent / "android/app/src/main/java/com/noop/ui/AppViewModel.kt"
+UI = pathlib.Path(__file__).resolve().parent.parent / "android/app/src/main/java/com/noop/ui"
+SRC = UI / "AppViewModel.kt"
+# The workout edits live in the controller AppViewModel owns, with its own launch of the same rescore.
+WORKOUTS = UI / "WorkoutsController.kt"
 
 
 class AndroidEditRescoreTest(unittest.TestCase):
@@ -16,13 +19,19 @@ class AndroidEditRescoreTest(unittest.TestCase):
         self.assertNotIn("analyzeRecent", code)
 
     def test_every_change_asks_for_the_rescore(self):
-        src = SRC.read_text()
-        launch = re.search(r"private fun launchRescoreAfterEdit\(.*?\n    \}", src, re.S).group(0)
-        self.assertIn("rescoreAfterEdit()", launch.split("{", 1)[1])
-        for name in ("finishSleepChange", "undoSleepRetirement", "deleteSleepSession", "undoDeleteSleepSession",
-                     "undoDeleteSleepSessions", "addManualNap", "saveManualWorkout", "mergeWorkouts"):
-            body = re.search(r"fun %s\(.*?\n    \}" % name, src, re.S).group(0)
-            self.assertIn("launchRescoreAfterEdit(", body, name)
+        for path, names in ((SRC, ("finishSleepChange", "undoSleepRetirement", "deleteSleepSession",
+                                   "undoDeleteSleepSession", "undoDeleteSleepSessions", "addManualNap")),
+                            (WORKOUTS, ("saveManualWorkout", "mergeWorkouts"))):
+            src = path.read_text()
+            launch = re.search(r"private fun launchRescoreAfterEdit\(.*?\n    \}", src, re.S).group(0)
+            self.assertIn("rescoreAfterEdit()", launch.split("{", 1)[1], path.name)
+            for name in names:
+                body = re.search(r"fun %s\(.*?\n    \}" % name, src, re.S).group(0)
+                self.assertIn("launchRescoreAfterEdit(", body, name)
+
+    def test_the_controller_rescores_through_the_view_model(self):
+        # The controller has no rescore of its own: AppViewModel hands it the one that reaches the core.
+        self.assertIn("rescoreAfterEdit = { rescoreAfterEdit() }", SRC.read_text())
 
 
 if __name__ == "__main__":
