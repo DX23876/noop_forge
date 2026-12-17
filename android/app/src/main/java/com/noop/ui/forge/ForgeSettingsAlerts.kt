@@ -397,6 +397,7 @@ private fun LegacyAlertsRow() {
 internal fun WristAlertsSection(
     viewModel: AppViewModel,
     onOpen: (ForgeSettingsSub) -> Unit,
+    onOpenPage: (ForgeSettingsPage) -> Unit,
 ) {
     val context = LocalContext.current
     val master = rememberWristAlertsEnabled()
@@ -409,7 +410,7 @@ internal fun WristAlertsSection(
     if (accessPrompt) {
         NotificationAccessPrompt(onDismiss = { accessPrompt = false }) { accessSettings.launch(it) }
     }
-    WristAlertsCard(viewModel, master) { requested ->
+    WristAlertsCard(viewModel, master, onOpenStrap = { onOpenPage(ForgeSettingsPage.Strap) }) { requested ->
         NotifPrefs.setBool(context, NotifPrefs.MASTER, requested)
     }
     val count = rememberEnabledChannels()
@@ -609,12 +610,26 @@ internal fun SleepAlertsCard(viewModel: AppViewModel, onAlarms: () -> Unit) {
 private fun WristAlertsCard(
     viewModel: AppViewModel,
     master: Boolean,
+    onOpenStrap: () -> Unit,
     onMasterChange: (Boolean) -> Unit,
 ) {
+    val context = LocalContext.current
+    // Without "Keep connected in the background" the link to the strap ends when NOOP closes, and every wrist alert
+    // with it. Read again on resume, since the switch sits on the Strap page.
+    var background by remember { mutableStateOf(NoopPrefs.backgroundConnection(context)) }
+    LifecycleResumeEffect(context) {
+        background = NoopPrefs.backgroundConnection(context)
+        onPauseOrDispose { }
+    }
     SettingsCard(null, null) {
         ToggleRow(stringResource(R.string.l10n_notifications_settings_screen_enable_wrist_alerts_462b9e0f),
                   stringResource(R.string.fsp3_wrist_master_help), master, onChange = onMasterChange)
         com.noop.ui.WristAlertStatus(viewModel)
+        if (master && !background) {
+            RowDivider()
+            LinkRow(stringResource(R.string.l10n_settings_screen_keep_connected_in_the_background_44499d45),
+                    stringResource(R.string.wrist_background_off), onClick = onOpenStrap)
+        }
         RowDivider()
         WristAlertBehaviour(enabled = master)
     }

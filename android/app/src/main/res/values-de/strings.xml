@@ -8188,6 +8188,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="quiet_end_awake_help">Die Ruhezeit endet, wenn synchronisierte Banddaten das Ende des Hauptschlafs bestätigen. Das kann mindestens 10 Minuten dauern. Ohne Erkennung gilt das Zeitlimit.</string>
     <string name="quiet_wake_limit">Max. Zeit nach dem üblichen Aufwachen</string>
     <string name="quiet_wake_range">Beginn um %1$s · Ende spätestens um %2$s</string>
+    <string name="wrist_background_off">Aus. Hinweise am Handgelenk erreichen den Strap nur, solange er verbunden bleibt. Sobald du NOOP schließt, kommen sie nicht mehr an.</string>
     <string name="cycle_phase_unavailable">Phase nicht verfügbar</string>
     <string name="forge_cy_my_cycle">Mein Zyklus</string>
     <string name="forge_cy_context_regular">Regelmäßig oder unbekannt</string>

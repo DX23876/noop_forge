@@ -8248,6 +8248,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="quiet_end_awake_help">End Quiet Hours after synced strap data confirms the end of your main sleep. This can take 10 minutes or more. If no wake is detected, the time limit still applies.</string>
     <string name="quiet_wake_limit">Max. time past usual wake-up</string>
     <string name="quiet_wake_range">Starts at %1$s · Ends by %2$s</string>
+    <string name="wrist_background_off">Off. Wrist alerts reach the strap only while it stays connected, so they stop once you close NOOP.</string>
     <string name="cycle_phase_unavailable">Phase unavailable</string>
     <string name="forge_cy_my_cycle">My cycle</string>
     <string name="forge_cy_context_regular">Regular or unknown</string>

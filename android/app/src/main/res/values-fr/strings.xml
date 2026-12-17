@@ -8235,6 +8235,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="quiet_end_awake_help">Les heures silencieuses se terminent quand les données synchronisées du bracelet confirment la fin du sommeil principal. Cela peut prendre 10 minutes ou plus. Sans détection, la limite reste applicable.</string>
     <string name="quiet_wake_limit">Délai maximal après le réveil habituel</string>
     <string name="quiet_wake_range">Début à %1$s · Fin au plus tard à %2$s</string>
+    <string name="wrist_background_off">Désactivé. Les alertes n\'atteignent le bracelet que tant qu\'il reste connecté : elles s\'arrêtent dès que vous fermez NOOP.</string>
     <string name="cycle_phase_unavailable">Phase indisponible</string>
     <string name="forge_cy_my_cycle">Mon cycle</string>
     <string name="forge_cy_context_regular">Régulier ou inconnu</string>

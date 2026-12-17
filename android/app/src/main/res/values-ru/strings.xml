@@ -8269,6 +8269,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="quiet_end_awake_help">Тихие часы закончатся, когда синхронизированные данные браслета подтвердят конец основного сна. Это может занять 10 минут и более. Если пробуждение не обнаружено, действует ограничение по времени.</string>
     <string name="quiet_wake_limit">Макс. время после обычного подъёма</string>
     <string name="quiet_wake_range">Начало в %1$s · Конец не позднее %2$s</string>
+    <string name="wrist_background_off">Выключено. Оповещения доходят до браслета, только пока он подключён, поэтому прекращаются после закрытия NOOP.</string>
     <string name="cycle_phase_unavailable">Фаза недоступна</string>
     <string name="forge_cy_my_cycle">Мой цикл</string>
     <string name="forge_cy_context_regular">Регулярный или неизвестно</string>

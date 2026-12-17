@@ -8102,6 +8102,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="quiet_end_awake_help">手环同步的数据确认主要睡眠已结束后，静音时段将结束。这可能需要 10 分钟或更长时间。若未检测到醒来，静音时段仍会按时限结束。</string>
     <string name="quiet_wake_limit">比平时起床时间最多延长</string>
     <string name="quiet_wake_range">%1$s 开始 · 最迟于 %2$s 结束</string>
+    <string name="wrist_background_off">已关闭。手腕提醒只在手环保持连接时送达，关闭 NOOP 后将不再送达。</string>
     <string name="cycle_phase_unavailable">阶段不可用</string>
     <string name="forge_cy_my_cycle">我的周期</string>
     <string name="forge_cy_context_regular">规律或未知</string>

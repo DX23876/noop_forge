@@ -8275,6 +8275,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="quiet_end_awake_help">Godziny ciszy kończą się, gdy zsynchronizowane dane opaski potwierdzą koniec głównego snu. Może to potrwać co najmniej 10 minut. Jeśli pobudka nie zostanie wykryta, obowiązuje limit czasu.</string>
     <string name="quiet_wake_limit">Maks. czas po zwykłej pobudce</string>
     <string name="quiet_wake_range">Początek o %1$s · Koniec najpóźniej o %2$s</string>
+    <string name="wrist_background_off">Wyłączone. Alerty docierają do opaski tylko wtedy, gdy pozostaje połączona, więc ustają po zamknięciu NOOP.</string>
     <string name="cycle_phase_unavailable">Faza niedostępna</string>
     <string name="forge_cy_my_cycle">Mój cykl</string>
     <string name="forge_cy_context_regular">Regularny lub nieznany</string>

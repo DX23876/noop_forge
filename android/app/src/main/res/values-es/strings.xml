@@ -8236,6 +8236,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="quiet_end_awake_help">Las horas de silencio terminan cuando los datos sincronizados de la pulsera confirman el fin del sueño principal. Puede tardar 10 minutos o más. Si no se detecta, se aplica el límite.</string>
     <string name="quiet_wake_limit">Máximo tras la hora habitual de despertar</string>
     <string name="quiet_wake_range">Inicio a las %1$s · Fin a más tardar a las %2$s</string>
+    <string name="wrist_background_off">Desactivado. Las alertas solo llegan a la pulsera mientras siga conectada, así que se detienen al cerrar NOOP.</string>
     <string name="cycle_phase_unavailable">Fase no disponible</string>
     <string name="forge_cy_my_cycle">Mi ciclo</string>
     <string name="forge_cy_context_regular">Regular o desconocido</string>
