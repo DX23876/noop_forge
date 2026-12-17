@@ -2185,7 +2185,7 @@
     <string name="today_driver_above_too_small">powyżej bazy, różnica zbyt mała, by zmienić Recovery</string>
     <string name="today_driver_below_too_small">poniżej bazy, różnica zbyt mała, by zmienić Recovery</string>
     <string name="today_driver_at_baseline">na poziomie bazy</string>
-    <string name="today_driver_hrv_saturation">poniżej bazy, ogranicza regenerację; niskie tętno spoczynkowe może jednak wskazywać na nasycenie przywspółczulne zamiast zmęczenia</string>
+    <string name="today_driver_hrv_saturation">poniżej Twojej linii bazowej, ogranicza Recovery, choć niskie tętno spoczynkowe wskazuje raczej na głęboki odpoczynek niż zmęczenie</string>
     <string name="today_driver_strong_night">mocna noc, wspiera regenerację</string>
     <string name="today_driver_below_good_night">poniżej dobrej nocy, ogranicza regenerację</string>
     <string name="today_driver_typical_night">typowa noc</string>

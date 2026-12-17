@@ -2162,7 +2162,7 @@
     <string name="today_driver_above_too_small">выше нормы, разница слишком мала, чтобы изменить Recovery</string>
     <string name="today_driver_below_too_small">ниже нормы, разница слишком мала, чтобы изменить Recovery</string>
     <string name="today_driver_at_baseline">на уровне нормы</string>
-    <string name="today_driver_hrv_saturation">ниже нормы, ограничивает восстановление, однако низкий пульс в покое указывает, что причиной может быть парасимпатическое насыщение, а не усталость</string>
+    <string name="today_driver_hrv_saturation">ниже твоей нормы, сдерживает Recovery, хотя низкий пульс в покое говорит скорее о глубоком отдыхе, чем об усталости</string>
     <string name="today_driver_strong_night">сильная ночь, поддерживающая восстановление</string>
     <string name="today_driver_below_good_night">ниже хорошей ночи, ограничивает восстановление</string>
     <string name="today_driver_typical_night">типичная ночь</string>

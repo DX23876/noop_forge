@@ -2096,7 +2096,7 @@
     <string name="today_driver_above_too_small">高于基线，但差异太小，无法改变充能(Recovery)</string>
     <string name="today_driver_below_too_small">低于基线，但差异太小，无法改变充能(Recovery)</string>
     <string name="today_driver_at_baseline">处于基线</string>
-    <string name="today_driver_hrv_saturation">低于基线，限制恢复；但较低的静息心率提示这可能是副交感神经饱和，而非疲劳</string>
+    <string name="today_driver_hrv_saturation">低于你的基线，拉低 Recovery；不过你较低的静息心率更像是深度休息，而不是疲劳</string>
     <string name="today_driver_strong_night">状态良好的一晚，有利于恢复</string>
     <string name="today_driver_below_good_night">低于良好夜晚水平，限制恢复</string>
     <string name="today_driver_typical_night">典型的一晚</string>

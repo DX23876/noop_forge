@@ -2186,7 +2186,7 @@
     <string name="today_driver_above_too_small">acima da referência, diferença demasiado pequena para alterar Recovery</string>
     <string name="today_driver_below_too_small">abaixo da referência, diferença demasiado pequena para alterar Recovery</string>
     <string name="today_driver_at_baseline">na referência</string>
-    <string name="today_driver_hrv_saturation">abaixo da referência, limita a recuperação; a FC em repouso baixa sugere que poderá ser saturação parassimpática e não fadiga</string>
+    <string name="today_driver_hrv_saturation">abaixo da tua linha de base, limita a Recovery, embora a tua frequência cardíaca em repouso baixa aponte para descanso profundo e não para cansaço</string>
     <string name="today_driver_strong_night">uma noite forte, favorece a recuperação</string>
     <string name="today_driver_below_good_night">abaixo de uma boa noite, limita a recuperação</string>
     <string name="today_driver_typical_night">uma noite típica</string>

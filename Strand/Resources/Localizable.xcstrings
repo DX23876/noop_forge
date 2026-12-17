@@ -24736,13 +24736,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从现在起，NOOP Forge 会了解你的常态。第一周会建立你的基准。"
+            "value" : "从现在起，NOOP Forge 会了解你的常态。第一周会建立你的基线。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從現在起，NOOP Forge 會了解你的常態。第一週會建立你的基準。"
+            "value" : "從現在起，NOOP Forge 會了解你的常態。第一週會建立你的基線。"
           }
         }
       }
@@ -40782,13 +40782,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag %lld deiner ersten Woche. Recovery hat jetzt eine erste Grundlinie und spielt sich über zwei Wochen ein."
+            "value" : "Tag %lld deiner ersten Woche. Recovery hat jetzt einen ersten Normalwert und spielt sich über zwei Wochen ein."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Día %lld de tu primera semana. Recovery ya tiene una primera referencia y se asienta en dos semanas."
+            "value" : "Día %lld de tu primera semana. Recovery ya tiene una primera línea base y se asienta en dos semanas."
           }
         },
         "fr" : {
@@ -40812,7 +40812,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dia %lld da tua primeira semana. A Recovery já tem uma primeira referência e estabiliza ao longo de duas semanas."
+            "value" : "Dia %lld da tua primeira semana. A Recovery já tem uma primeira linha de base e estabiliza ao longo de duas semanas."
           }
         },
         "ru" : {
@@ -42830,13 +42830,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP lernt deine üblichen Werte aus deinen eigenen Nächten. Nach vier Nächten hat Recovery eine erste Grundlinie, nach zwei Wochen ist sie ganz eingespielt."
+            "value" : "NOOP lernt deine üblichen Werte aus deinen eigenen Nächten. Nach vier Nächten hat Recovery einen ersten Normalwert, nach zwei Wochen ist sie ganz eingespielt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP aprende tus valores habituales a partir de tus propias noches. Tras cuatro noches, Recovery tiene una primera referencia; tras dos semanas, está asentada del todo."
+            "value" : "NOOP aprende tus valores habituales a partir de tus propias noches. Tras cuatro noches, Recovery tiene una primera línea base; tras dos semanas, está asentada del todo."
           }
         },
         "fr" : {
@@ -42860,7 +42860,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O NOOP aprende os teus valores habituais a partir das tuas próprias noites. Após quatro noites, a Recovery tem uma primeira referência; após duas semanas, fica totalmente estável."
+            "value" : "O NOOP aprende os teus valores habituais a partir das tuas próprias noites. Após quatro noites, a Recovery tem uma primeira linha de base; após duas semanas, fica totalmente estável."
           }
         },
         "ru" : {
@@ -56980,13 +56980,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Strain ist eine Herz-Kreislauf-Last von 0-%@, in der jede Minute Herzfrequenz umso mehr zählt, je näher sie an deinem Maximum liegt. Sleep wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Rohdaten gesammelt hat."
+            "value" : "Recovery gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55%%), Ruhepuls (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperatur-Abweichung (~5%%). Strain ist eine Herz-Kreislauf-Last von 0-%@, in der jede Minute Herzfrequenz umso mehr zählt, je näher sie an deinem Maximum liegt. Sleep wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet. Es funktioniert für jeden Tag, an dem NOOP Rohdaten gesammelt hat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Recovery compara tu VFC con tu referencia personal (~55%%), la frecuencia cardíaca en reposo (~20%%), la calidad del descanso (~15%%), la respiración (~5%%) y la desviación de la temperatura de la piel (~5%%). El Strain es una carga cardiovascular de 0-%@ en la que cada minuto de frecuencia cardíaca cuenta más cuanto más cerca está de tu máximo. El descanso se divide en fases a partir del movimiento y la frecuencia cardíaca. Todo se calcula aquí a partir de los datos sin procesar de la banda. Funciona para cualquier día en que NOOP haya recogido datos sin procesar."
+            "value" : "La Recovery compara tu VFC con tu línea base personal (~55%%), la frecuencia cardíaca en reposo (~20%%), la calidad del descanso (~15%%), la respiración (~5%%) y la desviación de la temperatura de la piel (~5%%). El Strain es una carga cardiovascular de 0-%@ en la que cada minuto de frecuencia cardíaca cuenta más cuanto más cerca está de tu máximo. El descanso se divide en fases a partir del movimiento y la frecuencia cardíaca. Todo se calcula aquí a partir de los datos sin procesar de la banda. Funciona para cualquier día en que NOOP haya recogido datos sin procesar."
           }
         },
         "fr" : {
@@ -81920,7 +81920,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Una referencia, en todas partes.** Los detalles de Recovery, las etiquetas de confianza y las respuestas del Coach respetan ahora la misma fecha de recalibración de VFC que la puntuación principal."
+            "value" : "**Una línea base, en todas partes.** Los detalles de Recovery, las etiquetas de confianza y las respuestas del Coach respetan ahora la misma fecha de recalibración de VFC que la puntuación principal."
           }
         },
         "fr" : {
@@ -81944,7 +81944,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Uma referência, em todo o lado.** Os detalhes de Recovery, as etiquetas de confiança e as respostas do Coach respeitam agora a mesma data de recalibração da VFC que a pontuação principal."
+            "value" : "**Uma linha de base, em todo o lado.** Os detalhes de Recovery, as etiquetas de confiança e as respostas do Coach respeitam agora a mesma data de recalibração da VFC que a pontuação principal."
           }
         },
         "ru" : {
@@ -81962,7 +81962,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**所有位置採用同一基準。** Recovery 詳情、可信度標籤和 Coach 回答現在與主要評分一樣，採用相同的 HRV 重新校準日期。"
+            "value" : "**所有位置採用同一基線。** Recovery 詳情、可信度標籤和 Coach 回答現在與主要評分一樣，採用相同的 HRV 重新校準日期。"
           }
         },
         "en" : {
@@ -88122,7 +88122,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ist an Tagen mit diesem Verhalten %2$@ besser als die Basislinie."
+            "value" : "%1$@ ist an Tagen mit diesem Verhalten %2$@ besser als dein Normalwert."
           }
         },
         "en" : {
@@ -88158,7 +88158,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ é %2$@ melhor do que a referência nos dias em que registaste este comportamento."
+            "value" : "%1$@ é %2$@ melhor do que a linha de base nos dias em que registaste este comportamento."
           }
         },
         "ru" : {
@@ -88186,7 +88186,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ist an Tagen mit diesem Verhalten %2$@ schlechter als die Basislinie."
+            "value" : "%1$@ ist an Tagen mit diesem Verhalten %2$@ schlechter als dein Normalwert."
           }
         },
         "en" : {
@@ -88222,7 +88222,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ é %2$@ pior do que a referência nos dias em que registaste este comportamento."
+            "value" : "%1$@ é %2$@ pior do que a linha de base nos dias em que registaste este comportamento."
           }
         },
         "ru" : {
@@ -88250,7 +88250,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ bleibt an geloggten Interventionstagen gegenüber der Basislinie unverändert."
+            "value" : "%@ bleibt an eingetragenen Interventionstagen gegenüber deinem Normalwert unverändert."
           }
         },
         "es" : {
@@ -122921,7 +122921,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Nacht-Basislinie %1$lld ms, normal %2$lld zu %3$lld ms%4$@"
+            "value" : "Normalwert aus 7 Nächten %1$lld ms, normal %2$lld bis %3$lld ms%4$@"
           }
         },
         "es" : {
@@ -126110,7 +126110,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein an der Basislinie normalisierter Erholungswert: deine Ruheherzfrequenz, Schlafqualität und Konsistenz von Nacht zu Nacht, gewichtet gegen deine eigene Basislinie, wobei die Herzfrequenzvariabilität (rMSSD) führt, wo immer der Strap einen sauberen Messwert liefert."
+            "value" : "Ein Recovery-Wert, gemessen an deinem Normalwert: dein Ruhepuls, deine Schlafqualität und die Gleichmäßigkeit von Nacht zu Nacht, gewichtet gegen deinen eigenen Normalwert, wobei die Herzfrequenzvariabilität (rMSSD) führt, wo immer der Strap einen sauberen Messwert liefert."
           }
         },
         "es" : {
@@ -126812,7 +126812,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein sauberes, teilbares einseitiges PDF deiner Erholung, deines Schlafs, deiner HRV, Ruheherzfrequenz und Belastung über einen Zeitraum. Gespeichert auf deinem %@. Nichts verlässt das Gerät."
+            "value" : "Ein sauberes, teilbares einseitiges PDF deiner Recovery, deines Schlafs, deiner HRV, deines Ruhepulses und deiner Belastung über einen Zeitraum. Gespeichert auf deinem %@. Nichts verlässt das Gerät."
           }
         },
         "es" : {
@@ -129648,7 +129648,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine niedrigere Ruheherzfrequenz bedeutet meist eine höhere Charge."
+            "value" : "Ein niedrigerer Ruhepuls bedeutet meist eine höhere Recovery."
           }
         },
         "es" : {
@@ -131635,7 +131635,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Read-Only Plews / Altini am kleinsten Wert während der Änderung deiner nächtlichen HRV: Es zeigt an, ob deine 7-Nächte-HRV-Basislinie über, innerhalb oder unter deinem persönlichen normalen Band liegt. Es ändert nichts anderes - der Recovery-Ring ist identisch, ob dieser ein- oder ausgeschaltet ist. Dies ist eine grobe / frühe Prüfung, die noch nicht gegen unterschiedliche reale Daten (n = 1) validiert wurde."
+            "value" : "Eine reine Anzeige nach Plews und Altini (kleinste bedeutsame Änderung) deiner nächtlichen HRV: Sie zeigt, ob dein HRV-Normalwert aus 7 Nächten über, innerhalb oder unter deinem persönlichen Normalbereich liegt. Sie ändert nichts anderes, der Recovery-Ring ist gleich, ob sie an oder aus ist. Das ist eine grobe, frühe Prüfung, noch nicht an unterschiedlichen echten Daten bestätigt (n = 1)."
           }
         },
         "es" : {
@@ -131677,7 +131677,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一个只读的Plews/Altini最小有效变化值，用于你的夜间HRV。它显示你的7天HRV基准是否高于、处于或低于你的个人正常范围。它不会改变其他任何东西——Charge手环的状态与否不会改变。这是初步测试，尚未验证于不同的真实数据（n=1）。"
+            "value" : "一个只读的Plews/Altini最小有效变化值，用于你的夜间HRV。它显示你的7天HRV基线是否高于、处于或低于你的个人正常范围。它不会改变其他任何东西——Charge手环的状态与否不会改变。这是初步测试，尚未验证于不同的真实数据（n=1）。"
           }
         },
         "zh-Hant" : {
@@ -132420,7 +132420,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein teilbares einseitiges PDF von Erholung, Schlaf, HRV, Ruheherzfrequenz und Belastung über einen Zeitraum, gespeichert auf deinem %@."
+            "value" : "Ein teilbares einseitiges PDF von Recovery, Schlaf, HRV, Ruhepuls und Belastung über einen Zeitraum, gespeichert auf deinem %@."
           }
         },
         "es" : {
@@ -132780,7 +132780,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Signatur-Ring verdichtet HRV, Ruheherzfrequenz und Schlaf zu einer ruhigen Aussage, ob du Gas geben oder ruhen solltest."
+            "value" : "Ein Signatur-Ring verdichtet HRV, Ruhepuls und Schlaf zu einer ruhigen Aussage, ob du Gas geben oder ruhen solltest."
           }
         },
         "es" : {
@@ -133896,7 +133896,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "leicht unter der Basislinie"
+            "value" : "leicht unter deinem Normalwert"
           }
         },
         "es" : {
@@ -133908,7 +133908,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "un peu en dessous de votre ligne de base"
+            "value" : "un peu en dessous de votre référence"
           }
         },
         "it" : {
@@ -137073,7 +137073,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "über der Basislinie, bremst die Erholung"
+            "value" : "über deinem Normalwert, bremst die Recovery"
           }
         },
         "es" : {
@@ -137132,7 +137132,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "über der Basislinie, stützt die Erholung"
+            "value" : "über deinem Normalwert, stützt die Recovery"
           }
         },
         "es" : {
@@ -137191,7 +137191,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "über der Basislinie, Unterschied zu klein, um Recovery zu verändern"
+            "value" : "über deinem Normalwert, Unterschied zu klein, um Recovery zu verändern"
           }
         },
         "es" : {
@@ -137435,7 +137435,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "über deiner Basislinie - gut erholt"
+            "value" : "über deinem Normalwert, gut erholt"
           }
         },
         "es" : {
@@ -137447,7 +137447,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "au-dessus de votre ligne de base - bien récupéré"
+            "value" : "au-dessus de votre référence - bien récupéré"
           }
         },
         "it" : {
@@ -150561,7 +150561,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine geschätzte VO2max nach dem Modell der Nes-/HUNT-Fitness-Studie (Ruheherzfrequenz, Alter und Aktivität), gegen Bevölkerungsnormen gelesen, um sie als Fitnessalter auszudrücken."
+            "value" : "Eine geschätzte VO2max nach dem Modell der Nes-/HUNT-Fitness-Studie (Ruhepuls, Alter und Aktivität), gegen Bevölkerungsnormen gelesen, um sie als Fitnessalter auszudrücken."
           }
         },
         "es" : {
@@ -157033,7 +157033,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "auf deinem üblichen Wert"
+            "value" : "auf deinem Normalwert"
           }
         },
         "en" : {
@@ -157702,7 +157702,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "auf oder unter deinem üblichen Wert"
+            "value" : "auf oder unter deinem Normalwert"
           }
         },
         "en" : {
@@ -157720,7 +157720,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à ou en dessous de votre ligne de base"
+            "value" : "à ou en dessous de votre référence"
           }
         },
         "it" : {
@@ -165580,7 +165580,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein üblicher Wert"
+            "value" : "Normalwert"
           }
         },
         "en" : {
@@ -165644,7 +165644,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein üblicher Wert entsteht noch"
+            "value" : "Dein Normalwert entsteht noch"
           }
         },
         "en" : {
@@ -165698,7 +165698,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "基準正在建立"
+            "value" : "基線正在建立"
           }
         }
       }
@@ -165708,7 +165708,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinien werden in deinen ersten 14 Tagen auf dem Gerät gelernt. Bis dahin gelten typische Bereiche."
+            "value" : "Deine Normalwerte werden in deinen ersten 14 Tagen auf dem Gerät gelernt. Bis dahin gelten typische Bereiche."
           }
         },
         "es" : {
@@ -168387,7 +168387,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "unter der Basislinie, bremst die Erholung"
+            "value" : "unter deinem Normalwert, bremst die Recovery"
           }
         },
         "es" : {
@@ -168446,55 +168446,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "unter der Basislinie, bremst die Erholung; die niedrige Ruheherzfrequenz deutet jedoch darauf hin, dass es sich eher um parasympathische Sättigung als um Ermüdung handeln könnte"
+            "value" : "unter deinem Normalwert, bremst die Recovery; dein niedriger Ruhepuls spricht aber eher für tiefe Ruhe als für Erschöpfung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "por debajo de tu línea base, limita la recuperación, aunque la baja frecuencia cardíaca en reposo sugiere que podría tratarse de saturación parasimpática en lugar de fatiga"
+            "value" : "por debajo de tu línea base, limita la Recovery, aunque tu frecuencia cardíaca en reposo baja apunta a un descanso profundo más que a fatiga"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "en dessous de la référence, limite la récupération, bien qu’une faible fréquence cardiaque au repos suggère qu’il pourrait s’agir d’une saturation parasympathique plutôt que de fatigue"
+            "value" : "sous ta référence, limite la Recovery, mais ta fréquence cardiaque au repos basse indique plutôt un repos profond que de la fatigue"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sotto la linea di base, limita il recupero, anche se la bassa frequenza cardiaca a riposo suggerisce che potrebbe trattarsi di saturazione parasimpatica anziché affaticamento"
+            "value" : "sotto la tua linea di base, limita la Recovery, anche se la tua frequenza cardiaca a riposo bassa indica un riposo profondo più che stanchezza"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "poniżej wartości wyjściowej, ogranicza regenerację, choć niskie tętno spoczynkowe sugeruje, że może to być nasycenie przywspółczulne, a nie zmęczenie"
+            "value" : "poniżej Twojej linii bazowej, ogranicza Recovery, choć niskie tętno spoczynkowe wskazuje raczej na głęboki odpoczynek niż zmęczenie"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "abaixo do valor de referência, limita a recuperação, embora a frequência cardíaca baixa em repouso sugira que possa tratar-se de saturação parassimpática em vez de fadiga"
+            "value" : "abaixo da tua linha de base, limita a Recovery, embora a tua frequência cardíaca em repouso baixa aponte para descanso profundo e não para cansaço"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ниже нормы, ограничивает восстановление, однако низкий пульс в покое указывает, что причиной может быть парасимпатическое насыщение, а не усталость"
+            "value" : "ниже твоей нормы, сдерживает Recovery, хотя низкий пульс в покое говорит скорее о глубоком отдыхе, чем об усталости"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "低于基线，限制恢复，但较低的静息心率表明这可能是副交感饱和，而非疲劳"
+            "value" : "低于你的基线，拉低 Recovery；不过你较低的静息心率更像是深度休息，而不是疲劳"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "低於基線，限制恢復，但較低的靜息心率顯示這可能是副交感飽和，而非疲勞"
+            "value" : "低於你的基線，拉低 Recovery；不過你較低的靜息心率更像是深度休息，而不是疲勞"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "below your baseline, limiting Recovery, though your low resting heart rate points to deep rest rather than fatigue"
           }
         }
       }
@@ -168505,7 +168511,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "unter der Basislinie, stützt die Erholung"
+            "value" : "unter deinem Normalwert, stützt die Recovery"
           }
         },
         "es" : {
@@ -168564,7 +168570,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "unter der Basislinie, Unterschied zu klein, um Recovery zu verändern"
+            "value" : "unter deinem Normalwert, Unterschied zu klein, um Recovery zu verändern"
           }
         },
         "es" : {
@@ -170370,7 +170376,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta. * ist eine Schätzung auf dem Gerät. Hauttemperatur ist ein Trend gegenüber deiner eigenen Basislinie, und HRV erfordert, dass du still bist. Kein Oura-Readiness- oder SpO₂-Prozentwert kommt vom Ring (importiere dafür eine Oura-Datei)."
+            "value" : "Beta. * ist eine Schätzung auf dem Gerät. Hauttemperatur ist ein Trend gegenüber deinem eigenen Normalwert, und HRV erfordert, dass du still bist. Kein Oura-Readiness- oder SpO₂-Prozentwert kommt vom Ring (importiere dafür eine Oura-Datei)."
           }
         },
         "es" : {
@@ -170428,7 +170434,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta. * ist eine Schätzung auf dem Gerät. Hauttemperatur ist ein Trend gegenüber deiner eigenen Basislinie, Schritte sind ein roher Bewegungszähler, und HRV erfordert, dass du still bist. Kein Oura-Readiness- oder SpO2-Prozentwert kommt vom Ring (importiere dafür eine Oura-Datei)."
+            "value" : "Beta. * ist eine Schätzung auf dem Gerät. Hauttemperatur ist ein Trend gegenüber deinem eigenen Normalwert, Schritte sind ein roher Bewegungszähler, und HRV erfordert, dass du still bist. Kein Oura-Readiness- oder SpO2-Prozentwert kommt vom Ring (importiere dafür eine Oura-Datei)."
           }
         },
         "es" : {
@@ -177576,7 +177582,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Basislinie wird aufgebaut"
+            "value" : "Dein Normalwert wird aufgebaut"
           }
         },
         "es" : {
@@ -177634,7 +177640,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Basislinie wird aufgebaut. Noch etwa %lld Nächte, bis deine Werte persönlich sind."
+            "value" : "Dein Normalwert wird aufgebaut. Noch etwa %lld Nächte, bis deine Werte persönlich sind."
           }
         },
         "es" : {
@@ -177692,7 +177698,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Basislinie wird aufgebaut. Noch etwa 1 Nacht, bis deine Werte persönlich sind."
+            "value" : "Dein Normalwert wird aufgebaut. Noch etwa 1 Nacht, bis deine Werte persönlich sind."
           }
         },
         "es" : {
@@ -181665,7 +181671,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalibrierung. Deine Basislinie wird aufgebaut. Noch etwa %lld Nächte, bis deine Werte persönlich sind."
+            "value" : "Kalibrierung. Dein Normalwert wird aufgebaut. Noch etwa %lld Nächte, bis deine Werte persönlich sind."
           }
         },
         "es" : {
@@ -181723,7 +181729,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalibrierung. Deine Basislinie wird aufgebaut. Noch etwa 1 Nacht, bis deine Werte persönlich sind."
+            "value" : "Kalibrierung. Dein Normalwert wird aufgebaut. Noch etwa 1 Nacht, bis deine Werte persönlich sind."
           }
         },
         "es" : {
@@ -186717,7 +186723,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung wird kalibriert. %1$@, %2$@. %3$@."
+            "value" : "Normalwert der Recovery wird kalibriert. %1$@, %2$@. %3$@."
           }
         },
         "en" : {
@@ -186781,7 +186787,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung wird neu kalibriert"
+            "value" : "Normalwert der Recovery wird neu kalibriert"
           }
         },
         "es" : {
@@ -186846,13 +186852,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung, HRV und Schlafphasen"
+            "value" : "Normalwert der Recovery, HRV und Schlafphasen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Referencia de Recovery, VFC y fases del sueño"
+            "value" : "Línea base de Recovery, VFC y fases del sueño"
           }
         },
         "fr" : {
@@ -186876,7 +186882,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Referência da Recovery, VFC e fases do sono"
+            "value" : "Linha de base da Recovery, VFC e fases do sono"
           }
         },
         "ru" : {
@@ -186911,7 +186917,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung, HRV, Schlafphasen und Neuanalyse"
+            "value" : "Normalwert der Recovery, HRV, Schlafphasen und Neuanalyse"
           }
         },
         "es" : {
@@ -188190,7 +188196,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery gewichtet deine HRV gegenüber deiner persönlichen Basislinie (~55%%), Ruheherzfrequenz (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperaturabweichung (~5%%). Strain ist eine kardiovaskuläre Belastung von 0–%lld aus der Zeit in Herzfrequenzzonen. Sleep wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet."
+            "value" : "Recovery gewichtet deine HRV gegenüber deinem persönlichen Normalwert (~55%%), Ruhepuls (~20%%), Schlafqualität (~15%%), Atmung (~5%%) und Hauttemperaturabweichung (~5%%). Strain ist eine kardiovaskuläre Belastung von 0–%lld aus der Zeit in Herzfrequenzzonen. Sleep wird aus Bewegung und Herzfrequenz in Schlafphasen eingeteilt. Alles wird hier aus den Rohdaten des Straps berechnet."
           }
         },
         "es" : {
@@ -188376,7 +188382,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery, Strain und Sleep werden auf deinem eigenen Gerät aus deinen Strap-Daten berechnet. Die Recovery braucht etwa vier Nächte Schlaf, um deine Basislinie zu lernen (das ist „Kalibrierung“, auf dem Ring als Nächte von 4 gezählt), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, dieser Zähler kann also auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist die Sync-Grenze des Straps, kein Fehler. Bevor es eine Zahl gibt, zeigt NOOP, was es kann, ohne eine zu erfinden."
+            "value" : "Recovery, Strain und Sleep werden auf deinem eigenen Gerät aus deinen Strap-Daten berechnet. Die Recovery braucht etwa vier Nächte Schlaf, um deinen Normalwert zu lernen (das ist „Kalibrierung“, auf dem Ring als Nächte von 4 gezählt), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, dieser Zähler kann also auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist die Sync-Grenze des Straps, kein Fehler. Bevor es eine Zahl gibt, zeigt NOOP, was es kann, ohne eine zu erfinden."
           }
         },
         "es" : {
@@ -198203,7 +198209,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sammle ein paar erfasste Interventionstage, bevor du den Effekt liest. Basislinie und importierte Metriken bleiben bestehen."
+            "value" : "Sammle ein paar eingetragene Interventionstage, bevor du den Effekt liest. Normalwert und importierte Werte bleiben bestehen."
           }
         },
         "es" : {
@@ -205339,7 +205345,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kühler als die Basislinie, bremst die Erholung"
+            "value" : "kühler als dein Normalwert, bremst die Recovery"
           }
         },
         "es" : {
@@ -205397,7 +205403,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kühler als deine Basislinie"
+            "value" : "Kühler als dein Normalwert"
           }
         },
         "es" : {
@@ -207548,7 +207554,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konnte nicht starten. Braucht einen verbundenen Strap und eine Ruheherzfrequenz."
+            "value" : "Konnte nicht starten. Braucht einen verbundenen Strap und einen Ruhepuls."
           }
         },
         "es" : {
@@ -239924,7 +239930,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schätzung aus der heutigen Belastung, deinem typischen Schlaf und deiner Erholungs-Basislinie aus %lld Nächten, keine Messung. Deine echte Recovery wird aus der HRV von morgen berechnet, wenn du aufwachst."
+            "value" : "Schätzung aus der heutigen Belastung, deinem typischen Schlaf und deinem Recovery-Normalwert aus %lld Nächten, keine Messung. Deine echte Recovery wird aus der HRV von morgen berechnet, wenn du aufwachst."
           }
         },
         "es" : {
@@ -242544,7 +242550,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Wert trägt ein kleines Ehrlichkeits-Label. „Kalibrierung“ heißt, NOOP lernt noch deine Basislinie oder hat noch nicht genug Daten. „Im Aufbau“ heißt, es reicht zum Anzeigen, ist aber dünn. „Stabil“ heißt, alle Eingaben sind vorhanden. Wenn NOOP einen Wert nicht ehrlich berechnen kann, zeigt es lieber nichts als eine falsche Zahl."
+            "value" : "Jeder Wert trägt ein kleines Ehrlichkeits-Label. „Kalibrierung“ heißt, NOOP lernt noch deinen Normalwert oder hat noch nicht genug Daten. „Im Aufbau“ heißt, es reicht zum Anzeigen, ist aber dünn. „Stabil“ heißt, alle Eingaben sind vorhanden. Wenn NOOP einen Wert nicht ehrlich berechnen kann, zeigt es lieber nichts als eine falsche Zahl."
           }
         },
         "es" : {
@@ -254839,7 +254845,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Follikuläre Phase – die Temperatur liegt nahe deinem Ausgangswert."
+            "value" : "Follikuläre Phase: Die Temperatur liegt nahe deinem Normalwert."
           }
         },
         "en" : {
@@ -254851,7 +254857,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fase folicular: la temperatura está cerca de tu valor de referencia."
+            "value" : "Fase folicular: la temperatura está cerca de tu línea base."
           }
         },
         "fr" : {
@@ -254875,7 +254881,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fase folicular: a temperatura está próxima do teu valor de referência."
+            "value" : "Fase folicular: a temperatura está próxima da tua linha de base."
           }
         },
         "ru" : {
@@ -268589,7 +268595,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herzfrequenz · HRV* · Schlaf · Ruhe-HF · Hauttemp.* · Akku"
+            "value" : "Herzfrequenz · HRV* · Schlaf · Ruhepuls · Hauttemp.* · Akku"
           }
         },
         "es" : {
@@ -269861,7 +269867,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herzfrequenz* · HRV* · Schlaf* · Ruhe-HF* · Hauttemp.* · Akku*"
+            "value" : "Herzfrequenz* · HRV* · Schlaf* · Ruhepuls* · Hauttemp.* · Akku*"
           }
         },
         "es" : {
@@ -278745,7 +278751,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie erholt du bist, angeführt von der HRV gegenüber deiner persönlichen Basislinie."
+            "value" : "Wie erholt du bist, angeführt von der HRV gegenüber deinem persönlichen Normalwert."
           }
         },
         "es" : {
@@ -280544,7 +280550,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie man das liest: HRV, Ruhe HR, Schlafdauer, Atemfrequenz und Hauttemperatur werden vom Strap gemessen (Hauttemperatur wird als Abweichung von der eigenen Baseline angezeigt). Workouts ist die Anzahl der Aktivitäten, die du protokolliert hast oder die erkannt wurden. Recovery, Strain und Stress sind die eigenen On-Device-Scores von NOOP, keine klinischen Maßnahmen: Erholung ist eine tägliche Bereitschaft Komposit (HRV, Ruhe HR, Schlaf und Haut-Temper-Trend), Strain ist Herz-Kreislauf-Last von der Herzfrequenz abgeleitet, und Stress ist ein 0-3 autonome Last-Index von Ruhe HR und HRV."
+            "value" : "So liest du das: HRV, Ruhepuls, Schlafdauer, Atemfrequenz und Hauttemperatur misst der Strap (die Hauttemperatur als Abweichung von deinem eigenen Normalwert). Workouts ist die Zahl der Aktivitäten, die du eingetragen hast oder die erkannt wurden. Recovery, Strain und Stress sind NOOPs eigene Werte auf dem Gerät, keine medizinischen Messungen: Recovery ist eine tägliche Bereitschaft aus HRV, Ruhepuls, Schlaf und Hauttemperatur-Trend, Strain die Herz-Kreislauf-Last aus der Herzfrequenz, und Stress ein Wert von 0 bis 3 aus Ruhepuls und HRV."
           }
         },
         "es" : {
@@ -282184,13 +282190,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV %lld%% über der Basislinie"
+            "value" : "HRV %lld%% über deinem Normalwert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VFC %lld%% por encima de la referencia"
+            "value" : "VFC %lld%% por encima de la línea base"
           }
         },
         "fr" : {
@@ -282214,7 +282220,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VFC %lld%% acima da referência"
+            "value" : "VFC %lld%% acima da linha de base"
           }
         },
         "ru" : {
@@ -282242,13 +282248,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV %lld%% unter Basislinie"
+            "value" : "HRV %lld%% unter deinem Normalwert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VFC %lld%% por debajo de la referencia"
+            "value" : "VFC %lld%% por debajo de la línea base"
           }
         },
         "fr" : {
@@ -282272,7 +282278,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VFC %lld%% abaixo da referência"
+            "value" : "VFC %lld%% abaixo da linha de base"
           }
         },
         "ru" : {
@@ -282486,7 +282492,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die HRV liegt über der Basislinie, ein Zeichen für ein entspanntes, gut erholtes Nervensystem. Der Stress ist niedrig."
+            "value" : "Die HRV liegt über deinem Normalwert, ein Zeichen für ein entspanntes, gut erholtes Nervensystem. Der Stress ist niedrig."
           }
         },
         "es" : {
@@ -282544,7 +282550,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die HRV liegt unter deiner Basislinie, geh den Tag also ruhig an"
+            "value" : "Die HRV liegt unter deinem Normalwert, mach heute also locker"
           }
         },
         "es" : {
@@ -283008,7 +283014,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV, Ruheherzfrequenz, Atmung und Blutsauerstoff."
+            "value" : "HRV, Ruhepuls, Atmung und Blutsauerstoff."
           }
         },
         "es" : {
@@ -287093,7 +287099,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importiere deinen Mi-Band-Verlauf (Schritte, Herzfrequenz, Ruhe-HF, Schlafphasen, SpO₂, Stress und Schlafwert) direkt aus der Mi-Fitness-App. Auf deinem iPhone: Dateien → Auf meinem iPhone → Mi Fitness, Ordner gedrückt halten → Komprimieren, dann die .zip hier auswählen. Komplett offline; kein Xiaomi-Konto oder Bluetooth nötig. Smart Band 8/9/10."
+            "value" : "Importiere deinen Mi-Band-Verlauf (Schritte, Herzfrequenz, Ruhepuls, Schlafphasen, SpO₂, Stress und Schlafwert) direkt aus der Mi-Fitness-App. Auf deinem iPhone: Dateien → Auf meinem iPhone → Mi Fitness, Ordner gedrückt halten → Komprimieren, dann die .zip hier auswählen. Komplett offline; kein Xiaomi-Konto oder Bluetooth nötig. Smart Band 8/9/10."
           }
         },
         "es" : {
@@ -287209,7 +287215,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importiere deinen eigenen Datenexport von Oura, Fitbit oder Garmin: Schlaf, Ruheherzfrequenz, HRV, Schritte und mehr, wo der Export sie enthält. Lade ihn in der App der Marke herunter (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data) und wähle die Datei hier aus. Komplett offline; alles bleibt auf %@. Der eigene Readiness- oder Schlafwert jeder Marke wird nur als Referenz behalten. Deine Werte bleiben deine."
+            "value" : "Importiere deinen eigenen Datenexport von Oura, Fitbit oder Garmin: Schlaf, Ruhepuls, HRV, Schritte und mehr, wo der Export sie enthält. Lade ihn in der App der Marke herunter (Oura: Account → Export Data; Fitbit: Google Takeout; Garmin: Export Your Data) und wähle die Datei hier aus. Komplett offline; alles bleibt auf %@. Der eigene Readiness- oder Schlafwert jeder Marke wird nur als Referenz behalten. Deine Werte bleiben deine."
           }
         },
         "es" : {
@@ -304009,7 +304015,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Baseline wird gelernt, %lld von %lld Nächten."
+            "value" : "Dein Normalwert wird gelernt, %lld von %lld Nächten."
           }
         },
         "en" : {
@@ -304073,7 +304079,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Ausgangswert wird gelernt, %lld von %lld Nächten. %lld der letzten %lld Nächte haben keine HRV aufgezeichnet. Prüfe, ob der Strap nachts getragen wird und synchronisiert."
+            "value" : "Dein Normalwert wird gelernt, %lld von %lld Nächten. %lld der letzten %lld Nächte haben keine HRV aufgezeichnet. Prüfe, ob der Strap nachts getragen wird und synchronisiert."
           }
         },
         "es" : {
@@ -304115,7 +304121,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学习基准，%lld个连续%lld晚。%lld个连续%lld晚没有记录到HRV。检查带子是否穿戴过夜并同步。"
+            "value" : "学习基线，%lld个连续%lld晚。%lld个连续%lld晚没有记录到HRV。检查带子是否穿戴过夜并同步。"
           }
         },
         "zh-Hant" : {
@@ -304556,7 +304562,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angeführt von deiner Herzfrequenzvariabilität (HRV) gegenüber deiner persönlichen Basislinie, plus Ruheherzfrequenz, Sleep der letzten Nacht, Atemfrequenz und einem Hauttemperatur-Signal (ein frühes Zeichen für Krankheit oder Überlastung). Höhere HRV gegenüber deiner Basislinie bedeutet mehr Recovery. NOOP braucht zuerst ein paar Nächte, um deine Basislinie zu lernen. Bis dahin siehst du „Kalibrierung“."
+            "value" : "Angeführt von deiner Herzfrequenzvariabilität (HRV) gegenüber deinem persönlichen Normalwert, plus Ruhepuls, Sleep der letzten Nacht, Atemfrequenz und einem Hauttemperatur-Signal (ein frühes Zeichen für Krankheit oder Überlastung). Höhere HRV gegenüber deinem Normalwert bedeutet mehr Recovery. NOOP braucht zuerst ein paar Nächte, um deinen Normalwert zu lernen. Bis dahin siehst du „Kalibrierung“."
           }
         },
         "es" : {
@@ -304620,7 +304626,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angeführt von deiner Herzfrequenzvariabilität gegenüber deiner eigenen Basislinie. Die Uhr misst HRV stichprobenartig statt im Stream, daher braucht das etwa eine Woche an Nächten zum Kalibrieren. Bis dahin zeigt NOOP „braucht mehr Daten“, nie eine geratene Zahl."
+            "value" : "Angeführt von deiner Herzfrequenzvariabilität gegenüber deinem eigenen Normalwert. Die Uhr misst HRV stichprobenartig statt im Stream, daher braucht das etwa eine Woche an Nächten zum Kalibrieren. Bis dahin zeigt NOOP „braucht mehr Daten“, nie eine geratene Zahl."
           }
         },
         "es" : {
@@ -311285,7 +311291,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lokaler Startwert: %@ · %@"
+            "value" : "Lokaler Normalwert: %@ · %@"
           }
         },
         "es" : {
@@ -350259,7 +350265,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Luteale Phase – die Temperatur liegt über deinem Ausgangswert."
+            "value" : "Luteale Phase: Die Temperatur liegt über deinem Normalwert."
           }
         },
         "en" : {
@@ -350271,7 +350277,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fase lútea: la temperatura está por encima de tu valor de referencia."
+            "value" : "Fase lútea: la temperatura está por encima de tu línea base."
           }
         },
         "fr" : {
@@ -350295,7 +350301,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fase lútea: a temperatura está acima do teu valor de referência."
+            "value" : "Fase lútea: a temperatura está acima da tua linha de base."
           }
         },
         "ru" : {
@@ -362829,7 +362835,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mehr Tragen über Nacht, um deine %@-Basislinie freizuschalten"
+            "value" : "mehr Tragen über Nacht, um deinen %@-Normalwert freizuschalten"
           }
         },
         "es" : {
@@ -367915,7 +367921,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nahe Basislinie"
+            "value" : "nahe deinem Normalwert"
           }
         },
         "es" : {
@@ -368751,7 +368757,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "braucht Basislinie + erfasste Tage"
+            "value" : "braucht Normalwert + eingetragene Tage"
           }
         },
         "es" : {
@@ -378861,7 +378867,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für diese Nächte keine gemessene Temperatur — stattdessen wird die Abweichung von deinem Ausgangswert gezeigt. Eine Neubewertung füllt Temperaturen für Nächte nach, die eine haben."
+            "value" : "Für diese Nächte keine gemessene Temperatur, stattdessen wird die Abweichung von deinem Normalwert gezeigt. Eine Neubewertung füllt Temperaturen für Nächte nach, die eine haben."
           }
         },
         "es" : {
@@ -381307,7 +381313,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Ruhe-HF-Wert"
+            "value" : "Kein Ruhepuls"
           }
         },
         "es" : {
@@ -384802,7 +384808,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Workout-, Stress-, Erholungs-, Schlaf-, HRV-, Ruhe-HF-, Belastungs-, Atemfrequenz- oder Hauttemperatur-Messwerte lagen in %@. Trage deinen Strap ein paar Tage mehr oder wähle einen größeren Zeitraum, dann exportiere erneut."
+            "value" : "Keine Workout-, Stress-, Recovery-, Schlaf-, HRV-, Ruhepuls-, Belastungs-, Atemfrequenz- oder Hauttemperatur-Messwerte lagen in %@. Trag deinen Strap ein paar Tage mehr oder wähle einen größeren Zeitraum, dann exportiere erneut."
           }
         },
         "es" : {
@@ -388859,7 +388865,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP liest deine Herzfrequenz, HRV, Ruheherzfrequenz, deinen Schlaf, deine Schritte, Energie und VO₂max aus Apple Health, um deine Werte zu berechnen. Alles bleibt auf diesem iPhone, und du wählst im nächsten Schritt genau, was du teilst."
+            "value" : "NOOP liest deine Herzfrequenz, HRV, deinen Ruhepuls, deinen Schlaf, deine Schritte, Energie und VO₂max aus Apple Health, um deine Werte zu berechnen. Alles bleibt auf diesem iPhone, und du wählst im nächsten Schritt genau, was du teilst."
           }
         },
         "es" : {
@@ -389989,7 +389995,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP lernt deine Basislinie ab den Daten von heute Nacht neu. Dein Verlauf bleibt erhalten, und es braucht ein paar Nächte, bis es sich einpendelt."
+            "value" : "NOOP lernt deinen Normalwert ab den Daten von heute Nacht neu. Dein Verlauf bleibt erhalten, und es braucht ein paar Nächte, bis es sich einpendelt."
           }
         },
         "es" : {
@@ -401675,7 +401681,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abseits der Basislinie"
+            "value" : "Abseits deines Normalwerts"
           }
         },
         "es" : {
@@ -405472,7 +405478,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobald NOOP 14 Nächte Verlauf hat, vergleicht „im Bereich“ jeden Vitalwert mit deiner eigenen Basislinie (ungefähr, kein medizinischer Rat); bis dahin gelten typische Erwachsenen-Bereiche."
+            "value" : "Sobald NOOP 14 Nächte Verlauf hat, vergleicht „im Bereich“ jeden Vitalwert mit deinem eigenen Normalwert (ungefähr, kein medizinischer Rat); bis dahin gelten typische Erwachsenen-Bereiche."
           }
         },
         "es" : {
@@ -407400,7 +407406,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es werden nur Nächte mit gemessener Temperatur gezeigt — die anderen haben nur eine Abweichung vom Ausgangswert."
+            "value" : "Es werden nur Nächte mit gemessener Temperatur gezeigt, die anderen haben nur eine Abweichung vom Normalwert."
           }
         },
         "es" : {
@@ -415212,7 +415218,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nächtliche Schlafphasen, Ruheherzfrequenz, Hauttemperatur-Trend, Bewegung und Akku, direkt vom Ring gelesen."
+            "value" : "Nächtliche Schlafphasen, Ruhepuls, Hauttemperatur-Trend, Bewegung und Akku, direkt vom Ring gelesen."
           }
         },
         "es" : {
@@ -420630,7 +420636,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein üblicher Wert"
+            "value" : "Dein Normalwert"
           }
         },
         "en" : {
@@ -420684,7 +420690,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "個人基準"
+            "value" : "個人基線"
           }
         }
       }
@@ -422016,7 +422022,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle ein Wearable-Signal (Ruhe-HF, HRV, Schlaf, Recovery, Gewicht …), um es gegen diesen Marker zu stellen. NOOP mittelt das Signal über die %@ vor jeder Messung."
+            "value" : "Wähle ein Wearable-Signal (Ruhepuls, HRV, Schlaf, Recovery, Gewicht …), um es gegen diesen Marker zu stellen. NOOP mittelt das Signal über die %@ vor jeder Messung."
           }
         },
         "es" : {
@@ -426149,7 +426155,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speist Sleep, Strain, Fitnessalter und Schritte sowie Recovery, sobald die Basislinie kalibriert ist"
+            "value" : "Speist Sleep, Strain, Fitnessalter und Schritte sowie Recovery, sobald der Normalwert kalibriert ist"
           }
         },
         "es" : {
@@ -434383,7 +434389,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verankert jede Basislinie, die in die Recovery einfließt, neu an deinen letzten Nächten. Kein gespeicherter Tag wird gelöscht."
+            "value" : "Verankert jeden Normalwert, der in die Recovery einfließt, neu an deinen letzten Nächten. Kein gespeicherter Tag wird gelöscht."
           }
         },
         "es" : {
@@ -434395,7 +434401,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réancre chaque ligne de base qui alimente la Recovery sur vos nuits récentes. Aucun jour enregistré n'est supprimé."
+            "value" : "Réancre chaque référence qui alimente la Recovery sur vos nuits récentes. Aucun jour enregistré n'est supprimé."
           }
         },
         "it" : {
@@ -436384,13 +436390,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lesehistorie und Basislinien-Berechnung…"
+            "value" : "Verlauf wird gelesen, Normalwerte werden berechnet…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Historial de lecturas y ajuste de puntos de referencia…"
+            "value" : "Historial de lecturas y cálculo de líneas base…"
           }
         },
         "fr" : {
@@ -436426,7 +436432,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "读取历史和折叠基准……。"
+            "value" : "读取历史和折叠基线……。"
           }
         },
         "zh-Hant" : {
@@ -436942,7 +436948,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Herzfrequenzvariabilität und Ruheherzfrequenz werden gelesen…"
+            "value" : "Deine Herzfrequenzvariabilität und dein Ruhepuls werden gelesen…"
           }
         },
         "en" : {
@@ -439937,7 +439943,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung neu kalibrieren"
+            "value" : "Normalwert der Recovery neu kalibrieren"
           }
         },
         "es" : {
@@ -439949,7 +439955,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recalibrer la ligne de base de la Recovery"
+            "value" : "Recalibrer la référence de la Recovery"
           }
         },
         "it" : {
@@ -440001,7 +440007,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Basislinie der Erholung neu kalibrieren?"
+            "value" : "Normalwert deiner Recovery neu kalibrieren?"
           }
         },
         "es" : {
@@ -440013,7 +440019,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recalibrer votre ligne de base de Recovery ?"
+            "value" : "Recalibrer votre référence de Recovery ?"
           }
         },
         "it" : {
@@ -445191,7 +445197,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Erholung, NOOPs Recovery-Wert, wird von deiner Herzfrequenzvariabilität gegenüber deiner persönlichen Basislinie angeführt. Ein Brustgurt streamt Schlag-zu-Schlag-Daten die ganze Nacht dicht, er kann diese Basislinie also schnell lernen. Eine Apple Watch misst HRV dagegen stichprobenartig, eine Handvoll Messungen über den Tag plus nachts – das Signal ist echt, aber dünner."
+            "value" : "Recovery, NOOPs Erholungswert, wird von deiner Herzfrequenzvariabilität gegenüber deinem persönlichen Normalwert angeführt. Ein Brustgurt streamt Schlag-zu-Schlag-Daten die ganze Nacht dicht, er kann diesen Normalwert also schnell lernen. Eine Apple Watch misst HRV dagegen stichprobenartig, eine Handvoll Messungen über den Tag plus nachts: Das Signal ist echt, aber dünner."
           }
         },
         "es" : {
@@ -445203,7 +445209,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Récupération, le score de Recovery de NOOP, est déterminée par votre variabilité de la fréquence cardiaque mesurée par rapport à votre propre ligne de base personnelle. Un bracelet thoracique transmet des données battement par battement de façon dense toute la nuit, il peut donc apprendre cette ligne de base rapidement. Une Apple Watch échantillonne en revanche la VFC, quelques mesures dans la journée plus la nuit, donc le signal est réel mais plus épars."
+            "value" : "La Récupération, le score de Recovery de NOOP, est déterminée par votre variabilité de la fréquence cardiaque mesurée par rapport à votre propre référence personnelle. Un bracelet thoracique transmet des données battement par battement de façon dense toute la nuit, il peut donc apprendre cette référence rapidement. Une Apple Watch échantillonne en revanche la VFC, quelques mesures dans la journée plus la nuit, donc le signal est réel mais plus épars."
           }
         },
         "it" : {
@@ -453135,7 +453141,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleep-Basislinie"
+            "value" : "Sleep-Normalwert"
           }
         },
         "es" : {
@@ -453147,7 +453153,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligne de base du Sleep"
+            "value" : "Référence du Sleep"
           }
         },
         "it" : {
@@ -453572,7 +453578,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruhe-HF"
+            "value" : "Ruhepuls"
           }
         },
         "es" : {
@@ -454484,7 +454490,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Startet den etwa 4-nächtigen Aufbau für Recovery und deine HRV-Basislinie ab heute Nacht neu. Nutze es, wenn eine schlechte erste Woche deine Basislinie verzerrt hat. Dein Verlauf bleibt."
+            "value" : "Startet den etwa 4-nächtigen Aufbau für Recovery und deinen HRV-Normalwert ab heute Nacht neu. Nutze es, wenn eine schlechte erste Woche deinen Normalwert verzerrt hat. Dein Verlauf bleibt."
           }
         },
         "es" : {
@@ -454496,7 +454502,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relance la montée en charge d'environ 4 nuits pour la Recovery et votre ligne de base de VFC à partir de cette nuit. Utilisez cette option si une mauvaise première semaine a faussé votre ligne de base. Votre historique reste intact."
+            "value" : "Relance la montée en charge d'environ 4 nuits pour la Recovery et votre référence de VFC à partir de cette nuit. Utilisez cette option si une mauvaise première semaine a faussé votre référence. Votre historique reste intact."
           }
         },
         "it" : {
@@ -454676,7 +454682,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruheherzfrequenz"
+            "value" : "Ruhepuls"
           }
         },
         "en" : {
@@ -454740,7 +454746,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruheherzfrequenz"
+            "value" : "Ruhepuls"
           }
         },
         "es" : {
@@ -454798,7 +454804,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruheherzfrequenz und HRV liegen auf oder unter der Basislinie: geringer physiologischer Stress. Du bist in einem ruhigen, erholten Zustand."
+            "value" : "Ruhepuls und HRV liegen auf oder unter deinem Normalwert: geringer körperlicher Stress. Du bist in einem ruhigen, erholten Zustand."
           }
         },
         "es" : {
@@ -454810,7 +454816,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence cardiaque au repos et la VFC sont à votre ligne de base ou en dessous : stress physiologique faible. Vous êtes dans un état calme et récupéré."
+            "value" : "La fréquence cardiaque au repos et la VFC sont à votre référence ou en dessous : stress physiologique faible. Vous êtes dans un état calme et récupéré."
           }
         },
         "it" : {
@@ -454856,7 +454862,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Ruheherzfrequenz ist niedrig und die HRV ist oben. Dein Nervensystem wirkt gut erholt und ruhig. Ein großartiger Tag, um Gas zu geben, wenn du willst."
+            "value" : "Dein Ruhepuls ist niedrig und die HRV ist hoch. Dein Nervensystem wirkt gut erholt und ruhig. Ein guter Tag, um Gas zu geben, wenn du willst."
           }
         },
         "es" : {
@@ -454972,7 +454978,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruhe-HF"
+            "value" : "Ruhepuls"
           }
         },
         "en" : {
@@ -455036,7 +455042,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruhe-HF ↔ Recovery"
+            "value" : "Ruhepuls ↔ Recovery"
           }
         },
         "es" : {
@@ -455170,7 +455176,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La FC au repos est élevée et la VFC est en dessous de votre ligne de base, deux signes classiques d'une forte activation. Priorisez le repos, l'hydratation et une journée tranquille."
+            "value" : "La FC au repos est élevée et la VFC est en dessous de votre référence, deux signes classiques d'une forte activation. Priorisez le repos, l'hydratation et une journée tranquille."
           }
         },
         "it" : {
@@ -462881,7 +462887,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieselbe Grundidee wie WHOOPs Recovery % (HRV-geführte Erholung), aber unsere Gewichtung und Basislinien-Mathematik sind unsere eigenen und offen dokumentiert."
+            "value" : "Dieselbe Grundidee wie WHOOPs Recovery % (von der HRV angeführte Erholung), aber unsere Gewichtung und die Berechnung der Normalwerte sind unsere eigenen und offen dokumentiert."
           }
         },
         "es" : {
@@ -462911,7 +462917,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mesma ideia básica que a porcentagem de recuperação do WHOOP (baseada em HRV), mas a nossa ponderação e matemática de referência são nossas, e abertamente documentadas."
+            "value" : "Mesma ideia básica que a porcentagem de recuperação do WHOOP (baseada em HRV), mas a nossa ponderação e matemática de linha de base são nossas, e abertamente documentadas."
           }
         },
         "ru" : {
@@ -466827,13 +466833,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Stunde-für-Stunde-Stress-Zeitleiste wird an deine persönliche Tagesbasis (so sieht dein Tag typischerweise aus, Oura-Style) statt an die Tagesbasis angepasst — nicht an die ruhigen Stunden des Tages. Benötigt mehrere getragene Tage; bis dahin bleibt es auf der Standardvorlage. Die Schwelle für hohes Stressniveau ist von einer einzelnen Referenzperson abgeleitet, daher handelt es sich um eine alternative Perspektive, nicht um die Standardvorlage. Nur für die Herzfrequenz, keine Auswirkungen auf die Erholungs- oder Krankheitsbewertung. Standardmäßig deaktiviert."
+            "value" : "Bewertet deinen Stressverlauf Stunde für Stunde gegen deinen eigenen Normalwert über mehrere Tage (wie deine Tage sonst laufen) statt gegen die ruhigen Stunden des Tages selbst. Braucht ein paar getragene Tage; bis dahin bleibt die Standardbewertung. Die Grenze für hohen Stress ist bisher nur an einer Person abgestimmt, darum ist das eine zweite Sicht und nicht der Standard. Nur aus der Herzfrequenz, und es fließt nie in Recovery oder die Krankheitswarnung ein. Standardmäßig aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evalúa tu línea de estrés por hora contra tu línea de referencia diaria (cómo suelen transcurrir tus días, al estilo Oura) en lugar de las horas de calma del día. Necesita algunas sesiones con sensores; hasta entonces permanece configurado por defecto. El umbral de estrés alto está ajustado desde una referencia de un solo sujeto, por lo que es una perspectiva alternativa en lugar de la configuración predeterminada. Solo mide la frecuencia cardíaca y no influye en la evaluación de recuperación ni de enfermedades. Configurado por defecto."
+            "value" : "Evalúa tu línea de estrés por hora contra tu línea base diaria (cómo suelen transcurrir tus días, al estilo Oura) en lugar de las horas de calma del día. Necesita algunas sesiones con sensores; hasta entonces permanece configurado por defecto. El umbral de estrés alto está ajustado desde una línea base de un solo sujeto, por lo que es una perspectiva alternativa en lugar de la configuración predeterminada. Solo mide la frecuencia cardíaca y no influye en la evaluación de recuperación ni de enfermedades. Configurado por defecto."
           }
         },
         "fr" : {
@@ -466857,7 +466863,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As suas horas de tensão por hora são comparadas com a sua própria linha de base diária (como o Oura vê os seus dias) em vez das horas calmas do dia. Precisa de alguns dias com a alça; até então, permanece no padrão. O limiar de alta tensão é ajustado a partir de uma referência de um sujeito, sendo uma lente alternativa e não o padrão. Baseado apenas em frequência cardíaca, e nunca alimenta a avaliação de recuperação ou doença. Desativado por padrão."
+            "value" : "As suas horas de tensão por hora são comparadas com a sua própria linha de base diária (como o Oura vê os seus dias) em vez das horas calmas do dia. Precisa de alguns dias com a alça; até então, permanece no padrão. O limiar de alta tensão é ajustado a partir de uma linha de base de um sujeito, sendo uma lente alternativa e não o padrão. Baseado apenas em frequência cardíaca, e nunca alimenta a avaliação de recuperação ou doença. Desativado por padrão."
           }
         },
         "ru" : {
@@ -466869,7 +466875,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "根据您每日的基准（类似Oura的跨日模式），按小时评估压力变化，而非仅看当天平静时段。需要几天的佩戴数据；否则默认状态。高压力阈值基于单一参考，是替代视角，而非默认设置。仅考虑心率，不影响恢复或疾病评分。默认关闭。"
+            "value" : "根据您每日的基线（类似Oura的跨日模式），按小时评估压力变化，而非仅看当天平静时段。需要几天的佩戴数据；否则默认状态。高压力阈值基于单一参考，是替代视角，而非默认设置。仅考虑心率，不影响恢复或疾病评分。默认关闭。"
           }
         },
         "zh-Hant" : {
@@ -485668,7 +485674,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "leicht über der Basislinie, bremst die Erholung"
+            "value" : "leicht über deinem Normalwert, bremst die Recovery"
           }
         },
         "es" : {
@@ -485727,7 +485733,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "leicht über der Basislinie, stützt die Erholung"
+            "value" : "leicht über deinem Normalwert, stützt die Recovery"
           }
         },
         "es" : {
@@ -485786,7 +485792,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "leicht unter der Basislinie, bremst die Erholung"
+            "value" : "leicht unter deinem Normalwert, bremst die Recovery"
           }
         },
         "es" : {
@@ -485845,7 +485851,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "leicht unter der Basislinie, stützt die Erholung"
+            "value" : "leicht unter deinem Normalwert, stützt die Recovery"
           }
         },
         "es" : {
@@ -485903,7 +485909,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leicht abseits der Basislinie (die HRV ist etwas niedrig), du bist also moderat aktiviert. Nichts Alarmierendes; übernimm dich nur nicht."
+            "value" : "Leicht abseits deines Normalwerts (die HRV ist etwas niedrig), du bist also mäßig angespannt. Nichts Alarmierendes; übernimm dich nur nicht."
           }
         },
         "es" : {
@@ -485961,7 +485967,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leicht abseits der Basislinie (die Ruhe-HF ist eine Spur hoch), du bist also moderat aktiviert. Nichts Alarmierendes; übernimm dich nur nicht."
+            "value" : "Leicht abseits deines Normalwerts (der Ruhepuls ist eine Spur hoch), du bist also mäßig angespannt. Nichts Alarmierendes; übernimm dich nur nicht."
           }
         },
         "es" : {
@@ -486019,7 +486025,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "leicht erhöht gegenüber der Basislinie"
+            "value" : "leicht erhöht gegenüber deinem Normalwert"
           }
         },
         "es" : {
@@ -486031,7 +486037,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "légèrement élevée par rapport à votre ligne de base"
+            "value" : "légèrement élevée par rapport à votre référence"
           }
         },
         "it" : {
@@ -487153,7 +487159,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Damit deine Zonen, Kalorien und Basislinien stimmen."
+            "value" : "Damit deine Zonen, Kalorien und Normalwerte stimmen."
           }
         },
         "es" : {
@@ -501562,7 +501568,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Ausgangswert wird noch gelernt und deine Signale werden weiter beobachtet."
+            "value" : "Dein Normalwert wird noch gelernt und deine Werte werden weiter beobachtet."
           }
         },
         "en" : {
@@ -501574,7 +501580,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todavía estamos aprendiendo tu valor de referencia y observando tus señales."
+            "value" : "Todavía estamos aprendiendo tu línea base y observando tus señales."
           }
         },
         "fr" : {
@@ -501598,7 +501604,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda estamos a aprender o teu valor de referência e a acompanhar os teus sinais."
+            "value" : "Ainda estamos a aprender a tua linha de base e a acompanhar os teus sinais."
           }
         },
         "ru" : {
@@ -501626,7 +501632,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Basislinie wird noch gelernt. Nach ein paar weiteren Nächten füllt sich das."
+            "value" : "Dein Normalwert wird noch gelernt. Nach ein paar weiteren Nächten füllt sich das."
           }
         },
         "es" : {
@@ -501638,7 +501644,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre ligne de base est encore en cours d'apprentissage. Après quelques nuits de plus, ceci se complétera."
+            "value" : "Votre référence est encore en cours d'apprentissage. Après quelques nuits de plus, ceci se complétera."
           }
         },
         "it" : {
@@ -506583,7 +506589,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kraft und Cardio gegen deine Basislinie"
+            "value" : "Kraft und Cardio gegen deinen Normalwert"
           }
         },
         "es" : {
@@ -508429,13 +508435,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stress: persönliche Tagesbasis"
+            "value" : "Stress: dein Normalwert am Tag"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estrés: línea de referencia personal del día"
+            "value" : "Estrés: línea base personal del día"
           }
         },
         "fr" : {
@@ -508471,7 +508477,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "压力：个人日常基准"
+            "value" : "压力：个人日常基线"
           }
         },
         "zh-Hant" : {
@@ -519193,13 +519199,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deshalb beginnt eine Watch-Only-Recovery mit \"Kalibrieren\". NOOP benötigt etwa sieben Nächte deiner HRV, um zu erfahren, wie normal für dich aussieht. Bis es sie hat, hält es die Punktzahl zurück, anstatt zu erraten. Sobald die Basislinie festgelegt ist, erscheint deine Recovery mit ihrem Vertrauen auf der gleichen 0-100-Skala wie ein Strap."
+            "value" : "Deshalb beginnt eine Recovery nur mit der Uhr mit „Kalibrierung“. NOOP braucht etwa sieben Nächte deiner HRV, um zu lernen, was für dich normal ist. Bis dahin hält es den Wert zurück, statt zu raten. Sobald der Normalwert steht, erscheint deine Recovery mit ihrer Verlässlichkeit auf derselben Skala von 0 bis 100 wie bei einem Strap."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es por eso que una Recovery sólo de reloj comienza a “Calibrar”. NOOP necesita alrededor de siete noches de su HRV para aprender lo que parece normal para usted. Hasta que los tenga retiene la puntuación en lugar de adivinar. Una vez que se establece la base de referencia, su carga aparece con su confianza, en la misma escala 0-100 como una correa."
+            "value" : "Es por eso que una Recovery sólo de reloj comienza a “Calibrar”. NOOP necesita alrededor de siete noches de su HRV para aprender lo que parece normal para usted. Hasta que los tenga retiene la puntuación en lugar de adivinar. Una vez que se establece la base de línea base, su carga aparece con su confianza, en la misma escala 0-100 como una correa."
           }
         },
         "fr" : {
@@ -519235,7 +519241,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这就是为什么仅靠手表启动的充电功能会显示“校准”。NOOP 需要大约七晚的HRV 数据来确定你的正常状态。一旦确定，它会保留分数，而不是猜测。一旦基准设定，你的充电功能就会显示信心，与带肩带的设备一致，在0-100的同一尺度上。"
+            "value" : "这就是为什么仅靠手表启动的充电功能会显示“校准”。NOOP 需要大约七晚的HRV 数据来确定你的正常状态。一旦确定，它会保留分数，而不是猜测。一旦基线设定，你的充电功能就会显示信心，与带肩带的设备一致，在0-100的同一尺度上。"
           }
         },
         "zh-Hant" : {
@@ -523096,7 +523102,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近 7 天與之前 14 天比較。在個人基準建立期間，請將其視為早期估計。"
+            "value" : "最近 7 天與之前 14 天比較。在個人基線建立期間，請將其視為早期估計。"
           }
         }
       }
@@ -523350,7 +523356,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Linie ist der 0-3 Proxy jeder Wachstunde, der heute gegen deine eigenen ruhigen Stunden erzielt wurde. Die Bar unten teilt deinen Tag in ruhige, moderate und hohe Stresszeit."
+            "value" : "Die Linie zeigt den Stresswert von 0 bis 3 für jede wache Stunde, gemessen an deinen eigenen ruhigen Stunden heute. Der Balken darunter teilt deinen Tag in ruhige, mittlere und stressige Zeit."
           }
         },
         "es" : {
@@ -523408,13 +523414,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Linie zeigt den 0-3-Prozentsatz für jede aufgehende Stunde, bewertet anhand deiner persönlichen Tagesbasis (wie deine Tage normalerweise ablaufen). Der Balken unten unterteilt deinen Tag in entspannte, moderate und stressige Phasen."
+            "value" : "Die Linie zeigt den Stresswert von 0 bis 3 für jede wache Stunde, gemessen an deinem Normalwert am Tag (wie deine Tage sonst laufen). Der Balken darunter teilt deinen Tag in ruhige, mittlere und stressige Zeit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La línea representa el proxy 0-3 de cada hora de vigilia, puntuado según tu línea de referencia personal del día (cómo suelen transcurrir tus días). La barra debajo divide tu día en momentos de calma, moderados y altos niveles de estrés."
+            "value" : "La línea representa el proxy 0-3 de cada hora de vigilia, puntuado según tu línea base personal del día (cómo suelen transcurrir tus días). La barra debajo divide tu día en momentos de calma, moderados y altos niveles de estrés."
           }
         },
         "fr" : {
@@ -528624,7 +528630,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese steuern deine Herzfrequenzzonen, Kalorienschätzungen und Erholungs-Basislinien. Halte sie genau."
+            "value" : "Diese steuern deine Herzfrequenzzonen, Kalorienschätzungen und Recovery-Normalwerte. Halte sie genau."
           }
         },
         "en" : {
@@ -529769,7 +529775,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das baut sich aus dem Strap auf, während er synchronisiert. Strain und Erholung erscheinen, nachdem du ihn getragen und eine Nacht geschlafen hast. Die Recovery braucht etwa vier Nächte Schlaf, um deine Basislinie zu lernen (bis dahin siehst du „Kalibrierung“), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, der Nachtzähler kann also langsam steigen oder auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist seine Sync-Grenze, kein Fehler. Importiere deinen WHOOP-Export, um die Wartezeit zu überspringen."
+            "value" : "Das baut sich aus dem Strap auf, während er synchronisiert. Strain und Sleep erscheinen, nachdem du ihn getragen und eine Nacht geschlafen hast. Die Recovery braucht etwa vier Nächte Schlaf, um deinen Normalwert zu lernen (bis dahin siehst du „Kalibrierung“), und wird über deine ersten Wochen immer genauer. Auf einem WHOOP 5 oder MG speichert der Strap wenig Verlauf, der Nachtzähler kann also langsam steigen oder auf 0 von 4 stehen, bis du ihn ein paar Nächte getragen hast. Das ist seine Sync-Grenze, kein Fehler. Importiere deinen WHOOP-Export, um die Wartezeit zu überspringen."
           }
         },
         "es" : {
@@ -533452,7 +533458,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das startet den etwa 4-nächtigen Aufbau für Recovery und deine HRV-Basislinie neu. Dein Verlauf bleibt."
+            "value" : "Das startet den etwa 4-nächtigen Aufbau für Recovery und deinen HRV-Normalwert neu. Dein Verlauf bleibt."
           }
         },
         "es" : {
@@ -533516,7 +533522,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das startet den etwa 4-nächtigen Aufbau für Recovery und deine HRV-Basislinie neu. Dein Verlauf bleibt. Nutze es, wenn eine schlechte erste Woche, etwa krank getragen, deine Basislinie verzerrt hat."
+            "value" : "Das startet den etwa 4-nächtigen Aufbau für Recovery und deinen HRV-Normalwert neu. Dein Verlauf bleibt. Nutze es, wenn eine schlechte erste Woche, etwa krank getragen, deinen Normalwert verzerrt hat."
           }
         },
         "es" : {
@@ -538721,7 +538727,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "zur Basislinie"
+            "value" : "zum Normalwert"
           }
         },
         "es" : {
@@ -553311,7 +553317,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "höher als die Basislinie - manchmal ein frühes Anzeichen einer beginnenden Krankheit"
+            "value" : "höher als dein Normalwert, manchmal ein frühes Anzeichen einer beginnenden Krankheit"
           }
         },
         "es" : {
@@ -553323,7 +553329,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "en hausse par rapport à votre ligne de base - parfois un signe précoce de maladie"
+            "value" : "en hausse par rapport à votre référence - parfois un signe précoce de maladie"
           }
         },
         "it" : {
@@ -559925,7 +559931,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ggü. deinem 30-Tage-Üblichen"
+            "value" : "ggü. deinem Normalwert aus 30 Tagen"
           }
         },
         "en" : {
@@ -560047,7 +560053,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ggü. deinem Üblichen"
+            "value" : "ggü. deinem Normalwert"
           }
         },
         "en" : {
@@ -560059,7 +560065,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "vs. referencia"
+            "value" : "vs. línea base"
           }
         },
         "fr" : {
@@ -560083,7 +560089,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "vs referência"
+            "value" : "vs linha de base"
           }
         },
         "ru" : {
@@ -560111,7 +560117,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "vs. verhaltensfreie Basislinie"
+            "value" : "vs. Normalwert ohne dieses Verhalten"
           }
         },
         "es" : {
@@ -561384,7 +561390,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warte auf eine Ruheherzfrequenz. Starte zuerst eine Live-Messung oder komm zurück, wenn du still bist."
+            "value" : "Warte auf einen Ruhepuls. Starte zuerst eine Live-Messung oder komm zurück, wenn du still bist."
           }
         },
         "es" : {
@@ -563124,7 +563130,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "wärmer als die Basislinie, bremst die Erholung"
+            "value" : "wärmer als dein Normalwert, bremst die Recovery"
           }
         },
         "es" : {
@@ -563182,7 +563188,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wärmer als deine Basislinie"
+            "value" : "Wärmer als dein Normalwert"
           }
         },
         "es" : {
@@ -563646,7 +563652,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beobachtet deine Ruhe-HF, HRV, Hauttemperatur und Atmung gegen deine eigene 28-Tage-Basislinie. Auf dem Gerät und ungefähr: nur zur Information, keine Diagnose."
+            "value" : "Beobachtet deinen Ruhepuls, deine HRV, Hauttemperatur und Atmung gegen deinen eigenen Normalwert aus 28 Tagen. Auf dem Gerät und ungefähr: nur zur Information, keine Diagnose."
           }
         },
         "es" : {
@@ -563899,7 +563905,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir vergleichen die heutige Ruheherzfrequenz und HRV mit deiner eigenen 30-Tage-Baseline. Eine höher als üblich ruhende HR und eine niedriger als üblich HRV schieben beide die Punktzahl nach oben, klassische Zeichen, dass der Körper aktiviert wird. Die kombinierte Schicht wird auf eine 0-3 Skala abgebildet: 0 ist ruhig, 1,5 sitzt an der Basislinie, 3 ist stark aktiviert."
+            "value" : "Wir vergleichen den heutigen Ruhepuls und die HRV mit deinem eigenen Normalwert aus 30 Tagen. Ein höherer Ruhepuls und eine niedrigere HRV als sonst schieben den Wert beide nach oben, typische Zeichen, dass der Körper angespannt ist. Das Ergebnis liegt auf einer Skala von 0 bis 3: 0 ist ruhig, 1,5 liegt auf deinem Normalwert, 3 ist stark angespannt."
           }
         },
         "es" : {
@@ -586719,7 +586725,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bist im Gleichgewicht mit deiner Basislinie, moderate Belastung ist also gut gewählt"
+            "value" : "Du liegst auf deinem Normalwert, mittlere Belastung passt also"
           }
         },
         "es" : {
@@ -587079,7 +587085,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du liegst um deine typische autonome Basislinie: moderater Stress, ein normaler, ausgeglichener Tag."
+            "value" : "Du liegst um deinen üblichen Normalwert: mäßiger Stress, ein normaler, ausgeglichener Tag."
           }
         },
         "es" : {
@@ -589509,7 +589515,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Recovery-Wert lernt mit der Zeit eine persönliche Basislinie aus deiner Herzfrequenzvariabilität, Ruheherzfrequenz und weiteren Signalen. Wenn eine schlechte erste Woche sie verzerrt hat, kannst du sie ab heute Nacht neu lernen lassen. Dein Verlauf bleibt."
+            "value" : "Dein Recovery-Wert lernt mit der Zeit einen persönlichen Normalwert aus deiner Herzfrequenzvariabilität, deinem Ruhepuls und weiteren Signalen. Wenn eine schlechte erste Woche ihn verzerrt hat, kannst du ihn ab heute Nacht neu lernen lassen. Dein Verlauf bleibt."
           }
         },
         "es" : {
@@ -592303,7 +592309,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Live-Herzfrequenz funktioniert bereits vom Strap, und Charge, Belastung und Erholung bauen sich daraus über die nächsten Nächte am Handgelenk auf und werden genauer, während er deine Basislinie lernt. Willst du deinen vollen Verlauf sofort? Importiere deinen WHOOP-Export unter „Datenquellen“, und er füllt sich in etwa einer Minute rückwirkend."
+            "value" : "Deine Live-Herzfrequenz funktioniert bereits vom Strap, und Recovery, Strain und Sleep bauen sich daraus über die nächsten Nächte am Handgelenk auf und werden genauer, während er deinen Normalwert lernt. Willst du deinen vollen Verlauf sofort? Importiere deinen WHOOP-Export unter „Datenquellen“, und er füllt sich in etwa einer Minute rückwirkend."
           }
         },
         "es" : {
@@ -594048,7 +594054,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的個人分佈基準仍在建立中。"
+            "value" : "您的個人分佈基線仍在建立中。"
           }
         }
       }
@@ -621710,7 +621716,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Persönliche Stress-Basis"
+            "value" : "Dein Stress-Normalwert"
           }
         },
         "es" : {
@@ -622000,7 +622006,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basislinie der Erholung zurücksetzen"
+            "value" : "Normalwert der Recovery zurücksetzen"
           }
         },
         "es" : {
@@ -622064,7 +622070,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Startet den Aufbau von Recovery und HRV-Basislinie ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, die Basislinie verzogen hat. Dein Verlauf bleibt."
+            "value" : "Startet den Aufbau von Recovery und HRV-Normalwert ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, den Normalwert verzogen hat. Dein Verlauf bleibt."
           }
         },
         "es" : {
@@ -631062,7 +631068,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Basislinie folgt der Neukalibrierung"
+            "value" : "Der Normalwert folgt der Neukalibrierung"
           }
         },
         "es" : {
@@ -631074,7 +631080,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des lignes de base qui suivent une recalibration"
+            "value" : "Des références qui suivent une recalibration"
           }
         },
         "it" : {
@@ -631132,7 +631138,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Une nouvelle ligne de base compte partout.** Après Recalibrer la ligne de base de la Recovery, Momentum, les tuiles Métriques clés et le Stress se comparent à la nouvelle ligne de base plutôt qu'aux anciennes nuits."
+            "value" : "**Une nouvelle référence compte partout.** Après Recalibrer la référence de la Recovery, Momentum, les tuiles Métriques clés et le Stress se comparent à la nouvelle référence plutôt qu'aux anciennes nuits."
           }
         },
         "it" : {
@@ -646068,7 +646074,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Nächte liegen bei deiner üblichen niedrigen Temperatur. Ruhepuls und HRV liegen auf deinem Grundwert."
+            "value" : "Deine Nächte liegen bei deiner üblichen niedrigen Temperatur. Ruhepuls und HRV liegen auf deinem Normalwert."
           }
         },
         "es" : {
@@ -655356,7 +655362,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach %lld Tagen wieder beim Ausgangswert"
+            "value" : "Nach %lld Tagen wieder auf deinem Normalwert"
           }
         },
         "es" : {
@@ -663442,7 +663448,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery vergleicht Herzfrequenzvariabilität, Ruheherzfrequenz, Atmung, Hauttemperatur und Schlaf der letzten Nacht mit deinen üblichen Werten. Alles wird auf diesem iPhone berechnet."
+            "value" : "Recovery vergleicht Herzfrequenzvariabilität, Ruhepuls, Atmung, Hauttemperatur und Schlaf der letzten Nacht mit deinen üblichen Werten. Alles wird auf diesem iPhone berechnet."
           }
         },
         "es" : {
@@ -668318,13 +668324,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ gegenüber Basiswert"
+            "value" : "%@ gegenüber deinem Normalwert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ frente a la referencia"
+            "value" : "%@ frente a la línea base"
           }
         },
         "fr" : {
@@ -668348,7 +668354,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ face à referência"
+            "value" : "%@ face à linha de base"
           }
         },
         "ru" : {

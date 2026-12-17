@@ -2330,7 +2330,7 @@
     <string name="today_driver_above_too_small">above baseline, too small to change Recovery</string>
     <string name="today_driver_below_too_small">below baseline, too small to change Recovery</string>
     <string name="today_driver_at_baseline">at baseline</string>
-    <string name="today_driver_hrv_saturation">below baseline, limiting recovery, though low resting HR suggests this may be parasympathetic saturation rather than fatigue</string>
+    <string name="today_driver_hrv_saturation">below your baseline, limiting Recovery, though your low resting heart rate points to deep rest rather than fatigue</string>
     <string name="today_driver_strong_night">a strong night, supporting recovery</string>
     <string name="today_driver_below_good_night">below a good night, limiting recovery</string>
     <string name="today_driver_typical_night">a typical night</string>
